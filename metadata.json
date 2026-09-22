@@ -1,0 +1,6 @@
+{
+  "name": "TrustLaunch",
+  "description": "Nền tảng gọi vốn theo từng cột mốc, minh bạch bằng blockchain testnet và smart contract escrow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
