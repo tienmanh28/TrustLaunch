@@ -1,6 +1,6 @@
 # TrustLaunch Phase 1 Contracts
 
-This workspace contains the locally tested Phase 1 contract core. It has not been deployed and is not connected to the React frontend.
+This workspace contains the locally tested Phase 1 contract core and reproducible deployment tooling. Deployment and the complete success path have been exercised on Anvil. No Sepolia deployment exists yet.
 
 ## Requirements
 
@@ -24,6 +24,57 @@ forge test -vv
 ```
 
 Generated `out/`, `cache/`, and future `broadcast/` directories are ignored by Git.
+
+## Deployment configuration
+
+Copy `.env.example` to an ignored `.env`, then load the variables into your shell. `PRIVATE_KEY`, RPC credentials, and explorer API keys must never be committed, passed to the browser, or printed in documentation.
+
+The deployment script validates `EXPECTED_CHAIN_ID` before broadcasting. Token amounts use raw six-decimal units. The sample deploys two milestones; `MILESTONE_ONE_ALLOCATION` must be greater than zero and less than `FUNDING_GOAL`, and the second allocation is the exact remainder. Deadlines are calculated from the mined deployment timestamp and must increase in this order:
+
+```text
+deployment < funding deadline < milestone 1 deadline < milestone 2 deadline
+```
+
+`CREATOR_ADDRESS` defaults to the broadcaster. `REVIEWER_ADDRESS` is mandatory and must differ from the creator.
+
+## Reproduce on Anvil
+
+Start a clean local chain in terminal one:
+
+```bash
+anvil
+```
+
+In terminal two, use development-only values printed by that Anvil process. Never reuse a real key:
+
+```bash
+cd contracts
+export PRIVATE_KEY="<anvil development key>"
+export REVIEWER_ADDRESS="<a different anvil account>"
+export EXPECTED_CHAIN_ID=31337
+forge script script/DeployTrustLaunch.s.sol:DeployTrustLaunch \
+  --rpc-url http://127.0.0.1:8545 \
+  --broadcast
+bun script/export-deployment.ts --network anvil --chain-id 31337
+```
+
+The verified local smoke sequence is: contributor `faucet` → `approve` → `contribute`; anyone `activateProject`; creator `submitEvidence`; reviewer `approveMilestone`; anyone `finalizeMilestone`; creator `withdrawReleasedFunds`. Repeat milestone operations for milestone 2. The expected terminal values are `projectState = Completed`, `totalCreatorWithdrawn = fundingGoal`, and escrow token balance `0`.
+
+## Deploy to Sepolia
+
+First confirm that the broadcaster address has Sepolia ETH and that the creator/reviewer addresses are correct. Then explicitly select Sepolia:
+
+```bash
+export EXPECTED_CHAIN_ID=11155111
+forge script script/DeployTrustLaunch.s.sol:DeployTrustLaunch \
+  --rpc-url "$SEPOLIA_RPC_URL" \
+  --broadcast
+bun script/export-deployment.ts --network sepolia --chain-id 11155111
+```
+
+If an explorer API key is available, add `--verify --etherscan-api-key "$ETHERSCAN_API_KEY"` to the Foundry command. Verification status must be reported separately from successful deployment.
+
+The exporter reads the real Foundry broadcast receipt and writes `deployments/sepolia/manifest.json` plus exact ABI arrays. The manifest records chain ID, addresses, deployment transaction hashes, block numbers, constructor arguments, and the current Git commit. Never create this directory with placeholder values.
 
 ## Contracts
 

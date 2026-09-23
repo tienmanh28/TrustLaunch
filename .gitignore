@@ -5,6 +5,7 @@ coverage/
 contracts/cache/
 contracts/out/
 contracts/broadcast/
+contracts/deployments/anvil/
 .DS_Store
 *.log
 .env*
