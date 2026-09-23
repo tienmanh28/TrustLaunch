@@ -23,6 +23,7 @@ The page remains visibly unconfigured when addresses are missing or invalid. Nev
 bun install
 bun run dev
 bun run lint
+bun run check:deployment-scripts
 bun run test
 bun run build
 ```

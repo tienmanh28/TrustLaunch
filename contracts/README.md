@@ -56,13 +56,20 @@ forge script script/DeployTrustLaunch.s.sol:DeployTrustLaunch \
   --rpc-url http://127.0.0.1:8545 \
   --broadcast
 bun script/export-deployment.ts --network anvil --chain-id 31337
+bun script/smoke-anvil.ts
 ```
 
-The verified local smoke sequence is: contributor `faucet` → `approve` → `contribute`; anyone `activateProject`; creator `submitEvidence`; reviewer `approveMilestone`; anyone `finalizeMilestone`; creator `withdrawReleasedFunds`. Repeat milestone operations for milestone 2. The expected terminal values are `projectState = Completed`, `totalCreatorWithdrawn = fundingGoal`, and escrow token balance `0`.
+The smoke runner reads the real Anvil manifest, uses three distinct unlocked accounts, records every receipt in the ignored `deployments/anvil/smoke-report.json`, and asserts the terminal accounting. Its sequence is: contributor `faucet` → `approve` → `contribute`; anyone `activateProject`; creator `submitEvidence`; reviewer `approveMilestone`; anyone `finalizeMilestone`; creator `withdrawReleasedFunds`. It repeats milestone operations for milestone 2. The expected terminal values are `projectState = Completed`, `totalCreatorWithdrawn = fundingGoal`, and escrow token balance `0`.
 
 ## Deploy to Sepolia
 
-First confirm that the broadcaster address has Sepolia ETH and that the creator/reviewer addresses are correct. Then explicitly select Sepolia:
+Run the preflight gate first. It checks required variables, RPC chain ID, deployer balance, creator/reviewer separation, funding bounds, allocation conservation, increasing deadlines, and uint64 limits without printing the RPC URL or private key:
+
+```bash
+bun script/preflight-sepolia.ts
+```
+
+Only after it reports `"status": "ready"`, explicitly select Sepolia and broadcast:
 
 ```bash
 export EXPECTED_CHAIN_ID=11155111

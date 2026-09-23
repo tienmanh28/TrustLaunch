@@ -33,6 +33,7 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - Foundry deployment/export tooling đã được kiểm chứng bằng Anvil broadcast thật;
 - Sepolia Mode riêng với injected wallet, kiểm tra mạng, contract reads, transaction simulation, receipt tracking, explorer link và toàn bộ Phase 1 write action;
 - frontend risk tests cho sai mạng, từ chối ký, receipt reverted, thứ tự approve và fresh read sau reload.
+- deployment preflight/smoke automation local và GitHub Actions CI cho frontend cùng contracts.
 
 ### Mock hoặc mô phỏng
 
@@ -188,6 +189,8 @@ forge test
 ```
 
 Test suite gồm unit tests, fuzz case chạy 512 lần và stateful invariant tests. Xem [`contracts/README.md`](./contracts/README.md) để đọc luật Phase 1 đã chốt và lệnh kiểm thử.
+
+Trước mọi Sepolia broadcast, `bun script/preflight-sepolia.ts` phải báo `ready`. Mọi thay đổi deployment cũng phải pass automated Anvil runner được mô tả trong contracts README.
 
 ## Tài liệu
 

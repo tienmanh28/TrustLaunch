@@ -33,6 +33,7 @@ Blockchain is intended for custody, accounting, authorization, hashes, and state
 - Foundry deployment/export tooling verified against a real local Anvil broadcast;
 - a separate Sepolia Mode with injected-wallet connection, network checks, contract reads, transaction simulation, receipt tracking, explorer links, and every Phase 1 write action;
 - frontend risk tests for wrong network, rejected signatures, reverted receipts, approval ordering, and fresh reload reads.
+- local deployment preflight/smoke automation and GitHub Actions CI for frontend and contracts.
 
 ### Mocked or simulated
 
@@ -188,6 +189,8 @@ forge test
 ```
 
 The suite includes unit tests, 512-run fuzz cases, and stateful invariant tests. See [`contracts/README.md`](./contracts/README.md) for the approved Phase 1 rules and test commands.
+
+Before any Sepolia broadcast, `bun script/preflight-sepolia.ts` must report `ready`. Every deployment change must also pass the automated Anvil runner documented in the contracts README.
 
 ## Documentation
 
