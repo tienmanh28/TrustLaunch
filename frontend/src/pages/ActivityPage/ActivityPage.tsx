@@ -211,7 +211,7 @@ export const ActivityPage: React.FC = () => {
                   rel="noreferrer"
                   className="text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1 mt-0.5"
                 >
-                  <span>Tx: {truncateTxHash(item.txHash)}</span>
+                  <span>Demo Tx: {truncateTxHash(item.txHash)}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

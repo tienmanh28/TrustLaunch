@@ -16,6 +16,7 @@ import {
   Compass, 
   LayoutDashboard, 
   Activity, 
+  Radio,
   Menu, 
   X,
   Coins,
@@ -30,12 +31,14 @@ export const Header: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const isSepoliaMode = location.pathname === '/sepolia';
 
   const navLinks = [
     { label: 'Khám phá', path: '/explore', icon: <Compass className="w-4 h-4" /> },
     { label: 'Tạo dự án', path: '/create', icon: <PlusCircle className="w-4 h-4" /> },
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> }
+    { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> },
+    { label: 'Sepolia thật', path: '/sepolia', icon: <Radio className="w-4 h-4" /> }
   ];
 
   // Close dropdown on outside click
@@ -115,8 +118,18 @@ export const Header: React.FC = () => {
 
         {/* Action & Wallet Zone */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            to={isSepoliaMode ? '/explore' : '/sepolia'}
+            className={`hidden sm:inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold ${
+              isSepoliaMode
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300'
+            }`}
+          >
+            {isSepoliaMode ? 'Sepolia Mode' : 'Demo Mode'}
+          </Link>
           {/* Faucet Quick Button (Testnet Only) */}
-          {wallet.isConnected && (
+          {!isSepoliaMode && wallet.isConnected && (
             <button
               onClick={handleClaimFaucet}
               title="Nhận 1,000 Mock USDC để test các tính năng"
@@ -128,7 +141,7 @@ export const Header: React.FC = () => {
           )}
 
           {/* Wallet Button */}
-          {!wallet.isConnected ? (
+          {!isSepoliaMode && (!wallet.isConnected ? (
             <Button
               onClick={connectWallet}
               variant="primary"
@@ -236,15 +249,13 @@ export const Header: React.FC = () => {
                       </span>
                     </button>
 
-                    <a
-                      href={`https://sepolia.etherscan.io/address/${wallet.address}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <Link
+                      to="/sepolia"
                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                     >
                       <ExternalLink className="w-4 h-4 text-slate-400" />
-                      <span>Mở Etherscan Sepolia</span>
-                    </a>
+                      <span>Mở Sepolia Mode thật</span>
+                    </Link>
 
                     <button
                       onClick={() => {
@@ -260,7 +271,7 @@ export const Header: React.FC = () => {
                 </div>
               )}
             </div>
-          )}
+          ))}
 
           {/* Mobile Hamburger Button */}
           <button
@@ -294,7 +305,7 @@ export const Header: React.FC = () => {
             );
           })}
 
-          {wallet.isConnected && (
+          {!isSepoliaMode && wallet.isConnected && (
             <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs px-2 text-slate-500">
                 <span>Số dư ví:</span>

@@ -234,7 +234,7 @@ export const DashboardPage: React.FC = () => {
                         rel="noreferrer"
                         className="text-teal-600 hover:underline flex items-center gap-0.5"
                       >
-                        <span>Tx: {truncateTxHash(vote.txHash)}</span>
+                        <span>Demo Tx: {truncateTxHash(vote.txHash)}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
@@ -295,7 +295,7 @@ export const DashboardPage: React.FC = () => {
                             rel="noreferrer"
                             className="text-xs font-mono text-teal-600 hover:underline flex items-center gap-1"
                           >
-                            <span>Đã nhận Tx: {truncateTxHash(ref.claimTxHash)}</span>
+                            <span>Demo Tx đã nhận: {truncateTxHash(ref.claimTxHash)}</span>
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         )
@@ -355,7 +355,7 @@ export const DashboardPage: React.FC = () => {
                     rel="noreferrer"
                     className="text-teal-600 hover:underline flex items-center gap-0.5"
                   >
-                    <span>{truncateTxHash(tx.tx)}</span>
+                    <span>Demo Tx: {truncateTxHash(tx.tx)}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>

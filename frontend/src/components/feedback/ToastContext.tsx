@@ -65,16 +65,11 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               )}
               {toast.txHash && (
                 <div className="mt-1.5 flex items-center gap-1.5 text-xs font-mono text-teal-700 dark:text-teal-400">
-                  <span>Tx:</span>
-                  <a
-                    href={`https://sepolia.etherscan.io/tx/${toast.txHash}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:underline truncate max-w-[200px]"
-                  >
+                  <span>Demo Tx:</span>
+                  <span className="truncate max-w-[200px]">
                     {toast.txHash.slice(0, 10)}...{toast.txHash.slice(-6)}
-                  </a>
-                  <span className="text-[10px] text-slate-400">(Sepolia)</span>
+                  </span>
+                  <span className="text-[10px] text-slate-400">(không on-chain)</span>
                 </div>
               )}
             </div>

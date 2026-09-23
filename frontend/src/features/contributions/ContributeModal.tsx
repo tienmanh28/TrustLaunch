@@ -371,15 +371,9 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             </p>
             {txHash && (
               <div className="pt-2 text-xs font-mono text-teal-700 dark:text-teal-400">
-                <a
-                  href={`https://sepolia.etherscan.io/tx/${txHash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:underline"
-                >
-                  <span>Mã Tx: {txHash.slice(0, 10)}...{txHash.slice(-6)}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                <span className="inline-flex items-center gap-1">
+                  Demo Tx: {txHash.slice(0, 10)}...{txHash.slice(-6)} · không on-chain
+                </span>
               </div>
             )}
             <div className="pt-2">

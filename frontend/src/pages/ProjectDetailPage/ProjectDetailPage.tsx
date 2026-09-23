@@ -160,7 +160,7 @@ export const ProjectDetailPage: React.FC = () => {
           {/* Contract Address & External Links Strip */}
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-700 dark:text-slate-300">Escrow Contract:</span>
+              <span className="font-medium text-slate-700 dark:text-slate-300">Demo Escrow Address:</span>
               <span className="font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-900 dark:text-slate-100">
                 {truncateAddress(project.contractAddress, 8, 6)}
               </span>
@@ -177,7 +177,7 @@ export const ProjectDetailPage: React.FC = () => {
                 target="_blank"
                 rel="noreferrer"
                 className="p-1 text-slate-400 hover:text-teal-600 rounded inline-flex items-center gap-0.5"
-                title="Mở trên Etherscan Sepolia"
+                title="Demo address — không có explorer transaction"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -437,7 +437,7 @@ export const ProjectDetailPage: React.FC = () => {
                       rel="noreferrer"
                       className="text-teal-600 hover:underline flex items-center gap-0.5"
                     >
-                      <span>Tx: {act.txHash.slice(0, 8)}...</span>
+                      <span>Demo Tx: {act.txHash.slice(0, 8)}...</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>

@@ -22,7 +22,9 @@ export function calculatePercentage(part: number, total: number): number {
 }
 
 export function getExplorerUrl(identifier: string, type: 'tx' | 'address' = 'tx'): string {
-  return `https://sepolia.etherscan.io/${type}/${identifier}`;
+  void identifier;
+  void type;
+  return '#demo-mode-no-explorer';
 }
 
 export async function copyToClipboard(text: string): Promise<boolean> {

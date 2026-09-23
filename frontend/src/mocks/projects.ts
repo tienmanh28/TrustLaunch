@@ -51,7 +51,7 @@ Khoản vốn huy động được quản lý trực tiếp bằng smart contrac
           deliverables: [
             { label: 'GitHub Release v0.1.0', url: 'https://github.com/opentrace-protocol/core/releases/tag/v0.1.0' },
             { label: 'Test Report Codecov (98.4%)', url: 'https://github.com/opentrace-protocol/core/actions' },
-            { label: 'Sepolia Verified Contract', url: 'https://sepolia.etherscan.io' }
+            { label: '[Demo] Contract verification placeholder', url: '#demo-mode-no-explorer' }
           ],
           notes: 'Đã hoàn thành đúng hạn 1 ngày trước thời gian dự kiến.'
         },

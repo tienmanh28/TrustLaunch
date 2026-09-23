@@ -213,7 +213,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       rel="noreferrer"
                       className="font-mono text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
                     >
-                      <span>Tx: {truncateTxHash(ms.releaseTxHash)}</span>
+                      <span>Demo Tx: {truncateTxHash(ms.releaseTxHash)}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>

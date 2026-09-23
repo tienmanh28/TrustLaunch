@@ -1,0 +1,19 @@
+/// <reference types="vite/client" />
+
+import type {EIP1193Provider} from 'viem';
+
+declare global {
+  interface Window {
+    ethereum?: EIP1193Provider;
+  }
+}
+
+interface ImportMetaEnv {
+  readonly VITE_SEPOLIA_RPC_URL?: string;
+  readonly VITE_SEPOLIA_MOCK_USDC_ADDRESS?: string;
+  readonly VITE_SEPOLIA_ESCROW_ADDRESS?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
