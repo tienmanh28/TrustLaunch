@@ -1,0 +1,409 @@
+# TrustLaunch Roadmap
+
+**Status:** Proposed sequencing for one developer
+**Rule:** A phase is complete only when its acceptance criteria and tests pass. Planned features must remain labeled as planned in the UI.
+
+## Baseline: Current Repository
+
+The repository currently provides a polished React demo with mocked wallet, project, contribution, milestone, vote, release, refund, and activity state. It also contains locally tested Phase 1 Solidity source and Foundry tests. It has no Web3 frontend client, deployed address, deployment script, backend, database, or indexer; generated local ABIs are not committed.
+
+The roadmap intentionally progresses from a small escrow contract to optional economic and UX layers.
+
+## Phase 1 — Minimal Verifiable Milestone Escrow
+
+**Decision status:** Approved. **Implementation status:** contracts and local tests complete; testnet deployment and frontend integration remain. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
+
+### Objective
+
+Prove the central TrustLaunch claim with the smallest auditable testnet contract: assets are deposited, milestone evidence is committed, and funds move only through valid milestone decisions.
+
+### Features
+
+- one project per escrow deployment;
+- one supported mock ERC-20 asset;
+- immutable creator, deadlines, milestone allocations, and criteria hashes;
+- contribution accounting;
+- creator evidence hash/URI submission;
+- one deliberately simple decision authority selected before implementation;
+- pull-based creator withdrawal;
+- terminal refund mode and contributor pull refunds;
+- on-chain event history;
+- explicit Demo Mode versus On-chain Mode.
+
+### Smart contracts involved
+
+- `MilestoneEscrow`;
+- test-only `MockUSDC` (not protocol tokenomics).
+
+No factory, staking, NFT, DAO, vesting, upgrade proxy, or ERC-4337.
+
+### Frontend work
+
+- EIP-1193 wallet connection using a typed EVM client;
+- Sepolia configuration and wrong-network handling;
+- contract reads, simulation, writes, receipt tracking, and decoded errors;
+- real approve/contribute/evidence/finalize/withdraw/refund flows;
+- UI labels that distinguish browser simulation from testnet state.
+
+### Off-chain work
+
+- static deployment manifest containing chain ID, address, ABI version, and deployment transaction;
+- evidence upload may remain a simple URI input; the frontend computes a local hash;
+- no required backend or database.
+
+### Testing requirements
+
+- unit tests for every transition and permission;
+- revert tests for invalid state, deadline, zero amount, duplicate finalization, unauthorized release, and duplicate refund;
+- fuzz tests for contribution/refund amounts;
+- invariant tests for conservation, release bounds, and claim bounds;
+- frontend tests for wallet and transaction states;
+- one reproducible Sepolia smoke-test checklist.
+
+### Acceptance criteria
+
+- Contributor can approve and fund escrow with Mock USDC.
+- Received-token accounting equals actual supported-token balance changes.
+- Creator can submit a nonzero evidence commitment only for the active milestone.
+- Unauthorized wallet cannot submit creator evidence or withdraw released funds.
+- A valid decision can finalize a submitted milestone exactly once.
+- Invalid milestone transitions revert with typed custom errors.
+- Creator can withdraw no more than approved allocation.
+- Eligible contributor can claim refund once; ineligible or repeated claims revert.
+- `released + refundable/claimed + remaining balance` remains consistent with deposits under the supported token model.
+- Frontend reload reconstructs authoritative state from contract reads/events rather than `localStorage` financial state.
+- Foundry test suite and frontend build pass.
+
+### Mock components
+
+- project metadata and evidence file hosting may remain mock/static;
+- existing multi-project catalog can remain Demo Mode;
+- decision rule may use a designated test reviewer or minimal contributor threshold.
+
+### Real on-chain components
+
+- Mock USDC transfers;
+- contribution accounting;
+- evidence commitments;
+- milestone states;
+- release/refund settlement;
+- emitted events.
+
+## Phase 2 — Multi-project Registry and Event-driven Application
+
+### Objective
+
+Turn the single escrow proof into a coherent multi-project testnet application without changing its custody guarantees.
+
+### Features
+
+- canonical project registry/factory;
+- deterministic project identifiers;
+- metadata commitment/versioning policy;
+- multi-project discovery and portfolio;
+- indexed activity and project projections;
+- real transaction history.
+
+### Smart contracts involved
+
+- `ProjectRegistry` or minimal factory;
+- Phase 1 `MilestoneEscrow` implementation.
+
+### Frontend work
+
+- create-project flow deploys/registers an escrow;
+- project routes resolve canonical contract addresses;
+- list/detail/dashboard consume indexed data with RPC verification for critical balances;
+- paginated activity and robust empty/error/loading states.
+
+### Off-chain work
+
+- lightweight event indexer and database projection;
+- metadata/evidence upload service or IPFS pinning integration;
+- re-index-from-genesis command and schema versioning.
+
+### Testing requirements
+
+- factory/registry access and uniqueness tests;
+- integration tests across registry and escrow;
+- indexer replay/idempotency tests;
+- end-to-end create → fund → submit → settle flow.
+
+### Acceptance criteria
+
+- A user can create two independent projects and discover both from registry events.
+- Duplicate identifiers or invalid parameters are rejected deterministically.
+- One project's accounting cannot affect another project.
+- Deleting the local database and replaying events reconstructs the same projection.
+- Frontend direct links load the correct project after refresh.
+- Mock project data is visually and technically isolated from On-chain Mode.
+
+### Mock components
+
+- reviewer decisions remain the Phase 1 simplified mechanism;
+- moderation and notifications may be simulated.
+
+### Real on-chain components
+
+- project registration/deployment;
+- all escrow and milestone financial state;
+- event-derived project/activity history.
+
+## Phase 3 — Reviewer Registry, Reviews, and Bounded Staking
+
+### Objective
+
+Add accountable human review without mixing reviewer economics into escrow custody.
+
+### Features
+
+- reviewer registration and eligibility;
+- deposit, lock, unlock, and delayed unstake;
+- assigned review rounds and one effective review per reviewer;
+- separately funded reward pool;
+- separate principal/reward balances;
+- basic reviewer performance history;
+- no subjective slashing yet.
+
+### Smart contracts involved
+
+- `ReviewerStaking`;
+- `ReviewCoordinator`;
+- escrow integration through a narrow result interface.
+
+### Frontend work
+
+- reviewer dashboard;
+- stake/unstake and locked-balance views;
+- review assignment, evidence inspection, decision submission;
+- reward source and claim breakdown.
+
+### Off-chain work
+
+- reviewer profile metadata;
+- assignment assistance if selection cannot be fully deterministic;
+- conflict-of-interest declarations;
+- notifications for review deadlines.
+
+### Testing requirements
+
+- principal/reward accounting invariants;
+- lock/withdraw deadline fuzz tests;
+- duplicate review and ineligible reviewer reverts;
+- reward insolvency tests;
+- malicious token/reentrancy tests at external-call boundaries.
+
+### Acceptance criteria
+
+- Reviewer deposits 100 tokens and principal is recorded as 100.
+- Active review locks only its configured amount and blocks withdrawal of that amount.
+- A review can be submitted once per reviewer/round.
+- Finalization unlocks principal independently from rewards.
+- A 10-token reward produces 100 principal plus 10 reward when no slashing occurred.
+- New review rounds cannot promise rewards that are not funded.
+- Escrow accepts results only from its configured coordinator.
+
+### Mock components
+
+- reputation score may be an indexed heuristic;
+- reviewer identity remains off-chain/profile based;
+- rewards use a pre-funded demo pool.
+
+### Real on-chain components
+
+- stake principal and locks;
+- review round decisions/results;
+- funded reward liabilities and claims.
+
+## Phase 4 — Challenges, Objective Slashing, and Reputation
+
+### Objective
+
+Introduce a bounded dispute window and make selected reviewer faults economically accountable without claiming to automate subjective truth.
+
+### Features
+
+- challenge bond and deadline;
+- counter-evidence commitment;
+- explicit resolver model;
+- permissionless deterministic finalization;
+- objective slashing conditions;
+- event-derived reviewer/project reputation.
+
+### Smart contracts involved
+
+- extended `ReviewCoordinator` or a separate `DisputeResolver` if responsibilities warrant it;
+- `ReviewerStaking` slashing interface;
+- escrow challenge-window integration.
+
+### Frontend work
+
+- challenge creation and consequences;
+- evidence comparison;
+- countdowns and finalization eligibility;
+- reputation explanation rather than a context-free score.
+
+### Off-chain work
+
+- dispute evidence storage;
+- resolver/auditor workflow;
+- transparent reputation projection and methodology.
+
+### Testing requirements
+
+- deadline boundary tests;
+- challenge bond accounting;
+- no double resolution/slashing;
+- slashing never exceeds locked principal;
+- griefing and denial-of-service scenarios;
+- property tests for challenge/finalization exclusivity.
+
+### Acceptance criteria
+
+- An approval cannot release funds until its challenge window expires.
+- A valid challenge freezes only the affected milestone settlement.
+- A challenge can be resolved exactly once.
+- Losing/winning bond disposition follows a documented, tested rule.
+- Slashing occurs only for enumerated, provable conditions and never exceeds locked stake.
+- If no challenge is filed, anyone can finalize after the deadline.
+- Reputation can be recomputed entirely from canonical events plus documented off-chain inputs.
+
+### Mock components
+
+- final subjective arbitration may use a documented demo multisig;
+- unique-human/Sybil resistance remains experimental.
+
+### Real on-chain components
+
+- challenge bonds/windows;
+- dispute status;
+- bounded slashing and settlement outcome.
+
+## Phase 5 — Project Token Vesting and Limited Protocol Governance
+
+### Objective
+
+Demonstrate post-funding token distribution and narrowly scoped governance only after escrow/review accounting is stable.
+
+### Features
+
+- optional project ERC-20 token;
+- fixed allocations and linear/cliff vesting;
+- beneficiary claim dashboard;
+- governance for shared protocol parameters and treasury only;
+- timelocked parameter changes.
+
+### Smart contracts involved
+
+- project token for a documented use case;
+- `VestingVault` or factory;
+- governance/timelock contracts only if the governed surface is real.
+
+### Frontend work
+
+- vesting timeline, vested/releasable/released values;
+- claim flow;
+- proposal lifecycle and parameter diff view.
+
+### Off-chain work
+
+- proposal metadata and discussion links;
+- treasury reporting and governance indexing.
+
+### Testing requirements
+
+- vesting math fuzz tests across start/cliff/end boundaries;
+- total allocation conservation;
+- governance snapshot/quorum/timelock tests;
+- malicious proposal and unauthorized execution tests.
+
+### Acceptance criteria
+
+- Beneficiary cannot claim before the configured release condition.
+- Total released never exceeds funded allocation.
+- Anyone may trigger release only if assets always go to the beneficiary.
+- Governance cannot alter individual escrow balances or milestone results.
+- Parameter changes execute only after successful vote and timelock.
+- Token purpose, supply, reward source, treasury, and vesting assumptions are documented before deployment.
+
+### Mock components
+
+- market value and exchange listings are never simulated as guaranteed;
+- tokenomics may remain a labeled design proposal.
+
+### Real on-chain components
+
+- demo token balances and vesting claims;
+- narrowly scoped governance execution.
+
+## Phase 6 — Credentials, Advanced UX, and Research Lab
+
+### Objective
+
+Add portfolio differentiation without weakening the core protocol: verifiable credentials, optional account abstraction, and educational cryptography/consensus tools.
+
+### Features
+
+- achievement/reviewer attestations or non-transferable NFT credentials;
+- optional ERC-4337 gas sponsorship and batched calls;
+- hashing, signature, Merkle tree, PoW, PoS, and EVM transaction learning tools;
+- marketplace only for a legitimate transferable access/license asset, not reputation.
+
+### Smart contracts involved
+
+- `CredentialNFT` only if attestations cannot meet the use case;
+- optional attestation resolver;
+- optional smart-account/paymaster integration;
+- no custom consensus contract for PoW/PoS simulations.
+
+### Frontend work
+
+- credential verification and revocation display;
+- sponsored-transaction consent and fallback UX;
+- interactive research visualizations using browser workers for expensive computation;
+- explicit separation between educational simulations and protocol security.
+
+### Off-chain work
+
+- credential metadata and issuer policy;
+- paymaster sponsorship policy/monitoring;
+- educational datasets/content.
+
+### Testing requirements
+
+- credential authorization, non-transferability, and revocation tests;
+- signature/domain/replay tests;
+- paymaster abuse limits and fallback-path tests;
+- deterministic hash/Merkle vectors;
+- performance tests that keep PoW simulation off the UI thread.
+
+### Acceptance criteria
+
+- A credential can be independently verified and its issuer/purpose identified.
+- Reputation credentials cannot be sold or transferred.
+- Revoked credentials are clearly reported.
+- Sponsored operations are domain-bound, rate-limited, and fall back to normal wallet transactions.
+- Hash/signature tools match published test vectors.
+- PoW and PoS tools are labeled educational and do not claim to secure TrustLaunch.
+- Every optional feature links back to funding, verification, reputation, or education.
+
+### Mock components
+
+- PoW/PoS are local educational simulations;
+- sponsorship may use a testnet-only budget;
+- marketplace liquidity/pricing is not fabricated.
+
+### Real on-chain components
+
+- credentials/attestations where justified;
+- testnet account-abstraction operations where enabled;
+- all prior escrow, reviewer, challenge, vesting, and governance modules.
+
+## Cross-phase Delivery Rules
+
+- Never describe a roadmap item as implemented before code, tests, and a reproducible deployment exist.
+- Keep ABI and deployment manifests versioned with contract source.
+- Prefer immutable, narrowly scoped contracts; document any upgrade path and administrator.
+- Each phase adds threat-model entries and invariant tests before adding UI polish.
+- Do not reuse browser mock balances or random transaction hashes in On-chain Mode.
+- Preserve a deterministic Demo Mode for recruiter walkthroughs when testnet/RPC services are unavailable.
