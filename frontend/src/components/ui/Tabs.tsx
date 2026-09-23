@@ -22,12 +22,16 @@ export const Tabs: React.FC<TabsProps> = ({
 }) => {
   return (
     <div className={`border-b border-slate-200 dark:border-slate-800 ${className}`}>
-      <nav className="flex space-x-2 sm:space-x-4 overflow-x-auto no-scrollbar" aria-label="Tabs">
+      <nav className="flex space-x-2 sm:space-x-4 overflow-x-auto no-scrollbar" aria-label="Tabs" role="tablist">
         {tabs.map(tab => {
           const isActive = tab.id === activeTab;
           return (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => onChange(tab.id)}
               className={`flex items-center gap-2 py-3 px-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors duration-150 focus:outline-none ${
                 isActive

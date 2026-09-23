@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Project, Milestone, ProjectActivityEvent, UserVoteRecord, UserRefundRecord } from '../../types';
 import { MOCK_PROJECTS } from '../../mocks/projects';
-import { MOCK_USER_VOTES, MOCK_USER_REFUNDS, MOCK_USER_TRANSACTIONS } from '../../mocks/user';
+import { MOCK_USER_VOTES, MOCK_USER_REFUNDS } from '../../mocks/user';
 import { MOCK_GLOBAL_ACTIVITIES, GlobalActivityItem } from '../../mocks/activity';
 
 interface ProjectContextType {
@@ -153,6 +153,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const voteMilestone = (projectId: string, milestoneId: string, choice: 'APPROVE' | 'REJECT', voterAddress: string, weightUSDC: number) => {
     const txHash = generateTxHash();
+    const previousVote = userVotes.find(vote => vote.projectId === projectId && vote.milestoneId === milestoneId);
     
     setProjects(prev => prev.map(proj => {
       if (proj.id !== projectId) return proj;
@@ -172,9 +173,13 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
             ...ms,
             voting: {
               ...currentVoting,
-              votesFor: choice === 'APPROVE' ? currentVoting.votesFor + weightUSDC : currentVoting.votesFor,
-              votesAgainst: choice === 'REJECT' ? currentVoting.votesAgainst + weightUSDC : currentVoting.votesAgainst,
-              totalVoters: currentVoting.totalVoters + 1,
+              votesFor: Math.max(0, currentVoting.votesFor
+                - (previousVote?.choice === 'APPROVE' ? previousVote.votingWeightUSDC : 0)
+                + (choice === 'APPROVE' ? weightUSDC : 0)),
+              votesAgainst: Math.max(0, currentVoting.votesAgainst
+                - (previousVote?.choice === 'REJECT' ? previousVote.votingWeightUSDC : 0)
+                + (choice === 'REJECT' ? weightUSDC : 0)),
+              totalVoters: currentVoting.totalVoters + (previousVote ? 0 : 1),
               userVoted: choice === 'APPROVE' ? 'FOR' : 'AGAINST'
             }
           };
@@ -195,7 +200,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       timestamp: new Date().toLocaleString('vi-VN'),
       txHash,
       status: 'ACTIVE'
-    }, ...prev]);
+    }, ...prev.filter(vote => !(vote.projectId === projectId && vote.milestoneId === milestoneId))]);
 
     setGlobalActivities(prev => [{
       id: `g-${Date.now()}`,
@@ -268,7 +273,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setProjects(prev => prev.map(proj => {
       if (proj.id !== projectId) return proj;
       const targetMs = proj.milestones.find(m => m.id === milestoneId);
-      const amount = targetMs ? targetMs.amountUSDC : 0;
+      const amount = targetMs ? Math.min(targetMs.amountUSDC, proj.escrowBalanceUSDC) : 0;
       
       const newEscrow = Math.max(0, proj.escrowBalanceUSDC - amount);
       const newReleased = proj.totalReleasedUSDC + amount;
@@ -378,7 +383,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       status: 'CONFIRMED'
     }, ...prev]);
 
-    return { success: true, amount: refundedAmount, txHash };
+    return { success: refundedAmount > 0, amount: refundedAmount, txHash };
   };
 
   const createProject = (newProjectData: Omit<Project, 'id' | 'contractAddress' | 'totalRaisedUSDC' | 'totalReleasedUSDC' | 'escrowBalanceUSDC' | 'contributorsCount' | 'daysRemaining' | 'documents' | 'activities'>) => {

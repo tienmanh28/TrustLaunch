@@ -8,13 +8,11 @@ import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { 
-  Search, 
-  Filter, 
-  FolderSearch, 
-  AlertCircle, 
-  RefreshCw, 
-  SlidersHorizontal 
+import {
+  Search,
+  FolderSearch,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 
 type SortOption = 'newest' | 'most_funded' | 'highest_goal' | 'ending_soon';
@@ -23,14 +21,19 @@ export const ExplorePage: React.FC = () => {
   const { projects } = useProjects();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // URL state synchronization
-  const initialStatus = (searchParams.get('status') as ProjectStatus | 'ALL') || 'ALL';
-  const initialCategory = (searchParams.get('category') as ProjectCategory | 'ALL') || 'ALL';
-
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'ALL'>(initialStatus);
-  const [categoryFilter, setCategoryFilter] = useState<ProjectCategory | 'ALL'>(initialCategory);
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const statusFilter = (searchParams.get('status') as ProjectStatus | 'ALL') || 'ALL';
+  const categoryFilter = (searchParams.get('category') as ProjectCategory | 'ALL') || 'ALL';
+  const sortBy = (searchParams.get('sort') as SortOption) || 'newest';
+
+  const updateParam = (key: string, value: string, defaultValue = 'ALL') => {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value === defaultValue) next.delete(key);
+      else next.set(key, value);
+      return next;
+    });
+  };
 
   // Interactive demo states for testing loading and error states
   const [isLoading, setIsLoading] = useState(false);
@@ -101,9 +104,6 @@ export const ExplorePage: React.FC = () => {
 
   const resetFilters = () => {
     setSearchQuery('');
-    setStatusFilter('ALL');
-    setCategoryFilter('ALL');
-    setSortBy('newest');
     setSearchParams({});
   };
 
@@ -147,6 +147,7 @@ export const ExplorePage: React.FC = () => {
           <div className="md:col-span-5">
             <Input
               value={searchQuery}
+              aria-label="Tìm kiếm dự án"
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm dự án, công nghệ, từ khóa..."
               leftAddon={<Search className="w-4 h-4" />}
@@ -158,7 +159,8 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={statusOptions}
               value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value as any)}
+              aria-label="Lọc theo trạng thái"
+              onChange={e => updateParam('status', e.target.value)}
             />
           </div>
 
@@ -167,7 +169,8 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={categoryOptions}
               value={categoryFilter}
-              onChange={e => setCategoryFilter(e.target.value as any)}
+              aria-label="Lọc theo danh mục"
+              onChange={e => updateParam('category', e.target.value)}
             />
           </div>
 
@@ -176,7 +179,8 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={sortOptions}
               value={sortBy}
-              onChange={e => setSortBy(e.target.value as any)}
+              aria-label="Sắp xếp dự án"
+              onChange={e => updateParam('sort', e.target.value, 'newest')}
             />
           </div>
         </div>

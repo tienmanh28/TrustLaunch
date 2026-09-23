@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalProps {
@@ -21,6 +21,7 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = 'md'
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -31,6 +32,13 @@ export const Modal: React.FC<ModalProps> = ({
     if (isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+      const previouslyFocused = document.activeElement as HTMLElement | null;
+      requestAnimationFrame(() => modalRef.current?.focus());
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+        previouslyFocused?.focus();
+      };
     }
     return () => {
       document.body.style.overflow = '';
@@ -52,7 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-headline"
+      aria-labelledby={titleId}
       className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
     >
       {/* Backdrop */}
@@ -65,12 +73,13 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Modal Card */}
       <div
         ref={modalRef}
+        tabIndex={-1}
         className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden z-10 my-auto flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200`}
       >
         {/* Header */}
         <div className="flex items-start justify-between p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div>
-            <h2 id="modal-headline" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {title}
             </h2>
             {description && (

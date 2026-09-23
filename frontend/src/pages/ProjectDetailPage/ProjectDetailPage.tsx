@@ -388,9 +388,11 @@ export const ProjectDetailPage: React.FC = () => {
                         <p className="text-xs text-slate-400 mt-0.5">{doc.fileSize} · Cập nhật: {doc.updatedAt}</p>
                       </div>
                     </div>
-                    <Button variant="subtle" size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                      Xem PDF
-                    </Button>
+                    <a href={doc.url} target="_blank" rel="noreferrer">
+                      <Button variant="subtle" size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
+                        Xem PDF
+                      </Button>
+                    </a>
                   </div>
                 ))}
               </div>

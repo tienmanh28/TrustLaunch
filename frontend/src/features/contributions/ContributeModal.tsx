@@ -7,12 +7,11 @@ import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { formatUSDC } from '../../utils/format';
-import { 
+import {
   AlertTriangle, 
   CheckCircle2, 
   XCircle, 
   Clock, 
-  ShieldCheck, 
   Coins, 
   ArrowRight,
   RefreshCw,
@@ -30,7 +29,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
   onClose,
   project
 }) => {
-  const { wallet, deductUSDC } = useWallet();
+  const { wallet, connectWallet, switchNetwork, claimFaucetUSDC, deductUSDC } = useWallet();
   const { contributeToProject } = useProjects();
   const { addToast } = useToast();
 
@@ -41,6 +40,13 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
   const [txHash, setTxHash] = useState<string>('');
 
   const numericAmount = parseFloat(amountInput) || 0;
+  const amountError = numericAmount < project.minContributionUSDC
+    ? `Số tiền tối thiểu là ${formatUSDC(project.minContributionUSDC)} USDC.`
+    : numericAmount > project.maxContributionUSDC
+      ? `Số tiền tối đa là ${formatUSDC(project.maxContributionUSDC)} USDC.`
+      : numericAmount > wallet.balanceUSDC
+        ? 'Số dư Mock USDC không đủ.'
+        : '';
 
   // Determine current active effective state based on real environment or manual testing override
   const getComputedState = (): ContributionTxState => {
@@ -59,6 +65,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
   };
 
   const handleApprove = () => {
+    if (amountError) return;
     setIsApproving(true);
     setTimeout(() => {
       setIsApproving(false);
@@ -72,6 +79,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
   };
 
   const handleConfirmContribute = () => {
+    if (amountError || !isApproved) return;
     // Transition to AWAITING_SIGNATURE
     setTxState('AWAITING_SIGNATURE');
 
@@ -102,6 +110,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
   const resetModal = () => {
     setTxState('IDLE');
     setTxHash('');
+    setIsApproved(false);
     onClose();
   };
 
@@ -207,6 +216,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   placeholder="Nhập số tiền..."
                   className="font-mono text-base font-semibold pr-16"
                   rightAddon={<span className="text-xs font-mono text-slate-400 font-bold">USDC</span>}
+                  errorMessage={amountError || undefined}
                 />
               </div>
             </div>
@@ -241,7 +251,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   variant={isApproved ? 'subtle' : 'outline'}
                   onClick={handleApprove}
                   isLoading={isApproving}
-                  disabled={isApproved}
+                  disabled={isApproved || Boolean(amountError)}
                 >
                   {isApproved ? '✓ Đã Approve' : '1. Approve USDC'}
                 </Button>
@@ -249,7 +259,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                 <Button
                   variant="primary"
                   onClick={handleConfirmContribute}
-                  disabled={!isApproved || numericAmount <= 0}
+                  disabled={!isApproved || Boolean(amountError)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                 >
                   2. Xác nhận Góp vốn
@@ -269,7 +279,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Vui lòng kết nối ví thử nghiệm Sepolia để tương tác với hợp đồng ký quỹ Escrow của dự án.
             </p>
-            <Button variant="primary" onClick={() => wallet.isConnected = true}>
+            <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }}>
               Kết nối ví ngay
             </Button>
           </div>
@@ -285,7 +295,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Smart contract của TrustLaunch chỉ hoạt động trên mạng <strong>Ethereum Sepolia Testnet</strong>. Bạn hiện đang ở mạng khác.
             </p>
-            <Button variant="primary" onClick={() => wallet.isCorrectNetwork = true}>
+            <Button variant="primary" onClick={() => { switchNetwork('Sepolia'); setTxState('IDLE'); }}>
               Chuyển sang mạng Sepolia
             </Button>
           </div>
@@ -301,7 +311,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Số dư hiện tại của bạn là {formatUSDC(wallet.balanceUSDC)} Mock USDC, không đủ để thực hiện khoản góp {numericAmount} USDC.
             </p>
-            <Button variant="primary" onClick={() => wallet.balanceUSDC += 1000}>
+            <Button variant="primary" onClick={() => { claimFaucetUSDC(1000); setTxState('IDLE'); }}>
               Nhận thêm 1,000 Mock USDC (Faucet)
             </Button>
           </div>
