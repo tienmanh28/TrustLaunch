@@ -1,0 +1,378 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+import {IERC20} from "./interfaces/IERC20.sol";
+import {SafeTransferLib} from "./libraries/SafeTransferLib.sol";
+import {ReentrancyGuard} from "./libraries/ReentrancyGuard.sol";
+
+/// @notice Phase 1 TrustLaunch escrow. One immutable contract represents one project.
+contract MilestoneEscrow is ReentrancyGuard {
+    using SafeTransferLib for IERC20;
+
+    uint256 public constant MAX_EVIDENCE_URI_LENGTH = 256;
+
+    enum ProjectState {
+        Funding,
+        Active,
+        Refundable,
+        Completed
+    }
+
+    enum MilestoneState {
+        Pending,
+        InProgress,
+        Submitted,
+        Approved,
+        Rejected,
+        Released,
+        Failed
+    }
+
+    enum RefundReason {
+        FundingFailed,
+        CreatorMissedDeadline,
+        ReviewerRejectedTwice,
+        ReviewerTimedOutTwice,
+        CreatorMissedRetry
+    }
+
+    struct MilestoneInput {
+        uint256 allocation;
+        uint64 submissionDeadline;
+        bytes32 criteriaHash;
+    }
+
+    struct Milestone {
+        uint256 allocation;
+        uint64 submissionDeadline;
+        uint64 reviewDeadline;
+        uint64 retryDeadline;
+        uint8 rejectionCount;
+        bytes32 criteriaHash;
+        bytes32 evidenceHash;
+        string evidenceURI;
+        MilestoneState state;
+    }
+
+    IERC20 public immutable fundingToken;
+    address public immutable creator;
+    address public immutable reviewer;
+    uint256 public immutable fundingGoal;
+    uint64 public immutable fundingDeadline;
+    uint64 public immutable reviewPeriod;
+    uint64 public immutable retryPeriod;
+
+    ProjectState public projectState;
+    uint256 public currentMilestoneId;
+    uint256 public totalContributed;
+    uint256 public totalReleaseCredited;
+    uint256 public creatorWithdrawable;
+    uint256 public totalCreatorWithdrawn;
+    uint256 public refundPool;
+    uint256 public remainingRefundPool;
+    uint256 public remainingRefundPrincipal;
+    uint256 public totalRefunded;
+
+    mapping(address => uint256) public contributions;
+    mapping(address => bool) public refundClaimed;
+    Milestone[] private milestones;
+
+    error ZeroAddress();
+    error InvalidRoleConfiguration();
+    error InvalidFundingConfiguration();
+    error InvalidMilestoneConfiguration(uint256 milestoneId);
+    error InvalidMilestoneId(uint256 milestoneId);
+    error InvalidProjectState(ProjectState expected, ProjectState actual);
+    error InvalidMilestoneState(uint256 milestoneId, MilestoneState actual);
+    error FundingClosed();
+    error FundingGoalNotReached();
+    error FundingGoalExceeded();
+    error ZeroAmountReceived();
+    error Unauthorized();
+    error DeadlineNotReached();
+    error DeadlinePassed();
+    error InvalidEvidence();
+    error RetryUnavailable();
+    error NothingToWithdraw();
+    error NothingToRefund();
+    error RefundAlreadyClaimed();
+
+    event ContributionReceived(address indexed contributor, uint256 requestedAmount, uint256 receivedAmount);
+    event ProjectActivated(uint256 fundedAmount, uint256 activatedAt);
+    event EvidenceSubmitted(
+        uint256 indexed milestoneId,
+        uint8 indexed attempt,
+        bytes32 evidenceHash,
+        string evidenceURI,
+        uint256 reviewDeadline
+    );
+    event MilestoneDecisionRecorded(uint256 indexed milestoneId, bool approved, uint8 rejectionCount);
+    event MilestoneFinalized(uint256 indexed milestoneId, uint256 releaseCredit);
+    event ProjectMadeRefundable(RefundReason indexed reason, uint256 refundPool);
+    event CreatorWithdrawal(address indexed creator, uint256 amount);
+    event RefundClaimed(address indexed contributor, uint256 principal, uint256 amount);
+
+    constructor(
+        IERC20 fundingToken_,
+        address creator_,
+        address reviewer_,
+        uint256 fundingGoal_,
+        uint64 fundingDeadline_,
+        uint64 reviewPeriod_,
+        uint64 retryPeriod_,
+        MilestoneInput[] memory milestoneInputs
+    ) {
+        if (address(fundingToken_) == address(0) || creator_ == address(0) || reviewer_ == address(0)) {
+            revert ZeroAddress();
+        }
+        if (creator_ == reviewer_) revert InvalidRoleConfiguration();
+        if (
+            fundingGoal_ == 0 || fundingGoal_ > type(uint128).max || fundingDeadline_ <= block.timestamp
+                || reviewPeriod_ == 0 || retryPeriod_ == 0
+        ) revert InvalidFundingConfiguration();
+        if (milestoneInputs.length == 0) revert InvalidFundingConfiguration();
+
+        fundingToken = fundingToken_;
+        creator = creator_;
+        reviewer = reviewer_;
+        fundingGoal = fundingGoal_;
+        fundingDeadline = fundingDeadline_;
+        reviewPeriod = reviewPeriod_;
+        retryPeriod = retryPeriod_;
+
+        uint256 totalAllocation;
+        uint64 previousDeadline = fundingDeadline_;
+        for (uint256 i; i < milestoneInputs.length; ++i) {
+            MilestoneInput memory input = milestoneInputs[i];
+            if (
+                input.allocation == 0 || input.criteriaHash == bytes32(0)
+                    || input.submissionDeadline <= previousDeadline
+            ) revert InvalidMilestoneConfiguration(i);
+
+            totalAllocation += input.allocation;
+            previousDeadline = input.submissionDeadline;
+            milestones.push(
+                Milestone({
+                    allocation: input.allocation,
+                    submissionDeadline: input.submissionDeadline,
+                    reviewDeadline: 0,
+                    retryDeadline: 0,
+                    rejectionCount: 0,
+                    criteriaHash: input.criteriaHash,
+                    evidenceHash: bytes32(0),
+                    evidenceURI: "",
+                    state: MilestoneState.Pending
+                })
+            );
+        }
+        if (totalAllocation != fundingGoal_) revert InvalidFundingConfiguration();
+    }
+
+    function milestoneCount() external view returns (uint256) {
+        return milestones.length;
+    }
+
+    function getMilestone(uint256 milestoneId) external view returns (Milestone memory) {
+        if (milestoneId >= milestones.length) revert InvalidMilestoneId(milestoneId);
+        return milestones[milestoneId];
+    }
+
+    function contribute(uint256 requestedAmount) external nonReentrant {
+        _requireProjectState(ProjectState.Funding);
+        if (block.timestamp > fundingDeadline) revert FundingClosed();
+        if (totalContributed == fundingGoal) revert FundingGoalExceeded();
+        if (requestedAmount == 0) revert ZeroAmountReceived();
+
+        uint256 balanceBefore = fundingToken.safeBalanceOf(address(this));
+        fundingToken.safeTransferFrom(msg.sender, address(this), requestedAmount);
+        uint256 balanceAfter = fundingToken.safeBalanceOf(address(this));
+        uint256 received = balanceAfter - balanceBefore;
+
+        if (received == 0) revert ZeroAmountReceived();
+        if (totalContributed + received > fundingGoal) revert FundingGoalExceeded();
+
+        contributions[msg.sender] += received;
+        totalContributed += received;
+        emit ContributionReceived(msg.sender, requestedAmount, received);
+    }
+
+    function activateProject() external {
+        _requireProjectState(ProjectState.Funding);
+        if (totalContributed != fundingGoal) revert FundingGoalNotReached();
+
+        projectState = ProjectState.Active;
+        milestones[0].state = MilestoneState.InProgress;
+        emit ProjectActivated(totalContributed, block.timestamp);
+    }
+
+    function triggerFundingRefund() external {
+        _requireProjectState(ProjectState.Funding);
+        if (block.timestamp <= fundingDeadline) revert DeadlineNotReached();
+        if (totalContributed == fundingGoal) revert FundingGoalExceeded();
+        _enterRefundable(RefundReason.FundingFailed);
+    }
+
+    function submitEvidence(uint256 milestoneId, bytes32 evidenceHash, string calldata evidenceURI) external {
+        if (msg.sender != creator) revert Unauthorized();
+        _requireCurrentActiveMilestone(milestoneId);
+        if (
+            evidenceHash == bytes32(0) || bytes(evidenceURI).length == 0
+                || bytes(evidenceURI).length > MAX_EVIDENCE_URI_LENGTH
+        ) {
+            revert InvalidEvidence();
+        }
+
+        Milestone storage milestone = milestones[milestoneId];
+        if (milestone.state == MilestoneState.InProgress) {
+            if (block.timestamp > milestone.submissionDeadline) revert DeadlinePassed();
+        } else if (milestone.state == MilestoneState.Rejected) {
+            if (milestone.rejectionCount != 1 || block.timestamp > milestone.retryDeadline) revert RetryUnavailable();
+        } else {
+            revert InvalidMilestoneState(milestoneId, milestone.state);
+        }
+
+        milestone.evidenceHash = evidenceHash;
+        milestone.evidenceURI = evidenceURI;
+        milestone.reviewDeadline = uint64(block.timestamp + reviewPeriod);
+        milestone.retryDeadline = 0;
+        milestone.state = MilestoneState.Submitted;
+
+        emit EvidenceSubmitted(
+            milestoneId, milestone.rejectionCount + 1, evidenceHash, evidenceURI, milestone.reviewDeadline
+        );
+    }
+
+    function approveMilestone(uint256 milestoneId) external {
+        if (msg.sender != reviewer) revert Unauthorized();
+        _requireCurrentActiveMilestone(milestoneId);
+        Milestone storage milestone = milestones[milestoneId];
+        if (milestone.state != MilestoneState.Submitted) revert InvalidMilestoneState(milestoneId, milestone.state);
+        if (block.timestamp > milestone.reviewDeadline) revert DeadlinePassed();
+
+        milestone.state = MilestoneState.Approved;
+        emit MilestoneDecisionRecorded(milestoneId, true, milestone.rejectionCount);
+    }
+
+    function rejectMilestone(uint256 milestoneId) external {
+        if (msg.sender != reviewer) revert Unauthorized();
+        _requireCurrentActiveMilestone(milestoneId);
+        Milestone storage milestone = milestones[milestoneId];
+        if (milestone.state != MilestoneState.Submitted) revert InvalidMilestoneState(milestoneId, milestone.state);
+        if (block.timestamp > milestone.reviewDeadline) revert DeadlinePassed();
+
+        _recordRejection(milestoneId, RefundReason.ReviewerRejectedTwice);
+    }
+
+    function processMilestoneTimeout(uint256 milestoneId) external {
+        _requireCurrentActiveMilestone(milestoneId);
+        Milestone storage milestone = milestones[milestoneId];
+
+        if (milestone.state == MilestoneState.InProgress) {
+            if (block.timestamp <= milestone.submissionDeadline) revert DeadlineNotReached();
+            milestone.state = MilestoneState.Failed;
+            _enterRefundable(RefundReason.CreatorMissedDeadline);
+            return;
+        }
+
+        if (milestone.state == MilestoneState.Submitted) {
+            if (block.timestamp <= milestone.reviewDeadline) revert DeadlineNotReached();
+            _recordRejection(milestoneId, RefundReason.ReviewerTimedOutTwice);
+            return;
+        }
+
+        if (milestone.state == MilestoneState.Rejected) {
+            if (block.timestamp <= milestone.retryDeadline) revert DeadlineNotReached();
+            milestone.state = MilestoneState.Failed;
+            _enterRefundable(RefundReason.CreatorMissedRetry);
+            return;
+        }
+
+        revert InvalidMilestoneState(milestoneId, milestone.state);
+    }
+
+    function finalizeMilestone(uint256 milestoneId) external {
+        _requireCurrentActiveMilestone(milestoneId);
+        Milestone storage milestone = milestones[milestoneId];
+        if (milestone.state != MilestoneState.Approved) revert InvalidMilestoneState(milestoneId, milestone.state);
+
+        milestone.state = MilestoneState.Released;
+        totalReleaseCredited += milestone.allocation;
+        creatorWithdrawable += milestone.allocation;
+        emit MilestoneFinalized(milestoneId, milestone.allocation);
+
+        if (milestoneId + 1 == milestones.length) {
+            projectState = ProjectState.Completed;
+        } else {
+            currentMilestoneId = milestoneId + 1;
+            milestones[currentMilestoneId].state = MilestoneState.InProgress;
+        }
+    }
+
+    function withdrawReleasedFunds() external nonReentrant {
+        if (msg.sender != creator) revert Unauthorized();
+        uint256 amount = creatorWithdrawable;
+        if (amount == 0) revert NothingToWithdraw();
+
+        creatorWithdrawable = 0;
+        totalCreatorWithdrawn += amount;
+        fundingToken.safeTransfer(creator, amount);
+        emit CreatorWithdrawal(creator, amount);
+    }
+
+    function claimRefund() external nonReentrant {
+        _requireProjectState(ProjectState.Refundable);
+        if (refundClaimed[msg.sender]) revert RefundAlreadyClaimed();
+        uint256 principal = contributions[msg.sender];
+        if (principal == 0) revert NothingToRefund();
+
+        uint256 amount;
+        if (principal == remainingRefundPrincipal) {
+            amount = remainingRefundPool;
+        } else {
+            amount = (remainingRefundPool * principal) / remainingRefundPrincipal;
+        }
+
+        refundClaimed[msg.sender] = true;
+        remainingRefundPrincipal -= principal;
+        remainingRefundPool -= amount;
+        totalRefunded += amount;
+        fundingToken.safeTransfer(msg.sender, amount);
+        emit RefundClaimed(msg.sender, principal, amount);
+    }
+
+    function _recordRejection(uint256 milestoneId, RefundReason terminalReason) internal {
+        Milestone storage milestone = milestones[milestoneId];
+        unchecked {
+            ++milestone.rejectionCount;
+        }
+        emit MilestoneDecisionRecorded(milestoneId, false, milestone.rejectionCount);
+
+        if (milestone.rejectionCount == 1) {
+            milestone.state = MilestoneState.Rejected;
+            milestone.retryDeadline = uint64(block.timestamp + retryPeriod);
+        } else {
+            milestone.state = MilestoneState.Failed;
+            _enterRefundable(terminalReason);
+        }
+    }
+
+    function _enterRefundable(RefundReason reason) internal {
+        projectState = ProjectState.Refundable;
+        refundPool = totalContributed - totalReleaseCredited;
+        remainingRefundPool = refundPool;
+        remainingRefundPrincipal = totalContributed;
+        emit ProjectMadeRefundable(reason, refundPool);
+    }
+
+    function _requireProjectState(ProjectState expected) internal view {
+        if (projectState != expected) revert InvalidProjectState(expected, projectState);
+    }
+
+    function _requireCurrentActiveMilestone(uint256 milestoneId) internal view {
+        _requireProjectState(ProjectState.Active);
+        if (milestoneId >= milestones.length) revert InvalidMilestoneId(milestoneId);
+        if (milestoneId != currentMilestoneId) {
+            revert InvalidMilestoneState(milestoneId, milestones[milestoneId].state);
+        }
+    }
+}

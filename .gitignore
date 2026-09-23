@@ -2,6 +2,9 @@ node_modules/
 build/
 dist/
 coverage/
+contracts/cache/
+contracts/out/
+contracts/broadcast/
 .DS_Store
 *.log
 .env*
