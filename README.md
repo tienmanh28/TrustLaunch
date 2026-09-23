@@ -6,7 +6,7 @@ English | [Tiếng Việt](./README.vi.md)
 
 TrustLaunch is an educational and portfolio project exploring how milestone escrow can make project and research funding more transparent. Contributors should not need to release an entire budget before agreed work is reviewed; creators should have explicit delivery stages; and every settlement-critical transition should eventually be auditable on an EVM network.
 
-> **Current status:** React frontend demo plus a locally tested Phase 1 Solidity core. `MockUSDC` and `MilestoneEscrow` are implemented and tested with Foundry, but they are not deployed and the frontend is not connected to them. Browser wallet, transaction, voting, release, and refund flows remain simulations.
+> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts, reproducible Foundry deployment, Anvil smoke flow, and a separate viem-powered Sepolia Mode are implemented locally. No Sepolia deployment exists yet because RPC, deployer key, reviewer address, and test ETH are not configured; Phase 1 is therefore not complete.
 
 ## Why TrustLaunch?
 
@@ -30,6 +30,9 @@ Blockchain is intended for custody, accounting, authorization, hashes, and state
 - route-level code splitting.
 - a self-contained Foundry workspace with six-decimal `MockUSDC` and `MilestoneEscrow`;
 - unit, fuzz, and stateful invariant tests for Phase 1 accounting and liveness exits.
+- Foundry deployment/export tooling verified against a real local Anvil broadcast;
+- a separate Sepolia Mode with injected-wallet connection, network checks, contract reads, transaction simulation, receipt tracking, explorer links, and every Phase 1 write action;
+- frontend risk tests for wrong network, rejected signatures, reverted receipts, approval ordering, and fresh reload reads.
 
 ### Mocked or simulated
 
@@ -39,24 +42,26 @@ Blockchain is intended for custody, accounting, authorization, hashes, and state
 - evidence submission, milestone voting, release, termination, and refund;
 - contract addresses, transaction hashes, events, explorer links, and transaction history.
 
-### Implemented locally, not deployed or integrated
+### Implemented locally, not yet verified on Sepolia
 
 - all-or-nothing ERC-20 funding with actual-received accounting;
 - immutable creator, designated reviewer, milestone allocations, criteria hashes, and deadlines;
 - sequential evidence submission, approve/reject, one retry, and permissionless timeout processing;
 - pull-based creator withdrawals and pro-rata refunds of never-released escrow;
 - custom errors, lifecycle events, safe token calls, and reentrancy guards.
+- deployment manifest/ABI export from real Foundry broadcast receipts;
+- frontend flows for faucet, approve, contribute, activate, evidence, approve/reject, timeout, finalize, withdraw, and refund.
 
 ### Planned
 
-- deployment of `MilestoneEscrow` and Mock USDC to an EVM testnet;
-- real wallet/contract integration and event indexing;
+- deployment and source verification of `MilestoneEscrow` and Mock USDC on Sepolia;
+- live Sepolia end-to-end smoke tests and later event indexing;
 - reviewer/curator staking, review rounds, challenges, and reputation;
 - optional project-token vesting and limited governance;
 - evidence signatures/attestations and justified credentials;
 - optional account abstraction and educational PoW/PoS tools.
 
-No public deployment, deployment script/manifest, frontend Web3 integration, backend, database, or indexer exists yet. Build artifacts are local and Git-ignored.
+No public deployment, Sepolia address/transaction/manifest, backend, database, or indexer exists yet. The deployment script and Web3 integration exist locally; they must not be described as live until a real Sepolia broadcast and browser smoke test succeed.
 
 ## Repository Structure
 
@@ -122,11 +127,12 @@ Users will still need to trust evidence availability, reviewer competence and in
 
 | Current | Planned |
 |---|---|
-| React, TypeScript, Vite | Typed EVM frontend client |
-| Tailwind CSS | EIP-1193 + typed EVM client |
-| React Router | Sepolia deployments |
-| React Context + `localStorage` | Event indexer and optional evidence storage |
-| Solidity 0.8.30 and Foundry | Contract ABI/deployment manifests |
+| React, TypeScript, Vite | Event indexer and evidence storage |
+| Tailwind CSS | Multi-project on-chain discovery |
+| React Router | Deployment registry |
+| React Context + `localStorage` in Demo Mode | Indexed on-chain views |
+| viem + EIP-1193 | Account abstraction experiments |
+| Solidity 0.8.30 and Foundry | Later reviewer mechanisms |
 
 The Solidity core currently uses Solidity 0.8.30 and Foundry. It is self-contained and does not require an external Solidity library dependency.
 
@@ -148,11 +154,21 @@ Build and type-check:
 
 ```bash
 bun run lint
+bun run test
 bun run build
 bun run preview
 ```
 
 `bun run lint` currently runs `tsc --noEmit`; ESLint is not configured.
+
+## Demo Mode and Sepolia Mode
+
+- All existing catalog, dashboard, and project pages are explicitly **Demo Mode** and use browser mock state.
+- `/sepolia` is explicitly **Sepolia Mode**. It never invents contract addresses or transaction hashes and reconstructs financial state from RPC reads after reload.
+- Sepolia Mode stays in an unconfigured state until a real deployment provides `VITE_SEPOLIA_MOCK_USDC_ADDRESS` and `VITE_SEPOLIA_ESCROW_ADDRESS` in `frontend/.env.local`. `VITE_SEPOLIA_RPC_URL` is optional when a public transport is acceptable.
+- Never place a deployer private key in a `VITE_` variable or any frontend file.
+
+Roles are immutable: the creator submits evidence and withdraws credited releases; the designated reviewer approves/rejects; contributors fund and claim eligible refunds; activation, finalization, and timeout processing are permissionless.
 
 ## Tests
 

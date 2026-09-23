@@ -5,13 +5,13 @@
 
 ## Baseline: Current Repository
 
-The repository currently provides a polished React demo with mocked wallet, project, contribution, milestone, vote, release, refund, and activity state. It also contains locally tested Phase 1 Solidity source and Foundry tests. It has no Web3 frontend client, deployed address, deployment script, backend, database, or indexer; generated local ABIs are not committed.
+The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, and an Anvil-verified success flow. It has no Sepolia deployment/address, completed browser-to-Sepolia smoke test, backend, database, or indexer.
 
 The roadmap intentionally progresses from a small escrow contract to optional economic and UX layers.
 
 ## Phase 1 — Minimal Verifiable Milestone Escrow
 
-**Decision status:** Approved. **Implementation status:** contracts and local tests complete; testnet deployment and frontend integration remain. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
+**Decision status:** Approved. **Implementation status:** contracts, deployment tooling, Anvil smoke flow, and frontend integration code are complete locally; Sepolia deployment and live browser verification remain. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
 
 ### Objective
 

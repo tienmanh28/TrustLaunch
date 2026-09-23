@@ -6,7 +6,7 @@
 
 TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
 
-> **Trạng thái hiện tại:** React frontend demo cùng Solidity core Phase 1 đã được kiểm thử local. `MockUSDC` và `MilestoneEscrow` đã được triển khai và test bằng Foundry nhưng chưa deploy, frontend cũng chưa kết nối với chúng. Các luồng wallet, transaction, voting, release và refund trong trình duyệt vẫn là mô phỏng.
+> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts, Foundry deployment có thể chạy lại, Anvil smoke flow và Sepolia Mode riêng dùng viem đã được triển khai local. Chưa có deployment Sepolia vì môi trường thiếu RPC, deployer key, reviewer address và test ETH; do đó Phase 1 chưa hoàn thành.
 
 ## Vì sao có TrustLaunch?
 
@@ -30,6 +30,9 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - code splitting theo route.
 - Foundry workspace tự chứa với `MockUSDC` sáu decimals và `MilestoneEscrow`;
 - unit, fuzz và stateful invariant tests cho accounting và liveness exit của Phase 1.
+- Foundry deployment/export tooling đã được kiểm chứng bằng Anvil broadcast thật;
+- Sepolia Mode riêng với injected wallet, kiểm tra mạng, contract reads, transaction simulation, receipt tracking, explorer link và toàn bộ Phase 1 write action;
+- frontend risk tests cho sai mạng, từ chối ký, receipt reverted, thứ tự approve và fresh read sau reload.
 
 ### Mock hoặc mô phỏng
 
@@ -39,24 +42,26 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - evidence submission, milestone voting, release, termination và refund;
 - contract address, transaction hash, event, explorer link và transaction history.
 
-### Đã triển khai local, chưa deploy hoặc tích hợp
+### Đã triển khai local, chưa kiểm chứng trên Sepolia
 
 - all-or-nothing ERC-20 funding với actual-received accounting;
 - creator, designated reviewer, milestone allocation, criteria hash và deadline bất biến;
 - evidence submission tuần tự, approve/reject, một lần retry và permissionless timeout processing;
 - pull-based creator withdrawal và pro-rata refund của phần escrow chưa release;
 - custom error, lifecycle event, safe token call và reentrancy guard.
+- xuất deployment manifest/ABI từ Foundry broadcast receipt thật;
+- frontend flow cho faucet, approve, contribute, activate, evidence, approve/reject, timeout, finalize, withdraw và refund.
 
 ### Dự kiến
 
-- deploy `MilestoneEscrow` và Mock USDC lên EVM testnet;
-- wallet/contract integration thật và event indexing;
+- deploy và verify source `MilestoneEscrow` cùng Mock USDC trên Sepolia;
+- live Sepolia end-to-end smoke tests và event indexing ở phase sau;
 - reviewer/curator staking, review round, challenge và reputation;
 - project-token vesting và governance giới hạn nếu có lý do phù hợp;
 - evidence signature/attestation và credential có mục đích rõ ràng;
 - account abstraction tùy chọn và công cụ giáo dục PoW/PoS.
 
-Hiện chưa có public deployment, deployment script/manifest, frontend Web3 integration, backend, database hoặc indexer. Build artifact chỉ tồn tại local và bị Git ignore.
+Hiện chưa có public deployment, Sepolia address/transaction/manifest, backend, database hoặc indexer. Deployment script và Web3 integration đã có local; không được mô tả là đang chạy thật cho tới khi Sepolia broadcast và browser smoke test thành công.
 
 ## Cấu trúc repository
 
@@ -122,11 +127,12 @@ Người dùng vẫn phải tin vào khả năng truy cập evidence, năng lự
 
 | Hiện tại | Dự kiến |
 |---|---|
-| React, TypeScript, Vite | Typed EVM frontend client |
-| Tailwind CSS | EIP-1193 + typed EVM client |
-| React Router | Sepolia deployments |
-| React Context + `localStorage` | Event indexer và evidence storage tùy chọn |
-| Solidity 0.8.30 và Foundry | Contract ABI/deployment manifest |
+| React, TypeScript, Vite | Event indexer và evidence storage |
+| Tailwind CSS | Multi-project on-chain discovery |
+| React Router | Deployment registry |
+| React Context + `localStorage` trong Demo Mode | Indexed on-chain view |
+| viem + EIP-1193 | Account abstraction experiment |
+| Solidity 0.8.30 và Foundry | Reviewer mechanism ở phase sau |
 
 Solidity core hiện dùng Solidity 0.8.30 và Foundry. Workspace tự chứa và không yêu cầu Solidity library dependency bên ngoài.
 
@@ -148,11 +154,21 @@ Build và type-check:
 
 ```bash
 bun run lint
+bun run test
 bun run build
 bun run preview
 ```
 
 `bun run lint` hiện chạy `tsc --noEmit`; ESLint chưa được cấu hình.
+
+## Demo Mode và Sepolia Mode
+
+- Toàn bộ catalog, dashboard và project page hiện có được gắn nhãn **Demo Mode** và dùng browser mock state.
+- `/sepolia` được gắn nhãn **Sepolia Mode**. Trang này không tạo contract address hoặc transaction hash giả và dựng lại financial state từ RPC sau reload.
+- Sepolia Mode giữ trạng thái chưa cấu hình cho tới khi deployment thật cung cấp `VITE_SEPOLIA_MOCK_USDC_ADDRESS` và `VITE_SEPOLIA_ESCROW_ADDRESS` trong `frontend/.env.local`. `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport.
+- Không bao giờ đặt deployer private key trong biến `VITE_` hoặc file frontend.
+
+Các role là bất biến: creator submit evidence và rút release đã credit; designated reviewer approve/reject; contributor fund và claim refund hợp lệ; activation, finalization và timeout processing là permissionless.
 
 ## Tests
 
