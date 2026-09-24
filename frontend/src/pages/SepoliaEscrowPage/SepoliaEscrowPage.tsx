@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {formatEther, formatUnits, keccak256, parseUnits, toBytes, type Address, type Hash} from 'viem';
 import {
   AlertCircle,
@@ -14,8 +14,9 @@ import {Input} from '../../components/ui/Input';
 import {Textarea} from '../../components/ui/Textarea';
 import {explorerAddress, explorerTransaction, readOnchainConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {SepoliaGateway, type ContractAction} from '../../blockchain/gateway';
+import type {OnchainEventPage} from '../../blockchain/eventHistory';
 import {contributionStep, isUserRejected, readableError} from '../../blockchain/transactions';
-import type {OnchainSnapshot, TransactionPhase, TransactionUpdate} from '../../blockchain/types';
+import type {OnchainEvent, OnchainSnapshot, TransactionPhase, TransactionUpdate} from '../../blockchain/types';
 import {truncateAddress} from '../../utils/format';
 
 const PROJECT_STATES = ['Funding', 'Active', 'Refundable', 'Completed'];
@@ -36,6 +37,7 @@ function phaseText(phase: TransactionPhase): string {
     wrong_network: 'Sai mạng',
     awaiting_signature: 'Đang chờ ký trong ví',
     pending: 'Đã gửi, đang chờ xác nhận',
+    confirmation_unknown: 'Chưa xác định kết quả · kiểm tra explorer',
     confirmed: 'Đã xác nhận on-chain',
     user_rejected: 'Người dùng đã từ chối ký',
     reverted: 'Giao dịch thất bại',
@@ -48,6 +50,11 @@ export function SepoliaEscrowPage() {
   const [account, setAccount] = useState<Address>();
   const [chainId, setChainId] = useState<number>();
   const [snapshot, setSnapshot] = useState<OnchainSnapshot>();
+  const [history, setHistory] = useState<OnchainEventPage & {snapshotBlock: bigint}>();
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [historyRetry, setHistoryRetry] = useState(0);
+  const historyRequest = useRef(0);
   const [loading, setLoading] = useState(Boolean(config));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -68,6 +75,47 @@ export function SepoliaEscrowPage() {
       setLoading(false);
     }
   }, [account, gateway]);
+
+  const snapshotBlock = snapshot?.blockNumber;
+  useEffect(() => {
+    if (!gateway || snapshotBlock === undefined) return;
+    const request = ++historyRequest.current;
+    setHistory(undefined);
+    setHistoryError('');
+    setHistoryLoading(true);
+    void gateway.readEvents(snapshotBlock)
+      .then(page => {
+        if (request === historyRequest.current) setHistory({...page, snapshotBlock});
+      })
+      .catch(cause => {
+        if (request === historyRequest.current) setHistoryError(readableError(cause));
+      })
+      .finally(() => {
+        if (request === historyRequest.current) setHistoryLoading(false);
+      });
+    return () => { historyRequest.current += 1; };
+  }, [gateway, snapshotBlock, historyRetry]);
+
+  const loadOlderEvents = async () => {
+    if (!gateway || snapshotBlock === undefined || history?.snapshotBlock !== snapshotBlock
+      || history.nextToBlock === undefined || historyLoading) return;
+    const nextToBlock = history.nextToBlock;
+    const request = ++historyRequest.current;
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const page = await gateway.readEvents(snapshotBlock, nextToBlock);
+      if (request === historyRequest.current) {
+        setHistory(current => current?.snapshotBlock === snapshotBlock && current.nextToBlock === nextToBlock
+          ? {...current, fromBlock: page.fromBlock, nextToBlock: page.nextToBlock, events: [...current.events, ...page.events]}
+          : current);
+      }
+    } catch (cause) {
+      if (request === historyRequest.current) setHistoryError(readableError(cause));
+    } finally {
+      if (request === historyRequest.current) setHistoryLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!gateway) return;
@@ -139,6 +187,7 @@ export function SepoliaEscrowPage() {
     if (!gateway || !account) return;
     setBusy(true);
     setError('');
+    setTx({phase: 'idle'});
     try {
       await gateway.execute(account, action, setTx);
       await refresh(account);
@@ -157,7 +206,8 @@ export function SepoliaEscrowPage() {
           <h1 className="text-xl font-bold">Sepolia chưa được cấu hình</h1>
           <p className="mt-2 text-sm leading-6">
             Frontend không sử dụng địa chỉ giả. Hãy deploy contract thật rồi đặt
-            {' '}<code>VITE_SEPOLIA_MOCK_USDC_ADDRESS</code> và <code>VITE_SEPOLIA_ESCROW_ADDRESS</code>
+            {' '}<code>VITE_SEPOLIA_MOCK_USDC_ADDRESS</code>, <code>VITE_SEPOLIA_ESCROW_ADDRESS</code>
+            {' '}và <code>VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK</code>
             {' '}trong <code>frontend/.env.local</code>.
           </p>
         </div>
@@ -211,6 +261,7 @@ export function SepoliaEscrowPage() {
       ) : snapshot && (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Metric label="Snapshot block" value={snapshot.blockNumber.toString()} />
             <Metric label="Project state" value={PROJECT_STATES[snapshot.projectState] ?? `Unknown (${snapshot.projectState})`} />
             <Metric label="Đã góp / Goal" value={`${token(snapshot.totalContributed)} / ${token(snapshot.fundingGoal)} mUSDC`} />
             <Metric label="Đã credit creator" value={`${token(snapshot.totalReleaseCredited)} mUSDC`} />
@@ -288,10 +339,59 @@ export function SepoliaEscrowPage() {
               </div>
             ) : <p className="text-sm text-slate-500">Contract không có milestone hiện tại.</p>}
           </Panel>
+
+          <Panel title="Lịch sử on-chain">
+            {history?.snapshotBlock === snapshot.blockNumber && (
+              <p className="mb-3 text-xs text-slate-500">Đã đọc block {history.fromBlock.toString()}–{history.toBlock.toString()}.</p>
+            )}
+            {history?.snapshotBlock === snapshot.blockNumber && history.events.length > 0 && (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {history.events.map(event => (
+                  <div key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="text-sm font-semibold">{eventTitle(event)}</div>
+                      <div className="mt-0.5 text-xs text-slate-500">Block {event.blockNumber.toString()} · log {event.logIndex}</div>
+                    </div>
+                    <a className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline" href={explorerTransaction(event.transactionHash)} target="_blank" rel="noreferrer">
+                      {truncateAddress(event.transactionHash, 10, 8)} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+            {history?.snapshotBlock === snapshot.blockNumber && history.events.length === 0 && (
+              <p className="text-sm text-slate-500">Chưa có sự kiện trong khoảng block đã đọc.</p>
+            )}
+            {historyError && <p role="alert" className="mt-3 text-sm text-rose-600">Không tải được lịch sử: {historyError}</p>}
+            <div className="mt-4 flex gap-2">
+              {history?.snapshotBlock === snapshot.blockNumber && history.nextToBlock !== undefined && (
+                <Button variant="outline" disabled={historyLoading} onClick={loadOlderEvents}>Xem các block cũ hơn</Button>
+              )}
+              {!history && historyError && (
+                <Button variant="outline" onClick={() => setHistoryRetry(value => value + 1)}>Thử lại lịch sử</Button>
+              )}
+              {historyLoading && <span className="self-center text-sm text-slate-500">Đang đọc lịch sử…</span>}
+            </div>
+          </Panel>
         </>
       )}
     </main>
   );
+}
+
+function eventTitle(event: OnchainEvent): string {
+  const amount = (key: string) => typeof event.args[key] === 'bigint' ? `${token(event.args[key] as bigint)} mUSDC` : '—';
+  switch (event.eventName) {
+    case 'ContributionReceived': return `Đóng góp ${amount('receivedAmount')}`;
+    case 'ProjectActivated': return `Project activated · ${amount('fundedAmount')}`;
+    case 'EvidenceSubmitted': return `Milestone ${String(event.args.milestoneId)} · evidence attempt ${String(event.args.attempt)}`;
+    case 'MilestoneDecisionRecorded': return `Milestone ${String(event.args.milestoneId)} · ${event.args.approved ? 'approved' : 'rejected'}`;
+    case 'MilestoneFinalized': return `Milestone ${String(event.args.milestoneId)} finalized · ${amount('releaseCredit')}`;
+    case 'ProjectMadeRefundable': return `Project refundable · pool ${amount('refundPool')}`;
+    case 'CreatorWithdrawal': return `Creator withdrew ${amount('amount')}`;
+    case 'RefundClaimed': return `Refund claimed ${amount('amount')}`;
+    default: return event.eventName;
+  }
 }
 
 function ModeBanner() {

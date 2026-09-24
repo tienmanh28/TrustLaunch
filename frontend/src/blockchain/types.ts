@@ -5,6 +5,7 @@ export type TransactionPhase =
   | 'wrong_network'
   | 'awaiting_signature'
   | 'pending'
+  | 'confirmation_unknown'
   | 'confirmed'
   | 'user_rejected'
   | 'reverted';
@@ -22,6 +23,7 @@ export interface OnchainMilestone {
 }
 
 export interface OnchainSnapshot {
+  blockNumber: bigint;
   creator: Address;
   reviewer: Address;
   fundingToken: Address;
@@ -44,6 +46,14 @@ export interface OnchainSnapshot {
   accountAllowance: bigint;
   accountContribution: bigint;
   accountRefundClaimed: boolean;
+}
+
+export interface OnchainEvent {
+  eventName: string;
+  blockNumber: bigint;
+  transactionHash: Hash;
+  logIndex: number;
+  args: Record<string, unknown>;
 }
 
 export interface TransactionUpdate {

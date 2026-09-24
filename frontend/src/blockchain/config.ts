@@ -9,18 +9,21 @@ export interface OnchainConfig {
   rpcUrl?: string;
   mockUSDCAddress: Address;
   escrowAddress: Address;
+  escrowDeploymentBlock: bigint;
 }
 
 export function readOnchainConfig(): OnchainConfig | null {
   const mockUSDC = import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim();
   const escrow = import.meta.env.VITE_SEPOLIA_ESCROW_ADDRESS?.trim();
-  if (!isAddress(mockUSDC ?? '') || !isAddress(escrow ?? '')) return null;
+  const deploymentBlock = import.meta.env.VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK?.trim();
+  if (!isAddress(mockUSDC ?? '') || !isAddress(escrow ?? '') || !/^\d+$/.test(deploymentBlock ?? '')) return null;
 
   return {
     chainId: SEPOLIA_CHAIN_ID,
     rpcUrl: import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined,
     mockUSDCAddress: getAddress(mockUSDC),
     escrowAddress: getAddress(escrow),
+    escrowDeploymentBlock: BigInt(deploymentBlock!),
   };
 }
 

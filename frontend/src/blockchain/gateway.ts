@@ -7,12 +7,14 @@ import {
   type EIP1193Provider,
   type Hash,
   type Hex,
+  decodeEventLog,
 } from 'viem';
 import {sepolia} from 'viem/chains';
 import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
 import {SEPOLIA_CHAIN_ID, type OnchainConfig} from './config';
+import {eventRange, type OnchainEventPage} from './eventHistory';
 import {runTransaction} from './transactions';
-import type {OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
+import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
 
 export type ContractAction =
   | {kind: 'faucet'}
@@ -66,8 +68,9 @@ export class SepoliaGateway {
   }
 
   async read(account?: Address): Promise<OnchainSnapshot> {
-    const tokenCode = await this.publicClient.getCode({address: this.config.mockUSDCAddress});
-    const escrowCode = await this.publicClient.getCode({address: this.config.escrowAddress});
+    const blockNumber = await this.publicClient.getBlockNumber();
+    const tokenCode = await this.publicClient.getCode({address: this.config.mockUSDCAddress, blockNumber});
+    const escrowCode = await this.publicClient.getCode({address: this.config.escrowAddress, blockNumber});
     if (!tokenCode || tokenCode === '0x' || !escrowCode || escrowCode === '0x') {
       throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên Sepolia.');
     }
@@ -79,6 +82,7 @@ export class SepoliaGateway {
         abi: milestoneEscrowAbi,
         functionName,
         args,
+        blockNumber,
       } as never) as Promise<T>;
 
     const [
@@ -134,18 +138,20 @@ export class SepoliaGateway {
     const [accountEthBalance, accountTokenBalance, accountAllowance, accountContribution, accountRefundClaimed] =
       account
         ? await Promise.all([
-            this.publicClient.getBalance({address: account}),
+            this.publicClient.getBalance({address: account, blockNumber}),
             this.publicClient.readContract({
               address: this.config.mockUSDCAddress,
               abi: mockUSDCAbi,
               functionName: 'balanceOf',
               args: [account],
+              blockNumber,
             }),
             this.publicClient.readContract({
               address: this.config.mockUSDCAddress,
               abi: mockUSDCAbi,
               functionName: 'allowance',
               args: [account, escrow],
+              blockNumber,
             }),
             readEscrow<bigint>('contributions', [account]),
             readEscrow<boolean>('refundClaimed', [account]),
@@ -153,6 +159,7 @@ export class SepoliaGateway {
         : [0n, 0n, 0n, 0n, false] as const;
 
     return {
+      blockNumber,
       creator,
       reviewer,
       fundingToken,
@@ -176,6 +183,34 @@ export class SepoliaGateway {
       accountContribution,
       accountRefundClaimed,
     };
+  }
+
+  async readEvents(snapshotBlock: bigint, toBlock = snapshotBlock): Promise<OnchainEventPage> {
+    const range = eventRange(this.config.escrowDeploymentBlock, snapshotBlock, toBlock);
+    const logs = await this.publicClient.getLogs({
+      address: this.config.escrowAddress,
+      fromBlock: range.fromBlock,
+      toBlock: range.toBlock,
+    });
+    const events = logs.flatMap((log): OnchainEvent[] => {
+      if (!log.transactionHash || log.blockNumber === null || log.logIndex === null) return [];
+      try {
+        const decoded = decodeEventLog({abi: milestoneEscrowAbi, data: log.data, topics: log.topics});
+        return [{
+          eventName: decoded.eventName,
+          args: decoded.args as Record<string, unknown>,
+          blockNumber: log.blockNumber,
+          transactionHash: log.transactionHash,
+          logIndex: log.logIndex,
+        }];
+      } catch {
+        return [];
+      }
+    }).sort((a, b) => a.blockNumber === b.blockNumber
+      ? b.logIndex - a.logIndex
+      : a.blockNumber > b.blockNumber ? -1 : 1);
+
+    return {...range, events};
   }
 
   async execute(account: Address, action: ContractAction, onUpdate: (update: TransactionUpdate) => void) {

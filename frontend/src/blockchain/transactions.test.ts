@@ -47,17 +47,33 @@ describe('runTransaction', () => {
   });
 
   it('reports a reverted receipt as a failed transaction', async () => {
-    const updates: string[] = [];
+    const updates: Array<{phase: string; hash?: Hash}> = [];
 
     await expect(runTransaction({
       expectedChainId: 11155111,
       getChainId: async () => 11155111,
       requestSignature: async () => HASH,
       waitForReceipt: async () => receipt('reverted'),
-      onUpdate: update => updates.push(update.phase),
-    })).rejects.toMatchObject({phase: 'reverted'} satisfies Partial<TransactionFlowError>);
+      onUpdate: update => updates.push(update),
+    })).rejects.toMatchObject({phase: 'reverted', hash: HASH} satisfies Partial<TransactionFlowError>);
 
-    expect(updates).toEqual(['awaiting_signature', 'pending', 'reverted']);
+    expect(updates.map(update => update.phase)).toEqual(['awaiting_signature', 'pending', 'reverted']);
+    expect(updates.at(-1)?.hash).toBe(HASH);
+  });
+
+  it('preserves the hash when receipt confirmation is unavailable', async () => {
+    const updates: Array<{phase: string; hash?: Hash}> = [];
+
+    await expect(runTransaction({
+      expectedChainId: 11155111,
+      getChainId: async () => 11155111,
+      requestSignature: async () => HASH,
+      waitForReceipt: async () => { throw new Error('RPC timed out'); },
+      onUpdate: update => updates.push(update),
+    })).rejects.toMatchObject({phase: 'confirmation_unknown', hash: HASH} satisfies Partial<TransactionFlowError>);
+
+    expect(updates.map(update => update.phase)).toEqual(['awaiting_signature', 'pending', 'confirmation_unknown']);
+    expect(updates.at(-1)?.hash).toBe(HASH);
   });
 });
 

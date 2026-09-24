@@ -8,8 +8,16 @@ export class WrongNetworkError extends Error {
 }
 
 export class TransactionFlowError extends Error {
-  constructor(public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted'>, cause: unknown) {
-    super(phase === 'user_rejected' ? 'User rejected the wallet request' : readableError(cause));
+  constructor(
+    public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'confirmation_unknown'>,
+    cause: unknown,
+    public readonly hash?: Hash,
+  ) {
+    super(phase === 'user_rejected'
+      ? 'User rejected the wallet request'
+      : phase === 'confirmation_unknown'
+        ? 'Could not confirm this transaction yet. Check its explorer link before retrying.'
+        : readableError(cause));
     this.cause = cause;
   }
 }
@@ -48,19 +56,33 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
     throw new WrongNetworkError(runner.expectedChainId, actualChainId);
   }
 
+  runner.onUpdate({phase: 'awaiting_signature'});
+  let hash: Hash;
   try {
-    runner.onUpdate({phase: 'awaiting_signature'});
-    const hash = await runner.requestSignature();
-    runner.onUpdate({phase: 'pending', hash});
-    const receipt = await runner.waitForReceipt(hash);
-    if (receipt.status !== 'success') throw new Error('Transaction receipt has reverted status');
-    runner.onUpdate({phase: 'confirmed', hash});
-    return receipt;
+    hash = await runner.requestSignature();
   } catch (error) {
     const phase = isUserRejected(error) ? 'user_rejected' : 'reverted';
     runner.onUpdate({phase, message: readableError(error)});
     throw new TransactionFlowError(phase, error);
   }
+
+  runner.onUpdate({phase: 'pending', hash});
+  let receipt: TransactionReceipt;
+  try {
+    receipt = await runner.waitForReceipt(hash);
+  } catch (error) {
+    runner.onUpdate({phase: 'confirmation_unknown', hash, message: readableError(error)});
+    throw new TransactionFlowError('confirmation_unknown', error, hash);
+  }
+
+  if (receipt.status !== 'success') {
+    const error = new Error('Transaction receipt has reverted status');
+    runner.onUpdate({phase: 'reverted', hash, message: error.message});
+    throw new TransactionFlowError('reverted', error, hash);
+  }
+
+  runner.onUpdate({phase: 'confirmed', hash});
+  return receipt;
 }
 
 export function contributionStep(allowance: bigint, requestedAmount: bigint): 'approve' | 'contribute' {
