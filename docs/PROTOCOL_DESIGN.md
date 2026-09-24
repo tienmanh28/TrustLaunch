@@ -7,7 +7,7 @@
 
 TrustLaunch is designed around a small milestone escrow core. Contributors deposit an approved asset, a creator submits a content commitment for completed work, an authorized decision mechanism resolves the milestone, and the contract either releases the milestone allocation or makes remaining funds refundable under explicit rules.
 
-The current repository contains a browser-based Demo Mode, a separate locally implemented Sepolia wallet/escrow frontend, a locally tested Phase 1 Solidity core, and a locally tested Phase 2 registry/factory. There is no Sepolia deployment, so the on-chain frontend flow has not been verified live. Later components in this document remain proposed.
+The current repository contains a browser-based Demo Mode, a separate locally implemented Sepolia wallet/escrow frontend, a Phase 1 sample escrow deployed and receipt-verified on Sepolia, and a locally tested Phase 2 registry/factory. The on-chain frontend flow has not yet been verified in a browser. Later components in this document remain proposed.
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ Contracts own settlement-critical state and enforce state transitions, permissio
 | Phase 2 `ProjectRegistry` factory and tests | Implemented locally; not deployed or frontend-integrated |
 | EIP-1193 and viem integration | Implemented locally; no Sepolia browser smoke test |
 | Foundry unit/fuzz/invariant tests | Implemented locally |
-| Deployment scripts | Implemented and Anvil verified; no public addresses |
+| Deployment scripts | Implemented and Anvil verified; Phase 1 sample addresses and receipt-derived manifest on Sepolia |
 | Backend, API, database, indexer | Not Found |
 | Staking, challenge, vesting, governance, NFTs, signatures | Planned/Not Found |
 

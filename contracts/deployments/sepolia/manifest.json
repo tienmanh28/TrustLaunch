@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "network": "sepolia",
+  "chainId": 11155111,
+  "gitCommit": "0bac4537a80b91cb477935fb0e9cefde80eec1a7",
+  "deploymentScript": "DeployTrustLaunch.s.sol",
+  "generatedAt": "2026-09-24T02:29:35.158Z",
+  "contracts": {
+    "mockUSDC": {
+      "address": "0xb6e887c91aee5bf543545ccdf2df717844ecd609",
+      "transactionHash": "0x444f2b7598afff4dee3ceed852219089d61dc85098b07e72bd0f335bc108d254",
+      "blockNumber": 11769037,
+      "constructorArguments": [
+        "0"
+      ]
+    },
+    "milestoneEscrow": {
+      "address": "0x7c9dd360fc255daf4b1415839a57aafb4a36c6e7",
+      "transactionHash": "0xc08f25e02d51b57684003b4a4178bd35172a9f60e84b6c9d2ab70ec794565247",
+      "blockNumber": 11769038,
+      "constructorArguments": [
+        "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "1000000000",
+        "1790821716",
+        "172800",
+        "259200",
+        "[(400000000, 1792031316, 0xb0dd273cfdf815a983ad507872c0d772a8c736fa08bd42f81fca425065933a01), (600000000, 1793240916, 0x1ff76f4c106b9dbd07ce2acf567bb1f661a6caf709951af410c56d04cb02164d)]"
+      ]
+    }
+  }
+}

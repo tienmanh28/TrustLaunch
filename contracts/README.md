@@ -1,6 +1,6 @@
 # TrustLaunch Contracts
 
-This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. Neither phase is deployed on Sepolia yet.
+This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. A sample MockUSDC and MilestoneEscrow are deployed on Sepolia; browser end-to-end acceptance remains open. Phase 2 is not deployed on Sepolia.
 
 ## Requirements
 
@@ -82,6 +82,34 @@ bun script/export-deployment.ts --network sepolia --chain-id 11155111
 If an explorer API key is available, add `--verify --etherscan-api-key "$ETHERSCAN_API_KEY"` to the Foundry command. Verification status must be reported separately from successful deployment.
 
 The exporter reads the real Foundry broadcast receipt and writes `deployments/sepolia/manifest.json` plus exact ABI arrays. Before writing, it checks the requested network and broadcast chain ID, successful receipts, matching transaction hashes and addresses, and the escrow's token constructor argument. The manifest records chain ID, addresses, deployment transaction hashes, block numbers, constructor arguments, and the current Git commit. Run deployment from a clean, committed source tree so that this commit identifies the deployed code; the exporter cannot prove source equivalence from a receipt alone. Never create this directory with placeholder values.
+
+### Verified Sepolia sample (2026-09-24)
+
+Source checkpoint: `0bac4537a80b91cb477935fb0e9cefde80eec1a7`. Both creation receipts succeeded on chain `11155111`; each address has bytecode. The escrow reads back the deployed MockUSDC as its funding token, the configured creator/reviewer, a 1,000 mUSDC goal, and 400/600 mUSDC milestones. Exact constructor arguments, transaction hashes, and deployment blocks are in [`deployments/sepolia/manifest.json`](./deployments/sepolia/manifest.json); the exported ABIs are in `deployments/sepolia/abi/`.
+
+| Contract | Address | Creation transaction | Block |
+|---|---|---|---:|
+| MockUSDC | [0xb6e887c91aee5bf543545ccdf2df717844ecd609](https://sepolia.etherscan.io/address/0xb6e887c91aee5bf543545ccdf2df717844ecd609) | [0x444f2b7598afff4dee3ceed852219089d61dc85098b07e72bd0f335bc108d254](https://sepolia.etherscan.io/tx/0x444f2b7598afff4dee3ceed852219089d61dc85098b07e72bd0f335bc108d254) | 11769037 |
+| MilestoneEscrow | [0x7c9dd360fc255daf4b1415839a57aafb4a36c6e7](https://sepolia.etherscan.io/address/0x7c9dd360fc255daf4b1415839a57aafb4a36c6e7) | [0xc08f25e02d51b57684003b4a4178bd35172a9f60e84b6c9d2ab70ec794565247](https://sepolia.etherscan.io/tx/0xc08f25e02d51b57684003b4a4178bd35172a9f60e84b6c9d2ab70ec794565247) | 11769038 |
+
+To reproduce the deployment procedure for a **new** Sepolia sample from a committed tree, use the commands below from `contracts/`. This broadcasts new transactions and will produce new addresses; do not rerun it merely to inspect the existing sample. A 64-character hex private key without `0x` works in `cast` preflight but must be prefixed for Foundry's `vm.envUint`; the shell normalization below changes only the current process, not `.env`.
+
+```bash
+bun --env-file=.env script/preflight-sepolia.ts
+forge fmt --check
+forge build
+forge test
+set +x
+set -a
+source .env
+set +a
+if [[ "$PRIVATE_KEY" =~ ^[[:xdigit:]]{64}$ ]]; then export PRIVATE_KEY="0x${PRIVATE_KEY}"; fi
+forge script script/DeployTrustLaunch.s.sol:DeployTrustLaunch --rpc-url "$SEPOLIA_RPC_URL"
+forge script script/DeployTrustLaunch.s.sol:DeployTrustLaunch --rpc-url "$SEPOLIA_RPC_URL" --broadcast --slow
+bun script/export-deployment.ts --network sepolia --chain-id 11155111
+```
+
+No `ETHERSCAN_API_KEY` was configured for this sample, so explorer source verification is pending; successful deployment and bytecode checks do not imply verified source. Browser success/refund smoke testing is a separate acceptance gate and Phase 1 is not yet complete.
 
 ## Contracts
 

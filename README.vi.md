@@ -6,7 +6,7 @@
 
 TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
 
-> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts, Foundry deployment có thể chạy lại, Anvil smoke flow và Sepolia Mode riêng dùng viem đã được triển khai local. Registry/factory đa dự án của Phase 2 cũng đã có code và test local. Chưa có deployment Sepolia vì môi trường thiếu RPC, deployer key, reviewer address và test ETH; cả hai phase đều chưa hoàn thành.
+> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts và Sepolia Mode riêng dùng viem đã được triển khai local. Một MockUSDC và MilestoneEscrow mẫu đã deploy, kiểm tra receipt trên Sepolia, nhưng chưa nghiệm thu end-to-end bằng trình duyệt nên Phase 1 chưa hoàn thành. Registry/factory Phase 2 mới được kiểm thử local và chưa deploy.
 
 ## Vì sao có TrustLaunch?
 
@@ -66,7 +66,7 @@ Catalog đa dự án và dashboard hiện có vẫn thuộc Demo Mode. Trong cá
 - evidence signature/attestation và credential có mục đích rõ ràng;
 - account abstraction tùy chọn và công cụ giáo dục PoW/PoS.
 
-Hiện chưa có public deployment, Sepolia address/transaction/manifest, backend, database hoặc indexer. Deployment script và Web3 integration đã có local; không được mô tả là đang chạy thật cho tới khi Sepolia broadcast và browser smoke test thành công.
+Đã có deployment mẫu Phase 1, địa chỉ/giao dịch Sepolia thật và [manifest từ receipt](./contracts/deployments/sepolia/manifest.json). Chưa có browser-to-Sepolia smoke test hoàn chỉnh, backend, database hoặc indexer. Không mô tả sản phẩm end-to-end là đã chạy thật hoặc Phase 1 hoàn thành trước khi browser smoke test thành công.
 
 ## Cấu trúc repository
 

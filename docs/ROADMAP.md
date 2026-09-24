@@ -5,13 +5,13 @@
 
 ## Baseline: Current Repository
 
-The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, an Anvil-verified success flow, and a locally tested Phase 2 project registry/factory. It has no Sepolia deployment/address, completed browser-to-Sepolia smoke test, backend, database, or indexer.
+The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, an Anvil-verified success flow, a receipt-verified Phase 1 sample deployment on Sepolia, and a locally tested Phase 2 project registry/factory. It has no completed browser-to-Sepolia smoke test, backend, database, or indexer.
 
 The roadmap intentionally progresses from a small escrow contract to optional economic and UX layers.
 
 ## Phase 1 — Minimal Verifiable Milestone Escrow
 
-**Decision status:** Approved. **Implementation status:** contracts, deployment tooling, Anvil smoke flow, and frontend integration code are complete locally; Sepolia deployment and live browser verification remain. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
+**Decision status:** Approved. **Implementation status:** contracts, deployment tooling, Anvil smoke flow, and frontend integration code are complete locally; one MockUSDC and sample MilestoneEscrow are deployed and receipt/bytecode/config-verified on Sepolia. Live browser success/refund verification remains, so Phase 1 is not complete. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
 
 ### Objective
 

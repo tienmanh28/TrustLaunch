@@ -2,13 +2,13 @@
 
 **Product:** TrustLaunch — Verifiable Milestone Funding & Research Launchpad
 **Document status:** Architecture proposal for review
-**Implementation status:** Frontend Demo Mode, local Phase 1 escrow and Sepolia integration code, and local Phase 2 registry/factory; no Sepolia deployment
+**Implementation status:** Frontend Demo Mode, Sepolia-deployed Phase 1 sample escrow without browser acceptance, and local Phase 2 registry/factory
 
 ## 1. Product Overview
 
 TrustLaunch is a proposed platform for funding software, research, open-source, and early-stage projects through explicit milestones. Instead of transferring an entire funding amount to a project creator up front, the protocol is intended to hold contributed assets in escrow and release them only after the corresponding milestone has passed an agreed verification process.
 
-The current repository contains a React Demo Mode, a separate locally implemented Sepolia Mode, locally tested `MockUSDC` and `MilestoneEscrow`, and a locally tested `ProjectRegistry` factory. Demo Mode still simulates projects and financial actions. Sepolia Mode has wallet and contract integration code but no public deployment or live browser verification. The registry is not yet connected to the frontend, backend, or indexer.
+The current repository contains a React Demo Mode, a separate locally implemented Sepolia Mode, Sepolia-deployed sample `MockUSDC` and `MilestoneEscrow`, and a locally tested `ProjectRegistry` factory. Demo Mode still simulates projects and financial actions. Sepolia Mode has wallet and contract integration code but no live browser verification. The registry is not yet connected to the frontend, backend, or indexer.
 
 ### Why milestone funding?
 
@@ -115,11 +115,11 @@ Status reflects the source code as of this document, not product intention.
 | Project creation | Collect project and milestone inputs | **Demo UI; registry local only** | Multi-step browser form; `ProjectRegistry` factory and tests are not frontend-integrated |
 | Wallet | Identify an account and network | **Demo mock; Sepolia code local** | `WalletContext` simulation and separate EIP-1193 flow |
 | Funding | Contribute assets to a project | **Demo simulation; Sepolia code local** | Browser arithmetic in Demo Mode; viem contract flow in Sepolia Mode |
-| Escrow | Hold and account for contributed funds | **Implemented locally; not deployed** | Foundry-tested contract and Sepolia integration code |
-| Milestones | Represent delivery stages | **Contract local; Demo UI simulated** | Enforced escrow state machine, no public deployment |
+| Escrow | Hold and account for contributed funds | **Sample deployed on Sepolia; browser unverified** | Foundry-tested contract, successful deployment receipt and on-chain reads |
+| Milestones | Represent delivery stages | **Sample escrow deployed; Demo UI simulated** | Enforced escrow state machine; no browser acceptance yet |
 | Evidence submission | Attach proof to a milestone | **Demo simulation; Sepolia code local** | Browser Demo Mode and separate evidence hash/URI transaction flow |
 | Review/voting | Decide milestone result | **Designated reviewer local; Demo voting simulated** | Contract permission checks and separate Sepolia actions |
-| Fund release/refund | Settle escrow | **Implemented locally; not deployed** | Pull-payment contract tests and Sepolia action code |
+| Fund release/refund | Settle escrow | **Contract deployed; browser flows unverified** | Pull-payment contract tests and Sepolia action code |
 | Activity/indexing | Show protocol event history | **Sepolia event reads local; indexer planned** | Bounded RPC event pages; no database projection |
 | Multi-project registry | Discover canonical escrow projects | **Implemented locally; not deployed** | `ProjectRegistry` factory, deterministic IDs, and Foundry tests |
 | Reviewer staking | Accountable reviewer eligibility | **Planned** | No implementation found |

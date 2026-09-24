@@ -6,7 +6,7 @@ English | [Tiếng Việt](./README.vi.md)
 
 TrustLaunch is an educational and portfolio project exploring how milestone escrow can make project and research funding more transparent. Contributors should not need to release an entire budget before agreed work is reviewed; creators should have explicit delivery stages; and every settlement-critical transition should eventually be auditable on an EVM network.
 
-> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts, reproducible Foundry deployment, Anvil smoke flow, and a separate viem-powered Sepolia Mode are implemented locally. A Phase 2 multi-project registry/factory is also implemented and tested locally. No Sepolia deployment exists yet because RPC, deployer key, reviewer address, and test ETH are not configured; neither phase is complete.
+> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts and separate viem-powered Sepolia Mode are implemented locally. A sample MockUSDC and MilestoneEscrow are deployed and receipt-verified on Sepolia, but browser end-to-end acceptance remains, so Phase 1 is not complete. The Phase 2 registry/factory is tested locally and not deployed.
 
 ## Why TrustLaunch?
 
@@ -66,7 +66,7 @@ The existing multi-project catalog and dashboards remain Demo Mode. Within those
 - evidence signatures/attestations and justified credentials;
 - optional account abstraction and educational PoW/PoS tools.
 
-No public deployment, Sepolia address/transaction/manifest, backend, database, or indexer exists yet. The deployment script and Web3 integration exist locally; they must not be described as live until a real Sepolia broadcast and browser smoke test succeed.
+A Phase 1 sample deployment, real Sepolia addresses/transactions, and a receipt-derived [manifest](./contracts/deployments/sepolia/manifest.json) now exist. There is still no completed browser-to-Sepolia smoke test, backend, database, or indexer. Do not describe the end-to-end product as live or Phase 1 as complete until browser acceptance succeeds.
 
 ## Repository Structure
 
