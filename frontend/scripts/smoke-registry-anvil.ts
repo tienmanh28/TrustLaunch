@@ -1,0 +1,230 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import process from 'node:process';
+import {
+  BaseError,
+  ContractFunctionRevertedError,
+  createPublicClient,
+  createWalletClient,
+  decodeEventLog,
+  encodeAbiParameters,
+  http,
+  keccak256,
+  toBytes,
+  type Abi,
+  type Address,
+  type Hash,
+  type Hex,
+  type TransactionReceipt,
+} from 'viem';
+import {foundry} from 'viem/chains';
+
+type Artifact = {abi: Abi; bytecode: {object: Hex}};
+type Project = {
+  creator: Address;
+  escrow: Address;
+  slugHash: Hex;
+  metadataHash: Hex;
+  metadataURI: string;
+};
+
+const contractsRoot = resolve(import.meta.dirname, '../../contracts');
+const rpcUrl = process.env.ANVIL_RPC_URL?.trim() || 'http://127.0.0.1:18545';
+
+function artifact(name: string): Artifact {
+  const path = resolve(contractsRoot, 'out', `${name}.sol`, `${name}.json`);
+  const value = JSON.parse(readFileSync(path, 'utf8')) as Artifact;
+  if (!Array.isArray(value.abi) || !/^0x[0-9a-f]+$/i.test(value.bytecode?.object ?? '')) {
+    throw new Error(`Invalid Foundry artifact: ${name}`);
+  }
+  return value;
+}
+
+const tokenArtifact = artifact('MockUSDC');
+const registryArtifact = artifact('ProjectRegistry');
+const escrowArtifact = artifact('MilestoneEscrow');
+const publicClient = createPublicClient({chain: foundry, transport: http(rpcUrl)});
+const walletClient = createWalletClient({chain: foundry, transport: http(rpcUrl)});
+
+function sameAddress(actual: Address, expected: Address, label: string): void {
+  assert.equal(actual.toLowerCase(), expected.toLowerCase(), label);
+}
+
+async function read<T>(address: Address, abi: Abi, functionName: string, args: readonly unknown[] = []): Promise<T> {
+  return publicClient.readContract({address, abi, functionName, args} as never) as Promise<T>;
+}
+
+async function successReceipt(hash: Hash): Promise<TransactionReceipt> {
+  const receipt = await publicClient.waitForTransactionReceipt({hash, timeout: 60_000});
+  assert.equal(receipt.status, 'success', `Transaction reverted: ${hash}`);
+  return receipt;
+}
+
+async function deploy(name: 'MockUSDC' | 'ProjectRegistry', account: Address, args: readonly unknown[]): Promise<{address: Address; hash: Hash}> {
+  const selected = name === 'MockUSDC' ? tokenArtifact : registryArtifact;
+  const hash = await walletClient.deployContract({
+    account,
+    abi: selected.abi,
+    bytecode: selected.bytecode.object,
+    args,
+  } as never);
+  const receipt = await successReceipt(hash);
+  assert.ok(receipt.contractAddress, `${name} receipt has no contract address`);
+  const code = await publicClient.getCode({address: receipt.contractAddress});
+  assert.ok(code && code !== '0x', `${name} deployment has no code`);
+  return {address: receipt.contractAddress, hash};
+}
+
+function createdProject(receipt: TransactionReceipt, registry: Address): {projectId: Hex; creator: Address; escrow: Address} {
+  const matches = receipt.logs.flatMap(log => {
+    if (log.address.toLowerCase() !== registry.toLowerCase()) return [];
+    try {
+      const event = decodeEventLog({abi: registryArtifact.abi, topics: log.topics, data: log.data});
+      if (event.eventName !== 'ProjectCreated') return [];
+      return [event.args as unknown as {projectId: Hex; creator: Address; escrow: Address}];
+    } catch {
+      return [];
+    }
+  });
+  assert.equal(matches.length, 1, 'Expected one canonical ProjectCreated event');
+  return matches[0]!;
+}
+
+async function expectCustomRevert(
+  address: Address,
+  abi: Abi,
+  functionName: string,
+  args: readonly unknown[],
+  account: Address,
+  expectedName: string,
+): Promise<void> {
+  try {
+    await publicClient.simulateContract({address, abi, functionName, args, account} as never);
+    assert.fail(`${functionName} unexpectedly succeeded`);
+  } catch (error) {
+    const reverted = error instanceof BaseError
+      ? error.walk(cause => cause instanceof ContractFunctionRevertedError)
+      : null;
+    if (!(reverted instanceof ContractFunctionRevertedError)) throw error;
+    assert.equal(reverted.data?.errorName, expectedName, `${functionName} reverted for an unexpected reason`);
+  }
+}
+
+const chainId = await publicClient.getChainId();
+assert.equal(chainId, 31337, 'Smoke test must run on Anvil chain 31337');
+const clientVersion = await publicClient.request({method: 'web3_clientVersion'});
+assert.match(clientVersion, /^anvil\//i, 'Smoke test requires an Anvil RPC endpoint');
+const accounts = await walletClient.getAddresses();
+assert.ok(accounts.length >= 4, 'Anvil must expose at least four unlocked test accounts');
+const [creator, reviewerA, reviewerB, contributor] = accounts as [Address, Address, Address, Address];
+assert.equal(new Set([creator, reviewerA, reviewerB, contributor].map(value => value.toLowerCase())).size, 4);
+assert.equal(await publicClient.getBlockNumber(), 0n, 'Use a fresh Anvil chain for reproducible results');
+
+const tokenDeployment = await deploy('MockUSDC', creator, [0n]);
+const registryDeployment = await deploy('ProjectRegistry', creator, [tokenDeployment.address]);
+const token = tokenDeployment.address;
+const registry = registryDeployment.address;
+sameAddress(await read<Address>(registry, registryArtifact.abi, 'fundingToken'), token, 'Registry token mismatch');
+
+const timestamp = (await publicClient.getBlock()).timestamp;
+const fundingGoal = 1_000_000_000n;
+
+function projectInput(slug: string, reviewer: Address) {
+  return {
+    slug,
+    metadataHash: keccak256(toBytes(`TrustLaunch Anvil ${slug} metadata`)),
+    metadataURI: `ipfs://trustlaunch-anvil-${slug}`,
+    reviewer,
+    fundingGoal,
+    fundingDeadline: timestamp + 7n * 86_400n,
+    reviewPeriod: 2n * 86_400n,
+    retryPeriod: 3n * 86_400n,
+    milestones: [
+      {allocation: 400_000_000n, submissionDeadline: timestamp + 21n * 86_400n, criteriaHash: keccak256(toBytes(`${slug}-first`))},
+      {allocation: 600_000_000n, submissionDeadline: timestamp + 35n * 86_400n, criteriaHash: keccak256(toBytes(`${slug}-second`))},
+    ],
+  };
+}
+
+const inputs = [projectInput('smoke-alpha', reviewerA), projectInput('smoke-beta', reviewerB)];
+const projects: Array<{slug: string; id: Hex; escrow: Address; reviewer: Address; transactionHash: Hash}> = [];
+
+for (const input of inputs) {
+  const expectedId = keccak256(encodeAbiParameters(
+    [{type: 'address'}, {type: 'bytes32'}],
+    [creator, keccak256(toBytes(input.slug))],
+  ));
+  const onchainId = await read<Hex>(registry, registryArtifact.abi, 'projectIdFor', [creator, input.slug]);
+  assert.equal(onchainId, expectedId, 'Project ID formula mismatch');
+
+  const hash = await walletClient.writeContract({
+    account: creator,
+    address: registry,
+    abi: registryArtifact.abi,
+    functionName: 'createProject',
+    args: [input],
+  } as never);
+  const event = createdProject(await successReceipt(hash), registry);
+  assert.equal(event.projectId, expectedId);
+  sameAddress(event.creator, creator, 'Event creator mismatch');
+
+  const record = await read<Project>(registry, registryArtifact.abi, 'getProject', [expectedId]);
+  sameAddress(record.creator, creator, 'Registered creator mismatch');
+  sameAddress(record.escrow, event.escrow, 'Registered escrow mismatch');
+  assert.equal(record.slugHash, keccak256(toBytes(input.slug)));
+  assert.equal(record.metadataHash, input.metadataHash);
+  assert.equal(record.metadataURI, input.metadataURI);
+  const escrowCode = await publicClient.getCode({address: record.escrow});
+  assert.ok(escrowCode && escrowCode !== '0x', 'Created escrow has no code');
+  sameAddress(await read<Address>(record.escrow, escrowArtifact.abi, 'creator'), creator, 'Escrow creator mismatch');
+  sameAddress(await read<Address>(record.escrow, escrowArtifact.abi, 'reviewer'), input.reviewer, 'Escrow reviewer mismatch');
+  sameAddress(await read<Address>(record.escrow, escrowArtifact.abi, 'fundingToken'), token, 'Escrow token mismatch');
+  assert.equal(await read<bigint>(record.escrow, escrowArtifact.abi, 'fundingGoal'), fundingGoal);
+  assert.equal(await read<Hex>(registry, registryArtifact.abi, 'projectIdByEscrow', [record.escrow]), expectedId);
+  projects.push({slug: input.slug, id: expectedId, escrow: record.escrow, reviewer: input.reviewer, transactionHash: hash});
+}
+
+assert.notEqual(projects[0]!.id, projects[1]!.id, 'Projects share an ID');
+assert.notEqual(projects[0]!.escrow, projects[1]!.escrow, 'Projects share an escrow');
+assert.equal(await read<bigint>(registry, registryArtifact.abi, 'projectCount'), 2n);
+for (let index = 0; index < projects.length; index += 1) {
+  assert.equal(await read<Hex>(registry, registryArtifact.abi, 'projectIdAt', [BigInt(index)]), projects[index]!.id);
+}
+
+await expectCustomRevert(registry, registryArtifact.abi, 'createProject', [inputs[0]], creator, 'DuplicateProject');
+assert.equal(await read<bigint>(registry, registryArtifact.abi, 'projectCount'), 2n);
+
+const faucetHash = await walletClient.writeContract({account: contributor, address: token, abi: tokenArtifact.abi, functionName: 'faucet'} as never);
+await successReceipt(faucetHash);
+const contribution = 100_000_000n;
+const approvalHash = await walletClient.writeContract({
+  account: contributor, address: token, abi: tokenArtifact.abi, functionName: 'approve', args: [projects[0]!.escrow, contribution],
+} as never);
+await successReceipt(approvalHash);
+const contributionHash = await walletClient.writeContract({
+  account: contributor, address: projects[0]!.escrow, abi: escrowArtifact.abi, functionName: 'contribute', args: [contribution],
+} as never);
+await successReceipt(contributionHash);
+
+assert.equal(await read<bigint>(projects[0]!.escrow, escrowArtifact.abi, 'totalContributed'), contribution);
+assert.equal(await read<bigint>(projects[1]!.escrow, escrowArtifact.abi, 'totalContributed'), 0n);
+assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [projects[0]!.escrow]), contribution);
+assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [projects[1]!.escrow]), 0n);
+assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [registry]), 0n);
+
+await expectCustomRevert(projects[0]!.escrow, escrowArtifact.abi, 'approveMilestone', [0n], registry, 'Unauthorized');
+await expectCustomRevert(projects[0]!.escrow, escrowArtifact.abi, 'withdrawReleasedFunds', [], registry, 'Unauthorized');
+assert.ok(!registryArtifact.abi.some(item => item.type === 'function' && /withdraw|release|approveMilestone/i.test(item.name)));
+
+console.log(JSON.stringify({
+  status: 'passed',
+  chainId,
+  token: tokenDeployment,
+  registry: registryDeployment,
+  creator,
+  contributor,
+  projects,
+  funding: {faucetHash, approvalHash, contributionHash, firstEscrowContribution: contribution.toString(), secondEscrowContribution: '0'},
+  checks: ['independent escrow addresses', 'canonical IDs and discovery events', 'creator and reviewer roles', 'duplicate ID rejected', 'isolated balances', 'registry has no privileged approve or withdrawal path'],
+}, null, 2));
