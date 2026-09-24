@@ -1,6 +1,6 @@
-# TrustLaunch Phase 1 Contracts
+# TrustLaunch Contracts
 
-This workspace contains the locally tested Phase 1 contract core and reproducible deployment tooling. Deployment and the complete success path have been exercised on Anvil. No Sepolia deployment exists yet.
+This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. Neither phase is deployed on Sepolia yet.
 
 ## Requirements
 
@@ -81,14 +81,34 @@ bun script/export-deployment.ts --network sepolia --chain-id 11155111
 
 If an explorer API key is available, add `--verify --etherscan-api-key "$ETHERSCAN_API_KEY"` to the Foundry command. Verification status must be reported separately from successful deployment.
 
-The exporter reads the real Foundry broadcast receipt and writes `deployments/sepolia/manifest.json` plus exact ABI arrays. The manifest records chain ID, addresses, deployment transaction hashes, block numbers, constructor arguments, and the current Git commit. Never create this directory with placeholder values.
+The exporter reads the real Foundry broadcast receipt and writes `deployments/sepolia/manifest.json` plus exact ABI arrays. Before writing, it checks the requested network and broadcast chain ID, successful receipts, matching transaction hashes and addresses, and the escrow's token constructor argument. The manifest records chain ID, addresses, deployment transaction hashes, block numbers, constructor arguments, and the current Git commit. Run deployment from a clean, committed source tree so that this commit identifies the deployed code; the exporter cannot prove source equivalence from a receipt alone. Never create this directory with placeholder values.
 
 ## Contracts
 
 - `src/mocks/MockUSDC.sol`: six-decimal demo token with a 1,000 mUSDC faucet amount, one-day cooldown, and 10,000 mUSDC lifetime cap per address.
 - `src/MilestoneEscrow.sol`: one-project escrow with immutable roles, funding configuration, milestone allocations, criteria hashes, and deadlines.
+- `src/ProjectRegistry.sol`: Phase 2 registry/factory that deploys independent Phase 1 escrows under deterministic creator-and-slug project IDs. This contract is not part of the current deployment script or frontend.
 - `src/libraries/SafeTransferLib.sol`: accepts standard ERC-20 return values and tokens that return no value.
 - `src/libraries/ReentrancyGuard.sol`: protects token-moving entry points.
+
+## Phase 2 registry preview
+
+`ProjectRegistry` fixes one supported token at deployment and allows any creator to deploy an escrow with a canonical lowercase slug and an immutable metadata hash/URI. It stores no contributor funds and has no administrator. See [Phase 2 registry design](../docs/PHASE2_REGISTRY_DESIGN.md) for identity rules, metadata policy, indexing plan, and remaining acceptance gates. Run `forge test --match-contract ProjectRegistryTest` for its focused suite.
+
+To verify actual deployment and two independent projects through local RPC, start a **fresh** Anvil chain on port 18545 in terminal one:
+
+```bash
+anvil --silent --host 127.0.0.1 --port 18545 --chain-id 31337
+```
+
+In terminal two, from the repository root:
+
+```bash
+cd frontend
+bun run smoke:registry-anvil
+```
+
+The script uses only Anvil's unlocked development accounts and the Foundry build artifacts. It checks successful deployment receipts and bytecode, creation events and canonical IDs, creator/reviewer roles, duplicate rejection, independent contribution balances, and the registry's lack of privileged milestone approval or withdrawal. It prints a report with real local transaction hashes; Anvil addresses and hashes are ephemeral and are not a Sepolia deployment manifest. Set `ANVIL_RPC_URL` when using another local port.
 
 ## Approved rules
 

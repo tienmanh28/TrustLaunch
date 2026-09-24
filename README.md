@@ -6,7 +6,7 @@ English | [Tiếng Việt](./README.vi.md)
 
 TrustLaunch is an educational and portfolio project exploring how milestone escrow can make project and research funding more transparent. Contributors should not need to release an entire budget before agreed work is reviewed; creators should have explicit delivery stages; and every settlement-critical transition should eventually be auditable on an EVM network.
 
-> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts, reproducible Foundry deployment, Anvil smoke flow, and a separate viem-powered Sepolia Mode are implemented locally. No Sepolia deployment exists yet because RPC, deployer key, reviewer address, and test ETH are not configured; Phase 1 is therefore not complete.
+> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts, reproducible Foundry deployment, Anvil smoke flow, and a separate viem-powered Sepolia Mode are implemented locally. A Phase 2 multi-project registry/factory is also implemented and tested locally. No Sepolia deployment exists yet because RPC, deployer key, reviewer address, and test ETH are not configured; neither phase is complete.
 
 ## Why TrustLaunch?
 
@@ -34,8 +34,11 @@ Blockchain is intended for custody, accounting, authorization, hashes, and state
 - a separate Sepolia Mode with injected-wallet connection, network checks, contract reads, transaction simulation, receipt tracking, explorer links, and every Phase 1 write action;
 - frontend risk tests for wrong network, rejected signatures, reverted receipts, approval ordering, and fresh reload reads.
 - local deployment preflight/smoke automation and GitHub Actions CI for frontend and contracts.
+- a local Phase 2 `ProjectRegistry` that deploys and registers independent escrow contracts by deterministic creator-and-slug IDs, with Foundry tests.
 
 ### Mocked or simulated
+
+The existing multi-project catalog and dashboards remain Demo Mode. Within those pages, the following are simulated:
 
 - wallet connection, address, Sepolia network, ETH/Mock USDC balances;
 - project creation and contract deployment;
@@ -52,6 +55,7 @@ Blockchain is intended for custody, accounting, authorization, hashes, and state
 - custom errors, lifecycle events, safe token calls, and reentrancy guards.
 - deployment manifest/ABI export from real Foundry broadcast receipts;
 - frontend flows for faucet, approve, contribute, activate, evidence, approve/reject, timeout, finalize, withdraw, and refund.
+- the Phase 2 registry/factory contract; its creation UI, deployment, metadata storage, and indexer are not implemented yet.
 
 ### Planned
 
@@ -166,7 +170,8 @@ bun run preview
 
 - All existing catalog, dashboard, and project pages are explicitly **Demo Mode** and use browser mock state.
 - `/sepolia` is explicitly **Sepolia Mode**. It never invents contract addresses or transaction hashes and reconstructs financial state from RPC reads after reload.
-- Sepolia Mode stays in an unconfigured state until a real deployment provides `VITE_SEPOLIA_MOCK_USDC_ADDRESS` and `VITE_SEPOLIA_ESCROW_ADDRESS` in `frontend/.env.local`. `VITE_SEPOLIA_RPC_URL` is optional when a public transport is acceptable.
+- Each Sepolia snapshot is pinned to one block. If receipt lookup times out after a transaction was sent, the UI keeps its real hash and marks confirmation as unknown; check the explorer before retrying.
+- Sepolia Mode stays in an unconfigured state until a real deployment provides `VITE_SEPOLIA_MOCK_USDC_ADDRESS`, `VITE_SEPOLIA_ESCROW_ADDRESS`, and `VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK` in `frontend/.env.local`. Read the escrow deployment block from `contracts/deployments/sepolia/manifest.json`. Event history loads in 2,000-block pages back to that block; a log-query failure leaves financial state available. `VITE_SEPOLIA_RPC_URL` is optional when a public transport is acceptable.
 - Never place a deployer private key in a `VITE_` variable or any frontend file.
 
 Roles are immutable: the creator submits evidence and withdraws credited releases; the designated reviewer approves/rejects; contributors fund and claim eligible refunds; activation, finalization, and timeout processing are permissionless.
@@ -198,6 +203,8 @@ Before any Sepolia broadcast, `bun script/preflight-sepolia.ts` must report `rea
 - [Product specification](./docs/PRODUCT_SPEC.md) — users, problems, module status, demo scope, and commercial options.
 - [Protocol design](./docs/PROTOCOL_DESIGN.md) — boundaries, state machines, roles, events, invariants, threats, and trust assumptions.
 - [Roadmap](./docs/ROADMAP.md) — six implementation phases with acceptance criteria.
+- [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) — browser wallet acceptance steps and evidence to record before closing Phase 1.
+- [Phase 2 registry design](./docs/PHASE2_REGISTRY_DESIGN.md) — project IDs, metadata commitments, discovery events, and remaining work.
 
 ## Roadmap Summary
 

@@ -1,13 +1,13 @@
 # TrustLaunch Protocol Design
 
-**Status:** Phase 1 core implemented and tested locally; later architecture remains proposed
+**Status:** Phase 1 core and Phase 2 registry/factory implemented and tested locally; remaining architecture is proposed
 **Audience:** Solidity, frontend, indexing, and security contributors
 
 ## 1. Protocol Overview
 
 TrustLaunch is designed around a small milestone escrow core. Contributors deposit an approved asset, a creator submits a content commitment for completed work, an authorized decision mechanism resolves the milestone, and the contract either releases the milestone allocation or makes remaining funds refundable under explicit rules.
 
-The current repository contains a browser-based simulation and a locally tested Phase 1 Solidity core. The contracts are not deployed and the frontend is not connected to them; later components in this document remain proposed.
+The current repository contains a browser-based Demo Mode, a separate locally implemented Sepolia wallet/escrow frontend, a locally tested Phase 1 Solidity core, and a locally tested Phase 2 registry/factory. There is no Sepolia deployment, so the on-chain frontend flow has not been verified live. Later components in this document remain proposed.
 
 ```mermaid
 flowchart LR
@@ -55,13 +55,14 @@ Contracts own settlement-critical state and enforce state transitions, permissio
 | React/Vite/Tailwind application | Implemented |
 | Home, explore, detail, create, dashboards, activity, 404 | Implemented as demo UI |
 | Project/milestone TypeScript models | Partial |
-| Wallet, balances, network switching | Mocked |
-| Contribution, approval, receipts | Frontend Simulation |
-| Milestone evidence, voting, release, termination, refund | Mocked |
+| Wallet, balances, network switching | Demo Mode simulated; Sepolia Mode integration implemented locally |
+| Contribution, approval, receipts | Demo Mode simulated; Sepolia Mode integration implemented locally |
+| Milestone evidence, review, release, termination, refund | Demo Mode simulated; escrow and Sepolia Mode integration implemented locally |
 | Phase 1 contract source and local build ABI | Implemented locally |
-| EIP-1193/wagmi/viem/ethers integration | Not Found |
+| Phase 2 `ProjectRegistry` factory and tests | Implemented locally; not deployed or frontend-integrated |
+| EIP-1193 and viem integration | Implemented locally; no Sepolia browser smoke test |
 | Foundry unit/fuzz/invariant tests | Implemented locally |
-| Deployment scripts and public addresses | Not Found |
+| Deployment scripts | Implemented and Anvil verified; no public addresses |
 | Backend, API, database, indexer | Not Found |
 | Staking, challenge, vesting, governance, NFTs, signatures | Planned/Not Found |
 
@@ -158,13 +159,15 @@ remainingRefundPrincipal = totalContributed
 
 Each original contributor claims against the remaining pool and principal. The last claimant receives the remaining dust. A release-credit is therefore never present in the refund pool, regardless of whether the creator has already withdrawn it.
 
-### 3.2 `ProjectRegistry` — Phase 2 proposal
+### 3.2 `ProjectRegistry` — Phase 2 core implemented locally
 
-**Responsibility:** discover canonical projects and deployment metadata; optionally deploy escrow instances.
-**State:** project ID to escrow, creator projects, metadata commitment.
-**Functions:** `createProject`, `setMetadataCommitment` only under documented mutability rules.
-**Permissions:** project creation may be permissionless or gated by an anti-spam fee; registry admin cannot control escrow funds.
-**External interactions:** deploys or records `MilestoneEscrow` instances.
+**Responsibility:** deploy independent `MilestoneEscrow` instances and expose canonical project discovery.
+**State:** creator-and-slug project ID to escrow, ordered project IDs, escrow-to-project lookup, immutable metadata hash and URI.
+**Functions:** `createProject`, `projectIdFor`, `projectCount`, `projectIdAt`, `getProject`, `projectIdByEscrow`.
+**Permissions:** creation is permissionless for a caller's own ID; there is no registry administrator and no custody authority.
+**External interactions:** deploys a new `MilestoneEscrow` with the registry's immutable funding token.
+
+See [Phase 2 registry design](./PHASE2_REGISTRY_DESIGN.md) for exact slug rules, metadata policy, and indexing work still required.
 
 ### 3.3 `ReviewerStaking` — Phase 3 proposal
 

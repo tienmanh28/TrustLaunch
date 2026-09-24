@@ -5,7 +5,7 @@
 
 ## Baseline: Current Repository
 
-The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, and an Anvil-verified success flow. It has no Sepolia deployment/address, completed browser-to-Sepolia smoke test, backend, database, or indexer.
+The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, an Anvil-verified success flow, and a locally tested Phase 2 project registry/factory. It has no Sepolia deployment/address, completed browser-to-Sepolia smoke test, backend, database, or indexer.
 
 The roadmap intentionally progresses from a small escrow contract to optional economic and UX layers.
 
@@ -90,6 +90,8 @@ No factory, staking, NFT, DAO, vesting, upgrade proxy, or ERC-4337.
 - emitted events.
 
 ## Phase 2 — Multi-project Registry and Event-driven Application
+
+**Implementation status:** `ProjectRegistry` and its independent-escrow tests are implemented locally; a two-project deployment/contribution smoke flow is verified on Anvil. Project creation UI, metadata hosting, event indexer, public deployment, and end-to-end acceptance remain planned. See [Phase 2 registry design](./PHASE2_REGISTRY_DESIGN.md).
 
 ### Objective
 

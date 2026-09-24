@@ -2,13 +2,13 @@
 
 **Product:** TrustLaunch — Verifiable Milestone Funding & Research Launchpad
 **Document status:** Architecture proposal for review
-**Implementation status:** Frontend demo plus locally tested Phase 1 contracts; not deployed or frontend-integrated
+**Implementation status:** Frontend Demo Mode, local Phase 1 escrow and Sepolia integration code, and local Phase 2 registry/factory; no Sepolia deployment
 
 ## 1. Product Overview
 
 TrustLaunch is a proposed platform for funding software, research, open-source, and early-stage projects through explicit milestones. Instead of transferring an entire funding amount to a project creator up front, the protocol is intended to hold contributed assets in escrow and release them only after the corresponding milestone has passed an agreed verification process.
 
-The current repository contains a React demonstration of this workflow plus a locally tested `MockUSDC` and `MilestoneEscrow`. The browser still simulates projects, wallets, contributions, milestone evidence, voting, releases, refunds, and transaction history; it is not yet connected to a wallet, blockchain deployment, backend, or indexer.
+The current repository contains a React Demo Mode, a separate locally implemented Sepolia Mode, locally tested `MockUSDC` and `MilestoneEscrow`, and a locally tested `ProjectRegistry` factory. Demo Mode still simulates projects and financial actions. Sepolia Mode has wallet and contract integration code but no public deployment or live browser verification. The registry is not yet connected to the frontend, backend, or indexer.
 
 ### Why milestone funding?
 
@@ -86,11 +86,11 @@ Reviewer staking is application-level staking. It is not Ethereum validator stak
 - **Permissions:** propose and vote on permitted configuration changes.
 - **Risks:** voter apathy, plutocracy, capture, malicious proposals, and slow emergency response.
 
-### Protocol Administrator
+### Protocol Administrator (possible later role)
 
-- **Goal:** perform minimal emergency and operational duties during the educational/demo phases.
+- **Goal:** perform minimal emergency and operational duties if a later phase introduces administration.
 - **Permissions:** only explicitly documented actions, ideally pause-only rather than arbitrary custody or release.
-- **Trust assumption:** users must trust the admin key until it is replaced by a multisig or governance. The admin must never be able to seize contributor escrow or fabricate milestone approval.
+- **Trust assumption:** Phase 1 escrow and the local Phase 2 registry have no administrator. Any later admin key would require a documented trust boundary and must never be able to seize contributor escrow or fabricate milestone approval.
 
 ## 4. User Stories
 
@@ -112,15 +112,16 @@ Status reflects the source code as of this document, not product intention.
 | Module | Purpose | Status | Current evidence |
 |---|---|---|---|
 | Project discovery/detail | Browse project and milestone data | **Implemented as demo UI** | React routes, cards, filters, detail tabs |
-| Project creation | Collect project and milestone inputs | **Mock** | Multi-step form creates browser state only |
-| Wallet | Identify an account and network | **Mock** | Fixed address/balances in `WalletContext` |
-| Funding | Contribute assets to a project | **Frontend Simulation** | Timers and local balance mutation |
-| Escrow | Hold and account for contributed funds | **Implemented locally; UI still Mock** | Foundry-tested contract; no deployment/integration |
-| Milestones | Represent delivery stages | **Partial/Mock** | Typed UI/state transitions; no enforcement contract |
-| Evidence submission | Attach proof to a milestone | **Mock** | URLs and text stored in `localStorage` |
-| Review/voting | Decide milestone result | **Mock** | Browser-state weighted vote |
-| Fund release/refund | Settle escrow | **Implemented locally; UI still Mock** | Contract pull payments tested; browser uses local arithmetic |
-| Activity/indexing | Show protocol event history | **Mock** | Static and generated browser records |
+| Project creation | Collect project and milestone inputs | **Demo UI; registry local only** | Multi-step browser form; `ProjectRegistry` factory and tests are not frontend-integrated |
+| Wallet | Identify an account and network | **Demo mock; Sepolia code local** | `WalletContext` simulation and separate EIP-1193 flow |
+| Funding | Contribute assets to a project | **Demo simulation; Sepolia code local** | Browser arithmetic in Demo Mode; viem contract flow in Sepolia Mode |
+| Escrow | Hold and account for contributed funds | **Implemented locally; not deployed** | Foundry-tested contract and Sepolia integration code |
+| Milestones | Represent delivery stages | **Contract local; Demo UI simulated** | Enforced escrow state machine, no public deployment |
+| Evidence submission | Attach proof to a milestone | **Demo simulation; Sepolia code local** | Browser Demo Mode and separate evidence hash/URI transaction flow |
+| Review/voting | Decide milestone result | **Designated reviewer local; Demo voting simulated** | Contract permission checks and separate Sepolia actions |
+| Fund release/refund | Settle escrow | **Implemented locally; not deployed** | Pull-payment contract tests and Sepolia action code |
+| Activity/indexing | Show protocol event history | **Sepolia event reads local; indexer planned** | Bounded RPC event pages; no database projection |
+| Multi-project registry | Discover canonical escrow projects | **Implemented locally; not deployed** | `ProjectRegistry` factory, deterministic IDs, and Foundry tests |
 | Reviewer staking | Accountable reviewer eligibility | **Planned** | No implementation found |
 | Challenge/dispute | Contest a result | **Planned** | No implementation found |
 | Reputation | Record reviewer/creator history | **Planned** | No implementation found |

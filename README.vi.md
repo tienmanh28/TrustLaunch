@@ -6,7 +6,7 @@
 
 TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
 
-> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts, Foundry deployment có thể chạy lại, Anvil smoke flow và Sepolia Mode riêng dùng viem đã được triển khai local. Chưa có deployment Sepolia vì môi trường thiếu RPC, deployer key, reviewer address và test ETH; do đó Phase 1 chưa hoàn thành.
+> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts, Foundry deployment có thể chạy lại, Anvil smoke flow và Sepolia Mode riêng dùng viem đã được triển khai local. Registry/factory đa dự án của Phase 2 cũng đã có code và test local. Chưa có deployment Sepolia vì môi trường thiếu RPC, deployer key, reviewer address và test ETH; cả hai phase đều chưa hoàn thành.
 
 ## Vì sao có TrustLaunch?
 
@@ -34,8 +34,11 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - Sepolia Mode riêng với injected wallet, kiểm tra mạng, contract reads, transaction simulation, receipt tracking, explorer link và toàn bộ Phase 1 write action;
 - frontend risk tests cho sai mạng, từ chối ký, receipt reverted, thứ tự approve và fresh read sau reload.
 - deployment preflight/smoke automation local và GitHub Actions CI cho frontend cùng contracts.
+- `ProjectRegistry` Phase 2 chạy local, tạo escrow độc lập với ID xác định theo creator và slug, kèm Foundry tests.
 
 ### Mock hoặc mô phỏng
+
+Catalog đa dự án và dashboard hiện có vẫn thuộc Demo Mode. Trong các trang đó, những phần sau được mô phỏng:
 
 - wallet connection, address, mạng Sepolia, ETH/Mock USDC balance;
 - tạo project và deploy contract;
@@ -52,6 +55,7 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - custom error, lifecycle event, safe token call và reentrancy guard.
 - xuất deployment manifest/ABI từ Foundry broadcast receipt thật;
 - frontend flow cho faucet, approve, contribute, activate, evidence, approve/reject, timeout, finalize, withdraw và refund.
+- registry/factory contract của Phase 2; create-project UI, deployment, metadata storage và indexer chưa triển khai.
 
 ### Dự kiến
 
@@ -166,7 +170,8 @@ bun run preview
 
 - Toàn bộ catalog, dashboard và project page hiện có được gắn nhãn **Demo Mode** và dùng browser mock state.
 - `/sepolia` được gắn nhãn **Sepolia Mode**. Trang này không tạo contract address hoặc transaction hash giả và dựng lại financial state từ RPC sau reload.
-- Sepolia Mode giữ trạng thái chưa cấu hình cho tới khi deployment thật cung cấp `VITE_SEPOLIA_MOCK_USDC_ADDRESS` và `VITE_SEPOLIA_ESCROW_ADDRESS` trong `frontend/.env.local`. `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport.
+- Mỗi lần đọc trạng thái Sepolia dùng cùng một block. Nếu hết thời gian chờ receipt sau khi đã gửi giao dịch, UI giữ lại hash thật và báo chưa xác định kết quả; hãy kiểm tra explorer trước khi gửi lại.
+- Sepolia Mode giữ trạng thái chưa cấu hình cho tới khi deployment thật cung cấp `VITE_SEPOLIA_MOCK_USDC_ADDRESS`, `VITE_SEPOLIA_ESCROW_ADDRESS` và `VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK` trong `frontend/.env.local`. Lấy block triển khai escrow từ `contracts/deployments/sepolia/manifest.json`. Lịch sử event được đọc từng trang 2.000 block lùi về block này; nếu truy vấn event lỗi, trạng thái tài chính vẫn xem được. `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport.
 - Không bao giờ đặt deployer private key trong biến `VITE_` hoặc file frontend.
 
 Các role là bất biến: creator submit evidence và rút release đã credit; designated reviewer approve/reject; contributor fund và claim refund hợp lệ; activation, finalization và timeout processing là permissionless.
@@ -198,6 +203,8 @@ Trước mọi Sepolia broadcast, `bun script/preflight-sepolia.ts` phải báo 
 - [Product specification](./docs/PRODUCT_SPEC.md) — user, problem, trạng thái module, phạm vi demo và lựa chọn thương mại.
 - [Protocol design](./docs/PROTOCOL_DESIGN.md) — boundary, state machine, role, event, invariant, threat và trust assumption.
 - [Roadmap](./docs/ROADMAP.md) — sáu phase triển khai với acceptance criteria.
+- [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) — các bước nghiệm thu bằng ví trình duyệt và dữ liệu cần ghi lại trước khi hoàn tất Phase 1.
+- [Thiết kế registry Phase 2](./docs/PHASE2_REGISTRY_DESIGN.md) — project ID, metadata commitment, discovery event và phần việc còn lại.
 
 ## Tóm tắt Roadmap
 
