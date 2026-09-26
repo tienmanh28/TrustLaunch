@@ -61,7 +61,7 @@ Wallet UI, React state và `isConnected()` không phải bằng chứng chain. �
 
 **Bằng chứng:** Bun tests cho duplicate hợp lệ, payload conflict, out-of-range, poll catch-up và reorg; frontend tests cho cùng project count nhưng khác record, block nằm ngoài khoảng và event lạ. Đây là automated/local evidence; hosted Sepolia replay vẫn PENDING. Luồng dữ liệu cần nhớ: `ProjectCreated` và escrow events → indexer → SQLite/API → danh sách; Registry/escrow RPC xác minh project và số tiền. Nếu SQLite bị xóa, event on-chain cho phép dựng lại projection; xóa SQLite không xóa project hoặc token.
 
-**Bài học bảo mật:** khóa duy nhất chỉ ngăn thêm hai hàng trùng, không chứng minh hai bản ghi cùng khóa có cùng ý nghĩa. Hash cursor giúp phát hiện chain đã đổi lịch sử, còn hash metadata bảo vệ byte tài liệu; cả hai là kiểm tra khác nhau và không thay thế quyền/state của smart contract.
+**Bài học bảo mật:** khóa duy nhất chỉ ngăn thêm hai hàng trùng, không chứng minh hai bản ghi cùng khóa có cùng ý nghĩa. Hash cursor giúp phát hiện chain đã đổi lịch sử, còn hash metadata bảo vệ byte tài liệu; cả hai là kiểm tra khác nhau và không thay thế quyền/state của smart contract. Local metadata upload từng chia cùng process với API indexer; nếu proxy API ra Internet mà bật `METADATA_DIR`, endpoint ghi có thể bị lộ. `serve:indexer` nay từ chối local upload trên Sepolia và thiếu Registry manifest; negative CLI tests PASS. Hosted API vẫn chưa được triển khai.
 
 ## Quy tắc ghi các mục tiếp theo
 

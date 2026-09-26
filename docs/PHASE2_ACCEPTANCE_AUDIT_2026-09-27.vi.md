@@ -16,7 +16,7 @@
 - **E2E create → fund → submit → settle:** automated full-flow Anvil PASS; public Sepolia E2E và browser receipt/state/reload PENDING.
 - **Metadata:** hai fixture byte/hash local PASS; frontend reject localhost/private host trong Sepolia Mode và hash mismatch, IPFS gateway fallback đã test bằng mock. Pin status/CID, public fetch byte equality/hash và khả năng đọc trên browser **BLOCKED bởi dịch vụ pinning**.
 - **Deployment/config:** read-only Sepolia preflight PASS tại block 11789188; signer guard và exporter đối chiếu deployer Phase 1. Foundry signer dry-run, receipt Registry, deployed bytecode, manifest/ABI export, frontend/indexer config thực tế **PENDING, không broadcast**.
-- **Indexer/read model:** code polling, replay, API/RPC fallback và fail-closed cho identity/metadata hash đã test. Anvil watch/replay thật PASS; API hiện bind `127.0.0.1`, hosted/continuous Sepolia process và public availability **PENDING**. Indexer là bản sao event để tìm kiếm; Registry/escrow/RPC là authoritative cho identity, metadata commitment và tiền. Xem `PHASE2_INDEXER_HARDENING_2026-09-27.vi.md`.
+- **Indexer/read model:** code polling, replay, API/RPC fallback và fail-closed cho identity/metadata hash đã test. Anvil watch/replay thật PASS; Sepolia API/reindex từ chối thiếu manifest, API từ chối bật local upload trên Sepolia. API hiện bind `127.0.0.1`, hosted/continuous Sepolia process và public availability **PENDING**. Indexer là bản sao event để tìm kiếm; Registry/escrow/RPC là authoritative cho identity, metadata commitment và tiền. Xem `PHASE2_INDEXER_HARDENING_2026-09-27.vi.md`.
 
 ## Thứ tự dependency còn lại
 

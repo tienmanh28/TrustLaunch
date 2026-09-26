@@ -1,6 +1,7 @@
 import {Database} from 'bun:sqlite';
 import {createServer} from 'node:http';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {isAddress, isHex, type Address, type Hex} from 'viem';
 import {IndexStore, INDEX_SCHEMA_VERSION} from '../src/indexer/store';
 import {loadMetadata, MAX_METADATA_BYTES, saveMetadata} from '../src/indexer/metadataStore';
@@ -13,6 +14,18 @@ const metadataDir = process.env.METADATA_DIR;
 if (!Number.isSafeInteger(chainId) || !registry || !isAddress(registry) || !dbPath
   || !Number.isSafeInteger(port) || port < 1 || port > 65535) {
   throw new Error('Set INDEX_CHAIN_ID, INDEX_REGISTRY_ADDRESS, INDEX_DB_PATH and optional INDEX_API_PORT.');
+}
+if (metadataDir && chainId !== 31337) throw new Error('Local metadata upload is allowed only for Anvil chain 31337.');
+if (chainId === 11155111) {
+  const path = resolve(import.meta.dirname, '../../contracts/deployments/sepolia/registry-manifest.json');
+  if (!existsSync(path)) throw new Error('Verified Sepolia Registry manifest is missing; do not serve guessed indexer data.');
+  const manifest = JSON.parse(readFileSync(path, 'utf8')) as {
+    schemaVersion: number; network: string; chainId: number; registry: {address: Address};
+  };
+  if (manifest.schemaVersion !== 1 || manifest.network !== 'sepolia' || manifest.chainId !== chainId
+    || !isAddress(manifest.registry?.address ?? '') || manifest.registry.address.toLowerCase() !== registry.toLowerCase()) {
+    throw new Error('Sepolia API config differs from verified Registry manifest.');
+  }
 }
 if (!existsSync(dbPath)) throw new Error('Indexer database does not exist; run reindex:registry first.');
 const db = new Database(dbPath);

@@ -19,7 +19,7 @@
 | `VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK` | `registry.blockNumber` của Registry manifest |
 | `VITE_SEPOLIA_RPC_URL` | Sepolia RPC đọc được từ browser hoặc local same-origin proxy đã kiểm tra chain |
 
-Indexer dùng `INDEX_CHAIN_ID=11155111`, `INDEX_REGISTRY_ADDRESS`, `INDEX_DEPLOYMENT_BLOCK` từ **cùng Registry manifest**, `INDEX_RPC_URL` Sepolia và `INDEX_DB_PATH` riêng. `reindex:registry` kiểm tra manifest, token live và chain trước khi ghi. `index:watch` tiếp tục poll block mới; `serve:indexer` chỉ bind `127.0.0.1`, nên khi cần public site phải có reverse proxy cùng origin hoặc cách vận hành API được kiểm chứng riêng. Không coi `Vite dev proxy` là deployment production. Nếu API chậm/lỗi, frontend fallback Registry RPC và gắn nhãn nguồn; escrow state vẫn đọc RPC.
+Indexer dùng `INDEX_CHAIN_ID=11155111`, `INDEX_REGISTRY_ADDRESS`, `INDEX_DEPLOYMENT_BLOCK` từ **cùng Registry manifest**, `INDEX_RPC_URL` Sepolia và `INDEX_DB_PATH` riêng. `reindex:registry` kiểm tra manifest, token live và chain trước khi ghi. `index:watch` tiếp tục poll block mới; `serve:indexer` chỉ bind `127.0.0.1`, nên khi cần public site phải có reverse proxy cùng origin hoặc cách vận hành API được kiểm chứng riêng. Chỉ proxy `/api/indexer/*`; không public hóa `/api/metadata` upload local. Server từ chối `METADATA_DIR` trên Sepolia. Không coi `Vite dev proxy` là deployment production. Nếu API chậm/lỗi, frontend fallback Registry RPC và gắn nhãn nguồn; escrow state vẫn đọc RPC.
 
 ## Tạo hai project từ đúng fixture
 

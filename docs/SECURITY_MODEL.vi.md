@@ -31,6 +31,8 @@ Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1
 
 **Audit integration không cần CID:** Sepolia metadata gate trước chữ ký giờ từ chối HTTPS localhost/loopback/private IPv4, tên `.local`, IPv6 literal và credential trong URL; chỉ Anvil local được dùng HTTP loopback. Đây là guard frontend, **không phải** luật on-chain hoặc phép chứng minh DNS public: caller trực tiếp vẫn có thể tạo project với URI không công khai, nên public E2E phải kiểm tra URI/byte/pin riêng. Indexer nay từ chối replay cùng event key nhưng đổi payload, log ngoài phạm vi cursor, block hash lệch, và Sepolia config khác manifest/token thật. Watch mode kiểm tra reorg rồi dừng; chưa tự rewind hay host API công khai. Read model activity vẫn là projection được gắn nhãn; event history có thể thiếu khi lag, còn state/tiền đọc escrow RPC. Xem `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md` và ADR-006.
 
+**Vận hành API:** metadata upload local chia cùng process với read-only indexer API nhưng `serve:indexer` từ chối bật `METADATA_DIR` khi chain khác Anvil `31337`. Sepolia API cũng từ chối khởi động nếu chưa có Registry manifest khớp. Nếu sau này proxy API ra Internet, chỉ expose đường đọc `/api/indexer/*`; upload local không có authentication/rate limit để phục vụ public. Đây là negative config gate đã test bằng CLI, chưa là bằng chứng deployment production.
+
 ## 3. Bằng chứng hiện có và giới hạn
 
 - Code nguồn: `contracts/src/MilestoneEscrow.sol`, `contracts/src/libraries/SafeTransferLib.sol`, `contracts/src/libraries/ReentrancyGuard.sol`, `contracts/src/mocks/MockUSDC.sol`, và frontend `src/pages/SepoliaEscrowPage/`.

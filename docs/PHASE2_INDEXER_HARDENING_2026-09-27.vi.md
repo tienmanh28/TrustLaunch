@@ -8,6 +8,7 @@
 - **Trước:** một page log chưa được kiểm tra block range/hash, lệnh reindex chạy một lần. **Sau:** `IndexStore.applyPage` từ chối log ngoài cursor hoặc end-block hash lệch; `syncIndex` xác minh hash mỗi block có event, cursor hash mỗi vòng, poll tuần tự bằng `index:watch`, dừng khi reorg. Không tự rewind; operator tạo database mới và replay từ deployment block.
 - **Trước:** indexed activity có thể đưa event name lạ hoặc block sau indexedBlock; project row cũng có thể nằm ngoài khoảng. **Sau:** frontend từ chối dữ liệu bất khả thi; list vẫn đối chiếu ID, creator, escrow, URI/hash với Registry trước khi dùng nhãn `Indexer + Registry`.
 - **Sepolia config:** indexer từ chối chạy khi chưa có Registry manifest thật, hoặc chain/address/deployment block/token khác manifest Phase 1 và Registry; live RPC phải có Registry code và token đúng. Exporter sau deploy cũng sẽ so receipt `from` với receipt token Phase 1. Những kiểm tra Sepolia sau deploy chưa thể thực thi vì Registry chưa được broadcast.
+- **API và local upload:** `serve:indexer` từ chối `METADATA_DIR` trên Sepolia và từ chối serve khi thiếu/sai Registry manifest. Negative CLI tests đã kích hoạt đúng cả hai lỗi trước khi mở database/socket. API vẫn chỉ bind `127.0.0.1`; vận hành public chỉ được proxy `/api/indexer`, không public hóa `/api/metadata` local.
 - **Metadata:** Sepolia form từ chối HTTPS localhost/loopback/private IPv4 và credential URL; fixture A/B qua cùng exact-byte hash/fetch gate. Đây là frontend guard; contract không cưỡng chế URI công khai.
 
 ## Test tự động và integration thực
