@@ -3,6 +3,8 @@
 **Status:** Proposed sequencing for one developer
 **Rule:** A phase is complete only when its acceptance criteria and tests pass. Planned features must remain labeled as planned in the UI.
 
+**Whole-project Definition of Done:** After all phases are accepted, audit the final repository, evidence, deployments and history; then deliver the Vietnamese editable Markdown learning guide and checked PDF specified in [the final learning deliverable specification](./FINAL_LEARNING_DELIVERABLE_SPEC.vi.md). During development, update the [learning/development journal](./DEVELOPMENT_JOURNAL.vi.md) and [decision log](./ARCHITECTURE_DECISIONS.vi.md) at meaningful milestones. This final deliverable is not a shortcut for any phase gate and is not yet complete.
+
 **Acceptance checkpoint 2026-09-27:** Phase 1 PASS under the eleven criteria below; see the [criterion-by-criterion evidence report](./PHASE1_ACCEPTANCE_2026-09-27.vi.md). The [2026-09-26 audit](./PHASE_AUDIT_2026-09-26.vi.md) is retained as historical context. Phase 2 is now the active, unaccepted phase.
 
 ## Baseline: Current Repository

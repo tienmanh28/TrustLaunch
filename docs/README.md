@@ -12,5 +12,8 @@ This directory contains design and planning documents, not executable applicatio
 - [`PHASE2_REGISTRY_DESIGN.md`](./PHASE2_REGISTRY_DESIGN.md): local registry decisions and remaining multi-project work.
 - [`SECURITY_MODEL.vi.md`](./SECURITY_MODEL.vi.md): current attack surfaces, controls, evidence, gaps, and security gates in Vietnamese.
 - [`LEARNING_GUIDE_BRIEF.vi.md`](./LEARNING_GUIDE_BRIEF.vi.md): requirements for a beginner-friendly, concept-first Vietnamese PDF to deliver when the overall project is complete.
+- [`FINAL_LEARNING_DELIVERABLE_SPEC.vi.md`](./FINAL_LEARNING_DELIVERABLE_SPEC.vi.md): complete Markdown/PDF learning deliverable specification and final release gate; the PDF is not produced yet.
+- [`DEVELOPMENT_JOURNAL.vi.md`](./DEVELOPMENT_JOURNAL.vi.md): accumulating milestones, failures, evidence, security lessons, and the Phase 2 wallet/chain case study.
+- [`ARCHITECTURE_DECISIONS.vi.md`](./ARCHITECTURE_DECISIONS.vi.md): architecture decision records with alternatives, trade-offs, evidence, and revisit conditions.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).

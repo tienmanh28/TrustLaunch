@@ -1,0 +1,51 @@
+# Nhật ký phát triển và học tập TrustLaunch
+
+**Trạng thái:** đang duy trì. Đây là hồ sơ bằng chứng và bài học, không phải danh sách tính năng đã nghiệm thu. Mỗi milestone, bug đáng kể hoặc quyết định kiến trúc cần một mục mới; giữ lại lịch sử FAIL sau khi sửa. Mọi mục ghi ngày, Phase, trạng thái, thay đổi, bằng chứng theo loại, giới hạn, bài học và bước kế tiếp. Chi tiết quyết định ở `ARCHITECTURE_DECISIONS.vi.md`; đặc tả giáo trình cuối ở `FINAL_LEARNING_DELIVERABLE_SPEC.vi.md`.
+
+## Các mốc đã ghi nhận
+
+| Mốc | Trạng thái | Bằng chứng chính | Bài học / giới hạn |
+| --- | --- | --- | --- |
+| Phase 1 escrow đơn dự án trên Sepolia | VERIFIED / Phase 1 PASS | `76d95bf`; `PHASE1_ACCEPTANCE_2026-09-27.vi.md`: 11 criteria, 37 Foundry tests, receipts/events/state, runtime bytecode, browser Reload | Receipt/on-chain chứng minh giao dịch; browser Reload chứng minh UI dựng lại state. Không lặp transaction chỉ để lấy ảnh lịch sử. |
+| Phase 2 Registry, local metadata và read model | IMPLEMENTED, một phần VERIFIED local | `ff50696`, `44456e3`, `26ee01f`; báo cáo indexer/read model/metadata/Anvil flow trong `docs/` | Replay và RPC check giúp phát hiện/khôi phục projection; local integration không chứng minh browser hay public deployment. |
+| Phase 2 create form với MetaMask thật | Browser FAIL trước chữ ký | Browser diagnostic của người dùng và `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`; fixes `17cbb58`, `b709e69` | Account đúng và UI ví hiện đúng network chưa chứng minh provider của dApp ở đúng chain. Browser recheck sau fix còn chờ. |
+
+## Case study P2-WALLET-CHAIN-001 — MetaMask UI và provider trả chain khác nhau
+
+**Trạng thái:** trigger được xác minh; fix code và regression test PASS; kết quả browser sau fix **PENDING**. Không có create transaction nào được ký ở checkpoint này; `projectCount` trước đó bằng 0.
+
+### Symptom
+
+Tại `http://127.0.0.1:3002/sepolia/create`, metadata local đã lưu và đọc lại đúng. MetaMask UI hiện Anvil Local (RPC `127.0.0.1:18545`, chain `31337`), account `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` đã cấp quyền cho origin. Khi bấm kiểm tra/tạo, form chặn với thông báo cần chuyển sang Anvil.
+
+### Initial assumption
+
+Lúc đầu nghi app đọc nhầm `window.ethereum` khi có nhiều injected wallets hoặc giữ React state cũ sau đổi mạng. Giả thuyết này giải thích được lỗi trước diagnostic, nhưng không đủ để kết luận nguyên nhân bên trong MetaMask.
+
+### Evidence
+
+Sau bản sửa diagnostic đầu tiên, người dùng bấm **Đọc lại ví**: expected `31337`; `eth_chainId` của `MetaMask (eip6963)` trả `11155111` (Sepolia); account trả đúng `0xf39F...2266`; `isConnected()` là true. MetaMask popup vẫn hiển thị Anvil. Đây là bằng chứng rằng **provider được ứng dụng chọn** sai chain ở thời điểm đo, không phải bằng chứng MetaMask popup sai. `isConnected()` chỉ cho biết provider còn kết nối, không bảo đảm chain đúng. Chưa có receipt tạo project vì không gửi transaction. Xem báo cáo browser failure và commit `17cbb58`.
+
+### Root cause — ranh giới điều đã biết
+
+**Nguyên nhân trực tiếp đã xác minh:** guard tạo project so `eth_chainId` đọc từ provider với expected `31337`; provider ấy trả `11155111`, nên chặn là đúng và an toàn. **Điểm yếu implementation ban đầu:** chỉ dựa vào provider mặc định/global, thiếu quan sát nhiều provider và cập nhật context; diagnostic chưa đủ để tách wallet UI, provider instance và app mode. **Chưa xác minh nguyên nhân sâu của MetaMask:** vì sao instance EIP-6963 của tab/origin trả Sepolia trong khi popup hiện Anvil (context tab, nhiều instance, event sau switch hay vấn đề extension); không gán nhãn một giả thuyết này là root cause cuối cùng khi chưa có browser evidence.
+
+### Fix
+
+Commit `17cbb58`: khám phá EIP-6963 và legacy providers, ưu tiên MetaMask; form và transaction gateway dùng cùng provider; hiển thị chain/account/source/connection; đọc lại khi event/focus/nút và ngay trước submit. Commit `b709e69`: khám phá lại candidate, chọn MetaMask instance đúng chain nếu có; nút gọi `wallet_switchEthereumChain` trên provider đã chọn, chỉ dùng `wallet_addEthereumChain` khi mã lỗi `4902` và local loopback RPC đã được xác minh chain `31337`; sau switch đọc lại **chính provider đó**. Nếu vẫn sai chain, chặn giao dịch. Không dựa vào nhãn ứng dụng “Anvil local” hay popup MetaMask để mở gateway.
+
+### Regression test
+
+`frontend/src/blockchain/walletProvider.test.ts` kiểm tra legacy/EIP-6963 selection, đọc lại sau đổi chain/account, account đúng nhưng provider sai chain, nhiều MetaMask instance, switch trên đúng instance, nhánh `4902` với RPC đúng/sai, và switch trả lời thành công nhưng `eth_chainId` vẫn là Sepolia thì vẫn chặn. Kết quả tại `b709e69`: **49/49 frontend tests và typecheck/build PASS**. Đây là automated evidence cho logic code, **không thay browser verification** của MetaMask thật.
+
+### Security implication
+
+Nếu UI ví hoặc app mode được coi là nguồn chain authoritative, dApp có thể chuẩn bị/gửi giao dịch trên mạng khác với cấu hình contract, hoặc đọc một provider nhưng ký qua provider khác. Guard `eth_chainId` trên **cùng instance sẽ gửi transaction**, kiểm tra lại ngay trước chữ ký và fail closed khi lệch là ranh giới bảo vệ. Sự kiện `chainChanged` chỉ là tín hiệu cần đọc lại; không thay cho phép kiểm tra cuối.
+
+### General lesson / checkpoint còn mở
+
+Wallet UI, React state và `isConnected()` không phải bằng chứng chain. Đọc `eth_chainId` và account từ provider thực dùng; sau switch phải xác minh lại, vì lời đáp switch không tự chứng minh context đã đổi. Một suite automated PASS vẫn có thể bỏ sót khác biệt browser extension thật. Checkpoint kế tiếp chỉ đọc/switch mạng: cần browser hiển thị chain `31337`, account creator, provider đúng và kết nối trước khi đề nghị bất kỳ chữ ký tạo project nào. Không Reload để giữ form trừ khi có lý do mới.
+
+## Quy tắc ghi các mục tiếp theo
+
+Thêm mục mới khi có acceptance criterion được chứng minh, milestone hoàn thành, browser/manual FAIL hoặc PASS, deployment, assumption sai, thay đổi trust boundary, regression test quan trọng hay quyết định kiến trúc. Ghi **test nào chạy**, **bằng chứng on-chain/browser nào có**, **điều chưa chứng minh**, và cập nhật `ROADMAP.md` chỉ khi mức bằng chứng đủ. Không xóa case lỗi đã sửa và không tự nâng IMPLEMENTED thành VERIFIED.
