@@ -123,12 +123,28 @@ export function verifyProjectMetadata(bytes: Uint8Array, expectedHash: Hex): Pro
 }
 
 export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: Hex, allowLocalHttp = false): Promise<{metadata: ProjectMetadata; bytes: Uint8Array}> {
-  const url = uri.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${uri.slice(7)}` : uri;
-  const localHttp = allowLocalHttp && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
-  if (!/^https:\/\//.test(url) && !localHttp) throw new Error('Metadata URI phải dùng HTTPS hoặc IPFS; HTTP local chỉ dùng trên Anvil.');
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Không tải được metadata: HTTP ${response.status}.`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length > 1_000_000) throw new Error('Metadata vượt quá 1 MB.');
-  return {metadata: verifyProjectMetadata(bytes, expectedHash), bytes};
+  const cid = uri.startsWith('ipfs://') ? uri.slice(7) : undefined;
+  if (cid !== undefined && !/^(?:b[a-z2-7]{20,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(cid)) {
+    throw new Error('Metadata IPFS URI phải chứa CID file hợp lệ, không có path hoặc gateway URL.');
+  }
+  const urls = cid ? [`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
+  const localHttp = allowLocalHttp && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(uri);
+  if (!cid && !/^https:\/\//.test(uri) && !localHttp) {
+    throw new Error('Metadata URI phải dùng HTTPS hoặc IPFS; HTTP local chỉ dùng trên Anvil.');
+  }
+  let lastError: Error | undefined;
+  for (const url of urls) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Không tải được metadata: HTTP ${response.status}.`);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length > 1_000_000) throw new Error('Metadata vượt quá 1 MB.');
+      // A received response with a wrong hash is an integrity failure, not a reason to silently try another gateway.
+      return {metadata: verifyProjectMetadata(bytes, expectedHash), bytes};
+    } catch (error) {
+      if (error instanceof Error && /hash đã ghi trên chain|vượt quá 1 MB/.test(error.message)) throw error;
+      lastError = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+  throw lastError ?? new Error('Không tải được metadata.');
 }

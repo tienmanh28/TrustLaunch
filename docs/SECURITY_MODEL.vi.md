@@ -27,6 +27,8 @@ Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1
 
 **Bổ sung ở gate deployment Phase 2:** Discovery cũng đối chiếu `metadata_hash` của read model với Registry; cùng ID/count nhưng hash sai phải fallback. Export manifest Registry từ broadcast cũ có thể khiến frontend/indexer đọc nhầm contract dù script deploy đúng, nên exporter kiểm tra chain, receipt, code byte theo artifact, immutable token và từ chối overwrite deployment khác. Các kiểm soát này đã thử trên Anvil riêng; **chưa** là bằng chứng Sepolia. Metadata hash chỉ kiểm tra byte nhận được, không sửa được việc host mất file hoặc nội dung mô tả sai; xem `PHASE2_PUBLIC_METADATA_DESIGN.vi.md`.
 
+**IPFS và preflight Sepolia:** Hai file JSON Phase 2 được cố định byte/hash trước khi upload. Pinning status và gateway readback phải được xác minh trước chữ ký create; frontend chỉ chuyển gateway khi lỗi retrieval, không bỏ qua hash sai. CID/hash bảo vệ content integrity, không xác thực content truth; một lần pin/readback cũng không bảo đảm availability dài hạn. Preflight Registry Sepolia chỉ dùng public RPC và receipt Phase 1 để suy ra deployer, kiểm tra chain/token/balance/gas, không cần private key và không broadcast. Gas/ETH là snapshot, phải đọc lại ngay trước chữ ký. Xem `PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md`.
+
 ## 3. Bằng chứng hiện có và giới hạn
 
 - Code nguồn: `contracts/src/MilestoneEscrow.sol`, `contracts/src/libraries/SafeTransferLib.sol`, `contracts/src/libraries/ReentrancyGuard.sol`, `contracts/src/mocks/MockUSDC.sol`, và frontend `src/pages/SepoliaEscrowPage/`.

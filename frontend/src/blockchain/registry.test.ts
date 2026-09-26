@@ -37,6 +37,33 @@ describe('Phase 2 registry identity and metadata', () => {
     }
   });
 
+  it('retries IPFS retrieval on a second gateway, but rejects a response with the wrong hash', async () => {
+    const metadata = {version: 1 as const, title: 'Pinned', description: 'Sepolia', milestones: [{criteria: 'Report'}]};
+    const prepared = prepareProjectMetadata(metadata);
+    const cid = `b${'a'.repeat(58)}`;
+    const originalFetch = globalThis.fetch;
+    const calls: string[] = [];
+    globalThis.fetch = async input => {
+      calls.push(String(input));
+      if (calls.length === 1) return new Response('Unavailable', {status: 503});
+      return new Response(new Blob([new Uint8Array(prepared.bytes)]), {status: 200});
+    };
+    try {
+      await expect(fetchVerifiedProjectMetadata(`ipfs://${cid}`, prepared.hash)).resolves.toMatchObject({metadata});
+      expect(calls).toEqual([`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`]);
+      calls.length = 0;
+      globalThis.fetch = async input => {
+        calls.push(String(input));
+        return new Response('Changed bytes', {status: 200});
+      };
+      await expect(fetchVerifiedProjectMetadata(`ipfs://${cid}`, prepared.hash)).rejects.toThrow(/hash/);
+      expect(calls).toEqual([`https://ipfs.io/ipfs/${cid}`]);
+      await expect(fetchVerifiedProjectMetadata('ipfs://not-a-cid/path', prepared.hash)).rejects.toThrow(/CID/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it('checks escrow constructor bounds before asking the wallet to create a project', () => {
     const metadata = {version: 1 as const, title: 'Research', description: 'A test', milestones: [{criteria: 'Deliver report'}, {criteria: 'Publish data'}]};
     const terms = {

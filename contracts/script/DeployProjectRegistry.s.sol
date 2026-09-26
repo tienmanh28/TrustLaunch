@@ -8,6 +8,7 @@ interface RegistryVm {
     function envAddress(string calldata name) external returns (address);
     function envUint(string calldata name) external returns (uint256);
     function envOr(string calldata name, uint256 defaultValue) external returns (uint256);
+    function addr(uint256 privateKey) external returns (address);
     function startBroadcast(uint256 privateKey) external;
     function stopBroadcast() external;
 }
@@ -19,6 +20,7 @@ contract DeployProjectRegistry {
 
     error WrongChain(uint256 expected, uint256 actual);
     error InvalidFundingToken(address token);
+    error WrongDeployer(address expected, address actual);
 
     function run() external returns (ProjectRegistry registry) {
         uint256 expectedChainId = vm.envOr("EXPECTED_CHAIN_ID", uint256(11_155_111));
@@ -28,6 +30,11 @@ contract DeployProjectRegistry {
         if (token == address(0) || token.code.length == 0) revert InvalidFundingToken(token);
 
         uint256 privateKey = vm.envUint("PRIVATE_KEY");
+        address expectedDeployer = vm.envAddress("EXPECTED_DEPLOYER_ADDRESS");
+        address actualDeployer = vm.addr(privateKey);
+        if (expectedDeployer == address(0) || actualDeployer != expectedDeployer) {
+            revert WrongDeployer(expectedDeployer, actualDeployer);
+        }
         vm.startBroadcast(privateKey);
         registry = new ProjectRegistry(IERC20(token));
         vm.stopBroadcast();

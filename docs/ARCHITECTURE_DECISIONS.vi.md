@@ -39,14 +39,14 @@
 - **Chọn:** phương án cuối; khám phá lại provider, switch có điều kiện, verify sau switch, chặn khi `eth_chainId` khác expected.
 - **Lý do:** sai chain có thể dẫn tới giao dịch trên deployment khác; chỉ câu trả lời của provider thực dùng mới phù hợp với transaction gateway.
 - **Trade-off/hậu quả:** UI có thể chặn dù popup trông đúng; cần diagnostic và checkpoint browser để xác định context thực tế.
-- **Bằng chứng/trạng thái:** browser đã chứng minh mismatch; automated regression PASS; browser sau fix PENDING. Xem case P2-WALLET-CHAIN-001 trong `DEVELOPMENT_JOURNAL.vi.md`.
+- **Bằng chứng/trạng thái:** browser đã chứng minh mismatch và sau explicit switch/readback đã thấy đúng chain; automated regression PASS. Xem case P2-WALLET-CHAIN-001 trong `DEVELOPMENT_JOURNAL.vi.md`.
 - **Xem xét lại khi:** chuẩn provider/wallet thay đổi, hoặc browser evidence cho thấy flow hiện tại vẫn chọn sai context; vẫn giữ yêu cầu kiểm tra chain trước chữ ký.
 
-## ADR-005 — Metadata Sepolia phát hành thành file tĩnh công khai theo phiên bản
+## ADR-005 — Metadata Sepolia qua IPFS có pin, kiểm tra exact bytes
 
 - **Vấn đề:** URI localhost phục vụ checkpoint Anvil không truy cập được từ người dùng khác; mở local upload service vô danh ra Internet sẽ thêm bề mặt tấn công/vận hành.
 - **Phương án:** deploy upload API công khai ngay; dùng static HTTPS có URL ghim phiên bản/commit; hoặc IPFS với pinning/gateway.
-- **Chọn cho checkpoint Sepolia:** file JSON v1 có byte cố định, URL HTTPS công khai có phiên bản/commit hoặc IPFS đã pin; frontend tải lại byte và so hash trước khi ký. Host/URI thực sẽ được ghi khi phát hành, hiện **chưa VERIFIED**.
+- **Chọn cho checkpoint Sepolia:** hai file JSON v1 cố định trong repo được upload dạng raw file và pin trên IPFS; Registry lưu `ipfs://<file CID>`. Trước khi ký, agent tải lại từ hai gateway không cần đăng nhập và so exact bytes/Keccak-256. Frontend làm cùng phép hash check; nếu gateway đầu lỗi thì thử gateway thứ hai, còn byte sai hash thì chặn. CID/pin/public readback hiện **chưa VERIFIED**.
 - **Lý do:** dùng được kiểm soát integrity hiện có mà không biến API local chưa harden thành dịch vụ Internet.
-- **Trade-off/hậu quả:** HTTPS phụ thuộc host; IPFS phụ thuộc pinning/gateway. Hash không bảo đảm availability hay sự thật của nội dung. Cần sao lưu byte và ghi bằng chứng fetch độc lập.
+- **Trade-off/hậu quả:** IPFS vẫn phụ thuộc pinning và gateway để phục vụ byte. Hash bảo vệ integrity của byte đã tải, không chứng minh truth của mô tả hay availability dài hạn. Cần giữ file nguồn, ghi pin status/CID và kiểm tra lại công khai; không gọi dữ liệu là permanent/decentralized chỉ vì có CID.
 - **Xem xét lại khi:** yêu cầu availability/SLA dài hạn, versioning hoặc quyền upload đòi storage service có authentication, backup và monitoring.

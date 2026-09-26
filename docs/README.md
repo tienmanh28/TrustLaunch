@@ -19,5 +19,6 @@ This directory contains design and planning documents, not executable applicatio
 - [`PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md`](./PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md): guarded one-transaction Sepolia Registry deployment checkpoint; no broadcast yet.
 - [`PHASE2_PUBLIC_METADATA_DESIGN.vi.md`](./PHASE2_PUBLIC_METADATA_DESIGN.vi.md): public metadata integrity and availability design for Phase 2 Sepolia projects.
 - [`PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md`](./PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md): local Registry script dry-run/broadcast, manifest exporter, failure tests and remaining Sepolia gate.
+- [`PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md`](./PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md): public RPC deployer/token/balance/gas preflight, two exact-byte IPFS files, and remaining pin/deploy gates.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).

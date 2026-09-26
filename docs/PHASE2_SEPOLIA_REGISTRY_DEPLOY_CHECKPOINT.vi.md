@@ -4,22 +4,24 @@
 
 ## Ta đang xây gì, vì sao
 
-Phase 1 có một escrow mẫu trên Sepolia. Registry của Phase 2 sẽ giữ danh bạ project và tạo một escrow độc lập cho mỗi project; nó không giữ tiền của contributor. Script `DeployProjectRegistry.s.sol` dùng **MockUSDC Phase 1 đã deploy** tại `0xb6e887c91aee5bf543545ccdf2df717844ecd609`, kiểm tra chain Sepolia `11155111` và địa chỉ token có code trước broadcast. Một lần deploy chỉ tạo Registry, không tạo project và không cấp allowance.
+Phase 1 có một escrow mẫu trên Sepolia. Registry của Phase 2 sẽ giữ danh bạ project và tạo một escrow độc lập cho mỗi project; nó không giữ tiền của contributor. Script `DeployProjectRegistry.s.sol` dùng **MockUSDC Phase 1 đã deploy** tại `0xb6e887c91aee5bf543545ccdf2df717844ecd609`, kiểm tra chain Sepolia `11155111`, token có code và địa chỉ signer bằng deployer Phase 1 `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce` trước broadcast. Một lần deploy chỉ tạo Registry, không tạo project và không cấp allowance.
 
 ## Chuẩn bị agent đã làm
 
 - Script deploy Registry đã thêm và `forge build` PASS; đây chỉ là compile evidence.
+- Read-only preflight trên Sepolia public RPC đã xác minh chain `11155111`, hai Phase 1 receipt, token decimals `6`, escrow funding token, code, và **cùng deployer** `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce`. Snapshot block `11789160`: ví có ≈`0.058706` Sepolia ETH, Registry constructor estimate `3,029,303` gas, kế hoạch 130% gas và 2× gas price ≈`0.007977` ETH, transaction `value=0`. Đây là số **cũ theo snapshot**, phải đo lại khi sắp ký. Xem `PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md`.
 - Manifest Phase 1 ghi token ở địa chỉ trên. Exporter Phase 2 đã được thử trên Anvil riêng: đọc receipt/code/token live, so runtime bytecode và immutable, kiểm tra ABI, ghi manifest Registry riêng, từ chối manifest cũ khác deployment. Sau broadcast Sepolia, agent phải chạy lại các phép này trên chain thật và đọc `projectCount() = 0` trước project đầu tiên.
-- Metadata của project thật phải có URI HTTPS/IPFS truy cập công khai và hash khớp byte trước khi ký create; local URI `127.0.0.1` của browser checkpoint **không dùng** trên Sepolia. Xem `PHASE2_PUBLIC_METADATA_DESIGN.vi.md` để phân biệt integrity với availability.
+- Metadata đã chốt dùng IPFS có pin. Hai file JSON canonical/hash đã sẵn sàng, nhưng CID, pin status và public readback vẫn chưa có. URI `127.0.0.1` của browser checkpoint **không dùng** trên Sepolia. Xem `PHASE2_PUBLIC_METADATA_DESIGN.vi.md` để phân biệt integrity, truth và availability.
 - Sau manifest PASS, frontend đọc `VITE_ONCHAIN_CHAIN_ID=11155111`, `VITE_SEPOLIA_REGISTRY_ADDRESS` và `VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK` từ Registry manifest, `VITE_SEPOLIA_MOCK_USDC_ADDRESS` từ Phase 1 manifest; indexer dùng cùng `INDEX_CHAIN_ID`, `INDEX_REGISTRY_ADDRESS`, `INDEX_DEPLOYMENT_BLOCK` và Sepolia RPC. Các giá trị này là cấu hình triển khai, không phải nguồn dữ liệu tài chính; gateway vẫn kiểm tra chain/token/Registry qua RPC.
 
-## Checkpoint con người — chỉ khi đã chuẩn bị RPC và signer Sepolia
+## Checkpoint deploy trong tương lai — chưa yêu cầu người dùng thực hiện ở bước pin IPFS hiện tại
 
-Không đưa private key/seed phrase vào chat hoặc commit. Trong terminal riêng của người dùng, đặt `SEPOLIA_RPC_URL` và `PRIVATE_KEY` của **ví testnet được phép deploy** bằng phương pháp quản lý secret của họ. Kiểm tra ví có Sepolia ETH test cho gas. Ở `contracts/`, chạy mô phỏng không broadcast trước:
+Không đưa private key/seed phrase vào chat hoặc commit. Khi đến checkpoint deploy, chỉ dùng chính ví deployer Phase 1 nêu trên. Trong terminal riêng của người dùng, đặt `SEPOLIA_RPC_URL` và `PRIVATE_KEY` bằng phương pháp quản lý secret của họ; không paste giá trị vào output/chat. Kiểm tra chain `11155111`, account và gas quote mới. Ở `contracts/`, chạy mô phỏng không broadcast trước:
 
 ```bash
 EXPECTED_CHAIN_ID=11155111 \
 FUNDING_TOKEN_ADDRESS=0xb6e887c91aee5bf543545ccdf2df717844ecd609 \
+EXPECTED_DEPLOYER_ADDRESS=0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce \
 forge script script/DeployProjectRegistry.s.sol:DeployProjectRegistry \
   --rpc-url "$SEPOLIA_RPC_URL"
 ```
@@ -29,6 +31,7 @@ Chỉ khi mô phỏng, chain/token/deployer/gas đúng mới chạy broadcast:
 ```bash
 EXPECTED_CHAIN_ID=11155111 \
 FUNDING_TOKEN_ADDRESS=0xb6e887c91aee5bf543545ccdf2df717844ecd609 \
+EXPECTED_DEPLOYER_ADDRESS=0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce \
 forge script script/DeployProjectRegistry.s.sol:DeployProjectRegistry \
   --rpc-url "$SEPOLIA_RPC_URL" --broadcast
 ```
