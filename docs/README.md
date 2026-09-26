@@ -16,5 +16,6 @@ This directory contains design and planning documents, not executable applicatio
 - [`DEVELOPMENT_JOURNAL.vi.md`](./DEVELOPMENT_JOURNAL.vi.md): accumulating milestones, failures, evidence, security lessons, and the Phase 2 wallet/chain case study.
 - [`ARCHITECTURE_DECISIONS.vi.md`](./ARCHITECTURE_DECISIONS.vi.md): architecture decision records with alternatives, trade-offs, evidence, and revisit conditions.
 - [`PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`](./PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md): one browser-signed Anvil create receipt, Registry/escrow/metadata verification, and remaining Reload/indexer gates.
+- [`PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md`](./PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md): guarded one-transaction Sepolia Registry deployment checkpoint; no broadcast yet.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).
