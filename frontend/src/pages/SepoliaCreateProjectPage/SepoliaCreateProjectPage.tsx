@@ -5,7 +5,7 @@ import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistr
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
-import {inspectSelectedWallet, selectWalletProvider, type WalletDiagnostic} from '../../blockchain/walletProvider';
+import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, type WalletDiagnostic} from '../../blockchain/walletProvider';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
@@ -84,7 +84,7 @@ export function SepoliaCreateProjectPage() {
     setTx({phase: 'idle'});
     setBusy(true);
     try {
-      const selected = await selectWalletProvider();
+      const selected = await selectWalletProvider(config.chainId);
       const wallet = createWalletClient({chain: chainForId(config.chainId), transport: custom(selected.provider)});
       const [account] = await wallet.requestAddresses();
       if (!account) throw new Error('Ví không trả về địa chỉ.');
@@ -114,7 +114,7 @@ export function SepoliaCreateProjectPage() {
   return <main className="mx-auto max-w-3xl space-y-5 px-4 py-10">
     <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
     <h1 className="text-2xl font-bold">Tạo dự án · {chainLabel(config.chainId)}</h1>
-    <WalletDiagnostics expectedChainId={config.chainId} />
+    <WalletDiagnostics expectedChainId={config.chainId} rpcUrl={config.rpcUrl} />
     <p className="text-sm text-slate-600">Dự án mới sẽ có escrow riêng. Hãy tải file metadata, lưu ở một URL HTTPS hoặc IPFS có thể truy cập, rồi dán URI ở dưới. Trên Anvil local có thể dùng URL localhost. Ứng dụng đọc lại đúng byte và kiểm tra hash trước khi yêu cầu chữ ký.</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Slug" value={slug} onChange={setSlug} />
@@ -154,10 +154,11 @@ function Field({label, value, onChange}: {label: string; value: string; onChange
   return <label className="block text-sm font-medium">{label}<input className={`${textField} mt-1`} value={value} onChange={event => onChange(event.target.value)} /></label>;
 }
 
-function WalletDiagnostics({expectedChainId}: {expectedChainId: number}) {
+function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; rpcUrl?: string}) {
   const [diagnostic, setDiagnostic] = useState<WalletDiagnostic>();
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -184,6 +185,20 @@ function WalletDiagnostics({expectedChainId}: {expectedChainId: number}) {
     };
   }, [expectedChainId, refreshKey]);
 
+  const switchAnvil = async () => {
+    if (!rpcUrl || expectedChainId !== ANVIL_CHAIN_ID) return;
+    setError('');
+    setSwitching(true);
+    try {
+      // Re-discover first, then switch and verify the same instance. Never trust the MetaMask popup label alone.
+      const {selected} = await inspectSelectedWallet(expectedChainId);
+      const updated = await switchSelectedProviderToAnvil(selected, expectedChainId, rpcUrl);
+      setDiagnostic(updated);
+      setRefreshKey(key => key + 1);
+    } catch (cause) { setError(readableError(cause)); }
+    finally { setSwitching(false); }
+  };
+
   const matched = diagnostic?.detectedChainId === expectedChainId;
   return <section className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
     <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Chẩn đoán ví đang dùng trong ứng dụng</h2>
@@ -192,7 +207,9 @@ function WalletDiagnostics({expectedChainId}: {expectedChainId: number}) {
     <p>Detected chain ID: {checking ? 'Đang đọc…' : diagnostic?.detectedChainId ?? 'Chưa đọc được'}</p>
     <p>Detected account: {diagnostic?.account ?? 'Chưa cấp quyền / chưa đọc được'}</p>
     <p>Provider: {diagnostic ? `${diagnostic.providerLabel} (${diagnostic.providerSource})` : 'Chưa xác định'}</p>
+    <p>Provider candidates: {diagnostic?.candidateCount ?? 'Chưa đọc được'}{diagnostic?.providerUuid ? ` · EIP-6963 UUID: ${diagnostic.providerUuid}` : ''}</p>
     <p>Provider connection: {diagnostic?.connected === undefined ? 'Không có tín hiệu isConnected()' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p>
+    {!matched && expectedChainId === ANVIL_CHAIN_ID && rpcUrl && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking} onClick={() => void switchAnvil()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu MetaMask chuyển sang Anvil local'}</button>}
     {diagnostic && <p className={matched ? 'text-emerald-700' : 'text-rose-700'}>{matched ? 'Chain khớp cấu hình; chưa có giao dịch nào được gửi.' : 'Chain của provider ứng dụng đang dùng chưa khớp; chưa gửi giao dịch.'}</p>}
     {error && <p role="alert" className="text-rose-700">{error}</p>}
   </section>;

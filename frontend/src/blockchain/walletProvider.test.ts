@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {inspectSelectedWallet, selectWalletProvider} from './walletProvider';
+import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil} from './walletProvider';
 
 const creator = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 function provider(chain: string, account = creator, isMetaMask = false) {
@@ -51,5 +51,106 @@ describe('wallet provider used by the create form', () => {
     chain = '0x7a69';
     account = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
     expect((await inspectSelectedWallet(31337)).diagnostic).toMatchObject({detectedChainId: 31337, account});
+  });
+});
+
+describe('MetaMask chain context on the selected provider', () => {
+  it('keeps MetaMask selected when another wallet already reports expected chain', async () => {
+    const metamask = provider('0xaa36a7', creator, true);
+    const other = provider('0x7a69');
+    const browser = Object.assign(new EventTarget(), {ethereum: Object.assign(other, {providers: [other, metamask]})});
+    vi.stubGlobal('window', browser);
+    const selected = await selectWalletProvider(31337);
+    expect(selected.provider).toBe(metamask);
+    expect((await inspectSelectedWallet(31337)).diagnostic).toMatchObject({account: creator, detectedChainId: 11155111});
+  });
+
+  it('switches the same MetaMask provider with the correct account but wrong chain', async () => {
+    let chain = '0xaa36a7';
+    const methods: string[] = [];
+    const injected = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      methods.push(method);
+      if (method === 'eth_chainId') return chain;
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'wallet_switchEthereumChain') { chain = '0x7a69'; return null; }
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: injected}));
+    const {selected, diagnostic: before} = await inspectSelectedWallet(31337);
+    expect(before).toMatchObject({account: creator, detectedChainId: 11155111});
+    const after = await switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 31337);
+    expect(after).toMatchObject({account: creator, detectedChainId: 31337});
+    expect(methods).toContain('wallet_switchEthereumChain');
+    expect(methods).not.toContain('eth_sendTransaction');
+  });
+
+  it('adds only a verified local Anvil chain when MetaMask returns 4902', async () => {
+    let chain = '0xaa36a7';
+    let added = false;
+    const methods: string[] = [];
+    const injected = {isMetaMask: true, request: vi.fn(async ({method, params}: {method: string; params?: any[]}) => {
+      methods.push(method);
+      if (method === 'eth_chainId') return chain;
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'wallet_switchEthereumChain') {
+        if (!added) throw {code: 4902};
+        chain = '0x7a69'; return null;
+      }
+      if (method === 'wallet_addEthereumChain') {
+        expect(params?.[0]).toMatchObject({chainId: '0x7a69', rpcUrls: ['http://127.0.0.1:18545']});
+        added = true; return null;
+      }
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: injected}));
+    const selected = await selectWalletProvider(31337);
+    await expect(switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 31337))
+      .resolves.toMatchObject({detectedChainId: 31337});
+    expect(methods.filter(method => method === 'wallet_switchEthereumChain')).toHaveLength(2);
+  });
+
+  it('does not ask the wallet to switch when local RPC is wrong', async () => {
+    const injected = provider('0xaa36a7', creator, true);
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: injected}));
+    const selected = await selectWalletProvider(31337);
+    await expect(switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 11155111))
+      .rejects.toThrow(/RPC returned chain 11155111/);
+    expect(injected.request.mock.calls.map(([request]) => request.method)).not.toContain('wallet_switchEthereumChain');
+  });
+});
+
+describe('duplicate MetaMask announcements and stale chain', () => {
+  it('chooses the current-chain MetaMask instance among duplicate EIP-6963 announcements', async () => {
+    const stale = provider('0xaa36a7', creator, true);
+    const current = provider('0x7a69', creator, true);
+    const browser = Object.assign(new EventTarget(), {ethereum: stale});
+    browser.addEventListener('eip6963:requestProvider', () => {
+      for (const [uuid, injected] of [['old', stale], ['current', current]] as const) {
+        browser.dispatchEvent(Object.assign(new Event('eip6963:announceProvider'), {
+          detail: {info: {rdns: 'io.metamask', name: 'MetaMask', uuid}, provider: injected},
+        }));
+      }
+    });
+    vi.stubGlobal('window', browser);
+    const selected = await selectWalletProvider(31337);
+    expect(selected.provider).toBe(current);
+    expect(selected.uuid).toBe('current');
+    expect(selected.candidateCount).toBe(2);
+  });
+
+  it('keeps the flow blocked if the selected provider still reports Sepolia after switch', async () => {
+    const methods: string[] = [];
+    const injected = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      methods.push(method);
+      if (method === 'eth_chainId') return '0xaa36a7';
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'wallet_switchEthereumChain') return null;
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: injected}));
+    const selected = await selectWalletProvider(31337);
+    await expect(switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 31337))
+      .rejects.toThrow(/still returns chain 11155111/);
+    expect(methods).not.toContain('eth_sendTransaction');
   });
 });

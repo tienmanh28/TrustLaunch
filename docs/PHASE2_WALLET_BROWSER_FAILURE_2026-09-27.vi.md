@@ -15,3 +15,13 @@ Form lấy `window.ethereum`, gọi `eth_requestAccounts` rồi `eth_chainId`, s
 ## Cổng browser kế tiếp
 
 **Chỉ đọc, không ký:** giữ tab form đang mở, chờ Vite HMR (đã báo `hmr update`, không yêu cầu Reload), bấm **Đọc lại ví** và gửi ảnh bảng chẩn đoán. Cần thấy `Expected 31337`, `Detected 31337`, account `0xf39F...2266`, provider MetaMask và trạng thái kết nối. Nếu chưa khớp, giữ nguyên form và gửi chính xác detected/provider/error để debug tiếp. Chỉ sau khi bảng đó đúng mới tiếp tục bước ký create-project. Reload có thể làm mất form vì form hiện giữ bằng React state; không yêu cầu Reload ở bước này.
+
+## Quan sát browser lần 2 và xử lý tiếp
+
+Người dùng bấm **Đọc lại ví**: expected `31337`, detected `11155111`, account đúng `0xf39F...2266`, provider `MetaMask (eip6963)`, `isConnected() = true`. Vì vậy trigger sai mạng đã được xác nhận trên **provider MetaMask mà app đọc**, dù popup MetaMask hiện Anvil. `isConnected()` chỉ nói provider còn kết nối với một chain, không chứng minh chain đó là Anvil. Chưa có transaction, Registry vẫn `projectCount = 0`.
+
+Vẫn chưa có bằng chứng để khẳng định tại sao popup và provider trả chain khác nhau: có thể context của tab, nhiều instance MetaMask, hoặc cập nhật network chưa tới provider. Code nay khám phá lại mỗi lần, đếm candidate, chọn MetaMask instance đang trả chain kỳ vọng nếu có; không giữ provider toàn cục qua HMR. Nút **Yêu cầu MetaMask chuyển sang Anvil local** gửi `wallet_switchEthereumChain` tới provider vừa được khám phá. Chỉ khi lỗi `4902` mới đề nghị `wallet_addEthereumChain` với loopback RPC đã xác minh trả `31337`. Sau đó đọc lại *cùng provider*; nếu nó vẫn trả Sepolia, báo lỗi và không gửi giao dịch.
+
+Regression tests bổ sung: đúng account/sai chain, MetaMask trùng EIP-6963 announcement với hai chain, chọn instance đúng, switch trên instance sai mạng, xử lý `4902`, từ chối RPC local sai chain, và không xem lời đáp switch là PASS khi `eth_chainId` vẫn là `11155111`. Frontend 49/49 Vitest, typecheck/build PASS. Browser HMR không yêu cầu Reload; form vẫn là React state, nên tránh Reload khi chưa cần.
+
+**Checkpoint tiếp theo chỉ là network switch/read-only:** trên tab form hiện tại, nếu detected vẫn `11155111`, bấm nút yêu cầu switch; kiểm tra lời nhắc MetaMask nếu xuất hiện; sau đó bấm **Đọc lại ví** và gửi ảnh expected/detected/account/provider/candidate count cùng lỗi nguyên văn. Chưa bấm tạo dự án hoặc ký transaction.
