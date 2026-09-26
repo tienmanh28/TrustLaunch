@@ -8,6 +8,8 @@ Registry là nguồn sự thật về danh tính dự án. Event `ProjectCreated
 
 Mỗi database gắn `schemaVersion = 1`, chain ID và địa chỉ Registry. Cursor lưu block number và block hash. Lần chạy sau kiểm tra hash cũ trước khi nối tiếp; nếu chain đổi lịch sử thì dừng và yêu cầu dựng database mới. Một trang log và cursor được ghi trong cùng một SQLite transaction. Khóa `(tx_hash, log_index)` và `project_id` ngăn bản ghi trùng khi replay. Có thể xóa database và chạy `reindex:registry` từ deployment block để dựng lại.
 
+**Bổ sung sau audit:** `index:watch` chạy vòng poll tuần tự, kiểm tra cursor hash mỗi vòng, so hash của từng block chứa log với RPC trước khi ghi page, và dừng nếu phát hiện reorg. Replay cùng `(tx_hash, log_index)` nhưng đổi project/event args hoặc Registry metadata/creator/escrow không còn bị `INSERT OR IGNORE` che đi; page lỗi không đẩy cursor. `reindex:registry` trên Sepolia yêu cầu Registry manifest thật khớp chain/address/deployment block/token Phase 1 và token live. Đây là kiểm soát code/test local; chưa có hosted Sepolia process. Bun synthetic tests hiện gồm replay/cursor/conflict/poll catch-up/reorg. Không tuyên bố tự rewind reorg: cần dựng database mới sau khi xác nhận chain ổn định.
+
 ## Cách chạy
 
 Từ `frontend/`, đặt `INDEX_RPC_URL`, `INDEX_CHAIN_ID`, `INDEX_REGISTRY_ADDRESS`, `INDEX_DEPLOYMENT_BLOCK`, và tùy chọn `INDEX_DB_PATH`, rồi chạy `bun run reindex:registry`. Chỉ dùng RPC đọc; lệnh không ký giao dịch. Dùng một đường dẫn database mới khi muốn thử replay từ đầu. Không đưa URL RPC có secret vào tài liệu hoặc ảnh chụp.

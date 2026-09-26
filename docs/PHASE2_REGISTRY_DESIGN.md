@@ -1,6 +1,6 @@
 # Phase 2 Registry Design
 
-**Status:** Factory and registry implemented and tested locally, including a reproducible two-project Anvil RPC smoke flow. Frontend integration, indexing, metadata hosting, public deployment, and Phase 2 end-to-end acceptance remain open. Phase 1 Sepolia acceptance is still pending.
+**Status:** Phase 1 PASS. Phase 2 Registry, frontend integration, local metadata, replay/indexer API and two-project Anvil flows are implemented and verified locally; one browser Anvil create/direct-link/Reload/fallback checkpoint also passed. Pinned IPFS metadata, Registry deployment on Sepolia, public/hosted indexing and public end-to-end acceptance remain open. See `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md` for current evidence by criterion.
 
 ## Purpose and trust boundary
 
@@ -29,16 +29,14 @@ An incorrect metadata document requires creating a new project with a new slug. 
 
 1. Read `ProjectCreated` events from the registry deployment block, keyed by `(chainId, transactionHash, logIndex)` for replay and deduplication.
 2. Verify each event against `getProject(projectId)` and `projectIdByEscrow(escrow)`. Store a rebuildable project projection; keep registry and escrow addresses as canonical identifiers.
-3. Index each escrow's financial and milestone events independently. Use a schema version, persisted block cursor, and a re-index-from-genesis command. Handle short chain reorganizations by rewinding and replaying affected blocks.
+3. Index each escrow's financial and milestone events independently. Use a schema version, persisted block cursor, a re-index-from-deployment command and optional continuous polling. Verify cursor and fetched log block hashes; on reorg, stop and rebuild into a new database. Automatic rewind has **not** been implemented.
 4. Resolve `/sepolia/projects/:projectId` from the registry after a direct load or refresh. Use indexed metadata for discovery, then RPC reads at one block for custody-critical balances and current milestone state.
 
-The Phase 1 Demo Mode catalog remains separate until these routes and the indexer are implemented and tested. No on-chain project list is claimed by the current frontend.
+The Demo Mode catalog is separate from `/sepolia/*`. The current frontend discovers project IDs from Registry RPC; it may use the event-derived indexer only after comparing indexed IDs and immutable records to Registry. Financial state always comes from escrow RPC. The indexer/API is a rebuildable read model, not a custody ledger.
 
 ## Remaining acceptance gates
 
-- Complete Phase 1 Sepolia browser smoke testing.
 - Deploy and verify the registry using the deployed supported token; version its address, ABI, block number, and source commit.
-- Build the create-project transaction flow and direct-link project pages.
-- Implement metadata upload/pinning and exact-byte hash verification.
-- Implement an event indexer with replay and idempotency tests.
-- Demonstrate two independent projects, reload-safe discovery, and create → fund → submit → settle end to end on testnet.
+- Pin the two fixed-byte metadata files on IPFS; verify public bytes, hash and pin status before create.
+- Configure frontend and hosted/continuous indexer from the verified Sepolia manifest; do not claim the local API as public hosting.
+- Demonstrate two independent Sepolia projects, reload-safe discovery, replay/catch-up and create → fund → submit → settle end to end on testnet.

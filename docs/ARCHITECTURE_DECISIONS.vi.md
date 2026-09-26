@@ -50,3 +50,11 @@
 - **Lý do:** dùng được kiểm soát integrity hiện có mà không biến API local chưa harden thành dịch vụ Internet.
 - **Trade-off/hậu quả:** IPFS vẫn phụ thuộc pinning và gateway để phục vụ byte. Hash bảo vệ integrity của byte đã tải, không chứng minh truth của mô tả hay availability dài hạn. Cần giữ file nguồn, ghi pin status/CID và kiểm tra lại công khai; không gọi dữ liệu là permanent/decentralized chỉ vì có CID.
 - **Xem xét lại khi:** yêu cầu availability/SLA dài hạn, versioning hoặc quyền upload đòi storage service có authentication, backup và monitoring.
+
+## ADR-006 — Indexer liên tục là projection có thể dựng lại
+
+- **Vấn đề:** lệnh replay một lần không theo kịp project/event mới; SQLite có thể giữ event cũ hoặc event trùng khóa nhưng khác nội dung nếu replay bỏ qua xung đột.
+- **Chọn:** cùng hàm `syncIndex` chạy một lần hoặc poll tuần tự; mỗi vòng xác minh hash cursor, các block chứa log và ghi log+cursor trong một transaction. Event trùng khóa phải có cùng dữ liệu bất biến; khác dữ liệu thì dừng. Sau reorg phải dựng database mới, chưa tự rewind.
+- **Lý do:** cho phép catch-up mà không biến projection thành source of truth. Frontend so từng ID/record/hash với Registry trước khi tin danh sách; tiền và state vẫn đọc escrow RPC.
+- **Trade-off/hậu quả:** nhiều RPC call hơn để xác minh block log; process hosted, monitoring/restart, API production và Sepolia replay còn phải triển khai. API local `127.0.0.1` và Vite proxy không chứng minh public availability.
+- **Bằng chứng/trạng thái:** Bun tests replay/conflict/poll/reorg và frontend fallback tests PASS; public hosted indexer PENDING. Xem `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md`.

@@ -44,3 +44,24 @@ test('database rejects wrong chain and conflicting replay cursor', () => {
   expect(() => new IndexStore(db, 11155111, registry)).toThrow();
   expect(() => store.applyPage([], 6n, tx)).toThrow();
 });
+
+test('replay rejects changed Registry or escrow event payload at an existing log key', () => {
+  const store = new IndexStore(new Database(':memory:'), 31337, registry);
+  store.applyPage(logs, 6n, blockHash);
+  const original = {projects: store.projects(), activity: store.activity(), cursor: store.cursor()};
+  const changedProject = {...logs[0], data: encodeAbiParameters(
+    [{type: 'bytes32'}, {type: 'bytes32'}, {type: 'string'}], [hash, hash, 'https://example.test/changed.json'])};
+  expect(() => store.applyPage([changedProject], 6n, blockHash)).toThrow();
+  const changedActivity = {...logs[1], data: encodeAbiParameters(
+    [{type: 'uint256'}, {type: 'uint256'}], [100n, 99n])};
+  expect(() => store.applyPage([changedActivity], 6n, blockHash)).toThrow();
+  expect({projects: store.projects(), activity: store.activity(), cursor: store.cursor()}).toEqual(original);
+});
+
+test('page rejects future logs and conflicting end-block hash without advancing cursor', () => {
+  const store = new IndexStore(new Database(':memory:'), 31337, registry);
+  expect(() => store.applyPage([{...logs[1], blockNumber: 7n}], 6n, blockHash)).toThrow();
+  expect(() => store.applyPage([{...logs[1], blockHash: tx}], 6n, blockHash)).toThrow();
+  expect(store.cursor()).toEqual(null);
+  expect(store.projectCount()).toEqual(0);
+});

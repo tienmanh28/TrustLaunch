@@ -20,5 +20,8 @@ This directory contains design and planning documents, not executable applicatio
 - [`PHASE2_PUBLIC_METADATA_DESIGN.vi.md`](./PHASE2_PUBLIC_METADATA_DESIGN.vi.md): public metadata integrity and availability design for Phase 2 Sepolia projects.
 - [`PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md`](./PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md): local Registry script dry-run/broadcast, manifest exporter, failure tests and remaining Sepolia gate.
 - [`PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md`](./PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md): public RPC deployer/token/balance/gas preflight, two exact-byte IPFS files, and remaining pin/deploy gates.
+- [`PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md`](./PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md): criterion-by-criterion Phase 2 evidence and pending public gates.
+- [`PHASE2_PUBLIC_E2E_PROCEDURE.vi.md`](./PHASE2_PUBLIC_E2E_PROCEDURE.vi.md): staged Sepolia metadata/deploy/config/two-project/indexer procedure, not yet executed.
+- [`PHASE2_INDEXER_HARDENING_2026-09-27.vi.md`](./PHASE2_INDEXER_HARDENING_2026-09-27.vi.md): conflict/reorg/poll hardening and fresh Anvil full-flow/replay evidence while public IPFS is pending.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).

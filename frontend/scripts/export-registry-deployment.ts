@@ -22,7 +22,7 @@ if (!/^https?:\/\//.test(rpcUrl)) throw new Error('Invalid RPC URL');
 const root = resolve(import.meta.dirname, '../..');
 const contracts = resolve(root, 'contracts');
 const phase1 = JSON.parse(readFileSync(resolve(contracts, 'deployments/sepolia/manifest.json'), 'utf8')) as {
-  chainId: number; contracts: {mockUSDC: {address: string}};
+  chainId: number; contracts: {mockUSDC: {address: string; transactionHash: Hex}};
 };
 const tokenInput = network === 'sepolia' ? phase1.contracts.mockUSDC.address : arg('--funding-token');
 if (network === 'sepolia' && phase1.chainId !== chainId) throw new Error('Phase 1 manifest chain differs');
@@ -55,6 +55,14 @@ const address = getAddress(transaction.contractAddress);
 const receipt = await client.getTransactionReceipt({hash: transaction.hash});
 if (receipt.status !== 'success' || receipt.contractAddress?.toLowerCase() !== address.toLowerCase()
   || receipt.blockNumber !== BigInt(savedReceipt.blockNumber ?? '-1')) throw new Error('Live receipt differs from broadcast');
+if (network === 'sepolia') {
+  const phase1Receipt = await client.getTransactionReceipt({hash: phase1.contracts.mockUSDC.transactionHash});
+  if (phase1Receipt.status !== 'success'
+    || phase1Receipt.contractAddress?.toLowerCase() !== token.toLowerCase()
+    || receipt.from.toLowerCase() !== phase1Receipt.from.toLowerCase()) {
+    throw new Error('Registry deployer differs from verified Phase 1 token deployer');
+  }
+}
 const [code, liveToken, count] = await Promise.all([
   client.getCode({address}),
   client.readContract({address, abi: projectRegistryAbi, functionName: 'fundingToken'}),

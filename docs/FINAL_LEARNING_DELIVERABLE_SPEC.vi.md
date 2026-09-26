@@ -41,3 +41,12 @@ System/contract/frontend/deployment architecture; Phase evolution; trust boundar
 Chỉ bắt đầu bản PDF cuối khi tất cả Phase theo scope cuối đã được xử lý, acceptance criteria đối chiếu, test suite cuối chạy, deployment/evidence cuối ghi, trạng thái từng tính năng được chốt và kiến trúc ổn định. Trước khi xuất, audit lại toàn repo, `ROADMAP.md`, commit history, contract/frontend/indexer tests, manifest, receipts, browser reports và toàn bộ `docs/`. Từ bản Markdown cuối dựng PDF có font tiếng Việt, mục lục/tham chiếu/sơ đồ/liên kết đọc được trên màn hình và bản in; dựng lại lần nữa để kiểm chứng khả năng tái tạo. Chỉ đánh dấu bàn giao hoàn tất khi **cả Markdown và PDF** đã được kiểm tra.
 
 Brief trước đó ở `LEARNING_GUIDE_BRIEF.vi.md` vẫn là nguồn mục tiêu sư phạm; đặc tả này bổ sung cấu trúc, quy tắc bằng chứng và cổng bàn giao.
+
+## Nguồn Phase 2 đã sẵn cho giáo trình, chưa phải chương cuối
+
+- `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`: ví hiển thị Anvil nhưng provider EIP-6963 trả Sepolia; phân biệt popup, `eth_chainId`, account, signer và fail-closed.
+- `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`: một chữ ký Anvil tạo Registry record/escrow; direct link, Reload, fallback và indexer catch-up, không suy diễn nhiều transaction từ ảnh UI.
+- `PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md`: receipt Phase 1 xác định deployer, read-only simulation, exact-byte metadata, integrity/truth/availability. Chưa có CID/pin/Registry Sepolia.
+- `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md`: bảng criterion → loại bằng chứng → gap; dùng để tránh biến local test thành public PASS.
+- `DEVELOPMENT_JOURNAL.vi.md` mục P2-READ-MODEL-002: vì sao unique key và project count chưa đủ, chain cursor/reorg, SQLite projection và source of truth. Khi viết chương cuối phải cập nhật kết quả public E2E thực tế hoặc giữ nhãn PENDING.
+- `PHASE2_INDEXER_HARDENING_2026-09-27.vi.md`: test Bun synthetic và Anvil thật cho hai SQLite bằng nhau, watch block 17→18, cùng negative gate khi thiếu Sepolia Registry manifest; phân biệt catch-up local với vận hành hosted.

@@ -127,11 +127,24 @@ export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: He
   if (cid !== undefined && !/^(?:b[a-z2-7]{20,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(cid)) {
     throw new Error('Metadata IPFS URI phải chứa CID file hợp lệ, không có path hoặc gateway URL.');
   }
-  const urls = cid ? [`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
-  const localHttp = allowLocalHttp && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(uri);
-  if (!cid && !/^https:\/\//.test(uri) && !localHttp) {
-    throw new Error('Metadata URI phải dùng HTTPS hoặc IPFS; HTTP local chỉ dùng trên Anvil.');
+  if (!cid) {
+    let parsed: URL;
+    try { parsed = new URL(uri); } catch { throw new Error('Metadata URI không hợp lệ.'); }
+    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    const ipv4 = /^\d+\.\d+\.\d+\.\d+$/.test(hostname) ? hostname.split('.').map(Number) : undefined;
+    const privateHost = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')
+      || hostname.startsWith('[')
+      || (ipv4 && (ipv4[0] === 0 || ipv4[0] === 10 || ipv4[0] === 127
+        || ipv4[0] === 169 && ipv4[1] === 254
+        || ipv4[0] === 172 && ipv4[1] >= 16 && ipv4[1] <= 31
+        || ipv4[0] === 192 && ipv4[1] === 168));
+    const localHttp = allowLocalHttp && parsed.protocol === 'http:' && (hostname === 'localhost' || hostname === '127.0.0.1');
+    if (parsed.username || parsed.password || (parsed.protocol !== 'https:' && !localHttp)) {
+      throw new Error('Metadata URI phải dùng HTTPS hoặc IPFS; HTTP local chỉ dùng trên Anvil.');
+    }
+    if (privateHost && !localHttp) throw new Error('Metadata URI Sepolia không được trỏ tới localhost hoặc mạng riêng.');
   }
+  const urls = cid ? [`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
   let lastError: Error | undefined;
   for (const url of urls) {
     try {

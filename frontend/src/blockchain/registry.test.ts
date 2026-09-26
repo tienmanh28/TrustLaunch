@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {decodeEventLog, encodeAbiParameters, encodeEventTopics, toBytes} from 'viem';
 import {describe, expect, it} from 'vitest';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, projectRegistryAbi, verifyProjectMetadata} from './registry';
@@ -32,6 +33,13 @@ describe('Phase 2 registry identity and metadata', () => {
     try {
       await expect(fetchVerifiedProjectMetadata('http://127.0.0.1:3002/local-metadata/project.json', prepared.hash, true)).resolves.toMatchObject({metadata});
       await expect(fetchVerifiedProjectMetadata('http://example.com/project.json', prepared.hash, true)).rejects.toThrow(/HTTP local/);
+      for (const uri of ['https://localhost/project.json', 'https://127.0.0.1/project.json',
+        'https://127.1/project.json', 'https://192.168.1.5/project.json', 'https://[::1]/project.json',
+        'https://[::ffff:127.0.0.1]/project.json', 'https://files.local/project.json']) {
+        await expect(fetchVerifiedProjectMetadata(uri, prepared.hash)).rejects.toThrow(/localhost hoặc mạng riêng/);
+      }
+      await expect(fetchVerifiedProjectMetadata('https://user:password@example.com/project.json', prepared.hash))
+        .rejects.toThrow(/HTTPS hoặc IPFS/);
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -59,6 +67,27 @@ describe('Phase 2 registry identity and metadata', () => {
       await expect(fetchVerifiedProjectMetadata(`ipfs://${cid}`, prepared.hash)).rejects.toThrow(/hash/);
       expect(calls).toEqual([`https://ipfs.io/ipfs/${cid}`]);
       await expect(fetchVerifiedProjectMetadata('ipfs://not-a-cid/path', prepared.hash)).rejects.toThrow(/CID/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('uses the exact two frozen Sepolia fixture bytes in the frontend metadata gate', async () => {
+    const originalFetch = globalThis.fetch;
+    try {
+      for (const [name, expectedHash] of [
+        ['project-a-v1.json', '0x66fd9e5920dfc3dd1b7e74e2926f68b7499cc002ba9fcaf90dcf3be2f20f3080'],
+        ['project-b-v1.json', '0xf80f1d763481f59bbc1b3006a8d45339b20e14cb3f1ee2d61950d4872dad6cdd'],
+      ] as const) {
+        const bytes = new Uint8Array(readFileSync(new URL(`../../../docs/metadata/phase2-sepolia/${name}`, import.meta.url)));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        const prepared = prepareProjectMetadata(parsed);
+        expect(prepared.hash).toBe(expectedHash);
+        expect(prepared.bytes).toEqual(bytes);
+        globalThis.fetch = async () => new Response(new Blob([bytes]), {status: 200});
+        await expect(fetchVerifiedProjectMetadata(`ipfs://b${'a'.repeat(58)}`, prepared.hash))
+          .resolves.toMatchObject({metadata: parsed});
+      }
     } finally {
       globalThis.fetch = originalFetch;
     }

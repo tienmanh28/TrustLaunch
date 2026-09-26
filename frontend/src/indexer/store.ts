@@ -39,6 +39,12 @@ export class IndexStore {
     if (previous && throughBlock === previous.block && throughHash.toLowerCase() !== previous.hash.toLowerCase()) {
       throw new Error('Conflicting block hash at indexer cursor.');
     }
+    if (logs.some(log => log.blockNumber === null || log.blockHash === null
+      || log.blockNumber > throughBlock
+      || previous && throughBlock > previous.block && log.blockNumber <= previous.block
+      || log.blockNumber === throughBlock && log.blockHash.toLowerCase() !== throughHash.toLowerCase())) {
+      throw new Error('Indexer page contains a log outside its cursor range or from a conflicting block.');
+    }
     this.db.transaction(() => {
       for (const log of logs) this.applyLog(log);
       this.db.query('INSERT OR REPLACE INTO index_meta(key, value) VALUES (?, ?)')
@@ -55,7 +61,11 @@ export class IndexStore {
       const existing = this.db.query('SELECT * FROM projects WHERE project_id = ?').get(projectId.toLowerCase()) as Record<string, unknown> | null;
       if (existing) {
         if (existing.tx_hash !== log.transactionHash.toLowerCase() || existing.log_index !== log.logIndex
-          || existing.escrow !== escrow.toLowerCase()) throw new Error('Conflicting ProjectCreated event');
+          || existing.block_number !== Number(log.blockNumber)
+          || existing.creator !== creator.toLowerCase() || existing.escrow !== escrow.toLowerCase()
+          || existing.slug_hash !== slugHash.toLowerCase() || existing.metadata_hash !== metadataHash.toLowerCase()
+          || existing.metadata_uri !== metadataURI) throw new Error('Conflicting ProjectCreated event');
+        this.insertActivity(log, projectId, event.eventName, event.args);
         return;
       }
       this.db.query(`INSERT INTO projects VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
@@ -72,10 +82,20 @@ export class IndexStore {
   }
 
   private insertActivity(log: ChainLog, projectId: Hex, eventName: string, args: unknown): void {
-    this.db.query('INSERT OR IGNORE INTO activity VALUES (?, ?, ?, ?, ?, ?)').run(
-      log.transactionHash!.toLowerCase(), log.logIndex!, projectId.toLowerCase(), Number(log.blockNumber),
-      eventName, JSON.stringify(args, (_, value: unknown) => typeof value === 'bigint' ? value.toString() : value),
-    );
+    const txHash = log.transactionHash!.toLowerCase();
+    const logIndex = log.logIndex!;
+    const row = {projectId: projectId.toLowerCase(), blockNumber: Number(log.blockNumber), eventName,
+      argsJson: JSON.stringify(args, (_, value: unknown) => typeof value === 'bigint' ? value.toString() : value)};
+    const existing = this.db.query('SELECT * FROM activity WHERE tx_hash = ? AND log_index = ?').get(txHash, logIndex) as Record<string, unknown> | null;
+    if (existing) {
+      if (existing.project_id !== row.projectId || existing.block_number !== row.blockNumber
+        || existing.event_name !== row.eventName || existing.args_json !== row.argsJson) {
+        throw new Error('Conflicting indexed activity event');
+      }
+      return;
+    }
+    this.db.query('INSERT INTO activity VALUES (?, ?, ?, ?, ?, ?)').run(
+      txHash, logIndex, row.projectId, row.blockNumber, row.eventName, row.argsJson);
   }
 
   projectCount(): number {

@@ -55,6 +55,14 @@ describe('read-model discovery boundary', () => {
       expect(result.page.projectIds).toEqual([projectId]);
     }
   });
+  it('rejects indexer project rows outside the indexed block range', async () => {
+    for (const blockNumber of [9, 100]) {
+      const indexed = payload({projects: [{project_id: projectId, creator, escrow: escrowAddress,
+        metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: blockNumber}]});
+      const result = await discoverProjects(gateway(), 0n, respond(indexed));
+      expect(result.source).toBe('rpc');
+    }
+  });
   it('labels indexer data unverified when RPC is unavailable', async () => {
     const rpc = gateway();
     vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('RPC timeout'));
@@ -74,5 +82,16 @@ describe('read-model discovery boundary', () => {
       .rejects.toThrow(/không khớp project/);
     await expect(indexedActivity(config, projectId, respond({...payload(), projectId, activity})))
       .resolves.toMatchObject({items: [{txHash: tx, eventName: 'ProjectCreated'}], indexedBlock: 99n});
+  });
+  it('rejects impossible, unknown or duplicate indexed activity rows', async () => {
+    const valid = {tx_hash: tx, log_index: 1, block_number: 20, event_name: 'ProjectCreated', args_json: '{}'};
+    for (const activity of [
+      [{...valid, block_number: 100}],
+      [{...valid, block_number: 9}],
+      [{...valid, event_name: 'FakeTransfer'}],
+      [valid, valid],
+    ]) {
+      await expect(indexedActivity(config, projectId, respond({...payload(), projectId, activity}))).rejects.toThrow();
+    }
   });
 });

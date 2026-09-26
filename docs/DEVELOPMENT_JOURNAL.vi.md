@@ -13,6 +13,7 @@
 | Phase 2 direct link/Reload/fallback/catch-up | Browser direct link và RPC fallback PASS; CLI indexer catch-up PASS | Browser report của người dùng; replay block 2→3, API total 1/activity 1, replay lặp không duplicate, frontend `discoverProjects` live trả `indexer` hai lần; xem báo cáo create on-chain | Read model chậm không làm mất project. Cùng count chưa đủ chứng minh cùng identity, nên frontend nay xác minh ID/creator/escrow/metadata URI qua Registry. |
 | Phase 2 chuẩn bị Registry Sepolia | Local deployment path VERIFIED; Sepolia deployment PENDING | Anvil riêng: wrong chain/EOA token rejected, dry-run/broadcast PASS, receipt/code/getter/manifest export PASS; 37 Foundry, 50 frontend, 2 indexer tests, lint/build PASS. Xem `PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md` | Script chạy local không chứng minh public deployment. Exporter phải so live receipt/bytecode/token và từ chối manifest cũ; metadata hash bảo vệ integrity, host public quyết định availability. |
 | Phase 2 public Sepolia/IPFS preflight | Read-only Registry preflight + canonical bytes VERIFIED; IPFS pin/deploy PENDING | Phase 1 receipts suy ra cùng deployer `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce`; RPC chain `11155111`, token/escrow/code/balance/constructor estimate PASS tại block 11789160 và 11789188. Hai JSON 305/293 byte, hash cố định, local verifier PASS; script deploy chặn signer khác Phase 1; 51 frontend, 2 indexer, 38 Foundry tests, lint/build PASS. Xem `PHASE2_SEPOLIA_PREFLIGHT_AND_IPFS_2026-09-27.vi.md` | `eth_estimateGas` là mô phỏng chỉ đọc, không chứng minh ví đang nắm private key hay giao dịch đã deploy. CID/pin/public availability chưa có; hash không chứng minh nội dung là thật. |
+| Phase 2 tiếp tục khi Pinata chưa xác minh tài khoản | Local integration hardening VERIFIED; IPFS/Sepolia PENDING | Frontend chặn private/local HTTPS URI trên Sepolia; fixture JSON đi qua cùng hash/fetch gate; indexer conflict/reorg/poll tests, manifest/token preflight. Anvil full-flow thật: 2 project/12 activity ở hai SQLite giống nhau, watch block 17→18 không duplicate. Xem `PHASE2_INDEXER_HARDENING_2026-09-27.vi.md`, ma trận acceptance và E2E procedure. | Không đánh dấu public metadata PASS vì chưa có CID. SQLite là read model; một API có row/event cùng count nhưng sai identity hay thời gian block vẫn phải fallback/reject. |
 
 ## Case study P2-WALLET-CHAIN-001 — MetaMask UI và provider trả chain khác nhau
 
@@ -51,6 +52,16 @@ Nếu UI ví hoặc app mode được coi là nguồn chain authoritative, dApp 
 ### General lesson / checkpoint còn mở
 
 Wallet UI, React state và `isConnected()` không phải bằng chứng chain. Đọc `eth_chainId` và account từ provider thực dùng; sau switch phải xác minh lại, vì lời đáp switch không tự chứng minh context đã đổi. Một suite automated PASS vẫn có thể bỏ sót khác biệt browser extension thật. **Cổng ví giờ đã đạt trong browser.** Bước tiếp theo là kiểm tra nội dung form và màn xác nhận trước một giao dịch tạo project Anvil; không Reload để giữ form. Browser chưa chứng minh receipt, Registry event, escrow mới hoặc persistence.
+
+## Bài học P2-READ-MODEL-002 — Replay cần kiểm tra nội dung, không chỉ khóa duy nhất
+
+**Triệu chứng khi audit code:** `INSERT OR IGNORE` của bảng activity từng bỏ qua event trùng `(tx_hash, log_index)` mà không so `project_id`, event name hoặc args. Registry project trùng ID chỉ so một phần field. Database bình thường từ một chain ổn định khó gặp trường hợp này, nhưng replay từ dữ liệu sai/fork hay database hỏng có thể âm thầm giữ projection cũ. Nếu chỉ nhìn số row hoặc project count, UI có thể tưởng đã đồng bộ.
+
+**Sửa:** `IndexStore` so toàn bộ payload bất biến trước khi coi replay là idempotent; log ngoài page và hash của log tại end block sai bị từ chối trước transaction. `syncIndex` kiểm tra cursor hash ở mỗi vòng poll, đối chiếu block hash của log với RPC, rồi ghi event+cursor atomic. Frontend chỉ dùng indexer list sau khi so ID và Registry record; index activity từ chối event lạ/ngoài khoảng block. Khi reorg, process dừng để replay vào database mới; chưa có tự rewind.
+
+**Bằng chứng:** Bun tests cho duplicate hợp lệ, payload conflict, out-of-range, poll catch-up và reorg; frontend tests cho cùng project count nhưng khác record, block nằm ngoài khoảng và event lạ. Đây là automated/local evidence; hosted Sepolia replay vẫn PENDING. Luồng dữ liệu cần nhớ: `ProjectCreated` và escrow events → indexer → SQLite/API → danh sách; Registry/escrow RPC xác minh project và số tiền. Nếu SQLite bị xóa, event on-chain cho phép dựng lại projection; xóa SQLite không xóa project hoặc token.
+
+**Bài học bảo mật:** khóa duy nhất chỉ ngăn thêm hai hàng trùng, không chứng minh hai bản ghi cùng khóa có cùng ý nghĩa. Hash cursor giúp phát hiện chain đã đổi lịch sử, còn hash metadata bảo vệ byte tài liệu; cả hai là kiểm tra khác nhau và không thay thế quyền/state của smart contract.
 
 ## Quy tắc ghi các mục tiếp theo
 
