@@ -1,4 +1,4 @@
-import {createPublicClient, createWalletClient, custom, decodeEventLog, http, keccak256, toBytes, type Address, type Hash, type Hex} from 'viem';
+import {createPublicClient, createWalletClient, custom, decodeEventLog, http, keccak256, toBytes, type Address, type EIP1193Provider, type Hash, type Hex} from 'viem';
 import {milestoneEscrowAbi} from './abi';
 import {ANVIL_CHAIN_ID, chainForId, type RegistryConfig} from './config';
 import {projectRegistryAbi} from './registry';
@@ -34,10 +34,11 @@ export class RegistryGateway {
     if (actual !== this.config.chainId) throw new Error(`RPC trả chain ${actual}, cấu hình yêu cầu ${this.config.chainId}.`);
   }
 
-  async createProject(account: Address, input: RegistryCreateInput, onUpdate: (update: TransactionUpdate) => void): Promise<{project: RegistryProject; hash: Hash}> {
+  async createProject(account: Address, input: RegistryCreateInput, onUpdate: (update: TransactionUpdate) => void, provider?: EIP1193Provider): Promise<{project: RegistryProject; hash: Hash}> {
     await this.assertRpcChain();
-    if (!window.ethereum) throw new Error('Không tìm thấy ví EIP-1193.');
-    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(window.ethereum)});
+    const selectedProvider = provider ?? window.ethereum;
+    if (!selectedProvider) throw new Error('Không tìm thấy ví EIP-1193.');
+    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selectedProvider)});
     const expectedId = projectIdFor(account, input.slug);
     const receipt = await runTransaction({
       expectedChainId: this.config.chainId,

@@ -1,4 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
+import type {EIP1193Provider} from 'viem';
 import {prepareProjectMetadata} from './registry';
 import {RegistryGateway} from './registryGateway';
 
@@ -100,6 +101,32 @@ describe('RegistryGateway', () => {
       milestones: [{allocation: 100n, submissionDeadline: 300n, criteriaHash: projectId}],
     }, () => {})).rejects.toThrow(/Registry hoặc funding token/);
     expect(simulate).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('RegistryGateway selected wallet provider', () => {
+  it('uses the provider selected by the form even when window.ethereum points to another wallet', async () => {
+    const gateway = new RegistryGateway({chainId: 11155111, registryAddress, registryDeploymentBlock: 10n, mockUSDCAddress: tokenAddress});
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    vi.spyOn(gateway.publicClient, 'getBlockNumber').mockResolvedValue(100n);
+    vi.spyOn(gateway.publicClient, 'getCode').mockResolvedValue('0x6000');
+    vi.spyOn(gateway.publicClient, 'readContract').mockResolvedValue(tokenAddress as never);
+    vi.spyOn(gateway.publicClient, 'simulateContract').mockRejectedValue(new Error('Stopped before signature'));
+    const wrongGlobal = {request: vi.fn(async () => '0x1')};
+    const selected = {request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return '0xaa36a7';
+      if (method === 'eth_accounts') return [creator];
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', {ethereum: wrongGlobal});
+    await expect(gateway.createProject(creator, {
+      slug: 'provider-test', reviewer: tokenAddress, fundingGoal: 100n, fundingDeadline: 200n,
+      reviewPeriod: 10n, retryPeriod: 10n, metadataHash: projectId, metadataURI: 'ipfs://example',
+      milestones: [{allocation: 100n, submissionDeadline: 300n, criteriaHash: projectId}],
+    }, () => {}, selected as unknown as EIP1193Provider)).rejects.toThrow('Stopped before signature');
+    expect(selected.request.mock.calls.map(([request]) => request.method)).toEqual(['eth_chainId', 'eth_accounts']);
+    expect(wrongGlobal.request).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });

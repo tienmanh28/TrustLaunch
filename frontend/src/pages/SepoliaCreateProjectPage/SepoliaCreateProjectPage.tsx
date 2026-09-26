@@ -1,10 +1,11 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {createWalletClient, custom, getAddress, isAddress, parseUnits, type Address} from 'viem';
 import {Link} from 'react-router-dom';
 import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
+import {inspectSelectedWallet, selectWalletProvider, type WalletDiagnostic} from '../../blockchain/walletProvider';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
@@ -83,12 +84,12 @@ export function SepoliaCreateProjectPage() {
     setTx({phase: 'idle'});
     setBusy(true);
     try {
-      if (!window.ethereum) throw new Error('Không tìm thấy ví EIP-1193.');
-      const wallet = createWalletClient({chain: chainForId(config.chainId), transport: custom(window.ethereum)});
+      const selected = await selectWalletProvider();
+      const wallet = createWalletClient({chain: chainForId(config.chainId), transport: custom(selected.provider)});
       const [account] = await wallet.requestAddresses();
       if (!account) throw new Error('Ví không trả về địa chỉ.');
       const chainId = await wallet.getChainId();
-      if (chainId !== config.chainId) throw new Error(`Hãy chuyển ví sang ${chainLabel(config.chainId)} trước khi tạo dự án.`);
+      if (chainId !== config.chainId) throw new Error(`Provider ${selected.label} trả chain ${chainId}; ứng dụng yêu cầu ${config.chainId} (${chainLabel(config.chainId)}). Chưa gửi giao dịch.`);
       if (!isAddress(reviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
       const currentBlock = await gateway.publicClient.getBlock();
       const input = buildRegistryCreateInput(account as Address, {
@@ -102,7 +103,7 @@ export function SepoliaCreateProjectPage() {
       const details = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nMilestones: ${input.milestones.map(item => `${item.allocation} raw @ ${item.submissionDeadline}`).join(', ')}\nMetadata: ${input.metadataURI}\nHash: ${input.metadataHash}\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
       if (!window.confirm(details)) return;
       setSubmittedId(expectedId);
-      const result = await gateway.createProject(account, input, setTx);
+      const result = await gateway.createProject(account, input, setTx, selected.provider);
       setCreatedId(result.project.projectId);
     } catch (cause) { setError(readableError(cause)); }
     finally { setBusy(false); }
@@ -113,6 +114,7 @@ export function SepoliaCreateProjectPage() {
   return <main className="mx-auto max-w-3xl space-y-5 px-4 py-10">
     <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
     <h1 className="text-2xl font-bold">Tạo dự án · {chainLabel(config.chainId)}</h1>
+    <WalletDiagnostics expectedChainId={config.chainId} />
     <p className="text-sm text-slate-600">Dự án mới sẽ có escrow riêng. Hãy tải file metadata, lưu ở một URL HTTPS hoặc IPFS có thể truy cập, rồi dán URI ở dưới. Trên Anvil local có thể dùng URL localhost. Ứng dụng đọc lại đúng byte và kiểm tra hash trước khi yêu cầu chữ ký.</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Slug" value={slug} onChange={setSlug} />
@@ -150,4 +152,48 @@ export function SepoliaCreateProjectPage() {
 
 function Field({label, value, onChange}: {label: string; value: string; onChange: (value: string) => void}) {
   return <label className="block text-sm font-medium">{label}<input className={`${textField} mt-1`} value={value} onChange={event => onChange(event.target.value)} /></label>;
+}
+
+function WalletDiagnostics({expectedChainId}: {expectedChainId: number}) {
+  const [diagnostic, setDiagnostic] = useState<WalletDiagnostic>();
+  const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    let provider: Awaited<ReturnType<typeof selectWalletProvider>>['provider'] | undefined;
+    const refresh = () => setRefreshKey(key => key + 1);
+    setChecking(true);
+    void inspectSelectedWallet(expectedChainId).then(result => {
+      if (cancelled) return;
+      provider = result.selected.provider;
+      setDiagnostic(result.diagnostic);
+      setError('');
+      provider.on?.('chainChanged', refresh);
+      provider.on?.('accountsChanged', refresh);
+    }).catch(cause => {
+      if (!cancelled) { setDiagnostic(undefined); setError(readableError(cause)); }
+    }).finally(() => { if (!cancelled) setChecking(false); });
+    window.addEventListener('focus', refresh);
+    return () => {
+      cancelled = true;
+      provider?.removeListener?.('chainChanged', refresh);
+      provider?.removeListener?.('accountsChanged', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [expectedChainId, refreshKey]);
+
+  const matched = diagnostic?.detectedChainId === expectedChainId;
+  return <section className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
+    <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Chẩn đoán ví đang dùng trong ứng dụng</h2>
+      <button type="button" className="text-teal-700 underline" onClick={() => setRefreshKey(key => key + 1)}>Đọc lại ví</button></div>
+    <p>Expected chain ID: {expectedChainId}</p>
+    <p>Detected chain ID: {checking ? 'Đang đọc…' : diagnostic?.detectedChainId ?? 'Chưa đọc được'}</p>
+    <p>Detected account: {diagnostic?.account ?? 'Chưa cấp quyền / chưa đọc được'}</p>
+    <p>Provider: {diagnostic ? `${diagnostic.providerLabel} (${diagnostic.providerSource})` : 'Chưa xác định'}</p>
+    <p>Provider connection: {diagnostic?.connected === undefined ? 'Không có tín hiệu isConnected()' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p>
+    {diagnostic && <p className={matched ? 'text-emerald-700' : 'text-rose-700'}>{matched ? 'Chain khớp cấu hình; chưa có giao dịch nào được gửi.' : 'Chain của provider ứng dụng đang dùng chưa khớp; chưa gửi giao dịch.'}</p>}
+    {error && <p role="alert" className="text-rose-700">{error}</p>}
+  </section>;
 }
