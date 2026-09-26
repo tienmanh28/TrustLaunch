@@ -3,15 +3,17 @@
 **Status:** Proposed sequencing for one developer
 **Rule:** A phase is complete only when its acceptance criteria and tests pass. Planned features must remain labeled as planned in the UI.
 
+**Acceptance checkpoint 2026-09-27:** Phase 1 PASS under the eleven criteria below; see the [criterion-by-criterion evidence report](./PHASE1_ACCEPTANCE_2026-09-27.vi.md). The [2026-09-26 audit](./PHASE_AUDIT_2026-09-26.vi.md) is retained as historical context. Phase 2 is now the active, unaccepted phase.
+
 ## Baseline: Current Repository
 
-The repository currently provides a polished React Demo Mode plus a separate locally implemented Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, an Anvil-verified success flow, a receipt-verified Phase 1 sample deployment on Sepolia, and a locally tested Phase 2 project registry/factory. It has no completed browser-to-Sepolia smoke test, backend, database, or indexer.
+The repository currently provides a React Demo Mode plus a separate Sepolia Mode, locally tested Phase 1 Solidity, Foundry deployment/export tooling, receipt-verified success and refund flows on Sepolia, and a locally tested Phase 2 project registry/factory. Both refund and terminal success states have browser Reload evidence; historical per-action success screenshots were not captured and are explicitly listed as a limitation. Phase 2 frontend registry identity/metadata utilities, optional registry config, RPC discovery/detail routes, and Anvil-verified read gateway are in progress. There is no public Registry deployment, backend, database, or indexer.
 
 The roadmap intentionally progresses from a small escrow contract to optional economic and UX layers.
 
 ## Phase 1 — Minimal Verifiable Milestone Escrow
 
-**Decision status:** Approved. **Implementation status:** contracts, deployment tooling, Anvil smoke flow, and frontend integration code are complete locally; one MockUSDC and sample MilestoneEscrow are deployed and receipt/bytecode/config-verified on Sepolia. Live browser success/refund verification remains, so Phase 1 is not complete. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
+**Decision status: PASS (closed 2026-09-27).** All eleven acceptance criteria below are mapped to contract tests, frontend gates, Sepolia receipts/events/state, and browser Reload evidence in the [Phase 1 acceptance report](./PHASE1_ACCEPTANCE_2026-09-27.vi.md). Deployed runtime bytecode matches the compiled artifacts, accounting for compiler immutable references. No new Sepolia transaction was needed solely for screenshots. Historical per-action UI images and browser version remain unrecorded. Phase 1 uses all-or-nothing funding, immediate permissionless activation at the exact goal, one immutable designated reviewer, one bounded resubmission, permissionless timeout exits, and pro-rata refunds of only never-credited escrow.
 
 ### Objective
 
@@ -91,7 +93,13 @@ No factory, staking, NFT, DAO, vesting, upgrade proxy, or ERC-4337.
 
 ## Phase 2 — Multi-project Registry and Event-driven Application
 
-**Implementation status:** `ProjectRegistry` and its independent-escrow tests are implemented locally; a two-project deployment/contribution smoke flow is verified on Anvil. Project creation UI, metadata hosting, event indexer, public deployment, and end-to-end acceptance remain planned. See [Phase 2 registry design](./PHASE2_REGISTRY_DESIGN.md).
+**Implementation status:** `ProjectRegistry` and its independent-escrow tests are implemented locally. Frontend Registry ABI, canonical ID/metadata hash utilities, read gateway, discovery/detail routes, pre-signing input validation, create transaction gateway, a separate create form, and per-project Phase 1 escrow integration are implemented locally. Vite dev has an explicit Anvil chain mode with RPC chain checks and local metadata support; it does not label Anvil data as Sepolia. The Anvil smoke flow uses the frontend builder/ABI to create two projects, reads both through the frontend gateway, verifies metadata and milestone criteria, and confirms that snapshots/events remain isolated by escrow. Browser screenshots confirm project A identity and 100 mUSDC contribution event, plus project B identity, zero funding, empty history, and persistence of identity/history after Reload; the create form still needs browser evidence. The form currently uses manual metadata file publishing followed by exact-byte verification. Full browser route/form acceptance, integrated metadata hosting, event indexer, public deployment, and end-to-end acceptance remain open. See [Phase 2 registry design](./PHASE2_REGISTRY_DESIGN.md), [browser report](./PHASE2_BROWSER_ANVIL_REPORT_2026-09-26.vi.md), [browser checklist](./PHASE2_BROWSER_ANVIL_CHECK.vi.md), and [next delivery flow](./NEXT_DELIVERY_FLOW.vi.md).
+
+**Current next gate:** Browser create flow with a development wallet on a fresh Anvil chain (one project suffices); the form now blocks a second submit within the same page session after receiving a transaction hash and shows the expected project ID for recovery. The remaining metadata hosting choice and public testnet deployment follow local browser acceptance.
+
+**Latest local checkpoint:** With explicit user authorization, a separate one-project RPC flow created one project on a fresh Anvil Registry, served real local JSON metadata, verified the receipt, Registry record, milestone commitments, and `Funding`/zero-contribution escrow state. This does not satisfy browser form signing acceptance because the agent has no browser/MetaMask control. See [RPC report](./PHASE2_ONE_PROJECT_RPC_REPORT_2026-09-26.vi.md).
+
+The one-project browser procedure is documented in [PHASE2_ONE_PROJECT_BROWSER_FLOW.vi.md](./PHASE2_ONE_PROJECT_BROWSER_FLOW.vi.md). Its setup script deploys only MockUSDC and ProjectRegistry, verifies an empty registry, and prints frontend config; it leaves signing to the development wallet in the browser.
 
 ### Objective
 

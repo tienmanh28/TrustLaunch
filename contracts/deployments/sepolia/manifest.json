@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "abiVersion": 1,
   "network": "sepolia",
   "chainId": 11155111,
   "gitCommit": "0bac4537a80b91cb477935fb0e9cefde80eec1a7",

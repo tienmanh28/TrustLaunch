@@ -2,6 +2,8 @@
 
 `sepolia/` is created only after a real Sepolia broadcast. It contains a manifest and the exact contract ABIs consumed by the frontend. Do not add placeholder addresses or transaction hashes.
 
+The manifest's `schemaVersion` versions its JSON shape. Its `abiVersion` identifies the exported Phase 1 contract interfaces; changing an interface requires a deliberate version increment and a fresh compatibility review. Adding `abiVersion` to the existing Sepolia manifest does not change the deployed contracts or their addresses.
+
 Local Anvil output is generated under `anvil/` and ignored because its addresses, deadlines, blocks, and transactions belong to an ephemeral chain.
 
 Generate artifacts from a successful Foundry broadcast:

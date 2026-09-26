@@ -5,6 +5,8 @@ import {TestBase} from "./TestBase.sol";
 import {MilestoneEscrow} from "../src/MilestoneEscrow.sol";
 import {MockUSDC} from "../src/mocks/MockUSDC.sol";
 import {IERC20} from "../src/interfaces/IERC20.sol";
+import {ReentrancyGuard} from "../src/libraries/ReentrancyGuard.sol";
+import {ReentrantFundingToken} from "./mocks/ReentrantFundingToken.sol";
 
 contract FeeOnTransferToken is IERC20 {
     mapping(address => uint256) public override balanceOf;
@@ -89,6 +91,17 @@ contract FeeOnTransferToken is IERC20 {
             escrow.contribute(101 * UNIT);
         }
 
+        function testZeroContributionRevertsWithoutMovingTokens() public {
+            uint256 before = token.balanceOf(ALICE);
+            vm.expectRevert(MilestoneEscrow.ZeroAmountReceived.selector);
+            vm.prank(ALICE);
+            escrow.contribute(0);
+
+            assertEq(escrow.totalContributed(), 0);
+            assertEq(token.balanceOf(ALICE), before);
+            assertEq(token.balanceOf(address(escrow)), 0);
+        }
+
         function testContributionAccountsForActualTokensReceived() public {
             FeeOnTransferToken feeToken = new FeeOnTransferToken(100 * UNIT);
             MilestoneEscrow.MilestoneInput[] memory inputs = new MilestoneEscrow.MilestoneInput[](1);
@@ -114,11 +127,101 @@ contract FeeOnTransferToken is IERC20 {
             assertEq(feeToken.balanceOf(address(feeEscrow)), 90 * UNIT);
         }
 
+        function testTokenCallbackCannotReenterContribution() public {
+            ReentrantFundingToken hostileToken = new ReentrantFundingToken(100 * UNIT);
+            MilestoneEscrow.MilestoneInput[] memory inputs = new MilestoneEscrow.MilestoneInput[](1);
+            inputs[0] =
+                MilestoneEscrow.MilestoneInput(
+                100 * UNIT, uint64(block.timestamp + 20 days), keccak256("callback-test")
+            );
+            MilestoneEscrow target = new MilestoneEscrow(
+                IERC20(address(hostileToken)),
+                CREATOR,
+                REVIEWER,
+                100 * UNIT,
+                uint64(block.timestamp + 2 days),
+                REVIEW_PERIOD,
+                RETRY_PERIOD,
+                inputs
+            );
+            hostileToken.setEscrow(target);
+            hostileToken.approve(address(target), 100 * UNIT);
+
+            target.contribute(100 * UNIT);
+
+            assertTrue(hostileToken.callbackAttempted());
+            assertTrue(hostileToken.callbackError() == ReentrancyGuard.ReentrantCall.selector);
+            assertEq(target.totalContributed(), 100 * UNIT);
+            assertEq(hostileToken.balanceOf(address(target)), 100 * UNIT);
+        }
+
         function testOnlyCreatorCanSubmitEvidence() public {
             _fundAndActivate();
             vm.expectRevert(MilestoneEscrow.Unauthorized.selector);
             vm.prank(STRANGER);
             escrow.submitEvidence(0, keccak256("evidence"), "ipfs://evidence");
+        }
+
+        function testEvidenceRequiresNonzeroCommitmentAndUri() public {
+            _fundAndActivate();
+            vm.expectRevert(MilestoneEscrow.InvalidEvidence.selector);
+            vm.prank(CREATOR);
+            escrow.submitEvidence(0, bytes32(0), "ipfs://evidence");
+
+            vm.expectRevert(MilestoneEscrow.InvalidEvidence.selector);
+            vm.prank(CREATOR);
+            escrow.submitEvidence(0, keccak256("evidence"), "");
+        }
+
+        function testEvidenceCannotTargetPendingOrAlreadySubmittedMilestone() public {
+            _fundAndActivate();
+
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.InvalidMilestoneState.selector, 1, MilestoneEscrow.MilestoneState.Pending
+                )
+            );
+            vm.prank(CREATOR);
+            escrow.submitEvidence(1, keccak256("future"), "ipfs://future");
+
+            _submit(0, "first");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.InvalidMilestoneState.selector, 0, MilestoneEscrow.MilestoneState.Submitted
+                )
+            );
+            vm.prank(CREATOR);
+            escrow.submitEvidence(0, keccak256("duplicate"), "ipfs://duplicate");
+        }
+
+        function testDecisionAndFinalizationRequireSubmittedAndApprovedStates() public {
+            _fundAndActivate();
+
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.InvalidMilestoneState.selector, 0, MilestoneEscrow.MilestoneState.InProgress
+                )
+            );
+            vm.prank(REVIEWER);
+            escrow.approveMilestone(0);
+
+            _submit(0, "first");
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.InvalidMilestoneState.selector, 0, MilestoneEscrow.MilestoneState.Submitted
+                )
+            );
+            escrow.finalizeMilestone(0);
+
+            vm.prank(REVIEWER);
+            escrow.approveMilestone(0);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.InvalidMilestoneState.selector, 0, MilestoneEscrow.MilestoneState.Approved
+                )
+            );
+            vm.prank(REVIEWER);
+            escrow.approveMilestone(0);
         }
 
         function testOnlyReviewerCanDecide() public {
@@ -157,6 +260,18 @@ contract FeeOnTransferToken is IERC20 {
             escrow.withdrawReleasedFunds();
         }
 
+        function testOnlyCreatorCanWithdrawReleasedFunds() public {
+            _fundAndActivate();
+            _submitApproveFinalize(0, "first");
+
+            vm.expectRevert(MilestoneEscrow.Unauthorized.selector);
+            vm.prank(STRANGER);
+            escrow.withdrawReleasedFunds();
+
+            assertEq(escrow.creatorWithdrawable(), 400 * UNIT);
+            assertEq(escrow.totalCreatorWithdrawn(), 0);
+        }
+
         function testFundingFailureCreatesFullRefundExit() public {
             vm.prank(ALICE);
             escrow.contribute(250 * UNIT);
@@ -168,6 +283,37 @@ contract FeeOnTransferToken is IERC20 {
             vm.prank(ALICE);
             escrow.claimRefund();
             assertEq(token.balanceOf(ALICE) - before, 250 * UNIT);
+        }
+
+        function testNonContributorCannotClaimRefund() public {
+            vm.prank(ALICE);
+            escrow.contribute(250 * UNIT);
+            vm.warp(uint256(fundingDeadline) + 1);
+            escrow.triggerFundingRefund();
+
+            vm.expectRevert(MilestoneEscrow.NothingToRefund.selector);
+            vm.prank(STRANGER);
+            escrow.claimRefund();
+
+            assertEq(escrow.remainingRefundPool(), 250 * UNIT);
+        }
+
+        function testFundingDeadlineBoundary() public {
+            vm.warp(fundingDeadline);
+            vm.prank(ALICE);
+            escrow.contribute(100 * UNIT);
+
+            vm.expectRevert(MilestoneEscrow.DeadlineNotReached.selector);
+            escrow.triggerFundingRefund();
+
+            vm.warp(uint256(fundingDeadline) + 1);
+            vm.expectRevert(MilestoneEscrow.FundingClosed.selector);
+            vm.prank(BOB);
+            escrow.contribute(100 * UNIT);
+
+            escrow.triggerFundingRefund();
+            assertEq(uint256(escrow.projectState()), uint256(MilestoneEscrow.ProjectState.Refundable));
+            assertEq(escrow.refundPool(), 100 * UNIT);
         }
 
         function testCreatorSilenceCreatesRefundExit() public {

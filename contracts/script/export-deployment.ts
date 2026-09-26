@@ -115,6 +115,7 @@ if (String(escrow.constructorArguments[0]).toLowerCase() !== token.address.toLow
 }
 const manifest = {
   schemaVersion: 1,
+  abiVersion: 1,
   network,
   chainId,
   gitCommit,

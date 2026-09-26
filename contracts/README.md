@@ -1,6 +1,6 @@
 # TrustLaunch Contracts
 
-This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. A sample MockUSDC and MilestoneEscrow are deployed on Sepolia; browser end-to-end acceptance remains open. Phase 2 is not deployed on Sepolia.
+This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. A sample MockUSDC and MilestoneEscrow are deployed on Sepolia; Phase 1 acceptance passed with receipt, bytecode, test, and browser Reload evidence (see [the acceptance report](../docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md)). Phase 2 is not deployed on Sepolia.
 
 ## Requirements
 

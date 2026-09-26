@@ -12,8 +12,9 @@ import {
 import {Button} from '../../components/ui/Button';
 import {Input} from '../../components/ui/Input';
 import {Textarea} from '../../components/ui/Textarea';
-import {explorerAddress, explorerTransaction, readOnchainConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
-import {SepoliaGateway, type ContractAction} from '../../blockchain/gateway';
+import {ANVIL_CHAIN_ID, chainLabel, explorerAddress, explorerTransaction, readOnchainConfig, SEPOLIA_CHAIN_ID, type OnchainConfig} from '../../blockchain/config';
+import {SepoliaGateway, WalletUnavailableError, type ContractAction} from '../../blockchain/gateway';
+import {fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
 import type {OnchainEventPage} from '../../blockchain/eventHistory';
 import {contributionStep, isUserRejected, readableError} from '../../blockchain/transactions';
 import type {OnchainEvent, OnchainSnapshot, TransactionPhase, TransactionUpdate} from '../../blockchain/types';
@@ -21,6 +22,7 @@ import {truncateAddress} from '../../utils/format';
 
 const PROJECT_STATES = ['Funding', 'Active', 'Refundable', 'Completed'];
 const MILESTONE_STATES = ['Pending', 'In progress', 'Submitted', 'Approved', 'Rejected', 'Released', 'Failed'];
+const MAX_EMPTY_EVENT_PAGES_PER_SEARCH = 12;
 
 function token(value: bigint): string {
   return Number(formatUnits(value, 6)).toLocaleString('vi-VN', {maximumFractionDigits: 6});
@@ -34,6 +36,7 @@ function date(timestamp: bigint): string {
 function phaseText(phase: TransactionPhase): string {
   return {
     idle: 'Sẵn sàng',
+    wallet_unavailable: 'Ví không khả dụng trong tab này',
     wrong_network: 'Sai mạng',
     awaiting_signature: 'Đang chờ ký trong ví',
     pending: 'Đã gửi, đang chờ xác nhận',
@@ -44,8 +47,8 @@ function phaseText(phase: TransactionPhase): string {
   }[phase];
 }
 
-export function SepoliaEscrowPage() {
-  const config = useMemo(() => readOnchainConfig(), []);
+export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfig}) {
+  const config = useMemo(() => projectConfig ?? readOnchainConfig(), [projectConfig]);
   const gateway = useMemo(() => config ? new SepoliaGateway(config) : null, [config]);
   const [account, setAccount] = useState<Address>();
   const [chainId, setChainId] = useState<number>();
@@ -55,6 +58,7 @@ export function SepoliaEscrowPage() {
   const [historyError, setHistoryError] = useState('');
   const [historyRetry, setHistoryRetry] = useState(0);
   const historyRequest = useRef(0);
+  const snapshotRequest = useRef(0);
   const [loading, setLoading] = useState(Boolean(config));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -63,18 +67,21 @@ export function SepoliaEscrowPage() {
   const [evidenceURI, setEvidenceURI] = useState('');
   const [evidenceContent, setEvidenceContent] = useState('');
 
-  const refresh = useCallback(async (selectedAccount = account) => {
+  const refresh = useCallback(async (selectedAccount?: Address) => {
     if (!gateway) return;
+    const request = ++snapshotRequest.current;
     setLoading(true);
     setError('');
+    setSnapshot(undefined);
     try {
-      setSnapshot(await gateway.read(selectedAccount));
+      const next = await gateway.read(selectedAccount);
+      if (request === snapshotRequest.current) setSnapshot(next);
     } catch (cause) {
-      setError(readableError(cause));
+      if (request === snapshotRequest.current) setError(readableError(cause));
     } finally {
-      setLoading(false);
+      if (request === snapshotRequest.current) setLoading(false);
     }
-  }, [account, gateway]);
+  }, [gateway]);
 
   const snapshotBlock = snapshot?.blockNumber;
   useEffect(() => {
@@ -104,10 +111,19 @@ export function SepoliaEscrowPage() {
     setHistoryLoading(true);
     setHistoryError('');
     try {
-      const page = await gateway.readEvents(snapshotBlock, nextToBlock);
+      let cursor: bigint | undefined = nextToBlock;
+      let page: OnchainEventPage | undefined;
+      // Public RPCs limit log ranges. Skip empty bounded pages in one click so
+      // an old project does not require repeated manual paging to find activity.
+      for (let read = 0; read < MAX_EMPTY_EVENT_PAGES_PER_SEARCH && cursor !== undefined; read += 1) {
+        page = await gateway.readEvents(snapshotBlock, cursor);
+        cursor = page.nextToBlock;
+        if (page.events.length > 0) break;
+      }
       if (request === historyRequest.current) {
         setHistory(current => current?.snapshotBlock === snapshotBlock && current.nextToBlock === nextToBlock
-          ? {...current, fromBlock: page.fromBlock, nextToBlock: page.nextToBlock, events: [...current.events, ...page.events]}
+          && page
+          ? {...current, fromBlock: page.fromBlock, nextToBlock: cursor, events: [...current.events, ...page.events]}
           : current);
       }
     } catch (cause) {
@@ -145,7 +161,7 @@ export function SepoliaEscrowPage() {
     const handleChain = (value: unknown) => {
       const next = typeof value === 'string' ? Number.parseInt(value, 16) : undefined;
       setChainId(next);
-      if (next === SEPOLIA_CHAIN_ID) void refresh(account);
+      if (next === config?.chainId) void refresh(account);
     };
     window.ethereum.on?.('accountsChanged', handleAccounts);
     window.ethereum.on?.('chainChanged', handleChain);
@@ -153,20 +169,22 @@ export function SepoliaEscrowPage() {
       window.ethereum?.removeListener?.('accountsChanged', handleAccounts);
       window.ethereum?.removeListener?.('chainChanged', handleChain);
     };
-  }, [account, refresh]);
+  }, [account, config?.chainId, refresh]);
 
   const connect = async () => {
     if (!gateway) return;
     setError('');
-    setTx({phase: 'awaiting_signature'});
+    setTx({phase: 'idle'});
     try {
+      if (!window.ethereum) throw new WalletUnavailableError();
+      setTx({phase: 'awaiting_signature'});
       const wallet = await gateway.connect();
       setAccount(wallet.account);
       setChainId(wallet.chainId);
-      setTx({phase: wallet.chainId === SEPOLIA_CHAIN_ID ? 'idle' : 'wrong_network'});
+      setTx({phase: wallet.chainId === config?.chainId ? 'idle' : 'wrong_network'});
       await refresh(wallet.account);
     } catch (cause) {
-      setTx({phase: isUserRejected(cause) ? 'user_rejected' : 'reverted'});
+      setTx({phase: cause instanceof WalletUnavailableError ? 'wallet_unavailable' : isUserRejected(cause) ? 'user_rejected' : 'reverted'});
       setError(readableError(cause));
     }
   };
@@ -175,8 +193,8 @@ export function SepoliaEscrowPage() {
     if (!gateway) return;
     setError('');
     try {
-      await gateway.switchToSepolia();
-      setChainId(SEPOLIA_CHAIN_ID);
+      await gateway.switchToConfiguredChain();
+      setChainId(config!.chainId);
       await refresh(account);
     } catch (cause) {
       setError(readableError(cause));
@@ -215,44 +233,48 @@ export function SepoliaEscrowPage() {
     );
   }
 
-  const correctNetwork = chainId === SEPOLIA_CHAIN_ID;
+  const correctNetwork = chainId === config.chainId;
   const currentMilestone = snapshot?.milestones[Number(snapshot.currentMilestoneId)];
   let requestedAmount = 0n;
   try { requestedAmount = parseUnits(contributionAmount || '0', 6); } catch { requestedAmount = 0n; }
   const nextContributionStep = snapshot ? contributionStep(snapshot.accountAllowance, requestedAmount) : 'approve';
   const isCreator = Boolean(account && snapshot && account.toLowerCase() === snapshot.creator.toLowerCase());
   const isReviewer = Boolean(account && snapshot && account.toLowerCase() === snapshot.reviewer.toLowerCase());
-  const actionDisabled = !account || !correctNetwork || busy || !snapshot;
+  const milestoneActions = snapshot ? milestoneActionAvailability(snapshot, isCreator, isReviewer) : undefined;
+  const actionDisabled = !account || !correctNetwork || busy || loading || !snapshot
+    || snapshot.account?.toLowerCase() !== account.toLowerCase();
+  const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <ModeBanner />
+      <ModeBanner chainId={config.chainId} />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Phase 1 Escrow · Sepolia</h1>
+            <h1 className="text-2xl font-bold">Phase 1 Escrow · {chainLabel(config.chainId)}</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Mọi số dư và trạng thái bên dưới được đọc trực tiếp từ contract, không dùng localStorage.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {!account && <Button onClick={connect} leftIcon={<Wallet className="h-4 w-4" />}>Kết nối ví thật</Button>}
-            {account && !correctNetwork && <Button onClick={switchNetwork}>Chuyển sang Sepolia</Button>}
+            {account && !correctNetwork && <Button onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>}
             <Button variant="outline" onClick={() => refresh(account)} isLoading={loading} leftIcon={<RefreshCw className="h-4 w-4" />}>Đọc lại từ chain</Button>
           </div>
         </div>
 
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           <Info label="Wallet" value={account ? truncateAddress(account, 8, 6) : 'Chưa kết nối'} />
-          <Info label="Network" value={chainId ? `${chainId}${correctNetwork ? ' · Sepolia' : ' · Sai mạng'}` : 'Chưa xác định'} danger={Boolean(chainId && !correctNetwork)} />
-          <Info label="Transaction" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network'} />
+          <Info label="Network" value={chainId ? `${chainId}${correctNetwork ? ` · ${chainLabel(config.chainId)}` : ' · Sai mạng'}` : 'Chưa xác định'} danger={Boolean(chainId && !correctNetwork)} />
+          <Info label="Transaction" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network' || tx.phase === 'wallet_unavailable'} />
         </div>
-        {tx.hash && (
+        {tx.hash && config.chainId === SEPOLIA_CHAIN_ID && (
           <a className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">
             Xem transaction thật <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
+        {tx.hash && config.chainId !== SEPOLIA_CHAIN_ID && <p className="mt-3 break-all text-xs">Local transaction: {tx.hash}</p>}
         {error && <div className="mt-4 flex gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle className="h-5 w-5 shrink-0" />{error}</div>}
       </section>
 
@@ -270,16 +292,16 @@ export function SepoliaEscrowPage() {
 
           <section className="grid gap-6 lg:grid-cols-2">
             <Panel title="Contract và vai trò">
-              <AddressRow label="MockUSDC" address={config.mockUSDCAddress} />
-              <AddressRow label="Escrow" address={config.escrowAddress} />
-              <AddressRow label="Creator" address={snapshot.creator} active={isCreator} />
-              <AddressRow label="Reviewer" address={snapshot.reviewer} active={isReviewer} />
+              <AddressRow label="MockUSDC" address={config.mockUSDCAddress} chainId={config.chainId} />
+              <AddressRow label="Escrow" address={config.escrowAddress} chainId={config.chainId} />
+              <AddressRow label="Creator" address={snapshot.creator} active={isCreator} chainId={config.chainId} />
+              <AddressRow label="Reviewer" address={snapshot.reviewer} active={isReviewer} chainId={config.chainId} />
               <Info label="Funding deadline" value={date(snapshot.fundingDeadline)} />
               <Info label="Review / retry" value={`${snapshot.reviewPeriod}s / ${snapshot.retryPeriod}s`} />
             </Panel>
 
             <Panel title="Ví đang kết nối">
-              <Info label="Sepolia ETH" value={`${Number(formatEther(snapshot.accountEthBalance)).toFixed(5)} ETH`} />
+              <Info label={`${chainLabel(config.chainId)} ETH`} value={`${Number(formatEther(snapshot.accountEthBalance)).toFixed(5)} ETH`} />
               <Info label="MockUSDC" value={`${token(snapshot.accountTokenBalance)} mUSDC`} />
               <Info label="Allowance" value={`${token(snapshot.accountAllowance)} mUSDC`} />
               <Info label="Contribution" value={`${token(snapshot.accountContribution)} mUSDC`} />
@@ -292,17 +314,22 @@ export function SepoliaEscrowPage() {
               <Input label="Số mUSDC" value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
               <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Faucet 1,000</Button>
               {nextContributionStep === 'approve' ? (
-                <Button disabled={actionDisabled || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})}>1. Approve</Button>
+                <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})}>1. Approve</Button>
               ) : (
-                <Button disabled={actionDisabled || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})}>2. Contribute</Button>
+                <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})}>2. Contribute</Button>
               )}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button variant="outline" disabled={actionDisabled} onClick={() => execute({kind: 'activate'})}>Activate</Button>
-              <Button variant="outline" disabled={actionDisabled} onClick={() => execute({kind: 'triggerFundingRefund'})}>Trigger funding refund</Button>
-              <Button variant="outline" disabled={actionDisabled || snapshot.accountRefundClaimed} onClick={() => execute({kind: 'claimRefund'})}>Claim refund</Button>
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate} onClick={() => execute({kind: 'activate'})}>Activate</Button>
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canTriggerRefund} onClick={() => execute({kind: 'triggerFundingRefund'})}>Trigger funding refund</Button>
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canClaimRefund} onClick={() => execute({kind: 'claimRefund'})}>Claim refund</Button>
               <Button variant="outline" disabled={actionDisabled || !isCreator || snapshot.creatorWithdrawable === 0n} onClick={() => execute({kind: 'withdraw'})}>Creator withdraw ({token(snapshot.creatorWithdrawable)})</Button>
             </div>
+            {snapshot.projectState === 2 && snapshot.accountRefundClaimed && (
+              <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+                Ví này đã nhận hoàn tiền. Bạn không thể claim lần thứ hai.
+              </p>
+            )}
           </Panel>
 
           <Panel title="Milestone hiện tại">
@@ -319,16 +346,16 @@ export function SepoliaEscrowPage() {
                   <Input label="Evidence URI" value={evidenceURI} onChange={event => setEvidenceURI(event.target.value)} placeholder="ipfs://... hoặc https://..." />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={actionDisabled || !isCreator || !evidenceContent.trim() || !evidenceURI.trim()} onClick={() => execute({
+                  <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceContent.trim() || !evidenceURI.trim()} onClick={() => execute({
                     kind: 'submitEvidence',
                     milestoneId: snapshot.currentMilestoneId,
                     evidenceHash: keccak256(toBytes(evidenceContent)),
                     evidenceURI: evidenceURI.trim(),
                   })}>Submit evidence</Button>
-                  <Button variant="outline" disabled={actionDisabled || !isReviewer} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>
-                  <Button variant="destructive" disabled={actionDisabled || !isReviewer} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer reject</Button>
-                  <Button variant="outline" disabled={actionDisabled} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Process timeout</Button>
-                  <Button variant="outline" disabled={actionDisabled} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Finalize</Button>
+                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>
+                  <Button variant="destructive" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer reject</Button>
+                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canProcessTimeout} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Process timeout</Button>
+                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canFinalize} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Finalize</Button>
                 </div>
                 {currentMilestone.evidenceURI && (
                   <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">
@@ -338,6 +365,17 @@ export function SepoliaEscrowPage() {
                 )}
               </div>
             ) : <p className="text-sm text-slate-500">Contract không có milestone hiện tại.</p>}
+          </Panel>
+
+          <Panel title="Tất cả milestone">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {snapshot.milestones.map((milestone, index) => (
+                <div key={index} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm">
+                  <span className="font-medium">Milestone {index}</span>
+                  <span>{MILESTONE_STATES[milestone.state] ?? `Unknown (${milestone.state})`} · {token(milestone.allocation)} mUSDC</span>
+                </div>
+              ))}
+            </div>
           </Panel>
 
           <Panel title="Lịch sử on-chain">
@@ -352,9 +390,11 @@ export function SepoliaEscrowPage() {
                       <div className="text-sm font-semibold">{eventTitle(event)}</div>
                       <div className="mt-0.5 text-xs text-slate-500">Block {event.blockNumber.toString()} · log {event.logIndex}</div>
                     </div>
-                    <a className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline" href={explorerTransaction(event.transactionHash)} target="_blank" rel="noreferrer">
-                      {truncateAddress(event.transactionHash, 10, 8)} <ExternalLink className="h-3 w-3" />
-                    </a>
+                    {config.chainId === SEPOLIA_CHAIN_ID
+                      ? <a className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline" href={explorerTransaction(event.transactionHash)} target="_blank" rel="noreferrer">
+                        {truncateAddress(event.transactionHash, 10, 8)} <ExternalLink className="h-3 w-3" />
+                      </a>
+                      : <span className="break-all font-mono text-xs">{event.transactionHash}</span>}
                   </div>
                 ))}
               </div>
@@ -365,7 +405,7 @@ export function SepoliaEscrowPage() {
             {historyError && <p role="alert" className="mt-3 text-sm text-rose-600">Không tải được lịch sử: {historyError}</p>}
             <div className="mt-4 flex gap-2">
               {history?.snapshotBlock === snapshot.blockNumber && history.nextToBlock !== undefined && (
-                <Button variant="outline" disabled={historyLoading} onClick={loadOlderEvents}>Xem các block cũ hơn</Button>
+                <Button variant="outline" disabled={historyLoading} onClick={loadOlderEvents}>Tìm sự kiện cũ hơn</Button>
               )}
               {!history && historyError && (
                 <Button variant="outline" onClick={() => setHistoryRetry(value => value + 1)}>Thử lại lịch sử</Button>
@@ -394,11 +434,11 @@ function eventTitle(event: OnchainEvent): string {
   }
 }
 
-function ModeBanner() {
+function ModeBanner({chainId = SEPOLIA_CHAIN_ID}: {chainId?: number}) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
       <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
-      <div><strong>Sepolia Mode · dữ liệu blockchain thật</strong><p className="mt-1 text-sm">Địa chỉ và transaction chỉ xuất hiện khi có deployment/configuration thật. Demo Mode vẫn nằm ở các trang còn lại.</p></div>
+      <div><strong>{chainLabel(chainId)} Mode · {chainId === ANVIL_CHAIN_ID ? 'blockchain thử nghiệm trên máy' : 'dữ liệu blockchain Sepolia'}</strong><p className="mt-1 text-sm">{chainId === ANVIL_CHAIN_ID ? 'Dữ liệu Anvil sẽ mất khi khởi động lại chain. Chỉ dùng ví phát triển trên mạng 31337.' : 'Địa chỉ và giao dịch đến từ deployment Sepolia đã cấu hình.'} Demo Mode vẫn nằm ở các trang còn lại.</p></div>
     </div>
   );
 }
@@ -415,6 +455,9 @@ function Info({label, value, danger = false}: {label: string; value: React.React
   return <div className="flex items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm last:border-0 dark:border-slate-800"><span className="text-slate-500">{label}</span><span className={`text-right font-medium ${danger ? 'text-rose-600' : ''}`}>{value}</span></div>;
 }
 
-function AddressRow({label, address, active = false}: {label: string; address: Address; active?: boolean}) {
-  return <Info label={label} value={<a className="inline-flex items-center gap-1 font-mono text-xs text-teal-700 hover:underline" href={explorerAddress(address)} target="_blank" rel="noreferrer">{truncateAddress(address, 8, 6)}{active && <CheckCircle2 className="h-3.5 w-3.5" />}<ExternalLink className="h-3 w-3" /></a>} />;
+function AddressRow({label, address, chainId, active = false}: {label: string; address: Address; chainId: number; active?: boolean}) {
+  const content = <>{truncateAddress(address, 8, 6)}{active && <CheckCircle2 className="h-3.5 w-3.5" />}</>;
+  return <Info label={label} value={chainId === SEPOLIA_CHAIN_ID
+    ? <a className="inline-flex items-center gap-1 font-mono text-xs text-teal-700 hover:underline" href={explorerAddress(address)} target="_blank" rel="noreferrer">{content}<ExternalLink className="h-3 w-3" /></a>
+    : <span className="inline-flex items-center gap-1 font-mono text-xs" title={address}>{content}</span>} />;
 }
