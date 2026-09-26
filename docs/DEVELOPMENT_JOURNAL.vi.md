@@ -8,11 +8,11 @@
 | --- | --- | --- | --- |
 | Phase 1 escrow đơn dự án trên Sepolia | VERIFIED / Phase 1 PASS | `76d95bf`; `PHASE1_ACCEPTANCE_2026-09-27.vi.md`: 11 criteria, 37 Foundry tests, receipts/events/state, runtime bytecode, browser Reload | Receipt/on-chain chứng minh giao dịch; browser Reload chứng minh UI dựng lại state. Không lặp transaction chỉ để lấy ảnh lịch sử. |
 | Phase 2 Registry, local metadata và read model | IMPLEMENTED, một phần VERIFIED local | `ff50696`, `44456e3`, `26ee01f`; báo cáo indexer/read model/metadata/Anvil flow trong `docs/` | Replay và RPC check giúp phát hiện/khôi phục projection; local integration không chứng minh browser hay public deployment. |
-| Phase 2 create form với MetaMask thật | Browser FAIL trước chữ ký | Browser diagnostic của người dùng và `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`; fixes `17cbb58`, `b709e69` | Account đúng và UI ví hiện đúng network chưa chứng minh provider của dApp ở đúng chain. Browser recheck sau fix còn chờ. |
+| Phase 2 create form với MetaMask thật | Browser wallet gate PASS; create transaction PENDING | Browser diagnostic của người dùng và `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`; fixes `17cbb58`, `b709e69` | Explicit switch + readback đưa provider từ chain `11155111` về `31337` với đúng account. Chưa chứng minh transaction/create flow. |
 
 ## Case study P2-WALLET-CHAIN-001 — MetaMask UI và provider trả chain khác nhau
 
-**Trạng thái:** trigger được xác minh; fix code và regression test PASS; kết quả browser sau fix **PENDING**. Không có create transaction nào được ký ở checkpoint này; `projectCount` trước đó bằng 0.
+**Trạng thái:** trigger được xác minh; fix code và regression test PASS; **browser wallet gate PASS sau explicit switch/readback**. Create transaction và project persistence vẫn **PENDING**. Không có create transaction nào được ký ở checkpoint này; `projectCount` trước đó bằng 0.
 
 ### Symptom
 
@@ -25,6 +25,8 @@ Lúc đầu nghi app đọc nhầm `window.ethereum` khi có nhiều injected wa
 ### Evidence
 
 Sau bản sửa diagnostic đầu tiên, người dùng bấm **Đọc lại ví**: expected `31337`; `eth_chainId` của `MetaMask (eip6963)` trả `11155111` (Sepolia); account trả đúng `0xf39F...2266`; `isConnected()` là true. MetaMask popup vẫn hiển thị Anvil. Đây là bằng chứng rằng **provider được ứng dụng chọn** sai chain ở thời điểm đo, không phải bằng chứng MetaMask popup sai. `isConnected()` chỉ cho biết provider còn kết nối, không bảo đảm chain đúng. Chưa có receipt tạo project vì không gửi transaction. Xem báo cáo browser failure và commit `17cbb58`.
+
+**Browser recheck sau fix:** người dùng bấm **Yêu cầu MetaMask chuyển sang Anvil local**, rồi **Đọc lại ví**. Diagnostic: expected `31337`, detected `31337`, account `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, provider `MetaMask (eip6963)`, 1 candidate, EIP-6963 UUID `e4c1e446-8da9-462a-af3c-9ac84645d28c`, kết nối thành công; UI báo “Chain khớp cấu hình; chưa có giao dịch nào được gửi.” Đây là browser evidence cho thao tác explicit switch và kiểm tra lại provider thực, không phải receipt hay bằng chứng project đã được tạo.
 
 ### Root cause — ranh giới điều đã biết
 
@@ -44,7 +46,7 @@ Nếu UI ví hoặc app mode được coi là nguồn chain authoritative, dApp 
 
 ### General lesson / checkpoint còn mở
 
-Wallet UI, React state và `isConnected()` không phải bằng chứng chain. Đọc `eth_chainId` và account từ provider thực dùng; sau switch phải xác minh lại, vì lời đáp switch không tự chứng minh context đã đổi. Một suite automated PASS vẫn có thể bỏ sót khác biệt browser extension thật. Checkpoint kế tiếp chỉ đọc/switch mạng: cần browser hiển thị chain `31337`, account creator, provider đúng và kết nối trước khi đề nghị bất kỳ chữ ký tạo project nào. Không Reload để giữ form trừ khi có lý do mới.
+Wallet UI, React state và `isConnected()` không phải bằng chứng chain. Đọc `eth_chainId` và account từ provider thực dùng; sau switch phải xác minh lại, vì lời đáp switch không tự chứng minh context đã đổi. Một suite automated PASS vẫn có thể bỏ sót khác biệt browser extension thật. **Cổng ví giờ đã đạt trong browser.** Bước tiếp theo là kiểm tra nội dung form và màn xác nhận trước một giao dịch tạo project Anvil; không Reload để giữ form. Browser chưa chứng minh receipt, Registry event, escrow mới hoặc persistence.
 
 ## Quy tắc ghi các mục tiếp theo
 
