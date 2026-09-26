@@ -19,7 +19,7 @@
 - **Chọn:** indexer/SQLite cho danh sách và lịch sử; state tài chính, identity và commitment quan trọng vẫn đối chiếu qua Registry/escrow RPC.
 - **Lý do:** truy vấn nhanh và có replay; database có thể stale/hỏng, nên không là nguồn sự thật về tiền.
 - **Trade-off/hậu quả:** cần cursor, idempotency, xử lý RPC lag/reorg, API identity check và fallback; list có thể chưa cập nhật kịp.
-- **Bằng chứng/trạng thái:** replay local và RPC fallback tests PASS; browser/public continuous indexer chưa nghiệm thu. Xem `PHASE2_INDEXER_CHECKPOINT_2026-09-27.vi.md` và `PHASE2_READ_MODEL_INTEGRATION_2026-09-27.vi.md`.
+- **Bằng chứng/trạng thái:** replay local, browser Registry fallback khi projection chậm, CLI catch-up/idempotency và frontend live source selection PASS. Trong checkpoint browser create, count-only verification bị phát hiện thiếu: cùng count vẫn có thể sai ID/escrow/metadata. Frontend nay đối chiếu ID và immutable Registry record trước khi gắn nhãn `Indexer + Registry`; regression test kiểm tra dữ liệu giả cùng count. Public continuous indexer chưa nghiệm thu. Xem `PHASE2_INDEXER_CHECKPOINT_2026-09-27.vi.md`, `PHASE2_READ_MODEL_INTEGRATION_2026-09-27.vi.md` và `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`.
 - **Xem xét lại khi:** khối lượng sự kiện, reorg hoặc SLA đòi hỏi hạ tầng lưu trữ/đồng bộ khác.
 
 ## ADR-003 — Metadata ngoài chain được ràng buộc bằng hash

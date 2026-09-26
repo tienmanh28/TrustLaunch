@@ -23,6 +23,8 @@ Contract thực thi quyền và hạch toán. Frontend, RPC, event history, webs
 
 Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1**. Không ghi chúng là đã được bảo vệ. Nếu thêm những thành phần này, phải mở rộng mô hình tấn công và test trước khi triển khai.
 
+**Bài học Phase 2 từ browser create/indexer catch-up:** Registry/escrow là nguồn xác minh project ID, creator, escrow, metadata commitment và tiền. Event là đầu vào dựng lại lịch sử; SQLite/API là read model có thể chậm hoặc sai. Trong checkpoint block 2→3, browser vẫn thấy project qua Registry RPC khi indexer còn `total=0`, rồi API bắt kịp đúng một project/event. Khi rà code phát hiện so `projectCount` đơn thuần chưa đủ: indexer có thể trả một ID/escrow/URI sai mà cùng số lượng. Discovery nay đối chiếu từng ID và creator/escrow/URI với Registry trước khi gắn nhãn đã xác minh; regression test bao gồm read model giả cùng count. Đây là kiểm soát cho **identity hiển thị**, không làm SQLite thành nguồn tài chính authoritative. Xem `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`.
+
 ## 3. Bằng chứng hiện có và giới hạn
 
 - Code nguồn: `contracts/src/MilestoneEscrow.sol`, `contracts/src/libraries/SafeTransferLib.sol`, `contracts/src/libraries/ReentrancyGuard.sol`, `contracts/src/mocks/MockUSDC.sol`, và frontend `src/pages/SepoliaEscrowPage/`.

@@ -69,15 +69,19 @@ export async function discoverProjects(gateway: RegistryGateway, start: bigint, 
   } catch (cause) { indexerError = cause instanceof Error ? cause.message : String(cause); }
 
   try {
-    const chain = await gateway.projectCount();
-    if (indexed && indexed.total === chain.total && indexed.indexedBlock <= chain.snapshotBlock
-      && (start >= chain.total ? indexed.projects.length === 0 : indexed.projects.length === Number((chain.total - start) < 20n ? chain.total - start : 20n))) {
-      return {page: {projectIds: indexed.projects.map(project => project.projectId), total: chain.total,
-        snapshotBlock: chain.snapshotBlock}, projects: indexed.projects, source: 'indexer', notice: ''};
-    }
     const page = await gateway.listProjectIds(start);
+    if (indexed && indexed.total === page.total && indexed.indexedBlock <= page.snapshotBlock
+      && indexed.projects.length === page.projectIds.length
+      && indexed.projects.every((project, index) => project.projectId.toLowerCase() === page.projectIds[index].toLowerCase())) {
+      const records = await Promise.all(page.projectIds.map(id => gateway.readProject(id)));
+      if (records.every((record, index) => record.creator.toLowerCase() === indexed.projects[index].creator.toLowerCase()
+        && record.escrow.toLowerCase() === indexed.projects[index].escrow.toLowerCase()
+        && record.metadataURI === indexed.projects[index].metadataURI)) {
+        return {page, projects: indexed.projects, source: 'indexer', notice: ''};
+      }
+    }
     return {page, projects: [], source: 'rpc', notice: indexed
-      ? 'Indexer đang đồng bộ; danh sách tạm đọc trực tiếp từ Registry.'
+      ? 'Indexer đang đồng bộ hoặc khác Registry; danh sách tạm đọc trực tiếp từ Registry.'
       : `Indexer không khả dụng (${indexerError}); danh sách đọc trực tiếp từ Registry.`};
   } catch (rpcError) {
     if (indexed) return {page: {projectIds: indexed.projects.map(project => project.projectId), total: indexed.total,
