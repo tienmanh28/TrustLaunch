@@ -1,0 +1,153 @@
+import {useMemo, useState} from 'react';
+import {createWalletClient, custom, getAddress, isAddress, parseUnits, type Address} from 'viem';
+import {Link} from 'react-router-dom';
+import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
+import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
+import {RegistryGateway} from '../../blockchain/registryGateway';
+import {readableError} from '../../blockchain/transactions';
+import type {TransactionUpdate} from '../../blockchain/types';
+
+const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
+
+export function SepoliaCreateProjectPage() {
+  const config = useMemo(() => readRegistryConfig(), []);
+  const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
+  const [slug, setSlug] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [reviewer, setReviewer] = useState('');
+  const [goal, setGoal] = useState('1000');
+  const [fundingDeadline, setFundingDeadline] = useState('');
+  const [reviewPeriod, setReviewPeriod] = useState('172800');
+  const [retryPeriod, setRetryPeriod] = useState('259200');
+  const [milestones, setMilestones] = useState([
+    {allocation: '400', submissionDeadline: '', criteria: ''},
+    {allocation: '600', submissionDeadline: '', criteria: ''},
+  ]);
+  const [metadataURI, setMetadataURI] = useState('');
+  const [uploadingMetadata, setUploadingMetadata] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [tx, setTx] = useState<TransactionUpdate>({phase: 'idle'});
+  const [createdId, setCreatedId] = useState('');
+  const [submittedId, setSubmittedId] = useState('');
+  const hasSubmittedTransaction = Boolean(tx.hash && (tx.phase === 'pending' || tx.phase === 'confirmation_unknown' || tx.phase === 'confirmed'));
+
+  const metadata = (): ProjectMetadata => ({
+    version: 1,
+    title,
+    description,
+    milestones: milestones.map(item => ({criteria: item.criteria})),
+  });
+
+  const downloadMetadata = () => {
+    setError('');
+    try {
+      const prepared = prepareProjectMetadata(metadata());
+      const url = URL.createObjectURL(new Blob([new Uint8Array(prepared.bytes)], {type: 'application/json'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${slug || 'project'}-metadata-v1.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) { setError(readableError(cause)); }
+  };
+
+  const uploadLocalMetadata = async () => {
+    if (config?.chainId !== ANVIL_CHAIN_ID) return;
+    setError('');
+    setUploadingMetadata(true);
+    try {
+      const prepared = prepareProjectMetadata(metadata());
+      const response = await fetch('/api/metadata', {
+        method: 'POST', headers: {'content-type': 'application/json'}, body: new Blob([new Uint8Array(prepared.bytes)], {type: 'application/json'}),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error(`Lưu metadata local thất bại: HTTP ${response.status}.`);
+      const result = await response.json() as {hash?: string; path?: string};
+      if (result.hash?.toLowerCase() !== prepared.hash.toLowerCase()
+        || result.path !== `/api/metadata/${prepared.hash}.json`) throw new Error('API metadata trả hash hoặc URI không khớp.');
+      const uri = `${window.location.origin}${result.path}`;
+      await fetchVerifiedProjectMetadata(uri, prepared.hash, true);
+      setMetadataURI(uri);
+    } catch (cause) { setError(readableError(cause)); }
+    finally { setUploadingMetadata(false); }
+  };
+
+  const submit = async () => {
+    if (!gateway || !config) return;
+    if (hasSubmittedTransaction) return;
+    setError('');
+    setCreatedId('');
+    setSubmittedId('');
+    setTx({phase: 'idle'});
+    setBusy(true);
+    try {
+      if (!window.ethereum) throw new Error('Không tìm thấy ví EIP-1193.');
+      const wallet = createWalletClient({chain: chainForId(config.chainId), transport: custom(window.ethereum)});
+      const [account] = await wallet.requestAddresses();
+      if (!account) throw new Error('Ví không trả về địa chỉ.');
+      const chainId = await wallet.getChainId();
+      if (chainId !== config.chainId) throw new Error(`Hãy chuyển ví sang ${chainLabel(config.chainId)} trước khi tạo dự án.`);
+      if (!isAddress(reviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
+      const currentBlock = await gateway.publicClient.getBlock();
+      const input = buildRegistryCreateInput(account as Address, {
+        slug, reviewer: getAddress(reviewer), fundingGoal: parseUnits(goal, 6),
+        fundingDeadline: BigInt(fundingDeadline), reviewPeriod: BigInt(reviewPeriod), retryPeriod: BigInt(retryPeriod),
+        milestones: milestones.map(item => ({allocation: parseUnits(item.allocation, 6), submissionDeadline: BigInt(item.submissionDeadline)})),
+      }, metadata(), metadataURI.trim(), currentBlock.timestamp);
+      const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, config.chainId === ANVIL_CHAIN_ID);
+      if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error('Metadata không khớp milestone.');
+      const expectedId = projectIdFor(account, input.slug);
+      const details = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nMilestones: ${input.milestones.map(item => `${item.allocation} raw @ ${item.submissionDeadline}`).join(', ')}\nMetadata: ${input.metadataURI}\nHash: ${input.metadataHash}\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
+      if (!window.confirm(details)) return;
+      setSubmittedId(expectedId);
+      const result = await gateway.createProject(account, input, setTx);
+      setCreatedId(result.project.projectId);
+    } catch (cause) { setError(readableError(cause)); }
+    finally { setBusy(false); }
+  };
+
+  if (!config) return <main className="mx-auto max-w-3xl px-4 py-10"><h1 className="text-2xl font-bold">Tạo dự án on-chain</h1><p className="mt-4">Registry chưa được cấu hình. Cần deployment thật trước khi tạo dự án.</p></main>;
+
+  return <main className="mx-auto max-w-3xl space-y-5 px-4 py-10">
+    <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
+    <h1 className="text-2xl font-bold">Tạo dự án · {chainLabel(config.chainId)}</h1>
+    <p className="text-sm text-slate-600">Dự án mới sẽ có escrow riêng. Hãy tải file metadata, lưu ở một URL HTTPS hoặc IPFS có thể truy cập, rồi dán URI ở dưới. Trên Anvil local có thể dùng URL localhost. Ứng dụng đọc lại đúng byte và kiểm tra hash trước khi yêu cầu chữ ký.</p>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label="Slug" value={slug} onChange={setSlug} />
+      <Field label="Tiêu đề" value={title} onChange={setTitle} />
+      <Field label="Reviewer address" value={reviewer} onChange={setReviewer} />
+      <Field label="Goal (mUSDC)" value={goal} onChange={setGoal} />
+      <Field label="Funding deadline (Unix seconds)" value={fundingDeadline} onChange={setFundingDeadline} />
+      <Field label="Review period (seconds)" value={reviewPeriod} onChange={setReviewPeriod} />
+      <Field label="Retry period (seconds)" value={retryPeriod} onChange={setRetryPeriod} />
+      <Field label="Metadata URI" value={metadataURI} onChange={setMetadataURI} />
+    </div>
+    <label className="block text-sm font-medium">Mô tả dự án<textarea className={`${textField} mt-1 min-h-24`} value={description} onChange={event => setDescription(event.target.value)} /></label>
+    <section className="space-y-4">
+      <h2 className="text-lg font-semibold">Milestones</h2>
+      {milestones.map((item, index) => <div key={index} className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2 dark:border-slate-800">
+        <Field label={`Milestone ${index + 1}: allocation (mUSDC)`} value={item.allocation} onChange={value => setMilestones(current => current.map((entry, i) => i === index ? {...entry, allocation: value} : entry))} />
+        <Field label="Submission deadline (Unix seconds)" value={item.submissionDeadline} onChange={value => setMilestones(current => current.map((entry, i) => i === index ? {...entry, submissionDeadline: value} : entry))} />
+        <div className="sm:col-span-2"><Field label="Tiêu chí hoàn thành" value={item.criteria} onChange={value => setMilestones(current => current.map((entry, i) => i === index ? {...entry, criteria: value} : entry))} /></div>
+      </div>)}
+      <button className="text-sm text-teal-700 hover:underline" onClick={() => setMilestones(current => [...current, {allocation: '', submissionDeadline: '', criteria: ''}])}>+ Thêm milestone</button>
+    </section>
+    <div className="flex flex-wrap gap-3">
+      <button className="rounded-lg border border-slate-300 px-4 py-2" onClick={downloadMetadata}>Tải file metadata</button>
+      {config.chainId === ANVIL_CHAIN_ID && <button className="rounded-lg border border-teal-600 px-4 py-2 text-teal-700 disabled:opacity-50" disabled={uploadingMetadata || busy} onClick={() => void uploadLocalMetadata()}>{uploadingMetadata ? 'Đang lưu…' : 'Lưu metadata local và kiểm tra hash'}</button>}
+      <button className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50" disabled={busy || hasSubmittedTransaction} onClick={() => void submit()}>{busy ? 'Đang xử lý…' : hasSubmittedTransaction ? 'Đã gửi giao dịch' : 'Kiểm tra và tạo dự án'}</button>
+    </div>
+    {tx.hash && <p className="break-all text-sm">Transaction: {config.chainId === SEPOLIA_CHAIN_ID
+      ? <a className="text-teal-700 underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">{tx.hash}</a>
+      : tx.hash} · {tx.phase}</p>}
+    {hasSubmittedTransaction && !createdId && <p className="text-sm text-amber-700">Giao dịch đã được gửi. Nếu chưa thấy dự án được xác minh, hãy kiểm tra hash và trạng thái trên chain trước khi thử tạo lại slug này. {submittedId && <Link className="break-all underline" to={`/sepolia/projects/${submittedId}`}>Mở project ID dự kiến</Link>}</p>}
+    {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+    {createdId && <p className="text-sm text-emerald-700">Đã xác minh dự án: <Link className="break-all underline" to={`/sepolia/projects/${createdId}`}>{createdId}</Link></p>}
+  </main>;
+}
+
+function Field({label, value, onChange}: {label: string; value: string; onChange: (value: string) => void}) {
+  return <label className="block text-sm font-medium">{label}<input className={`${textField} mt-1`} value={value} onChange={event => onChange(event.target.value)} /></label>;
+}

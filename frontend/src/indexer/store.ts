@@ -78,6 +78,19 @@ export class IndexStore {
     );
   }
 
+  projectCount(): number {
+    return (this.db.query('SELECT COUNT(*) AS count FROM projects').get() as {count: number}).count;
+  }
+
+  projectPage(start: number, limit: number): unknown[] {
+    return this.db.query('SELECT * FROM projects ORDER BY block_number, log_index LIMIT ? OFFSET ?').all(limit, start);
+  }
+
+  activityPage(projectId: Hex, start: number, limit: number): unknown[] {
+    return this.db.query('SELECT * FROM activity WHERE project_id = ? ORDER BY block_number DESC, log_index DESC LIMIT ? OFFSET ?')
+      .all(projectId.toLowerCase(), limit, start);
+  }
+
   projects(): unknown[] { return this.db.query('SELECT * FROM projects ORDER BY block_number, log_index').all(); }
   activity(): unknown[] { return this.db.query('SELECT * FROM activity ORDER BY block_number, log_index').all(); }
 }

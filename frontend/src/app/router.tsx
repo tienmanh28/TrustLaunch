@@ -11,6 +11,9 @@ const FounderDashboardPage = lazy(() => import('../pages/FounderDashboardPage/Fo
 const ActivityPage = lazy(() => import('../pages/ActivityPage/ActivityPage').then(module => ({ default: module.ActivityPage })));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(module => ({ default: module.NotFoundPage })));
 const SepoliaEscrowPage = lazy(() => import('../pages/SepoliaEscrowPage/SepoliaEscrowPage').then(module => ({ default: module.SepoliaEscrowPage })));
+const SepoliaProjectPage = lazy(() => import('../pages/SepoliaProjectPage/SepoliaProjectPage').then(module => ({ default: module.SepoliaProjectPage })));
+const SepoliaProjectsPage = lazy(() => import('../pages/SepoliaProjectsPage/SepoliaProjectsPage').then(module => ({ default: module.SepoliaProjectsPage })));
+const SepoliaCreateProjectPage = lazy(() => import('../pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage').then(module => ({ default: module.SepoliaCreateProjectPage })));
 
 const withPageLoader = (page: React.ReactNode) => (
   <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500">Đang tải trang...</div>}>
@@ -31,6 +34,9 @@ export const router = createBrowserRouter([
       { path: 'founder/projects/:projectId', element: withPageLoader(<FounderDashboardPage />) },
       { path: 'activity', element: withPageLoader(<ActivityPage />) },
       { path: 'sepolia', element: withPageLoader(<SepoliaEscrowPage />) },
+      { path: 'sepolia/projects/:projectId', element: withPageLoader(<SepoliaProjectPage />) },
+      { path: 'sepolia/projects', element: withPageLoader(<SepoliaProjectsPage />) },
+      { path: 'sepolia/create', element: withPageLoader(<SepoliaCreateProjectPage />) },
       { path: '404', element: withPageLoader(<NotFoundPage />) },
       { path: '*', element: <Navigate to="/404" replace /> }
     ]

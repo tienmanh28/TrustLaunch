@@ -1,0 +1,66 @@
+import {decodeEventLog, encodeAbiParameters, encodeEventTopics, toBytes} from 'viem';
+import {describe, expect, it} from 'vitest';
+import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, projectRegistryAbi, verifyProjectMetadata} from './registry';
+
+describe('Phase 2 registry identity and metadata', () => {
+  const creator = `0x${'1'.repeat(40)}` as const;
+
+  it('matches the Solidity creator-and-slug identifier', () => {
+    const slug = 'research-alpha';
+    const slugHash = `0x${'0'.repeat(64)}` as const;
+    expect(projectIdFor(creator, slug)).not.toBe(slugHash);
+    expect(projectIdFor(creator, slug)).toBe(projectIdFor(creator.toUpperCase().replace('0X', '0x') as typeof creator, slug));
+    expect(projectIdFor(creator, slug)).not.toBe(projectIdFor(`0x${'2'.repeat(40)}`, slug));
+    expect(() => projectIdFor(creator, 'Research Alpha')).toThrow();
+    expect(() => projectIdFor(creator, 'a--b')).toThrow();
+  });
+
+  it('hashes exact uploaded bytes and rejects changed content', () => {
+    const metadata = {version: 1 as const, title: 'Research', description: 'A test', milestones: [{criteria: 'Deliver report'}]};
+    const prepared = prepareProjectMetadata(metadata);
+    expect(verifyProjectMetadata(prepared.bytes, prepared.hash)).toEqual(metadata);
+    expect(() => verifyProjectMetadata(toBytes(JSON.stringify({...metadata, title: 'Other'})), prepared.hash)).toThrow(/hash/);
+    expect(prepared.criteriaHashes).toHaveLength(1);
+  });
+
+  it('accepts localhost metadata only in explicit local mode', async () => {
+    const metadata = {version: 1 as const, title: 'Local', description: 'Anvil', milestones: [{criteria: 'Report'}]};
+    const prepared = prepareProjectMetadata(metadata);
+    await expect(fetchVerifiedProjectMetadata('http://127.0.0.1:3002/local-metadata/project.json', prepared.hash)).rejects.toThrow(/HTTP local/);
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(new Blob([new Uint8Array(prepared.bytes)]), {status: 200});
+    try {
+      await expect(fetchVerifiedProjectMetadata('http://127.0.0.1:3002/local-metadata/project.json', prepared.hash, true)).resolves.toMatchObject({metadata});
+      await expect(fetchVerifiedProjectMetadata('http://example.com/project.json', prepared.hash, true)).rejects.toThrow(/HTTP local/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('checks escrow constructor bounds before asking the wallet to create a project', () => {
+    const metadata = {version: 1 as const, title: 'Research', description: 'A test', milestones: [{criteria: 'Deliver report'}, {criteria: 'Publish data'}]};
+    const terms = {
+      slug: 'research-alpha', reviewer: `0x${'2'.repeat(40)}` as const,
+      fundingGoal: 1_000_000_000n, fundingDeadline: 200n, reviewPeriod: 10n, retryPeriod: 20n,
+      milestones: [{allocation: 400_000_000n, submissionDeadline: 300n}, {allocation: 600_000_000n, submissionDeadline: 400n}],
+    };
+    const input = buildRegistryCreateInput(creator, terms, metadata, 'ipfs://metadata', 100n);
+    expect(input.metadataHash).toBe(prepareProjectMetadata(metadata).hash);
+    expect(input.milestones.map(item => item.criteriaHash)).toEqual(prepareProjectMetadata(metadata).criteriaHashes);
+    expect(() => buildRegistryCreateInput(creator, {...terms, fundingDeadline: 100n}, metadata, 'ipfs://metadata', 100n)).toThrow(/thời hạn/);
+    expect(() => buildRegistryCreateInput(creator, {...terms, milestones: [{...terms.milestones[0], allocation: 500_000_000n}, terms.milestones[1]]}, metadata, 'ipfs://metadata', 100n)).toThrow(/Tổng allocation/);
+    expect(() => buildRegistryCreateInput(creator, {...terms, milestones: [terms.milestones[0], {...terms.milestones[1], submissionDeadline: 300n}]}, metadata, 'ipfs://metadata', 100n)).toThrow(/Milestone 1/);
+  });
+
+  it('decodes canonical indexed ProjectCreated fields', () => {
+    const projectId = projectIdFor(creator, 'research-alpha');
+    const escrow = `0x${'3'.repeat(40)}` as const;
+    const metadataHash = `0x${'4'.repeat(64)}` as const;
+    const slugHash = `0x${'5'.repeat(64)}` as const;
+    const topics = encodeEventTopics({abi: projectRegistryAbi, eventName: 'ProjectCreated', args: {projectId, creator, escrow}});
+    const data = encodeAbiParameters([{type: 'bytes32'}, {type: 'bytes32'}, {type: 'string'}], [slugHash, metadataHash, 'ipfs://metadata']);
+    expect(decodeEventLog({abi: projectRegistryAbi, topics: topics as [`0x${string}`, ...`0x${string}`[]], data})).toMatchObject({
+      eventName: 'ProjectCreated', args: {projectId, creator, escrow, metadataHash, metadataURI: 'ipfs://metadata'},
+    });
+  });
+});

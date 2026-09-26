@@ -9,12 +9,13 @@ import {
   type Hex,
   decodeEventLog,
 } from 'viem';
-import {sepolia} from 'viem/chains';
 import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
-import {SEPOLIA_CHAIN_ID, type OnchainConfig} from './config';
+import {chainForId, type OnchainConfig} from './config';
 import {eventRange, type OnchainEventPage} from './eventHistory';
 import {runTransaction} from './transactions';
 import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
+
+const RPC_TIMEOUT_MS = 8_000;
 
 export type ContractAction =
   | {kind: 'faucet'}
@@ -30,8 +31,14 @@ export type ContractAction =
   | {kind: 'withdraw'}
   | {kind: 'claimRefund'};
 
+export class WalletUnavailableError extends Error {
+  constructor() {
+    super('Tab này không có ví trình duyệt. Hãy mở trang trong Chrome/Edge/Firefox có MetaMask hoặc ví tương thích được bật, rồi thử lại.');
+  }
+}
+
 function injectedProvider(): EIP1193Provider {
-  if (!window.ethereum) throw new Error('Không tìm thấy ví EIP-1193. Hãy cài MetaMask hoặc ví tương thích.');
+  if (!window.ethereum) throw new WalletUnavailableError();
   return window.ethereum;
 }
 
@@ -40,13 +47,15 @@ export class SepoliaGateway {
 
   constructor(readonly config: OnchainConfig) {
     this.publicClient = createPublicClient({
-      chain: sepolia,
-      transport: http(config.rpcUrl),
+      chain: chainForId(config.chainId),
+      // A stalled public RPC must become a visible, retryable UI error instead of
+      // leaving the page in an indefinite loading state.
+      transport: http(config.rpcUrl, {timeout: RPC_TIMEOUT_MS, retryCount: 0}),
     });
   }
 
   private walletClient() {
-    return createWalletClient({chain: sepolia, transport: custom(injectedProvider())});
+    return createWalletClient({chain: chainForId(this.config.chainId), transport: custom(injectedProvider())});
   }
 
   async connect(): Promise<{account: Address; chainId: number}> {
@@ -63,16 +72,25 @@ export class SepoliaGateway {
     return {account, chainId: await wallet.getChainId()};
   }
 
-  async switchToSepolia(): Promise<void> {
-    await this.walletClient().switchChain({id: SEPOLIA_CHAIN_ID});
+  async switchToConfiguredChain(): Promise<void> {
+    await this.walletClient().switchChain({id: this.config.chainId});
+  }
+
+  private async assertRpcChain(): Promise<void> {
+    const actual = await this.publicClient.getChainId();
+    if (actual !== this.config.chainId) throw new Error(`RPC trả chain ${actual}, cấu hình yêu cầu ${this.config.chainId}.`);
   }
 
   async read(account?: Address): Promise<OnchainSnapshot> {
+    await this.assertRpcChain();
     const blockNumber = await this.publicClient.getBlockNumber();
-    const tokenCode = await this.publicClient.getCode({address: this.config.mockUSDCAddress, blockNumber});
-    const escrowCode = await this.publicClient.getCode({address: this.config.escrowAddress, blockNumber});
+    const [block, tokenCode, escrowCode] = await Promise.all([
+      this.publicClient.getBlock({blockNumber}),
+      this.publicClient.getCode({address: this.config.mockUSDCAddress, blockNumber}),
+      this.publicClient.getCode({address: this.config.escrowAddress, blockNumber}),
+    ]);
     if (!tokenCode || tokenCode === '0x' || !escrowCode || escrowCode === '0x') {
-      throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên Sepolia.');
+      throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên mạng đã chọn.');
     }
 
     const escrow = this.config.escrowAddress;
@@ -160,6 +178,7 @@ export class SepoliaGateway {
 
     return {
       blockNumber,
+      blockTimestamp: block.timestamp,
       creator,
       reviewer,
       fundingToken,
@@ -186,6 +205,7 @@ export class SepoliaGateway {
   }
 
   async readEvents(snapshotBlock: bigint, toBlock = snapshotBlock): Promise<OnchainEventPage> {
+    await this.assertRpcChain();
     const range = eventRange(this.config.escrowDeploymentBlock, snapshotBlock, toBlock);
     const logs = await this.publicClient.getLogs({
       address: this.config.escrowAddress,
@@ -214,6 +234,7 @@ export class SepoliaGateway {
   }
 
   async execute(account: Address, action: ContractAction, onUpdate: (update: TransactionUpdate) => void) {
+    await this.assertRpcChain();
     const wallet = this.walletClient();
     return runTransaction({
       expectedChainId: this.config.chainId,

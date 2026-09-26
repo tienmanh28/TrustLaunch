@@ -6,6 +6,7 @@ contracts/cache/
 contracts/out/
 contracts/broadcast/
 contracts/deployments/anvil/
+frontend/public/local-metadata/
 .DS_Store
 *.log
 .env*

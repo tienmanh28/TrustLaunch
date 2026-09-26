@@ -1,0 +1,134 @@
+import {encodeAbiParameters, getAddress, keccak256, parseAbi, toBytes, type Address, type Hex} from 'viem';
+
+export const projectRegistryAbi = parseAbi([
+  'function fundingToken() view returns (address)',
+  'function projectIdFor(address creator, string slug) pure returns (bytes32)',
+  'function projectCount() view returns (uint256)',
+  'function projectIdAt(uint256 index) view returns (bytes32)',
+  'function getProject(bytes32 projectId) view returns ((address creator, address escrow, bytes32 slugHash, bytes32 metadataHash, string metadataURI))',
+  'function projectIdByEscrow(address escrow) view returns (bytes32)',
+  'function createProject((string slug, bytes32 metadataHash, string metadataURI, address reviewer, uint256 fundingGoal, uint64 fundingDeadline, uint64 reviewPeriod, uint64 retryPeriod, (uint256 allocation, uint64 submissionDeadline, bytes32 criteriaHash)[] milestones) input) returns (bytes32 projectId, address escrow)',
+  'event ProjectCreated(bytes32 indexed projectId, address indexed creator, address indexed escrow, bytes32 slugHash, bytes32 metadataHash, string metadataURI)',
+  'error InvalidSlug()',
+  'error InvalidMetadata()',
+  'error DuplicateProject(bytes32 projectId)',
+  'error UnknownProject(bytes32 projectId)',
+]);
+
+const VALID_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function projectIdFor(creator: Address, slug: string): Hex {
+  if (slug.length < 3 || slug.length > 64 || !VALID_SLUG.test(slug)) {
+    throw new Error('Slug phải có 3–64 ký tự thường, số hoặc dấu gạch nối đơn ở giữa.');
+  }
+  const slugHash = keccak256(toBytes(slug));
+  return keccak256(encodeAbiParameters(
+    [{type: 'address'}, {type: 'bytes32'}],
+    [getAddress(creator), slugHash],
+  ));
+}
+
+export interface ProjectMetadata {
+  version: 1;
+  title: string;
+  description: string;
+  milestones: {criteria: string}[];
+}
+
+export interface ProjectTerms {
+  slug: string;
+  reviewer: Address;
+  fundingGoal: bigint;
+  fundingDeadline: bigint;
+  reviewPeriod: bigint;
+  retryPeriod: bigint;
+  milestones: {allocation: bigint; submissionDeadline: bigint}[];
+}
+
+export interface RegistryCreateInput extends ProjectTerms {
+  metadataHash: Hex;
+  metadataURI: string;
+  milestones: {allocation: bigint; submissionDeadline: bigint; criteriaHash: Hex}[];
+}
+
+const UINT64_MAX = (1n << 64n) - 1n;
+const UINT128_MAX = (1n << 128n) - 1n;
+
+export function buildRegistryCreateInput(
+  creator: Address,
+  terms: ProjectTerms,
+  metadata: ProjectMetadata,
+  metadataURI: string,
+  now: bigint,
+): RegistryCreateInput {
+  projectIdFor(creator, terms.slug);
+  if (terms.reviewer === '0x0000000000000000000000000000000000000000'
+    || creator.toLowerCase() === terms.reviewer.toLowerCase()) throw new Error('Reviewer phải khác creator và khác địa chỉ zero.');
+  if (terms.fundingGoal < 1n || terms.fundingGoal > UINT128_MAX
+    || terms.fundingDeadline <= now || terms.fundingDeadline > UINT64_MAX
+    || terms.reviewPeriod < 1n || terms.reviewPeriod > UINT64_MAX
+    || terms.retryPeriod < 1n || terms.retryPeriod > UINT64_MAX) {
+    throw new Error('Mục tiêu funding hoặc thời hạn không hợp lệ.');
+  }
+  if (!metadataURI || toBytes(metadataURI).length > 256) throw new Error('Metadata URI phải dài 1–256 byte.');
+  if (terms.milestones.length === 0 || terms.milestones.length !== metadata.milestones.length) {
+    throw new Error('Số milestone không khớp metadata.');
+  }
+  let previousDeadline = terms.fundingDeadline;
+  let total = 0n;
+  const milestones = terms.milestones.map((milestone, index) => {
+    if (milestone.allocation < 1n || milestone.submissionDeadline <= previousDeadline
+      || milestone.submissionDeadline > UINT64_MAX) {
+      throw new Error(`Milestone ${index} có allocation hoặc deadline không hợp lệ.`);
+    }
+    total += milestone.allocation;
+    previousDeadline = milestone.submissionDeadline;
+    return {...milestone, criteriaHash: keccak256(toBytes(metadata.milestones[index].criteria))};
+  });
+  if (total !== terms.fundingGoal) throw new Error('Tổng allocation phải bằng funding goal.');
+  return {
+    ...terms,
+    metadataHash: prepareProjectMetadata(metadata).hash,
+    metadataURI,
+    milestones,
+  };
+}
+
+export function prepareProjectMetadata(metadata: ProjectMetadata): {bytes: Uint8Array; hash: Hex; criteriaHashes: Hex[]} {
+  if (metadata.version !== 1 || !metadata.title.trim() || !metadata.description.trim()
+    || metadata.milestones.length === 0 || metadata.milestones.some(item => !item.criteria.trim())) {
+    throw new Error('Metadata thiếu tiêu đề, mô tả hoặc tiêu chí milestone.');
+  }
+  const bytes = toBytes(JSON.stringify(metadata));
+  return {
+    bytes,
+    hash: keccak256(bytes),
+    criteriaHashes: metadata.milestones.map(item => keccak256(toBytes(item.criteria))),
+  };
+}
+
+export function verifyProjectMetadata(bytes: Uint8Array, expectedHash: Hex): ProjectMetadata {
+  if (keccak256(bytes).toLowerCase() !== expectedHash.toLowerCase()) {
+    throw new Error('Metadata tại URI không khớp hash đã ghi trên chain.');
+  }
+  const parsed: unknown = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+  if (!parsed || typeof parsed !== 'object') throw new Error('Metadata không hợp lệ.');
+  const value = parsed as Partial<ProjectMetadata>;
+  if (value.version !== 1 || typeof value.title !== 'string' || typeof value.description !== 'string'
+    || !Array.isArray(value.milestones) || value.milestones.length === 0
+    || value.milestones.some(item => !item || typeof item.criteria !== 'string')) {
+    throw new Error('Metadata không đúng định dạng phiên bản 1.');
+  }
+  return value as ProjectMetadata;
+}
+
+export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: Hex, allowLocalHttp = false): Promise<{metadata: ProjectMetadata; bytes: Uint8Array}> {
+  const url = uri.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${uri.slice(7)}` : uri;
+  const localHttp = allowLocalHttp && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
+  if (!/^https:\/\//.test(url) && !localHttp) throw new Error('Metadata URI phải dùng HTTPS hoặc IPFS; HTTP local chỉ dùng trên Anvil.');
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Không tải được metadata: HTTP ${response.status}.`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length > 1_000_000) throw new Error('Metadata vượt quá 1 MB.');
+  return {metadata: verifyProjectMetadata(bytes, expectedHash), bytes};
+}

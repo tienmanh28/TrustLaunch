@@ -3,9 +3,14 @@
 This directory contains design and planning documents, not executable application modules.
 
 - [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md): product scope, actors, user stories, commercial boundaries, and approved Phase 1 decisions.
+- [`NEXT_DELIVERY_FLOW.vi.md`](./NEXT_DELIVERY_FLOW.vi.md): Vietnamese implementation flow from the tested escrow to the multi-project Phase 2 application and final learning deliverable.
+- [`PHASE2_BROWSER_ANVIL_CHECK.vi.md`](./PHASE2_BROWSER_ANVIL_CHECK.vi.md): Vietnamese steps for checking Phase 2 Registry, project routes, escrow isolation, and local creation in a browser against Anvil.
+- [`PHASE2_BROWSER_ANVIL_REPORT_2026-09-26.vi.md`](./PHASE2_BROWSER_ANVIL_REPORT_2026-09-26.vi.md): observed browser evidence and remaining checks for the local Phase 2 flow.
 - [`PROTOCOL_DESIGN.md`](./PROTOCOL_DESIGN.md): component boundaries, state machines, accounting invariants, events, and trust model.
 - [`ROADMAP.md`](./ROADMAP.md): implementation sequence and acceptance criteria.
 - [`SEPOLIA_SMOKE_TEST.md`](./SEPOLIA_SMOKE_TEST.md): live browser acceptance checklist for Phase 1.
 - [`PHASE2_REGISTRY_DESIGN.md`](./PHASE2_REGISTRY_DESIGN.md): local registry decisions and remaining multi-project work.
+- [`SECURITY_MODEL.vi.md`](./SECURITY_MODEL.vi.md): current attack surfaces, controls, evidence, gaps, and security gates in Vietnamese.
+- [`LEARNING_GUIDE_BRIEF.vi.md`](./LEARNING_GUIDE_BRIEF.vi.md): requirements for a beginner-friendly, concept-first Vietnamese PDF to deliver when the overall project is complete.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).

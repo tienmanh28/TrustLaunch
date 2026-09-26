@@ -16,7 +16,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "reindex:registry": "bun scripts/reindex-registry.ts",
-    "test:indexer": "bun test src/indexer/store.test.ts"
+    "test:indexer": "bun test src/indexer/store.test.ts",
+    "serve:indexer": "bun scripts/serve-indexer.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -19,6 +19,10 @@ import {
   type TransactionReceipt,
 } from 'viem';
 import {foundry} from 'viem/chains';
+import {escrowConfigForProject} from '../src/blockchain/config';
+import {SepoliaGateway} from '../src/blockchain/gateway';
+import {buildRegistryCreateInput, prepareProjectMetadata, projectRegistryAbi} from '../src/blockchain/registry';
+import {RegistryGateway} from '../src/blockchain/registryGateway';
 
 type Artifact = {abi: Abi; bytecode: {object: Hex}};
 type Project = {
@@ -61,7 +65,7 @@ async function successReceipt(hash: Hash): Promise<TransactionReceipt> {
   return receipt;
 }
 
-async function deploy(name: 'MockUSDC' | 'ProjectRegistry', account: Address, args: readonly unknown[]): Promise<{address: Address; hash: Hash}> {
+async function deploy(name: 'MockUSDC' | 'ProjectRegistry', account: Address, args: readonly unknown[]): Promise<{address: Address; hash: Hash; blockNumber: string}> {
   const selected = name === 'MockUSDC' ? tokenArtifact : registryArtifact;
   const hash = await walletClient.deployContract({
     account,
@@ -73,7 +77,7 @@ async function deploy(name: 'MockUSDC' | 'ProjectRegistry', account: Address, ar
   assert.ok(receipt.contractAddress, `${name} receipt has no contract address`);
   const code = await publicClient.getCode({address: receipt.contractAddress});
   assert.ok(code && code !== '0x', `${name} deployment has no code`);
-  return {address: receipt.contractAddress, hash};
+  return {address: receipt.contractAddress, hash, blockNumber: receipt.blockNumber.toString()};
 }
 
 function createdProject(receipt: TransactionReceipt, registry: Address): {projectId: Hex; creator: Address; escrow: Address} {
@@ -131,23 +135,29 @@ const timestamp = (await publicClient.getBlock()).timestamp;
 const fundingGoal = 1_000_000_000n;
 
 function projectInput(slug: string, reviewer: Address) {
-  return {
+  const metadata = {
+    version: 1 as const,
+    title: `TrustLaunch ${slug}`,
+    description: `Anvil smoke project ${slug}`,
+    milestones: [{criteria: `${slug}-first`}, {criteria: `${slug}-second`}],
+  };
+  const input = buildRegistryCreateInput(creator, {
     slug,
-    metadataHash: keccak256(toBytes(`TrustLaunch Anvil ${slug} metadata`)),
-    metadataURI: `ipfs://trustlaunch-anvil-${slug}`,
     reviewer,
     fundingGoal,
     fundingDeadline: timestamp + 7n * 86_400n,
     reviewPeriod: 2n * 86_400n,
     retryPeriod: 3n * 86_400n,
     milestones: [
-      {allocation: 400_000_000n, submissionDeadline: timestamp + 21n * 86_400n, criteriaHash: keccak256(toBytes(`${slug}-first`))},
-      {allocation: 600_000_000n, submissionDeadline: timestamp + 35n * 86_400n, criteriaHash: keccak256(toBytes(`${slug}-second`))},
+      {allocation: 400_000_000n, submissionDeadline: timestamp + 21n * 86_400n},
+      {allocation: 600_000_000n, submissionDeadline: timestamp + 35n * 86_400n},
     ],
-  };
+  }, metadata, `https://metadata.example.test/${slug}.json`, timestamp);
+  return {input, metadataBytes: prepareProjectMetadata(metadata).bytes};
 }
 
-const inputs = [projectInput('smoke-alpha', reviewerA), projectInput('smoke-beta', reviewerB)];
+const preparedInputs = [projectInput('smoke-alpha', reviewerA), projectInput('smoke-beta', reviewerB)];
+const inputs = preparedInputs.map(prepared => prepared.input);
 const projects: Array<{slug: string; id: Hex; escrow: Address; reviewer: Address; transactionHash: Hash}> = [];
 
 for (const input of inputs) {
@@ -161,7 +171,7 @@ for (const input of inputs) {
   const hash = await walletClient.writeContract({
     account: creator,
     address: registry,
-    abi: registryArtifact.abi,
+    abi: projectRegistryAbi,
     functionName: 'createProject',
     args: [input],
   } as never);
@@ -213,9 +223,81 @@ assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [projects
 assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [projects[1]!.escrow]), 0n);
 assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [registry]), 0n);
 
+const registryDeploymentBlock = BigInt(registryDeployment.blockNumber);
+const registryGateway = new RegistryGateway({
+  chainId: 31337,
+  rpcUrl,
+  registryAddress: registry,
+  registryDeploymentBlock,
+  mockUSDCAddress: token,
+});
+const page = await registryGateway.listProjectIds();
+assert.equal(page.total, 2n, 'Frontend gateway project count mismatch');
+assert.deepEqual(page.projectIds, projects.map(project => project.id), 'Frontend gateway discovery mismatch');
+
+const originalFetch = globalThis.fetch;
+const metadataByUri = new Map(inputs.map((input, index) => [input.metadataURI, preparedInputs[index]!.metadataBytes]));
+globalThis.fetch = async (request, init) => {
+  const uri = typeof request === 'string' ? request : request instanceof URL ? request.toString() : request.url;
+  const metadataBytes = metadataByUri.get(uri);
+  if (metadataBytes) return new Response(new Blob([new Uint8Array(metadataBytes)]), {status: 200});
+  return originalFetch(request, init);
+};
+try {
+  for (let index = 0; index < projects.length; index += 1) {
+    const expected = projects[index]!;
+    const project = await registryGateway.readProject(expected.id);
+    sameAddress(project.escrow, expected.escrow, 'Frontend gateway escrow mismatch');
+    const metadata = await registryGateway.readVerifiedMetadata(project);
+    assert.equal(metadata.title, `TrustLaunch ${expected.slug}`, 'Frontend metadata verification mismatch');
+    const escrowGateway = new SepoliaGateway(escrowConfigForProject(registryGateway.config, project.escrow));
+    const snapshot = await escrowGateway.read(contributor);
+    assert.equal(snapshot.totalContributed, index === 0 ? contribution : 0n, 'Frontend escrow snapshot crossed projects');
+    const events = await escrowGateway.readEvents(snapshot.blockNumber);
+    assert.equal(events.events.filter(event => event.eventName === 'ContributionReceived').length, index === 0 ? 1 : 0,
+      'Frontend event history crossed projects');
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
 await expectCustomRevert(projects[0]!.escrow, escrowArtifact.abi, 'approveMilestone', [0n], registry, 'Unauthorized');
 await expectCustomRevert(projects[0]!.escrow, escrowArtifact.abi, 'withdrawReleasedFunds', [], registry, 'Unauthorized');
 assert.ok(!registryArtifact.abi.some(item => item.type === 'function' && /withdraw|release|approveMilestone/i.test(item.name)));
+
+let settlement: {transactionHashes: Hash[]; projectState: number; creatorWithdrawn: string; otherProjectContributed: string} | undefined;
+if (process.env.FULL_FLOW === '1') {
+  const first = projects[0]!.escrow;
+  const remaining = fundingGoal - contribution;
+  const hashes: Hash[] = [];
+  async function write(account: Address, address: Address, abi: Abi, functionName: string, args: readonly unknown[] = []) {
+    const hash = await walletClient.writeContract({account, address, abi, functionName, args} as never);
+    await successReceipt(hash);
+    hashes.push(hash);
+  }
+  await write(contributor, token, tokenArtifact.abi, 'approve', [first, remaining]);
+  await write(contributor, first, escrowArtifact.abi, 'contribute', [remaining]);
+  await write(contributor, first, escrowArtifact.abi, 'activateProject');
+  for (let milestone = 0; milestone < 2; milestone += 1) {
+    await write(creator, first, escrowArtifact.abi, 'submitEvidence', [BigInt(milestone), keccak256(toBytes(`proof-${milestone}`)), `https://example.test/proof-${milestone}`]);
+    await write(reviewerA, first, escrowArtifact.abi, 'approveMilestone', [BigInt(milestone)]);
+    await write(contributor, first, escrowArtifact.abi, 'finalizeMilestone', [BigInt(milestone)]);
+  }
+  await write(creator, first, escrowArtifact.abi, 'withdrawReleasedFunds');
+  const projectState = Number(await read<bigint>(first, escrowArtifact.abi, 'projectState'));
+  const creatorWithdrawn = await read<bigint>(first, escrowArtifact.abi, 'totalCreatorWithdrawn');
+  const otherProjectContributed = await read<bigint>(projects[1]!.escrow, escrowArtifact.abi, 'totalContributed');
+  assert.equal(projectState, 3, 'First project did not complete');
+  assert.equal(creatorWithdrawn, fundingGoal, 'Creator did not withdraw the approved total');
+  assert.equal(await read<bigint>(token, tokenArtifact.abi, 'balanceOf', [first]), 0n, 'Settled escrow still holds funds');
+  assert.equal(otherProjectContributed, 0n, 'Second project accounting changed');
+  assert.equal(Number(await read<bigint>(projects[1]!.escrow, escrowArtifact.abi, 'projectState')), 0,
+    'Second project state changed');
+  const completed = await new SepoliaGateway(escrowConfigForProject(registryGateway.config, first)).read(contributor);
+  assert.equal(completed.projectState, projectState, 'Frontend gateway did not reconstruct completed state');
+  settlement = {transactionHashes: hashes, projectState, creatorWithdrawn: creatorWithdrawn.toString(),
+    otherProjectContributed: otherProjectContributed.toString()};
+}
 
 console.log(JSON.stringify({
   status: 'passed',
@@ -226,5 +308,6 @@ console.log(JSON.stringify({
   contributor,
   projects,
   funding: {faucetHash, approvalHash, contributionHash, firstEscrowContribution: contribution.toString(), secondEscrowContribution: '0'},
-  checks: ['independent escrow addresses', 'canonical IDs and discovery events', 'creator and reviewer roles', 'duplicate ID rejected', 'isolated balances', 'registry has no privileged approve or withdrawal path'],
+  settlement,
+  checks: ['independent escrow addresses', 'canonical IDs and discovery events', 'creator and reviewer roles', 'duplicate ID rejected', 'isolated balances', 'frontend RPC discovery and project routing', 'metadata and criteria hash verification', 'frontend escrow snapshots and event isolation', 'registry has no privileged approve or withdrawal path'],
 }, null, 2));

@@ -1,8 +1,13 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, ExternalLink, AlertTriangle } from 'lucide-react';
+import {ANVIL_CHAIN_ID, configuredChainId} from '../../blockchain/config';
 
 export const Footer: React.FC = () => {
+  const location = useLocation();
+  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
+  const isAnvil = isOnchainMode && configuredChainId() === ANVIL_CHAIN_ID;
+  const createPath = isOnchainMode ? '/sepolia/create' : '/create';
   return (
     <footer className="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto">
       {/* Testnet Disclaimer Banner */}
@@ -10,7 +15,7 @@ export const Footer: React.FC = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
           <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>
-            <strong>Môi trường thử nghiệm Sepolia Testnet:</strong> Toàn bộ dữ liệu, dự án, token Mock USDC và giao dịch đều mang tính chất mô phỏng minh họa kiến trúc Escrow Web3. Tuyệt đối không sử dụng tiền thật.
+            <strong>Môi trường thử nghiệm {isAnvil ? 'Anvil local' : 'Sepolia Testnet'}:</strong> Toàn bộ dữ liệu, dự án, token Mock USDC và giao dịch đều mang tính chất mô phỏng minh họa kiến trúc Escrow Web3. Tuyệt đối không sử dụng tiền thật.
           </span>
         </div>
       </div>
@@ -26,7 +31,7 @@ export const Footer: React.FC = () => {
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
-              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên Ethereum Sepolia testnet. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.
+              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.
             </p>
             <div className="pt-2 text-xs text-slate-400">
               Contract chuẩn RFC-Escrow v1.0 · Open Source
@@ -52,10 +57,10 @@ export const Footer: React.FC = () => {
               Dành cho Founder
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              <li><Link to="/create" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Tạo chiến dịch mới</Link></li>
+              <li><Link to={createPath} className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Tạo chiến dịch mới</Link></li>
               <li><Link to="/founder/projects/opentrace" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Founder Portal mẫu</Link></li>
               <li><Link to="/dashboard" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Bảng điều khiển cá nhân</Link></li>
-              <li>
+              {!isAnvil && <li>
                 <a 
                   href="https://sepolia.etherscan.io" 
                   target="_blank" 
@@ -65,7 +70,7 @@ export const Footer: React.FC = () => {
                   <span>Sepolia Explorer</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
-              </li>
+              </li>}
             </ul>
           </div>
 
@@ -106,7 +111,7 @@ export const Footer: React.FC = () => {
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Sepolia Network Active</span>
+              <span>{isAnvil ? 'Anvil Local Active' : 'Sepolia Network Active'}</span>
             </span>
           </div>
         </div>

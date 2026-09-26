@@ -4,6 +4,7 @@ import { useWallet } from '../../features/wallet/WalletContext';
 import { useToast } from '../feedback/ToastContext';
 import { truncateAddress, formatUSDC, copyToClipboard } from '../../utils/format';
 import { Button } from '../ui/Button';
+import {ANVIL_CHAIN_ID, chainLabel, configuredChainId, readRegistryConfig} from '../../blockchain/config';
 import { 
   ShieldCheck, 
   Wallet, 
@@ -31,14 +32,18 @@ export const Header: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
-  const isSepoliaMode = location.pathname === '/sepolia';
+  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
+  const chainId = configuredChainId();
+  const onchainPath = readRegistryConfig() ? '/sepolia/projects' : '/sepolia';
+  const createPath = isOnchainMode && readRegistryConfig() ? '/sepolia/create' : '/create';
+  const onchainLabel = chainId === ANVIL_CHAIN_ID ? 'Anvil local' : 'Sepolia thật';
 
   const navLinks = [
     { label: 'Khám phá', path: '/explore', icon: <Compass className="w-4 h-4" /> },
-    { label: 'Tạo dự án', path: '/create', icon: <PlusCircle className="w-4 h-4" /> },
+    { label: 'Tạo dự án', path: createPath, icon: <PlusCircle className="w-4 h-4" /> },
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> },
-    { label: 'Sepolia thật', path: '/sepolia', icon: <Radio className="w-4 h-4" /> }
+    { label: onchainLabel, path: onchainPath, icon: <Radio className="w-4 h-4" /> }
   ];
 
   // Close dropdown on outside click
@@ -98,7 +103,8 @@ export const Header: React.FC = () => {
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center space-x-1" aria-label="Điều hướng chính">
             {navLinks.map(item => {
-              const isActive = location.pathname === item.path;
+              const isActive = item.path === onchainPath
+                ? isOnchainMode : location.pathname === item.path;
               return (
                 <Link
                   key={item.path}
@@ -119,17 +125,17 @@ export const Header: React.FC = () => {
         {/* Action & Wallet Zone */}
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
-            to={isSepoliaMode ? '/explore' : '/sepolia'}
+            to={isOnchainMode ? '/explore' : onchainPath}
             className={`hidden sm:inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold ${
-              isSepoliaMode
+              isOnchainMode
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                 : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300'
             }`}
           >
-            {isSepoliaMode ? 'Sepolia Mode' : 'Demo Mode'}
+            {isOnchainMode ? `${chainId ? chainLabel(chainId) : 'On-chain'} Mode` : 'Demo Mode'}
           </Link>
           {/* Faucet Quick Button (Testnet Only) */}
-          {!isSepoliaMode && wallet.isConnected && (
+          {!isOnchainMode && wallet.isConnected && (
             <button
               onClick={handleClaimFaucet}
               title="Nhận 1,000 Mock USDC để test các tính năng"
@@ -141,7 +147,7 @@ export const Header: React.FC = () => {
           )}
 
           {/* Wallet Button */}
-          {!isSepoliaMode && (!wallet.isConnected ? (
+          {!isOnchainMode && (!wallet.isConnected ? (
             <Button
               onClick={connectWallet}
               variant="primary"
@@ -250,11 +256,11 @@ export const Header: React.FC = () => {
                     </button>
 
                     <Link
-                      to="/sepolia"
+                      to={onchainPath}
                       className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                     >
                       <ExternalLink className="w-4 h-4 text-slate-400" />
-                      <span>Mở Sepolia Mode thật</span>
+                      <span>Mở {onchainLabel} Mode</span>
                     </Link>
 
                     <button
@@ -305,7 +311,7 @@ export const Header: React.FC = () => {
             );
           })}
 
-          {!isSepoliaMode && wallet.isConnected && (
+          {!isOnchainMode && wallet.isConnected && (
             <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs px-2 text-slate-500">
                 <span>Số dư ví:</span>

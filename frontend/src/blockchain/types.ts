@@ -2,6 +2,7 @@ import type {Address, Hash, Hex} from 'viem';
 
 export type TransactionPhase =
   | 'idle'
+  | 'wallet_unavailable'
   | 'wrong_network'
   | 'awaiting_signature'
   | 'pending'
@@ -24,6 +25,7 @@ export interface OnchainMilestone {
 
 export interface OnchainSnapshot {
   blockNumber: bigint;
+  blockTimestamp: bigint;
   creator: Address;
   reviewer: Address;
   fundingToken: Address;

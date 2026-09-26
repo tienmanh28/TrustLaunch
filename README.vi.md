@@ -6,7 +6,7 @@
 
 TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
 
-> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts và Sepolia Mode riêng dùng viem đã được triển khai local. Một MockUSDC và MilestoneEscrow mẫu đã deploy, kiểm tra receipt trên Sepolia, nhưng chưa nghiệm thu end-to-end bằng trình duyệt nên Phase 1 chưa hoàn thành. Registry/factory Phase 2 mới được kiểm thử local và chưa deploy.
+> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts và Sepolia Mode riêng dùng viem đã được triển khai local. Trên Sepolia, nhánh thành công đã đi qua hai milestone với 12 receipt được kiểm tra; escrow riêng cho nhánh hoàn tiền đã nhận 100/1.000 mUSDC, mở refund sau deadline và trả lại đủ 100 mUSDC. Một phép gọi chỉ-đọc từ cùng contributor đã xác nhận claim lần hai bị từ chối. Bằng chứng tải lại trang sau claim và một số kiểm tra trình duyệt khác vẫn thiếu, nên Phase 1 chưa hoàn thành. Registry/factory Phase 2 mới được kiểm thử local và chưa deploy.
 
 ## Vì sao có TrustLaunch?
 
@@ -205,6 +205,7 @@ Trước mọi Sepolia broadcast, `bun script/preflight-sepolia.ts` phải báo 
 - [Roadmap](./docs/ROADMAP.md) — sáu phase triển khai với acceptance criteria.
 - [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) — các bước nghiệm thu bằng ví trình duyệt và dữ liệu cần ghi lại trước khi hoàn tất Phase 1.
 - [Thiết kế registry Phase 2](./docs/PHASE2_REGISTRY_DESIGN.md) — project ID, metadata commitment, discovery event và phần việc còn lại.
+- [Mô hình bảo mật](./docs/SECURITY_MODEL.vi.md) — tài sản cần bảo vệ, các đường tấn công, kiểm soát hiện có, bằng chứng test và điều kiện trước tiền thật.
 
 ## Tóm tắt Roadmap
 

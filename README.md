@@ -6,7 +6,7 @@ English | [Tiếng Việt](./README.vi.md)
 
 TrustLaunch is an educational and portfolio project exploring how milestone escrow can make project and research funding more transparent. Contributors should not need to release an entire budget before agreed work is reviewed; creators should have explicit delivery stages; and every settlement-critical transition should eventually be auditable on an EVM network.
 
-> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts and separate viem-powered Sepolia Mode are implemented locally. A sample MockUSDC and MilestoneEscrow are deployed and receipt-verified on Sepolia, but browser end-to-end acceptance remains, so Phase 1 is not complete. The Phase 2 registry/factory is tested locally and not deployed.
+> **Current status:** Demo Mode remains available without a wallet. The Phase 1 contracts and separate viem-powered Sepolia Mode are implemented locally. On Sepolia, the success path completed both milestones with 12 verified receipts; a separate refund-test escrow received 100/1,000 mUSDC, entered refund mode after the deadline, and returned the full 100 mUSDC. A read-only call from the same contributor confirmed that a second claim reverts. Post-claim browser reload and other browser evidence remain open, so Phase 1 is not complete. The Phase 2 registry/factory is tested locally and not deployed.
 
 ## Why TrustLaunch?
 
@@ -205,6 +205,7 @@ Before any Sepolia broadcast, `bun script/preflight-sepolia.ts` must report `rea
 - [Roadmap](./docs/ROADMAP.md) — six implementation phases with acceptance criteria.
 - [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) — browser wallet acceptance steps and evidence to record before closing Phase 1.
 - [Phase 2 registry design](./docs/PHASE2_REGISTRY_DESIGN.md) — project IDs, metadata commitments, discovery events, and remaining work.
+- [Security model (Vietnamese)](./docs/SECURITY_MODEL.vi.md) — assets, attack paths, current controls, test evidence, and production gates.
 
 ## Roadmap Summary
 
