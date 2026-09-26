@@ -1,6 +1,6 @@
 # Phase 2 — một checkpoint browser Anvil cho create, metadata và read model
 
-**Trạng thái:** Chưa có kết quả browser của form sau thay đổi indexer/metadata. Chỉ dùng Anvil local; không có giao dịch Sepolia.
+**Trạng thái:** Chưa có kết quả browser của form sau thay đổi indexer/metadata. Chỉ dùng Anvil local; không có giao dịch Sepolia. Trong phiên hiện tại agent đã khởi động Anvil/Registry rỗng/API/Vite tại `http://127.0.0.1:3002`, với database `/tmp/trustlaunch-browser-20260927-index.sqlite`; người dùng có thể bắt đầu trực tiếp ở nhóm test browser. Sau khi nhận hash giao dịch, agent sẽ chạy reindex và kiểm tra catch-up, không cần người dùng tự chạy lệnh terminal.
 
 ## Ta đang kiểm tra gì và vì sao cần browser?
 
