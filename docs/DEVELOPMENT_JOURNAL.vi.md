@@ -8,7 +8,8 @@
 | --- | --- | --- | --- |
 | Phase 1 escrow đơn dự án trên Sepolia | VERIFIED / Phase 1 PASS | `76d95bf`; `PHASE1_ACCEPTANCE_2026-09-27.vi.md`: 11 criteria, 37 Foundry tests, receipts/events/state, runtime bytecode, browser Reload | Receipt/on-chain chứng minh giao dịch; browser Reload chứng minh UI dựng lại state. Không lặp transaction chỉ để lấy ảnh lịch sử. |
 | Phase 2 Registry, local metadata và read model | IMPLEMENTED, một phần VERIFIED local | `ff50696`, `44456e3`, `26ee01f`; báo cáo indexer/read model/metadata/Anvil flow trong `docs/` | Replay và RPC check giúp phát hiện/khôi phục projection; local integration không chứng minh browser hay public deployment. |
-| Phase 2 create form với MetaMask thật | Browser wallet gate PASS; create transaction PENDING | Browser diagnostic của người dùng và `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`; fixes `17cbb58`, `b709e69` | Explicit switch + readback đưa provider từ chain `11155111` về `31337` với đúng account. Chưa chứng minh transaction/create flow. |
+| Phase 2 provider-chain gate với MetaMask thật | Browser wallet gate PASS | Browser diagnostic của người dùng và `PHASE2_WALLET_BROWSER_FAILURE_2026-09-27.vi.md`; fixes `17cbb58`, `b709e69` | Explicit switch + readback đưa provider từ chain `11155111` về `31337` với đúng account. Đây là bằng chứng riêng cho cổng ví trước chữ ký. |
+| Phase 2 browser create một project Anvil | Browser transaction + on-chain verification PASS; Reload/indexer UI PENDING | Receipt block 3, `ProjectCreated`, Registry/escrow getters, HTTP metadata hash; xem `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md` | Một chữ ký tạo một escrow; Registry có `projectCount=1`. Indexer vẫn ở block 2 nên có thể kiểm chứng RPC fallback trước replay. |
 
 ## Case study P2-WALLET-CHAIN-001 — MetaMask UI và provider trả chain khác nhau
 

@@ -15,5 +15,6 @@ This directory contains design and planning documents, not executable applicatio
 - [`FINAL_LEARNING_DELIVERABLE_SPEC.vi.md`](./FINAL_LEARNING_DELIVERABLE_SPEC.vi.md): complete Markdown/PDF learning deliverable specification and final release gate; the PDF is not produced yet.
 - [`DEVELOPMENT_JOURNAL.vi.md`](./DEVELOPMENT_JOURNAL.vi.md): accumulating milestones, failures, evidence, security lessons, and the Phase 2 wallet/chain case study.
 - [`ARCHITECTURE_DECISIONS.vi.md`](./ARCHITECTURE_DECISIONS.vi.md): architecture decision records with alternatives, trade-offs, evidence, and revisit conditions.
+- [`PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`](./PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md): one browser-signed Anvil create receipt, Registry/escrow/metadata verification, and remaining Reload/indexer gates.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).
