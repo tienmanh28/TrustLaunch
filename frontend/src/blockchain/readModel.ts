@@ -6,6 +6,7 @@ export interface IndexedProject {
   projectId: Hex;
   creator: Address;
   escrow: Address;
+  metadataHash: Hex;
   metadataURI: string;
   blockNumber: number;
 }
@@ -50,9 +51,10 @@ function projectRow(value: unknown): IndexedProject {
   if (typeof row.project_id !== 'string' || !isHex(row.project_id, {strict: true}) || row.project_id.length !== 66
     || typeof row.creator !== 'string' || !isAddress(row.creator)
     || typeof row.escrow !== 'string' || !isAddress(row.escrow)
+    || typeof row.metadata_hash !== 'string' || !isHex(row.metadata_hash, {strict: true}) || row.metadata_hash.length !== 66
     || typeof row.metadata_uri !== 'string' || !nonnegative(row.block_number)) throw new Error('Indexer project row không hợp lệ.');
   return {projectId: row.project_id, creator: row.creator, escrow: row.escrow,
-    metadataURI: row.metadata_uri, blockNumber: row.block_number};
+    metadataHash: row.metadata_hash, metadataURI: row.metadata_uri, blockNumber: row.block_number};
 }
 
 export async function discoverProjects(gateway: RegistryGateway, start: bigint, fetcher: Fetcher = fetch): Promise<DiscoveryResult> {
@@ -76,6 +78,7 @@ export async function discoverProjects(gateway: RegistryGateway, start: bigint, 
       const records = await Promise.all(page.projectIds.map(id => gateway.readProject(id)));
       if (records.every((record, index) => record.creator.toLowerCase() === indexed.projects[index].creator.toLowerCase()
         && record.escrow.toLowerCase() === indexed.projects[index].escrow.toLowerCase()
+        && record.metadataHash.toLowerCase() === indexed.projects[index].metadataHash.toLowerCase()
         && record.metadataURI === indexed.projects[index].metadataURI)) {
         return {page, projects: indexed.projects, source: 'indexer', notice: ''};
       }

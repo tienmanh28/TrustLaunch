@@ -25,6 +25,8 @@ Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1
 
 **Bài học Phase 2 từ browser create/indexer catch-up:** Registry/escrow là nguồn xác minh project ID, creator, escrow, metadata commitment và tiền. Event là đầu vào dựng lại lịch sử; SQLite/API là read model có thể chậm hoặc sai. Trong checkpoint block 2→3, browser vẫn thấy project qua Registry RPC khi indexer còn `total=0`, rồi API bắt kịp đúng một project/event. Khi rà code phát hiện so `projectCount` đơn thuần chưa đủ: indexer có thể trả một ID/escrow/URI sai mà cùng số lượng. Discovery nay đối chiếu từng ID và creator/escrow/URI với Registry trước khi gắn nhãn đã xác minh; regression test bao gồm read model giả cùng count. Đây là kiểm soát cho **identity hiển thị**, không làm SQLite thành nguồn tài chính authoritative. Xem `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`.
 
+**Bổ sung ở gate deployment Phase 2:** Discovery cũng đối chiếu `metadata_hash` của read model với Registry; cùng ID/count nhưng hash sai phải fallback. Export manifest Registry từ broadcast cũ có thể khiến frontend/indexer đọc nhầm contract dù script deploy đúng, nên exporter kiểm tra chain, receipt, code byte theo artifact, immutable token và từ chối overwrite deployment khác. Các kiểm soát này đã thử trên Anvil riêng; **chưa** là bằng chứng Sepolia. Metadata hash chỉ kiểm tra byte nhận được, không sửa được việc host mất file hoặc nội dung mô tả sai; xem `PHASE2_PUBLIC_METADATA_DESIGN.vi.md`.
+
 ## 3. Bằng chứng hiện có và giới hạn
 
 - Code nguồn: `contracts/src/MilestoneEscrow.sol`, `contracts/src/libraries/SafeTransferLib.sol`, `contracts/src/libraries/ReentrancyGuard.sol`, `contracts/src/mocks/MockUSDC.sol`, và frontend `src/pages/SepoliaEscrowPage/`.

@@ -19,7 +19,7 @@
 - **Chọn:** indexer/SQLite cho danh sách và lịch sử; state tài chính, identity và commitment quan trọng vẫn đối chiếu qua Registry/escrow RPC.
 - **Lý do:** truy vấn nhanh và có replay; database có thể stale/hỏng, nên không là nguồn sự thật về tiền.
 - **Trade-off/hậu quả:** cần cursor, idempotency, xử lý RPC lag/reorg, API identity check và fallback; list có thể chưa cập nhật kịp.
-- **Bằng chứng/trạng thái:** replay local, browser Registry fallback khi projection chậm, CLI catch-up/idempotency và frontend live source selection PASS. Trong checkpoint browser create, count-only verification bị phát hiện thiếu: cùng count vẫn có thể sai ID/escrow/metadata. Frontend nay đối chiếu ID và immutable Registry record trước khi gắn nhãn `Indexer + Registry`; regression test kiểm tra dữ liệu giả cùng count. Public continuous indexer chưa nghiệm thu. Xem `PHASE2_INDEXER_CHECKPOINT_2026-09-27.vi.md`, `PHASE2_READ_MODEL_INTEGRATION_2026-09-27.vi.md` và `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`.
+- **Bằng chứng/trạng thái:** replay local, browser Registry fallback khi projection chậm, CLI catch-up/idempotency và frontend live source selection PASS. Trong checkpoint browser create, count-only verification bị phát hiện thiếu: cùng count vẫn có thể sai ID/escrow/metadata. Frontend nay đối chiếu ID và immutable Registry record gồm creator/escrow/metadata hash/URI trước khi gắn nhãn `Indexer + Registry`; regression test kiểm tra dữ liệu giả cùng count. Public continuous indexer chưa nghiệm thu. Xem `PHASE2_INDEXER_CHECKPOINT_2026-09-27.vi.md`, `PHASE2_READ_MODEL_INTEGRATION_2026-09-27.vi.md` và `PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`.
 - **Xem xét lại khi:** khối lượng sự kiện, reorg hoặc SLA đòi hỏi hạ tầng lưu trữ/đồng bộ khác.
 
 ## ADR-003 — Metadata ngoài chain được ràng buộc bằng hash
@@ -41,3 +41,12 @@
 - **Trade-off/hậu quả:** UI có thể chặn dù popup trông đúng; cần diagnostic và checkpoint browser để xác định context thực tế.
 - **Bằng chứng/trạng thái:** browser đã chứng minh mismatch; automated regression PASS; browser sau fix PENDING. Xem case P2-WALLET-CHAIN-001 trong `DEVELOPMENT_JOURNAL.vi.md`.
 - **Xem xét lại khi:** chuẩn provider/wallet thay đổi, hoặc browser evidence cho thấy flow hiện tại vẫn chọn sai context; vẫn giữ yêu cầu kiểm tra chain trước chữ ký.
+
+## ADR-005 — Metadata Sepolia phát hành thành file tĩnh công khai theo phiên bản
+
+- **Vấn đề:** URI localhost phục vụ checkpoint Anvil không truy cập được từ người dùng khác; mở local upload service vô danh ra Internet sẽ thêm bề mặt tấn công/vận hành.
+- **Phương án:** deploy upload API công khai ngay; dùng static HTTPS có URL ghim phiên bản/commit; hoặc IPFS với pinning/gateway.
+- **Chọn cho checkpoint Sepolia:** file JSON v1 có byte cố định, URL HTTPS công khai có phiên bản/commit hoặc IPFS đã pin; frontend tải lại byte và so hash trước khi ký. Host/URI thực sẽ được ghi khi phát hành, hiện **chưa VERIFIED**.
+- **Lý do:** dùng được kiểm soát integrity hiện có mà không biến API local chưa harden thành dịch vụ Internet.
+- **Trade-off/hậu quả:** HTTPS phụ thuộc host; IPFS phụ thuộc pinning/gateway. Hash không bảo đảm availability hay sự thật của nội dung. Cần sao lưu byte và ghi bằng chứng fetch độc lập.
+- **Xem xét lại khi:** yêu cầu availability/SLA dài hạn, versioning hoặc quyền upload đòi storage service có authentication, backup và monitoring.

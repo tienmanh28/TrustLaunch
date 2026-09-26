@@ -17,5 +17,7 @@ This directory contains design and planning documents, not executable applicatio
 - [`ARCHITECTURE_DECISIONS.vi.md`](./ARCHITECTURE_DECISIONS.vi.md): architecture decision records with alternatives, trade-offs, evidence, and revisit conditions.
 - [`PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md`](./PHASE2_BROWSER_CREATE_ONCHAIN_2026-09-27.vi.md): one browser-signed Anvil create receipt, Registry/escrow/metadata verification, and remaining Reload/indexer gates.
 - [`PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md`](./PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md): guarded one-transaction Sepolia Registry deployment checkpoint; no broadcast yet.
+- [`PHASE2_PUBLIC_METADATA_DESIGN.vi.md`](./PHASE2_PUBLIC_METADATA_DESIGN.vi.md): public metadata integrity and availability design for Phase 2 Sepolia projects.
+- [`PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md`](./PHASE2_REGISTRY_DEPLOY_LOCAL_2026-09-27.vi.md): local Registry script dry-run/broadcast, manifest exporter, failure tests and remaining Sepolia gate.
 
 The repository-level status, setup commands, and component map remain in [`../README.md`](../README.md).

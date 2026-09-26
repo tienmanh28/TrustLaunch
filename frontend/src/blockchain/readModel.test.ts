@@ -18,7 +18,8 @@ function gateway() {
 }
 function payload(overrides: Record<string, unknown> = {}) {
   return {schemaVersion: 1, chainId: 11155111, registry: registryAddress, indexedBlock: '99', total: 1,
-    projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_uri: 'https://example.test/a', block_number: 20}], ...overrides};
+    projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: projectId,
+      metadata_uri: 'https://example.test/a', block_number: 20}], ...overrides};
 }
 const respond = (body: unknown) => vi.fn(async () => ({ok: true, json: async () => body})) as unknown as typeof fetch;
 
@@ -34,9 +35,10 @@ describe('read-model discovery boundary', () => {
   it('falls back when count matches but indexer ID or record differs from Registry', async () => {
     const wrongId = `0x${'a'.repeat(64)}`;
     for (const indexed of [
-      payload({projects: [{project_id: wrongId, creator, escrow: escrowAddress, metadata_uri: 'https://example.test/a', block_number: 20}]}),
-      payload({projects: [{project_id: projectId, creator, escrow: tokenAddress, metadata_uri: 'https://example.test/a', block_number: 20}]}),
-      payload({projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_uri: 'https://example.test/tampered', block_number: 20}]}),
+      payload({projects: [{project_id: wrongId, creator, escrow: escrowAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
+      payload({projects: [{project_id: projectId, creator, escrow: tokenAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
+      payload({projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: wrongId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
+      payload({projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/tampered', block_number: 20}]}),
     ]) {
       const result = await discoverProjects(gateway(), 0n, respond(indexed));
       expect(result.source).toBe('rpc');

@@ -9,8 +9,9 @@ Phase 1 có một escrow mẫu trên Sepolia. Registry của Phase 2 sẽ giữ 
 ## Chuẩn bị agent đã làm
 
 - Script deploy Registry đã thêm và `forge build` PASS; đây chỉ là compile evidence.
-- Manifest Phase 1 ghi token ở địa chỉ trên. Trước khi nghiệm thu, agent còn phải lấy receipt/deployed bytecode của Registry, đối chiếu `fundingToken()` với token này, lưu ABI/manifest, và đọc `projectCount() = 0` sau deploy.
-- Metadata của project thật phải có URI HTTPS/IPFS truy cập công khai và hash khớp byte trước khi ký create; local URI `127.0.0.1` của browser checkpoint **không dùng** trên Sepolia.
+- Manifest Phase 1 ghi token ở địa chỉ trên. Exporter Phase 2 đã được thử trên Anvil riêng: đọc receipt/code/token live, so runtime bytecode và immutable, kiểm tra ABI, ghi manifest Registry riêng, từ chối manifest cũ khác deployment. Sau broadcast Sepolia, agent phải chạy lại các phép này trên chain thật và đọc `projectCount() = 0` trước project đầu tiên.
+- Metadata của project thật phải có URI HTTPS/IPFS truy cập công khai và hash khớp byte trước khi ký create; local URI `127.0.0.1` của browser checkpoint **không dùng** trên Sepolia. Xem `PHASE2_PUBLIC_METADATA_DESIGN.vi.md` để phân biệt integrity với availability.
+- Sau manifest PASS, frontend đọc `VITE_ONCHAIN_CHAIN_ID=11155111`, `VITE_SEPOLIA_REGISTRY_ADDRESS` và `VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK` từ Registry manifest, `VITE_SEPOLIA_MOCK_USDC_ADDRESS` từ Phase 1 manifest; indexer dùng cùng `INDEX_CHAIN_ID`, `INDEX_REGISTRY_ADDRESS`, `INDEX_DEPLOYMENT_BLOCK` và Sepolia RPC. Các giá trị này là cấu hình triển khai, không phải nguồn dữ liệu tài chính; gateway vẫn kiểm tra chain/token/Registry qua RPC.
 
 ## Checkpoint con người — chỉ khi đã chuẩn bị RPC và signer Sepolia
 

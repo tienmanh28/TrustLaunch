@@ -15,4 +15,13 @@ bun script/export-deployment.ts --network sepolia --chain-id 11155111
 
 The exporter reads `broadcast/DeployTrustLaunch.s.sol/<chain-id>/run-latest.json`, copies only the ABI arrays from Foundry build artifacts, and records the current Git commit. It never reads environment variables or private keys.
 
-Phase 2 Registry deployment is a **separate** transaction using the already deployed MockUSDC token. `script/DeployProjectRegistry.s.sol` checks the expected chain ID (Sepolia by default) and nonempty token code before broadcasting. Set `FUNDING_TOKEN_ADDRESS` to the token address from the verified Phase 1 manifest. Do not run a broadcast until metadata hosting, RPC, deployer, gas and public acceptance plan are reviewed. A verified Registry manifest/exporter is still required before the public deployment can be accepted; this script alone is not proof of deployment.
+Phase 2 Registry deployment is a **separate** transaction using the already deployed MockUSDC token. `script/DeployProjectRegistry.s.sol` checks the expected chain ID (Sepolia by default) and nonempty token code before broadcasting. Set `FUNDING_TOKEN_ADDRESS` to the token address from the verified Phase 1 manifest. Do not run a broadcast until metadata hosting, RPC, deployer, gas and public acceptance plan are reviewed. This script alone is not proof of deployment.
+
+After a successful Registry broadcast, export and verify its own manifest without modifying the Phase 1 manifest:
+
+```bash
+cd ../frontend
+bun scripts/export-registry-deployment.ts --network sepolia --chain-id 11155111 --rpc-url "$SEPOLIA_RPC_URL"
+```
+
+The exporter reads the one-transaction Foundry broadcast and Phase 1 MockUSDC address, checks the live chain/receipt/contract/token, compares runtime bytecode against the compiled artifact while validating immutable token slots, checks frontend ABI selectors and output/event layout, and writes `contracts/deployments/sepolia/registry-manifest.json` plus `abi/ProjectRegistry.json`. It refuses to overwrite a manifest for a different deployment and rejects uncommitted contract/script source on Sepolia. For local Anvil verification, pass `--network anvil --chain-id 31337 --rpc-url ... --funding-token ...`; output under `deployments/anvil/` is ignored. Export is read-only on chain. A manifest does not prove metadata availability, hosted indexer, or browser create acceptance.
