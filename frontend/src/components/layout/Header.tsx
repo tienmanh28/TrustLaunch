@@ -6,7 +6,6 @@ import { truncateAddress, formatUSDC, copyToClipboard } from '../../utils/format
 import { Button } from '../ui/Button';
 import {ANVIL_CHAIN_ID, chainLabel, configuredChainId, readRegistryConfig} from '../../blockchain/config';
 import { 
-  ShieldCheck, 
   Wallet, 
   ChevronDown, 
   Copy, 
@@ -94,9 +93,7 @@ export const Header: React.FC = () => {
             to="/"
             className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg group"
           >
-            <div className="w-9 h-9 rounded-xl bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-white shadow-xs group-hover:bg-teal-700 transition-colors">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
+            <img src="/assets/trustlaunch-logo.png" alt="" width={36} height={36} className="w-9 h-9 shrink-0 object-contain" />
             <span className="text-xl font-bold tracking-tight">TrustLaunch</span>
           </Link>
 

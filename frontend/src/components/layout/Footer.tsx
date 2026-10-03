@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShieldCheck, ExternalLink, AlertTriangle } from 'lucide-react';
+import { ExternalLink, AlertTriangle } from 'lucide-react';
 import {ANVIL_CHAIN_ID, configuredChainId} from '../../blockchain/config';
 
 export const Footer: React.FC = () => {
@@ -25,9 +25,7 @@ export const Footer: React.FC = () => {
           {/* Brand Col */}
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100">
-              <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center text-white">
-                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-              </div>
+              <img src="/assets/trustlaunch-logo.png" alt="" width={32} height={32} className="w-8 h-8 shrink-0 object-contain" />
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
