@@ -86,7 +86,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Zone */}
         <div className="flex items-center gap-6">
           <Link
@@ -94,7 +94,7 @@ export const Header: React.FC = () => {
             className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg group"
           >
             <img src="/assets/trustlaunch-logo.png" alt="" width={36} height={36} className="w-9 h-9 aspect-square shrink-0 rounded-full overflow-hidden object-cover" />
-            <span className="text-xl font-bold tracking-tight">TrustLaunch</span>
+            <span className="text-base sm:text-xl font-bold tracking-tight">TrustLaunch</span>
           </Link>
 
           {/* Desktop Nav Links */}
