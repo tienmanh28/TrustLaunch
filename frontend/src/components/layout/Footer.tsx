@@ -25,7 +25,7 @@ export const Footer: React.FC = () => {
           {/* Brand Col */}
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100">
-              <img src="/assets/trustlaunch-logo.png" alt="" width={32} height={32} className="w-8 h-8 shrink-0 object-contain" />
+              <img src="/assets/trustlaunch-logo.png" alt="" width={32} height={32} className="w-8 h-8 aspect-square shrink-0 rounded-full overflow-hidden object-cover" />
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">

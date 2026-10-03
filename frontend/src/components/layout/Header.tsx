@@ -93,7 +93,7 @@ export const Header: React.FC = () => {
             to="/"
             className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg group"
           >
-            <img src="/assets/trustlaunch-logo.png" alt="" width={36} height={36} className="w-9 h-9 shrink-0 object-contain" />
+            <img src="/assets/trustlaunch-logo.png" alt="" width={36} height={36} className="w-9 h-9 aspect-square shrink-0 rounded-full overflow-hidden object-cover" />
             <span className="text-xl font-bold tracking-tight">TrustLaunch</span>
           </Link>
 
