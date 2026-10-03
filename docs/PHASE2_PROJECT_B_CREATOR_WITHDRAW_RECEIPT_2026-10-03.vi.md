@@ -1,0 +1,10 @@
+# Project B — Creator Withdraw receipt và checkpoint
+
+**CLOSED (2026-10-03).** [Machine evidence](./evidence/phase2-sepolia-b/creator-withdraw-receipt-verification-2026-10-03.json) xác minh bằng receipt, event và read-only historical RPC. Không gửi transaction trong bước xác minh.
+
+- Transaction `0xbf22e0b2d3db4f1b386b23fb17a674eff44b4dd34245fe53304f6f1416bb53fa`: Sepolia `11155111`, Creator `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce`, nonce 24, ETH value 0. Outer `to` là MetaMask executor `0xDb9B1e94b5B69DF7E401ddBede43491141047db3`; input chứa đúng một packed inner call tới B escrow `0x4358D56F29aEDb5Ddb630669D830594E16d54F51` với calldata `0x90e48a62` = `withdrawReleasedFunds()`, không chứa target A.
+- Receipt **success**, canonical block `11832649`, hash `0x7bd03542b6774ed2c4324bef3081a190d2623e6855dc77aca6cffeb85cdb8b60`, gas used `202961`. Một B `CreatorWithdrawal(Creator, 1000000000)` và một MockUSDC `Transfer(B escrow, Creator, 1000000000)`; không có A/Registry event. `1000000000 raw` = **1.000 mUSDC** (6 decimals).
+- Historical RPC `11832648 → 11832649`: B creator credit `1.000 → 0`, cumulative withdrawn `0 → 1.000`, B escrow token `1.000 → 0`, Creator token `900 → 1.900` mUSDC. Head `11832663` giữ đúng post-state. B vẫn Completed, contribution/total release credited `1.000`, milestone 0/1 Released với allocation `300/700`; refundPool, remainingRefundPool, remainingRefundPrincipal, totalRefunded đều 0. Toàn bộ các trường còn lại của B khớp pre-state.
+- Registry mapping và toàn bộ state/milestones/accounting/account records của Project A bằng nhau tại block trước, block receipt và head; A vẫn Funding, escrow/credit `0`. Invariants: `creatorWithdrawable + totalCreatorWithdrawn = totalReleaseCredited = 1.000`; `creatorWithdrawable + remainingRefundPool = escrow balance = 0`; `totalReleaseCredited + refundPool <= totalContributed = 1.000`; `totalCreatorWithdrawn <= totalContributed`.
+
+Creator Withdraw checkpoint **CLOSED**. Signing gate đã được sử dụng cho transaction này; không cấp quyền cho transaction mới. Phase 2 vẫn còn các phần việc riêng chưa được chấp nhận theo ROADMAP.

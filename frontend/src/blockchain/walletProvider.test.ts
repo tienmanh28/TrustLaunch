@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil} from './walletProvider';
+import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, walletRequestWithTimeout, watchProviderChanges} from './walletProvider';
 
 const creator = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 function provider(chain: string, account = creator, isMetaMask = false) {
@@ -51,6 +51,51 @@ describe('wallet provider used by the create form', () => {
     chain = '0x7a69';
     account = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
     expect((await inspectSelectedWallet(31337)).diagnostic).toMatchObject({detectedChainId: 31337, account});
+  });
+});
+
+describe('escrow wallet account synchronization', () => {
+  it('bounds a silent eth_accounts request so recovery is not stuck loading forever', async () => {
+    vi.useFakeTimers();
+    try {
+      const request = walletRequestWithTimeout(new Promise<never>(() => {}), 'eth_accounts', 20);
+      const assertion = expect(request).rejects.toThrow(/Ví không phản hồi eth_accounts/);
+      await vi.advanceTimersByTimeAsync(21);
+      await assertion;
+    } finally { vi.useRealTimers(); }
+  });
+  it('retains the displayed provider when another MetaMask instance becomes first in discovery order', async () => {
+    const first = provider('0xaa36a7', creator, true);
+    const reviewer = provider('0xaa36a7', '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', true);
+    let order = [first, reviewer];
+    const browser = new EventTarget();
+    browser.addEventListener('eip6963:requestProvider', () => {
+      order.forEach((injected, i) => browser.dispatchEvent(Object.assign(new Event('eip6963:announceProvider'), {
+        detail: {info: {rdns: 'io.metamask', name: 'MetaMask', uuid: String(i)}, provider: injected},
+      })));
+    });
+    vi.stubGlobal('window', browser);
+    const displayed = await selectWalletProvider(11155111);
+    expect(displayed.provider).toBe(first);
+    order = [reviewer, first];
+    expect((await selectWalletProvider(11155111, displayed)).provider).toBe(first);
+  });
+
+  it('observes accountsChanged on the selected EIP-1193 provider and removes listeners', () => {
+    const events = new EventTarget();
+    const selected = {
+      on: (name: string, listener: EventListener) => events.addEventListener(name, listener),
+      removeListener: (name: string, listener: EventListener) => events.removeEventListener(name, listener),
+    };
+    const refresh = vi.fn();
+    const stop = watchProviderChanges(selected as never, refresh);
+    events.dispatchEvent(new Event('accountsChanged'));
+    events.dispatchEvent(new Event('chainChanged'));
+    events.dispatchEvent(new Event('disconnect'));
+    expect(refresh).toHaveBeenCalledTimes(3);
+    stop();
+    events.dispatchEvent(new Event('accountsChanged'));
+    expect(refresh).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -152,5 +197,63 @@ describe('duplicate MetaMask announcements and stale chain', () => {
     await expect(switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 31337))
       .rejects.toThrow(/still returns chain 11155111/);
     expect(methods).not.toContain('eth_sendTransaction');
+  });
+});
+
+describe('Sepolia switch on the selected transaction provider', () => {
+  it('switches the same EIP-6963 MetaMask instance from Anvil and verifies chain and creator', async () => {
+    let chain = '0x7a69';
+    const methods: string[] = [];
+    const metamask = {isMetaMask: true, isConnected: () => false, request: vi.fn(async ({method, params}: {method: string; params?: any[]}) => {
+      methods.push(method);
+      if (method === 'eth_chainId') return chain;
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'wallet_switchEthereumChain') {
+        expect(params?.[0]).toEqual({chainId: '0xaa36a7'});
+        chain = '0xaa36a7'; return null;
+      }
+      throw new Error(`Unexpected ${method}`);
+    })};
+    const browser = Object.assign(new EventTarget(), {ethereum: metamask});
+    browser.addEventListener('eip6963:requestProvider', () => {
+      browser.dispatchEvent(Object.assign(new Event('eip6963:announceProvider'), {
+        detail: {info: {rdns: 'io.metamask', name: 'MetaMask', uuid: 'one'}, provider: metamask},
+      }));
+    });
+    vi.stubGlobal('window', browser);
+    const {selected, diagnostic: before} = await inspectSelectedWallet(11155111);
+    expect(before).toMatchObject({detectedChainId: 31337, account: creator, connected: false});
+    const after = await switchSelectedProviderToSepolia(selected, before.account);
+    expect(after).toMatchObject({detectedChainId: 11155111, account: creator, providerUuid: 'one'});
+    expect(methods).not.toContain('eth_sendTransaction');
+    expect(methods).not.toContain('wallet_addEthereumChain');
+  });
+
+  it('fails closed if MetaMask accepts switch but the selected provider remains on Anvil', async () => {
+    const metamask = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return '0x7a69';
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'wallet_switchEthereumChain') return null;
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: metamask}));
+    const {selected} = await inspectSelectedWallet(11155111);
+    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/still returns chain 31337/);
+    expect(metamask.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
+  });
+
+  it('fails closed if the account changes during the Sepolia switch', async () => {
+    let chain = '0x7a69';
+    let account = creator;
+    const metamask = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return chain;
+      if (method === 'eth_accounts') return [account];
+      if (method === 'wallet_switchEthereumChain') { chain = '0xaa36a7'; account = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8'; return null; }
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: metamask}));
+    const {selected} = await inspectSelectedWallet(11155111);
+    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/account changed/);
+    expect(metamask.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
   });
 });

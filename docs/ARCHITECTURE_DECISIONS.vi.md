@@ -2,6 +2,20 @@
 
 **Trạng thái:** đang duy trì. Mỗi quyết định ghi vấn đề, phương án, lựa chọn, lý do, trade-off/hậu quả, bằng chứng và điều kiện xem xét lại. Một lựa chọn có code không mặc nhiên đã nghiệm thu browser/deployment.
 
+**Phase 2 financial E2E historical preflight 2026-09-28:** Project B được chọn vì deadline muộn hơn A; reviewer được user chọn làm contributor. `MockUSDC.faucet` là prerequisite riêng khi contributor 0 token, `approve` tạo allowance cho escrow B, `contribute` chuyển token vào escrow, `finalizeMilestone` tạo creator credit, và `withdrawReleasedFunds` mới chuyển token ra. Registry không đi qua đường tiền. [Preflight](./PHASE2_FINANCIAL_E2E_PREFLIGHT_2026-09-28.vi.md) dừng trước chữ ký vì chưa xác nhận gas budget của contract wallet và evidence reports. Quyết định vận hành là một giao dịch rồi một bộ receipt/state/indexer/browser/isolation check, không batch.
+Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gate kế tiếp](./PHASE2_PROJECT_B_GAS_EVIDENCE_GATE_2026-09-28.vi.md). Gas từng bước sau state transition vẫn cần simulate/quote lại; report có CID tính local nhưng chưa pin/public readback. Đây là ranh giới giữa kế hoạch và evidence thực thi.
+**Cập nhật:** [final faucet gate](./PHASE2_PROJECT_B_FAUCET_FINAL_GATE_2026-09-28.vi.md) đã xác nhận reviewer balance và public readback của hai report. Sepolia escrow transaction gateway dùng `window.ethereum`; vì lịch sử provider từng lệch với UI ví, browser phải xác nhận chính provider đó trước chữ ký. Receipt faucet sau này là token event, không phải Registry/escrow activity; indexer không thêm event giả.
+**Đính chính sau browser FAIL:** escrow gateway trước fix dùng `window.ethereum`; nay dùng cùng EIP-6963 MetaMask selection như create và giữ cùng provider cho read/simulate/write, dừng nếu provider/account đổi. [P2-WALLET-ACCOUNT-003](./PHASE2_WALLET_ACCOUNT_MISMATCH_2026-09-28.vi.md) là evidence cho quyết định này. Không suy đoán extension nào đang giữ account khác khi chưa có browser diagnostic sau fix.
+**Creator browser gate sau contribution:** [Final Activate gate](./PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) dùng ảnh account/provider chain thực cùng RPC fixed-block, không dựa riêng vào simulation. UI warning “khác Reviewer” hiện cả khi ví Creator đúng; đó là message scope chưa phù hợp với action permissionless/creator và nên sửa trong UX follow-up, còn contract role getter và pre-write provider check là nguồn để quyết định ký. Sau Activate phải verify cả A/B trước evidence.
+
+**Contribution ngoài trình tự:** [Project B receipt report](./PHASE2_PROJECT_B_CONTRIBUTE_UNPLANNED_RECEIPT_2026-09-28.vi.md) phân biệt hiệu ứng chain với ý định browser: token Transfer, escrow ContributionReceived và accounting chứng minh đã fund; không chứng minh ai thực hiện thao tác UI. Code chỉ gọi `contribute` qua action riêng, không chain tự động sau approve, nhưng đó chưa phải browser trace. Quyết định vận hành: dừng gate Activate, user nay đã xác nhận chủ ý ký; Project A browser Reload đã PASS sau contribution; nếu không nhận ra, điều tra signer/provider trước mọi chữ ký mới. Registry/indexer chỉ là projection, không thể trả lời ý định người ký.
+
+**Approve mined:** [Receipt và hậu kiểm](./PHASE2_PROJECT_B_APPROVE_RECEIPT_2026-09-28.vi.md) xác nhận một direct reviewer→MockUSDC `approve` và log `Approval` cho spender B đúng 1.000 mUSDC; A allowance vẫn 0. Token balance và escrow accounting không đổi. Trường hợp này cũng cho thấy không nên giả định outer executor giống faucet transaction: phải đọc transaction `to`/calldata/log của từng receipt. Local indexer không chiếu token Approval thành project activity. Browser Reload sau giao dịch vẫn là checkpoint riêng.
+
+**Post-faucet approval boundary:** [A+B browser và final RPC gate](./PHASE2_PROJECT_B_APPROVE_SIGNING_GATE_2026-09-28.vi.md) cho thấy token balance ở ví chung, nhưng allowance độc lập theo cặp owner–spender: cả A/B vẫn 0. DApp phải định tuyến `approve` tới MockUSDC với spender là `config.escrowAddress` của **trang B** và đúng raw amount `1,000,000,000`; form mặc định 100 mUSDC là một rủi ro thao tác. Selected provider được kiểm tra lại trước write, và người dùng phải nhìn popup inner call vì outer smart-account có thể tới executor. Chưa có approve receipt; browser/indexer/RPC chỉ là gate trước chữ ký.
+
+**Faucet observation:** smart-account outer `to` là executor, nhưng token calldata/logs chứng minh inner `MockUSDC.faucet`; [receipt](./PHASE2_PROJECT_B_FAUCET_RECEIPT_2026-09-28.vi.md) cho thấy balance tăng còn escrow/allowance/accounting không đổi. Indexer domain Registry/escrow không chứa token faucet event. Không gắn một indexer row giả để làm UI có activity; hiển thị token balance từ chain.
+
 ## ADR-001 — Escrow giữ token; Registry chỉ tạo và tra cứu dự án
 
 - **Vấn đề:** nhiều project cần định danh/discovery mà không trộn tiền và quyền của từng project.
@@ -9,7 +23,7 @@
 - **Chọn:** escrow riêng giữ tài sản/trạng thái tiền; Registry tạo và ghi nhận project/địa chỉ.
 - **Lý do:** quyền, deadline, hạch toán và lỗi của một project được tách khỏi project khác. Phase 1 chứng minh luật một escrow trước khi Phase 2 thêm Registry.
 - **Trade-off/hậu quả:** nhiều contract và event cần indexer/lookup; phải test uniqueness, địa chỉ canonical và isolation.
-- **Bằng chứng/trạng thái:** Phase 1 Sepolia PASS; Phase 2 Registry và isolation VERIFIED local, browser create còn PENDING. Xem `PHASE1_ACCEPTANCE_2026-09-27.vi.md` và `PHASE2_ANVIL_FULL_FLOW_2026-09-27.vi.md`.
+- **Bằng chứng/trạng thái:** Phase 1 Sepolia PASS; Phase 2 Registry/isolation VERIFIED local và Registry Sepolia deploy PASS; public Project A/B create vẫn PENDING. Xem `PHASE1_ACCEPTANCE_2026-09-27.vi.md`, `PHASE2_ANVIL_FULL_FLOW_2026-09-27.vi.md` và `PHASE2_SEPOLIA_REGISTRY_DEPLOY_CHECKPOINT.vi.md`.
 - **Xem xét lại khi:** chi phí triển khai hoặc yêu cầu nâng cấp đa project khiến kiến trúc hiện tại không phù hợp; mọi thay đổi phải giữ invariant tiền/quyền.
 
 ## ADR-002 — Event indexer và SQLite là read model có thể dựng lại
@@ -28,8 +42,8 @@
 - **Phương án:** lưu JSON trên chain; lưu URI không cam kết; hoặc lưu URI cùng hash nội dung.
 - **Chọn:** metadata off-chain với hash commitment on-chain; local Anvil path lưu theo nội dung và đọc lại để xác minh trước chữ ký.
 - **Lý do:** phát hiện sửa nội dung; giảm chi phí chain.
-- **Trade-off/hậu quả:** hash không bảo đảm file luôn truy cập được hoặc mô tả là đúng; public pinning/availability còn mở.
-- **Bằng chứng/trạng thái:** local store/readback/hash tests PASS; public hosting và browser create PENDING. Xem `PHASE2_METADATA_LOCAL_CHECKPOINT_2026-09-27.vi.md`.
+- **Trade-off/hậu quả:** hash không bảo đảm file luôn truy cập được hoặc mô tả là đúng; public availability chỉ được đo tại thời điểm fetch.
+- **Bằng chứng/trạng thái:** local store/readback/hash tests PASS; hai CID public exact-byte verification PASS qua Pinata và Filebase; browser create PENDING. Xem `PHASE2_METADATA_LOCAL_CHECKPOINT_2026-09-27.vi.md` và `PHASE2_IPFS_PUBLIC_CHECK_2026-09-27.vi.md`.
 - **Xem xét lại khi:** yêu cầu availability lâu dài hoặc versioning metadata đòi hỏi cơ chế pinning/lưu trữ khác.
 
 ## ADR-004 — Giao dịch fail closed khi provider trả sai chain
@@ -39,16 +53,16 @@
 - **Chọn:** phương án cuối; khám phá lại provider, switch có điều kiện, verify sau switch, chặn khi `eth_chainId` khác expected.
 - **Lý do:** sai chain có thể dẫn tới giao dịch trên deployment khác; chỉ câu trả lời của provider thực dùng mới phù hợp với transaction gateway.
 - **Trade-off/hậu quả:** UI có thể chặn dù popup trông đúng; cần diagnostic và checkpoint browser để xác định context thực tế.
-- **Bằng chứng/trạng thái:** browser đã chứng minh mismatch và sau explicit switch/readback đã thấy đúng chain; automated regression PASS. Xem case P2-WALLET-CHAIN-001 trong `DEVELOPMENT_JOURNAL.vi.md`.
+- **Bằng chứng/trạng thái:** browser Anvil đã chứng minh mismatch và sau explicit switch/readback đã thấy đúng chain. Browser Project A Sepolia tái hiện chiều ngược lại (popup Sepolia, provider `31337`); explicit Sepolia switch + same-provider readback và pre-write chain check có automated regression PASS. Browser recheck sau fix thấy đúng chain/account; Project A receipt và Reload functional PASS. Xem P2-WALLET-CHAIN-001/002 trong `DEVELOPMENT_JOURNAL.vi.md`.
 - **Xem xét lại khi:** chuẩn provider/wallet thay đổi, hoặc browser evidence cho thấy flow hiện tại vẫn chọn sai context; vẫn giữ yêu cầu kiểm tra chain trước chữ ký.
 
 ## ADR-005 — Metadata Sepolia qua IPFS có pin, kiểm tra exact bytes
 
 - **Vấn đề:** URI localhost phục vụ checkpoint Anvil không truy cập được từ người dùng khác; mở local upload service vô danh ra Internet sẽ thêm bề mặt tấn công/vận hành.
 - **Phương án:** deploy upload API công khai ngay; dùng static HTTPS có URL ghim phiên bản/commit; hoặc IPFS với pinning/gateway.
-- **Chọn cho checkpoint Sepolia:** hai file JSON v1 cố định trong repo được upload dạng raw file và pin trên IPFS; Registry lưu `ipfs://<file CID>`. Trước khi ký, agent tải lại từ hai gateway không cần đăng nhập và so exact bytes/Keccak-256. Frontend làm cùng phép hash check; nếu gateway đầu lỗi thì thử gateway thứ hai, còn byte sai hash thì chặn. CID/pin/public readback hiện **chưa VERIFIED**.
+- **Chọn cho checkpoint Sepolia:** hai file JSON v1 cố định trong repo được upload dạng raw file trên Pinata Public; Registry lưu `ipfs://<file CID>`. Trước khi ký, agent tải lại từ hai gateway không cần đăng nhập và so exact bytes/Keccak-256. Frontend làm cùng phép hash check; nếu gateway đầu lỗi thì thử gateway thứ hai, còn byte sai hash thì chặn. Hai CID đã **VERIFIED** về exact bytes/hash trên Pinata và Filebase; Pinata Public list không hiển thị trường `Pinned` riêng và không chứng minh retention dài hạn.
 - **Lý do:** dùng được kiểm soát integrity hiện có mà không biến API local chưa harden thành dịch vụ Internet.
-- **Trade-off/hậu quả:** IPFS vẫn phụ thuộc pinning và gateway để phục vụ byte. Hash bảo vệ integrity của byte đã tải, không chứng minh truth của mô tả hay availability dài hạn. Cần giữ file nguồn, ghi pin status/CID và kiểm tra lại công khai; không gọi dữ liệu là permanent/decentralized chỉ vì có CID.
+- **Trade-off/hậu quả:** IPFS vẫn phụ thuộc pinning và gateway để phục vụ byte. Hash bảo vệ integrity của byte đã tải, không chứng minh truth của mô tả hay availability dài hạn. Cần giữ file nguồn, CID và kiểm tra lại công khai; không gọi dữ liệu là permanent/decentralized chỉ vì có CID.
 - **Xem xét lại khi:** yêu cầu availability/SLA dài hạn, versioning hoặc quyền upload đòi storage service có authentication, backup và monitoring.
 
 ## ADR-006 — Indexer liên tục là projection có thể dựng lại
@@ -58,3 +72,10 @@
 - **Lý do:** cho phép catch-up mà không biến projection thành source of truth. Frontend so từng ID/record/hash với Registry trước khi tin danh sách; tiền và state vẫn đọc escrow RPC.
 - **Trade-off/hậu quả:** nhiều RPC call hơn để xác minh block log; process hosted, monitoring/restart, API production và Sepolia replay còn phải triển khai. API local `127.0.0.1` và Vite proxy không chứng minh public availability. Upload metadata local bị giới hạn Anvil; khi proxy production chỉ công bố đường đọc indexer.
 - **Bằng chứng/trạng thái:** Bun tests replay/conflict/poll/reorg và frontend fallback tests PASS; public hosted indexer PENDING. Xem `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md`.
+
+## ADR-007 — Phân biệt lịch sử Registry và escrow, hiển thị độ trễ indexer
+
+- **Vấn đề:** Project A browser sau F5 thấy indexed `ProjectCreated`, nhưng lịch sử RPC của escrow trống; indexer ở block `11793972` trong khi snapshot RPC là `11794047`.
+- **Chọn:** `ProjectCreated` thuộc Registry/indexed activity; escrow history chỉ truy vấn event do escrow phát. Hiển thị cảnh báo khi indexer block thấp hơn snapshot, tiếp tục đọc identity/state/tiền từ Registry/escrow RPC. Chạy local watch để theo kịp head; hosted continuous indexer vẫn là checkpoint riêng.
+- **Bằng chứng:** RPC tại đúng snapshot block trả 0 escrow log, state Funding/0, 2 milestone Pending. Record-level discovery so ID/creator/escrow/hash/URI với Registry và trả `source=indexer` sau catch-up; count bằng nhau riêng lẻ không đủ.
+- **Trade-off:** local watch và browser Reload không chứng minh hosted availability hay event completeness trong tương lai. Xem `PHASE2_PROJECT_A_BROWSER_RELOAD_2026-09-27.vi.md`.

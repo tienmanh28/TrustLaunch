@@ -1,0 +1,101 @@
+import {getAddress, isAddress, type Address} from 'viem';
+import {inspectProvider, walletRequestWithTimeout, WalletRequestTimeoutError, type SelectedWalletProvider} from './walletProvider';
+
+export type WalletReconnectDiagnostic = {
+  startedAt: string;
+  elapsedMs: number;
+  origin?: string;
+  previousAccount?: Address;
+  stage: 'selecting_provider' | 'requesting_accounts' | 'verifying_accounts' | 'complete' | 'failed';
+  requestStatus: 'not_sent' | 'pending' | 'resolved' | 'rejected' | 'timeout';
+  provider?: {label: string; source: string; uuid?: string; candidateCount: number};
+  requestedAt?: string;
+  settledAt?: string;
+  returnedAccounts?: readonly Address[];
+  readbackAccounts?: readonly Address[];
+  chainId?: number;
+  accountUnchanged?: boolean;
+  error?: {message: string; code?: number; stage: string; timedOut: boolean};
+};
+
+export type WalletReconnectOptions = {
+  previousAccount?: Address;
+  origin?: string;
+  onDiagnostic?: (diagnostic: WalletReconnectDiagnostic) => void;
+};
+
+// Wallets can reject with plain {code, message} objects, not only Error instances.
+function connectionError(cause: unknown): {message: string; code?: number} {
+  let current = cause;
+  let message: string | undefined;
+  let code: number | undefined;
+  for (let depth = 0; depth < 8 && current && typeof current === 'object'; depth += 1) {
+    const item = current as {message?: unknown; code?: unknown; cause?: unknown};
+    if (!message && typeof item.message === 'string') message = item.message;
+    if (typeof item.code === 'number') code = item.code;
+    current = item.cause;
+  }
+  return {message: message ?? (typeof cause === 'string' ? cause : 'Không đọc được kết quả kết nối ví.'), code};
+}
+
+export async function reconnectWallet(
+  select: () => Promise<SelectedWalletProvider>, expectedChainId: number, options: WalletReconnectOptions = {},
+) {
+  const started = Date.now();
+  let state: WalletReconnectDiagnostic = {
+    startedAt: new Date(started).toISOString(), elapsedMs: 0,
+    origin: options.origin, previousAccount: options.previousAccount,
+    stage: 'selecting_provider', requestStatus: 'not_sent',
+  };
+  const emit = (update: Partial<WalletReconnectDiagnostic>) => {
+    state = {...state, ...update, elapsedMs: Date.now() - started};
+    options.onDiagnostic?.(state);
+  };
+  emit({});
+  try {
+    const selected = await select();
+    emit({
+      provider: {label: selected.label, source: selected.source, uuid: selected.uuid, candidateCount: selected.candidateCount},
+      stage: 'requesting_accounts', requestStatus: 'pending', requestedAt: new Date().toISOString(),
+    });
+    // Call the selected EIP-1193 object directly: one request, no wrapper retries,
+    // no account selector assumption. Preserve the actual returned address order.
+    const accounts = await walletRequestWithTimeout(
+      selected.provider.request({method: 'eth_requestAccounts'}), 'eth_requestAccounts', 120_000,
+    );
+    emit({requestStatus: 'resolved', settledAt: new Date().toISOString()});
+    if (!Array.isArray(accounts) || !accounts.every(value => typeof value === 'string' && isAddress(value, {strict: false}))) {
+      throw new Error('eth_requestAccounts trả dữ liệu account không hợp lệ.');
+    }
+    emit({returnedAccounts: [...accounts]});
+    if (!accounts.length) throw new Error('eth_requestAccounts đã resolve nhưng trả [] — site chưa có account được cấp quyền.');
+    const account = getAddress(accounts[0]);
+    emit({stage: 'verifying_accounts'});
+    const readback = async () => {
+      const diagnostic = await inspectProvider(selected, expectedChainId);
+      emit({readbackAccounts: diagnostic.accounts, chainId: diagnostic.detectedChainId});
+      return diagnostic;
+    };
+    let diagnostic = await readback();
+    for (let attempt = 0; attempt < 4 && diagnostic.account?.toLowerCase() !== account.toLowerCase(); attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+      diagnostic = await readback();
+    }
+    if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
+      throw new Error(`MetaMask trả ${account} khi kết nối nhưng provider dùng để ký vẫn trả ${diagnostic.account ?? 'không có account'}. Hãy kiểm tra quyền kết nối của site trong MetaMask rồi kết nối lại.`);
+    }
+    emit({stage: 'complete', accountUnchanged: options.previousAccount
+      ? options.previousAccount.toLowerCase() === account.toLowerCase() : undefined});
+    return {account, chainId: diagnostic.detectedChainId!, diagnostic};
+  } catch (cause) {
+    const timedOut = cause instanceof WalletRequestTimeoutError;
+    emit({
+      stage: 'failed',
+      requestStatus: state.requestStatus === 'pending' ? (timedOut ? 'timeout' : 'rejected') : state.requestStatus,
+      // A timeout ends our wait; it is NOT evidence the provider promise settled.
+      settledAt: state.requestStatus === 'pending' && !timedOut ? new Date().toISOString() : state.settledAt,
+      error: {...connectionError(cause), stage: state.stage, timedOut},
+    });
+    throw cause;
+  }
+}

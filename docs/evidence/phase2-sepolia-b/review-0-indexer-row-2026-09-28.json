@@ -1,0 +1,18 @@
+{
+  "status": "LOCAL_INDEXER_REPLAY_RECEIPT_EVENT_PASS",
+  "dbPath": "/tmp/trustlaunch-review0-replay-2026-09-28.sqlite",
+  "projects": 2,
+  "activity": 6,
+  "reviewEvent": {
+    "tx_hash": "0xdda2cb8fce10758d329508accb5b45b5ee87df40971bfbf84465f5ba99bbc3ef",
+    "log_index": 38,
+    "project_id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+    "block_number": 11800177,
+    "event_name": "MilestoneDecisionRecorded",
+    "args_json": "{\"milestoneId\":\"0\",\"approved\":true,\"rejectionCount\":0}"
+  },
+  "cursor": {
+    "block": "11800191",
+    "hash": "0xdf3093fbd5f423710ef1bcf7aee5ee97bbb87a7e6160c7fe7a066935c80d9912"
+  }
+}

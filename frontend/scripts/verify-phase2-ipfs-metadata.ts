@@ -29,7 +29,7 @@ for (const [index, {name}] of files.entries()) {
     title: metadata.title, criteria: metadata.milestones.map(item => item.criteria), status: 'LOCAL_ONLY'};
   const cid = cids[index];
   if (cid) {
-    const gateways = ['https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'];
+    const gateways = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.filebase.io/ipfs/'];
     for (const gateway of gateways) {
       const response = await fetch(`${gateway}${cid}`, {signal: AbortSignal.timeout(15_000)});
       if (!response.ok) throw new Error(`${name}: ${gateway} returned HTTP ${response.status}`);

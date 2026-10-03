@@ -1,0 +1,95 @@
+{
+  "status": "A_POST_SUBMIT_0_BROWSER_RPC_ISOLATION_PASS",
+  "checkedAt": "2026-09-28T00:44:15.589Z",
+  "chainId": 11155111,
+  "blockNumber": "11796989",
+  "head": "11797002",
+  "registryRecord": {
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+    "slugHash": "0x4286a4ab4a2d2d1044d6efee3f5d09dcc416b2639c56a8834eff7770cd6234c6",
+    "metadataHash": "0x66fd9e5920dfc3dd1b7e74e2926f68b7499cc002ba9fcaf90dcf3be2f20f3080",
+    "metadataURI": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4"
+  },
+  "project": {
+    "id": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+    "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+    "state": {
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+      "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "fundingGoal": "1000000000",
+      "fundingDeadline": "1791072000",
+      "reviewPeriod": "172800",
+      "retryPeriod": "259200",
+      "projectState": "0",
+      "currentMilestoneId": "0",
+      "totalContributed": "0",
+      "totalReleaseCredited": "0",
+      "creatorWithdrawable": "0",
+      "totalCreatorWithdrawn": "0",
+      "refundPool": "0",
+      "remainingRefundPool": "0",
+      "remainingRefundPrincipal": "0",
+      "totalRefunded": "0",
+      "milestoneCount": "2"
+    },
+    "milestones": [
+      {
+        "allocation": "400000000",
+        "submissionDeadline": "1792281600",
+        "reviewDeadline": "0",
+        "retryDeadline": "0",
+        "rejectionCount": "0",
+        "criteriaHash": "0x065ccf1450e0c14c8d155e1947d3a52852a36444b5f1bf8c9c707129c8a7fd04",
+        "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "evidenceURI": "",
+        "state": "0"
+      },
+      {
+        "allocation": "600000000",
+        "submissionDeadline": "1793491200",
+        "reviewDeadline": "0",
+        "retryDeadline": "0",
+        "rejectionCount": "0",
+        "criteriaHash": "0x91edb8340de135699c72fb698f66577e08b9df9c1f8c2e521a14994c565eef87",
+        "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "evidenceURI": "",
+        "state": "0"
+      }
+    ],
+    "escrowTokenRaw": "0",
+    "accounts": [
+      {
+        "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "contributionRaw": "0",
+        "allowanceRaw": "0",
+        "refundClaimed": false
+      },
+      {
+        "account": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "contributionRaw": "0",
+        "allowanceRaw": "0",
+        "refundClaimed": false
+      }
+    ]
+  },
+  "creatorWallet": {
+    "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "ethWei": "43517240488004407",
+    "tokenRaw": "900000000"
+  },
+  "browser": {
+    "snapshotBlock": "11796989",
+    "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+    "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+    "wallet": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "network": "11155111 Sepolia",
+    "state": "Funding",
+    "contributed": "0/1000 mUSDC",
+    "creatorCredit": "0 mUSDC",
+    "refundPool": "0 mUSDC",
+    "milestone0": "Pending",
+    "evidence": "User supplied two screenshots in conversation; milestone panel is reported in text, not visible in crop."
+  }
+}

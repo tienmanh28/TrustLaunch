@@ -1,0 +1,16 @@
+# Project A Sepolia — direct link và Reload
+
+**Kết luận chức năng: PASS theo quan sát browser do người dùng cung cấp.** Người dùng mở direct link Project A, F5/Reload và ghi lại nội dung từ bốn ảnh sau Reload trong file văn bản đính kèm của phiên làm việc. Bản ảnh gốc chưa được đính kèm vào workspace; vì vậy đây là **user-reported browser evidence**, chưa phải visual artifact được lưu trong repository. Không nâng Phase 2 thành PASS.
+
+## Đối chiếu record-level
+
+- Browser sau Reload tại snapshot block `11794047`: project ID `0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b`, creator `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce`, escrow `0x07A301D4337da801B9FefC8f5c3249b009EcFdaB`, metadata URI `ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4`, hash `0x66fd9e5920dfc3dd1b7e74e2926f68b7499cc002ba9fcaf90dcf3be2f20f3080`. Tất cả khớp Registry record và `ProjectCreated` trong receipt `0xf18bf797…e74845` tại block `11793952`.
+- Browser title/description/hai criteria khớp canonical JSON A; public Pinata và Filebase trả exact 305 bytes/Keccak, không dựa vào text metadata cache.
+- Tại **chính block `11794047`**: RPC escrow trả `Funding=0`, contributed `0`, goal `1,000,000,000` raw (1.000 mUSDC), reviewer `0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69`, milestone `0/1` đều `Pending=0` với allocation `400,000,000/600,000,000` raw. MockUSDC có 6 decimals; escrow token balance 0. Browser hiển thị cùng state và review/retry `172800/259200` giây. Local time funding deadline `07:00 04-10-2026` tương ứng `00:00 UTC`.
+- API indexer tại thời điểm ảnh mới đến block `11793972`, trong khi browser snapshot `11794047`: cảnh báo lag **đúng**, nhưng event `ProjectCreated` ở block `11793952` đã có trong projection. Sau đó one-shot reindex tới `11794065`; watch local bắt kịp `11794069`, `projects=1`, `activity=1`. Hàm frontend `discoverProjects` đối chiếu **ID, creator, escrow, metadata hash/URI từng record** với Registry RPC và trả `source=indexer`, không suy ra từ count=1. Hosted continuous indexer vẫn PENDING.
+- `SepoliaGateway.readEvents` chỉ truy vấn địa chỉ **escrow**; RPC trả 0 escrow logs từ block `11793704` đến `11794047`. `ProjectCreated` là log của **Registry** và thuộc phần indexed activity; vì vậy lịch sử escrow trống là đúng, không mất event. UI dùng snapshot block cố định cho getter và log range.
+- Direct route dựng lại `RegistryGateway.readProject`, `readVerifiedMetadata`, `SepoliaGateway.read` và `indexedActivity` sau mount; các module này không đọc `localStorage`/form state. Reload với cùng ID và dữ liệu khớp chain là bằng chứng hành vi. Code path chứng minh nguồn đọc; quan sát browser chứng minh render thực tế. User-reported ảnh chưa đủ để kết luận hosted availability hoặc toàn Phase 2.
+
+## Bài học cho tài liệu cuối
+
+Reload bắt lỗi UI chỉ giữ state trong React/form hoặc cache. Registry/escrow là nguồn chuẩn cho identity và tiền; SQLite chỉ là projection có thể trễ nhưng rebuild được. Event phải phân biệt contract phát log. Snapshot block giữ các getter/log trong một lát cắt; hai snapshot khác nhau có thể khác head mà vẫn đúng. Metadata integrity đòi exact bytes/Keccak, còn khả dụng dài hạn là câu hỏi khác. Một test PASS chỉ chứng minh phạm vi nó chạy: unit không thay browser, browser không thay receipt, count bằng nhau không chứng minh record bằng nhau.

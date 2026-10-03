@@ -5,7 +5,7 @@ import {SepoliaGateway, WalletUnavailableError} from './gateway';
 
 describe('SepoliaGateway wallet connection', () => {
   it('reports a missing browser wallet before requesting any account or transaction', async () => {
-    vi.stubGlobal('window', {});
+    vi.stubGlobal('window', new EventTarget());
     try {
       const gateway = new SepoliaGateway({
         chainId: 11155111,
@@ -17,6 +17,182 @@ describe('SepoliaGateway wallet connection', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('reconnects an existing EIP-6963 MetaMask session to the account returned by eth_requestAccounts', async () => {
+    const creator = `0x${'a'.repeat(40)}` as const;
+    const reviewer = `0x${'b'.repeat(40)}` as const;
+    let authorized = creator;
+    const metamask = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return '0xaa36a7';
+      if (method === 'eth_accounts') return [authorized];
+      if (method === 'eth_requestAccounts') { authorized = reviewer; return [reviewer]; }
+      throw new Error(`Unexpected ${method}`);
+    })};
+    const browser = new EventTarget();
+    browser.addEventListener('eip6963:requestProvider', () => browser.dispatchEvent(Object.assign(new Event('eip6963:announceProvider'), {
+      detail: {info: {rdns: 'io.metamask', name: 'MetaMask', uuid: 'selected'}, provider: metamask},
+    })));
+    vi.stubGlobal('window', browser);
+    try {
+      const gateway = new SepoliaGateway({chainId: 11155111, mockUSDCAddress: `0x${'2'.repeat(40)}`,
+        escrowAddress: `0x${'3'.repeat(40)}`, escrowDeploymentBlock: 10n});
+      expect((await gateway.authorizedAccount()).account?.toLowerCase()).toBe(creator);
+      const onDiagnostic = vi.fn();
+      const connected = await gateway.connect({previousAccount: creator, onDiagnostic});
+      expect(connected.account.toLowerCase()).toBe(reviewer);
+      expect(connected.diagnostic.account?.toLowerCase()).toBe(reviewer);
+      expect(connected.diagnostic.providerUuid).toBe('selected');
+      expect((await gateway.authorizedAccount()).account?.toLowerCase()).toBe(reviewer);
+      expect(gateway.selectedProvider()).toBe(metamask);
+      expect(metamask.request.mock.calls.filter(([p]) => p.method === 'eth_requestAccounts')).toHaveLength(1);
+      expect(onDiagnostic).toHaveBeenLastCalledWith(expect.objectContaining({stage: 'complete',
+        requestStatus: 'resolved', returnedAccounts: [reviewer], accountUnchanged: false,
+        provider: expect.objectContaining({source: 'eip6963', uuid: 'selected'})}));
+      expect(metamask.request).not.toHaveBeenCalledWith(expect.objectContaining({method: 'eth_sendTransaction'}));
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('blocks reconnection when requested and authorized accounts disagree on the same provider', async () => {
+    const creator = `0x${'a'.repeat(40)}` as const;
+    const reviewer = `0x${'b'.repeat(40)}` as const;
+    const metamask = {isMetaMask: true, request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return '0xaa36a7';
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'eth_requestAccounts') return [reviewer];
+      throw new Error(`Unexpected ${method}`);
+    })};
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: metamask}));
+    try {
+      const gateway = new SepoliaGateway({chainId: 11155111, mockUSDCAddress: `0x${'2'.repeat(40)}`,
+        escrowAddress: `0x${'3'.repeat(40)}`, escrowDeploymentBlock: 10n});
+      const onDiagnostic = vi.fn();
+      await expect(gateway.connect({onDiagnostic})).rejects.toThrow(/provider dùng để ký vẫn trả/);
+      expect(onDiagnostic).toHaveBeenLastCalledWith(expect.objectContaining({stage: 'failed',
+        requestStatus: 'resolved', returnedAccounts: [reviewer],
+        error: expect.objectContaining({stage: 'verifying_accounts'})}));
+      expect(metamask.request).not.toHaveBeenCalledWith(expect.objectContaining({method: 'eth_sendTransaction'}));
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('blocks a transaction when the selected provider changes account after the read', async () => {
+    const expected = `0x${'a'.repeat(40)}` as const;
+    const other = `0x${'b'.repeat(40)}` as const;
+    let selectedAccount = expected;
+    const provider = {
+      isMetaMask: true,
+      request: vi.fn(async ({method}: {method: string}) => {
+        if (method === 'eth_chainId') return '0xaa36a7';
+        if (method === 'eth_accounts') return [selectedAccount];
+        throw new Error(`Unexpected ${method}`);
+      }),
+    };
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: provider}));
+    try {
+      const gateway = new SepoliaGateway({
+        chainId: 11155111,
+        mockUSDCAddress: `0x${'2'.repeat(40)}`,
+        escrowAddress: `0x${'3'.repeat(40)}`,
+        escrowDeploymentBlock: 10n,
+      });
+      vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+      const simulate = vi.spyOn(gateway.publicClient, 'simulateContract');
+      expect((await gateway.authorizedAccount()).account?.toLowerCase()).toBe(expected);
+      selectedAccount = other;
+      await expect(gateway.execute(expected, {kind: 'faucet'}, vi.fn())).rejects.toThrow(/Provider\/account không khớp/);
+      expect(simulate).not.toHaveBeenCalled();
+      expect(provider.request).not.toHaveBeenCalledWith(expect.objectContaining({method: 'eth_sendTransaction'}));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('blocks a transaction when account changes during simulation', async () => {
+    const expected = `0x${'a'.repeat(40)}` as const;
+    const other = `0x${'b'.repeat(40)}` as const;
+    let selectedAccount = expected;
+    const provider = {
+      isMetaMask: true,
+      request: vi.fn(async ({method}: {method: string}) => {
+        if (method === 'eth_chainId') return '0xaa36a7';
+        if (method === 'eth_accounts') return [selectedAccount];
+        throw new Error(`Unexpected ${method}`);
+      }),
+    };
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: provider}));
+    try {
+      const gateway = new SepoliaGateway({
+        chainId: 11155111,
+        mockUSDCAddress: `0x${'2'.repeat(40)}`,
+        escrowAddress: `0x${'3'.repeat(40)}`,
+        escrowDeploymentBlock: 10n,
+      });
+      vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+      vi.spyOn(gateway.publicClient, 'simulateContract').mockImplementation(async () => {
+        selectedAccount = other;
+        return {request: {}} as never;
+      });
+      expect((await gateway.authorizedAccount()).account?.toLowerCase()).toBe(expected);
+      await expect(gateway.execute(expected, {kind: 'faucet'}, vi.fn())).rejects.toThrow(/Provider\/account không khớp/);
+      expect(provider.request).not.toHaveBeenCalledWith(expect.objectContaining({method: 'eth_sendTransaction'}));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('SepoliaGateway account-only refresh', () => {
+  it('reads only wallet-dependent fields at the existing snapshot block', async () => {
+    const account = `0x${'a'.repeat(40)}` as const;
+    const gateway = new SepoliaGateway({chainId: 11155111,
+      mockUSDCAddress: `0x${'2'.repeat(40)}`, escrowAddress: `0x${'3'.repeat(40)}`,
+      escrowDeploymentBlock: 10n});
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    const getBalance = vi.spyOn(gateway.publicClient, 'getBalance').mockResolvedValue(7n);
+    const readContract = vi.spyOn(gateway.publicClient, 'readContract').mockImplementation(async request => {
+      if (request.functionName === 'refundClaimed') return false as never;
+      return 3n as never;
+    });
+    const getBlockNumber = vi.spyOn(gateway.publicClient, 'getBlockNumber');
+    const result = await gateway.readAccount(account, 11800190n);
+    expect(result).toMatchObject({account, accountEthBalance: 7n,
+      accountTokenBalance: 3n, accountAllowance: 3n, accountContribution: 3n,
+      accountRefundClaimed: false});
+    expect(getBalance).toHaveBeenCalledWith({address: account, blockNumber: 11800190n});
+    expect(readContract.mock.calls.map(([request]) => request.functionName)).toEqual([
+      'balanceOf', 'allowance', 'contributions', 'refundClaimed',
+    ]);
+    expect(readContract.mock.calls.every(([request]) => request.blockNumber === 11800190n)).toBe(true);
+    expect(getBlockNumber).not.toHaveBeenCalled();
+  });
+});
+
+describe('SepoliaGateway pinned snapshot', () => {
+  it('reads project and account fields at one block despite parallel groups', async () => {
+    const account = `0x${'a'.repeat(40)}` as const;
+    const token = `0x${'2'.repeat(40)}` as const;
+    const gateway = new SepoliaGateway({chainId: 11155111, mockUSDCAddress: token,
+      escrowAddress: `0x${'3'.repeat(40)}`, escrowDeploymentBlock: 10n});
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    vi.spyOn(gateway.publicClient, 'getBlockNumber').mockResolvedValue(123n);
+    vi.spyOn(gateway.publicClient, 'getBlock').mockResolvedValue({timestamp: 999n} as never);
+    vi.spyOn(gateway.publicClient, 'getCode').mockResolvedValue('0x1234');
+    vi.spyOn(gateway.publicClient, 'getBalance').mockResolvedValue(5n);
+    const responses: Record<string, unknown> = {creator: account, reviewer: `0x${'b'.repeat(40)}`,
+      fundingToken: token, fundingGoal: 100n, fundingDeadline: 200n, reviewPeriod: 10n,
+      retryPeriod: 20n, projectState: 1, currentMilestoneId: 0n, totalContributed: 100n,
+      totalReleaseCredited: 0n, creatorWithdrawable: 0n, totalCreatorWithdrawn: 0n,
+      remainingRefundPool: 0n, totalRefunded: 0n, milestoneCount: 2n,
+      balanceOf: 9n, allowance: 0n, contributions: 0n, refundClaimed: false,
+      getMilestone: {state: 0, allocation: 50n}};
+    const readContract = vi.spyOn(gateway.publicClient, 'readContract').mockImplementation(async request =>
+      responses[request.functionName] as never);
+    const result = await gateway.read(account);
+    expect(result).toMatchObject({blockNumber: 123n, blockTimestamp: 999n, account,
+      accountEthBalance: 5n, totalContributed: 100n});
+    expect(result.milestones).toHaveLength(2);
+    expect(readContract.mock.calls).toHaveLength(22);
+    expect(readContract.mock.calls.every(([request]) => request.blockNumber === 123n)).toBe(true);
   });
 });
 

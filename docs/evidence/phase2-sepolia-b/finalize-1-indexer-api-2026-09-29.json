@@ -1,0 +1,16 @@
+{
+  "status": "FINALIZE_1_LOCAL_INDEXER_API_PASS",
+  "indexedBlock": "11802513",
+  "projectCount": 2,
+  "bActivityCount": 9,
+  "finalize1Rows": [
+    {
+      "tx_hash": "0x4023687e45c86300daf7dc306bb519876d81739ec75d0e9c7636091ca62ad832",
+      "log_index": 71,
+      "project_id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "block_number": 11802504,
+      "event_name": "MilestoneFinalized",
+      "args_json": "{\"milestoneId\":\"1\",\"releaseCredit\":\"700000000\"}"
+    }
+  ]
+}

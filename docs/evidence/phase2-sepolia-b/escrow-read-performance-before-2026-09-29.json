@@ -1,0 +1,365 @@
+{
+  "checkedAt": "2026-09-28T19:12:38.685Z",
+  "result": {
+    "initial-critical": {
+      "durationMs": 1211,
+      "snapshotBlock": "11802532",
+      "calls": [
+        {
+          "phase": "initial-critical",
+          "method": "eth_chainId",
+          "durationMs": 264,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_blockNumber",
+          "durationMs": 117,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getBlockByNumber",
+          "durationMs": 111,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getCode",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getCode",
+          "durationMs": 255,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 91,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 94,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 252,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 253,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 254,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 254,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 259,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 281,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 172,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 173,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 98,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 98,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 99,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "durationMs": 99,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getBalance",
+          "durationMs": 99,
+          "ok": true
+        }
+      ]
+    },
+    "initial-history": {
+      "durationMs": 310,
+      "events": 4,
+      "calls": [
+        {
+          "phase": "initial-history",
+          "method": "eth_chainId",
+          "durationMs": 100,
+          "ok": true
+        },
+        {
+          "phase": "initial-history",
+          "method": "eth_getLogs",
+          "durationMs": 204,
+          "ok": true
+        }
+      ]
+    },
+    "manual-critical": {
+      "durationMs": 1225,
+      "snapshotBlock": "11802532",
+      "calls": [
+        {
+          "phase": "manual-critical",
+          "method": "eth_chainId",
+          "durationMs": 98,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getBlockByNumber",
+          "durationMs": 102,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getCode",
+          "durationMs": 102,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getCode",
+          "durationMs": 307,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 99,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 100,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 265,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 265,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 298,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 299,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 299,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 300,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 106,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 107,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getBalance",
+          "durationMs": 97,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 97,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 97,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 97,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "durationMs": 97,
+          "ok": true
+        }
+      ]
+    }
+  }
+}

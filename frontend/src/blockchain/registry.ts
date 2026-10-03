@@ -144,7 +144,8 @@ export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: He
     }
     if (privateHost && !localHttp) throw new Error('Metadata URI Sepolia không được trỏ tới localhost hoặc mạng riêng.');
   }
-  const urls = cid ? [`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
+  const urls = cid ? [`https://gateway.pinata.cloud/ipfs/${cid}`, `https://ipfs.filebase.io/ipfs/${cid}`,
+    `https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
   let lastError: Error | undefined;
   for (const url of urls) {
     try {

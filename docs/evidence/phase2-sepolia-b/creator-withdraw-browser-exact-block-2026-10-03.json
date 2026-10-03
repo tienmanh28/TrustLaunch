@@ -1,0 +1,98 @@
+{
+  "status": "CREATOR_WITHDRAW_BROWSER_EXACT_BLOCK_RPC_PASS",
+  "checkedAt": "2026-10-03T00:59:59.505Z",
+  "chainId": 11155111,
+  "browser": {
+    "selectedWallet": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "provider": "MetaMask (eip6963)",
+    "network": "11155111 · Sepolia",
+    "snapshotBlock": "11832555",
+    "projectState": "Completed",
+    "contributionRaw": "1000000000",
+    "goalRaw": "1000000000",
+    "creatorCreditRaw": "1000000000",
+    "refundPoolRaw": "0",
+    "transactionUI": "Sẵn sàng",
+    "source": "user-reported browser evidence"
+  },
+  "blockHash": "0xe9dc4b7d19c12d67729f68bac6adf8c54184cbc9fb811db7a2da38294e077bf5",
+  "registry": {
+    "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+    "escrow": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce"
+  },
+  "projectB": {
+    "state": {
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+      "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "fundingGoal": "1000000000",
+      "fundingDeadline": "1791244800",
+      "reviewPeriod": "172800",
+      "retryPeriod": "259200",
+      "projectState": "3",
+      "currentMilestoneId": "1",
+      "totalContributed": "1000000000",
+      "totalReleaseCredited": "1000000000",
+      "creatorWithdrawable": "1000000000",
+      "totalCreatorWithdrawn": "0",
+      "refundPool": "0",
+      "remainingRefundPool": "0",
+      "remainingRefundPrincipal": "0",
+      "totalRefunded": "0",
+      "milestoneCount": "2"
+    },
+    "milestones": [
+      {
+        "allocation": "300000000",
+        "state": "5"
+      },
+      {
+        "allocation": "700000000",
+        "state": "5"
+      }
+    ],
+    "escrowTokenRaw": "1000000000"
+  },
+  "projectA": {
+    "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+    "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+    "state": {
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+      "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "fundingGoal": "1000000000",
+      "fundingDeadline": "1791072000",
+      "reviewPeriod": "172800",
+      "retryPeriod": "259200",
+      "projectState": "0",
+      "currentMilestoneId": "0",
+      "totalContributed": "0",
+      "totalReleaseCredited": "0",
+      "creatorWithdrawable": "0",
+      "totalCreatorWithdrawn": "0",
+      "refundPool": "0",
+      "remainingRefundPool": "0",
+      "remainingRefundPrincipal": "0",
+      "totalRefunded": "0",
+      "milestoneCount": "2"
+    },
+    "milestones": [
+      {
+        "allocation": "400000000",
+        "state": "0"
+      },
+      {
+        "allocation": "600000000",
+        "state": "0"
+      }
+    ],
+    "escrowTokenRaw": "0"
+  },
+  "checks": {
+    "identity": "PASS",
+    "browserState": "PASS",
+    "accounting": "PASS",
+    "projectAIsolation": "PASS"
+  }
+}

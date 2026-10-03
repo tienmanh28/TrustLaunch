@@ -1,7 +1,18 @@
-import {describe, expect, it} from 'vitest';
-import {chainForId, chainLabel, escrowConfigForProject} from './config';
+import {describe, expect, it, vi} from 'vitest';
+import {chainForId, chainLabel, escrowConfigForProject, readRegistryConfig, configuredChainId} from './config';
 
 describe('Registry project escrow configuration', () => {
+  it('pins real production identities and ignores local proxy, secret URL and Anvil overrides', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_SEPOLIA_RPC_URL', '/api/sepolia-rpc?apiKey=must-not-ship');
+    vi.stubEnv('VITE_ONCHAIN_CHAIN_ID', '31337');
+    try {
+      expect(configuredChainId()).toBe(11155111);
+      expect(readRegistryConfig()).toMatchObject({chainId:11155111, rpcUrl:undefined,
+        registryAddress:'0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e', registryDeploymentBlock:11793704n});
+      expect(() => chainForId(31337)).toThrow(/Unsupported/);
+    } finally { vi.unstubAllEnvs(); }
+  });
   it('labels and selects explicit local Anvil without treating it as Sepolia', () => {
     expect(chainForId(31337).id).toBe(31337);
     expect(chainLabel(31337)).toBe('Anvil local');

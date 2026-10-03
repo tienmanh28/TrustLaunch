@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "artifact": "environment-free production build on plain static SPA server; Cloudflare hosting not yet tested",
+  "rpcMode": "both providers blocked, historical fallback; no wallet injected",
+  "rpcAttempts": 20,
+  "transactionRequests": 0,
+  "results": [
+    {
+      "route": "/sepolia",
+      "action": "direct-new-context",
+      "status": 200,
+      "rendered": true
+    },
+    {
+      "route": "/sepolia",
+      "action": "F5",
+      "status": 200,
+      "rendered": true
+    },
+    {
+      "route": "/sepolia/projects",
+      "action": "direct-new-context",
+      "status": 200,
+      "rendered": true
+    },
+    {
+      "route": "/sepolia/projects",
+      "action": "F5",
+      "status": 200,
+      "rendered": true
+    },
+    {
+      "route": "/sepolia/projects/0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "action": "direct-new-context",
+      "status": 200,
+      "rendered": true
+    },
+    {
+      "route": "/sepolia/projects/0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "action": "F5",
+      "status": 200,
+      "rendered": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-09-28T19:18:07.464Z",
+  "registry": {
+    "durationMs": 1184,
+    "calls": [
+      {
+        "phase": "registry",
+        "method": "eth_chainId",
+        "durationMs": 290
+      },
+      {
+        "phase": "registry",
+        "method": "eth_blockNumber",
+        "durationMs": 170
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 306
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 307
+      },
+      {
+        "phase": "registry",
+        "method": "eth_getCode",
+        "durationMs": 309
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 197
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 198
+      },
+      {
+        "phase": "registry",
+        "method": "eth_getCode",
+        "durationMs": 198
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 402
+      }
+    ]
+  },
+  "metadata": {
+    "durationMs": 4574,
+    "calls": [
+      {
+        "phase": "metadata",
+        "method": "other",
+        "durationMs": 4254
+      },
+      {
+        "phase": "metadata",
+        "method": "eth_call",
+        "durationMs": 95
+      },
+      {
+        "phase": "metadata",
+        "method": "eth_call",
+        "durationMs": 217
+      },
+      {
+        "phase": "metadata",
+        "method": "eth_call",
+        "durationMs": 218
+      }
+    ]
+  }
+}

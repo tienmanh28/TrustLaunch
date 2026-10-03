@@ -1,8 +1,26 @@
 import {createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider} from 'viem';
-import {chainForId} from './config';
+import {chainForId, SEPOLIA_CHAIN_ID} from './config';
 
 type Injected = EIP1193Provider & {isMetaMask?: boolean; providers?: Injected[]; isConnected?: () => boolean};
 type Announcement = {info?: {rdns?: string; name?: string; uuid?: string}; provider?: EIP1193Provider};
+const WALLET_READ_TIMEOUT_MS = 8_000;
+
+export class WalletRequestTimeoutError extends Error {
+  constructor(readonly method: string, readonly timeoutMs: number) {
+    super(`Ví không phản hồi ${method} sau ${timeoutMs / 1000} giây. Request có thể vẫn đang chờ trong MetaMask; hãy kiểm tra ví trước khi thử lại.`);
+  }
+}
+
+export async function walletRequestWithTimeout<T>(request: Promise<T>, label: string, timeoutMs = WALLET_READ_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([request, new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new WalletRequestTimeoutError(label, timeoutMs)), timeoutMs);
+    })]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 export type SelectedWalletProvider = {
   provider: EIP1193Provider;
   label: string;
@@ -15,6 +33,7 @@ export type WalletDiagnostic = {
   expectedChainId: number;
   detectedChainId?: number;
   account?: Address;
+  accounts?: readonly Address[];
   connected?: boolean;
   providerLabel: string;
   providerSource: string;
@@ -53,15 +72,21 @@ async function candidates(): Promise<SelectedWalletProvider[]> {
 }
 
 // Discover anew on every check. EIP-6963 announcements and legacy injected objects may change after HMR/network switches.
-export async function selectWalletProvider(expectedChainId?: number): Promise<SelectedWalletProvider> {
+export async function selectWalletProvider(expectedChainId?: number, previous?: SelectedWalletProvider): Promise<SelectedWalletProvider> {
   const found = await candidates();
   if (!found.length) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
+  // Keep the provider whose account was displayed, when it is still announced.
+  // A new first-in-list MetaMask instance may report the same chain but a different account.
+  const retained = previous && found.find(item => item.provider === previous.provider);
+  if (retained) return retained;
   const metamask = found.filter(item => item.isMetaMask);
   const preferred = metamask.length ? metamask : found;
   if (expectedChainId !== undefined) {
     for (const item of preferred) {
       try {
-        const chainId = await createWalletClient({chain: chainForId(expectedChainId), transport: custom(item.provider)}).getChainId();
+        const chainId: number = await walletRequestWithTimeout<number>(
+          createWalletClient({chain: chainForId(expectedChainId), transport: custom(item.provider)}).getChainId(), 'eth_chainId',
+        );
         if (chainId === expectedChainId) return item;
       } catch { /* Another injected provider may not answer; try the next candidate. */ }
     }
@@ -76,14 +101,32 @@ export async function inspectSelectedWallet(expectedChainId: number): Promise<{s
 
 export async function inspectProvider(selected: SelectedWalletProvider, expectedChainId: number): Promise<WalletDiagnostic> {
   const wallet = createWalletClient({chain: chainForId(expectedChainId), transport: custom(selected.provider)});
-  const detectedChainId = await wallet.getChainId();
-  const accounts = await wallet.getAddresses().catch(() => [] as Address[]);
+  const [detectedChainId, accounts] = await Promise.all([
+    walletRequestWithTimeout(wallet.getChainId(), 'eth_chainId'),
+    walletRequestWithTimeout(wallet.getAddresses(), 'eth_accounts'),
+  ]);
   const injected = selected.provider as Injected;
   return {
-    expectedChainId, detectedChainId, account: accounts[0],
+    expectedChainId, detectedChainId, account: accounts[0], accounts,
     connected: typeof injected.isConnected === 'function' ? injected.isConnected() : undefined,
     providerLabel: selected.label, providerSource: selected.source,
     providerUuid: selected.uuid, candidateCount: selected.candidateCount,
+  };
+}
+
+export type WalletProviderChange = {kind: 'accountsChanged' | 'chainChanged' | 'disconnect'; value?: unknown};
+
+export function watchProviderChanges(provider: EIP1193Provider, refresh: (change: WalletProviderChange) => void): () => void {
+  const accountsChanged = (value: unknown) => refresh({kind: 'accountsChanged', value});
+  const chainChanged = (value: unknown) => refresh({kind: 'chainChanged', value});
+  const disconnect = (value: unknown) => refresh({kind: 'disconnect', value});
+  provider.on?.('accountsChanged', accountsChanged);
+  provider.on?.('chainChanged', chainChanged);
+  provider.on?.('disconnect', disconnect);
+  return () => {
+    provider.removeListener?.('accountsChanged', accountsChanged);
+    provider.removeListener?.('chainChanged', chainChanged);
+    provider.removeListener?.('disconnect', disconnect);
   };
 }
 
@@ -124,6 +167,26 @@ export async function switchSelectedProviderToAnvil(
   }
   if (diagnostic.detectedChainId !== expectedChainId) {
     throw new Error(`MetaMask accepted the switch request, but this provider still returns chain ${diagnostic.detectedChainId}; expected ${expectedChainId}. No transaction was sent.`);
+  }
+  return diagnostic;
+}
+
+// Request a chain switch on the exact provider selected by the create form, then verify its answer.
+// Sepolia is a standard wallet chain; an unknown-chain error must be handled in the wallet, not by adding an untrusted RPC.
+export async function switchSelectedProviderToSepolia(
+  selected: SelectedWalletProvider, expectedAccount?: Address,
+): Promise<WalletDiagnostic> {
+  await selected.provider.request({method: 'wallet_switchEthereumChain', params: [{chainId: `0x${SEPOLIA_CHAIN_ID.toString(16)}`}]});
+  let diagnostic = await inspectProvider(selected, SEPOLIA_CHAIN_ID);
+  for (let attempt = 0; attempt < 4 && diagnostic.detectedChainId !== SEPOLIA_CHAIN_ID; attempt += 1) {
+    await new Promise(resolve => setTimeout(resolve, 250));
+    diagnostic = await inspectProvider(selected, SEPOLIA_CHAIN_ID);
+  }
+  if (diagnostic.detectedChainId !== SEPOLIA_CHAIN_ID) {
+    throw new Error(`MetaMask accepted the Sepolia switch request, but this provider still returns chain ${diagnostic.detectedChainId}; expected ${SEPOLIA_CHAIN_ID}. No transaction was sent.`);
+  }
+  if (expectedAccount && diagnostic.account?.toLowerCase() !== expectedAccount.toLowerCase()) {
+    throw new Error(`Provider account changed after switching to Sepolia; expected ${expectedAccount}. No transaction was sent.`);
   }
   return diagnostic;
 }

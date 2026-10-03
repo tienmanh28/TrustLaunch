@@ -5,7 +5,7 @@ import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistr
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
-import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, type WalletDiagnostic} from '../../blockchain/walletProvider';
+import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, type WalletDiagnostic} from '../../blockchain/walletProvider';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
@@ -55,7 +55,7 @@ export function SepoliaCreateProjectPage() {
   };
 
   const uploadLocalMetadata = async () => {
-    if (config?.chainId !== ANVIL_CHAIN_ID) return;
+    if (!import.meta.env.DEV || config?.chainId !== ANVIL_CHAIN_ID) return;
     setError('');
     setUploadingMetadata(true);
     try {
@@ -100,7 +100,7 @@ export function SepoliaCreateProjectPage() {
       const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, config.chainId === ANVIL_CHAIN_ID);
       if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error('Metadata không khớp milestone.');
       const expectedId = projectIdFor(account, input.slug);
-      const details = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nMilestones: ${input.milestones.map(item => `${item.allocation} raw @ ${item.submissionDeadline}`).join(', ')}\nMetadata: ${input.metadataURI}\nHash: ${input.metadataHash}\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
+      const details = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nProject ID dự kiến: ${expectedId}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nReview period: ${input.reviewPeriod} giây\nRetry period: ${input.retryPeriod} giây\nMilestones:\n${input.milestones.map((item, index) => `  ${index + 1}. ${item.allocation} raw @ ${item.submissionDeadline}\n     Criteria: ${fetched.metadata.milestones[index].criteria}\n     Criteria hash: ${item.criteriaHash}`).join('\n')}\nMetadata: ${input.metadataURI}\nHash: ${input.metadataHash}\nTransaction value: 0 ETH\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
       if (!window.confirm(details)) return;
       setSubmittedId(expectedId);
       const result = await gateway.createProject(account, input, setTx, selected.provider);
@@ -138,7 +138,7 @@ export function SepoliaCreateProjectPage() {
     </section>
     <div className="flex flex-wrap gap-3">
       <button className="rounded-lg border border-slate-300 px-4 py-2" onClick={downloadMetadata}>Tải file metadata</button>
-      {config.chainId === ANVIL_CHAIN_ID && <button className="rounded-lg border border-teal-600 px-4 py-2 text-teal-700 disabled:opacity-50" disabled={uploadingMetadata || busy} onClick={() => void uploadLocalMetadata()}>{uploadingMetadata ? 'Đang lưu…' : 'Lưu metadata local và kiểm tra hash'}</button>}
+      {import.meta.env.DEV && config.chainId === ANVIL_CHAIN_ID && <button className="rounded-lg border border-teal-600 px-4 py-2 text-teal-700 disabled:opacity-50" disabled={uploadingMetadata || busy} onClick={() => void uploadLocalMetadata()}>{uploadingMetadata ? 'Đang lưu…' : 'Lưu metadata local và kiểm tra hash'}</button>}
       <button className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50" disabled={busy || hasSubmittedTransaction} onClick={() => void submit()}>{busy ? 'Đang xử lý…' : hasSubmittedTransaction ? 'Đã gửi giao dịch' : 'Kiểm tra và tạo dự án'}</button>
     </div>
     {tx.hash && <p className="break-all text-sm">Transaction: {config.chainId === SEPOLIA_CHAIN_ID
@@ -199,6 +199,19 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
     finally { setSwitching(false); }
   };
 
+  const switchSepolia = async () => {
+    if (expectedChainId !== SEPOLIA_CHAIN_ID) return;
+    setError('');
+    setSwitching(true);
+    try {
+      const {selected, diagnostic: before} = await inspectSelectedWallet(expectedChainId);
+      const updated = await switchSelectedProviderToSepolia(selected, before.account);
+      setDiagnostic(updated);
+      setRefreshKey(key => key + 1);
+    } catch (cause) { setError(readableError(cause)); }
+    finally { setSwitching(false); }
+  };
+
   const matched = diagnostic?.detectedChainId === expectedChainId;
   return <section className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
     <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Chẩn đoán ví đang dùng trong ứng dụng</h2>
@@ -210,6 +223,7 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
     <p>Provider candidates: {diagnostic?.candidateCount ?? 'Chưa đọc được'}{diagnostic?.providerUuid ? ` · EIP-6963 UUID: ${diagnostic.providerUuid}` : ''}</p>
     <p>Provider connection: {diagnostic?.connected === undefined ? 'Không có tín hiệu isConnected()' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p>
     {!matched && expectedChainId === ANVIL_CHAIN_ID && rpcUrl && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking} onClick={() => void switchAnvil()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu MetaMask chuyển sang Anvil local'}</button>}
+    {!matched && expectedChainId === SEPOLIA_CHAIN_ID && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking} onClick={() => void switchSepolia()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu provider chuyển sang Sepolia'}</button>}
     {diagnostic && <p className={matched ? 'text-emerald-700' : 'text-rose-700'}>{matched ? 'Chain khớp cấu hình; chưa có giao dịch nào được gửi.' : 'Chain của provider ứng dụng đang dùng chưa khớp; chưa gửi giao dịch.'}</p>}
     {error && <p role="alert" className="text-rose-700">{error}</p>}
   </section>;

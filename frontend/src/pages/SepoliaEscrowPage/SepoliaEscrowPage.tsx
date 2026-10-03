@@ -1,24 +1,28 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {formatEther, formatUnits, keccak256, parseUnits, toBytes, type Address, type Hash} from 'viem';
+import {formatEther, formatUnits, parseUnits, type Address, type EIP1193Provider, type Hash} from 'viem';
 import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
-  Loader2,
-  RefreshCw,
   ShieldCheck,
-  Wallet,
 } from 'lucide-react';
 import {Button} from '../../components/ui/Button';
 import {Input} from '../../components/ui/Input';
 import {Textarea} from '../../components/ui/Textarea';
 import {ANVIL_CHAIN_ID, chainLabel, explorerAddress, explorerTransaction, readOnchainConfig, SEPOLIA_CHAIN_ID, type OnchainConfig} from '../../blockchain/config';
-import {SepoliaGateway, WalletUnavailableError, type ContractAction} from '../../blockchain/gateway';
+import {emptyAccountSnapshot, SepoliaGateway, type ContractAction} from '../../blockchain/gateway';
+import type {WalletDiagnostic} from '../../blockchain/walletProvider';
+import type {WalletReconnectDiagnostic} from '../../blockchain/walletReconnect';
 import {fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
 import type {OnchainEventPage} from '../../blockchain/eventHistory';
-import {contributionStep, isUserRejected, readableError} from '../../blockchain/transactions';
+import {contributionStep, readableError} from '../../blockchain/transactions';
+import {watchProviderChanges, type WalletProviderChange} from '../../blockchain/walletProvider';
+import {MAX_EVIDENCE_FILE_BYTES, prepareEvidenceFile, type EvidenceFile} from '../../blockchain/evidenceFile';
 import type {OnchainEvent, OnchainSnapshot, TransactionPhase, TransactionUpdate} from '../../blockchain/types';
 import {truncateAddress} from '../../utils/format';
+import {WalletRecoveryControls} from './WalletRecoveryControls';
+import {WalletReconnectStatus} from './WalletReconnectStatus';
+import {readCachedSnapshot, writeCachedSnapshot} from '../../blockchain/readCache';
 
 const PROJECT_STATES = ['Funding', 'Active', 'Refundable', 'Completed'];
 const MILESTONE_STATES = ['Pending', 'In progress', 'Submitted', 'Approved', 'Rejected', 'Released', 'Failed'];
@@ -47,12 +51,28 @@ function phaseText(phase: TransactionPhase): string {
   }[phase];
 }
 
-export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfig}) {
+export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSnapshotReady}: {
+  projectConfig?: OnchainConfig; registryVerified?: boolean; onSnapshotReady?: () => void;
+}) {
   const config = useMemo(() => projectConfig ?? readOnchainConfig(), [projectConfig]);
   const gateway = useMemo(() => config ? new SepoliaGateway(config) : null, [config]);
   const [account, setAccount] = useState<Address>();
   const [chainId, setChainId] = useState<number>();
-  const [snapshot, setSnapshot] = useState<OnchainSnapshot>();
+  const [walletDiagnostic, setWalletDiagnostic] = useState<WalletDiagnostic>();
+  // Reconnect evidence is independent of explicit chain reads and wallet events.
+  const [reconnectDiagnostic, setReconnectDiagnostic] = useState<WalletReconnectDiagnostic>();
+  const reconnectAttempt = useRef(0);
+  const reconnecting = useRef(false);
+  const [snapshot, setSnapshot] = useState<OnchainSnapshot | undefined>(() => readCachedSnapshot(config));
+  const snapshotRef = useRef<OnchainSnapshot | undefined>(snapshot);
+  const [snapshotVerified, setSnapshotVerified] = useState(false);
+  const walletRef = useRef<{account?: Address; chainId?: number}>({});
+  const [selectedProvider, setSelectedProvider] = useState<EIP1193Provider>();
+  const walletSyncVersion = useRef(0);
+  const walletSyncPromise = useRef<Promise<void> | undefined>(undefined);
+  const readPromise = useRef<{gateway: SepoliaGateway; promise: Promise<void>} | undefined>(undefined);
+  const mountedGateway = useRef<SepoliaGateway | null>(null);
+  const [accountReading, setAccountReading] = useState(false);
   const [history, setHistory] = useState<OnchainEventPage & {snapshotBlock: bigint}>();
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
@@ -65,31 +85,165 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
   const [tx, setTx] = useState<TransactionUpdate>({phase: 'idle'});
   const [contributionAmount, setContributionAmount] = useState('100');
   const [evidenceURI, setEvidenceURI] = useState('');
-  const [evidenceContent, setEvidenceContent] = useState('');
+  const [evidenceFile, setEvidenceFile] = useState<EvidenceFile>();
+  const [evidenceFileError, setEvidenceFileError] = useState('');
+  const evidenceFileRequest = useRef(0);
 
-  const refresh = useCallback(async (selectedAccount?: Address) => {
-    if (!gateway) return;
+  useEffect(() => { snapshotRef.current = snapshot; }, [snapshot]);
+
+  const clearAccount = useCallback(() => {
+    walletRef.current = {};
+    setAccount(undefined);
+    setChainId(undefined);
+    setWalletDiagnostic(undefined);
+    setSnapshot(current => current ? {...current, ...emptyAccountSnapshot()} : current);
+  }, []);
+
+  useEffect(() => {
+    evidenceFileRequest.current += 1;
+    setEvidenceFile(undefined);
+    setEvidenceFileError('');
+    setEvidenceURI('');
+  }, [config?.escrowAddress, snapshot?.currentMilestoneId]);
+
+  const loadEvidenceFile = async (file?: File) => {
+    const request = ++evidenceFileRequest.current;
+    setEvidenceFile(undefined);
+    setEvidenceFileError('');
+    if (!file) return;
+    try {
+      if (file.size > MAX_EVIDENCE_FILE_BYTES) throw new Error('File evidence vượt quá 1 MB.');
+      const loaded = prepareEvidenceFile(file.name, new Uint8Array(await file.arrayBuffer()));
+      if (request === evidenceFileRequest.current) setEvidenceFile(loaded);
+    } catch (cause) {
+      if (request === evidenceFileRequest.current) setEvidenceFileError(readableError(cause));
+    }
+  };
+
+  const refresh = useCallback(async () => {
+    if (!gateway || reconnecting.current) return;
+    if (readPromise.current?.gateway === gateway) return readPromise.current.promise;
     const request = ++snapshotRequest.current;
+    const walletVersion = walletSyncVersion.current;
+    const startedAt = performance.now();
+    const rpcBefore = gateway.rpcDiagnostics?.();
+    let completedBlock: bigint | undefined;
     setLoading(true);
     setError('');
-    setSnapshot(undefined);
-    try {
-      const next = await gateway.read(selectedAccount);
-      if (request === snapshotRequest.current) setSnapshot(next);
-    } catch (cause) {
-      if (request === snapshotRequest.current) setError(readableError(cause));
-    } finally {
-      if (request === snapshotRequest.current) setLoading(false);
-    }
-  }, [gateway]);
+    const task = (async () => {
+      let walletMismatch = false;
+      try {
+        const wallet = await gateway.authorizedAccount();
+        if (request !== snapshotRequest.current) return;
+        const providerBeforeRead = gateway.selectedProvider();
+        const next = await gateway.read(wallet.account);
+        if (snapshotRef.current && next.blockNumber < snapshotRef.current.blockNumber) {
+          throw new Error(`RPC trả block ${next.blockNumber} cũ hơn snapshot ${snapshotRef.current.blockNumber}. Hãy thử lại.`);
+        }
+        const afterRead = await gateway.authorizedAccount();
+        if (afterRead.account?.toLowerCase() !== wallet.account?.toLowerCase()
+          || afterRead.chainId !== wallet.chainId
+          || gateway.selectedProvider() !== providerBeforeRead) {
+          walletMismatch = true;
+          throw new Error('Provider, account hoặc chain đã đổi khi đọc dữ liệu. Hãy Đọc lại từ chain.');
+        }
+        if (request !== snapshotRequest.current || walletVersion !== walletSyncVersion.current) return;
+        walletRef.current = {account: wallet.account, chainId: wallet.chainId};
+        setAccount(wallet.account);
+        setChainId(wallet.chainId);
+        setWalletDiagnostic(afterRead.diagnostic);
+        setSelectedProvider(providerBeforeRead);
+        setSnapshot(next);
+        completedBlock = next.blockNumber;
+        setSnapshotVerified(true);
+        writeCachedSnapshot(config!, next);
+        onSnapshotReady?.();
+      } catch (cause) {
+        if (request === snapshotRequest.current) {
+          if (walletMismatch && walletVersion === walletSyncVersion.current) clearAccount();
+          if (walletVersion === walletSyncVersion.current) setError(readableError(cause));
+        }
+      } finally {
+        if (request === snapshotRequest.current) setLoading(false);
+        if (import.meta.env.DEV) {
+          const rpcAfter = gateway.rpcDiagnostics?.();
+          console.info('[Sepolia refresh]', {durationMs: Math.round(performance.now() - startedAt),
+            snapshotBlock: completedBlock?.toString(), totalRpcCalls: rpcAfter?.total,
+            criticalRpcCalls: rpcAfter && rpcBefore ? rpcAfter.critical - rpcBefore.critical : undefined,
+            historyRpcCalls: rpcAfter?.history});
+        }
+      }
+    })();
+    const promise = task.finally(() => {
+      if (readPromise.current?.promise === promise) readPromise.current = undefined;
+    });
+    readPromise.current = {gateway, promise};
+    return promise;
+  }, [gateway, clearAccount, config, onSnapshotReady]);
+
+  const syncWallet = useCallback(() => {
+    if (!gateway || reconnecting.current) return Promise.resolve();
+    walletSyncVersion.current += 1;
+    if (walletSyncPromise.current) return walletSyncPromise.current;
+    const task = (async () => {
+      setAccountReading(true);
+      try {
+        while (true) {
+          const version = walletSyncVersion.current;
+          try {
+            const wallet = await gateway.authorizedAccount();
+            if (version !== walletSyncVersion.current) continue;
+            const provider = gateway.selectedProvider();
+            const previous = walletRef.current;
+            const sameAccount = previous.account?.toLowerCase() === wallet.account?.toLowerCase()
+              && previous.chainId === wallet.chainId;
+            if (!sameAccount || snapshotRef.current?.account?.toLowerCase() !== wallet.account?.toLowerCase()) {
+              setSnapshot(current => current ? {...current, ...emptyAccountSnapshot()} : current);
+            }
+            walletRef.current = {account: wallet.account, chainId: wallet.chainId};
+            setAccount(wallet.account);
+            setChainId(wallet.chainId);
+            setWalletDiagnostic(wallet.diagnostic);
+            setSelectedProvider(provider);
+            if (wallet.account && wallet.chainId === config?.chainId && snapshotRef.current
+              && (!sameAccount || snapshotRef.current.account?.toLowerCase() !== wallet.account.toLowerCase())) {
+              const values = await gateway.readAccount(wallet.account, snapshotRef.current.blockNumber);
+              const after = await gateway.authorizedAccount();
+              if (version !== walletSyncVersion.current) continue;
+              if (after.account?.toLowerCase() !== wallet.account.toLowerCase()
+                || after.chainId !== wallet.chainId || gateway.selectedProvider() !== provider) {
+                throw new Error('Account/chain/provider đổi khi đọc số dư. Hãy Đọc lại từ chain.');
+              }
+              setSnapshot(current => current ? {...current, ...values} : current);
+            }
+          } catch (cause) {
+            if (version === walletSyncVersion.current) {
+              clearAccount();
+              setError(readableError(cause));
+            }
+          }
+          if (version === walletSyncVersion.current) break;
+        }
+      } finally {
+        setAccountReading(false);
+      }
+    })();
+    const promise = task.finally(() => {
+      if (walletSyncPromise.current === promise) walletSyncPromise.current = undefined;
+    });
+    walletSyncPromise.current = promise;
+    return promise;
+  }, [gateway, config?.chainId, clearAccount]);
 
   const snapshotBlock = snapshot?.blockNumber;
   useEffect(() => {
-    if (!gateway || snapshotBlock === undefined) return;
+    if (!gateway || snapshotBlock === undefined || !snapshotVerified || historyRetry === 0) return;
     const request = ++historyRequest.current;
     setHistory(undefined);
     setHistoryError('');
     setHistoryLoading(true);
+    const startedAt = performance.now();
+    const rpcBefore = gateway.rpcDiagnostics?.();
     void gateway.readEvents(snapshotBlock)
       .then(page => {
         if (request === historyRequest.current) setHistory({...page, snapshotBlock});
@@ -99,9 +253,15 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
       })
       .finally(() => {
         if (request === historyRequest.current) setHistoryLoading(false);
+        if (import.meta.env.DEV) {
+          const rpcAfter = gateway.rpcDiagnostics?.();
+          console.info('[Sepolia history]', {durationMs: Math.round(performance.now() - startedAt),
+            snapshotBlock: snapshotBlock.toString(), historyRpcCalls: rpcAfter && rpcBefore
+              ? rpcAfter.history - rpcBefore.history : undefined, totalRpcCalls: rpcAfter?.total});
+        }
       });
     return () => { historyRequest.current += 1; };
-  }, [gateway, snapshotBlock, historyRetry]);
+  }, [gateway, snapshotBlock, snapshotVerified, historyRetry]);
 
   const loadOlderEvents = async () => {
     if (!gateway || snapshotBlock === undefined || history?.snapshotBlock !== snapshotBlock
@@ -135,57 +295,97 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
 
   useEffect(() => {
     if (!gateway) return;
-    let cancelled = false;
-    void gateway.authorizedAccount()
-      .then(async wallet => {
-        if (cancelled) return;
-        setAccount(wallet.account);
-        setChainId(wallet.chainId);
-        await refresh(wallet.account);
-      })
-      .catch(cause => {
-        if (!cancelled) setError(readableError(cause));
-      });
-    return () => { cancelled = true; };
-  }, [gateway, refresh]);
+    if (mountedGateway.current !== gateway) {
+      const previousGateway = mountedGateway.current;
+      mountedGateway.current = gateway;
+      snapshotRequest.current += 1;
+      readPromise.current = undefined;
+      walletSyncVersion.current += 1;
+      if (previousGateway) {
+        setSnapshot(readCachedSnapshot(config));
+        setSnapshotVerified(false);
+        clearAccount();
+        setSelectedProvider(undefined);
+        setReconnectDiagnostic(undefined);
+        setBusy(false);
+      }
+    }
+    // StrictMode repeats mount effects in development. refresh() shares the
+    // in-flight read for this gateway, so only one full RPC read is started.
+    void refresh();
+  }, [gateway, refresh, clearAccount, config]);
 
   useEffect(() => {
-    if (!window.ethereum) return;
-    const handleAccounts = (accounts: unknown) => {
-      const next = Array.isArray(accounts) && typeof accounts[0] === 'string'
-        ? accounts[0] as Address
-        : undefined;
-      setAccount(next);
-      void refresh(next);
+    if (!selectedProvider) return;
+    const onChange = (change: WalletProviderChange) => {
+      // Only real provider events may invalidate the signer. Browser focus,
+      // visibility and pageshow do not imply account or chain changes.
+      const current = walletRef.current;
+      const nextAccount = change.kind === 'accountsChanged' && Array.isArray(change.value)
+        ? change.value[0] : undefined;
+      const nextChain = change.kind === 'chainChanged' && typeof change.value === 'string'
+        ? Number.parseInt(change.value, 16) : undefined;
+      const changed = change.kind === 'disconnect'
+        || change.kind === 'accountsChanged' && (typeof nextAccount !== 'string'
+          || nextAccount.toLowerCase() !== current.account?.toLowerCase())
+        || change.kind === 'chainChanged' && (nextChain === undefined || nextChain !== current.chainId);
+      if (changed) {
+        snapshotRequest.current += 1;
+        readPromise.current = undefined;
+        setLoading(false);
+        clearAccount();
+      }
+      const pending = syncWallet();
+      if (changed && !snapshotRef.current) void pending.then(() => refresh());
     };
-    const handleChain = (value: unknown) => {
-      const next = typeof value === 'string' ? Number.parseInt(value, 16) : undefined;
-      setChainId(next);
-      if (next === config?.chainId) void refresh(account);
-    };
-    window.ethereum.on?.('accountsChanged', handleAccounts);
-    window.ethereum.on?.('chainChanged', handleChain);
-    return () => {
-      window.ethereum?.removeListener?.('accountsChanged', handleAccounts);
-      window.ethereum?.removeListener?.('chainChanged', handleChain);
-    };
-  }, [account, config?.chainId, refresh]);
+    return watchProviderChanges(selectedProvider, onChange);
+  }, [selectedProvider, syncWallet, clearAccount, refresh]);
 
   const connect = async () => {
-    if (!gateway) return;
+    if (!gateway || busy || reconnecting.current) return;
+    const attempt = ++reconnectAttempt.current;
+    reconnecting.current = true;
+    snapshotRequest.current += 1;
+    readPromise.current = undefined;
+    walletSyncVersion.current += 1;
+    clearAccount();
+    setBusy(true);
+    setLoading(false);
     setError('');
     setTx({phase: 'idle'});
     try {
-      if (!window.ethereum) throw new WalletUnavailableError();
-      setTx({phase: 'awaiting_signature'});
-      const wallet = await gateway.connect();
+      const wallet = await gateway.connect({
+        previousAccount: account,
+        origin: window.location.origin,
+        onDiagnostic: diagnostic => {
+          if (attempt === reconnectAttempt.current) setReconnectDiagnostic(diagnostic);
+        },
+      });
+      if (attempt !== reconnectAttempt.current) return;
+      walletRef.current = {account: wallet.account, chainId: wallet.chainId};
       setAccount(wallet.account);
       setChainId(wallet.chainId);
+      setWalletDiagnostic(wallet.diagnostic);
+      setSelectedProvider(gateway.selectedProvider());
       setTx({phase: wallet.chainId === config?.chainId ? 'idle' : 'wrong_network'});
-      await refresh(wallet.account);
-    } catch (cause) {
-      setTx({phase: cause instanceof WalletUnavailableError ? 'wallet_unavailable' : isUserRejected(cause) ? 'user_rejected' : 'reverted'});
-      setError(readableError(cause));
+      reconnecting.current = false;
+      if (snapshotRef.current) {
+        // Reconnect changes signer context, not the project terms or history.
+        walletRef.current = {};
+        await syncWallet();
+      } else await refresh();
+    } catch {
+      if (attempt !== reconnectAttempt.current) return;
+      snapshotRequest.current += 1;
+      clearAccount();
+      setLoading(false);
+      // The reconnect diagnostic holds the original provider error/code.
+      // Connection rejection is not a failed contract transaction.
+    } finally {
+      if (attempt === reconnectAttempt.current) {
+        reconnecting.current = false;
+        setBusy(false);
+      }
     }
   };
 
@@ -194,21 +394,21 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
     setError('');
     try {
       await gateway.switchToConfiguredChain();
-      setChainId(config!.chainId);
-      await refresh(account);
+      await syncWallet();
+      if (!snapshotRef.current) await refresh();
     } catch (cause) {
       setError(readableError(cause));
     }
   };
 
   const execute = async (action: ContractAction) => {
-    if (!gateway || !account) return;
+    if (!gateway || !account || tx.phase === 'confirmation_unknown' || tx.phase === 'pending') return;
     setBusy(true);
     setError('');
     setTx({phase: 'idle'});
     try {
       await gateway.execute(account, action, setTx);
-      await refresh(account);
+      await refresh();
     } catch (cause) {
       setError(readableError(cause));
     } finally {
@@ -241,7 +441,7 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
   const isCreator = Boolean(account && snapshot && account.toLowerCase() === snapshot.creator.toLowerCase());
   const isReviewer = Boolean(account && snapshot && account.toLowerCase() === snapshot.reviewer.toLowerCase());
   const milestoneActions = snapshot ? milestoneActionAvailability(snapshot, isCreator, isReviewer) : undefined;
-  const actionDisabled = !account || !correctNetwork || busy || loading || !snapshot
+  const actionDisabled = tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
     || snapshot.account?.toLowerCase() !== account.toLowerCase();
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
 
@@ -252,34 +452,44 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Phase 1 Escrow · {chainLabel(config.chainId)}</h1>
+            <h1 className="text-2xl font-bold">{projectConfig ? 'Project escrow' : 'Phase 1 Escrow'} · {chainLabel(config.chainId)}</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Mọi số dư và trạng thái bên dưới được đọc trực tiếp từ contract, không dùng localStorage.
+              Trạng thái được xác minh từ Sepolia; dữ liệu đã lưu chỉ hiển thị trong lúc đồng bộ.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {!account && <Button onClick={connect} leftIcon={<Wallet className="h-4 w-4" />}>Kết nối ví thật</Button>}
-            {account && !correctNetwork && <Button onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>}
-            <Button variant="outline" onClick={() => refresh(account)} isLoading={loading} leftIcon={<RefreshCw className="h-4 w-4" />}>Đọc lại từ chain</Button>
+            <WalletRecoveryControls account={account} reading={loading} transactionBusy={busy}
+              reconnecting={busy && !!reconnectDiagnostic && !['complete', 'failed'].includes(reconnectDiagnostic.stage)}
+              onReconnect={() => { void connect(); }} onRefresh={() => { void refresh(); }} />
+            {account && !correctNetwork && <Button disabled={busy} onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>}
           </div>
         </div>
 
         <div className="mt-5 grid gap-3 md:grid-cols-3">
-          <Info label="Wallet" value={account ? truncateAddress(account, 8, 6) : 'Chưa kết nối'} />
+          <Info label="Wallet" value={<span className="break-all font-mono text-xs">{account ?? 'Chưa kết nối'}</span>} />
           <Info label="Network" value={chainId ? `${chainId}${correctNetwork ? ` · ${chainLabel(config.chainId)}` : ' · Sai mạng'}` : 'Chưa xác định'} danger={Boolean(chainId && !correctNetwork)} />
           <Info label="Transaction" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network' || tx.phase === 'wallet_unavailable'} />
         </div>
+        {walletDiagnostic && <p className="mt-2 break-all text-xs text-slate-500">Provider: {walletDiagnostic.providerLabel} ({walletDiagnostic.providerSource}){walletDiagnostic.providerUuid ? ` · ${walletDiagnostic.providerUuid}` : ''} · {walletDiagnostic.candidateCount} candidate(s)</p>}
+        <p role="status" className="mt-2 text-xs text-slate-500">{loading
+          ? 'Đang đồng bộ với Sepolia…'
+          : error && snapshot ? `Live Sepolia unavailable · cached read through block ${snapshot.blockNumber} · actions disabled`
+            : snapshotVerified && snapshot ? `Live from Sepolia · block ${snapshot.blockNumber}`
+              : snapshot ? `Dữ liệu đã lưu · block ${snapshot.blockNumber} · đang xác minh` : 'Đang chờ snapshot từ chain'}</p>
+        {accountReading && <p role="status" className="mt-2 text-xs text-slate-500">Đang kiểm tra account và chain của ví…</p>}
+        <WalletReconnectStatus diagnostic={reconnectDiagnostic} />
+        {account && snapshot && account.toLowerCase() !== snapshot.reviewer.toLowerCase() && <p role="status" className="mt-2 text-sm text-amber-700">Ví đang kết nối khác Reviewer {snapshot.reviewer}. Kiểm tra account trong MetaMask trước khi ký.</p>}
         {tx.hash && config.chainId === SEPOLIA_CHAIN_ID && (
           <a className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">
             Xem transaction thật <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
         {tx.hash && config.chainId !== SEPOLIA_CHAIN_ID && <p className="mt-3 break-all text-xs">Local transaction: {tx.hash}</p>}
-        {error && <div className="mt-4 flex gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle className="h-5 w-5 shrink-0" />{error}</div>}
+        {error && <div className="mt-4 flex items-center gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"><AlertCircle className="h-5 w-5 shrink-0" />{error}<Button variant="outline" onClick={() => { void refresh(); }}>Thử lại</Button></div>}
       </section>
 
       {loading && !snapshot ? (
-        <div className="flex min-h-48 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-teal-600" /></div>
+        <ProjectSkeleton />
       ) : snapshot && (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -301,10 +511,10 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
             </Panel>
 
             <Panel title="Ví đang kết nối">
-              <Info label={`${chainLabel(config.chainId)} ETH`} value={`${Number(formatEther(snapshot.accountEthBalance)).toFixed(5)} ETH`} />
-              <Info label="MockUSDC" value={`${token(snapshot.accountTokenBalance)} mUSDC`} />
-              <Info label="Allowance" value={`${token(snapshot.accountAllowance)} mUSDC`} />
-              <Info label="Contribution" value={`${token(snapshot.accountContribution)} mUSDC`} />
+              <Info label={`${chainLabel(config.chainId)} ETH`} value={account ? `${Number(formatEther(snapshot.accountEthBalance)).toFixed(5)} ETH` : '—'} />
+              <Info label="MockUSDC" value={account ? `${token(snapshot.accountTokenBalance)} mUSDC` : '—'} />
+              <Info label="Allowance" value={account ? `${token(snapshot.accountAllowance)} mUSDC` : '—'} />
+              <Info label="Contribution" value={account ? `${token(snapshot.accountContribution)} mUSDC` : '—'} />
               <Info label="Vai trò" value={isCreator ? 'Creator' : isReviewer ? 'Reviewer' : account ? 'Contributor / permissionless caller' : 'Read-only'} />
             </Panel>
           </section>
@@ -341,15 +551,26 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
                   <Info label="Submission deadline" value={date(currentMilestone.submissionDeadline)} />
                   <Info label="Review deadline" value={date(currentMilestone.reviewDeadline)} />
                 </div>
+                <Input key={`${config.escrowAddress}:${snapshot.currentMilestoneId}`} type="file" label="Nạp file evidence gốc (UTF-8)" accept=".md,.txt,.json,text/plain,text/markdown,application/json" disabled={busy}
+                  onChange={event => { void loadEvidenceFile(event.target.files?.[0]); }} />
+                {evidenceFileError && <p role="alert" className="text-sm text-rose-500">{evidenceFileError}</p>}
+                {evidenceFile && (
+                  <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">
+                    <div><strong>File:</strong> {evidenceFile.name} · <strong>Bytes:</strong> {evidenceFile.byteLength}</div>
+                    <div className="mt-1 break-all font-mono"><strong>Keccak-256:</strong> {evidenceFile.hash}</div>
+                    <p className="mt-2">Hash được tính từ bytes gốc của file. Đối chiếu hash và URI với bản đã công bố trước khi ký.</p>
+                  </div>
+                )}
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <Textarea label="Nội dung evidence để hash trong trình duyệt" value={evidenceContent} onChange={event => setEvidenceContent(event.target.value)} rows={3} />
+                  <Textarea label="Nội dung file evidence (chỉ đọc)" value={evidenceFile?.preview ?? ''} readOnly rows={5}
+                    helperText="Nạp file gốc để giữ nguyên xuống dòng và nội dung; không gõ hoặc sửa report trong ô này." />
                   <Input label="Evidence URI" value={evidenceURI} onChange={event => setEvidenceURI(event.target.value)} placeholder="ipfs://... hoặc https://..." />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceContent.trim() || !evidenceURI.trim()} onClick={() => execute({
+                  <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceFile || !evidenceURI.trim()} onClick={() => evidenceFile && execute({
                     kind: 'submitEvidence',
                     milestoneId: snapshot.currentMilestoneId,
-                    evidenceHash: keccak256(toBytes(evidenceContent)),
+                    evidenceHash: evidenceFile.hash,
                     evidenceURI: evidenceURI.trim(),
                   })}>Submit evidence</Button>
                   <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>
@@ -379,6 +600,8 @@ export function SepoliaEscrowPage({projectConfig}: {projectConfig?: OnchainConfi
           </Panel>
 
           <Panel title="Lịch sử on-chain">
+            <p className="mb-3 text-xs text-amber-700">Recent events may be partial · RPC history loads only on request, in bounded block ranges.</p>
+            {!history && !historyLoading && !historyError && <Button variant="outline" disabled={!snapshotVerified} onClick={() => setHistoryRetry(v => v + 1)}>Load recent Sepolia events</Button>}
             {history?.snapshotBlock === snapshot.blockNumber && (
               <p className="mb-3 text-xs text-slate-500">Đã đọc block {history.fromBlock.toString()}–{history.toBlock.toString()}.</p>
             )}
@@ -445,6 +668,19 @@ function ModeBanner({chainId = SEPOLIA_CHAIN_ID}: {chainId?: number}) {
 
 function Panel({title, children}: {title: string; children: React.ReactNode}) {
   return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><h2 className="mb-4 text-lg font-bold">{title}</h2>{children}</section>;
+}
+
+function ProjectSkeleton() {
+  return <div aria-label="Đang tải dữ liệu dự án" className="space-y-6 animate-pulse">
+    <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({length: 5}, (_, index) => <div key={index} className="h-28 rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />)}
+    </section>
+    <section className="grid gap-6 lg:grid-cols-2">
+      {[0, 1].map(index => <div key={index} className="h-72 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />)}
+    </section>
+    <section className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
+    <section className="h-96 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
+  </div>;
 }
 
 function Metric({label, value}: {label: string; value: string}) {

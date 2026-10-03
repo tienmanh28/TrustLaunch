@@ -1,0 +1,306 @@
+// @vitest-environment happy-dom
+import React, {StrictMode, act} from 'react';
+import {createRoot, type Root} from 'react-dom/client';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {Address} from 'viem';
+import type {OnchainSnapshot} from '../../blockchain/types';
+import type {SepoliaGateway} from '../../blockchain/gateway';
+import {SepoliaEscrowPage} from './SepoliaEscrowPage';
+
+const mocks = vi.hoisted(() => ({gateway: undefined as unknown}));
+vi.mock('../../blockchain/gateway', async importOriginal => ({
+  ...await importOriginal<typeof import('../../blockchain/gateway')>(),
+  SepoliaGateway: class { constructor() { return mocks.gateway as SepoliaGateway; } },
+}));
+
+const creator = '0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce' as Address;
+const reviewer = '0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69' as Address;
+const escrow = '0x4358D56F29aEDb5Ddb630669D830594E16d54F51' as Address;
+const token = '0xB6e887c91aEE5bF543545ccdF2Df717844ECd609' as Address;
+const config = {chainId: 11155111 as const, mockUSDCAddress: token, escrowAddress: escrow,
+  escrowDeploymentBlock: 11793704n, rpcUrl: 'http://127.0.0.1:3000/api/sepolia-rpc'};
+
+function snapshot(account: Address | undefined, blockNumber: bigint): OnchainSnapshot {
+  return {
+    blockNumber, blockTimestamp: 1790594208n, creator, reviewer, fundingToken: token,
+    fundingGoal: 1000000000n, fundingDeadline: 1791244800n, reviewPeriod: 172800n, retryPeriod: 259200n,
+    projectState: 1, currentMilestoneId: 0n, totalContributed: 1000000000n,
+    totalReleaseCredited: 0n, creatorWithdrawable: 0n, totalCreatorWithdrawn: 0n,
+    remainingRefundPool: 0n, totalRefunded: 0n,
+    milestones: [
+      {allocation: 300000000n, submissionDeadline: 1792454400n, reviewDeadline: 1790728296n,
+        retryDeadline: 0n, rejectionCount: 0, criteriaHash: `0x${'1'.repeat(64)}`,
+        evidenceHash: `0x${'2'.repeat(64)}`, evidenceURI: 'ipfs://report', state: 3},
+      {allocation: 700000000n, submissionDeadline: 0n, reviewDeadline: 0n,
+        retryDeadline: 0n, rejectionCount: 0, criteriaHash: `0x${'3'.repeat(64)}`,
+        evidenceHash: `0x${'0'.repeat(64)}`, evidenceURI: '', state: 0},
+    ],
+    account, accountEthBalance: account === reviewer ? 52_000_000_000_000_000n : 43_000_000_000_000_000n,
+    accountTokenBalance: account === creator ? 900_000_000n : 0n,
+    accountAllowance: 0n, accountContribution: account === reviewer ? 1000000000n : 0n,
+    accountRefundClaimed: false,
+  };
+}
+
+type WalletEvent = 'accountsChanged' | 'chainChanged' | 'disconnect';
+function harness() {
+  let currentAccount: Address | undefined = creator;
+  let currentChain = 11155111;
+  let block = 11800190n;
+  const listeners = new Map<WalletEvent, Set<(value: unknown) => void>>();
+  const request = vi.fn(async ({method}: {method: string}) => {
+    if (method === 'eth_requestAccounts') return currentAccount ? [currentAccount] : [];
+    if (method === 'eth_accounts') return currentAccount ? [currentAccount] : [];
+    if (method === 'eth_chainId') return `0x${currentChain.toString(16)}`;
+    throw Error(`Unexpected ${method}`);
+  });
+  const provider = {
+    request,
+    on: (event: WalletEvent, listener: (value: unknown) => void) => {
+      const set = listeners.get(event) ?? new Set(); set.add(listener); listeners.set(event, set);
+    },
+    removeListener: (event: WalletEvent, listener: (value: unknown) => void) => listeners.get(event)?.delete(listener),
+  };
+  const diagnostic = () => ({expectedChainId: 11155111, detectedChainId: currentChain,
+    account: currentAccount, providerLabel: 'MetaMask', providerSource: 'eip6963',
+    providerUuid: 'selected-provider', candidateCount: 1});
+  const gateway = {
+    selectedProvider: vi.fn(() => provider),
+    authorizedAccount: vi.fn(async () => ({account: currentAccount, chainId: currentChain, diagnostic: diagnostic()})),
+    read: vi.fn(async (account?: Address) => snapshot(account, block)),
+    readAccount: vi.fn(async (account: Address) => {
+      const value = snapshot(account, block);
+      return {account: value.account, accountEthBalance: value.accountEthBalance,
+        accountTokenBalance: value.accountTokenBalance, accountAllowance: value.accountAllowance,
+        accountContribution: value.accountContribution, accountRefundClaimed: value.accountRefundClaimed};
+    }),
+    readEvents: vi.fn(async (snapshotBlock: bigint) => ({events: [], fromBlock: snapshotBlock,
+      toBlock: snapshotBlock, nextToBlock: undefined})),
+    connect: vi.fn(async ({onDiagnostic}: {onDiagnostic?: (value: unknown) => void}) => {
+      const result = await provider.request({method: 'eth_requestAccounts'});
+      onDiagnostic?.({stage: 'complete', requestStatus: 'resolved', returnedAccounts: result,
+        readbackAccounts: result, startedAt: '2026-09-28T00:00:00Z', elapsedMs: 1,
+        provider: {label: 'MetaMask', source: 'eip6963', uuid: 'selected-provider', candidateCount: 1}});
+      return {account: result[0], chainId: currentChain, diagnostic: diagnostic()};
+    }),
+    execute: vi.fn(),
+    switchToConfiguredChain: vi.fn(),
+  };
+  return {gateway, provider, request,
+    setAccount: (account: Address) => { currentAccount = account; },
+    setChain: (chain: number) => { currentChain = chain; },
+    setBlock: (number: bigint) => { block = number; },
+    emit: (event: WalletEvent, value: unknown) => { for (const listener of listeners.get(event) ?? []) listener(value); },
+  };
+}
+
+let root: Root;
+let view: ReturnType<typeof harness>;
+
+function value(label: string) {
+  const labelNode = [...document.querySelectorAll('span, div')].find(node => node.textContent === label);
+  return labelNode?.nextElementSibling?.textContent;
+}
+function button(label: string) {
+  const item = [...document.querySelectorAll('button')].find(node => node.textContent?.includes(label));
+  if (!item) throw Error(`Missing button: ${label}`);
+  return item;
+}
+async function click(label: string) {
+  await act(async () => { button(label).dispatchEvent(new MouseEvent('click', {bubbles: true})); });
+}
+
+beforeEach(async () => {
+  Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  sessionStorage.clear();
+  view = harness();
+  mocks.gateway = view.gateway;
+  document.body.innerHTML = '<div id="root"></div>';
+  root = createRoot(document.getElementById('root')!);
+  await act(async () => { root.render(<StrictMode><SepoliaEscrowPage projectConfig={config} /></StrictMode>); });
+});
+
+afterEach(async () => {
+  await act(async () => { root.unmount(); });
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+});
+
+describe('Sepolia project escrow lifecycle', () => {
+  it('deduplicates StrictMode initial effects and ignores focus/blur/pageshow/MetaMask window changes', async () => {
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    const initialHistory = view.gateway.readEvents.mock.calls.length;
+    const initialWalletReads = view.gateway.authorizedAccount.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event('blur'));
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('pageshow'));
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.readEvents).toHaveBeenCalledTimes(initialHistory);
+    expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(document.body.textContent).not.toContain('Đang đồng bộ với Sepolia…');
+    expect(view.request).not.toHaveBeenCalled();
+  });
+
+  it('ignores hidden → visible bursts without duplicate RPC or clearing the project', async () => {
+    const initialWalletReads = view.gateway.authorizedAccount.mock.calls.length;
+    await act(async () => {
+      Object.defineProperty(document, 'visibilityState', {configurable: true, value: 'hidden'});
+      document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'visibilityState', {configurable: true, value: 'visible'});
+      document.dispatchEvent(new Event('visibilitychange'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
+    expect(value('Snapshot block')).toBe('11800190');
+  });
+
+  it('retains unknown-confirmation hash and blocks resending even after a fresh manual read', async () => {
+    const hash = `0x${'f'.repeat(64)}`;
+    view.gateway.execute.mockImplementation(async (_account, _action, onUpdate) => {
+      onUpdate({phase:'confirmation_unknown',hash}); throw new Error('receipt RPC timeout');
+    });
+    await click('Finalize');
+    expect(view.gateway.execute).toHaveBeenCalledTimes(1);
+    expect(document.querySelector(`a[href="https://sepolia.etherscan.io/tx/${hash}"]`)).not.toBeNull();
+    await click('Đọc lại từ chain');
+    expect(button('Finalize').disabled).toBe(true);
+    await click('Finalize');
+    expect(view.gateway.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads bounded recent history only after the visitor requests it', async () => {
+    expect(view.gateway.readEvents).not.toHaveBeenCalled();
+    await act(async () => { button('Load recent Sepolia events').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
+    expect(view.gateway.readEvents).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).toContain('Recent events may be partial');
+  });
+
+  it('updates Reviewer/Creator account metrics on accountsChanged without a full project read', async () => {
+    view.setAccount(reviewer);
+    await act(async () => { view.emit('accountsChanged', [reviewer]); });
+    expect(value('Vai trò')).toBe('Reviewer');
+    expect(value('Contribution')).toContain('1.000');
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
+    view.setAccount(creator);
+    await act(async () => { view.emit('accountsChanged', [creator]); });
+    expect(value('Vai trò')).toBe('Creator');
+    expect(view.gateway.readAccount).toHaveBeenCalledTimes(2);
+    expect(view.gateway.readEvents).not.toHaveBeenCalled();
+    expect(view.request).not.toHaveBeenCalled();
+  });
+
+  it('validates chainChanged and keeps project snapshot while disabling actions on wrong chain', async () => {
+    view.setChain(1);
+    await act(async () => { view.emit('chainChanged', '0x1'); });
+    expect(value('Network')).toContain('Sai mạng');
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.readAccount).not.toHaveBeenCalled();
+    view.setChain(11155111);
+    await act(async () => { view.emit('chainChanged', '0xaa36a7'); });
+    expect(value('Network')).toContain('Sepolia');
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('manual read keeps old project visible and deduplicates concurrent full reads', async () => {
+    let resolve!: (snapshot: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    await act(async () => {
+      button('Đọc lại từ chain').dispatchEvent(new MouseEvent('click', {bubbles: true}));
+      button('Đọc lại từ chain').dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    });
+    expect(view.gateway.read).toHaveBeenCalledTimes(2);
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
+    await act(async () => { resolve(snapshot(creator, 11800210n)); });
+    expect(value('Snapshot block')).toBe('11800210');
+    expect(view.gateway.readEvents).not.toHaveBeenCalled();
+  });
+
+  it('shows a cached snapshot immediately on remount but waits for fresh chain verification', async () => {
+    expect(value('Snapshot block')).toBe('11800190');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root')!);
+    let resolve!: (value: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    await act(async () => { root.render(<SepoliaEscrowPage projectConfig={config} />); });
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
+    expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).toBeNull();
+    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+    await act(async () => { resolve(snapshot(creator, 11800220n)); });
+    expect(value('Snapshot block')).toBe('11800220');
+    expect(document.body.textContent).toContain('Live from Sepolia · block 11800220');
+  });
+
+  it('uses a stable skeleton on a first visit without cached project data', async () => {
+    await act(async () => { root.unmount(); });
+    sessionStorage.clear();
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root')!);
+    let resolve!: (value: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    await act(async () => { root.render(<SepoliaEscrowPage projectConfig={config} />); });
+    expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).not.toBeNull();
+    expect(document.querySelector('.animate-spin.text-teal-600')).toBeNull();
+    await act(async () => { resolve(snapshot(creator, 11800240n)); });
+    expect(value('Snapshot block')).toBe('11800240');
+  });
+
+  it('keeps the last good snapshot and shows a retry when refresh fails', async () => {
+    view.gateway.read.mockRejectedValueOnce(new Error('RPC unavailable'));
+    await click('Đọc lại từ chain');
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(document.body.textContent).toContain('Live Sepolia unavailable · cached read through block 11800190 · actions disabled');
+    expect(button('Thử lại')).toBeTruthy();
+    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+    view.setBlock(11800230n);
+    await click('Thử lại');
+    expect(value('Snapshot block')).toBe('11800230');
+    expect(document.body.textContent).toContain('Live from Sepolia · block 11800230');
+  });
+
+  it('does not replace a newer snapshot with a lagging RPC block', async () => {
+    view.setBlock(11800180n);
+    await click('Đọc lại từ chain');
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(document.body.textContent).toContain('RPC trả block 11800180 cũ hơn snapshot 11800190');
+    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+  });
+
+  it('drops an older full response after accountChanged invalidates it and a new manual read finishes', async () => {
+    let resolveOld!: (snapshot: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolveOld = done; }));
+    await act(async () => { button('Đọc lại từ chain').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
+    view.setAccount(reviewer);
+    await act(async () => { view.emit('accountsChanged', [reviewer]); });
+    view.setBlock(11800220n);
+    await click('Đọc lại từ chain');
+    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Vai trò')).toBe('Reviewer');
+    await act(async () => { resolveOld(snapshot(creator, 11800195n)); });
+    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Vai trò')).toBe('Reviewer');
+    expect(view.gateway.read).toHaveBeenCalledTimes(3);
+  });
+
+  it('reconnects explicitly through the selected EIP-6963 provider without clearing the project', async () => {
+    view.setAccount(reviewer);
+    await click('Kết nối lại MetaMask');
+    expect(view.gateway.connect).toHaveBeenCalledTimes(1);
+    expect(view.request).toHaveBeenCalledWith({method: 'eth_requestAccounts'});
+    expect(view.request).toHaveBeenCalledTimes(1);
+    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Vai trò')).toBe('Reviewer');
+    expect(view.gateway.read).toHaveBeenCalledTimes(1);
+    expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
+  });
+});

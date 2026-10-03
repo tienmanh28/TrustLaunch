@@ -1,97 +1,54 @@
 import {describe, expect, it, vi} from 'vitest';
-import {discoverProjects, indexedActivity} from './readModel';
+import {readFileSync} from 'node:fs';
+import {discoverProjects, indexedActivity, boundedMap} from './readModel';
 import {RegistryGateway} from './registryGateway';
-
-const registryAddress = `0x${'1'.repeat(40)}` as const;
-const tokenAddress = `0x${'2'.repeat(40)}` as const;
-const escrowAddress = `0x${'3'.repeat(40)}` as const;
-const creator = `0x${'4'.repeat(40)}` as const;
-const projectId = `0x${'5'.repeat(64)}` as const;
-const tx = `0x${'6'.repeat(64)}` as const;
-const config = {chainId: 11155111 as const, registryAddress, registryDeploymentBlock: 10n, mockUSDCAddress: tokenAddress};
-function gateway() {
-  const value = new RegistryGateway(config);
-  vi.spyOn(value, 'listProjectIds').mockResolvedValue({projectIds: [projectId], total: 1n, snapshotBlock: 100n});
-  vi.spyOn(value, 'readProject').mockResolvedValue({projectId, creator, escrow: escrowAddress,
-    slugHash: projectId, metadataHash: projectId, metadataURI: 'https://example.test/a', snapshotBlock: 100n});
-  return value;
-}
-function payload(overrides: Record<string, unknown> = {}) {
-  return {schemaVersion: 1, chainId: 11155111, registry: registryAddress, indexedBlock: '99', total: 1,
-    projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: projectId,
-      metadata_uri: 'https://example.test/a', block_number: 20}], ...overrides};
-}
-const respond = (body: unknown) => vi.fn(async () => ({ok: true, json: async () => body})) as unknown as typeof fetch;
-
-describe('read-model discovery boundary', () => {
-  it('uses indexed discovery after validating identity, IDs and Registry records', async () => {
-    const rpc = gateway();
-    const result = await discoverProjects(rpc, 0n, respond(payload()));
-    expect(result.source).toBe('indexer');
-    expect(result.projects[0].escrow).toBe(escrowAddress);
-    expect(rpc.listProjectIds).toHaveBeenCalledWith(0n);
-    expect(rpc.readProject).toHaveBeenCalledWith(projectId);
+import {decodeSnapshot, validateSnapshot} from './historicalSnapshot';
+import manifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
+const config = {chainId: 11155111 as const, registryAddress: manifest.registry.address as `0x${string}`,
+  registryDeploymentBlock: BigInt(manifest.registry.blockNumber), mockUSDCAddress: manifest.fundingToken as `0x${string}`};
+const bytes = readFileSync(new URL('../../public/historical/sepolia-v1.json', import.meta.url), 'utf8');
+const snapshot = validateSnapshot(decodeSnapshot(bytes), config);
+const respond = (text = bytes) => vi.fn(async () => ({ok: true, text: async () => text})) as unknown as typeof fetch;
+function gateway() { return new RegistryGateway(config); }
+describe('static historical/live discovery boundary', () => {
+  it('Registry is authoritative even when snapshot has fewer projects (Project C)', async () => {
+    const rpc = gateway(); const extra = `0x${'a'.repeat(64)}` as const;
+    vi.spyOn(rpc, 'listProjectIds').mockResolvedValue({projectIds: [...snapshot.projects.map(p=>p.record.projectId),extra], total: 3n, snapshotBlock: snapshot.throughBlock + 1n});
+    const fetcher = respond();
+    const result = await discoverProjects(rpc, 0n, fetcher);
+    expect(result.source).toBe('rpc'); expect(result.page.projectIds).toContain(extra);
+    expect(fetcher).toHaveBeenCalledWith('/historical/sepolia-v1.json', expect.anything());
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
-  it('falls back when count matches but indexer ID or record differs from Registry', async () => {
-    const wrongId = `0x${'a'.repeat(64)}`;
-    for (const indexed of [
-      payload({projects: [{project_id: wrongId, creator, escrow: escrowAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
-      payload({projects: [{project_id: projectId, creator, escrow: tokenAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
-      payload({projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: wrongId, metadata_uri: 'https://example.test/a', block_number: 20}]}),
-      payload({projects: [{project_id: projectId, creator, escrow: escrowAddress, metadata_hash: projectId, metadata_uri: 'https://example.test/tampered', block_number: 20}]}),
-    ]) {
-      const result = await discoverProjects(gateway(), 0n, respond(indexed));
-      expect(result.source).toBe('rpc');
-      expect(result.page.projectIds).toEqual([projectId]);
-      expect(result.notice).toMatch(/khác Registry/);
-    }
+  it('manual refresh and return-to-list read Registry again without snapshot/redeploy/indexer', async () => {
+    const rpc = gateway(); const list = vi.spyOn(rpc, 'listProjectIds')
+      .mockResolvedValueOnce({projectIds: [], total: 0n, snapshotBlock: 100n})
+      .mockResolvedValue({projectIds: [snapshot.projects[0].record.projectId], total: 1n, snapshotBlock: 101n});
+    await discoverProjects(rpc, 0n, respond());
+    expect((await discoverProjects(rpc, 0n, respond())).page.total).toBe(1n);
+    expect(list).toHaveBeenCalledTimes(2);
   });
-  it('falls back to RPC if indexer is absent, wrong-chain, or behind', async () => {
-    for (const fetcher of [vi.fn(async () => {throw new Error('offline');}) as unknown as typeof fetch,
-      respond(payload({chainId: 31337})), respond(payload({total: 0, projects: []}))]) {
-      const rpc = gateway();
-      const result = await discoverProjects(rpc, 0n, fetcher);
-      expect(result.source).toBe('rpc');
-      expect(result.page.projectIds).toEqual([projectId]);
-    }
+  it('shows explicitly historical discovery when both live providers are unavailable', async () => {
+    const rpc = gateway(); vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('timeout'));
+    const result = await discoverProjects(rpc, 0n, respond());
+    expect(result.source).toBe('snapshot'); expect(result.page.total).toBe(2n);
+    expect(result.notice).toContain('Live Sepolia unavailable');
   });
-  it('rejects indexer project rows outside the indexed block range', async () => {
-    for (const blockNumber of [9, 100]) {
-      const indexed = payload({projects: [{project_id: projectId, creator, escrow: escrowAddress,
-        metadata_hash: projectId, metadata_uri: 'https://example.test/a', block_number: blockNumber}]});
-      const result = await discoverProjects(gateway(), 0n, respond(indexed));
-      expect(result.source).toBe('rpc');
-    }
+  it('fails closed for tampered snapshot when live fails', async () => {
+    const rpc = gateway(); vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('timeout'));
+    await expect(discoverProjects(rpc, 0n, respond(bytes + ' '))).rejects.toThrow('timeout');
   });
-  it('labels indexer data unverified when RPC is unavailable', async () => {
-    const rpc = gateway();
-    vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('RPC timeout'));
-    const result = await discoverProjects(rpc, 0n, respond(payload()));
-    expect(result.source).toBe('indexer-unverified');
-    expect(result.notice).toMatch(/RPC đang lỗi/);
+  it('loads historical activity without RPC and labels projects absent from snapshot', async () => {
+    const result = await indexedActivity(config, snapshot.projects[0].record.projectId, respond());
+    expect(result.indexedBlock).toBe(snapshot.throughBlock); expect(result.afterSnapshot).toBe(false);
+    expect(result.items.length).toBeGreaterThan(0);
+    expect((await indexedActivity(config, `0x${'a'.repeat(64)}`, respond())).afterSnapshot).toBe(true);
   });
-  it('does not invent data when both indexer and RPC fail', async () => {
-    const rpc = gateway();
-    vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('RPC timeout'));
-    await expect(discoverProjects(rpc, 0n, vi.fn(async () => {throw new Error('offline');}) as unknown as typeof fetch))
-      .rejects.toThrow('RPC timeout');
-  });
-  it('rejects activity for another project', async () => {
-    const activity = [{tx_hash: tx, log_index: 1, block_number: 20, event_name: 'ProjectCreated', args_json: '{}'}];
-    await expect(indexedActivity(config, projectId, respond({...payload(), projectId: `0x${'a'.repeat(64)}`, activity})))
-      .rejects.toThrow(/không khớp project/);
-    await expect(indexedActivity(config, projectId, respond({...payload(), projectId, activity})))
-      .resolves.toMatchObject({items: [{txHash: tx, eventName: 'ProjectCreated'}], indexedBlock: 99n});
-  });
-  it('rejects impossible, unknown or duplicate indexed activity rows', async () => {
-    const valid = {tx_hash: tx, log_index: 1, block_number: 20, event_name: 'ProjectCreated', args_json: '{}'};
-    for (const activity of [
-      [{...valid, block_number: 100}],
-      [{...valid, block_number: 9}],
-      [{...valid, event_name: 'FakeTransfer'}],
-      [valid, valid],
-    ]) {
-      await expect(indexedActivity(config, projectId, respond({...payload(), projectId, activity}))).rejects.toThrow();
-    }
+  it('bounds read concurrency while preserving ordering', async () => {
+    let active = 0; let max = 0;
+    const result = await boundedMap([0,1,2,3,4,5], 2, async n => {
+      active++; max = Math.max(max, active); await new Promise(resolve => setTimeout(resolve, 1)); active--; return n;
+    });
+    expect(max).toBe(2); expect(result).toEqual([0,1,2,3,4,5]);
   });
 });

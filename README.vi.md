@@ -6,7 +6,7 @@
 
 TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
 
-> **Trạng thái hiện tại:** Demo Mode vẫn xem được không cần ví. Phase 1 contracts và Sepolia Mode riêng dùng viem đã được triển khai local. Trên Sepolia, nhánh thành công đã đi qua hai milestone với 12 receipt được kiểm tra; escrow riêng cho nhánh hoàn tiền đã nhận 100/1.000 mUSDC, mở refund sau deadline và trả lại đủ 100 mUSDC. Một phép gọi chỉ-đọc từ cùng contributor đã xác nhận claim lần hai bị từ chối. Bằng chứng tải lại trang sau claim và một số kiểm tra trình duyệt khác vẫn thiếu, nên Phase 1 chưa hoàn thành. Registry/factory Phase 2 mới được kiểm thử local và chưa deploy.
+> **Trạng thái hiện tại (2026-09-28):** Phase 1 **PASS / đã nghiệm thu** theo [báo cáo 11 tiêu chí](./docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md). Phase 2 **đang triển khai, chưa nghiệm thu**: Registry Sepolia và hai Project [A](./docs/PHASE2_PROJECT_A_SEPOLIA_RECEIPT_2026-09-27.vi.md)/[B](./docs/PHASE2_PROJECT_B_SEPOLIA_RECEIPT_2026-09-27.vi.md) có receipt/state PASS; browser Reload A/B functional PASS, hai metadata và hai report B public exact bytes/hash PASS. [Account mismatch](./docs/PHASE2_WALLET_ACCOUNT_MISMATCH_2026-09-28.vi.md) đã sửa/browser recheck PASS. [Faucet receipt](./docs/PHASE2_PROJECT_B_FAUCET_RECEIPT_2026-09-28.vi.md) on-chain/indexer PASS: reviewer nhận 1.000 mUSDC, escrow/allowance không đổi; browser Reload A/B sau faucet và [read-only Approve gate](./docs/PHASE2_PROJECT_B_APPROVE_SIGNING_GATE_2026-09-28.vi.md) nay PASS. [Approve receipt](./docs/PHASE2_PROJECT_B_APPROVE_RECEIPT_2026-09-28.vi.md) nay PASS cho đúng escrow B/1.000 mUSDC, token và accounting chưa chuyển. [Contribution B](./docs/PHASE2_PROJECT_B_CONTRIBUTE_UNPLANNED_RECEIPT_2026-09-28.vi.md) đã mined trước checkpoint ký dự kiến: escrow B nhận đúng 1.000 mUSDC, vẫn Funding; A on-chain không đổi, B browser và local indexer khớp. A browser Reload sau contribution đã khớp RPC; user đã xác nhận tự ký Contribute; [Activate read-only preflight](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS nhưng [Creator browser/final RPC gate](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS, một Activate do user ký là bước kế; receipt/post-state còn chờ; financial E2E chưa hoàn tất. Hosted indexer và public financial E2E còn thiếu. Demo Mode vẫn xem được không cần ví. Phase 3–6 chưa triển khai.
 
 ## Vì sao có TrustLaunch?
 
@@ -34,7 +34,9 @@ Blockchain được dự kiến sử dụng cho custody, accounting, authorizati
 - Sepolia Mode riêng với injected wallet, kiểm tra mạng, contract reads, transaction simulation, receipt tracking, explorer link và toàn bộ Phase 1 write action;
 - frontend risk tests cho sai mạng, từ chối ký, receipt reverted, thứ tự approve và fresh read sau reload.
 - deployment preflight/smoke automation local và GitHub Actions CI cho frontend cùng contracts.
-- `ProjectRegistry` Phase 2 chạy local, tạo escrow độc lập với ID xác định theo creator và slug, kèm Foundry tests.
+- `ProjectRegistry` Phase 2 đã deploy lên Sepolia, tạo escrow độc lập với ID xác định theo creator và slug, kèm Foundry tests; Project A và B đã tạo và xác minh on-chain.
+- Phase 1 đã qua nghiệm thu Sepolia cho success/refund, kiểm tra runtime bytecode và trạng thái sau Reload; các ảnh UI trung gian lịch sử và source verification trên explorer vẫn là giới hạn của bằng chứng.
+- Phase 2 có route `/sepolia/projects`, `/sepolia/projects/:projectId` và `/sepolia/create`, form tạo dự án, kiểm tra metadata hash, read model SQLite/API cùng RPC fallback; luồng hai dự án và replay đã kiểm chứng trên Anvil.
 
 ### Mock hoặc mô phỏng
 
@@ -46,27 +48,23 @@ Catalog đa dự án và dashboard hiện có vẫn thuộc Demo Mode. Trong cá
 - evidence submission, milestone voting, release, termination và refund;
 - contract address, transaction hash, event, explorer link và transaction history.
 
-### Đã triển khai local, chưa kiểm chứng trên Sepolia
+### Phase 2 đã triển khai local, chưa nghiệm thu trên Sepolia
 
-- all-or-nothing ERC-20 funding với actual-received accounting;
-- creator, designated reviewer, milestone allocation, criteria hash và deadline bất biến;
-- evidence submission tuần tự, approve/reject, một lần retry và permissionless timeout processing;
-- pull-based creator withdrawal và pro-rata refund của phần escrow chưa release;
-- custom error, lifecycle event, safe token call và reentrancy guard.
-- xuất deployment manifest/ABI từ Foundry broadcast receipt thật;
-- frontend flow cho faucet, approve, contribute, activate, evidence, approve/reject, timeout, finalize, withdraw và refund.
-- registry/factory contract của Phase 2; create-project UI, deployment, metadata storage và indexer chưa triển khai.
+- `ProjectRegistry` deploy escrow độc lập; builder, ABI, form, receipt verification, danh sách và direct link đã được kiểm tra trên Anvil;
+- metadata JSON có hash theo byte, local upload/readback cho Anvil và kiểm tra nội dung từ HTTPS/IPFS; hai file canonical Sepolia đã xác minh exact bytes/hash qua Pinata và Filebase với mapping A/B được xác nhận;
+- indexer Bun/SQLite cho Registry và escrow events, replay, watch, API chỉ đọc và fallback sang Registry RPC; chưa có hosted Sepolia service;
+- automated Anvil full-flow đã tạo hai dự án, hoàn tất project A và giữ project B độc lập; browser đã xác minh create/direct link/Reload cho một dự án local.
 
 ### Dự kiến
 
-- deploy và verify source `MilestoneEscrow` cùng Mock USDC trên Sepolia;
-- live Sepolia end-to-end smoke tests và event indexing ở phase sau;
+- xác minh browser direct link/Reload cho Project A, sau đó tạo Project B từ metadata đã xác minh, chạy hosted indexer và nghiệm thu public end-to-end;
+- source verification trên explorer cho các contract Sepolia (runtime bytecode của Phase 1 đã được đối chiếu với artifact);
 - reviewer/curator staking, review round, challenge và reputation;
 - project-token vesting và governance giới hạn nếu có lý do phù hợp;
 - evidence signature/attestation và credential có mục đích rõ ràng;
 - account abstraction tùy chọn và công cụ giáo dục PoW/PoS.
 
-Đã có deployment mẫu Phase 1, địa chỉ/giao dịch Sepolia thật và [manifest từ receipt](./contracts/deployments/sepolia/manifest.json). Chưa có browser-to-Sepolia smoke test hoàn chỉnh, backend, database hoặc indexer. Không mô tả sản phẩm end-to-end là đã chạy thật hoặc Phase 1 hoàn thành trước khi browser smoke test thành công.
+Phase 1 có địa chỉ/giao dịch Sepolia thật và [manifest từ receipt](./contracts/deployments/sepolia/manifest.json). Phase 1 đã PASS theo phạm vi nghiệm thu của roadmap; điều đó không đồng nghĩa Phase 2 hay sản phẩm nhiều dự án đã chạy public. Xem [audit Phase 2](./docs/PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md) để phân biệt bằng chứng Anvil với các gate Sepolia còn mở.
 
 ## Cấu trúc repository
 
@@ -80,7 +78,7 @@ TrustLaunch/
 └── .gitignore    # Quy tắc generated file dùng chung toàn repository
 ```
 
-Repository không có `backend/`, `database/`, `scripts/` hoặc infrastructure module vì hiện chưa triển khai những thành phần này. Kiến trúc dự kiến trong tài liệu không được biểu diễn bằng các thư mục source rỗng.
+Indexer/API và script Phase 2 hiện nằm trong `frontend/src/indexer/` và `frontend/scripts/`; SQLite database là dữ liệu chạy local, không phải thư mục source riêng. Repository chưa có dịch vụ indexer được host công khai.
 
 ## Kiến trúc đề xuất
 
@@ -132,12 +130,11 @@ Người dùng vẫn phải tin vào khả năng truy cập evidence, năng lự
 
 | Hiện tại | Dự kiến |
 |---|---|
-| React, TypeScript, Vite | Event indexer và evidence storage |
-| Tailwind CSS | Multi-project on-chain discovery |
-| React Router | Deployment registry |
-| React Context + `localStorage` trong Demo Mode | Indexed on-chain view |
-| viem + EIP-1193 | Account abstraction experiment |
-| Solidity 0.8.30 và Foundry | Reviewer mechanism ở phase sau |
+| React, TypeScript, Vite, Tailwind CSS | Public metadata pinning và hosted indexer |
+| React Router; multi-project route trên Anvil | Hai dự án Registry trên Sepolia |
+| React Context + `localStorage` trong Demo Mode | Public end-to-end Phase 2 |
+| viem + EIP-1193; Bun/SQLite indexer local | Account abstraction experiment (Phase 6) |
+| Solidity 0.8.30, Foundry, `ProjectRegistry` local | Reviewer mechanism (Phase 3–4) |
 
 Solidity core hiện dùng Solidity 0.8.30 và Foundry. Workspace tự chứa và không yêu cầu Solidity library dependency bên ngoài.
 
@@ -171,7 +168,7 @@ bun run preview
 - Toàn bộ catalog, dashboard và project page hiện có được gắn nhãn **Demo Mode** và dùng browser mock state.
 - `/sepolia` được gắn nhãn **Sepolia Mode**. Trang này không tạo contract address hoặc transaction hash giả và dựng lại financial state từ RPC sau reload.
 - Mỗi lần đọc trạng thái Sepolia dùng cùng một block. Nếu hết thời gian chờ receipt sau khi đã gửi giao dịch, UI giữ lại hash thật và báo chưa xác định kết quả; hãy kiểm tra explorer trước khi gửi lại.
-- Sepolia Mode giữ trạng thái chưa cấu hình cho tới khi deployment thật cung cấp `VITE_SEPOLIA_MOCK_USDC_ADDRESS`, `VITE_SEPOLIA_ESCROW_ADDRESS` và `VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK` trong `frontend/.env.local`. Lấy block triển khai escrow từ `contracts/deployments/sepolia/manifest.json`. Lịch sử event được đọc từng trang 2.000 block lùi về block này; nếu truy vấn event lỗi, trạng thái tài chính vẫn xem được. `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport.
+- Phase 1 đã có deployment Sepolia trong `contracts/deployments/sepolia/manifest.json`. Để chạy frontend với deployment đó, đặt `VITE_SEPOLIA_MOCK_USDC_ADDRESS`, `VITE_SEPOLIA_ESCROW_ADDRESS` và `VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK` trong `frontend/.env.local`; `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport. Lịch sử event được đọc từng trang 2.000 block lùi về block triển khai; nếu truy vấn event lỗi, trạng thái tài chính vẫn xem được. Các route Registry Phase 2 cần manifest và cấu hình Registry riêng sau khi deploy thật.
 - Không bao giờ đặt deployer private key trong biến `VITE_` hoặc file frontend.
 
 Các role là bất biến: creator submit evidence và rút release đã credit; designated reviewer approve/reject; contributor fund và claim refund hợp lệ; activation, finalization và timeout processing là permissionless.
@@ -203,18 +200,19 @@ Trước mọi Sepolia broadcast, `bun script/preflight-sepolia.ts` phải báo 
 - [Product specification](./docs/PRODUCT_SPEC.md) — user, problem, trạng thái module, phạm vi demo và lựa chọn thương mại.
 - [Protocol design](./docs/PROTOCOL_DESIGN.md) — boundary, state machine, role, event, invariant, threat và trust assumption.
 - [Roadmap](./docs/ROADMAP.md) — sáu phase triển khai với acceptance criteria.
-- [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) — các bước nghiệm thu bằng ví trình duyệt và dữ liệu cần ghi lại trước khi hoàn tất Phase 1.
+- [Nghiệm thu Phase 1](./docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md) — bằng chứng PASS theo từng tiêu chí; [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) ghi quy trình và giới hạn bằng chứng.
+- [Audit Phase 2](./docs/PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md) — kết quả local và các gate public còn mở.
 - [Thiết kế registry Phase 2](./docs/PHASE2_REGISTRY_DESIGN.md) — project ID, metadata commitment, discovery event và phần việc còn lại.
 - [Mô hình bảo mật](./docs/SECURITY_MODEL.vi.md) — tài sản cần bảo vệ, các đường tấn công, kiểm soát hiện có, bằng chứng test và điều kiện trước tiền thật.
 
 ## Tóm tắt Roadmap
 
-1. Minimal milestone escrow.
-2. Multi-project registry và event-driven application.
-3. Reviewer registry, review và bounded staking.
-4. Challenge, objective slashing và reputation.
-5. Project-token vesting tùy chọn và governance giới hạn.
-6. Credential, account-abstraction experiment và research tools.
+1. Minimal milestone escrow — **PASS / đã nghiệm thu**.
+2. Multi-project registry và event-driven application — **đang triển khai, chưa nghiệm thu**.
+3. Reviewer registry, review và bounded staking — **chưa triển khai**.
+4. Challenge, objective slashing và reputation — **chưa triển khai**.
+5. Project-token vesting tùy chọn và governance giới hạn — **chưa triển khai**.
+6. Credential, account-abstraction experiment và research tools — **chưa triển khai**.
 
 ## Mô tả CV / Portfolio
 

@@ -1,10 +1,9 @@
+import {productionRpcTransport} from './rpcTransport';
 import {
   createPublicClient,
   createWalletClient,
   custom,
-  http,
   type Address,
-  type EIP1193Provider,
   type Hash,
   type Hex,
   decodeEventLog,
@@ -13,9 +12,17 @@ import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
 import {chainForId, type OnchainConfig} from './config';
 import {eventRange, type OnchainEventPage} from './eventHistory';
 import {runTransaction} from './transactions';
+import {inspectProvider, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
+import {reconnectWallet, type WalletReconnectOptions} from './walletReconnect';
 import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
 
-const RPC_TIMEOUT_MS = 8_000;
+export type AccountSnapshot = Pick<OnchainSnapshot,
+  'account' | 'accountEthBalance' | 'accountTokenBalance' | 'accountAllowance' | 'accountContribution' | 'accountRefundClaimed'>;
+
+export function emptyAccountSnapshot(): AccountSnapshot {
+  return {account: undefined, accountEthBalance: 0n, accountTokenBalance: 0n,
+    accountAllowance: 0n, accountContribution: 0n, accountRefundClaimed: false};
+}
 
 export type ContractAction =
   | {kind: 'faucet'}
@@ -37,43 +44,68 @@ export class WalletUnavailableError extends Error {
   }
 }
 
-function injectedProvider(): EIP1193Provider {
-  if (!window.ethereum) throw new WalletUnavailableError();
-  return window.ethereum;
-}
-
 export class SepoliaGateway {
   readonly publicClient;
+  private selectedWallet?: SelectedWalletProvider;
+  private rpcCounts = {total: 0, critical: 0, history: 0};
+  private criticalReadDepth = 0;
+  private historyReadDepth = 0;
+
+  rpcDiagnostics() { return {...this.rpcCounts}; }
+
+  selectedProvider() { return this.selectedWallet?.provider; }
 
   constructor(readonly config: OnchainConfig) {
+    const baseTransport = productionRpcTransport(config);
+    const measuredTransport: typeof baseTransport = parameters => {
+      const transport = baseTransport(parameters);
+      return {...transport, request: async (...args) => {
+        const method = args[0].method;
+        this.rpcCounts.total += 1;
+        if (this.historyReadDepth > 0 || method === 'eth_getLogs') this.rpcCounts.history += 1;
+        else if (this.criticalReadDepth > 0) this.rpcCounts.critical += 1;
+        return transport.request(...args);
+      }};
+    };
     this.publicClient = createPublicClient({
       chain: chainForId(config.chainId),
+      cacheTime: 0,
+      // viem batches same-tick readContract calls into Multicall3 at the
+      // requested block, keeping one coherent snapshot with fewer HTTP trips.
+      batch: {multicall: true},
       // A stalled public RPC must become a visible, retryable UI error instead of
       // leaving the page in an indefinite loading state.
-      transport: http(config.rpcUrl, {timeout: RPC_TIMEOUT_MS, retryCount: 0}),
+      transport: measuredTransport,
     });
   }
 
-  private walletClient() {
-    return createWalletClient({chain: chainForId(this.config.chainId), transport: custom(injectedProvider())});
+  private async walletClient() {
+    const selected = await selectWalletProvider(this.config.chainId, this.selectedWallet).catch(cause => {
+      if (cause instanceof Error && /không có ví EIP-1193/.test(cause.message)) throw new WalletUnavailableError();
+      throw cause;
+    });
+    this.selectedWallet = selected;
+    return {selected, wallet: createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)})};
   }
 
-  async connect(): Promise<{account: Address; chainId: number}> {
-    const wallet = this.walletClient();
-    const [account] = await wallet.requestAddresses();
-    if (!account) throw new Error('Ví không trả về account nào.');
-    return {account, chainId: await wallet.getChainId()};
+  async connect(options?: WalletReconnectOptions): Promise<{account: Address; chainId: number; diagnostic: WalletDiagnostic}> {
+    return reconnectWallet(async () => (await this.walletClient()).selected, this.config.chainId, options);
   }
 
-  async authorizedAccount(): Promise<{account?: Address; chainId?: number}> {
-    if (!window.ethereum) return {};
-    const wallet = this.walletClient();
-    const [account] = await wallet.getAddresses();
-    return {account, chainId: await wallet.getChainId()};
+  async authorizedAccount(): Promise<{account?: Address; chainId?: number; diagnostic?: WalletDiagnostic}> {
+    try {
+      const {selected} = await this.walletClient();
+      const diagnostic = await inspectProvider(selected, this.config.chainId);
+      return {account: diagnostic.account, chainId: diagnostic.detectedChainId, diagnostic};
+    } catch (cause) {
+      if (cause instanceof WalletUnavailableError) return {};
+      throw cause;
+    }
   }
 
   async switchToConfiguredChain(): Promise<void> {
-    await this.walletClient().switchChain({id: this.config.chainId});
+    const {wallet} = await this.walletClient();
+    await wallet.switchChain({id: this.config.chainId});
   }
 
   private async assertRpcChain(): Promise<void> {
@@ -81,17 +113,40 @@ export class SepoliaGateway {
     if (actual !== this.config.chainId) throw new Error(`RPC trả chain ${actual}, cấu hình yêu cầu ${this.config.chainId}.`);
   }
 
-  async read(account?: Address): Promise<OnchainSnapshot> {
+  // Account-only reads keep the project snapshot and event history stable when
+  // MetaMask changes accounts. Callers still validate the selected provider.
+  async readAccount(account: Address, blockNumber: bigint): Promise<AccountSnapshot> {
     await this.assertRpcChain();
-    const blockNumber = await this.publicClient.getBlockNumber();
-    const [block, tokenCode, escrowCode] = await Promise.all([
+    const escrow = this.config.escrowAddress;
+    const [accountEthBalance, accountTokenBalance, accountAllowance, accountContribution, accountRefundClaimed] = await Promise.all([
+      this.publicClient.getBalance({address: account, blockNumber}),
+      this.publicClient.readContract({address: this.config.mockUSDCAddress, abi: mockUSDCAbi,
+        functionName: 'balanceOf', args: [account], blockNumber}),
+      this.publicClient.readContract({address: this.config.mockUSDCAddress, abi: mockUSDCAbi,
+        functionName: 'allowance', args: [account, escrow], blockNumber}),
+      this.publicClient.readContract({address: escrow, abi: milestoneEscrowAbi,
+        functionName: 'contributions', args: [account], blockNumber}),
+      this.publicClient.readContract({address: escrow, abi: milestoneEscrowAbi,
+        functionName: 'refundClaimed', args: [account], blockNumber}),
+    ]);
+    return {account, accountEthBalance, accountTokenBalance, accountAllowance,
+      accountContribution, accountRefundClaimed};
+  }
+
+  async read(account?: Address, atBlock?: bigint): Promise<OnchainSnapshot> {
+    this.criticalReadDepth += 1;
+    try { return await this.readAtHead(account, atBlock); }
+    finally { this.criticalReadDepth -= 1; }
+  }
+
+  private async readAtHead(account?: Address, atBlock?: bigint): Promise<OnchainSnapshot> {
+    await this.assertRpcChain();
+    const blockNumber = atBlock ?? await this.publicClient.getBlockNumber();
+    const blockAndCode = Promise.all([
       this.publicClient.getBlock({blockNumber}),
       this.publicClient.getCode({address: this.config.mockUSDCAddress, blockNumber}),
       this.publicClient.getCode({address: this.config.escrowAddress, blockNumber}),
     ]);
-    if (!tokenCode || tokenCode === '0x' || !escrowCode || escrowCode === '0x') {
-      throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên mạng đã chọn.');
-    }
 
     const escrow = this.config.escrowAddress;
     const readEscrow = <T>(functionName: string, args?: readonly unknown[]) =>
@@ -103,7 +158,18 @@ export class SepoliaGateway {
         blockNumber,
       } as never) as Promise<T>;
 
-    const [
+    const accountValues = account ? this.readAccountAtBlock(account, blockNumber) : Promise.resolve(emptyAccountSnapshot());
+    const terms = Promise.all([
+      readEscrow<Address>('creator'), readEscrow<Address>('reviewer'), readEscrow<Address>('fundingToken'),
+      readEscrow<bigint>('fundingGoal'), readEscrow<bigint>('fundingDeadline'),
+      readEscrow<bigint>('reviewPeriod'), readEscrow<bigint>('retryPeriod'),
+      readEscrow<number>('projectState'), readEscrow<bigint>('currentMilestoneId'),
+      readEscrow<bigint>('totalContributed'), readEscrow<bigint>('totalReleaseCredited'),
+      readEscrow<bigint>('creatorWithdrawable'), readEscrow<bigint>('totalCreatorWithdrawn'),
+      readEscrow<bigint>('remainingRefundPool'), readEscrow<bigint>('totalRefunded'),
+      readEscrow<bigint>('milestoneCount'),
+    ] as const);
+    const [[block, tokenCode, escrowCode], [
       creator,
       reviewer,
       fundingToken,
@@ -120,24 +186,10 @@ export class SepoliaGateway {
       remainingRefundPool,
       totalRefunded,
       milestoneCount,
-    ] = await Promise.all([
-      readEscrow<Address>('creator'),
-      readEscrow<Address>('reviewer'),
-      readEscrow<Address>('fundingToken'),
-      readEscrow<bigint>('fundingGoal'),
-      readEscrow<bigint>('fundingDeadline'),
-      readEscrow<bigint>('reviewPeriod'),
-      readEscrow<bigint>('retryPeriod'),
-      readEscrow<number>('projectState'),
-      readEscrow<bigint>('currentMilestoneId'),
-      readEscrow<bigint>('totalContributed'),
-      readEscrow<bigint>('totalReleaseCredited'),
-      readEscrow<bigint>('creatorWithdrawable'),
-      readEscrow<bigint>('totalCreatorWithdrawn'),
-      readEscrow<bigint>('remainingRefundPool'),
-      readEscrow<bigint>('totalRefunded'),
-      readEscrow<bigint>('milestoneCount'),
-    ]);
+    ], accountValuesAtBlock] = await Promise.all([blockAndCode, terms, accountValues]);
+    if (!tokenCode || tokenCode === '0x' || !escrowCode || escrowCode === '0x') {
+      throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên mạng đã chọn.');
+    }
 
     if (fundingToken.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) {
       throw new Error('Escrow fundingToken không khớp với MockUSDC trong cấu hình.');
@@ -153,28 +205,8 @@ export class SepoliaGateway {
       }),
     );
 
-    const [accountEthBalance, accountTokenBalance, accountAllowance, accountContribution, accountRefundClaimed] =
-      account
-        ? await Promise.all([
-            this.publicClient.getBalance({address: account, blockNumber}),
-            this.publicClient.readContract({
-              address: this.config.mockUSDCAddress,
-              abi: mockUSDCAbi,
-              functionName: 'balanceOf',
-              args: [account],
-              blockNumber,
-            }),
-            this.publicClient.readContract({
-              address: this.config.mockUSDCAddress,
-              abi: mockUSDCAbi,
-              functionName: 'allowance',
-              args: [account, escrow],
-              blockNumber,
-            }),
-            readEscrow<bigint>('contributions', [account]),
-            readEscrow<boolean>('refundClaimed', [account]),
-          ])
-        : [0n, 0n, 0n, 0n, false] as const;
+    const {accountEthBalance, accountTokenBalance, accountAllowance,
+      accountContribution, accountRefundClaimed} = accountValuesAtBlock;
 
     return {
       blockNumber,
@@ -204,7 +236,29 @@ export class SepoliaGateway {
     };
   }
 
+  private async readAccountAtBlock(account: Address, blockNumber: bigint): Promise<AccountSnapshot> {
+    const escrow = this.config.escrowAddress;
+    const [accountEthBalance, accountTokenBalance, accountAllowance, accountContribution, accountRefundClaimed] = await Promise.all([
+      this.publicClient.getBalance({address: account, blockNumber}),
+      this.publicClient.readContract({address: this.config.mockUSDCAddress, abi: mockUSDCAbi,
+        functionName: 'balanceOf', args: [account], blockNumber}),
+      this.publicClient.readContract({address: this.config.mockUSDCAddress, abi: mockUSDCAbi,
+        functionName: 'allowance', args: [account, escrow], blockNumber}),
+      this.publicClient.readContract({address: escrow, abi: milestoneEscrowAbi,
+        functionName: 'contributions', args: [account], blockNumber}),
+      this.publicClient.readContract({address: escrow, abi: milestoneEscrowAbi,
+        functionName: 'refundClaimed', args: [account], blockNumber}),
+    ]);
+    return {account, accountEthBalance, accountTokenBalance, accountAllowance, accountContribution, accountRefundClaimed};
+  }
+
   async readEvents(snapshotBlock: bigint, toBlock = snapshotBlock): Promise<OnchainEventPage> {
+    this.historyReadDepth += 1;
+    try { return await this.readEventPage(snapshotBlock, toBlock); }
+    finally { this.historyReadDepth -= 1; }
+  }
+
+  private async readEventPage(snapshotBlock: bigint, toBlock: bigint): Promise<OnchainEventPage> {
     await this.assertRpcChain();
     const range = eventRange(this.config.escrowDeploymentBlock, snapshotBlock, toBlock);
     const logs = await this.publicClient.getLogs({
@@ -235,7 +289,18 @@ export class SepoliaGateway {
 
   async execute(account: Address, action: ContractAction, onUpdate: (update: TransactionUpdate) => void) {
     await this.assertRpcChain();
-    const wallet = this.walletClient();
+    const selected = this.selectedWallet;
+    if (!selected) throw new Error('Chưa xác minh provider. Hãy Đọc lại từ chain trước khi ký.');
+    const current = await selectWalletProvider(this.config.chainId, selected);
+    if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi; Đọc lại từ chain trước khi ký.');
+    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)});
+    const verifySigner = async () => {
+      const diagnostic = await inspectProvider(selected, this.config.chainId);
+      if (diagnostic.detectedChainId !== this.config.chainId || diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
+        throw new Error(`Provider/account không khớp: cần ${account} trên chain ${this.config.chainId}, nhận ${diagnostic.account ?? 'không có account'} trên ${diagnostic.detectedChainId}. Không gửi transaction.`);
+      }
+    };
+    await verifySigner();
     return runTransaction({
       expectedChainId: this.config.chainId,
       getChainId: () => wallet.getChainId(),
@@ -252,6 +317,7 @@ export class SepoliaGateway {
           functionName: call.functionName,
           args: call.args,
         } as never);
+        await verifySigner();
         return wallet.writeContract({...simulation.request, account} as never);
       },
       waitForReceipt: hash => this.publicClient.waitForTransactionReceipt({hash}),

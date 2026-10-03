@@ -1,0 +1,317 @@
+{
+  "status": "FINALIZE_0_BROWSER_RPC_CLOSED_SUBMIT_1_PREPARATION_PASS",
+  "checkedAt": "2026-09-28T18:03:53.461Z",
+  "chainId": 11155111,
+  "browser": [
+    {
+      "project": "A",
+      "blockNumber": "11802105",
+      "blockHash": "0xb3323c4ad450bb7e970f3560407fb68e8287be827ffde7550063c25f06675c86",
+      "blockTimestamp": "1790617620",
+      "id": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+      "state": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791072000",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": "0",
+        "currentMilestoneId": "0",
+        "totalContributed": "0",
+        "totalReleaseCredited": "0",
+        "creatorWithdrawable": "0",
+        "totalCreatorWithdrawn": "0",
+        "refundPool": "0",
+        "remainingRefundPool": "0",
+        "remainingRefundPrincipal": "0",
+        "totalRefunded": "0",
+        "milestoneCount": "2"
+      },
+      "milestones": [
+        {
+          "allocation": "400000000",
+          "submissionDeadline": "1792281600",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x065ccf1450e0c14c8d155e1947d3a52852a36444b5f1bf8c9c707129c8a7fd04",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "0"
+        },
+        {
+          "allocation": "600000000",
+          "submissionDeadline": "1793491200",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x91edb8340de135699c72fb698f66577e08b9df9c1f8c2e521a14994c565eef87",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "0"
+        }
+      ],
+      "escrowTokenRaw": "0",
+      "accounts": [
+        {
+          "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        },
+        {
+          "account": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        }
+      ]
+    },
+    {
+      "project": "B",
+      "blockNumber": "11802146",
+      "blockHash": "0x246b580956c1233c56790e2794770f2c47ac3794997a7349b443b46ce464609e",
+      "blockTimestamp": "1790618112",
+      "id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "escrow": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+      "state": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791244800",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": "1",
+        "currentMilestoneId": "1",
+        "totalContributed": "1000000000",
+        "totalReleaseCredited": "300000000",
+        "creatorWithdrawable": "300000000",
+        "totalCreatorWithdrawn": "0",
+        "refundPool": "0",
+        "remainingRefundPool": "0",
+        "remainingRefundPrincipal": "0",
+        "totalRefunded": "0",
+        "milestoneCount": "2"
+      },
+      "milestones": [
+        {
+          "allocation": "300000000",
+          "submissionDeadline": "1792454400",
+          "reviewDeadline": "1790728296",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0xff1884b7b042f3e9483abe9068683ad2924a50825a246101b13f20fa226fee4b",
+          "evidenceHash": "0xc1c08f19dbad87d8524bf301587bc4edea94bbc07a62628be143c4370df8e34f",
+          "evidenceURI": "ipfs://bafkreif4tz4csmv7ll6fiw6r2ald3dg4ktgmhycybo37us7jhxmzlez7ue",
+          "state": "5"
+        },
+        {
+          "allocation": "700000000",
+          "submissionDeadline": "1793664000",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x6692ea6b779d23f79c6fea6304f9345a8bbef4de308260f5cbc8f3d08532e9d2",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "1"
+        }
+      ],
+      "escrowTokenRaw": "1000000000",
+      "accounts": [
+        {
+          "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        },
+        {
+          "account": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+          "contributionRaw": "1000000000",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        }
+      ]
+    }
+  ],
+  "fresh": {
+    "blockNumber": "11802188",
+    "blockHash": "0xedddcee215c017300f38caf6c13151fbd8384c6c084ee7390f1fd4e4a7c61d3f",
+    "blockTimestamp": "1790618616",
+    "projectA": {
+      "id": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+      "state": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791072000",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": "0",
+        "currentMilestoneId": "0",
+        "totalContributed": "0",
+        "totalReleaseCredited": "0",
+        "creatorWithdrawable": "0",
+        "totalCreatorWithdrawn": "0",
+        "refundPool": "0",
+        "remainingRefundPool": "0",
+        "remainingRefundPrincipal": "0",
+        "totalRefunded": "0",
+        "milestoneCount": "2"
+      },
+      "milestones": [
+        {
+          "allocation": "400000000",
+          "submissionDeadline": "1792281600",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x065ccf1450e0c14c8d155e1947d3a52852a36444b5f1bf8c9c707129c8a7fd04",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "0"
+        },
+        {
+          "allocation": "600000000",
+          "submissionDeadline": "1793491200",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x91edb8340de135699c72fb698f66577e08b9df9c1f8c2e521a14994c565eef87",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "0"
+        }
+      ],
+      "escrowTokenRaw": "0",
+      "accounts": [
+        {
+          "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        },
+        {
+          "account": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        }
+      ]
+    },
+    "projectB": {
+      "id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "escrow": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+      "state": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791244800",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": "1",
+        "currentMilestoneId": "1",
+        "totalContributed": "1000000000",
+        "totalReleaseCredited": "300000000",
+        "creatorWithdrawable": "300000000",
+        "totalCreatorWithdrawn": "0",
+        "refundPool": "0",
+        "remainingRefundPool": "0",
+        "remainingRefundPrincipal": "0",
+        "totalRefunded": "0",
+        "milestoneCount": "2"
+      },
+      "milestones": [
+        {
+          "allocation": "300000000",
+          "submissionDeadline": "1792454400",
+          "reviewDeadline": "1790728296",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0xff1884b7b042f3e9483abe9068683ad2924a50825a246101b13f20fa226fee4b",
+          "evidenceHash": "0xc1c08f19dbad87d8524bf301587bc4edea94bbc07a62628be143c4370df8e34f",
+          "evidenceURI": "ipfs://bafkreif4tz4csmv7ll6fiw6r2ald3dg4ktgmhycybo37us7jhxmzlez7ue",
+          "state": "5"
+        },
+        {
+          "allocation": "700000000",
+          "submissionDeadline": "1793664000",
+          "reviewDeadline": "0",
+          "retryDeadline": "0",
+          "rejectionCount": "0",
+          "criteriaHash": "0x6692ea6b779d23f79c6fea6304f9345a8bbef4de308260f5cbc8f3d08532e9d2",
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "evidenceURI": "",
+          "state": "1"
+        }
+      ],
+      "escrowTokenRaw": "1000000000",
+      "accounts": [
+        {
+          "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+          "contributionRaw": "0",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        },
+        {
+          "account": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+          "contributionRaw": "1000000000",
+          "allowanceRaw": "0",
+          "refundClaimed": false
+        }
+      ]
+    },
+    "creatorEthWei": "42968893743372445",
+    "creatorTokenRaw": "900000000",
+    "creatorNonce": 22,
+    "creatorPendingNonce": 22,
+    "reviewerNonce": 11,
+    "reviewerPendingNonce": 11
+  },
+  "evidence": {
+    "file": "milestone-1-report-v1.md",
+    "bytes": 1628,
+    "keccak256": "0x9d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d",
+    "sha256": "f23ebf26ebdec12700251f35086115425f0f1751e0cbf63136efa7ed462d55f0",
+    "uri": "ipfs://bafkreihsh27sn266yetqaji7guegcfkcl4hroupazp3dcnxpu7wumlkv6a",
+    "publicReadback": [
+      {
+        "gateway": "https://gateway.pinata.cloud/ipfs/",
+        "status": "PASS",
+        "bytes": 1628,
+        "hash": "0x9d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d"
+      },
+      {
+        "gateway": "https://ipfs.filebase.io/ipfs/",
+        "status": "PASS",
+        "bytes": 1628,
+        "hash": "0x9d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d"
+      }
+    ]
+  },
+  "action": {
+    "sender": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "target": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+    "function": "submitEvidence",
+    "milestoneId": "1",
+    "args": [
+      "1",
+      "0x9d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d",
+      "ipfs://bafkreihsh27sn266yetqaji7guegcfkcl4hroupazp3dcnxpu7wumlkv6a"
+    ],
+    "valueWei": "0",
+    "calldata": "0xea75dde400000000000000000000000000000000000000000000000000000000000000019d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000042697066733a2f2f6261666b7265696873683237736e32363679657471616a69376775656763666b636c3468726f7570617a703364636e7870753777756d6c6b763661000000000000000000000000000000000000000000000000000000000000"
+  },
+  "simulation": "PASS",
+  "directGasEstimate": "157353",
+  "gasPriceWei": "969318287",
+  "signingGate": "CLOSED: preparation only; browser file/hash/URI and fresh pre-sign gate required before one user signature",
+  "limitations": "Direct eth_call/estimateGas exclude smart-wallet outer execution. No transaction sent."
+}

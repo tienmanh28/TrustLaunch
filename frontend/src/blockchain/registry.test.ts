@@ -58,14 +58,14 @@ describe('Phase 2 registry identity and metadata', () => {
     };
     try {
       await expect(fetchVerifiedProjectMetadata(`ipfs://${cid}`, prepared.hash)).resolves.toMatchObject({metadata});
-      expect(calls).toEqual([`https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`]);
+      expect(calls).toEqual([`https://gateway.pinata.cloud/ipfs/${cid}`, `https://ipfs.filebase.io/ipfs/${cid}`]);
       calls.length = 0;
       globalThis.fetch = async input => {
         calls.push(String(input));
         return new Response('Changed bytes', {status: 200});
       };
       await expect(fetchVerifiedProjectMetadata(`ipfs://${cid}`, prepared.hash)).rejects.toThrow(/hash/);
-      expect(calls).toEqual([`https://ipfs.io/ipfs/${cid}`]);
+      expect(calls).toEqual([`https://gateway.pinata.cloud/ipfs/${cid}`]);
       await expect(fetchVerifiedProjectMetadata('ipfs://not-a-cid/path', prepared.hash)).rejects.toThrow(/CID/);
     } finally {
       globalThis.fetch = originalFetch;

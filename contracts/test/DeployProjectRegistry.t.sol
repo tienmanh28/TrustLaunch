@@ -25,8 +25,9 @@ contract DeployProjectRegistryTest is TestBase {
         deploymentVm.setEnv("EXPECTED_DEPLOYER_ADDRESS", deploymentVm.toString(address(0xBEEF)));
 
         DeployProjectRegistry script = new DeployProjectRegistry();
-        vm.expectRevert(abi.encodeWithSelector(DeployProjectRegistry.WrongDeployer.selector, address(0xBEEF), fixtureSigner));
+        vm.expectRevert(
+            abi.encodeWithSelector(DeployProjectRegistry.WrongDeployer.selector, address(0xBEEF), fixtureSigner)
+        );
         script.run();
     }
-
 }

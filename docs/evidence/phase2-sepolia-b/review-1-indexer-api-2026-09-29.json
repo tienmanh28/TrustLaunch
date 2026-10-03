@@ -1,0 +1,16 @@
+{
+  "status": "REVIEW_1_LOCAL_INDEXER_API_PASS",
+  "indexedBlock": "11802398",
+  "projectCount": 2,
+  "bActivityCount": 8,
+  "review1Rows": [
+    {
+      "tx_hash": "0x6cf07803220e39e67431798a169d9414b46c6567bd964a8e27aef077aa4600ce",
+      "log_index": 237,
+      "project_id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "block_number": 11802387,
+      "event_name": "MilestoneDecisionRecorded",
+      "args_json": "{\"milestoneId\":\"1\",\"approved\":true,\"rejectionCount\":0}"
+    }
+  ]
+}

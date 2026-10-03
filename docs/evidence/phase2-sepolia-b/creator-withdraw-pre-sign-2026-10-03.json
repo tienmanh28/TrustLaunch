@@ -1,0 +1,81 @@
+{
+  "status": "CREATOR_WITHDRAW_READ_ONLY_PRE_SIGN_PASS",
+  "checkedAt": "2026-10-03T01:00:01.219Z",
+  "chainId": 11155111,
+  "blockNumber": "11832572",
+  "blockHash": "0x522150194700aba117e503ad6523797caa2872081c113ca6000c49365203610f",
+  "action": {
+    "sender": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "target": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+    "functionName": "withdrawReleasedFunds",
+    "calldata": "0x90e48a62",
+    "valueWei": "0",
+    "amountRaw": "1000000000"
+  },
+  "pre": {
+    "state": {
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+      "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "fundingGoal": "1000000000",
+      "fundingDeadline": "1791244800",
+      "reviewPeriod": "172800",
+      "retryPeriod": "259200",
+      "projectState": "3",
+      "currentMilestoneId": "1",
+      "totalContributed": "1000000000",
+      "totalReleaseCredited": "1000000000",
+      "creatorWithdrawable": "1000000000",
+      "totalCreatorWithdrawn": "0",
+      "refundPool": "0",
+      "remainingRefundPool": "0",
+      "remainingRefundPrincipal": "0",
+      "totalRefunded": "0",
+      "milestoneCount": "2"
+    },
+    "milestones": [
+      {
+        "allocation": "300000000",
+        "state": "5"
+      },
+      {
+        "allocation": "700000000",
+        "state": "5"
+      }
+    ],
+    "escrowTokenRaw": "1000000000",
+    "creatorTokenRaw": "900000000",
+    "creatorEthWei": "2185017894530711319",
+    "latestNonce": 24,
+    "pendingNonce": 24,
+    "projectA": {
+      "state": "0",
+      "creditRaw": "0",
+      "escrowTokenRaw": "0"
+    }
+  },
+  "expectedPost": {
+    "creatorWithdrawableRaw": "0",
+    "totalCreatorWithdrawnRaw": "1000000000",
+    "totalReleaseCreditedRaw": "1000000000",
+    "escrowTokenRaw": "0",
+    "creatorTokenRaw": "1900000000",
+    "remainingRefundPoolRaw": "0",
+    "projectState": "Completed",
+    "milestones": [
+      "Released",
+      "Released"
+    ],
+    "event": {
+      "name": "CreatorWithdrawal",
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "amountRaw": "1000000000"
+    },
+    "projectA": "unchanged"
+  },
+  "simulation": "PASS",
+  "directGasEstimate": "73662",
+  "gasPriceWei": "1112450343",
+  "creatorGasBudgetWei": "2185017894530711319",
+  "limitations": "Direct eth_call/estimate; future chain state and MetaMask executor/account must be checked before any manual signature. No transaction sent."
+}

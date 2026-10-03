@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
-import type {EIP1193Provider} from 'viem';
-import {prepareProjectMetadata} from './registry';
+import {encodeAbiParameters, encodeEventTopics, type EIP1193Provider} from 'viem';
+import {prepareProjectMetadata, projectRegistryAbi, projectIdFor} from './registry';
 import {RegistryGateway} from './registryGateway';
 
 const registryAddress = `0x${'1'.repeat(40)}` as const;
@@ -24,6 +24,48 @@ describe('RegistryGateway', () => {
     await expect(gateway.listProjectIds(1n)).resolves.toEqual({projectIds: [projectId], total: 2n, snapshotBlock: 200n});
     expect(readContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'projectIdAt', args: [1n], blockNumber: 200n}));
     await expect(gateway.listProjectIds(0n, 21n)).rejects.toThrow(/không hợp lệ/);
+  });
+
+  it('shares Registry identity verification across reads pinned to the same block', async () => {
+    const gateway = new RegistryGateway({chainId:11155111, registryAddress, registryDeploymentBlock:10n, mockUSDCAddress:tokenAddress});
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    vi.spyOn(gateway.publicClient, 'getBlockNumber').mockResolvedValue(200n);
+    const code = vi.spyOn(gateway.publicClient, 'getCode').mockResolvedValue('0x6000');
+    const read = vi.spyOn(gateway.publicClient, 'readContract').mockImplementation(async (call:any) => call.functionName === 'fundingToken' ? tokenAddress : 0n);
+    await Promise.all([gateway.listProjectIds(), gateway.listProjectIds()]);
+    expect(code).toHaveBeenCalledTimes(1);
+    expect(read.mock.calls.filter(([call]) => call.functionName === 'fundingToken')).toHaveLength(1);
+  });
+
+  it('keeps submitted hash on failed post-receipt Registry readback and never resends', async () => {
+    const gateway = new RegistryGateway({chainId:11155111, registryAddress, registryDeploymentBlock:10n, mockUSDCAddress:tokenAddress});
+    const input = {slug:'receipt-unknown', reviewer:tokenAddress, fundingGoal:100n, fundingDeadline:200n,
+      reviewPeriod:10n, retryPeriod:10n, metadataHash:projectId, metadataURI:'ipfs://example',
+      milestones:[{allocation:100n, submissionDeadline:300n, criteriaHash:projectId}]};
+    const hash = `0x${'a'.repeat(64)}` as const;
+    const expectedId = projectIdFor(creator, input.slug);
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    vi.spyOn(gateway.publicClient, 'getBlockNumber').mockResolvedValue(100n);
+    vi.spyOn(gateway.publicClient, 'getCode').mockResolvedValue('0x6000');
+    vi.spyOn(gateway.publicClient, 'readContract').mockResolvedValue(tokenAddress as never);
+    vi.spyOn(gateway.publicClient, 'simulateContract').mockResolvedValue({request:{account:creator,
+      address:registryAddress, abi:projectRegistryAbi, functionName:'createProject', args:[input]}} as never);
+    vi.spyOn(gateway.publicClient, 'waitForTransactionReceipt').mockResolvedValue({status:'success', transactionHash:hash,
+      logs:[{address:registryAddress,
+        topics:encodeEventTopics({abi:projectRegistryAbi,eventName:'ProjectCreated',args:{projectId:expectedId,creator,escrow:escrowAddress}}),
+        data:encodeAbiParameters([{type:'bytes32'},{type:'bytes32'},{type:'string'}],[projectId,projectId,input.metadataURI])}]} as never);
+    vi.spyOn(gateway, 'readProject').mockRejectedValue(new Error('readback timeout'));
+    const provider = {request:vi.fn(async ({method}:{method:string}) => {
+      if (method === 'eth_chainId') return '0xaa36a7';
+      if (method === 'eth_accounts') return [creator];
+      if (method === 'eth_sendTransaction') return hash;
+      throw new Error(`Unexpected ${method}`);
+    })};
+    const updates = vi.fn();
+    await expect(gateway.createProject(creator,input,updates,provider as unknown as EIP1193Provider))
+      .rejects.toMatchObject({phase:'confirmation_unknown', hash});
+    expect(updates).toHaveBeenLastCalledWith(expect.objectContaining({phase:'confirmation_unknown',hash}));
+    expect(provider.request.mock.calls.filter(([r]) => r.method === 'eth_sendTransaction')).toHaveLength(1);
   });
 
   it('rejects an RPC chain mismatch before reading Registry data', async () => {
@@ -128,5 +170,31 @@ describe('RegistryGateway selected wallet provider', () => {
     expect(selected.request.mock.calls.map(([request]) => request.method)).toEqual(['eth_chainId', 'eth_accounts']);
     expect(wrongGlobal.request).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it('blocks create if the selected provider changes from Sepolia to Anvil after RPC simulation', async () => {
+    const gateway = new RegistryGateway({chainId: 11155111, registryAddress, registryDeploymentBlock: 10n, mockUSDCAddress: tokenAddress});
+    vi.spyOn(gateway.publicClient, 'getChainId').mockResolvedValue(11155111);
+    vi.spyOn(gateway.publicClient, 'getBlockNumber').mockResolvedValue(100n);
+    vi.spyOn(gateway.publicClient, 'getCode').mockResolvedValue('0x6000');
+    vi.spyOn(gateway.publicClient, 'readContract').mockResolvedValue(tokenAddress as never);
+    vi.spyOn(gateway.publicClient, 'simulateContract').mockResolvedValue({request: {
+      account: creator, address: registryAddress, abi: projectRegistryAbi, functionName: 'createProject',
+      args: [{slug: 'provider-test'}],
+    }} as never);
+    let chainChecks = 0;
+    const selected = {request: vi.fn(async ({method}: {method: string}) => {
+      if (method === 'eth_chainId') return ++chainChecks === 1 ? '0xaa36a7' : '0x7a69';
+      if (method === 'eth_accounts') return [creator];
+      throw new Error(`Unexpected ${method}`);
+    })};
+    const input = {
+      slug: 'provider-test', reviewer: tokenAddress, fundingGoal: 100n, fundingDeadline: 200n,
+      reviewPeriod: 10n, retryPeriod: 10n, metadataHash: projectId, metadataURI: 'ipfs://example',
+      milestones: [{allocation: 100n, submissionDeadline: 300n, criteriaHash: projectId}],
+    };
+    await expect(gateway.createProject(creator, input, () => {}, selected as unknown as EIP1193Provider))
+      .rejects.toThrow(/đã đổi sang chain 31337/);
+    expect(selected.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
   });
 });

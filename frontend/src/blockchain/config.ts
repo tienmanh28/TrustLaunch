@@ -1,12 +1,14 @@
+import registryManifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
+import phase1Manifest from '../../../contracts/deployments/sepolia/manifest.json';
 import {getAddress, isAddress, type Address} from 'viem';
 import {foundry, sepolia} from 'viem/chains';
 
 export const SEPOLIA_CHAIN_ID = sepolia.id;
-export const ANVIL_CHAIN_ID = foundry.id;
+export const ANVIL_CHAIN_ID = 31337 as const;
 export const SEPOLIA_EXPLORER_URL = sepolia.blockExplorers.default.url;
 
 export function configuredChainId(): typeof SEPOLIA_CHAIN_ID | typeof ANVIL_CHAIN_ID | null {
-  const configured = import.meta.env.VITE_ONCHAIN_CHAIN_ID?.trim();
+  const configured = import.meta.env.DEV ? import.meta.env.VITE_ONCHAIN_CHAIN_ID?.trim() : undefined;
   if (!configured || configured === String(SEPOLIA_CHAIN_ID)) return SEPOLIA_CHAIN_ID;
   if (configured === String(ANVIL_CHAIN_ID) && import.meta.env.DEV) return ANVIL_CHAIN_ID;
   return null;
@@ -14,7 +16,7 @@ export function configuredChainId(): typeof SEPOLIA_CHAIN_ID | typeof ANVIL_CHAI
 
 export function chainForId(chainId: number) {
   if (chainId === SEPOLIA_CHAIN_ID) return sepolia;
-  if (chainId === ANVIL_CHAIN_ID) return foundry;
+  if (chainId === ANVIL_CHAIN_ID && (import.meta.env?.DEV ?? true)) return foundry;
   throw new Error(`Unsupported chain ID: ${chainId}`);
 }
 
@@ -51,13 +53,13 @@ export function escrowConfigForProject(registry: RegistryConfig, escrowAddress: 
 
 export function readRegistryConfig(): RegistryConfig | null {
   const chainId = configuredChainId();
-  const registry = import.meta.env.VITE_SEPOLIA_REGISTRY_ADDRESS?.trim();
-  const deploymentBlock = import.meta.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK?.trim();
-  const token = import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim();
+  const registry = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_ADDRESS?.trim() : registryManifest.registry.address;
+  const deploymentBlock = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK?.trim() : String(registryManifest.registry.blockNumber);
+  const token = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim() : registryManifest.fundingToken;
   if (!chainId || !isAddress(registry ?? '') || !isAddress(token ?? '') || !/^\d+$/.test(deploymentBlock ?? '')) return null;
   return {
     chainId,
-    rpcUrl: import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined,
+    rpcUrl: import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined : undefined,
     registryAddress: getAddress(registry),
     registryDeploymentBlock: BigInt(deploymentBlock!),
     mockUSDCAddress: getAddress(token),
@@ -66,14 +68,14 @@ export function readRegistryConfig(): RegistryConfig | null {
 
 export function readOnchainConfig(): OnchainConfig | null {
   const chainId = configuredChainId();
-  const mockUSDC = import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim();
-  const escrow = import.meta.env.VITE_SEPOLIA_ESCROW_ADDRESS?.trim();
-  const deploymentBlock = import.meta.env.VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK?.trim();
+  const mockUSDC = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim() : phase1Manifest.contracts.mockUSDC.address;
+  const escrow = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_ESCROW_ADDRESS?.trim() : phase1Manifest.contracts.milestoneEscrow.address;
+  const deploymentBlock = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK?.trim() : String(phase1Manifest.contracts.milestoneEscrow.blockNumber);
   if (!chainId || !isAddress(mockUSDC ?? '') || !isAddress(escrow ?? '') || !/^\d+$/.test(deploymentBlock ?? '')) return null;
 
   return {
     chainId,
-    rpcUrl: import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined,
+    rpcUrl: import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined : undefined,
     mockUSDCAddress: getAddress(mockUSDC),
     escrowAddress: getAddress(escrow),
     escrowDeploymentBlock: BigInt(deploymentBlock!),
