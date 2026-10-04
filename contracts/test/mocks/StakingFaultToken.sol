@@ -55,7 +55,9 @@ contract StakingFaultToken is IERC20 {
                 callbackError = selector;
             }
         }
-        if (mode == 2) assembly { return(0, 0) }
+        if (mode == 2) {
+            assembly { return(0, 0) }
+        }
         if (mode == 3) {
             assembly {
                 mstore(0, 1)

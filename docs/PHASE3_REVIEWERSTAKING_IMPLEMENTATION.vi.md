@@ -59,3 +59,7 @@ No design deviations after SafeTransferLib resolution. Remaining limitations: co
 Created: ReviewerStaking.sol, ReviewerStaking.t.sol, ReviewerStaking.security.t.sol, invariant/ReviewerStaking.invariant.t.sol, mocks/StakingFaultToken.sol, this report. Updated only implementation-status/evidence sections of design/ADR/matrix. Existing Phase 2 contracts/libraries/tests and frontend unchanged. No commits/push/tag changes.
 
 At task start design/ADR/matrix were already untracked, as were frontend/poc and frontend/public/assets/trustlaunch-brand-source.png.png. They remain untracked; all new implementation files also untracked. Thus tracked `git diff` is empty; untracked files require explicit staging for later review/commit.
+
+## Checkpoint CI follow-up
+
+Checkpoint commit `395c713` pushed to main. Local full suite again60 PASS; staged diff/secrets checks clean. CI run37253706308 frontend PASS, contracts stopped at fmt on new StakingFaultToken inline assembly braces (formatter-version difference). Explicit braces added without behavior changes; Phase2 file unchanged. Local repository fmt warning remains specific to its formatter, not evidence of CI failure on that baseline file. Follow-up CI result is reported in checkpoint closure.
