@@ -73,3 +73,15 @@ Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1
 - [OWASP Smart Contract Top 10](https://scs.owasp.org/sctop10/): nhóm lỗi quyền, logic, đầu vào, tương tác ngoài và reentrancy.
 - [Ethereum Foundation — Trillion Dollar Security](https://ethereum.org/reports/trillion-dollar-security/): rủi ro ví, approval, website, hạ tầng và vận hành.
 - [OpenZeppelin — Preparing for mainnet](https://docs.openzeppelin.com/contracts/5.x/learn/preparing-for-mainnet): audit, xác minh mã nguồn, khóa triển khai và vận hành; audit không bảo đảm hết lỗi.
+
+## Phase 2 portfolio/public pinning — 2026-10-04
+
+Portfolio dùng provider-selected account và Registry/escrow/balances cùng block; incomplete read chặn aggregate, account/chain/disconnect bỏ response cũ. Snapshot activity pagination chỉ là lịch sử đã verify, không cấp quyền hoặc thay live accounting.
+
+Pinata credential chỉ server, token upload riêng, exact-origin CORS + authentication, body bound 64 KiB, rate cap 10 attempts/phút/instance, schema/hash validation trước upstream và public byte/hash readback trước dùng URI. Cache/dedup chỉ process; đa replica cần shared quotas/edge controls. Token mất có thể cho phép upload dưới quota; revoke/rotate ở server. Timeout không chứng minh upload thất bại: kiểm tra provider, không retry tự động. Hash chứng minh integrity, không truth/permanent availability. [Chi tiết implementation/checkpoint lịch sử](./PHASE2_PINATA_INTEGRATION_2026-10-04.vi.md). Không thao tác ví thật/transaction.
+
+## Phase 2 closure / domain reputation — 2026-10-05
+
+Project C public pin/readback và real-wallet/public-origin acceptance PASS; xem `PHASE2_PROJECT_C_POST_TRANSACTION_ACCEPTANCE_2026-10-05.vi.md`. Outer MetaMask DelegationManager và verified inner Registry call phải được ghi riêng, không dùng outer target để diễn giải sai contract effect. User đã chấp nhận inner-call acceptance.
+
+**PROD-REPUTATION-001 — OPEN:** user báo MetaMask cảnh báo unsafe/malicious cho `https://trustlaunch.pages.dev`. Đây là production readiness/UX/domain reputation issue, không làm mất Phase 2 protocol acceptance đã xác minh. Nguồn cảnh báo và giả thuyết false-positive MetaMask/Blockaid chưa được điều tra xác nhận. Phải xác định nguồn/reason và xử lý theo quy trình chính thức trước khi mời external users kết nối ví; không tắt hoặc bypass wallet protection. Theo dõi tại final summary và Phase 3 handoff, không gửi report cho bên ngoài trong closure task.

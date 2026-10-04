@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-10-03T18:36:48.085Z",
+  "registry": {
+    "durationMs": 528,
+    "calls": [
+      {
+        "phase": "registry",
+        "method": "eth_chainId",
+        "durationMs": 189
+      },
+      {
+        "phase": "registry",
+        "method": "eth_blockNumber",
+        "durationMs": 82
+      },
+      {
+        "phase": "registry",
+        "method": "eth_getCode",
+        "durationMs": 124
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 153
+      },
+      {
+        "phase": "registry",
+        "method": "eth_getCode",
+        "durationMs": 86
+      },
+      {
+        "phase": "registry",
+        "method": "eth_call",
+        "durationMs": 92
+      }
+    ]
+  },
+  "metadata": {
+    "durationMs": 6091,
+    "calls": [
+      {
+        "phase": "metadata",
+        "method": "other",
+        "durationMs": 5911
+      },
+      {
+        "phase": "metadata",
+        "method": "eth_call",
+        "durationMs": 84
+      },
+      {
+        "phase": "metadata",
+        "method": "eth_call",
+        "durationMs": 88
+      }
+    ]
+  }
+}

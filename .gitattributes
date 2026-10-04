@@ -1,0 +1,4 @@
+# Exact captured public HTTP artifacts: preserve bytes used by evidence SHA-256.
+# Generated/minified responses are not maintained source-code formatting targets.
+docs/evidence/phase2-project-c/public-*.js -whitespace
+docs/evidence/phase2-project-c/public-*.html -whitespace

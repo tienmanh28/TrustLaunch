@@ -1,4 +1,3 @@
-import {SepoliaGateway} from '../src/blockchain/gateway';
 import {getAddress, type Address} from 'viem';
 
 // Read-only RPC audit. Instruments actual HTTP JSON-RPC requests; never signs or sends.
@@ -24,6 +23,8 @@ globalThis.fetch = (async (input, init) => {
     throw cause;
   }
 }) as typeof fetch;
+// Load the transport after instrumentation: the RPC pool captures fetch at import time.
+const {SepoliaGateway} = await import('../src/blockchain/gateway');
 const gateway = new SepoliaGateway({chainId: 11155111, rpcUrl, mockUSDCAddress: getAddress(token),
   escrowAddress: getAddress(escrow), escrowDeploymentBlock: BigInt(process.env.AUDIT_DEPLOYMENT_BLOCK || '11793704')});
 const result: Record<string, unknown> = {};

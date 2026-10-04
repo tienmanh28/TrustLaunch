@@ -153,10 +153,10 @@ export class RegistryGateway {
     return {total, snapshotBlock};
   }
 
-  async listProjectIds(start = 0n, limit = 20n): Promise<RegistryProjectPage> {
+  async listProjectIds(start = 0n, limit = 20n, atBlock?: bigint): Promise<RegistryProjectPage> {
     if (start < 0n || limit < 1n || limit > 20n) throw new Error('Trang dự án không hợp lệ.');
     await this.assertRpcChain();
-    const snapshotBlock = await this.publicClient.getBlockNumber();
+    const snapshotBlock = atBlock ?? await this.publicClient.getBlockNumber();
     const [, total] = await Promise.all([
       this.verifyRegistry(snapshotBlock),
       this.publicClient.readContract({address: this.config.registryAddress, abi: projectRegistryAbi, functionName: 'projectCount', blockNumber: snapshotBlock}),

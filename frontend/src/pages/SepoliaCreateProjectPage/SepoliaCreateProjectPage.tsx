@@ -1,4 +1,5 @@
-import {useEffect, useMemo, useState} from 'react';
+import {PublicMetadataUpload} from './PublicMetadataUpload';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {createWalletClient, custom, getAddress, isAddress, parseUnits, type Address} from 'viem';
 import {Link} from 'react-router-dom';
 import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
@@ -6,6 +7,7 @@ import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMe
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
 import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, type WalletDiagnostic} from '../../blockchain/walletProvider';
+import {reconnectWallet} from '../../blockchain/walletReconnect';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
@@ -136,6 +138,7 @@ export function SepoliaCreateProjectPage() {
       </div>)}
       <button className="text-sm text-teal-700 hover:underline" onClick={() => setMilestones(current => [...current, {allocation: '', submissionDeadline: '', criteria: ''}])}>+ Thêm milestone</button>
     </section>
+    {config.chainId === SEPOLIA_CHAIN_ID && <PublicMetadataUpload metadata={metadata} onVerified={setMetadataURI} disabled={busy || hasSubmittedTransaction} />}
     <div className="flex flex-wrap gap-3">
       <button className="rounded-lg border border-slate-300 px-4 py-2" onClick={downloadMetadata}>Tải file metadata</button>
       {import.meta.env.DEV && config.chainId === ANVIL_CHAIN_ID && <button className="rounded-lg border border-teal-600 px-4 py-2 text-teal-700 disabled:opacity-50" disabled={uploadingMetadata || busy} onClick={() => void uploadLocalMetadata()}>{uploadingMetadata ? 'Đang lưu…' : 'Lưu metadata local và kiểm tra hash'}</button>}
@@ -160,21 +163,25 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
   const [checking, setChecking] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const selectedProvider = useRef<Awaited<ReturnType<typeof selectWalletProvider>> | undefined>(undefined);
+  const connectingRef = useRef(false);
+  const [connecting, setConnecting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     let provider: Awaited<ReturnType<typeof selectWalletProvider>>['provider'] | undefined;
-    const refresh = () => setRefreshKey(key => key + 1);
+    const refresh = () => { if (!connectingRef.current) setRefreshKey(key => key + 1); };
     setChecking(true);
     void inspectSelectedWallet(expectedChainId).then(result => {
       if (cancelled) return;
+      selectedProvider.current = result.selected;
       provider = result.selected.provider;
       setDiagnostic(result.diagnostic);
       setError('');
       provider.on?.('chainChanged', refresh);
       provider.on?.('accountsChanged', refresh);
     }).catch(cause => {
-      if (!cancelled) { setDiagnostic(undefined); setError(readableError(cause)); }
+      if (!cancelled) { selectedProvider.current = undefined; setDiagnostic(undefined); setError(readableError(cause)); }
     }).finally(() => { if (!cancelled) setChecking(false); });
     window.addEventListener('focus', refresh);
     return () => {
@@ -184,6 +191,24 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
       window.removeEventListener('focus', refresh);
     };
   }, [expectedChainId, refreshKey]);
+
+  const connect = async () => {
+    const selected = selectedProvider.current;
+    if (!selected?.isMetaMask || diagnostic?.account || checking || switching || connectingRef.current) return;
+    connectingRef.current = true;
+    setConnecting(true);
+    setError('');
+    try {
+      const result = await reconnectWallet(async () => selected, expectedChainId, {
+        onDiagnostic: state => {
+          if (state.error) setError(state.error.code === 4001
+            ? 'Bạn đã từ chối yêu cầu kết nối MetaMask.' : state.error.message);
+        },
+      });
+      setDiagnostic(result.diagnostic);
+    } catch { /* Shared reconnect diagnostics supply the wallet error, including plain provider rejections. */ }
+    finally { connectingRef.current = false; setConnecting(false); }
+  };
 
   const switchAnvil = async () => {
     if (!rpcUrl || expectedChainId !== ANVIL_CHAIN_ID) return;
@@ -215,15 +240,16 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
   const matched = diagnostic?.detectedChainId === expectedChainId;
   return <section className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
     <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Chẩn đoán ví đang dùng trong ứng dụng</h2>
-      <button type="button" className="text-teal-700 underline" onClick={() => setRefreshKey(key => key + 1)}>Đọc lại ví</button></div>
+      <button type="button" className="text-teal-700 underline disabled:opacity-50" disabled={connecting || checking || switching} onClick={() => setRefreshKey(key => key + 1)}>Đọc lại ví</button></div>
+    {selectedProvider.current?.isMetaMask && !diagnostic?.account && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={connecting || checking || switching || !selectedProvider.current} onClick={() => void connect()}>{connecting ? 'Đang kết nối…' : 'Kết nối MetaMask'}</button>}
     <p>Expected chain ID: {expectedChainId}</p>
     <p>Detected chain ID: {checking ? 'Đang đọc…' : diagnostic?.detectedChainId ?? 'Chưa đọc được'}</p>
     <p>Detected account: {diagnostic?.account ?? 'Chưa cấp quyền / chưa đọc được'}</p>
     <p>Provider: {diagnostic ? `${diagnostic.providerLabel} (${diagnostic.providerSource})` : 'Chưa xác định'}</p>
     <p>Provider candidates: {diagnostic?.candidateCount ?? 'Chưa đọc được'}{diagnostic?.providerUuid ? ` · EIP-6963 UUID: ${diagnostic.providerUuid}` : ''}</p>
     <p>Provider connection: {diagnostic?.connected === undefined ? 'Không có tín hiệu isConnected()' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p>
-    {!matched && expectedChainId === ANVIL_CHAIN_ID && rpcUrl && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking} onClick={() => void switchAnvil()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu MetaMask chuyển sang Anvil local'}</button>}
-    {!matched && expectedChainId === SEPOLIA_CHAIN_ID && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking} onClick={() => void switchSepolia()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu provider chuyển sang Sepolia'}</button>}
+    {!matched && expectedChainId === ANVIL_CHAIN_ID && rpcUrl && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking || connecting} onClick={() => void switchAnvil()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu MetaMask chuyển sang Anvil local'}</button>}
+    {!matched && expectedChainId === SEPOLIA_CHAIN_ID && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking || connecting} onClick={() => void switchSepolia()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu provider chuyển sang Sepolia'}</button>}
     {diagnostic && <p className={matched ? 'text-emerald-700' : 'text-rose-700'}>{matched ? 'Chain khớp cấu hình; chưa có giao dịch nào được gửi.' : 'Chain của provider ứng dụng đang dùng chưa khớp; chưa gửi giao dịch.'}</p>}
     {error && <p role="alert" className="text-rose-700">{error}</p>}
   </section>;

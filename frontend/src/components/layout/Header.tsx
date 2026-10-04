@@ -40,7 +40,7 @@ export const Header: React.FC = () => {
   const navLinks = [
     { label: 'Khám phá', path: '/explore', icon: <Compass className="w-4 h-4" /> },
     { label: 'Tạo dự án', path: createPath, icon: <PlusCircle className="w-4 h-4" /> },
-    { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { label: 'Dashboard', path: isOnchainMode ? '/sepolia/dashboard' : '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> },
     { label: onchainLabel, path: onchainPath, icon: <Radio className="w-4 h-4" /> }
   ];

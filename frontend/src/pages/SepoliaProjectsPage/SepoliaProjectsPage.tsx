@@ -44,6 +44,7 @@ export function SepoliaProjectsPage() {
     <main className="mx-auto max-w-4xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">Dự án {config ? chainLabel(config.chainId) : 'on-chain'} từ Registry</h1>
       {config && <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
+      <Link className="block text-sm text-teal-700 underline" to="/sepolia/dashboard">Portfolio Sepolia →</Link>
       <p className="text-sm text-slate-600">Registry live là nguồn authoritative cho discovery. Historical snapshot chỉ cung cấp lịch sử; tách biệt với Demo Mode.</p>
       <button className="text-sm text-teal-700 disabled:text-slate-400" disabled={loading} onClick={() => setRefreshVersion(v => v + 1)}>Refresh live Registry</button>
       {loading && <p>Đang tải danh sách dự án…</p>}

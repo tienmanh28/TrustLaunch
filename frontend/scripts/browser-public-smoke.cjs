@@ -53,14 +53,20 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry')?.disabled);
         assert(requests.length > listCalls, 'manual refresh did not re-read live Registry');
       }
+      const detailBegan = Date.now(); const beforeDetailCalls = requests.length;
       await page.getByRole('link', {name:id, exact:true}).click();
       await page.getByRole('heading', {name:`Historical indexed snapshot through block ${snapshot.throughBlock.__bigint}`}).waitFor();
+      let detailMs; let detailCalls; let historyMs; let historyCalls = 0; let reloadMs; let reloadCalls;
       if (mode !== 'offline') {
         await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Live from Sepolia · block/.test(p.textContent)), {timeout: 30_000});
+        await page.getByText('Live from Sepolia · Registry verified', {exact:true}).waitFor();
+        detailMs = Date.now() - detailBegan; detailCalls = requests.length - beforeDetailCalls;
         assert(!requests.some(r => r.method === 'eth_getLogs'), `${mode}: eager logs on detail`);
         if (mode === 'live') {
+          const historyBegan = Date.now(); const beforeHistoryCalls = requests.length;
           await page.getByRole('button', {name:'Load recent Sepolia events'}).click();
           await page.waitForFunction(() => document.body.textContent.includes('Đã đọc block'), {timeout: 30_000});
+          historyMs = Date.now() - historyBegan; historyCalls = requests.length - beforeHistoryCalls;
           const logCalls = requests.filter(r => r.method === 'eth_getLogs');
           assert(logCalls.length === 1, 'history should request one page');
           const filter = logCalls[0].params[0];
@@ -74,12 +80,27 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
           if (await button.count()) assert(await button.isDisabled(), `${name}: enabled offline`);
         }
         assert((await page.locator('body').innerText()).includes('Creator withdrawn: 1000 mUSDC'), 'historical state did not load offline');
+        detailMs = Date.now() - detailBegan; detailCalls = requests.length - beforeDetailCalls;
       }
       // Return to list must perform a new live discovery attempt, without a redeploy.
       if (mode === 'live') {
+        const reloadBegan = Date.now(); const beforeReloadCalls = requests.length;
+        const beforeReloadLogs = requests.filter(r => r.method === 'eth_getLogs').length;
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.getByText('Live from Sepolia · Registry verified', {exact:true}).waitFor();
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Live from Sepolia · block/.test(p.textContent)), {timeout:30_000});
+        reloadMs = Date.now() - reloadBegan; reloadCalls = requests.length - beforeReloadCalls;
+        assert(requests.filter(r => r.method === 'eth_getLogs').length === beforeReloadLogs, 'eager history after reload');
+        assert((await page.locator('body').innerText()).toLowerCase().includes(snapshot.projects[1].record.escrow.toLowerCase()), 'wrong escrow after direct-link reload');
         const before = requests.length;
         await page.getByRole('link', {name:/← Dự án/}).click();
-        await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry')?.disabled);
+        await page.waitForURL(`${origin}/sepolia/projects`);
+        await page.getByRole('heading', {name:'Dự án Sepolia từ Registry', exact:true}).waitFor();
+        await page.getByRole('button', {name:'Refresh live Registry'}).waitFor();
+        await page.waitForFunction(() => {
+          const button = Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry');
+          return button && !button.disabled;
+        });
         assert(requests.length > before, 'return to list used stale discovery');
         const idleCalls = requests.length; await page.waitForTimeout(2_000);
         assert(requests.length === idleCalls, 'unexpected automatic polling');
@@ -90,7 +111,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         assert(requests.filter(r => r.url.startsWith(primary)).length === 2, 'primary retry budget exceeded');
         assert(requests.some(r => r.url.startsWith(secondary) && r.method === 'eth_chainId'), 'fallback chain not verified');
       }
-      results.push({mode, status:'PASS', listMs, listCalls, totalRpcCalls:requests.length, requests, pageErrors:errors,
+      results.push({mode, status:'PASS', listMs, listCalls, detailMs, detailCalls, historyMs, historyCalls, reloadMs, reloadCalls, totalRpcCalls:requests.length, requests, pageErrors:errors,
         localApiRequests: violations, transactionRequests:0});
       await context.close();
     }
@@ -98,6 +119,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
   const result = {checkedAt: new Date().toISOString(), origin, artifact:'production dist on plain static server',
     chainId:11155111, snapshotBlock:snapshot.throughBlock.__bigint, results};
   fs.mkdirSync(path.join(root, 'docs/evidence/public-foundation'), {recursive:true});
-  fs.writeFileSync(path.join(root, 'docs/evidence/public-foundation/browser-read-only-2026-10-03.json'), JSON.stringify(result,null,2));
+  const evidencePath = process.env.SMOKE_EVIDENCE_PATH || path.join(root, `docs/evidence/public-foundation/browser-read-only-${result.checkedAt.slice(0,10)}.json`);
+  fs.writeFileSync(evidencePath, JSON.stringify(result,null,2));
   console.log(JSON.stringify({...result, results:results.map(({requests,...r})=>r)},null,2));
 })().catch(error => {console.error(error);process.exitCode=1;});

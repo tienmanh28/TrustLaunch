@@ -11,3 +11,6 @@ frontend/public/local-metadata/
 *.log
 .env*
 !.env.example
+.wrangler/
+*.swp
+*.swo

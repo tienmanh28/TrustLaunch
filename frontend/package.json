@@ -28,7 +28,10 @@
     "snapshot:generate": "bun scripts/historical-snapshot.ts",
     "snapshot:verify": "bun scripts/historical-snapshot.ts --verify",
     "check:public-runtime": "bun scripts/check-public-runtime.ts",
-    "smoke:public-browser": "node scripts/browser-public-smoke.cjs"
+    "smoke:public-browser": "node scripts/browser-public-smoke.cjs",
+    "serve:pinning": "bun scripts/serve-pinning.ts",
+    "check:pinning-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts scripts/serve-pinning.ts scripts/audit-sepolia-portfolio-read.ts scripts/prepare-project-c-sepolia.ts scripts/finalize-project-c-preflight.ts scripts/verify-project-c-sepolia.ts",
+    "smoke:portfolio-browser": "node scripts/browser-portfolio-smoke.cjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -55,6 +58,7 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.1",
+    "wrangler": "4.147.0"
   }
 }

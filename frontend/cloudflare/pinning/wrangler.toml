@@ -1,0 +1,11 @@
+name = "trustlaunch-pinning"
+main = "../../src/pinning/worker.ts"
+compatibility_date = "2026-07-30"
+workers_dev = true
+preview_urls = false
+
+# No nodejs_compat: this adapter uses native Worker Web APIs only.
+# PINATA_JWT and UPLOAD_ACCESS_TOKEN are deployed Worker secrets, never source values.
+# Project C verified this public endpoint; preserve the exact allowed origin.
+[vars]
+UPLOAD_ALLOWED_ORIGIN = "https://trustlaunch.pages.dev"

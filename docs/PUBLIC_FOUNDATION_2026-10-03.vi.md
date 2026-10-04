@@ -1,5 +1,9 @@
 # Public frontend foundation — 2026-10-03
 
+> **Current closure checkpoint — 2026-10-05:** PHASE 2 = PASS; PROJECT C ACCEPTANCE = PASS; PHASE 3 = NOT STARTED. Xem [final summary](./PHASE2_FINAL_SUMMARY_2026-10-05.vi.md) và [Project C acceptance](./PHASE2_PROJECT_C_POST_TRANSACTION_ACCEPTANCE_2026-10-05.vi.md). Các trạng thái pending/not sent/chưa deploy bên dưới là checkpoint lịch sử theo ngày/section; giữ nguyên chronology, không phải current gate.
+
+> **Acceptance reconciliation 2026-10-04:** Kiến trúc trong tài liệu này đã được duyệt làm Phase 2 public read architecture. Live Sepolia Registry/escrow RPC là authoritative cho current discovery, identity, lifecycle/state, balances, financial state và permissions. Snapshot là indexed historical feed tới documented finalized cutoff; events sau cutoff có thể partial tới lần regenerate + re-verify. Fresh project vẫn discover ngay qua live Registry. Bun/SQLite indexer là local rebuildable replay/persistence, verification và snapshot-generation subsystem, không phải production authority. TrustLaunch không vận hành/claim hosted continuous production indexer trong Phase 2; xem [reconciliation](./PHASE2_ACCEPTANCE_ARCHITECTURE_RECONCILIATION_2026-10-04.vi.md).
+
 ## IMPLEMENTATION STATUS
 
 **PASS cho foundation, chờ user review trước deployment.** Public production build chạy trên static hosting, đọc trực tiếp Sepolia và có verified historical fallback. Không deploy Cloudflare Pages, không ký/gửi blockchain transaction, không dùng paid infrastructure. Các wallet writes trong unit tests là mock hoàn toàn.
@@ -161,6 +165,8 @@ User review code, snapshot/provenance và evidence này. Sau approval riêng: ch
 ## PHASE 2 IMPACT
 
 Phase 2 public read model đổi từ optional local indexer API sang live authoritative Registry + static verified history. Indexer vẫn là learning/developer replay/persistence subsystem và công cụ snapshot generation. Không đổi contracts, token, roles, funds, receipts hay historical acceptance evidence. Architecture implementation PASS không tự nâng Phase 2 public transaction E2E thành PASS.
+
+Theo quyết định 2026-10-04, hosted continuous indexer là future production-hardening/scaling option, không phải acceptance requirement. Gate duy nhất còn lại để đóng Phase 2 là composite **REAL-WALLET / PUBLIC-ORIGIN PROJECT C ACCEPTANCE**; Project C không cần xuất hiện trong snapshot để được live Registry discovery.
 
 ## EXACT NEXT STEP
 

@@ -1,0 +1,17 @@
+{
+  "origin": "https://trustlaunch.pages.dev",
+  "status": "PASS",
+  "routes": 3,
+  "assetsMatched": 40,
+  "workerEndpoint": "https://trustlaunch-pinning.tienmanh1728.workers.dev/v1/pins",
+  "secretPatternScan": "PASS",
+  "networkAuthorizationHeaders": 0,
+  "transactionRequests": 0,
+  "requests": 42,
+  "checkedAt": "2026-10-03T21:35:41.512Z",
+  "deploymentUrl": "https://b770832b.trustlaunch.pages.dev",
+  "project": "trustlaunch",
+  "productionBranch": "main",
+  "secretsInjectedIntoBuild": false,
+  "walletConnected": false
+}

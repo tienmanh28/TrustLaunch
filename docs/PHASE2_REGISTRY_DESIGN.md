@@ -1,6 +1,8 @@
 # Phase 2 Registry Design
 
-**Status:** Phase 1 PASS. Phase 2 Registry, frontend integration, local metadata, replay/indexer API and two-project Anvil flows are implemented and verified locally; one browser Anvil create/direct-link/Reload/fallback checkpoint also passed. Pinned IPFS metadata, Registry deployment on Sepolia, public/hosted indexing and public end-to-end acceptance remain open. See `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md` for current evidence by criterion.
+**Current status 2026-10-05: PHASE 2 = PASS; PROJECT C ACCEPTANCE = PASS; PHASE 3 = NOT STARTED.** [Final summary](./PHASE2_FINAL_SUMMARY_2026-10-05.vi.md).
+
+**Historical status (reconciled 2026-10-04):** Registry/escrow implementation, Sepolia A/B flow, local replay/indexer and public static read foundation are implemented and evidenced. The current source of truth is the [Phase 2 acceptance architecture reconciliation](./PHASE2_ACCEPTANCE_ARCHITECTURE_RECONCILIATION_2026-10-04.vi.md). Earlier text treated public/hosted continuous indexing as open; that acceptance requirement is superseded. Only real-wallet/public-origin Project C acceptance remains before Phase 2 closure.
 
 ## Purpose and trust boundary
 
@@ -34,9 +36,12 @@ An incorrect metadata document requires creating a new project with a new slug. 
 
 The Demo Mode catalog is separate from `/sepolia/*`. The current frontend discovers project IDs from Registry RPC; it may use the event-derived indexer only after comparing indexed IDs and immutable records to Registry. Financial state always comes from escrow RPC. The indexer/API is a rebuildable read model, not a custody ledger.
 
-## Remaining acceptance gates
+## Reconciled public read architecture and historical final gate
 
-- Deploy and verify the registry using the deployed supported token; version its address, ABI, block number, and source commit.
-- Pin the two fixed-byte metadata files on IPFS; verify public bytes, hash and pin status before create.
-- Configure frontend and hosted/continuous indexer from the verified Sepolia manifest; do not claim the local API as public hosting.
-- Demonstrate two independent Sepolia projects, reload-safe discovery, replay/catch-up and create → fund → submit → settle end to end on testnet.
+Live Sepolia Registry/escrow RPC is authoritative for current discovery, identity, lifecycle/state, balances, financial state and permissions. The checked-in independently replay-verified snapshot supplies indexed history only through its documented finalized cutoff. Events after that cutoff can be partial until regeneration and re-verification, while a fresh project remains immediately discoverable through live Registry RPC.
+
+The Bun/SQLite indexer is implemented/tested local replay, persistence, projection-verification and snapshot-generation tooling. Optional continuous polling remains a supported local/tooling mode. No hosted continuously updating production indexer exists or is claimed for Phase 2, and deploying one is not an acceptance gate; it is future production-hardening/scaling infrastructure.
+
+The four bullets formerly in this section are retained by repository history as the design's earlier gate list. Registry deployment, A/B metadata and financial E2E were subsequently evidenced. The hosted-indexer bullet is explicitly **superseded/reconciled** by the approved architecture, not silently erased.
+
+The final composite gate was **REAL-WALLET / PUBLIC-ORIGIN PROJECT C ACCEPTANCE**, closed on 2026-10-05: real-wallet create on the production origin; receipt and Registry event; fresh live Registry discovery; detail/direct-link/F5 readback; metadata CID/hash; selected account/chain; and receipt handling. Ambiguous-receipt handling is checked only if that condition naturally occurs. Project C does not require recreating A/B, replaying B's lifecycle, regenerating the snapshot merely to list C, deploying a hosted indexer or extra Pinata uploads outside the actual create flow.

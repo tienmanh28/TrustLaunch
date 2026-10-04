@@ -2,6 +2,10 @@
 
 **Trạng thái:** đang duy trì. Mỗi quyết định ghi vấn đề, phương án, lựa chọn, lý do, trade-off/hậu quả, bằng chứng và điều kiện xem xét lại. Một lựa chọn có code không mặc nhiên đã nghiệm thu browser/deployment.
 
+**Current closure 2026-10-05:** PHASE 2 = PASS; PROJECT C ACCEPTANCE = PASS; PHASE 3 = NOT STARTED. [Final acceptance](./PHASE2_PROJECT_C_POST_TRANSACTION_ACCEPTANCE_2026-10-05.vi.md) closed the gate mentioned in historical reconciliation below.
+
+**Historical reconciliation 2026-10-04:** [Quyết định acceptance architecture Phase 2](./PHASE2_ACCEPTANCE_ARCHITECTURE_RECONCILIATION_2026-10-04.vi.md) là source of truth hiện hành. Live Registry/escrow RPC authoritative cho current discovery/identity/state/balances/financial state/permissions; static independently replay-verified snapshot cung cấp indexed history tới finalized cutoff; Bun/SQLite indexer là local rebuildable replay/persistence, verification và snapshot-generation subsystem. Không có/không claim hosted continuous production indexer trong Phase 2. Những hosted-indexer gates/status `PENDING` trong ADR-002/006/007 và checkpoint cũ được giữ làm lịch sử nhưng đã **superseded/reconciled**. Hosted indexer chỉ là future production-hardening/scaling option; gate còn lại là real-wallet/public-origin Project C acceptance.
+
 **Phase 2 financial E2E historical preflight 2026-09-28:** Project B được chọn vì deadline muộn hơn A; reviewer được user chọn làm contributor. `MockUSDC.faucet` là prerequisite riêng khi contributor 0 token, `approve` tạo allowance cho escrow B, `contribute` chuyển token vào escrow, `finalizeMilestone` tạo creator credit, và `withdrawReleasedFunds` mới chuyển token ra. Registry không đi qua đường tiền. [Preflight](./PHASE2_FINANCIAL_E2E_PREFLIGHT_2026-09-28.vi.md) dừng trước chữ ký vì chưa xác nhận gas budget của contract wallet và evidence reports. Quyết định vận hành là một giao dịch rồi một bộ receipt/state/indexer/browser/isolation check, không batch.
 Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gate kế tiếp](./PHASE2_PROJECT_B_GAS_EVIDENCE_GATE_2026-09-28.vi.md). Gas từng bước sau state transition vẫn cần simulate/quote lại; report có CID tính local nhưng chưa pin/public readback. Đây là ranh giới giữa kế hoạch và evidence thực thi.
 **Cập nhật:** [final faucet gate](./PHASE2_PROJECT_B_FAUCET_FINAL_GATE_2026-09-28.vi.md) đã xác nhận reviewer balance và public readback của hai report. Sepolia escrow transaction gateway dùng `window.ethereum`; vì lịch sử provider từng lệch với UI ví, browser phải xác nhận chính provider đó trước chữ ký. Receipt faucet sau này là token event, không phải Registry/escrow activity; indexer không thêm event giả.
@@ -67,15 +71,19 @@ Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gat
 
 ## ADR-006 — Indexer liên tục là projection có thể dựng lại
 
+**Status 2026-10-04: reconciled.** Cơ chế poll/replay bên dưới vẫn đúng cho subsystem local, nhưng yêu cầu hosted process/API production đã bị supersede khỏi Phase 2 acceptance scope.
+
 - **Vấn đề:** lệnh replay một lần không theo kịp project/event mới; SQLite có thể giữ event cũ hoặc event trùng khóa nhưng khác nội dung nếu replay bỏ qua xung đột.
 - **Chọn:** cùng hàm `syncIndex` chạy một lần hoặc poll tuần tự; mỗi vòng xác minh hash cursor, các block chứa log và ghi log+cursor trong một transaction. Event trùng khóa phải có cùng dữ liệu bất biến; khác dữ liệu thì dừng. Sau reorg phải dựng database mới, chưa tự rewind.
 - **Lý do:** cho phép catch-up mà không biến projection thành source of truth. Frontend so từng ID/record/hash với Registry trước khi tin danh sách; tiền và state vẫn đọc escrow RPC.
-- **Trade-off/hậu quả:** nhiều RPC call hơn để xác minh block log; process hosted, monitoring/restart, API production và Sepolia replay còn phải triển khai. API local `127.0.0.1` và Vite proxy không chứng minh public availability. Upload metadata local bị giới hạn Anvil; khi proxy production chỉ công bố đường đọc indexer.
-- **Bằng chứng/trạng thái:** Bun tests replay/conflict/poll/reorg và frontend fallback tests PASS; public hosted indexer PENDING. Xem `PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md`.
+- **Trade-off/hậu quả:** nhiều RPC call hơn để xác minh block log. API local `127.0.0.1` và Vite proxy không phải public service. Nếu tương lai cần freshness SLA/public API thì hosted process, monitoring/restart và production hardening là scope mới, không phải Phase 2 gate.
+- **Bằng chứng/trạng thái:** Bun tests replay/conflict/poll/reorg, Sepolia/Anvil replay, snapshot generation và independent verification PASS. Production public read model không dùng SQLite runtime/API; hosted indexer không được deploy hay claim. Xem reconciliation và `PUBLIC_FOUNDATION_2026-10-03.vi.md`.
 
 ## ADR-007 — Phân biệt lịch sử Registry và escrow, hiển thị độ trễ indexer
 
+**Status 2026-10-04: reconciled.** Phân loại event và cảnh báo stale vẫn đúng với local indexer evidence. Public Phase 2 dùng static verified snapshot có explicit cutoff thay cho hosted live-indexer freshness.
+
 - **Vấn đề:** Project A browser sau F5 thấy indexed `ProjectCreated`, nhưng lịch sử RPC của escrow trống; indexer ở block `11793972` trong khi snapshot RPC là `11794047`.
-- **Chọn:** `ProjectCreated` thuộc Registry/indexed activity; escrow history chỉ truy vấn event do escrow phát. Hiển thị cảnh báo khi indexer block thấp hơn snapshot, tiếp tục đọc identity/state/tiền từ Registry/escrow RPC. Chạy local watch để theo kịp head; hosted continuous indexer vẫn là checkpoint riêng.
+- **Chọn:** `ProjectCreated` thuộc Registry/indexed activity; escrow history chỉ truy vấn event do escrow phát. Public UI tiếp tục đọc discovery/identity/state/tiền/permissions hiện tại từ live Registry/escrow RPC. Static historical feed ghi rõ finalized cutoff; events mới hơn có thể partial tới lần regenerate + re-verify, nhưng fresh project vẫn discover qua Registry. Local watch có thể dùng cho tooling; hosted continuous indexer không còn là Phase 2 checkpoint.
 - **Bằng chứng:** RPC tại đúng snapshot block trả 0 escrow log, state Funding/0, 2 milestone Pending. Record-level discovery so ID/creator/escrow/hash/URI với Registry và trả `source=indexer` sau catch-up; count bằng nhau riêng lẻ không đủ.
-- **Trade-off:** local watch và browser Reload không chứng minh hosted availability hay event completeness trong tương lai. Xem `PHASE2_PROJECT_A_BROWSER_RELOAD_2026-09-27.vi.md`.
+- **Trade-off:** static history không có freshness SLA; local watch và browser Reload không chứng minh event completeness sau cutoff. Đây là giới hạn được công khai, không phải claim hosted availability. Xem `PHASE2_PROJECT_A_BROWSER_RELOAD_2026-09-27.vi.md` và reconciliation 2026-10-04.

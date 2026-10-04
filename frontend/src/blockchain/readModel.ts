@@ -52,12 +52,25 @@ export async function discoverProjects(gateway: RegistryGateway, start: bigint, 
   }
 }
 
-export async function indexedActivity(config: RegistryConfig, projectId: Hex, fetcher: Fetcher = fetch): Promise<{items: IndexedActivity[]; indexedBlock: bigint; afterSnapshot: boolean}> {
-  const snapshot = await loadHistoricalSnapshot(config, fetcher);
+export interface IndexedActivityPage {
+  items: IndexedActivity[];
+  indexedBlock: bigint;
+  afterSnapshot: boolean;
+  start: number;
+  total: number;
+  nextStart?: number;
+}
+export function historicalActivityPage(snapshot: HistoricalSnapshot, projectId: Hex, start = 0): IndexedActivityPage {
+  if (!Number.isSafeInteger(start) || start < 0) throw new Error('Trang lịch sử không hợp lệ.');
   const afterSnapshot = !snapshot.projects.some(p => p.record.projectId.toLowerCase() === projectId.toLowerCase());
-  const items = snapshot.activity.filter(row => row.project_id.toLowerCase() === projectId.toLowerCase())
-    .sort((a,b) => b.block_number - a.block_number || b.log_index - a.log_index).slice(0, 20)
+  const rows = snapshot.activity.filter(row => row.project_id.toLowerCase() === projectId.toLowerCase())
+    .sort((a,b) => b.block_number - a.block_number || b.log_index - a.log_index || a.tx_hash.localeCompare(b.tx_hash));
+  const items = rows.slice(start, start + 20)
     .map(row => ({txHash: row.tx_hash, logIndex: row.log_index, blockNumber: row.block_number,
       eventName: row.event_name, args: JSON.parse(row.args_json)}));
-  return {items, indexedBlock: snapshot.throughBlock, afterSnapshot};
+  return {items, indexedBlock: snapshot.throughBlock, afterSnapshot, start, total: rows.length,
+    nextStart: start + 20 < rows.length ? start + 20 : undefined};
+}
+export async function indexedActivity(config: RegistryConfig, projectId: Hex, fetcher: Fetcher = fetch, start = 0): Promise<IndexedActivityPage> {
+  return historicalActivityPage(await loadHistoricalSnapshot(config, fetcher), projectId, start);
 }

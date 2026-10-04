@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-10-03T18:36:49.648Z",
+  "result": {
+    "initial-critical": {
+      "durationMs": 918,
+      "snapshotBlock": "11837405",
+      "calls": [
+        {
+          "phase": "initial-critical",
+          "method": "eth_chainId",
+          "startedMs": 62,
+          "durationMs": 309,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_blockNumber",
+          "startedMs": 372,
+          "durationMs": 90,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getBlockByNumber",
+          "startedMs": 462,
+          "durationMs": 161,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "startedMs": 471,
+          "durationMs": 298,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getCode",
+          "startedMs": 462,
+          "durationMs": 312,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_getCode",
+          "startedMs": 462,
+          "durationMs": 312,
+          "ok": true
+        },
+        {
+          "phase": "initial-critical",
+          "method": "eth_call",
+          "startedMs": 775,
+          "durationMs": 201,
+          "ok": true
+        }
+      ]
+    },
+    "initial-history": {
+      "durationMs": 98,
+      "events": 0,
+      "calls": [
+        {
+          "phase": "initial-history",
+          "method": "eth_getLogs",
+          "startedMs": 978,
+          "durationMs": 98,
+          "ok": true
+        }
+      ]
+    },
+    "manual-critical": {
+      "durationMs": 410,
+      "snapshotBlock": "11837405",
+      "calls": [
+        {
+          "phase": "manual-critical",
+          "method": "eth_blockNumber",
+          "startedMs": 1076,
+          "durationMs": 101,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "startedMs": 1181,
+          "durationMs": 100,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getBlockByNumber",
+          "startedMs": 1178,
+          "durationMs": 105,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getCode",
+          "startedMs": 1178,
+          "durationMs": 105,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_getCode",
+          "startedMs": 1178,
+          "durationMs": 205,
+          "ok": true
+        },
+        {
+          "phase": "manual-critical",
+          "method": "eth_call",
+          "startedMs": 1385,
+          "durationMs": 100,
+          "ok": true
+        }
+      ]
+    }
+  }
+}

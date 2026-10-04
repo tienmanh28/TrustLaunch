@@ -1,5 +1,4 @@
 import {getAddress} from 'viem';
-import {RegistryGateway} from '../src/blockchain/registryGateway';
 
 // Read-only timing of the Registry path that mounts SepoliaEscrowPage.
 const rpcUrl = process.env.INDEX_RPC_URL;
@@ -17,6 +16,8 @@ globalThis.fetch = (async (input, init) => {
   try { return await original(input, init); }
   finally { calls.push({phase, method, durationMs: Math.round(performance.now() - t)}); }
 }) as typeof fetch;
+// Load the transport after instrumentation: the RPC pool captures fetch at import time.
+const {RegistryGateway} = await import('../src/blockchain/registryGateway');
 const gateway = new RegistryGateway({chainId: 11155111, rpcUrl, registryAddress: getAddress(registry),
   registryDeploymentBlock: BigInt(process.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK || '11793704'),
   mockUSDCAddress: getAddress(token)});

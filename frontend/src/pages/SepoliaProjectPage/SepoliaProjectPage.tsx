@@ -6,7 +6,7 @@ import {Link, useParams} from 'react-router-dom';
 import {chainLabel, escrowConfigForProject, explorerAddress, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import type {ProjectMetadata} from '../../blockchain/registry';
-import {indexedActivity, type IndexedActivity} from '../../blockchain/readModel';
+import {HistoricalActivity} from './HistoricalActivity';
 import {readCachedProject, writeCachedProject} from '../../blockchain/readCache';
 import {readableError} from '../../blockchain/transactions';
 import {SepoliaEscrowPage} from '../SepoliaEscrowPage/SepoliaEscrowPage';
@@ -23,8 +23,6 @@ export function SepoliaProjectPage() {
   const projectRead = useRef<{key: string; promise: Promise<RegistryProject>} | undefined>(undefined);
   const [metadata, setMetadata] = useState<ProjectMetadata>();
   const [metadataError, setMetadataError] = useState('');
-  const [activity, setActivity] = useState<IndexedActivity[]>();
-  const [activityNotice, setActivityNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const onSnapshotReady = useCallback(() => setCriticalReady(true), []);
@@ -85,23 +83,6 @@ export function SepoliaProjectPage() {
     return () => { cancelled = true; };
   }, [gateway, project, criticalReady, projectVerified]);
 
-  useEffect(() => {
-    if (!config || !project) return;
-    let cancelled = false;
-    setActivity(undefined);
-    setActivityNotice('');
-    void indexedActivity(config, project.projectId).then(value => {
-      if (!cancelled) {
-        setActivity(value.items);
-        setActivityNotice(value.afterSnapshot
-          ? 'Project created after snapshot · Recent events may be partial. Load recent Sepolia events below.'
-          : `Historical indexed snapshot through block ${value.indexedBlock} · Recent events may be partial.`);
-      }
-    }).catch(() => {
-      if (!cancelled) setActivityNotice('Historical snapshot unavailable · Recent events may be partial.');
-    });
-    return () => { cancelled = true; };
-  }, [config, project, criticalReady, projectVerified]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-10">
@@ -130,15 +111,7 @@ export function SepoliaProjectPage() {
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
-      {project && <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold">Historical indexed activity</h2>
-        <p className="mt-1 text-sm text-slate-600">Lịch sử từ static verified replay, không phải live feed. Current state và quyền thao tác được đọc từ Sepolia RPC.</p>
-        {activityNotice && <p role="status" className="mt-2 text-sm text-amber-700">{activityNotice}</p>}
-        {activity && (activity.length ? <ul className="mt-3 space-y-2 text-sm">{activity.map(item =>
-          <li key={`${item.txHash}:${item.logIndex}`} className="break-all border-t border-slate-200 pt-2 dark:border-slate-700">
-            {item.eventName} · block {item.blockNumber} · {item.txHash}
-          </li>)}</ul> : <p className="mt-3 text-sm">Chưa có sự kiện trong phần đã index.</p>)}
-      </section>}
+      {config && project && <HistoricalActivity key={project.projectId} config={config} projectId={project.projectId} />}
       {!project && loading && <section aria-label="Đang tải bố cục dự án" className="space-y-6 animate-pulse">
         <div className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({length: 5}, (_, index) =>

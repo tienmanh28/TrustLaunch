@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {discoverProjects, indexedActivity, boundedMap} from './readModel';
+import {discoverProjects, indexedActivity, historicalActivityPage, boundedMap} from './readModel';
 import {RegistryGateway} from './registryGateway';
 import {decodeSnapshot, validateSnapshot} from './historicalSnapshot';
 import manifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
@@ -50,5 +50,20 @@ describe('static historical/live discovery boundary', () => {
       active++; max = Math.max(max, active); await new Promise(resolve => setTimeout(resolve, 1)); active--; return n;
     });
     expect(max).toBe(2); expect(result).toEqual([0,1,2,3,4,5]);
+  });
+});
+
+describe('historical activity pages', () => {
+  it('covers every event once, orders same-block logs, and isolates projects', () => {
+    const id = snapshot.projects[0].record.projectId;
+    const original = snapshot.activity.find(row => row.project_id.toLowerCase() === id.toLowerCase())!;
+    const fixture = {...snapshot, activity: Array.from({length: 45}, (_, i) => ({...original, log_index: i, block_number: 100 + Math.floor(i / 3)}))};
+    fixture.activity.push({...original, project_id: snapshot.projects[1].record.projectId, log_index: 1000});
+    const pages = [0,20,40].map(start => historicalActivityPage(fixture, id, start));
+    expect(pages.map(p => p.items.length)).toEqual([20,20,5]);
+    expect(pages.map(p => p.nextStart)).toEqual([20,40,undefined]);
+    expect(pages.flatMap(p => p.items.map(i => i.logIndex))).toEqual(Array.from({length:45}, (_, i) => 44-i));
+    expect(historicalActivityPage(fixture, id, 60).items).toEqual([]);
+    for (const start of [-1, 0.5, NaN, Number.MAX_SAFE_INTEGER + 1]) expect(() => historicalActivityPage(fixture, id, start)).toThrow();
   });
 });

@@ -1,0 +1,157 @@
+{
+  "checkedAt": "2026-10-03T18:56:45.710Z",
+  "status": "PASS",
+  "durationMs": 1683,
+  "transactionRequests": 0,
+  "methods": [
+    "eth_chainId",
+    "eth_blockNumber",
+    "eth_getCode",
+    "eth_call",
+    "eth_call",
+    "eth_call",
+    "eth_getCode",
+    "eth_getCode",
+    "eth_call",
+    "eth_getBlockByNumber",
+    "eth_getCode",
+    "eth_getCode",
+    "eth_getCode",
+    "eth_call",
+    "eth_call",
+    "eth_call",
+    "eth_call"
+  ],
+  "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "block": "11837495",
+  "ethBalance": "2184495389245633147",
+  "tokenBalance": "1900000000",
+  "created": [
+    {
+      "project": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "escrow": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+        "slugHash": "0x4286a4ab4a2d2d1044d6efee3f5d09dcc416b2639c56a8834eff7770cd6234c6",
+        "metadataHash": "0x66fd9e5920dfc3dd1b7e74e2926f68b7499cc002ba9fcaf90dcf3be2f20f3080",
+        "metadataURI": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+        "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+        "snapshotBlock": "11837495"
+      },
+      "state": {
+        "blockNumber": "11837495",
+        "blockTimestamp": "1791053796",
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791072000",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": 0,
+        "currentMilestoneId": "0",
+        "totalContributed": "0",
+        "totalReleaseCredited": "0",
+        "creatorWithdrawable": "0",
+        "totalCreatorWithdrawn": "0",
+        "remainingRefundPool": "0",
+        "totalRefunded": "0",
+        "milestones": [
+          {
+            "allocation": "400000000",
+            "submissionDeadline": "1792281600",
+            "reviewDeadline": "0",
+            "retryDeadline": "0",
+            "rejectionCount": 0,
+            "criteriaHash": "0x065ccf1450e0c14c8d155e1947d3a52852a36444b5f1bf8c9c707129c8a7fd04",
+            "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "evidenceURI": "",
+            "state": 0
+          },
+          {
+            "allocation": "600000000",
+            "submissionDeadline": "1793491200",
+            "reviewDeadline": "0",
+            "retryDeadline": "0",
+            "rejectionCount": 0,
+            "criteriaHash": "0x91edb8340de135699c72fb698f66577e08b9df9c1f8c2e521a14994c565eef87",
+            "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "evidenceURI": "",
+            "state": 0
+          }
+        ],
+        "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "accountEthBalance": "2184495389245633147",
+        "accountTokenBalance": "1900000000",
+        "accountAllowance": "0",
+        "accountContribution": "0",
+        "accountRefundClaimed": false
+      },
+      "refundClaimable": "0"
+    },
+    {
+      "project": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "escrow": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+        "slugHash": "0x576a85bb6450a3323936923eea0c4cb9b67e840f8194782d5205567d9ec57dd2",
+        "metadataHash": "0xf80f1d763481f59bbc1b3006a8d45339b20e14cb3f1ee2d61950d4872dad6cdd",
+        "metadataURI": "ipfs://bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+        "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+        "snapshotBlock": "11837495"
+      },
+      "state": {
+        "blockNumber": "11837495",
+        "blockTimestamp": "1791053796",
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "fundingGoal": "1000000000",
+        "fundingDeadline": "1791244800",
+        "reviewPeriod": "172800",
+        "retryPeriod": "259200",
+        "projectState": 3,
+        "currentMilestoneId": "1",
+        "totalContributed": "1000000000",
+        "totalReleaseCredited": "1000000000",
+        "creatorWithdrawable": "0",
+        "totalCreatorWithdrawn": "1000000000",
+        "remainingRefundPool": "0",
+        "totalRefunded": "0",
+        "milestones": [
+          {
+            "allocation": "300000000",
+            "submissionDeadline": "1792454400",
+            "reviewDeadline": "1790728296",
+            "retryDeadline": "0",
+            "rejectionCount": 0,
+            "criteriaHash": "0xff1884b7b042f3e9483abe9068683ad2924a50825a246101b13f20fa226fee4b",
+            "evidenceHash": "0xc1c08f19dbad87d8524bf301587bc4edea94bbc07a62628be143c4370df8e34f",
+            "evidenceURI": "ipfs://bafkreif4tz4csmv7ll6fiw6r2ald3dg4ktgmhycybo37us7jhxmzlez7ue",
+            "state": 5
+          },
+          {
+            "allocation": "700000000",
+            "submissionDeadline": "1793664000",
+            "reviewDeadline": "1790791656",
+            "retryDeadline": "0",
+            "rejectionCount": 0,
+            "criteriaHash": "0x6692ea6b779d23f79c6fea6304f9345a8bbef4de308260f5cbc8f3d08532e9d2",
+            "evidenceHash": "0x9d5ede1b3a43b55d32febd640e32ad8fe993c7c06ac83a72165d3a8d3bd3e61d",
+            "evidenceURI": "ipfs://bafkreihsh27sn266yetqaji7guegcfkcl4hroupazp3dcnxpu7wumlkv6a",
+            "state": 5
+          }
+        ],
+        "account": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "accountEthBalance": "2184495389245633147",
+        "accountTokenBalance": "1900000000",
+        "accountAllowance": "0",
+        "accountContribution": "0",
+        "accountRefundClaimed": false
+      },
+      "refundClaimable": "0"
+    }
+  ],
+  "contributed": [],
+  "contributedTotal": "0",
+  "creatorWithdrawable": "0",
+  "refundClaimable": "0"
+}
