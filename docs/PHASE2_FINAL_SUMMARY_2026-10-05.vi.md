@@ -1,6 +1,6 @@
 # TrustLaunch Phase 2 — final summary 2026-10-05
 
-**PHASE 2 = PASS. PROJECT C ACCEPTANCE = PASS. PHASE 3 = NOT STARTED.** Protocol/public acceptance đã đóng; repository closure chỉ hoàn tất khi closure commit được push và CI của đúng SHA xanh. Kết quả commit/CI và immutable baseline sẽ được ghi ở `PHASE3_HANDOFF_2026-10-05.vi.md` sau khi kiểm tra remote.
+**PHASE 2 = CLOSED / PASS. PROJECT C ACCEPTANCE = PASS. PHASE 3 = NOT STARTED.** Closure commit `b8d9e788174c8bd9572ea8a98d4b795f86064545` đã push `origin/main`; [CI exact SHA 37249047350](https://github.com/tienmanhITcode280605/TrustLaunch/actions/runs/37249047350) completed/success cho frontend và contracts. [Phase 3 handoff](./PHASE3_HANDOFF_2026-10-05.vi.md) ghi immutable baseline, invariants và planning boundary; chưa triển khai Phase 3.
 
 ## Mục tiêu và kiến trúc đã giao
 

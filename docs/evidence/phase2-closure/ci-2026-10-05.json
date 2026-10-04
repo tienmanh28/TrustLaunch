@@ -1,0 +1,179 @@
+{
+  "conclusion": "success",
+  "headSha": "b8d9e788174c8bd9572ea8a98d4b795f86064545",
+  "jobs": [
+    {
+      "completedAt": "2026-10-05T00:51:14Z",
+      "conclusion": "success",
+      "databaseId": 111572707360,
+      "name": "frontend",
+      "startedAt": "2026-10-05T00:50:23Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run oven-sh/setup-bun@v2",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun install --frozen-lockfile",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run lint",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run check:deployment-scripts",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run check:phase2-scripts",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run check:pinning-scripts",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run test",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run test:indexer",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run build",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run bun run check:public-runtime",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run oven-sh/setup-bun@v2",
+          "number": 23,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 24,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 25,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/tienmanhITcode280605/TrustLaunch/actions/runs/37249047350/job/111572707360"
+    },
+    {
+      "completedAt": "2026-10-05T00:50:41Z",
+      "conclusion": "success",
+      "databaseId": 111572707670,
+      "name": "contracts",
+      "startedAt": "2026-10-05T00:50:23Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run foundry-rs/foundry-toolchain@v1",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run forge fmt --check",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run forge build",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run forge test",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run foundry-rs/foundry-toolchain@v1",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 13,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/tienmanhITcode280605/TrustLaunch/actions/runs/37249047350/job/111572707670"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/tienmanhITcode280605/TrustLaunch/actions/runs/37249047350",
+  "clientDate": "2026-10-05",
+  "timezone": "Asia/Saigon",
+  "repository": "tienmanhITcode280605/TrustLaunch",
+  "phase2ClosureBaseline": "b8d9e788174c8bd9572ea8a98d4b795f86064545",
+  "verified": "PASS; both jobs success for exact pushed SHA"
+}
