@@ -2,7 +2,7 @@
 
 Ngày 2026-10-05. Baseline Phase2 CLOSED/PASS, Project C PASS, commit `bbecdf2819d6aec0b6c4b5ee9311a34e0b08ee40`, tag `phase2-complete-2026-10-05`. [Normative design](./PHASE3_REVIEWER_SYSTEM_DESIGN.vi.md), [accepted ADR](./adr/ADR_PHASE3_REVIEWER_STAKING_COORDINATOR.vi.md).
 
-**ReviewerStaking U-S01..U-S12 và I01: IMPLEMENTED / TEST PASS (2026-10-05). Các requirements coordinator/integration/acceptance vẫn PLANNED / NOT RUN.** Matrix gốc là frozen requirements; evidence implementation Step 1 nằm trong [report](./PHASE3_REVIEWERSTAKING_IMPLEMENTATION.vi.md). Không frontend/deploy/transactions. Fixture MockUSDC6 decimals, M=B100e6, R=P10e6, W48h, C4, review/retry48h, X/V24h; không cooldown. Creator propose -> named wallet accepts, không first-come.
+**ReviewerStaking U-S01..U-S12 và I01: IMPLEMENTED / TEST PASS (2026-10-05). ReviewCoordinator IMPLEMENTED / LOCAL TESTS PASS; actual tests và coverage limits được map trong [Step 2 report](./PHASE3_REVIEWCOORDINATOR_IMPLEMENTATION.vi.md). SEP acceptance vẫn PLANNED / NOT RUN.** Matrix gốc là frozen requirements; evidence implementation Step 1 nằm trong [report](./PHASE3_REVIEWERSTAKING_IMPLEMENTATION.vi.md). Không frontend/deploy/transactions. Fixture MockUSDC6 decimals, M=B100e6, R=P10e6, W48h, C4, review/retry48h, X/V24h; không cooldown. Creator propose -> named wallet accepts, không first-come.
 
 Mỗi row có requirement ID, expected behavior, test class, planned name/category, evidence cần thu và invariant coverage. Evidence column gốc mô tả required evidence; tên conceptual được map tới actual tests trong report Step 1. Malicious/fault fixtures là local test-only, không deployed TrustLaunch addresses. Mọi rows kế thừa và cũng ghi rõ status.
 
@@ -55,6 +55,16 @@ Mỗi row có requirement ID, expected behavior, test class, planned name/catego
 | U-C26 | Creator refund claim, wrong caller, repeat/failure | Only creator, unused tokens once; zero-first and rollback | Unit | `testBudgetRefundPull` | F/RF/recipient delta + no K clawback | INV-R1 INV-R4 INV-T1 | PLANNED / NOT RUN |
 | U-C27 | Coordinator donations/insufficient reserved backing | Donation no project budget; no new claim/assignment based on surplus | Unit | `testRewardSurplusAndReservation` | actual>=liabilities + U/Z transitions | INV-C3 INV-R1 | PLANNED / NOT RUN |
 | U-C28 | Events/errors and narrow method ABI | Indexed fields<=3, expected IDs/payloads; no execute/owner/pause/upgrade/admin slash | Unit | `testEventErrorAndAuthoritySurface` | ABI review + event/error decode | INV-I2 INV-G1 | PLANNED / NOT RUN |
+
+Authoritative invitation correction: no staking eligibility/capacity check at proposal; current economics are authoritative only at acceptance. Frozen architecture unchanged.
+
+| Correction test | Actual evidence | Status |
+|---|---|---|
+| Currently ineligible invitation -> failed accept -> stake before expiry -> successful accept | `testInvitationIneligibleThenTopUpAndAccept` | LOCAL TEST PASS |
+| Eligible invitation -> request withdrawal -> insufficient current collateral at acceptance | `testWithdrawalAfterProposalRecheckedAtAcceptance` | LOCAL TEST PASS |
+| Capacity-full invitation succeeds, acceptance rejects; no available bond invitation succeeds, acceptance rejects | `testCapacityIsOnlyCheckedAtAcceptance`, `testInsufficientAvailableWithAnotherLockStillAllowsProposal` | LOCAL TEST PASS |
+
+Original conceptual row names above/below are retained for traceability; Step 2 report maps actual evidence and explicitly identifies limits, rather than declaring every planned permutation complete.
 
 ## Fuzz — independent property oracles
 
@@ -175,6 +185,6 @@ Remaining design blockers: **NONE** cho mock-token v1. Production economics, arb
 
 **PHASE 3 REVIEWERSTAKING = IMPLEMENTED / TESTED**
 
-**REVIEWCOORDINATOR = NOT STARTED**
+**REVIEWCOORDINATOR = IMPLEMENTED / LOCAL TESTS PASS**
 
 **PHASE 3 = IN PROGRESS**

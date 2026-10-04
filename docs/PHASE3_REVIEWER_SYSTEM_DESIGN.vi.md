@@ -350,4 +350,4 @@ Không viết tests/implementation hoặc chạy implementation suite ở task n
 
 ## Implementation status — 2026-10-05
 
-ReviewerStaking implemented/tested locally; [Step 1 evidence](./PHASE3_REVIEWERSTAKING_IMPLEMENTATION.vi.md). Frozen design unchanged. ReviewCoordinator NOT STARTED; Phase 3 IN PROGRESS, not PASS. Historical design-only statements above describe the freeze task.
+ReviewerStaking implemented/tested locally; [Step 1 evidence](./PHASE3_REVIEWERSTAKING_IMPLEMENTATION.vi.md). Frozen design unchanged. ReviewCoordinator implemented/tested locally; [Step 2 evidence](./PHASE3_REVIEWCOORDINATOR_IMPLEMENTATION.vi.md). Phase 3 IN PROGRESS, not public acceptance PASS. Historical design-only statements above describe the freeze task.
