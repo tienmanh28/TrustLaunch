@@ -2,8 +2,10 @@ import {PublicMetadataUpload} from './PublicMetadataUpload';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {createWalletClient, custom, getAddress, isAddress, parseUnits, type Address} from 'viem';
 import {Link} from 'react-router-dom';
-import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
+import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readReviewerConfig, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
+import {ReviewerGateway} from '../../blockchain/reviewerGateway';
+import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
 import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, type WalletDiagnostic} from '../../blockchain/walletProvider';
@@ -13,6 +15,8 @@ import type {TransactionUpdate} from '../../blockchain/types';
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
 
 export function SepoliaCreateProjectPage() {
+  const reviewerConfig = useMemo(() => readReviewerConfig(), []);
+  const [phase3, setPhase3] = useState(false);
   const config = useMemo(() => readRegistryConfig(), []);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [slug, setSlug] = useState('');
@@ -92,11 +96,18 @@ export function SepoliaCreateProjectPage() {
       if (!account) throw new Error('Ví không trả về địa chỉ.');
       const chainId = await wallet.getChainId();
       if (chainId !== config.chainId) throw new Error(`Provider ${selected.label} trả chain ${chainId}; ứng dụng yêu cầu ${config.chainId} (${chainLabel(config.chainId)}). Chưa gửi giao dịch.`);
-      if (!isAddress(reviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
+      if (phase3 && !reviewerConfig) throw new Error('Phase 3 chưa được cấu hình.');
+      if (phase3) {
+        const verified = await new ReviewerGateway(reviewerConfig!).read(account);
+        const periods = await Promise.all(['REVIEW_PERIOD', 'RETRY_PERIOD'].map(functionName => gateway.publicClient.readContract({address: reviewerConfig!.coordinatorAddress, abi: coordinatorAbi, functionName, blockNumber: verified.blockNumber} as never)));
+        if (periods.some(value => value !== 172800n)) throw new Error('Review/retry Coordinator không khớp policy 48 giờ.');
+      }
+      const chosenReviewer = phase3 ? reviewerConfig!.coordinatorAddress : reviewer;
+      if (!isAddress(chosenReviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
       const currentBlock = await gateway.publicClient.getBlock();
       const input = buildRegistryCreateInput(account as Address, {
-        slug, reviewer: getAddress(reviewer), fundingGoal: parseUnits(goal, 6),
-        fundingDeadline: BigInt(fundingDeadline), reviewPeriod: BigInt(reviewPeriod), retryPeriod: BigInt(retryPeriod),
+        slug, reviewer: getAddress(chosenReviewer), fundingGoal: parseUnits(goal, 6),
+        fundingDeadline: BigInt(fundingDeadline), reviewPeriod: phase3 ? 172800n : BigInt(reviewPeriod), retryPeriod: phase3 ? 172800n : BigInt(retryPeriod),
         milestones: milestones.map(item => ({allocation: parseUnits(item.allocation, 6), submissionDeadline: BigInt(item.submissionDeadline)})),
       }, metadata(), metadataURI.trim(), currentBlock.timestamp);
       const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, config.chainId === ANVIL_CHAIN_ID);
@@ -113,19 +124,21 @@ export function SepoliaCreateProjectPage() {
 
   if (!config) return <main className="mx-auto max-w-3xl px-4 py-10"><h1 className="text-2xl font-bold">Tạo dự án on-chain</h1><p className="mt-4">Registry chưa được cấu hình. Cần deployment thật trước khi tạo dự án.</p></main>;
 
-  return <main className="mx-auto max-w-3xl space-y-5 px-4 py-10">
+  return <main className="mx-auto max-w-3xl min-w-0 space-y-5 break-words px-4 py-10">
     <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
     <h1 className="text-2xl font-bold">Tạo dự án · {chainLabel(config.chainId)}</h1>
     <WalletDiagnostics expectedChainId={config.chainId} rpcUrl={config.rpcUrl} />
     <p className="text-sm text-slate-600">Dự án mới sẽ có escrow riêng. Hãy tải file metadata, lưu ở một URL HTTPS hoặc IPFS có thể truy cập, rồi dán URI ở dưới. Trên Anvil local có thể dùng URL localhost. Ứng dụng đọc lại đúng byte và kiểm tra hash trước khi yêu cầu chữ ký.</p>
+    <label className="block"><input type="checkbox" checked={phase3} disabled={!reviewerConfig || busy || hasSubmittedTransaction} onChange={e => setPhase3(e.target.checked)}/> Dự án Phase 3 · reviewer staking</label>
+    {phase3 && <p className="break-all">Reviewer = Coordinator {reviewerConfig?.coordinatorAddress}. Review/retry cố định 48 giờ. Ngân sách reviewer: {milestones.length * 20} mUSDC. Bước 1 tạo dự án; bước 2 approve; bước 3 đăng ký trên trang dự án; bước 4 kích hoạt sau khi đủ vốn và đăng ký được xác minh.</p>}
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Slug" value={slug} onChange={setSlug} />
       <Field label="Tiêu đề" value={title} onChange={setTitle} />
-      <Field label="Reviewer address" value={reviewer} onChange={setReviewer} />
+      {!phase3 && <Field label="Reviewer address" value={reviewer} onChange={setReviewer} />}
       <Field label="Goal (mUSDC)" value={goal} onChange={setGoal} />
       <Field label="Funding deadline (Unix seconds)" value={fundingDeadline} onChange={setFundingDeadline} />
-      <Field label="Review period (seconds)" value={reviewPeriod} onChange={setReviewPeriod} />
-      <Field label="Retry period (seconds)" value={retryPeriod} onChange={setRetryPeriod} />
+      {!phase3 && <Field label="Review period (seconds)" value={reviewPeriod} onChange={setReviewPeriod} />}
+      {!phase3 && <Field label="Retry period (seconds)" value={retryPeriod} onChange={setRetryPeriod} />}
       <Field label="Metadata URI" value={metadataURI} onChange={setMetadataURI} />
     </div>
     <label className="block text-sm font-medium">Mô tả dự án<textarea className={`${textField} mt-1 min-h-24`} value={description} onChange={event => setDescription(event.target.value)} /></label>
@@ -149,6 +162,7 @@ export function SepoliaCreateProjectPage() {
       : tx.hash} · {tx.phase}</p>}
     {hasSubmittedTransaction && !createdId && <p className="text-sm text-amber-700">Giao dịch đã được gửi. Nếu chưa thấy dự án được xác minh, hãy kiểm tra hash và trạng thái trên chain trước khi thử tạo lại slug này. {submittedId && <Link className="break-all underline" to={`/sepolia/projects/${submittedId}`}>Mở project ID dự kiến</Link>}</p>}
     {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+    {createdId && phase3 && <p>Chỉ bước tạo Registry đã hoàn tất. Mở dự án để approve và đăng ký reviewer; chưa được đăng ký hoặc kích hoạt.</p>}
     {createdId && <p className="text-sm text-emerald-700">Đã xác minh dự án: <Link className="break-all underline" to={`/sepolia/projects/${createdId}`}>{createdId}</Link></p>}
   </main>;
 }
@@ -183,12 +197,10 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
     }).catch(cause => {
       if (!cancelled) { selectedProvider.current = undefined; setDiagnostic(undefined); setError(readableError(cause)); }
     }).finally(() => { if (!cancelled) setChecking(false); });
-    window.addEventListener('focus', refresh);
     return () => {
       cancelled = true;
       provider?.removeListener?.('chainChanged', refresh);
       provider?.removeListener?.('accountsChanged', refresh);
-      window.removeEventListener('focus', refresh);
     };
   }, [expectedChainId, refreshKey]);
 
@@ -238,7 +250,7 @@ function WalletDiagnostics({expectedChainId, rpcUrl}: {expectedChainId: number; 
   };
 
   const matched = diagnostic?.detectedChainId === expectedChainId;
-  return <section className="rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
+  return <section className="min-w-0 break-all rounded-xl border border-slate-200 p-4 text-sm dark:border-slate-700">
     <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Chẩn đoán ví đang dùng trong ứng dụng</h2>
       <button type="button" className="text-teal-700 underline disabled:opacity-50" disabled={connecting || checking || switching} onClick={() => setRefreshKey(key => key + 1)}>Đọc lại ví</button></div>
     {selectedProvider.current?.isMetaMask && !diagnostic?.account && <button type="button" className="mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={connecting || checking || switching || !selectedProvider.current} onClick={() => void connect()}>{connecting ? 'Đang kết nối…' : 'Kết nối MetaMask'}</button>}

@@ -269,3 +269,27 @@ it('new global reviewer credit after a prior claim re-enables a fresh separately
  financialFixture();s.account!.rewardAvailable=0n;await mountFinancial();expect(button('Claim reviewer reward').disabled).toBe(true);
  s.account!.rewardAvailable=10_000_000n;await act(async()=>mocks.change!());expect(button('Claim reviewer reward').disabled).toBe(false);await click('Claim reviewer reward');expect(document.querySelector('[role="dialog"]')!.textContent).toContain('10 mUSDC reviewer reward');expect(mocks.execute).not.toHaveBeenCalled();
 });
+const newCases = [
+ ['approveReviewBudget','1. Approve ngân sách reviewer'], ['registerProject','2. Đăng ký hệ thống reviewer'],
+ ['cancelProposal','Hủy lời mời reviewer'], ['expireProposal','Dọn lời mời hết hạn'],
+] as const;
+function setupNewAction(kind: typeof newCases[number][0]) {
+ mocks.account=creator;
+ if(kind==='approveReviewBudget'||kind==='registerProject') {Object.assign(s,{projectState:0,reviewPeriod:172800n,retryPeriod:172800n,reviewerBudgetFunded:20_000_000n,coordinatorAllowance:kind==='registerProject'?20_000_000n:0n});s.project.exists=false;s.milestone.state=0;}
+ if(kind==='expireProposal'){s.timestamp=s.proposal.acceptBy+1n;mocks.account=reviewConfig.registryAddress;}
+}
+it.each(newCases)('unknown %s retains sender/context/hash, blocks duplicate, receipt-only recheck', async (kind,label) => {
+ setupNewAction(kind); const sender=mocks.account; const {TransactionFlowError}=await import('../../blockchain/transactions');
+ mocks.execute.mockImplementation(async(_p:unknown,_a:unknown,action:ReviewerAction,update:(u:TransactionUpdate)=>void)=>{expect(action.kind).toBe(kind);update({phase:'confirmation_unknown',hash});throw new TransactionFlowError('confirmation_unknown',new Error('timeout'),hash);});
+ await mount(); await click(label); await act(async () => (document.querySelector('[role=dialog]')!.querySelectorAll('button').item(1) as HTMLButtonElement).click());
+ expect(body()).toContain(hash);expect(body()).toContain(sender!);expect(body()).toContain('Chưa xác định được trạng thái xác nhận');expect(button(label).disabled).toBe(true);
+ mocks.recheck.mockImplementation(async()=>{if(kind==='registerProject')s.project.exists=true;if(kind==='approveReviewBudget')s.coordinatorAllowance=20_000_000n;if(kind==='cancelProposal'||kind==='expireProposal'){s.proposal.open=false;s.project.openProposal=zeroHash;s.project.reserved=0n;s.project.available+=s.reward;}return {status:'success',blockNumber:100n};});
+ await click('Kiểm tra lại giao dịch');expect(mocks.execute).toHaveBeenCalledTimes(1);expect(mocks.recheck).toHaveBeenCalledWith(hash);expect(body()).toContain('Confirmed');
+ if(kind==='registerProject')expect(body()).toContain('Đã đăng ký hệ thống reviewer');
+});
+it.each(newCases)('%s prepared confirmation invalidates on account/network changes',async(kind,label)=>{
+ setupNewAction(kind);await mount();await click(label);expect(document.querySelector('[role="dialog"]')).not.toBeNull();mocks.chain=1;await act(async()=>mocks.change!());expect(document.querySelector('[role="dialog"]')).toBeNull();expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('wallet-free public enrollment state and wrong wallet enrollment gate',async()=>{
+ setupNewAction('registerProject');mocks.account=undefined;await mount();expect(body()).toContain('Chưa đăng ký hệ thống reviewer');expect(document.querySelector('button[aria-describedby="enrollment-reasons"]')).toBeNull();mocks.account=reviewConfig.registryAddress;await act(async()=>mocks.change!());expect(document.querySelector('button[aria-describedby="enrollment-reasons"]')).toBeNull();
+});

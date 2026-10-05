@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "fixture": "mock RPC and EIP-6963 wallet; no live writes",
+  "results": [
+    {
+      "width": 320,
+      "coldRequests": 9,
+      "coldGroupedCalls": 1,
+      "discoveryCalls": 20,
+      "allGroupedCalls": 2,
+      "noOverflow": true,
+      "accountChainInvalidation": true
+    },
+    {
+      "width": 375,
+      "coldRequests": 9,
+      "coldGroupedCalls": 1,
+      "discoveryCalls": 20,
+      "allGroupedCalls": 2,
+      "noOverflow": true,
+      "accountChainInvalidation": true
+    },
+    {
+      "width": 768,
+      "coldRequests": 9,
+      "coldGroupedCalls": 1,
+      "discoveryCalls": 20,
+      "allGroupedCalls": 2,
+      "noOverflow": true,
+      "accountChainInvalidation": true
+    },
+    {
+      "width": 1280,
+      "coldRequests": 9,
+      "coldGroupedCalls": 1,
+      "discoveryCalls": 20,
+      "allGroupedCalls": 2,
+      "noOverflow": true,
+      "accountChainInvalidation": true
+    }
+  ]
+}

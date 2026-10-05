@@ -1,3 +1,4 @@
+import {guardActivation} from './activationGuard';
 import {productionRpcTransport} from './rpcTransport';
 import {
   createPublicClient,
@@ -12,7 +13,7 @@ import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
 import {chainForId, type OnchainConfig} from './config';
 import {eventRange, type OnchainEventPage} from './eventHistory';
 import {runTransaction} from './transactions';
-import {inspectProvider, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
+import {inspectProvider, watchProviderChanges, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
 import {reconnectWallet, type WalletReconnectOptions} from './walletReconnect';
 import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
 
@@ -294,35 +295,45 @@ export class SepoliaGateway {
     const current = await selectWalletProvider(this.config.chainId, selected);
     if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi; Đọc lại từ chain trước khi ký.');
     const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)});
+    let invalidated = false;
+    const unwatch = action.kind === 'activate' ? watchProviderChanges(selected.provider, () => {invalidated = true;}) : () => {};
     const verifySigner = async () => {
+      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
       const diagnostic = await inspectProvider(selected, this.config.chainId);
+      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
       if (diagnostic.detectedChainId !== this.config.chainId || diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
         throw new Error(`Provider/account không khớp: cần ${account} trên chain ${this.config.chainId}, nhận ${diagnostic.account ?? 'không có account'} trên ${diagnostic.detectedChainId}. Không gửi transaction.`);
       }
     };
-    await verifySigner();
-    return runTransaction({
-      expectedChainId: this.config.chainId,
-      getChainId: () => wallet.getChainId(),
-      requestSignature: async (): Promise<Hash> => {
-        const target = action.kind === 'faucet' || action.kind === 'approve'
-          ? this.config.mockUSDCAddress
-          : this.config.escrowAddress;
-        const abi = action.kind === 'faucet' || action.kind === 'approve' ? mockUSDCAbi : milestoneEscrowAbi;
-        const call = this.callFor(action);
-        const simulation = await this.publicClient.simulateContract({
-          account,
-          address: target,
-          abi,
-          functionName: call.functionName,
-          args: call.args,
-        } as never);
-        await verifySigner();
-        return wallet.writeContract({...simulation.request, account} as never);
-      },
-      waitForReceipt: hash => this.publicClient.waitForTransactionReceipt({hash}),
-      onUpdate,
-    });
+    try {
+      await verifySigner();
+      return await runTransaction({
+        expectedChainId: this.config.chainId,
+        getChainId: () => wallet.getChainId(),
+        requestSignature: async (): Promise<Hash> => {
+          const activation = action.kind === 'activate' ? await guardActivation(this, account) : undefined;
+          const target = action.kind === 'faucet' || action.kind === 'approve'
+            ? this.config.mockUSDCAddress
+            : this.config.escrowAddress;
+          const abi = action.kind === 'faucet' || action.kind === 'approve' ? mockUSDCAbi : milestoneEscrowAbi;
+          const call = this.callFor(action);
+          const simulation = await this.publicClient.simulateContract({
+            account,
+            address: target,
+            abi,
+            functionName: call.functionName,
+            args: call.args,
+            ...(activation ? {blockNumber: activation.blockNumber} : {}),
+          } as never);
+          await verifySigner();
+          if (activation && (await this.publicClient.getBlock({blockNumber: activation.blockNumber})).hash !== activation.blockHash) throw new Error('Snapshot kích hoạt thay đổi; đọc lại chain.');
+          if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
+          return wallet.writeContract({...simulation.request, account} as never);
+        },
+        waitForReceipt: hash => this.publicClient.waitForTransactionReceipt({hash}),
+        onUpdate,
+      });
+    } finally {unwatch();}
   }
 
   private callFor(action: ContractAction): {functionName: string; args: readonly unknown[]} {

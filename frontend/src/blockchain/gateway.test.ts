@@ -231,3 +231,18 @@ describe('SepoliaGateway event history', () => {
     }]);
   });
 });
+
+it('activation preparation invalidates on wallet event even when account returns before signing', async () => {
+ const account=`0x${'a'.repeat(40)}` as const, callbacks=new Map<string,()=>void>();
+ const provider={isMetaMask:true,on:vi.fn((event:string,fn:()=>void)=>callbacks.set(event,fn)),removeListener:vi.fn(),request:vi.fn(async({method}:{method:string})=>{if(method==='eth_chainId')return '0xaa36a7';if(method==='eth_accounts')return [account];throw new Error(`Unexpected ${method}`);})};
+ vi.stubGlobal('window',Object.assign(new EventTarget(),{ethereum:provider}));
+ try {
+  const gateway=new SepoliaGateway({chainId:11155111,mockUSDCAddress:`0x${'2'.repeat(40)}`,escrowAddress:`0x${'3'.repeat(40)}`,escrowDeploymentBlock:1n});
+  vi.spyOn(gateway.publicClient,'getChainId').mockResolvedValue(11155111);
+  vi.spyOn(gateway,'read').mockResolvedValue({creator:account,reviewer:`0x${'b'.repeat(40)}`,fundingToken:`0x${'2'.repeat(40)}`,projectState:0,totalContributed:100n,fundingGoal:100n,blockNumber:100n,milestones:[{}]} as never);
+  vi.spyOn(gateway.publicClient,'getCode').mockResolvedValue('0x');vi.spyOn(gateway.publicClient,'getBlock').mockResolvedValue({hash:`0x${'f'.repeat(64)}`} as never);
+  vi.spyOn(gateway.publicClient,'simulateContract').mockImplementation(async()=>{callbacks.get('accountsChanged')!();return {request:{}} as never;});
+  await gateway.authorizedAccount();await expect(gateway.execute(account,{kind:'activate'},vi.fn())).rejects.toThrow('đổi phiên');
+  expect(provider.request).not.toHaveBeenCalledWith(expect.objectContaining({method:'eth_sendTransaction'}));expect(provider.removeListener).toHaveBeenCalled();
+ } finally {vi.unstubAllGlobals();}
+});

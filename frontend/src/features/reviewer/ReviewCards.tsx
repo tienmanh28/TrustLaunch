@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {getAddress, type Address} from 'viem';
 import type {ReviewerConfig} from '../../blockchain/config';
-import {acceptanceReasons, invitationLabels, invitationStatus, proposalExpiryEstimate, proposalReasons, reviewerAddressReason, sameAddress, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
+import {cleanupReasons, acceptanceReasons, invitationLabels, invitationStatus, proposalExpiryEstimate, proposalReasons, reviewerAddressReason, sameAddress, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
 import {musdc, reviewerTime} from '../../blockchain/reviewerModel';
 import {ReviewConfirmation} from './ReviewConfirmation';
 export function ReviewAddress({address, label}: {address: Address; label: string}) {
@@ -13,8 +13,8 @@ export function ReviewAddress({address, label}: {address: Address; label: string
 }
 const buttonClass = 'min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50';
 export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {snapshot: ProjectReviewSnapshot; account?: Address; blocked: boolean; execute: (a: ReviewAction) => Promise<void>}) {
-  const [confirm, setConfirm] = useState(false);
-  useEffect(() => {if (blocked) setConfirm(false);}, [blocked]);
+  const [confirm, setConfirm] = useState(false), [cleanup, setCleanup] = useState<'cancelProposal' | 'expireProposal'>();
+  useEffect(() => {if (blocked) {setConfirm(false); setCleanup(undefined);}}, [blocked]);
   const status = invitationStatus(s), reasons = acceptanceReasons(s, account), p = s.proposal;
   const canSeeAccept = sameAddress(account, p.proposedReviewer) && status !== 'accepted';
   const context = p.snapshot;
@@ -25,12 +25,20 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {
     <p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần đánh giá {context.attempt} / 2</p>
     <p role="status">{invitationLabels[status]}{status === 'accepted' && s.timestamp > s.review.snapshot.deadline && ' · Quá hạn, chờ xử lý'}</p>
     <p>Reviewer được mời: <ReviewAddress address={p.proposedReviewer} label="ví reviewer"/></p>
+    <p>Lời mời #{p.nonce.toString()} · Trạng thái chain: {p.open ? 'Đang mở' : 'Đã đóng; lý do cần đối chiếu event, có thể hủy / hết hạn / stale'}</p>
     <p>Hạn chấp nhận: {reviewerTime(p.acceptBy)}</p><p>Hạn đánh giá: {reviewerTime(context.deadline)} · Nhận lời mời không gia hạn.</p>
     <p>Tài sản bảo đảm: {musdc(s.account?.bond ?? 100_000_000n)}</p>
     {s.account && sameAddress(s.account.account, p.proposedReviewer) && <><p>Stake khả dụng: {musdc(s.account.available)} · Đang hoạt động: {s.account.active.toString()} / {s.account.max.toString()}</p><p>Có thể nhận thêm {s.account.capacity.toString()} đánh giá.</p></>}
     {status === 'accepted' && <><p>Reviewer đã nhận: <ReviewAddress address={s.review.assignedReviewer} label="ví đã nhận"/></p><p>{s.lock[2] === 1 ? 'Đang khóa 100 mUSDC bảo đảm · chưa chi tiêu.' : 'Chưa xác minh được khóa bảo đảm.'}</p></>}
     {canSeeAccept && <><div id={reasonId}>{reasons.map(reason => <p key={reason}>{reason}</p>)}{blocked && <p>Đang xác minh trạng thái hoặc ví/mạng; chưa thể ký.</p>}</div>
       <button className={buttonClass} aria-describedby={reasonId} disabled={blocked || reasons.length > 0} onClick={() => setConfirm(true)}>Nhận đánh giá</button></>}
+    {p.open && s.project.openProposal === p.id && <div className="flex flex-wrap gap-3">
+      {sameAddress(account, s.creator) && <button className={buttonClass} disabled={blocked || !!cleanupReasons(s, account, 'cancelProposal').length} onClick={() => setCleanup('cancelProposal')}>Hủy lời mời reviewer</button>}
+      {cleanupReasons(s, account, 'expireProposal').length === 0 && <button className={buttonClass} disabled={blocked} onClick={() => setCleanup('expireProposal')}>Dọn lời mời hết hạn</button>}
+    </div>}
+    <ReviewConfirmation isOpen={!!cleanup} onClose={() => setCleanup(undefined)} title={cleanup === 'cancelProposal' ? 'Hủy lời mời reviewer' : 'Dọn lời mời hết hạn'} footer={<button className={buttonClass} disabled={blocked || !cleanup || !!cleanupReasons(s, account, cleanup).length} onClick={() => {if (cleanup) {const kind = cleanup; setCleanup(undefined); void execute({kind, projectId: s.projectId, proposalId: p.id});}}}>Xác nhận dọn lời mời</button>}>
+      <div className="space-y-3 break-all"><p>Dự án {s.projectId}</p><p>Milestone ID {context.milestoneId.toString()} · Lần {context.attempt} · Reviewer {p.proposedReviewer}</p><p>Thao tác: {cleanup === 'cancelProposal' ? 'Hủy lời mời reviewer' : 'Dọn lời mời hết hạn'}</p><p>Không slash reviewer chưa nhận. Hoàn lại phần ngân sách dành trước; chỉ mời thay thế sau readback chain. Trạng thái được đọc lại trước ký.</p></div>
+    </ReviewConfirmation>
     <ReviewConfirmation isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận nhận đánh giá" footer={<button className={buttonClass} disabled={blocked || reasons.length > 0} onClick={() => {setConfirm(false); void execute({kind: 'acceptReview', projectId: s.projectId, proposalId: p.id});}}>Nhận đánh giá và khóa bảo đảm</button>}>
       <div className="space-y-3 break-words"><p className="break-all">Dự án {s.projectId} · Creator {s.creator}</p><p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần {context.attempt}</p>
         <p>Hạn chấp nhận: {reviewerTime(p.acceptBy)} · Hạn đánh giá: {reviewerTime(context.deadline)}</p>

@@ -55,6 +55,7 @@ describe('ReviewerGateway verified snapshots and writes', () => {
     await new ReviewerGateway(config).execute(provider,account,action, update => updates.push(update));
     const call = mocks.public.simulateContract.mock.calls[0][0];
     expect(call.functionName).toBe(action.kind);
+    expect(call.blockNumber).toBe(100n);
     expect(call.address).toBe(action.kind === 'approve' ? config.mockUSDCAddress : config.stakingAddress);
     if (action.kind === 'approve') expect(call.args).toEqual([config.stakingAddress,123456789n]);
     expect(inspectProvider).toHaveBeenCalledTimes(3);

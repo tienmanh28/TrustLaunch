@@ -1,0 +1,26 @@
+{
+  "scope": "LOCAL REVIEW \u2014 NOT SEPOLIA ACCEPTANCE",
+  "fullReload": "in-memory application tx/hash/context/unknown guard lost; receipt/chain state survives",
+  "routeUnmount": "same loss; source ownership verified",
+  "sameControllerRerender": "retained",
+  "manualChainRefresh": "retained, stale gates lock readback failure",
+  "RegistryRefresh": "retained, current link asserted in browser flows",
+  "accountNetworkRefresh": "returned hash retains original sender/action; unsigned preparation invalidated",
+  "choice": "E: document limitation + UI copy; no persistence layer",
+  "optionComparison": {
+    "A": "current per-controller memory",
+    "B": "preferred future bounded versioned session hints; must verify deployment/tx/receipt and never restore authority",
+    "C": "long lived cross-tab stale hints",
+    "D": "shared URL can confuse context, poor history fit",
+    "E": "chosen explicit limitation"
+  },
+  "rationalePlaintext": "memory only, never restored from hash",
+  "fixtureLocalStorage": "test injected wallet independently records hashes; never counted as production application persistence",
+  "browserReloadProof": {
+    "lastHash": "0xb44ca943f8b7b734a22d82a372fa51dc63984620d0cc8b2152b8ac1de768d0d7",
+    "fullReloadHashRetained": false,
+    "chainStateRebuilt": true,
+    "automaticResends": 0,
+    "testWalletHashStorage": "fixture only, not production application"
+  }
+}

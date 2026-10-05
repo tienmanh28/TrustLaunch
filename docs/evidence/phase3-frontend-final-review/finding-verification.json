@@ -1,0 +1,92 @@
+{
+  "scope": "ANVIL / LOCAL ONLY \u2014 NOT SEPOLIA ACCEPTANCE",
+  "baseline": "1df332727b088d887c40ad21eae3217051a9da93",
+  "verdict": "BLOCKED",
+  "counts": {
+    "BLOCKER": 0,
+    "HIGH": 2,
+    "MEDIUM": 4,
+    "LOW": 5,
+    "INFO": 2
+  },
+  "findings": [
+    {
+      "id": "FR-01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "verification": "Phase3 create/enrollment/activation guard absent; inspected actual create page/actions/gateway and Funding-only register contract"
+    },
+    {
+      "id": "FR-02",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "verification": "cancelProposal/expireProposal UI/actions absent; reserved/open pointer prevents retry/budget close"
+    },
+    {
+      "id": "FR-03",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "verification": "five staking-action gateway assertions pin simulation to read block100"
+    },
+    {
+      "id": "FR-04",
+      "severity": "MEDIUM",
+      "status": "ACCEPTED",
+      "verification": "in-memory tx identity; explicit reload/navigation warning; source lifecycle and browser reload evidence"
+    },
+    {
+      "id": "FR-05",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "pre-hash wallet.writeContract promise unbounded and ambiguous errors classified reverted; source review, live wallet not tested"
+    },
+    {
+      "id": "FR-06",
+      "severity": "MEDIUM",
+      "status": "ACCEPTED",
+      "verification": "actual read counters: account23/31RPC, project48/58RPC; mocked Sepolia account9/one multicall"
+    },
+    {
+      "id": "FR-07",
+      "severity": "LOW",
+      "status": "FIXED",
+      "verification": "timeout CTA describes unique reason region and connection/verification conditions"
+    },
+    {
+      "id": "FR-08",
+      "severity": "LOW",
+      "status": "FIXED",
+      "verification": "create idle focus/visibility/pageshow0 wallet requests, new meaningful regression"
+    },
+    {
+      "id": "FR-09",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "source union38 error names; three missing enrollment-only mappings; not exposed paths"
+    },
+    {
+      "id": "FR-10",
+      "severity": "LOW",
+      "status": "ACCEPTED",
+      "verification": "current milestone max2 attempts; query historical selection unimplemented"
+    },
+    {
+      "id": "FR-11",
+      "severity": "LOW",
+      "status": "ACCEPTED",
+      "verification": "four widths no overflow; dense long hashes at320, representative screenshots inspected"
+    },
+    {
+      "id": "FR-12",
+      "severity": "INFO",
+      "status": "FIXED",
+      "verification": "current transaction selector distinct from history; fixture slashCredit and bounded discovery; critical metric split with unchanged thresholds"
+    },
+    {
+      "id": "FR-13",
+      "severity": "INFO",
+      "status": "EXPECTED DEPENDENCY",
+      "verification": "no accepted Phase3 Sepolia addresses/block; build keys existing; no address invented"
+    }
+  ]
+}

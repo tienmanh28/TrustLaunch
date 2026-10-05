@@ -1,10 +1,11 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useId, useState} from 'react';
 import type {Address} from 'viem';
 import {timeoutReasons, retryStatus, reviewStatus, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
 import {musdc, reviewerTime} from '../../blockchain/reviewerModel';
 import {ReviewConfirmation} from './ReviewConfirmation';
 export function ReviewTimeoutCard({snapshot: s, account, blocked, execute}: {snapshot: ProjectReviewSnapshot; account?: Address; blocked: boolean; execute: (action: ReviewAction) => Promise<void>}) {
   const [prepared, setPrepared] = useState<Extract<ReviewAction, {kind: 'settleTimeout'}>>();
+  const reasonId = useId();
   const reasons = timeoutReasons(s), identity = `${s.reviewId}:${s.review.state}:${s.review.snapshot.deadline}`;
   useEffect(() => {setPrepared(undefined);}, [identity, account, blocked, s.blockHash]);
   const overdue = s.review.state === 1 && s.timestamp > s.review.snapshot.deadline;
@@ -20,8 +21,8 @@ export function ReviewTimeoutCard({snapshot: s, account, blocked, execute}: {sna
     {s.creatorSlashCredit !== undefined && <p>Bồi hoàn do review quá hạn (tổng credit của Creator): {musdc(s.creatorSlashCredit)} · Chỉ đọc; chưa nhận token.</p>}
     {retryStatus(s) && <p role="status">{retryStatus(s)}</p>}
     {s.milestone.state === 4 && s.milestone.retryDeadline !== undefined && <p>Hạn gửi lại evidence: {reviewerTime(s.milestone.retryDeadline)}. Gửi evidence mới bằng luồng milestone hiện có trước khi mời reviewer lần 2.</p>}
-    {overdue && <><p>Bất kỳ ví nào cũng có thể xử lý review quá hạn. Đây là bước xử lý khách quan theo thời hạn của hệ thống.</p>{reasons.map(reason => <p key={reason}>{reason}</p>)}
-      <button className="min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50" disabled={!account || blocked || reasons.length > 0} onClick={() => setPrepared({kind: 'settleTimeout', projectId: s.projectId, reviewId: s.reviewId, snapshot: {...s.review.snapshot}})}>Xử lý review quá hạn</button>{!account && <p>Kết nối ví để xử lý.</p>}</>}
+    {overdue && <><p>Bất kỳ ví nào cũng có thể xử lý review quá hạn. Đây là bước xử lý khách quan theo thời hạn của hệ thống.</p><div id={reasonId}>{reasons.map(reason => <p key={reason}>{reason}</p>)}{!account && <p>Kết nối ví để xử lý.</p>}{blocked && <p>Đang xác minh trạng thái hoặc ví/mạng; chưa thể ký.</p>}</div>
+      <button className="min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50" aria-describedby={reasonId} disabled={!account || blocked || reasons.length > 0} onClick={() => setPrepared({kind: 'settleTimeout', projectId: s.projectId, reviewId: s.reviewId, snapshot: {...s.review.snapshot}})}>Xử lý review quá hạn</button></>}
     <ReviewConfirmation isOpen={!!prepared} onClose={() => setPrepared(undefined)} title="Xác nhận xử lý review quá hạn" footer={<button className="min-h-11 rounded-lg bg-teal-700 px-4 text-white" disabled={blocked || reasons.length > 0} onClick={() => {const action = prepared; setPrepared(undefined); if (action) void execute(action);}}>Xác nhận xử lý timeout</button>}>
       {prepared && <div className="space-y-3 break-all"><p>Dự án {s.projectId} · Milestone ID {prepared.snapshot.milestoneId.toString()} · Lần {prepared.snapshot.attempt} · Review {prepared.reviewId}</p><p>Reviewer: {s.review.assignedReviewer}</p><p>Hạn: {reviewerTime(prepared.snapshot.deadline)}</p><p>Chain sẽ kiểm tra lại thời hạn và trạng thái. Khoản inactivity slash: {s.inactivitySlash === undefined ? 'Chưa đọc được' : musdc(s.inactivitySlash)}. Phần collateral còn lại được giải phóng; Creator được ghi có khoản bồi hoàn. Không tự claim.</p></div>}
     </ReviewConfirmation>

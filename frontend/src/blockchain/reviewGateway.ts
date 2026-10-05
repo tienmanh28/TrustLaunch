@@ -1,6 +1,6 @@
-import {createWalletClient, custom, zeroAddress, zeroHash, type Address, type Hash} from 'viem';
+import {createWalletClient, custom, parseAbiItem, zeroAddress, zeroHash, type Address, type Hash} from 'viem';
 import {coordinatorAbi} from './coordinatorAbi';
-import {milestoneEscrowAbi} from './abi';
+import {mockUSDCAbi, milestoneEscrowAbi} from './abi';
 import {reviewerStakingAbi} from './reviewerAbi';
 import {projectRegistryAbi} from './registry';
 import {ReviewerPreflightError} from './reviewerModel';
@@ -9,13 +9,13 @@ import type {ReviewerGateway} from './reviewerGateway';
 import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import {runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
-import {changedAttempt, timeoutReasons, decisionReasons, sameAttempt, validRationaleHash, acceptanceReasons, proposalReasons, reviewerAddressReason, sameAddress, type CoordinatorProject, type ProjectReviewSnapshot, type ReviewAction, type ReviewMilestone, type ReviewProposal, type ReviewRecord} from './reviewModel';
+import {cleanupReasons, enrollmentReasons, changedAttempt, timeoutReasons, decisionReasons, sameAttempt, validRationaleHash, acceptanceReasons, proposalReasons, reviewerAddressReason, sameAddress, type CoordinatorProject, type ProjectReviewSnapshot, type ReviewAction, type ReviewMilestone, type ReviewProposal, type ReviewRecord} from './reviewModel';
 
 export async function readProjectReview(gateway: ReviewerGateway, projectId: Hash, account?: Address, pinnedBlock?: bigint, minimumBlock = 0n): Promise<ProjectReviewSnapshot> {
   const client = gateway.publicClient, config = gateway.config;
   const blockNumber = pinnedBlock ?? await client.getBlockNumber();
   if (blockNumber < minimumBlock) throw new Error('Stake snapshot RPC chưa đến block xác nhận giao dịch.');
-  const read = <T>(address: Address, abi: typeof coordinatorAbi | typeof milestoneEscrowAbi | typeof projectRegistryAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
+  const read = <T>(address: Address, abi: typeof mockUSDCAbi | typeof coordinatorAbi | typeof milestoneEscrowAbi | typeof projectRegistryAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
     client.readContract({address, abi, functionName, args, blockNumber} as never) as Promise<T>;
   const [verified, identity, project, proposal, policy] = await Promise.all([
     gateway.read(account ?? zeroAddress, minimumBlock, blockNumber),
@@ -38,6 +38,10 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
   if (!code || code === '0x' || reverse !== projectId || !sameAddress(creator, identity.creator) || !sameAddress(token, config.mockUSDCAddress)
     || project.exists && (!sameAddress(project.creator, creator) || !sameAddress(project.escrow, escrow)))
     throw new Error('Cấu hình hợp đồng giữ vốn không phù hợp.');
+  const [reviewPeriod, retryPeriod, coordinatorAllowance] = await Promise.all([
+    read<bigint>(escrow, milestoneEscrowAbi, 'reviewPeriod'), read<bigint>(escrow, milestoneEscrowAbi, 'retryPeriod'),
+    account ? read<bigint>(config.mockUSDCAddress, mockUSDCAbi, 'allowance', [account, config.coordinatorAddress]) : Promise.resolve(0n),
+  ]);
   const milestone = await read<ReviewMilestone>(escrow, milestoneEscrowAbi, 'getMilestone', [currentMilestone]);
   const currentReviewId = await read<Hash>(config.coordinatorAddress, coordinatorAbi, 'reviewIdFor', [projectId, currentMilestone, Math.min(2, milestone.rejectionCount + 1)]);
   const reviewId = project.openReview !== zeroHash ? project.openReview : proposal.exists ? proposal.reviewId : currentReviewId;
@@ -55,8 +59,21 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
       return {id, review: record, lock: collateral};
     })),
   ]);
+  let proposalCloseReason: number | undefined;
+  if (proposal.exists && !proposal.open && review.state === 0) {
+    // Latest retained proposal only, bounded recent window. Missing history
+    // remains unknown; never infer a close reason from wall-clock expiry.
+    const start = config.coordinatorDeploymentBlock ?? config.registryDeploymentBlock;
+    const fromBlock = blockNumber > start + 20_000n ? blockNumber - 20_000n : start;
+    const logs = await client.getLogs({address: config.coordinatorAddress,
+      event: parseAbiItem('event ProposalClosed(bytes32 indexed proposalId, bytes32 indexed reviewId, uint8 reason)'),
+      args: {proposalId: proposal.id}, fromBlock, toBlock: blockNumber});
+    const log = logs.at(-1);
+    if (log && log.blockNumber !== null && (await client.getBlock({blockNumber: log.blockNumber})).hash === log.blockHash)
+      proposalCloseReason = Number(log.args.reason);
+  }
   if ((await client.getBlock({blockNumber})).hash !== verified.blockHash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
-  return {reviewerBudgetFunded: 2n * milestoneCount * policy[2], metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
+  return {proposalCloseReason, reviewPeriod, retryPeriod, coordinatorAllowance, reviewerBudgetFunded: 2n * milestoneCount * policy[2], metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
     attempts, inactivitySlash, creatorSlashCredit, supported: sameAddress(reviewer, config.coordinatorAddress), project, proposal, review, reviewId, lock,
     currentReviewState: (currentReview ?? review).state, currentMilestone, projectState, milestone,
     acceptanceTimeout: policy[0], minimumReviewTime: policy[1], reward: policy[2], account: account ? verified : undefined};
@@ -73,8 +90,12 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   };
   await verify();
   const fresh = await readProjectReview(gateway, action.projectId, account);
-  const reasons = action.kind === 'proposeReview' ? proposalReasons(fresh, account) : action.kind === 'acceptReview' ? acceptanceReasons(fresh, account) : action.kind === 'settleTimeout' ? timeoutReasons(fresh) : decisionReasons(fresh, account);
-  if (action.kind === 'proposeReview') {
+  const enrollment = action.kind === 'registerProject' || action.kind === 'approveReviewBudget';
+  const cleanup = action.kind === 'cancelProposal' || action.kind === 'expireProposal';
+  const reasons = enrollment ? enrollmentReasons(fresh, account, action.kind === 'approveReviewBudget') : cleanup ? cleanupReasons(fresh, account, action.kind as 'cancelProposal' | 'expireProposal') : action.kind === 'proposeReview' ? proposalReasons(fresh, account) : action.kind === 'acceptReview' ? acceptanceReasons(fresh, account) : action.kind === 'settleTimeout' ? timeoutReasons(fresh) : decisionReasons(fresh, account);
+  if (action.kind === 'registerProject' || action.kind === 'approveReviewBudget') {
+    if (action.amount !== fresh.reviewerBudgetFunded) reasons.push('Ngân sách đã thay đổi; xác nhận lại.');
+  } else if (action.kind === 'proposeReview') {
     if (action.snapshot && !sameAttempt(action.snapshot, {projectId: fresh.projectId, milestoneId: fresh.currentMilestone, attempt: fresh.milestone.rejectionCount + 1, deadline: fresh.milestone.reviewDeadline, evidenceHash: fresh.milestone.evidenceHash, criteriaHash: fresh.milestone.criteriaHash})) throw new ReviewerPreflightError(changedAttempt);
     const addressReason = reviewerAddressReason(action.reviewer, fresh, gateway.config);
     if (addressReason) reasons.push(addressReason);
@@ -89,8 +110,11 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   const abi = [...coordinatorAbi, ...reviewerStakingAbi.filter(item => item.type === 'error'), ...milestoneEscrowAbi.filter(item => item.type === 'error'), ...projectRegistryAbi.filter(item => item.type === 'error')] as const;
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
     requestSignature: async () => {
-      const simulation = await gateway.publicClient.simulateContract({account, address: gateway.config.coordinatorAddress, abi,
-        functionName: action.kind, args: action.kind === 'proposeReview' ? [action.projectId, action.milestoneId, action.reviewer] : action.kind === 'acceptReview' ? [action.proposalId] : action.kind === 'settleTimeout' ? [action.reviewId] : [action.reviewId, action.approved, action.rationaleHash], blockNumber: fresh.blockNumber} as never);
+      const call = reviewCall(action, gateway.config.coordinatorAddress);
+      const simulation = await gateway.publicClient.simulateContract({account,
+        address: action.kind === 'approveReviewBudget' ? gateway.config.mockUSDCAddress : gateway.config.coordinatorAddress,
+        abi: action.kind === 'approveReviewBudget' ? mockUSDCAbi : abi,
+        ...call, blockNumber: fresh.blockNumber} as never);
       await verify();
       return wallet.writeContract(simulation.request as never);
     }, waitForReceipt: async hash => {
@@ -99,4 +123,15 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
       return receipt;
     },
   });
+}
+
+function reviewCall(action: ReviewAction, coordinator: Address) {
+  switch (action.kind) {
+    case 'approveReviewBudget': return {functionName: 'approve', args: [coordinator, action.amount]};
+    case 'registerProject': return {functionName: action.kind, args: [action.projectId]};
+    case 'cancelProposal': case 'expireProposal': case 'acceptReview': return {functionName: action.kind, args: [action.proposalId]};
+    case 'proposeReview': return {functionName: action.kind, args: [action.projectId, action.milestoneId, action.reviewer]};
+    case 'settleTimeout': return {functionName: action.kind, args: [action.reviewId]};
+    case 'recordDecision': return {functionName: action.kind, args: [action.reviewId, action.approved, action.rationaleHash]};
+  }
 }

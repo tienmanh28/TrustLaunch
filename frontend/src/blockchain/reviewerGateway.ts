@@ -62,7 +62,7 @@ export class ReviewerGateway {
   }
   async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
     if (isFinancialAction(action)) return executeFinancialClaim(this, selected, account, action, onUpdate, sessionValid);
-    if (action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision' || action.kind === 'settleTimeout') return executeReview(this, selected, account, action, onUpdate, sessionValid);
+    if (action.kind === 'registerProject' || action.kind === 'approveReviewBudget' || action.kind === 'cancelProposal' || action.kind === 'expireProposal' || action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision' || action.kind === 'settleTimeout') return executeReview(this, selected, account, action, onUpdate, sessionValid);
     const verify = async () => {
       if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
       const current = await selectWalletProvider(this.config.chainId, selected);
@@ -84,6 +84,7 @@ export class ReviewerGateway {
           address: approval ? this.config.mockUSDCAddress : this.config.stakingAddress,
           abi: approval ? tokenWriteAbi : stakeWriteAbi, functionName: action.kind,
           args: approval ? [this.config.stakingAddress, action.amount] : 'amount' in action ? [action.amount] : [],
+          blockNumber: fresh.blockNumber,
         } as never);
         await verify();
         return wallet.writeContract(simulation.request as never);

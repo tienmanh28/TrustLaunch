@@ -33,7 +33,7 @@ it('correct reviewer sees context, bond formatted in mUSDC, and collateral expla
 });
 it('unrelated observer has no accept action, expired and stale invitations show reason outside disabled button', async () => {
   const s = reviewFixture(); await mountInvitation(s, reviewConfig.registryAddress); expect(button('Nhận đánh giá')).toBeUndefined();
-  s.timestamp = 87401n; await mountInvitation(s); expect(body()).toContain('Đã hết hạn'); expect(button('Nhận đánh giá')!.disabled).toBe(true); expect(button('Nhận đánh giá')!.getAttribute('aria-describedby')).toBeTruthy();
+  s.timestamp = 87401n; await mountInvitation(s); expect(body()).toContain('Hết thời hạn chấp nhận — chưa dọn trạng thái'); expect(button('Nhận đánh giá')!.disabled).toBe(true); expect(button('Nhận đánh giá')!.getAttribute('aria-describedby')).toBeTruthy();
   s.timestamp = 1000n; s.proposal.open = false; s.project.openProposal = zeroHash; await mountInvitation(s); expect(body()).toContain('không còn hiệu lực'); expect(button('Nhận đánh giá')!.disabled).toBe(true);
 });
 it('stake after proposal enables accept and withdrawal before acceptance disables again', async () => {
@@ -55,4 +55,16 @@ it('confirmation traps Tab and Shift+Tab within its controls', async () => {
   const dialog = document.querySelector('[role="dialog"]')!, controls = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
   controls[controls.length - 1].focus(); await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', cancelable: true}))); expect(document.activeElement).toBe(controls[0]);
   await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, cancelable: true}))); expect(document.activeElement).toBe(controls[controls.length - 1]);
+});
+it('creator cancellation modal identifies project/attempt/reviewer; observer gets permissionless expiry only after strict deadline', async () => {
+  const s = reviewFixture(); await mountInvitation(s, creator);
+  await click('Hủy lời mời reviewer'); expect(body()).toContain('Thao tác: Hủy lời mời reviewer'); expect(body()).toContain(s.proposal.proposedReviewer);
+  await click('Xác nhận dọn lời mời'); expect(execute).toHaveBeenCalledWith({kind:'cancelProposal',projectId:s.projectId,proposalId:s.proposal.id});
+  await mountInvitation(s, reviewConfig.registryAddress); expect(button('Hủy lời mời reviewer')).toBeUndefined(); expect(button('Dọn lời mời hết hạn')).toBeUndefined();
+  s.timestamp = s.proposal.acceptBy; await mountInvitation(s, reviewConfig.registryAddress); expect(button('Dọn lời mời hết hạn')).toBeUndefined();
+  s.timestamp++; await mountInvitation(s, reviewConfig.registryAddress); await click('Dọn lời mời hết hạn'); await click('Xác nhận dọn lời mời'); expect(execute).toHaveBeenCalledWith({kind:'expireProposal',projectId:s.projectId,proposalId:s.proposal.id});
+});
+it('prepared cancellation disables after external acceptance and closes on wallet invalidation', async () => {
+ const s=reviewFixture(); await mountInvitation(s,creator); await click('Hủy lời mời reviewer'); s.proposal.open=false;s.project.openProposal=zeroHash;s.review.state=1;await mountInvitation(s,creator);
+ expect(button('Xác nhận dọn lời mời')!.disabled).toBe(true); await mountInvitation(s,creator,true);expect(document.querySelector('[role="dialog"]')).toBeNull();expect(execute).not.toHaveBeenCalled();
 });

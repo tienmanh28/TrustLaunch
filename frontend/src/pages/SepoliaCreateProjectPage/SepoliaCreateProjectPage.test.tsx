@@ -4,22 +4,26 @@ import {createRoot, type Root} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {getAddress} from 'viem';
+import type {ReviewerConfig} from '../../blockchain/config';
+import {reviewConfig} from '../../blockchain/reviewFixtures.test-support';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
 const mocks = vi.hoisted(() => ({
-  create: vi.fn(), block: vi.fn(), verify: vi.fn(),
+  create: vi.fn(), block: vi.fn(), verify: vi.fn(), binding: vi.fn(), periods: vi.fn(), phase3Config: null as ReviewerConfig | null,
 }));
 vi.mock('../../blockchain/config', async importOriginal => ({
   ...await importOriginal<typeof import('../../blockchain/config')>(),
+  readReviewerConfig: () => mocks.phase3Config,
   readRegistryConfig: () => ({
     chainId: 11155111, rpcUrl: 'https://rpc.invalid',
     registryAddress: '0x1111111111111111111111111111111111111111',
     mockUSDCAddress: '0x2222222222222222222222222222222222222222',
   }),
 }));
+vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {read = mocks.binding;}}));
 vi.mock('../../blockchain/registryGateway', () => ({
   RegistryGateway: class {
-    publicClient = {getBlock: mocks.block};
+    publicClient = {getBlock: mocks.block, readContract: mocks.periods};
     createProject = mocks.create;
   },
 }));
@@ -53,7 +57,7 @@ async function fill() {
     '1000', '2000000000', '172800', '259200', 'https://example.com/metadata.json',
     '400', '2001000000', 'First milestone', '600', '2002000000', 'Second milestone'];
   await act(async () => {
-    document.querySelectorAll('input').forEach((input, index) => {
+    document.querySelectorAll('input:not([type=checkbox])').forEach((input, index) => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, values[index]);
       input.dispatchEvent(new Event('input', {bubbles: true}));
     });
@@ -73,7 +77,7 @@ function noSideEffects() {
   expect(methods().every(method => ['eth_accounts', 'eth_chainId', 'eth_requestAccounts'].includes(method))).toBe(true);
 }
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.clearAllMocks(); mocks.phase3Config = null; mocks.binding.mockResolvedValue({blockNumber: 100n}); mocks.periods.mockResolvedValue(172800n);
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
@@ -191,6 +195,18 @@ it('prevents duplicate permission requests while a connection is pending', async
   noSideEffects();
 });
 
+it('does not inspect the wallet again on focus, visibility or pageshow while idle', async () => {
+  await render();
+  request.mockClear();
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('pageshow'));
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(methods()).toEqual([]);
+  noSideEffects();
+});
+
 
 it('offers an enabled MetaMask CTA only after passive MetaMask inspection', async () => {
   await render();
@@ -238,4 +254,11 @@ it('keeps diagnostics safe when no provider is available', async () => {
   expect(document.querySelector('[role="alert"]')?.textContent).toContain('Tab không có ví');
   expect(request).not.toHaveBeenCalled();
   noSideEffects();
+});
+
+it('Phase 3 opt-in verifies Coordinator, fixes periods, shows separate budget and does not claim enrollment after create', async () => {
+ mocks.phase3Config=reviewConfig; await render(); await fill(); await act(async()=>document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
+ expect(document.body.textContent).toContain('40 mUSDC');expect([...document.querySelectorAll('label')].some(l=>l.textContent?.startsWith('Reviewer address'))).toBe(false);
+ await click('Kết nối MetaMask');await click('Kiểm tra và tạo dự án');expect(mocks.binding).toHaveBeenCalledWith(account);expect(mocks.create).toHaveBeenCalledWith(account,expect.objectContaining({reviewer:getAddress(reviewConfig.coordinatorAddress),reviewPeriod:172800n,retryPeriod:172800n}),expect.any(Function),provider);
+ expect(document.body.textContent).toContain('Chỉ bước tạo Registry đã hoàn tất');expect(document.body.textContent).toContain('chưa được đăng ký hoặc kích hoạt');
 });

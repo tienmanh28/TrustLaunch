@@ -1,0 +1,37 @@
+LOCAL REVIEW ONLY — NOT SEPOLIA ACCEPTANCE
+No commit/push/staging. Contracts/deployments unchanged.
+
+Tracked diff summary (new artifacts are untracked):
+ docs/PHASE3_FRONTEND_ACCEPTANCE_MATRIX.vi.md       | 44 +++++++++--------
+ frontend/scripts/browser-review-step4-smoke.cjs    | 55 ++++++++++++++++++++--
+ frontend/scripts/browser-reviewer-smoke.cjs        | 20 ++++++--
+ frontend/src/blockchain/reviewerGateway.test.ts    |  1 +
+ frontend/src/blockchain/reviewerGateway.ts         |  1 +
+ .../src/features/reviewer/ReviewTimeoutCard.tsx    |  7 +--
+ .../src/features/reviewer/ReviewTransaction.tsx    |  2 +-
+ .../SepoliaCreateProjectPage.test.tsx              | 12 +++++
+ .../SepoliaCreateProjectPage.tsx                   |  2 -
+ 9 files changed, 109 insertions(+), 35 deletions(-)
+
+Git status:
+ M docs/PHASE3_FRONTEND_ACCEPTANCE_MATRIX.vi.md
+ M frontend/scripts/browser-review-step4-smoke.cjs
+ M frontend/scripts/browser-reviewer-smoke.cjs
+ M frontend/src/blockchain/reviewerGateway.test.ts
+ M frontend/src/blockchain/reviewerGateway.ts
+ M frontend/src/features/reviewer/ReviewTimeoutCard.tsx
+ M frontend/src/features/reviewer/ReviewTransaction.tsx
+ M frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.test.tsx
+ M frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.tsx
+?? docs/PHASE3_FRONTEND_DESIGN.vi.md
+?? docs/PHASE3_FRONTEND_FINAL_REVIEW.vi.md
+?? docs/evidence/phase3-frontend-final-review/
+?? frontend/poc/
+?? frontend/public/assets/trustlaunch-brand-source.png.png
+?? frontend/scripts/audit-review-reads-anvil.ts
+?? frontend/scripts/browser-review-final-readback.cjs
+
+Excluded original untracked paths untouched:
+frontend/poc/
+frontend/public/assets/trustlaunch-brand-source.png.png
+docs/PHASE3_FRONTEND_DESIGN.vi.md

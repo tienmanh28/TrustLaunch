@@ -8,6 +8,8 @@ export interface CoordinatorProject {exists: boolean; closed: boolean; creator: 
 export interface ReviewRecord {state: number; assignedReviewer: Address; snapshot: AttemptSnapshot}
 export interface ReviewMilestone {state: number; rejectionCount: number; evidenceHash: Hash; criteriaHash: Hash; reviewDeadline: bigint; retryDeadline?: bigint; evidenceURI: string}
 export interface ProjectReviewSnapshot {
+  proposalCloseReason?: number;
+  reviewPeriod?: bigint; retryPeriod?: bigint; coordinatorAllowance?: bigint;
   reviewerBudgetFunded?: bigint;
   attempts?: {id: Hash; review: ReviewRecord; lock: ProjectReviewSnapshot["lock"]}[]; inactivitySlash?: bigint; creatorSlashCredit?: bigint;
   metadataURI?: string; metadataHash?: Hash;
@@ -17,7 +19,9 @@ export interface ProjectReviewSnapshot {
   milestone: ReviewMilestone; acceptanceTimeout: bigint; minimumReviewTime: bigint; reward: bigint;
   account?: ReviewerSnapshot;
 }
-export type ReviewAction = {kind: 'proposeReview'; snapshot?: AttemptSnapshot; projectId: Hash; milestoneId: bigint; reviewer: Address}
+export type ReviewAction = {kind: 'registerProject'; projectId: Hash; amount: bigint} | {kind: 'approveReviewBudget'; projectId: Hash; amount: bigint}
+  | {kind: 'cancelProposal'; projectId: Hash; proposalId: Hash} | {kind: 'expireProposal'; projectId: Hash; proposalId: Hash}
+  | {kind: 'proposeReview'; snapshot?: AttemptSnapshot; projectId: Hash; milestoneId: bigint; reviewer: Address}
   | {kind: 'acceptReview'; projectId: Hash; proposalId: Hash}
   | {kind: 'settleTimeout'; projectId: Hash; reviewId: Hash; snapshot: AttemptSnapshot}
   | {kind: 'recordDecision'; projectId: Hash; reviewId: Hash; snapshot: AttemptSnapshot; approved: boolean; rationaleHash: Hash};
@@ -39,13 +43,14 @@ export function matchesProposal(s: ProjectReviewSnapshot) {
     && p.attempt >= 1 && p.attempt <= 2 && p.attempt === m.rejectionCount + 1
     && p.deadline === m.reviewDeadline && p.evidenceHash === m.evidenceHash && p.criteriaHash === m.criteriaHash;
 }
-export function invitationStatus(s: ProjectReviewSnapshot): 'pending' | 'expired' | 'accepted' | 'stale' | 'none' {
+export function invitationStatus(s: ProjectReviewSnapshot): 'pending' | 'expired' | 'accepted' | 'stale' | 'none' | 'cancelled' | 'closedExpired' | 'closedStale' {
   if (!s.proposal.exists) return 'none';
   if (s.review.state !== 0 && s.reviewId === s.proposal.reviewId) return s.review.state === 1 ? 'accepted' : 'stale';
+  if (!s.proposal.open && s.proposalCloseReason !== undefined) return (['cancelled', 'closedExpired', 'closedStale'] as const)[s.proposalCloseReason] ?? 'stale';
   if (!s.proposal.open || s.project.openProposal !== s.proposal.id || !matchesProposal(s)) return 'stale';
   return s.timestamp > s.proposal.acceptBy ? 'expired' : 'pending';
 }
-export const invitationLabels = {pending: 'Đang chờ reviewer', expired: 'Đã hết hạn', accepted: 'Đã chấp nhận · đánh giá đang hoạt động', stale: 'Đã thay thế / không còn hiệu lực', none: 'Chưa có lời mời · đánh giá chưa bắt đầu'};
+export const invitationLabels = {cancelled: 'Đã hủy lời mời', closedExpired: 'Đã dọn lời mời hết hạn', closedStale: 'Đã dọn lời mời không còn hiệu lực', pending: 'Đang chờ reviewer', expired: 'Hết thời hạn chấp nhận — chưa dọn trạng thái', accepted: 'Đã chấp nhận · đánh giá đang hoạt động', stale: 'Đã thay thế / không còn hiệu lực', none: 'Chưa có lời mời · đánh giá chưa bắt đầu'};
 export function proposalReasons(s: ProjectReviewSnapshot, account?: Address) {
   const reasons: string[] = [];
   if (!sameAddress(account, s.creator)) reasons.push('Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.');
@@ -131,4 +136,27 @@ export function retryStatus(s: ProjectReviewSnapshot) {
   if (s.milestone.rejectionCount === 1 && s.milestone.state === 2 && s.currentReviewState === 0)
     return s.project.openReview !== zeroHash ? 'Lần thử 2 đã có evidence mới — cần xử lý collateral lần cũ trước khi mời reviewer' : s.project.openProposal !== zeroHash ? 'Lần thử 2 — Đang chờ reviewer nhận lời mời' : 'Có thể mời reviewer cho lần thử 2';
   return '';
+}
+
+export function cleanupReasons(s: ProjectReviewSnapshot, account: Address | undefined, kind: 'cancelProposal' | 'expireProposal') {
+  const reasons: string[] = [];
+  if (!s.supported || !s.project.exists || !s.proposal.open || s.project.openProposal !== s.proposal.id)
+    reasons.push('Lời mời đã thay đổi hoặc đã đóng.');
+  if (kind === 'cancelProposal' && !sameAddress(account, s.creator)) reasons.push('Chỉ Creator có thể hủy lời mời reviewer.');
+  if (kind === 'expireProposal' && matchesProposal(s) && s.timestamp <= s.proposal.acceptBy)
+    reasons.push('Chưa qua hạn chấp nhận; tại đúng hạn lời mời vẫn còn hiệu lực.');
+  return reasons;
+}
+export function enrollmentReasons(s: ProjectReviewSnapshot, account?: Address, approval = false) {
+  const reasons: string[] = [];
+  if (!sameAddress(account, s.creator)) reasons.push('Chỉ Creator có thể đăng ký hệ thống reviewer.');
+  if (!s.supported) reasons.push('Reviewer của escrow không phải Coordinator đã xác minh.');
+  if (s.project.exists) reasons.push('Dự án đã đăng ký hệ thống reviewer.');
+  if (s.projectState !== 0 || s.currentMilestone !== 0n || s.milestone.state !== 0 || s.milestone.rejectionCount !== 0)
+    reasons.push('Chỉ đăng ký trong Funding, trước khi bắt đầu milestone đầu tiên.');
+  if (s.reviewPeriod !== 172800n || s.retryPeriod !== 172800n || !s.reviewerBudgetFunded)
+    reasons.push('Review và retry phải bằng 48 giờ; cần ít nhất một milestone.');
+  if (!s.account || s.account.balance < (s.reviewerBudgetFunded ?? 0n)) reasons.push('Số dư mUSDC không đủ ngân sách reviewer.');
+  if (!approval && (s.coordinatorAllowance ?? 0n) < (s.reviewerBudgetFunded ?? 0n)) reasons.push('Cần approve mUSDC cho Coordinator trước khi đăng ký.');
+  return reasons;
 }
