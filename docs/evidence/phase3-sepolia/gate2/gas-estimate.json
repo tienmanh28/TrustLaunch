@@ -1,0 +1,18 @@
+{
+  "blockNumber": 11850536,
+  "blockHash": "0xfac7d514769eb79eb57ab805668cc032abc171f40d621aa03e10b41e85c9ef89",
+  "estimatedGas": 5336678,
+  "gasLimitWith30PercentMargin": 6937682,
+  "gasPriceWei": 1069100942,
+  "baseFeePerGasWeiAtPinnedBlock": 977132577,
+  "maxPriorityFeePerGasWei": 1000000,
+  "conservativeMaxFeePerGasWei": 2138201884,
+  "conservativeCostWei": "14834164722992888",
+  "conservativeCostETH": "0.014834164722992888",
+  "deployerBalanceWei": "2178864334538767447",
+  "deployerBalanceETH": "2.1788643345387673",
+  "balanceSufficient": true,
+  "tokenTotalSupplyRaw": "2000000000",
+  "feeIsEstimateNotFinal": true,
+  "publicTransactionsSent": 0
+}

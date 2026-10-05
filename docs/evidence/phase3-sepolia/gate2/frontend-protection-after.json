@@ -1,0 +1,8 @@
+{
+  "filesMatchBefore": {
+    "frontend/src/blockchain/config.ts": true,
+    "frontend/.env": true,
+    "frontend/.env.local": true
+  },
+  "frontendModified": false
+}

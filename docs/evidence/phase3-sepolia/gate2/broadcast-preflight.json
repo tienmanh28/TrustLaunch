@@ -1,0 +1,12 @@
+{
+  "chainId": 11155111,
+  "sender": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "nonce": 26,
+  "blockNumber": 11850585,
+  "gasEstimate": 5336678,
+  "gasLimit": 6937682,
+  "maxFeePerGasWei": 2163853250,
+  "priorityFeeWei": 1000000,
+  "totalSupplyRaw": 2000000000,
+  "approvedTopLevelTransactions": 1
+}

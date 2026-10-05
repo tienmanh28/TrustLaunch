@@ -1,0 +1,78 @@
+{
+  "gate2": "PASS",
+  "chainId": 11155111,
+  "transactionHash": "0xe183954520614ebcea9a29327cc2c0869e1de4835742fd5c04a61255c36be4dd",
+  "coordinatorAddress": "0x3af777bfc0679574ce946be46b2a2b4464cee2bf",
+  "stakingAddress": "0x6308117261a2c2fe9229d5203a186a8dd1f70926",
+  "readbackBlock": 11850588,
+  "wiring": "PASS",
+  "constants": {
+    "0x3af777bfc0679574ce946be46b2a2b4464cee2bf": {
+      "REWARD_PER_REVIEW": 10000000,
+      "ACCEPTANCE_TIMEOUT": 86400,
+      "MINIMUM_REVIEW_TIME": 86400,
+      "REVIEW_PERIOD": 172800,
+      "RETRY_PERIOD": 172800
+    },
+    "0x6308117261a2c2fe9229d5203a186a8dd1f70926": {
+      "MINIMUM_STAKE": 100000000,
+      "BOND_PER_REVIEW": 100000000,
+      "INACTIVITY_SLASH": 10000000,
+      "WITHDRAWAL_DELAY": 172800,
+      "MAX_CONCURRENT_REVIEWS": 4
+    }
+  },
+  "policyHash": "0xf870c1d31a6107a92fc1dd6af30c63fdc2a22f62866eaaef8aac06139300ca41",
+  "runtimeVerification": {
+    "coordinator": {
+      "address": "0x3af777bfc0679574ce946be46b2a2b4464cee2bf",
+      "runtimeBytes": 17778,
+      "runtimeMatchesArtifact": true,
+      "immutableWords": [
+        "000000000000000000000000d41e0f22c003f6df0f6ff6a69b279a6d29dc2c3e",
+        "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+        "0000000000000000000000006308117261a2c2fe9229d5203a186a8dd1f70926",
+        "f870c1d31a6107a92fc1dd6af30c63fdc2a22f62866eaaef8aac06139300ca41"
+      ]
+    },
+    "staking": {
+      "address": "0x6308117261a2c2fe9229d5203a186a8dd1f70926",
+      "runtimeBytes": 5941,
+      "runtimeMatchesArtifact": true,
+      "immutableWords": [
+        "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+        "0000000000000000000000003af777bfc0679574ce946be46b2a2b4464cee2bf"
+      ]
+    }
+  },
+  "initialLedgers": {
+    "0x3af777bfc0679574ce946be46b2a2b4464cee2bf": {
+      "totalAvailable": 0,
+      "totalReserved": 0,
+      "totalRefundable": 0,
+      "totalRewardCredit": 0
+    },
+    "0x6308117261a2c2fe9229d5203a186a8dd1f70926": {
+      "totalPrincipal": 0,
+      "totalSlashCredit": 0
+    }
+  },
+  "projectCountBefore": 3,
+  "projectCountAfter": 3,
+  "existingProjectsUnchanged": true,
+  "walletTokenAndFaucetStateUnchanged": true,
+  "totalSupplyUnchanged": true,
+  "deploymentLogs": [],
+  "dependencyLogsSinceBaseline": {
+    "registry": [],
+    "token": [],
+    "coordinator": [],
+    "staking": []
+  },
+  "deployerNonceBefore": 26,
+  "deployerNonceAfter": 27,
+  "publicTransactionsSent": 1,
+  "gate3": "NOT STARTED",
+  "frontendConfigModified": false,
+  "stoppedAfterGate2": true
+}

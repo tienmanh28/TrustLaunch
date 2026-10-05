@@ -1,0 +1,7 @@
+{
+  "mechanism": "DeployPhase3.run / PRIVATE_KEY from contracts/.env",
+  "derivedAddress": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "expectedAddress": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "matches": true,
+  "secretsRecorded": false
+}
