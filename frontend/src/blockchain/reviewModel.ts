@@ -8,6 +8,7 @@ export interface CoordinatorProject {exists: boolean; closed: boolean; creator: 
 export interface ReviewRecord {state: number; assignedReviewer: Address; snapshot: AttemptSnapshot}
 export interface ReviewMilestone {state: number; rejectionCount: number; evidenceHash: Hash; criteriaHash: Hash; reviewDeadline: bigint; retryDeadline?: bigint; evidenceURI: string}
 export interface ProjectReviewSnapshot {
+  reviewerBudgetFunded?: bigint;
   attempts?: {id: Hash; review: ReviewRecord; lock: ProjectReviewSnapshot["lock"]}[]; inactivitySlash?: bigint; creatorSlashCredit?: bigint;
   metadataURI?: string; metadataHash?: Hash;
   projectId: Hash; creator: Address; escrow: Address; blockNumber: bigint; blockHash: Hash; timestamp: bigint;

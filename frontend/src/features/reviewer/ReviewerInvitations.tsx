@@ -40,7 +40,7 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     {!account && <p>Kết nối ví để tìm lời mời dành cho bạn.</p>}
     <label className="block" htmlFor="invitation-project-id">Mở dự án bằng Project ID</label><input id="invitation-project-id" className="w-full rounded-lg border p-3" value={projectId} onChange={e => setProjectId(e.target.value.trim())} placeholder="0x… (bytes32)"/>
     {validId && <Link className="block min-h-11 text-teal-700 underline" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}
-    {snapshot?.rewardAvailable !== undefined && <p>Reward available: {musdc(snapshot.rewardAvailable)} · Chưa nhận token; chức năng claim thuộc bước sau.</p>}
+    {snapshot?.rewardAvailable !== undefined && <p>Reward available: {musdc(snapshot.rewardAvailable)} · Global wallet credit trên các dự án Phase 3 · Chưa nhận token; xem card reviewer reward.</p>}
     {account && <><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void state.refresh()}>Đọc lại lời mời</button>
       {loading && <><p role="status">Đang tìm lời mời (tối đa 20 lượt log mỗi lần)…</p><button className="min-h-11 underline" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
       {error && <p role="alert">{error}</p>}

@@ -101,20 +101,22 @@ Evidence required cho mọi row: implementation commit, test command/environment
 | F3-UI-RETRY-03 | Direct timeout1, retry submitted before old settle | Old accepted snapshot preserved; settle old economics cannot timeout fresh submission; cleanup before propose2 | C/G/I | IMPLEMENTED / TEST PASS (U/G): old snapshot preserved, old-ID simulation only, pending cleanup gates proposal2; real direct-first I/B NOT RUN |
 | F3-UI-RETRY-04 | Two outcomes exhausted / creator misses retry | No third attempt; exact terminal message; cleanup close/refund path, no available retry implied by local counter | U/C/I | IMPLEMENTED / TEST PASS (U/C/I/B): second timeout Failed/Refundable, no third invitation; missed-retry boundary U, missed-retry I NOT RUN; close/refund deferred |
 
+Cập nhật Step 5: [financial claims report](./PHASE3_FRONTEND_STEP5_FINANCIAL_CLAIMS.vi.md), [Anvil receipts](./evidence/phase3-step5/anvil-browser-2026-10-05.json). Global credits và project refund tách biệt; status bên dưới ghi đúng phạm vi C/G/I thực chạy, không blanket acceptance.
+
 ## Rewards, refunds và slash credit
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-REWARD-01 | Accept vs valid decision vs timeout | Accept reward not guaranteed; valid approve/reject claimable10; timeout0; claimable distinct paid | U/C/I | PLANNED / NOT RUN |
-| F3-UI-REWARD-02 | R1 credits20 across projects, claimRewards | Claims entire wallet20, no per-project claim args/allowance; receipt/token delta20 and live credit0; new credit later updates correctly | C/G/I | PLANNED / NOT RUN |
-| F3-UI-REWARD-03 | Failed/repeated claim / log history incomplete | Credit restored on reverted payout; precise NothingToClaim; claimed history coverage explicit, no zero-paid fiction | C/G/I | PLANNED / NOT RUN |
-| F3-UI-REWARD-04 | Project budget attribution vs global rewardCredit | Funded/reserved/available/refundable exact getter/terms; credited project total canonical events; no invented project paid allocation from global balance | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-REFUND-01 | Active proposal/accepted review/reserved10 | Close/refund disabled with exact outstanding reason, no early creator budget withdrawal | U/C/I | PLANNED / NOT RUN |
-| F3-UI-REFUND-02 | Approved but not finalized vs Completed/Refundable | Approved not terminal; terminal/no pointers/reserved0 permits close then separate creator claim, both receipts/live reads | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-REFUND-03 | Terminal budget with reviewer unclaimed credit | Close unused available allowed; no K clawback; creator refund and reviewer claim independent | C/G/I | PLANNED / NOT RUN |
-| F3-UI-REFUND-04 | Zero unused budget / wrong creator / failed payout | Close0 valid; no claim0; unauthorized hidden; failed refund keeps refundable; no contributor refund conflation | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-SLASH-01 | Creator slash credits from multiple projects | Separate compensation card/all own global claim; source “reviewer đã nhận nhưng hết hạn”; per-project subtotal not global claim | C/G/I | PLANNED / NOT RUN |
-| F3-UI-SLASH-02 | Compensation paid/failed/repeated | No approval; exact token delta/own credit cleared once; failure restores; no principal/reward mix | C/G/I | PLANNED / NOT RUN |
+| F3-UI-REWARD-01 | Accept vs valid decision vs timeout | Accept reward not guaranteed; valid approve/reject claimable10; timeout0; claimable distinct paid | U/C/I | IMPLEMENTED / TEST PASS (C/G/I/B): global credit từ hai valid approvals; timeout không reward; reject regression Step3 PASS |
+| F3-UI-REWARD-02 | R1 credits20 across projects, claimRewards | Claims entire wallet20, no per-project claim args/allowance; receipt/token delta20 and live credit0; new credit later updates correctly | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): global20 từ hai projects, claim không args/approval, credit0/token+20; credit mới C PASS |
+| F3-UI-REWARD-03 | Failed/repeated claim / log history incomplete | Credit restored on reverted payout; precise NothingToClaim; claimed history coverage explicit, no zero-paid fiction | C/G/I | IMPLEMENTED / TEST PASS (C/G): failed/zero/repeated, context NothingToClaim, history chưa tải != zero paid; success I/B PASS; fault-token payout I NOT RUN |
+| F3-UI-REWARD-04 | Project budget attribution vs global rewardCredit | Funded/reserved/available/refundable exact getter/terms; credited project total canonical events; no invented project paid allocation from global balance | U/C/G/I | PARTIAL — funded terms + available/reserved/refundable getters, global labels C/G/I/B PASS; credited/paid project event totals chưa tải, không fabricate attribution |
+| F3-UI-REFUND-01 | Active proposal/accepted review/reserved10 | Close/refund disabled with exact outstanding reason, no early creator budget withdrawal | U/C/I | IMPLEMENTED / TEST PASS (C/G): proposal/review/reservation/retry/Approved đều chặn; browser active→Completed path I/B PASS |
+| F3-UI-REFUND-02 | Approved but not finalized vs Completed/Refundable | Approved not terminal; terminal/no pointers/reserved0 permits close then separate creator claim, both receipts/live reads | U/C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): finalize→Completed→close receipt→refund receipt/readback; Refundable terminal G PASS, Refundable claim I NOT RUN |
+| F3-UI-REFUND-03 | Terminal budget with reviewer unclaimed credit | Close unused available allowed; no K clawback; creator refund and reviewer claim independent | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): close/refund10 trong khi global reward20 chưa claim, credit reviewer giữ nguyên |
+| F3-UI-REFUND-04 | Zero unused budget / wrong creator / failed payout | Close0 valid; no claim0; unauthorized hidden; failed refund keeps refundable; no contributor refund conflation | U/C/G/I | IMPLEMENTED / TEST PASS (C/G): zero close hợp lệ/no claim0, unrelated Creator hidden/blocked, failed payout readback giữ balance; successful delta I/B PASS; fault-token I NOT RUN |
+| F3-UI-SLASH-01 | Creator slash credits from multiple projects | Separate compensation card/all own global claim; source “reviewer đã nhận nhưng hết hạn”; per-project subtotal not global claim | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): own global card20 ở C, real timeout credit10 ở I/B; nhiều-project compensation I NOT RUN, không fake project subtotal |
+| F3-UI-SLASH-02 | Compensation paid/failed/repeated | No approval; exact token delta/own credit cleared once; failure restores; no principal/reward mix | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): claimSlashCredit không approval, credit10→0/token+10, double claim blocked; failed payout C PASS, fault-token I NOT RUN |
 
 ## Wallet, transactions và trust
 
@@ -216,7 +218,13 @@ Document validation completed in design task: source predicates/custom error cov
 
 **PHASE 3 FRONTEND TIMEOUT/RETRY = COMPLETE**
 
-**PHASE 3 FRONTEND REWARD/REFUND = NOT STARTED**
+**PHASE 3 FRONTEND STEP 5 = IMPLEMENTED / TESTED**
+
+**REWARD / REFUND / COMPENSATION = COMPLETE**
+
+**PHASE 3 FRONTEND CORE = IMPLEMENTED / TESTED**
+
+**PHASE 3 FRONTEND FINAL REVIEW = NOT STARTED**
 
 **PHASE 3 SEPOLIA ACCEPTANCE = NOT STARTED**
 

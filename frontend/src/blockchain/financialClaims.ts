@@ -1,0 +1,79 @@
+import {createWalletClient, custom, zeroHash, type Address, type Hash} from 'viem';
+import {coordinatorAbi} from './coordinatorAbi';
+import {reviewerStakingAbi} from './reviewerAbi';
+import {chainForId} from './config';
+import {readProjectReview} from './reviewGateway';
+import {sameAddress, type ProjectReviewSnapshot} from './reviewModel';
+import {ReviewerPreflightError, type ReviewerAction} from './reviewerModel';
+import type {ReviewerGateway} from './reviewerGateway';
+import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import {runTransaction, WrongNetworkError} from './transactions';
+import type {TransactionUpdate} from './types';
+
+export type FinancialAction = {kind: 'claimRewards' | 'claimSlashCredit'; amount: bigint}
+  | {kind: 'closeProjectBudget' | 'claimProjectRefund'; projectId: Hash; amount: bigint};
+export const financialLabels = {
+  claimRewards: 'Claim reviewer reward', claimSlashCredit: 'Claim inactivity compensation',
+  claimProjectRefund: 'Claim unused reviewer budget', closeProjectBudget: 'Chốt ngân sách reviewer',
+};
+export function isFinancialAction(action: ReviewerAction): action is FinancialAction {
+  return action.kind in financialLabels;
+}
+export function budgetCloseReasons(s: ProjectReviewSnapshot): string[] {
+  const p = s.project, reasons: string[] = [];
+  if (!s.supported || !p.exists) reasons.push('Chưa xác minh được ngân sách Phase 3.');
+  if (p.closed) reasons.push('Ngân sách reviewer đã được chốt.');
+  if (![2, 3].includes(s.projectState)) reasons.push('Dự án chưa Completed hoặc Refundable; ngân sách còn dành cho review và retry.');
+  if (p.openProposal !== zeroHash || p.openReview !== zeroHash || p.reserved !== 0n)
+    reasons.push('Còn lời mời, review hoặc ngân sách đang giữ; cần hoàn tất cleanup trước.');
+  return reasons;
+}
+export function budgetRefundReasons(s: ProjectReviewSnapshot, account?: Address): string[] {
+  const reasons = budgetCloseReasons({...s, project: {...s.project, closed: false}});
+  if (!s.project.closed) reasons.push('Chưa chốt ngân sách reviewer.');
+  if (!sameAddress(account, s.creator)) reasons.push('Chỉ ví Creator của dự án được nhận ngân sách chưa dùng.');
+  if (s.project.refundable <= 0n) reasons.push('Chưa có ngân sách reviewer hoàn lại để nhận.');
+  return reasons;
+}
+export async function executeFinancialClaim(gateway: ReviewerGateway, selected: SelectedWalletProvider, account: Address,
+  action: FinancialAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
+  const verify = async () => {
+    if (!sessionValid()) throw new ReviewerPreflightError('Ví đã đổi phiên. Chuẩn bị lại claim trước khi ký.');
+    const current = await selectWalletProvider(gateway.config.chainId, selected);
+    if (current.provider !== selected.provider) throw new ReviewerPreflightError('Ví đã đổi provider. Đọc lại từ chain.');
+    const diagnostic = await inspectProvider(selected, gateway.config.chainId);
+    if (diagnostic.detectedChainId !== gateway.config.chainId) throw new WrongNetworkError(gateway.config.chainId, diagnostic.detectedChainId ?? 0);
+    if (!sameAddress(diagnostic.account, account) || !sessionValid()) throw new ReviewerPreflightError('Ví đã đổi account hoặc phiên. Chuẩn bị lại claim.');
+  };
+  await verify();
+  let amount: bigint | undefined, blockNumber: bigint;
+  if ('projectId' in action) {
+    const fresh = await readProjectReview(gateway, action.projectId, account);
+    const reasons = action.kind === 'closeProjectBudget' ? budgetCloseReasons(fresh) : budgetRefundReasons(fresh, account);
+    if (reasons.length) throw new ReviewerPreflightError(reasons.join(' '));
+    amount = action.kind === 'closeProjectBudget' ? fresh.project.available : fresh.project.refundable;
+    blockNumber = fresh.blockNumber;
+  } else {
+    const fresh = await gateway.read(account);
+    amount = action.kind === 'claimRewards' ? fresh.rewardAvailable : fresh.compensationAvailable;
+    blockNumber = fresh.blockNumber;
+  }
+  if (amount === undefined || action.kind !== 'closeProjectBudget' && amount <= 0n)
+    throw new ReviewerPreflightError(action.kind === 'claimRewards' ? 'Chưa có reviewer reward để nhận.' : action.kind === 'claimSlashCredit' ? 'Chưa có khoản bù inactivity để nhận.' : 'Chưa có ngân sách hoàn lại để nhận.');
+  if (amount !== action.amount) throw new ReviewerPreflightError('Số claim đã thay đổi. Đọc lại từ chain và xác nhận số mới.');
+  await verify();
+  const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: custom(selected.provider)});
+  return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+    requestSignature: async () => {
+      const simulation = await gateway.publicClient.simulateContract({account,
+        address: action.kind === 'claimSlashCredit' ? gateway.config.stakingAddress : gateway.config.coordinatorAddress,
+        abi: action.kind === 'claimSlashCredit' ? reviewerStakingAbi : coordinatorAbi,
+        functionName: action.kind, args: 'projectId' in action ? [action.projectId] : [], blockNumber} as never);
+      await verify();
+      return wallet.writeContract(simulation.request as never);
+    }, waitForReceipt: async hash => {
+      const receipt = await gateway.publicClient.waitForTransactionReceipt({hash});
+      if ((await gateway.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash) throw new Error('Receipt chưa nằm trên chain canonical.');
+      return receipt;
+    }});
+}

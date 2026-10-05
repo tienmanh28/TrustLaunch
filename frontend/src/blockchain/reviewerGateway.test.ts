@@ -13,7 +13,7 @@ const provider = {provider: {}, label:'Wallet'} as SelectedWalletProvider;
 const hash = `0x${'f'.repeat(64)}` as const;
 function reads() {
   const s = reviewerFixture();
-  const values: Record<string, unknown> = {rewardCredit: 0n, principal:s.principal, lockedStake:s.locked, pendingWithdrawal:s.pending, withdrawalReadyAt:s.readyAt, activeReviewCount:s.active, availableStake:s.available, remainingCapacity:s.capacity, isEligible:s.eligible, balanceOf:s.balance, allowance:100_000_000n, MINIMUM_STAKE:s.minimum, BOND_PER_REVIEW:s.bond, MAX_CONCURRENT_REVIEWS:s.max, WITHDRAWAL_DELAY:s.delay};
+  const values: Record<string, unknown> = {slashCredit: 0n, rewardCredit: 0n, principal:s.principal, lockedStake:s.locked, pendingWithdrawal:s.pending, withdrawalReadyAt:s.readyAt, activeReviewCount:s.active, availableStake:s.available, remainingCapacity:s.capacity, isEligible:s.eligible, balanceOf:s.balance, allowance:100_000_000n, MINIMUM_STAKE:s.minimum, BOND_PER_REVIEW:s.bond, MAX_CONCURRENT_REVIEWS:s.max, WITHDRAWAL_DELAY:s.delay};
   mocks.public.readContract.mockImplementation(async ({address, functionName}: {address:string; functionName:string}) => {
     if (functionName === 'token' || functionName === 'fundingToken') return config.mockUSDCAddress;
     if (functionName === 'coordinator') return config.coordinatorAddress;
@@ -83,4 +83,36 @@ describe('ReviewerGateway verified snapshots and writes', () => {
 });
 it('rejects a read older than the known successful transaction receipt block',async()=>{
   await expect(new ReviewerGateway(config).read(account,101n)).rejects.toThrow('block xác nhận');
+});
+
+it.each(['claimRewards','claimSlashCredit'] as const)('reads own authoritative global balance and sends %s to the correct contract without approval',async kind=>{
+  const values=reads(); values[kind==='claimRewards'?'rewardCredit':'slashCredit']=12_345_678n;
+  const gateway=new ReviewerGateway(config), snapshot=await gateway.read(account);
+  expect(snapshot[kind==='claimRewards'?'rewardAvailable':'compensationAvailable']).toBe(12_345_678n);
+  await gateway.execute(provider,account,{kind,amount:12_345_678n},vi.fn());
+  expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({address:kind==='claimRewards'?config.coordinatorAddress:config.stakingAddress,functionName:kind,args:[],blockNumber:100n}));
+  expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+it.each(['claimRewards','claimSlashCredit'] as const)('fresh zero or changed %s balance cannot authorize a stale claim',async kind=>{
+  const values=reads(), gateway=new ReviewerGateway(config);
+  await expect(gateway.execute(provider,account,{kind,amount:10_000_000n},vi.fn())).rejects.toThrow('Chưa có');
+  values[kind==='claimRewards'?'rewardCredit':'slashCredit']=20_000_000n;
+  await expect(gateway.execute(provider,account,{kind,amount:10_000_000n},vi.fn())).rejects.toThrow('đã thay đổi');
+  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it.each(['claimRewards','claimSlashCredit'] as const)('unknown %s preserves hash; canonical receipt-only recheck never resends',async kind=>{
+  const values=reads();values[kind==='claimRewards'?'rewardCredit':'slashCredit']=10_000_000n;
+  mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('poll timeout'));
+  const gateway=new ReviewerGateway(config), updates=vi.fn();
+  await expect(gateway.execute(provider,account,{kind,amount:10_000_000n},updates)).rejects.toMatchObject({phase:'confirmation_unknown',hash});
+  expect(updates).toHaveBeenLastCalledWith(expect.objectContaining({phase:'confirmation_unknown',hash}));
+  mocks.public.getTransactionReceipt.mockResolvedValue({status:'success',blockNumber:100n,blockHash:reviewerFixture().blockHash});
+  await gateway.recheck(hash);expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+it.each(['claimRewards','claimSlashCredit'] as const)('checks changed wallet/network and session again before %s signing',async kind=>{
+  const values=reads();values[kind==='claimRewards'?'rewardCredit':'slashCredit']=1n;
+  vi.mocked(inspectProvider).mockResolvedValueOnce({account,detectedChainId:11155111} as never).mockResolvedValueOnce({account,detectedChainId:11155111} as never).mockResolvedValueOnce({account:config.registryAddress,detectedChainId:11155111} as never);
+  await expect(new ReviewerGateway(config).execute(provider,account,{kind,amount:1n},vi.fn())).rejects.toThrow();expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+  vi.mocked(inspectProvider).mockResolvedValue({account,detectedChainId:1} as never);
+  await expect(new ReviewerGateway(config).execute(provider,account,{kind,amount:1n},vi.fn())).rejects.toThrow('Wrong network');
 });

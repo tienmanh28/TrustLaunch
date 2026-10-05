@@ -15,7 +15,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const [error, setError] = useState('');
   const [diagnostic, setDiagnostic] = useState('');
   const [tx, setTx] = useState<Omit<TransactionUpdate, 'phase'> & {phase: TransactionUpdate['phase'] | 'preparing'; sender?: Address; action?: ReviewerAction; chainId?: number}>({phase: 'idle'});
-  const [history, setHistory] = useState<{hash: Hash; sender: Address; action: string}[]>([]);
+  const [history, setHistory] = useState<{hash: Hash; sender: Address; action: ReviewerAction}[]>([]);
   const selected = useRef<SelectedWalletProvider | undefined>(undefined);
   const minimumBlocks = useRef(new Map<string, bigint>());
   const generation = useRef(0);
@@ -24,8 +24,8 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const operation = useRef(false);
   const unresolved = useRef<Hash | undefined>(undefined);
   const mounted = useRef(true);
-  const fail = useCallback((cause: unknown, read = false) => {
-    setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause));
+  const fail = useCallback((cause: unknown, read = false, action?: ReviewerAction) => {
+    setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause, action));
     setDiagnostic(readableError(cause));
   }, []);
   const refresh = useCallback((clearError = true): Promise<void> => {
@@ -109,7 +109,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     try {
       const receipt = await gateway.execute(selected.current, sender, action, update => {
         // Hash belongs to the original sender even if the wallet changes during polling.
-        if (update.hash && mounted.current) setHistory(previous => previous.some(item => item.hash === update.hash) ? previous : [...previous, {hash: update.hash!, sender, action: action.kind}]);
+        if (update.hash && mounted.current) setHistory(previous => previous.some(item => item.hash === update.hash) ? previous : [...previous, {hash: update.hash!, sender, action}]);
         if (mounted.current && (generation.current === version || update.hash)) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
         if (update.hash && update.phase === 'confirmation_unknown') unresolved.current = update.hash;
       }, () => mounted.current && generation.current === version);
@@ -121,7 +121,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
       ++generation.current;
     } catch (cause) {
       if (mounted.current) {
-        fail(cause);
+        fail(cause, false, action);
         setTx(previous => generation.current !== version && !previous.hash ? {phase: 'idle'} : {...previous, phase: cause instanceof TransactionFlowError ? cause.phase : 'reverted'});
       }
     } finally {

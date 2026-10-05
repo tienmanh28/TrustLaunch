@@ -27,12 +27,13 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
   if (policy[0] !== 86400n || policy[1] !== 86400n || policy[2] !== 10_000_000n || policy[3] !== 172800n || policy[4] !== 172800n)
     throw new Error('Cấu hình policy đánh giá chưa được hỗ trợ.');
   const escrow = identity.escrow;
-  const [code, reverse, creator, reviewer, token, projectState, currentMilestone] = await Promise.all([
+  const [code, reverse, creator, reviewer, token, projectState, currentMilestone, milestoneCount] = await Promise.all([
     client.getCode({address: escrow, blockNumber}),
     read<Hash>(config.registryAddress, projectRegistryAbi, 'projectIdByEscrow', [escrow]),
     read<Address>(escrow, milestoneEscrowAbi, 'creator'), read<Address>(escrow, milestoneEscrowAbi, 'reviewer'),
     read<Address>(escrow, milestoneEscrowAbi, 'fundingToken'), read<number>(escrow, milestoneEscrowAbi, 'projectState'),
     read<bigint>(escrow, milestoneEscrowAbi, 'currentMilestoneId'),
+    read<bigint>(escrow, milestoneEscrowAbi, 'milestoneCount'),
   ]);
   if (!code || code === '0x' || reverse !== projectId || !sameAddress(creator, identity.creator) || !sameAddress(token, config.mockUSDCAddress)
     || project.exists && (!sameAddress(project.creator, creator) || !sameAddress(project.escrow, escrow)))
@@ -55,7 +56,7 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
     })),
   ]);
   if ((await client.getBlock({blockNumber})).hash !== verified.blockHash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
-  return {metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
+  return {reviewerBudgetFunded: 2n * milestoneCount * policy[2], metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
     attempts, inactivitySlash, creatorSlashCredit, supported: sameAddress(reviewer, config.coordinatorAddress), project, proposal, review, reviewId, lock,
     currentReviewState: (currentReview ?? review).state, currentMilestone, projectState, milestone,
     acceptanceTimeout: policy[0], minimumReviewTime: policy[1], reward: policy[2], account: account ? verified : undefined};

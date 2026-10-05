@@ -1,16 +1,17 @@
 import {formatUnits, parseUnits, type Address, type Hash} from 'viem';
+import type {FinancialAction} from './financialClaims';
 import type {ReviewAction} from './reviewModel';
 import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transactions';
 
 export interface ReviewerSnapshot {
   account: Address; blockNumber: bigint; blockHash: Hash; timestamp: bigint;
-  rewardAvailable?: bigint;
+  rewardAvailable?: bigint; compensationAvailable?: bigint;
   principal: bigint; locked: bigint; pending: bigint; readyAt: bigint;
   active: bigint; available: bigint; capacity: bigint; eligible: boolean;
   balance: bigint; allowance: bigint; minimum: bigint; bond: bigint; max: bigint; delay: bigint;
 }
 export type ReviewerAction = {kind: 'approve' | 'stake' | 'requestWithdraw'; amount: bigint}
-  | {kind: 'cancelWithdraw' | 'withdraw'} | ReviewAction;
+  | {kind: 'cancelWithdraw' | 'withdraw'} | ReviewAction | FinancialAction;
 export const musdc = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
 export function parseStakeAmount(input: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(input.trim())) throw new Error('Nhập số mUSDC hợp lệ, tối đa 6 chữ số thập phân.');
@@ -69,6 +70,7 @@ const errorCopy: Record<string, string> = {
   InsufficientRewardBalance: 'Ngân sách phí reviewer không đủ cho thao tác này. Đọc lại ngân sách dự án.',
   OutstandingReview: 'Còn lời mời hoặc đánh giá chưa xử lý. Hoàn tất bước đó trước.',
   InvalidState: 'Đánh giá không ở trạng thái cho phép thao tác này. Đọc lại chain.',
+  ProjectNotTerminal: 'Dự án chưa Completed hoặc Refundable; chưa thể chốt ngân sách reviewer.',
   AlreadyClosed: 'Ngân sách reviewer đã được chốt. Đọc lại khoản hoàn.',
   InvalidProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
   UnknownProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
@@ -88,7 +90,7 @@ const errorCopy: Record<string, string> = {
   DuplicateLock: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
   InvalidLockState: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
   AlreadySettled: 'Đánh giá này đã được xử lý / đã có quyết định; không thể thực hiện lại.',
-  NothingToClaim: 'Chưa có khoản bù để nhận.',
+  NothingToClaim: 'Chưa có khoản claim để nhận. Đọc lại từ chain.',
   TimestampOverflow: 'Thời gian chain không nằm trong phạm vi hệ thống hỗ trợ. Chưa thể thực hiện.',
   ReentrantCall: 'Hợp đồng đã chặn thao tác lồng nhau; giao dịch bị hoàn tác.',
   TokenCallFailed: 'Không thực hiện được chuyển token / đọc số dư token.',
@@ -98,7 +100,7 @@ const errorCopy: Record<string, string> = {
   InsufficientAllowance: 'Quyền dùng mUSDC chưa đủ cho đúng hợp đồng nhận.',
 };
 export class ReviewerPreflightError extends Error {}
-export function reviewerError(error: unknown): string {
+export function reviewerError(error: unknown, action?: ReviewerAction): string {
   if (error instanceof ReviewerPreflightError) return error.message;
   if (error instanceof WrongNetworkError) return 'Ví đang ở mạng khác; chuyển sang Sepolia';
   if (isUserRejected(error)) return 'Bạn đã từ chối yêu cầu trong ví';
@@ -112,6 +114,7 @@ export function reviewerError(error: unknown): string {
     const args = value.data?.args;
     if (name === 'InsufficientAvailableStake' && args) return `Stake khả dụng không đủ: cần ${musdc(args[0] as bigint)}, hiện có ${musdc(args[1] as bigint)}.`;
     if (name === 'WithdrawalNotReady' && args) return `Chưa đến hạn rút; có thể rút từ ${reviewerTime(args[0] as bigint)}.`;
+    if (name === 'NothingToClaim' && action) return action.kind === 'claimRewards' ? 'Chưa có reviewer reward để nhận.' : action.kind === 'claimProjectRefund' ? 'Chưa có ngân sách reviewer hoàn lại để nhận.' : action.kind === 'claimSlashCredit' ? 'Chưa có khoản bù inactivity để nhận.' : errorCopy.NothingToClaim;
     if (name && errorCopy[name]) return errorCopy[name];
     current = value.cause;
   }

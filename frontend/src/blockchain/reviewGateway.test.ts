@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.spyOn(gateway, 'read').mockImplementation(async (account, _minimum, pinned) => ({...s.account!, timestamp: s.timestamp, account, blockNumber: pinned ?? s.blockNumber}));
   mocks.public.getBlockNumber.mockResolvedValue(100n); mocks.public.getBlock.mockImplementation(async () => ({hash: s.blockHash, timestamp: s.timestamp})); mocks.public.getCode.mockResolvedValue('0x1234');
   mocks.public.readContract.mockImplementation(async ({address, functionName}: {address: string; functionName: string}) => {
-    const values: Record<string, unknown> = {projectIdByEscrow: projectId, creator: s.creator, reviewer: reviewConfig.coordinatorAddress, fundingToken: reviewConfig.mockUSDCAddress, projectState: s.projectState, currentMilestoneId: s.currentMilestone, getMilestone: s.milestone, getProposal: s.proposal, getReview: s.review, reviewIdFor: s.reviewId, locks: s.lock,
+    const values: Record<string, unknown> = {projectIdByEscrow: projectId, creator: s.creator, reviewer: reviewConfig.coordinatorAddress, fundingToken: reviewConfig.mockUSDCAddress, projectState: s.projectState, currentMilestoneId: s.currentMilestone, milestoneCount: 1n, getMilestone: s.milestone, getProposal: s.proposal, getReview: s.review, reviewIdFor: s.reviewId, locks: s.lock,
       INACTIVITY_SLASH: 10_000_000n, slashCredit: s.creatorSlashCredit ?? 0n, ACCEPTANCE_TIMEOUT: 86400n, MINIMUM_REVIEW_TIME: 86400n, REWARD_PER_REVIEW: 10_000_000n, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n};
     return functionName === 'getProject' ? address === reviewConfig.registryAddress ? {creator: s.creator, escrow: s.escrow} : s.project : values[functionName];
   });
@@ -171,4 +171,48 @@ it('prepared proposal cannot retarget from attempt1 to fresh retry evidence',asy
   s=activeReviewFixture();const snapshot=structuredClone(s.review.snapshot);s.project.openReview=zeroHash;s.project.reserved=0n;s.currentReviewState=0;s.milestone.rejectionCount=1;s.milestone.reviewDeadline=s.timestamp+172800n;
   vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);
   await expect(gateway.execute(provider,creator,{kind:'proposeReview',projectId,milestoneId:0n,reviewer:s.review.assignedReviewer,snapshot},vi.fn())).rejects.toThrow('Review attempt has changed');expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+
+function terminalBudget() {s.projectState=3;s.project.openProposal=zeroHash;s.project.openReview=zeroHash;s.project.reserved=0n;s.project.available=10_000_000n;vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);}
+it('terminal closure then creator refund uses separate pinned writes and does not claw back unclaimed reviewer credit',async()=>{
+  terminalBudget();s.account!.rewardAvailable=10_000_000n;
+  await gateway.execute(provider,creator,{kind:'closeProjectBudget',projectId,amount:10_000_000n},vi.fn());
+  expect(mocks.public.simulateContract).toHaveBeenLastCalledWith(expect.objectContaining({functionName:'closeProjectBudget',args:[projectId],blockNumber:100n}));
+  s.project.closed=true;s.project.available=0n;s.project.refundable=10_000_000n;
+  await gateway.execute(provider,creator,{kind:'claimProjectRefund',projectId,amount:10_000_000n},vi.fn());
+  expect(mocks.public.simulateContract).toHaveBeenLastCalledWith(expect.objectContaining({functionName:'claimProjectRefund',args:[projectId],blockNumber:100n}));expect(s.account!.rewardAvailable).toBe(10_000_000n);
+});
+it.each(['proposal','review','reserved','approved','retry'] as const)('budget close and refund blocked during %s',async category=>{
+  terminalBudget();
+  if(category==='proposal')s.project.openProposal=s.proposal.id;
+  if(category==='review')s.project.openReview=s.reviewId;
+  if(category==='reserved')s.project.reserved=10_000_000n;
+  if(category==='approved'||category==='retry'){s.projectState=1;s.milestone.state=category==='approved'?3:4;}
+  await expect(gateway.execute(provider,creator,{kind:'closeProjectBudget',projectId,amount:10_000_000n},vi.fn())).rejects.toThrow();
+  s.project.closed=true;s.project.refundable=10_000_000n;
+  await expect(gateway.execute(provider,creator,{kind:'claimProjectRefund',projectId,amount:10_000_000n},vi.fn())).rejects.toThrow();expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('refund requires cleanup, creator, positive current amount and fresh confirmation context',async()=>{
+  terminalBudget();
+  const action={kind:'claimProjectRefund' as const,projectId,amount:10_000_000n};
+  await expect(gateway.execute(provider,creator,action,vi.fn())).rejects.toThrow('Chưa chốt');
+  s.project.closed=true;s.project.refundable=10_000_000n;
+  vi.mocked(inspectProvider).mockResolvedValue({account:s.account!.account,detectedChainId:11155111} as never);
+  await expect(gateway.execute(provider,s.account!.account,action,vi.fn())).rejects.toThrow('Creator');
+  vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);
+  s.project.refundable=20_000_000n;await expect(gateway.execute(provider,creator,action,vi.fn())).rejects.toThrow('đã thay đổi');
+  s.project.refundable=0n;await expect(gateway.execute(provider,creator,action,vi.fn())).rejects.toThrow('Chưa có');expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('zero available terminal budget can close but never claim zero',async()=>{
+ terminalBudget();s.project.available=0n;await gateway.execute(provider,creator,{kind:'closeProjectBudget',projectId,amount:0n},vi.fn());
+ s.project.closed=true;await expect(gateway.execute(provider,creator,{kind:'claimProjectRefund',projectId,amount:0n},vi.fn())).rejects.toThrow('Chưa có');expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+it('unknown refund hash survives polling failure, receipt-only recheck does not resend',async()=>{
+ terminalBudget();s.project.closed=true;s.project.refundable=10_000_000n;mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('poll timeout'));
+ await expect(gateway.execute(provider,creator,{kind:'claimProjectRefund',projectId,amount:10_000_000n},vi.fn())).rejects.toMatchObject({phase:'confirmation_unknown',hash});
+ mocks.public.getTransactionReceipt.mockResolvedValue({status:'success',blockNumber:100n,blockHash:s.blockHash});await gateway.recheck(hash);expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+
+it('Refundable terminal project without outstanding economics closes using current available budget',async()=>{
+ terminalBudget();s.projectState=2;await gateway.execute(provider,creator,{kind:'closeProjectBudget',projectId,amount:10_000_000n},vi.fn());expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'closeProjectBudget'}));
 });
