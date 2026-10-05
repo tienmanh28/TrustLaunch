@@ -1,0 +1,38 @@
+{
+  "status": "READ_ONLY_BASELINE_PASS",
+  "blockNumber": 11850386,
+  "projectCount": 3,
+  "wallets": {
+    "deployer_creator": {
+      "address": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "ethWei": "2178864334538767447",
+      "tokenRaw": "1900000000",
+      "faucetMintedRaw": "0",
+      "lastFaucetAt": 0,
+      "remainingLifetimeRaw": "10000000000",
+      "faucetReadyAt": 0,
+      "faucetCallableNow": true
+    },
+    "reviewer_a": {
+      "address": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+      "ethWei": "1048961567707540096",
+      "tokenRaw": "0",
+      "faucetMintedRaw": "1000000000",
+      "lastFaucetAt": 1790537244,
+      "remainingLifetimeRaw": "9000000000",
+      "faucetReadyAt": 1790623644,
+      "faucetCallableNow": true
+    },
+    "reviewer_b_candidate": {
+      "address": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "ethWei": "1064829423306108664",
+      "tokenRaw": "100000000",
+      "faucetMintedRaw": "1000000000",
+      "lastFaucetAt": 1790281716,
+      "remainingLifetimeRaw": "9000000000",
+      "faucetReadyAt": 1790368116,
+      "faucetCallableNow": true
+    }
+  },
+  "output": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-sepolia/gate1/baseline.json"
+}

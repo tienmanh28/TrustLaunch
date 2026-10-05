@@ -1,0 +1,26 @@
+No files changed, compilation skipped
+2026-10-05T17:54:11.665002Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ReviewCoordinator.security.t.sol
+2026-10-05T17:54:11.665239Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ReviewCoordinator.t.sol
+2026-10-05T17:54:11.665410Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ReviewerStaking.security.t.sol
+2026-10-05T17:54:11.665586Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/TestBase.sol
+2026-10-05T17:54:11.665827Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/invariant/ReviewCoordinator.invariant.t.sol
+2026-10-05T17:54:11.666020Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/mocks/StakingFaultToken.sol
+2026-10-05T17:54:11.666280Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/invariant/ReviewerStaking.invariant.t.sol
+2026-10-05T17:54:11.666511Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ReviewerStaking.t.sol
+2026-10-05T17:54:11.666893Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ReviewCoordinator.reachability.t.sol
+2026-10-05T17:54:11.667145Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/mocks/CoordinatorFaultBindings.sol
+2026-10-05T17:54:11.667351Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for script/DeployProjectRegistry.s.sol
+2026-10-05T17:54:11.667526Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for script/DeployTrustLaunch.s.sol
+2026-10-05T17:54:11.667717Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/DeployProjectRegistry.t.sol
+2026-10-05T17:54:11.667889Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/MilestoneEscrow.fuzz.t.sol
+2026-10-05T17:54:11.668060Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/MilestoneEscrow.t.sol
+2026-10-05T17:54:11.668227Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/ProjectRegistry.t.sol
+2026-10-05T17:54:11.668398Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/invariant/MilestoneEscrow.invariant.t.sol
+2026-10-05T17:54:11.668560Z  WARN foundry_evm_traces::debug::sources: failed to parse contract definitions for test/mocks/ReentrantFundingToken.sol
+Script ran successfully.
+Gas used: 10415559
+
+== Return ==
+coordinator: contract ReviewCoordinator 0xF2E246BB76DF876Cef8b38ae84130F4F55De395b
+
+If you wish to simulate on-chain transactions pass a RPC URL.

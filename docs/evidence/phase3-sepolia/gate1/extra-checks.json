@@ -1,0 +1,35 @@
+{
+  "blockNumber": 11850386,
+  "name": "TrustLaunch Mock USDC",
+  "symbol": "mUSDC",
+  "decimals": 6,
+  "fixtures": [
+    {
+      "slug": "phase3-sepolia-d",
+      "existenceProbeId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "unused": true,
+      "metadataHashMatches": true,
+      "plannedProjectIdRemainsNull": true
+    },
+    {
+      "slug": "phase3-sepolia-e-timeout",
+      "existenceProbeId": "0xde53ef0cea1efd1aa75c6514b45b2eec9decf6766ca9c65afeccf734ec601371",
+      "unused": true,
+      "metadataHashMatches": true,
+      "plannedProjectIdRemainsNull": true
+    }
+  ],
+  "deploymentEstimateGas": 5336678,
+  "gasPriceWei": "952719133",
+  "baseFeeWei": "1071639304",
+  "preparationComparison": {
+    "registry": true,
+    "token": true,
+    "faucetConstants": true,
+    "wallets": true,
+    "projectCount": true,
+    "existingProjects": true,
+    "deploymentReceipts": true
+  },
+  "canonicalBlockHashRechecked": true
+}

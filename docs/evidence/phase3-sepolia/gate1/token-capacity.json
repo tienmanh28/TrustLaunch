@@ -1,0 +1,12 @@
+{
+  "requirementsRaw": {
+    "deployer_creator": 42000000,
+    "reviewer_a": 100000000,
+    "reviewer_b_candidate": 100000000
+  },
+  "totalRaw": 242000000,
+  "aggregateBalancesAreNotTransferableRoleCapacity": true,
+  "reviewerAShortfallRaw": 100000000,
+  "reviewerAFutureFaucetRaw": 1000000000,
+  "transactionsSent": 0
+}
