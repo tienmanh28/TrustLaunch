@@ -1,0 +1,29 @@
+import {useEffect, useState} from 'react';
+import type {Address} from 'viem';
+import {timeoutReasons, retryStatus, reviewStatus, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
+import {musdc, reviewerTime} from '../../blockchain/reviewerModel';
+import {ReviewConfirmation} from './ReviewConfirmation';
+export function ReviewTimeoutCard({snapshot: s, account, blocked, execute}: {snapshot: ProjectReviewSnapshot; account?: Address; blocked: boolean; execute: (action: ReviewAction) => Promise<void>}) {
+  const [prepared, setPrepared] = useState<Extract<ReviewAction, {kind: 'settleTimeout'}>>();
+  const reasons = timeoutReasons(s), identity = `${s.reviewId}:${s.review.state}:${s.review.snapshot.deadline}`;
+  useEffect(() => {setPrepared(undefined);}, [identity, account, blocked, s.blockHash]);
+  const overdue = s.review.state === 1 && s.timestamp > s.review.snapshot.deadline;
+  return <section className="min-w-0 space-y-3 rounded-xl border p-4" aria-label="Timeout và retry">
+    <h3 className="font-semibold">Timeout và retry</h3>
+    {overdue && <p>Quá hạn — chưa xử lý timeout</p>}
+    {overdue && s.milestone.rejectionCount >= s.review.snapshot.attempt && <p>Milestone đã chuyển trạng thái; tài sản bảo đảm lần cũ chờ đối soát. Không xử lý timeout evidence mới.</p>}
+    <ol className="space-y-3">{(s.attempts ?? []).map((a, i) => <li key={`${i}:${a.id}`} className="break-all">
+      Attempt {i + 1} — {a.review.state === 0 ? 'Chưa bắt đầu' : reviewStatus({...s, review: a.review})}
+      <p>Review ID: {a.id}</p>{a.review.state !== 0 && <p>Reviewer: {a.review.assignedReviewer} · Hạn: {reviewerTime(a.review.snapshot.deadline)}</p>}
+      {a.review.state === 4 && a.lock[2] === 2 && a.lock[3] && s.inactivitySlash !== undefined && <><p>Inactivity slash: {musdc(s.inactivitySlash)} · Tài sản bảo đảm đã được xử lý.</p><p>Reviewer đã nhận nhiệm vụ nhưng không đưa ra quyết định trước hạn.</p></>}
+    </li>)}</ol>
+    {s.creatorSlashCredit !== undefined && <p>Bồi hoàn do review quá hạn (tổng credit của Creator): {musdc(s.creatorSlashCredit)} · Chỉ đọc; chưa nhận token.</p>}
+    {retryStatus(s) && <p role="status">{retryStatus(s)}</p>}
+    {s.milestone.state === 4 && s.milestone.retryDeadline !== undefined && <p>Hạn gửi lại evidence: {reviewerTime(s.milestone.retryDeadline)}. Gửi evidence mới bằng luồng milestone hiện có trước khi mời reviewer lần 2.</p>}
+    {overdue && <><p>Bất kỳ ví nào cũng có thể xử lý review quá hạn. Đây là bước xử lý khách quan theo thời hạn của hệ thống.</p>{reasons.map(reason => <p key={reason}>{reason}</p>)}
+      <button className="min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50" disabled={!account || blocked || reasons.length > 0} onClick={() => setPrepared({kind: 'settleTimeout', projectId: s.projectId, reviewId: s.reviewId, snapshot: {...s.review.snapshot}})}>Xử lý review quá hạn</button>{!account && <p>Kết nối ví để xử lý.</p>}</>}
+    <ReviewConfirmation isOpen={!!prepared} onClose={() => setPrepared(undefined)} title="Xác nhận xử lý review quá hạn" footer={<button className="min-h-11 rounded-lg bg-teal-700 px-4 text-white" disabled={blocked || reasons.length > 0} onClick={() => {const action = prepared; setPrepared(undefined); if (action) void execute(action);}}>Xác nhận xử lý timeout</button>}>
+      {prepared && <div className="space-y-3 break-all"><p>Dự án {s.projectId} · Milestone ID {prepared.snapshot.milestoneId.toString()} · Lần {prepared.snapshot.attempt} · Review {prepared.reviewId}</p><p>Reviewer: {s.review.assignedReviewer}</p><p>Hạn: {reviewerTime(prepared.snapshot.deadline)}</p><p>Chain sẽ kiểm tra lại thời hạn và trạng thái. Khoản inactivity slash: {s.inactivitySlash === undefined ? 'Chưa đọc được' : musdc(s.inactivitySlash)}. Phần collateral còn lại được giải phóng; Creator được ghi có khoản bồi hoàn. Không tự claim.</p></div>}
+    </ReviewConfirmation>
+  </section>;
+}

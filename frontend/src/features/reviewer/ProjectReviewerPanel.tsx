@@ -8,6 +8,7 @@ import {invitationLabels, invitationStatus, type ProjectReviewSnapshot} from '..
 import {useReviewerAccount} from './useReviewerAccount';
 import {ReviewInvitationCard, ReviewerProposalForm} from './ReviewCards';
 import {ReviewDecisionCard} from './ReviewDecisionCard';
+import {ReviewTimeoutCard} from './ReviewTimeoutCard';
 import {ReviewTransaction} from './ReviewTransaction';
 export function ProjectReviewerPanel({projectId, registryVerified = true}: {projectId: Hash; registryVerified?: boolean}) {
   const config = useMemo(() => readReviewerConfig(), []), gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
@@ -42,6 +43,7 @@ export function ProjectReviewerPanel({projectId, registryVerified = true}: {proj
           <p role="status">{invitationLabels[invitationStatus(snapshot)]}</p><p>{snapshot.project.openReview === `0x${'0'.repeat(64)}` ? 'Chưa có reviewer đang hoạt động.' : 'Đã có reviewer đang hoạt động; không thể mời ví khác.'}</p>
           {snapshot.review.state !== 0 && <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.reviewId}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
           {snapshot.review.state === 0 && snapshot.proposal.exists && <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.proposal.id}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
+          <ReviewTimeoutCard snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>
           <ReviewerProposalForm key={`${account}:${state.wallet?.detectedChainId}`} snapshot={snapshot} account={account} config={config} blocked={blocked} execute={state.execute}/>
         </>}
       </>}

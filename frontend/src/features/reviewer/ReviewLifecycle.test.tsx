@@ -185,3 +185,17 @@ it('downloaded rationale bytes match the hash preview and decision payload', asy
   try {await click('Tải lý do .txt'); const blob = create.mock.calls[0][0] as Blob; expect(await blob.text()).toBe(text); expect(body()).toContain(keccak256(toBytes(await blob.text()))); expect(revoke).toHaveBeenCalledWith('blob:fixture'); expect(mocks.execute).not.toHaveBeenCalled();}
   finally {create.mockRestore(); revoke.mockRestore(); anchor.mockRestore();}
 });
+it('unknown timeout retains hash and old collateral, blocks duplicate, receipt-only recheck settles readback', async () => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n; mocks.account = creator;
+  const {TransactionFlowError} = await import('../../blockchain/transactions');
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, _action: unknown, update: (u: TransactionUpdate) => void) => {update({phase:'confirmation_unknown',hash});throw new TransactionFlowError('confirmation_unknown',new Error('poll timeout'),hash);});
+  await mount(); await click('Xử lý review quá hạn'); await click('Xác nhận xử lý timeout');
+  expect(body()).toContain(hash); expect(body()).toContain('Chưa xác định'); expect(body()).toContain('Đang khóa 100');
+  expect(button('Xử lý review quá hạn').disabled).toBe(true); await click('Xử lý review quá hạn'); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(mocks.execute).toHaveBeenCalledTimes(1);
+  mocks.recheck.mockImplementation(async()=>{s.review.state=4;s.lock=[s.review.assignedReviewer,creator,2,true];s.project.openReview=zeroHash;s.milestone.state=4;s.milestone.rejectionCount=1;s.milestone.retryDeadline=s.timestamp+172800n;return {status:'success',blockNumber:100n};});
+  await click('Kiểm tra lại giao dịch'); expect(body()).toContain('Đã xử lý timeout'); expect(body()).toContain('Đang chờ evidence mới');expect(mocks.execute).toHaveBeenCalledTimes(1);
+});
+it('attempt2 terminal has explicit exhaustion and no invite or decision controls', async()=>{
+  s=activeReviewFixture();s.review.snapshot.attempt=2;s.review.state=4;s.milestone.rejectionCount=2;s.milestone.state=6;s.projectState=2;s.project.openReview=zeroHash;mocks.account=creator;
+  await mount();expect(body()).toContain('Đã hết lượt review lại');expect(button('Mời reviewer')).toBeUndefined();expect(button('Approve milestone')).toBeUndefined();
+});

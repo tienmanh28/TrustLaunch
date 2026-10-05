@@ -8,6 +8,8 @@ Cập nhật Step 2 ngày 2026-10-05: [proposal/acceptance report](./PHASE3_FRON
 
 Cập nhật Step 3: [review decision report](./PHASE3_FRONTEND_STEP3_REVIEW_DECISION.vi.md). Chỉ DECISION01..07 có status mới; timeout/retry/claims/refunds/Sepolia giữ nguyên. Local receipt evidence không phải Sepolia acceptance.
 
+Cập nhật Step 4: [timeout/retry report](./PHASE3_FRONTEND_STEP4_TIMEOUT_RETRY.vi.md), [Anvil evidence](./evidence/phase3-step4/anvil-browser-2026-10-05.json). Chỉ timeout/retry rows bên dưới cập nhật; reward/refund/claims/Sepolia giữ nguyên.
+
 ## Evidence và fixtures
 
 - Unit (U): pure role/gating/format/error/time selectors với independent expected values; không copy implementation làm oracle.
@@ -89,15 +91,15 @@ Evidence required cho mọi row: implementation commit, test command/environment
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-TIMEOUT-01 | Accepted record overdue but not processed | “Quá hạn, chờ xử lý”, bond still100 locked; no slash credit/reward inferred from clock; public cleanup CTA intentional | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-TIMEOUT-02 | Process accepted timeout by observer atD+1 | Objective cleanup confirmation, no punishment/keeper reward; principal−10/locked−100/available+90/creator credit10, reward0 | C/G/I | PLANNED / NOT RUN |
-| F3-UI-TIMEOUT-03 | Direct escrow timeout already processed | Coordinator accepted economics pending displayed; settle old record once, no second rejection/slash | C/G/I | PLANNED / NOT RUN |
+| F3-UI-TIMEOUT-01 | Accepted record overdue but not processed | “Quá hạn, chờ xử lý”, bond still100 locked; no slash credit/reward inferred from clock; public cleanup CTA intentional | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G/I/B): overdue chưa settled, strict D+1, collateral còn locked trước receipt |
+| F3-UI-TIMEOUT-02 | Process accepted timeout by observer atD+1 | Objective cleanup confirmation, no punishment/keeper reward; principal−10/locked−100/available+90/creator credit10, reward0 | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B): observer timeout D+1; principal90/L0/A90/N0/K0, Creator credit10; no reward |
+| F3-UI-TIMEOUT-03 | Direct escrow timeout already processed | Coordinator accepted economics pending displayed; settle old record once, no second rejection/slash | C/G/I | IMPLEMENTED / TEST PASS (G reconciliation); real direct-first I/B NOT RUN |
 | F3-UI-TIMEOUT-04 | No accepted reviewer / open proposal timeout | Baseline timeout plus explicit proposal cleanup, no reviewer slash; user not shown incorrect accepted settle write | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-TIMEOUT-05 | Impossible reconciliation or repeated cleanup | Fail closed error/refresh, no hidden bypass; terminal record/lock no duplicated settlement | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-RETRY-01 | Attempt1 rejected/timed out | Timeline1 outcome,2 requires evidence before retryDeadline; creator cannot just reassign same submitted attempt | U/C/I | PLANNED / NOT RUN |
-| F3-UI-RETRY-02 | New attempt2 evidence same/different hash | New review ID/snapshot/D, old record retained; only current assigned wallet sees decision; no stale buttons from URL/history | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-RETRY-03 | Direct timeout1, retry submitted before old settle | Old accepted snapshot preserved; settle old economics cannot timeout fresh submission; cleanup before propose2 | C/G/I | PLANNED / NOT RUN |
-| F3-UI-RETRY-04 | Two outcomes exhausted / creator misses retry | No third attempt; exact terminal message; cleanup close/refund path, no available retry implied by local counter | U/C/I | PLANNED / NOT RUN |
+| F3-UI-TIMEOUT-05 | Impossible reconciliation or repeated cleanup | Fail closed error/refresh, no hidden bypass; terminal record/lock no duplicated settlement | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G): impossible/repeated settlement blocked, no duplicate write/slash; I/B successful timeout receipts |
+| F3-UI-RETRY-01 | Attempt1 rejected/timed out | Timeline1 outcome,2 requires evidence before retryDeadline; creator cannot just reassign same submitted attempt | U/C/I | IMPLEMENTED / TEST PASS (U/C/I/B): evidence mới bắt buộc, retryDeadline đọc chain; no blind reassignment |
+| F3-UI-RETRY-02 | New attempt2 evidence same/different hash | New review ID/snapshot/D, old record retained; only current assigned wallet sees decision; no stale buttons from URL/history | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G/I/B): distinct IDs, new evidence/D/reviewer B, fresh stake lock, old A read-only; same-wallet allowed (U) |
+| F3-UI-RETRY-03 | Direct timeout1, retry submitted before old settle | Old accepted snapshot preserved; settle old economics cannot timeout fresh submission; cleanup before propose2 | C/G/I | IMPLEMENTED / TEST PASS (U/G): old snapshot preserved, old-ID simulation only, pending cleanup gates proposal2; real direct-first I/B NOT RUN |
+| F3-UI-RETRY-04 | Two outcomes exhausted / creator misses retry | No third attempt; exact terminal message; cleanup close/refund path, no available retry implied by local counter | U/C/I | IMPLEMENTED / TEST PASS (U/C/I/B): second timeout Failed/Refundable, no third invitation; missed-retry boundary U, missed-retry I NOT RUN; close/refund deferred |
 
 ## Rewards, refunds và slash credit
 
@@ -210,7 +212,9 @@ Document validation completed in design task: source predicates/custom error cov
 
 **REVIEW DECISION APPROVE/REJECT = COMPLETE**
 
-**PHASE 3 FRONTEND TIMEOUT/RETRY = NOT STARTED**
+**PHASE 3 FRONTEND STEP 4 = IMPLEMENTED / TESTED**
+
+**PHASE 3 FRONTEND TIMEOUT/RETRY = COMPLETE**
 
 **PHASE 3 FRONTEND REWARD/REFUND = NOT STARTED**
 

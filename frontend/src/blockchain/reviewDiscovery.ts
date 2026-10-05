@@ -43,7 +43,7 @@ export async function discoverInvitations(gateway: ReviewerGateway, account: Add
   for (let i = 0; i < selected.length; i += 4) {
     signal?.throwIfAborted();
     const group = await Promise.all(selected.slice(i, i + 4).map(id => readProjectReview(gateway, id, account, blockNumber)));
-    cards.push(...group.filter(s => sameAddress(s.proposal.proposedReviewer, account) || sameAddress(s.review.assignedReviewer, account)));
+    cards.push(...group.filter(s => sameAddress(s.proposal.proposedReviewer, account) || sameAddress(s.review.assignedReviewer, account) || s.attempts?.some(a => sameAddress(a.review.assignedReviewer, account))));
   }
   if ((await client.getBlock({blockNumber})).hash !== block.hash) throw new Error('Lịch sử lời mời đã thay đổi do reorg. Đọc lại chain.');
   return {cursor: {next, through: blockNumber, hash: block.hash, candidates: ids, account}, complete: next > blockNumber, cards, total: ids.length, page};

@@ -35,7 +35,8 @@ export function ReviewDecisionCard({snapshot: s, account, blocked, execute}: {sn
     return () => {valid = false;};
   }, [s.metadataURI, s.metadataHash, identity]);
   const disabled = blocked || reasons.length > 0 || !payload || !ack;
-  const canDecide = r.state === 1 && s.project.openReview === s.reviewId && sameAddress(account, r.assignedReviewer);
+  useEffect(() => {if (reasons.length) setPrepared(undefined);}, [s.blockHash, r.state, s.timestamp]);
+  const canDecide = s.timestamp <= context.deadline && r.state === 1 && s.project.openReview === s.reviewId && sameAddress(account, r.assignedReviewer);
   const link = evidenceLink(s.milestone.evidenceURI), label = prepared?.approved ? 'Approve milestone' : 'Reject milestone';
   const download = () => {
     if (!payload) return;

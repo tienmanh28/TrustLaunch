@@ -35,7 +35,8 @@
     "check:review-step2-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/setup-review-step2-anvil.ts",
     "setup:review-step2-anvil": "bun scripts/setup-review-step2-anvil.ts",
     "smoke:review-step2-browser": "node scripts/browser-review-step2-smoke.cjs",
-    "smoke:review-step3-browser": "node scripts/browser-review-step3-smoke.cjs"
+    "smoke:review-step3-browser": "node scripts/browser-review-step3-smoke.cjs",
+    "smoke:review-step4-browser": "node scripts/browser-review-step4-smoke.cjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

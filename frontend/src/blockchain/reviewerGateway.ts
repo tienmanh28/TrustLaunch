@@ -59,7 +59,7 @@ export class ReviewerGateway {
     return snapshot;
   }
   async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
-    if (action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision') return executeReview(this, selected, account, action, onUpdate, sessionValid);
+    if (action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision' || action.kind === 'settleTimeout') return executeReview(this, selected, account, action, onUpdate, sessionValid);
     const verify = async () => {
       if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
       const current = await selectWalletProvider(this.config.chainId, selected);

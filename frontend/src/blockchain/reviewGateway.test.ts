@@ -16,7 +16,7 @@ beforeEach(() => {
   mocks.public.getBlockNumber.mockResolvedValue(100n); mocks.public.getBlock.mockImplementation(async () => ({hash: s.blockHash, timestamp: s.timestamp})); mocks.public.getCode.mockResolvedValue('0x1234');
   mocks.public.readContract.mockImplementation(async ({address, functionName}: {address: string; functionName: string}) => {
     const values: Record<string, unknown> = {projectIdByEscrow: projectId, creator: s.creator, reviewer: reviewConfig.coordinatorAddress, fundingToken: reviewConfig.mockUSDCAddress, projectState: s.projectState, currentMilestoneId: s.currentMilestone, getMilestone: s.milestone, getProposal: s.proposal, getReview: s.review, reviewIdFor: s.reviewId, locks: s.lock,
-      ACCEPTANCE_TIMEOUT: 86400n, MINIMUM_REVIEW_TIME: 86400n, REWARD_PER_REVIEW: 10_000_000n, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n};
+      INACTIVITY_SLASH: 10_000_000n, slashCredit: s.creatorSlashCredit ?? 0n, ACCEPTANCE_TIMEOUT: 86400n, MINIMUM_REVIEW_TIME: 86400n, REWARD_PER_REVIEW: 10_000_000n, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n};
     return functionName === 'getProject' ? address === reviewConfig.registryAddress ? {creator: s.creator, escrow: s.escrow} : s.project : values[functionName];
   });
   mocks.public.simulateContract.mockResolvedValue({request: {}}); mocks.public.waitForTransactionReceipt.mockResolvedValue({status: 'success', blockNumber: 100n, blockHash: s.blockHash});
@@ -130,4 +130,45 @@ it('escrow forwarding simulation revert keeps coordinator/escrow/collateral/rewa
   s = activeReviewFixture(); const original = structuredClone(s);
   mocks.public.simulateContract.mockRejectedValue({data: {errorName: 'InvalidMilestoneState', args: [0n, 4]}});
   await expect(decision(false)).rejects.toThrow(); expect(s).toEqual(original); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+
+const timeout = (original = structuredClone(s), sender = s.account!.account) => gateway.execute(provider, sender, {kind: 'settleTimeout', projectId, reviewId: original.reviewId, snapshot: original.review.snapshot}, vi.fn());
+it.each([-1n, 0n, 1n])('timeout boundary D + %s uses fresh chain time', async offset => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + offset;
+  if (offset > 0n) {await timeout(); expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'settleTimeout', args: [s.reviewId], blockNumber: 100n}));}
+  else {await expect(timeout()).rejects.toThrow('Chưa qua hạn'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();}
+});
+it.each(['creator', 'reviewer', 'observer'])('permissionless timeout by %s', async role => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n;
+  const sender = role === 'creator' ? creator : role === 'observer' ? reviewConfig.registryAddress : s.account!.account;
+  vi.mocked(inspectProvider).mockResolvedValue({account: sender, detectedChainId: 11155111} as never);
+  await timeout(s, sender); expect(mocks.wallet.writeContract).toHaveBeenCalledOnce();
+});
+it('decision settles first: timeout cannot sign; timeout settles first: old decision cannot sign', async () => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n; s.review.state = 2; s.project.openReview = zeroHash;
+  await expect(timeout()).rejects.toThrow('trạng thái'); s.review.state = 4; s.lock = [s.review.assignedReviewer, creator, 2, true];
+  await expect(decision()).rejects.toThrow('trạng thái'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('direct escrow timeout and new submission reconcile old obligation without targeting new deadline', async () => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n;
+  s.milestone.rejectionCount = 1; s.milestone.state = 4; await timeout();
+  s.milestone.state = 2; s.milestone.reviewDeadline = s.timestamp + 172800n; s.milestone.evidenceHash = hash;
+  await timeout(); expect(mocks.public.simulateContract).toHaveBeenLastCalledWith(expect.objectContaining({args: [s.reviewId]}));
+});
+it('unknown timeout preserves hash and rechecks without resend', async () => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n; mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('poll timeout'));
+  await expect(timeout()).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
+  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledOnce();
+});
+it('settled timeout readback takes actual collateral and global compensation values', async () => {
+  s = activeReviewFixture(); s.review.state = 4; s.lock = [s.review.assignedReviewer, creator, 2, true]; s.creatorSlashCredit = 20_000_000n;
+  Object.assign(s.account!, {principal: 190_000_000n, locked: 0n, available: 190_000_000n, active: 0n, capacity: 1n});
+  const fresh = await readProjectReview(gateway, projectId, s.account!.account);
+  expect(fresh.creatorSlashCredit).toBe(20_000_000n); expect(fresh.inactivitySlash).toBe(10_000_000n); expect(fresh.lock).toEqual(s.lock); expect(fresh.account!.principal).toBe(190_000_000n);
+  await expect(timeout()).rejects.toThrow('trạng thái');
+});
+it('prepared proposal cannot retarget from attempt1 to fresh retry evidence',async()=>{
+  s=activeReviewFixture();const snapshot=structuredClone(s.review.snapshot);s.project.openReview=zeroHash;s.project.reserved=0n;s.currentReviewState=0;s.milestone.rejectionCount=1;s.milestone.reviewDeadline=s.timestamp+172800n;
+  vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);
+  await expect(gateway.execute(provider,creator,{kind:'proposeReview',projectId,milestoneId:0n,reviewer:s.review.assignedReviewer,snapshot},vi.fn())).rejects.toThrow('Review attempt has changed');expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });

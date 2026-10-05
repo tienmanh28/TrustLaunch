@@ -42,8 +42,8 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {
 }
 export function ReviewerProposalForm({snapshot: s, account, config, blocked, execute}: {snapshot: ProjectReviewSnapshot; account?: Address; config: ReviewerConfig; blocked: boolean; execute: (a: ReviewAction) => Promise<void>}) {
   const [address, setAddress] = useState(''), [confirm, setConfirm] = useState(false);
-  useEffect(() => {if (blocked) setConfirm(false);}, [blocked]);
-  if (!sameAddress(account, s.creator)) return null;
+  useEffect(() => {if (blocked) setConfirm(false);}, [blocked, s.currentMilestone, s.milestone.rejectionCount, s.milestone.reviewDeadline]);
+  if (!sameAddress(account, s.creator) || s.milestone.rejectionCount >= 2 || ![1, 2].includes(s.milestone.state) || s.projectState !== 1) return null;
   const reasons = proposalReasons(s, account), addressReason = reviewerAddressReason(address, s, config);
   const disabled = blocked || reasons.length > 0 || !!addressReason;
   return <section className="space-y-3 rounded-2xl border p-5"><h3 className="font-semibold">Mời reviewer</h3>
@@ -52,7 +52,7 @@ export function ReviewerProposalForm({snapshot: s, account, config, blocked, exe
     {s.milestone.reviewDeadline === s.timestamp + s.minimumReviewTime && <p>Chỉ còn đúng 24 giờ: lời mời có thể không còn thời gian chấp nhận trong block sau.</p>}
     <p>Không cần stake khi được mời. Bạn vẫn có thể gửi lời mời cho ví chưa đủ stake; reviewer phải đủ stake và capacity trước khi chấp nhận.</p>
     <button className={buttonClass} disabled={disabled} aria-describedby="proposal-reasons" onClick={() => setConfirm(true)}>Mời reviewer</button>
-    <ReviewConfirmation isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận lời mời review" footer={<button className={buttonClass} disabled={disabled} onClick={() => {setConfirm(false); void execute({kind: 'proposeReview', projectId: s.projectId, milestoneId: s.currentMilestone, reviewer: getAddress(address)});}}>Gửi lời mời review</button>}>
+    <ReviewConfirmation isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận lời mời review" footer={<button className={buttonClass} disabled={disabled} onClick={() => {setConfirm(false); void execute({kind: 'proposeReview', snapshot: {projectId: s.projectId, milestoneId: s.currentMilestone, attempt: s.milestone.rejectionCount + 1, deadline: s.milestone.reviewDeadline, evidenceHash: s.milestone.evidenceHash, criteriaHash: s.milestone.criteriaHash}, projectId: s.projectId, milestoneId: s.currentMilestone, reviewer: getAddress(address)});}}>Gửi lời mời review</button>}>
       <div className="space-y-3 break-all"><p>Dự án {s.projectId}</p><p>Milestone {(s.currentMilestone + 1n).toString()} (ID {s.currentMilestone.toString()}) · Lần đánh giá {s.milestone.rejectionCount + 1} / 2</p><p>Ví reviewer: {address}</p>
         <p>Hạn chấp nhận dự kiến: {reviewerTime(proposalExpiryEstimate(s))}. Hạn chính xác tính tại block giao dịch.</p><p>Hạn đánh giá: {reviewerTime(s.milestone.reviewDeadline)}</p><p>Dành trước {musdc(s.reward)} phí reviewer; chưa khóa stake của reviewer.</p></div>
     </ReviewConfirmation>

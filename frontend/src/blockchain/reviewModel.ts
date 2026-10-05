@@ -6,8 +6,9 @@ export interface AttemptSnapshot {projectId: Hash; milestoneId: bigint; attempt:
 export interface ReviewProposal {exists: boolean; open: boolean; id: Hash; reviewId: Hash; proposedReviewer: Address; nonce: bigint; acceptBy: bigint; snapshot: AttemptSnapshot}
 export interface CoordinatorProject {exists: boolean; closed: boolean; creator: Address; escrow: Address; available: bigint; reserved: bigint; refundable: bigint; openProposal: Hash; openReview: Hash}
 export interface ReviewRecord {state: number; assignedReviewer: Address; snapshot: AttemptSnapshot}
-export interface ReviewMilestone {state: number; rejectionCount: number; evidenceHash: Hash; criteriaHash: Hash; reviewDeadline: bigint; evidenceURI: string}
+export interface ReviewMilestone {state: number; rejectionCount: number; evidenceHash: Hash; criteriaHash: Hash; reviewDeadline: bigint; retryDeadline?: bigint; evidenceURI: string}
 export interface ProjectReviewSnapshot {
+  attempts?: {id: Hash; review: ReviewRecord; lock: ProjectReviewSnapshot["lock"]}[]; inactivitySlash?: bigint; creatorSlashCredit?: bigint;
   metadataURI?: string; metadataHash?: Hash;
   projectId: Hash; creator: Address; escrow: Address; blockNumber: bigint; blockHash: Hash; timestamp: bigint;
   currentReviewState: number; supported: boolean; project: CoordinatorProject; proposal: ReviewProposal; review: ReviewRecord; reviewId: Hash;
@@ -15,8 +16,9 @@ export interface ProjectReviewSnapshot {
   milestone: ReviewMilestone; acceptanceTimeout: bigint; minimumReviewTime: bigint; reward: bigint;
   account?: ReviewerSnapshot;
 }
-export type ReviewAction = {kind: 'proposeReview'; projectId: Hash; milestoneId: bigint; reviewer: Address}
+export type ReviewAction = {kind: 'proposeReview'; snapshot?: AttemptSnapshot; projectId: Hash; milestoneId: bigint; reviewer: Address}
   | {kind: 'acceptReview'; projectId: Hash; proposalId: Hash}
+  | {kind: 'settleTimeout'; projectId: Hash; reviewId: Hash; snapshot: AttemptSnapshot}
   | {kind: 'recordDecision'; projectId: Hash; reviewId: Hash; snapshot: AttemptSnapshot; approved: boolean; rationaleHash: Hash};
 export const sameAddress = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 export function reviewerAddressReason(input: string, s: ProjectReviewSnapshot, config: ReviewerConfig) {
@@ -104,4 +106,28 @@ export function rationale(input: string) {
 export function validRationaleHash(hash: string) {return isHex(hash, {strict: true}) && hash.length === 66 && hash !== zeroHash;}
 export function reviewStatus(s: ProjectReviewSnapshot) {
   return ['Chưa nhận đánh giá', s.timestamp > s.review.snapshot.deadline ? 'Quá hạn — chưa xử lý timeout' : s.review.snapshot.deadline - s.timestamp <= 3600n ? 'Đang chờ reviewer quyết định · Sắp đến hạn' : 'Đang chờ reviewer quyết định', 'Đã chấp nhận milestone', 'Đã từ chối milestone', 'Đã xử lý timeout'][s.review.state] ?? 'Trạng thái chưa được hỗ trợ';
+}
+
+// Mirrors both _matches and the reachable old-attempt reconciliation branch.
+export function timeoutReasons(s: ProjectReviewSnapshot) {
+  const reasons: string[] = [], r = s.review, a = r.snapshot, m = s.milestone;
+  if (!s.supported || !s.project.exists || r.state !== 1 || s.project.openReview !== s.reviewId || s.project.reserved !== s.reward)
+    reasons.push('Đánh giá không ở trạng thái cho phép xử lý timeout. Đọc lại chain.');
+  if (s.timestamp <= a.deadline) reasons.push('Chưa qua hạn đánh giá; chỉ xử lý timeout khi chain timestamp > deadline.');
+  const reconciled = a.projectId === s.projectId && a.milestoneId === s.currentMilestone && m.criteriaHash === a.criteriaHash
+    && ((a.attempt === 1 && m.rejectionCount === 1 && s.projectState === 1 && [2, 4].includes(m.state))
+      || (m.rejectionCount >= a.attempt && m.rejectionCount <= 2 && m.state === 6 && s.projectState === 2));
+  if (!matchesReview(s) && !reconciled) reasons.push('Trạng thái escrow không tương thích với timeout của lần đánh giá này.');
+  if (s.lock[2] !== 1 || !sameAddress(s.lock[0], r.assignedReviewer) || !sameAddress(s.lock[1], s.creator))
+    reasons.push('Chưa xác minh được khóa bảo đảm của đánh giá.');
+  return reasons;
+}
+export function retryStatus(s: ProjectReviewSnapshot) {
+  if (s.milestone.rejectionCount >= 2 || s.milestone.rejectionCount === 1 && s.projectState === 2
+    || s.review.snapshot.milestoneId === s.currentMilestone && s.review.snapshot.attempt === 2 && s.review.state >= 2) return 'Đã hết lượt review lại';
+  if (s.milestone.rejectionCount === 1 && s.milestone.state === 4) return s.timestamp > (s.milestone.retryDeadline ?? 0n)
+    ? 'Đã qua hạn gửi lại evidence — không thể bắt đầu lần thử 2' : 'Attempt 2 — Chưa bắt đầu · Đang chờ evidence mới';
+  if (s.milestone.rejectionCount === 1 && s.milestone.state === 2 && s.currentReviewState === 0)
+    return s.project.openReview !== zeroHash ? 'Lần thử 2 đã có evidence mới — cần xử lý collateral lần cũ trước khi mời reviewer' : s.project.openProposal !== zeroHash ? 'Lần thử 2 — Đang chờ reviewer nhận lời mời' : 'Có thể mời reviewer cho lần thử 2';
+  return '';
 }

@@ -6,6 +6,7 @@ import {discoverInvitations, type InvitationDiscovery, type DiscoveryCursor} fro
 import {musdc} from '../../blockchain/reviewerModel';
 import {sameAddress} from '../../blockchain/reviewModel';
 import type {useReviewerAccount} from './useReviewerAccount';
+import {ReviewTimeoutCard} from './ReviewTimeoutCard';
 import {ReviewDecisionCard} from './ReviewDecisionCard';
 import {ReviewInvitationCard} from './ReviewCards';
 export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway; state: ReturnType<typeof useReviewerAccount>}) {
@@ -48,7 +49,8 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
         {visible.complete && !visible.total && <p>Không có lời mời trong toàn bộ phạm vi đã kiểm tra.</p>}
         {visible.total > 0 && !visible.cards.length && <p>Không có lời mời hiện tại dành cho ví này trên trang đã xác minh.</p>}
         <div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state === 0).map(s => <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${s.projectId}:${s.proposal.id}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>
-        <section className="space-y-4"><h2 className="text-lg font-semibold">Active reviews · Đánh giá đã nhận</h2><p>Đánh giá hiện tại và quyết định đã ghi nhận trên trang này; phạm vi discovery như trên.</p><div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state !== 0 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${s.reviewId}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div></section>
+        <section className="space-y-4"><h2 className="text-lg font-semibold">Active reviews · Đánh giá đã nhận</h2><p>Đánh giá hiện tại và quyết định đã ghi nhận trên trang này; phạm vi discovery như trên.</p><div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state !== 0 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${s.reviewId}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>{visible.cards.filter(s => s.review.state === 1 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewTimeoutCard key={s.reviewId} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</section>
+        {visible.cards.flatMap(s => (s.attempts ?? []).filter(a => a.review.state >= 2 && a.id !== s.reviewId && sameAddress(a.review.assignedReviewer, account)).map(a => <ReviewDecisionCard key={a.id} snapshot={{...s, reviewId: a.id, review: a.review, lock: a.lock}} account={account} blocked={true} execute={state.execute}/>))}
         {visible.page > 0 && <button className="min-h-11 underline" disabled={loading} onClick={() => void load(visible.page - 1)}>Trang trước</button>}
         {(visible.page + 1) * 10 < visible.total && <button className="ml-3 min-h-11 underline" disabled={loading} onClick={() => void load(visible.page + 1)}>Trang tiếp</button>}
       </>}

@@ -52,6 +52,8 @@ export function reviewerTime(timestamp: bigint) {
   return new Date(Number(timestamp) * 1000).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour12: false}) + ' UTC+07:00';
 }
 const errorCopy: Record<string, string> = {
+  DeadlineNotReached: 'Chưa đến thời điểm cho phép xử lý. Đọc lại chain.',
+  RetryUnavailable: 'Không còn lượt hoặc đã qua hạn gửi lại bằng chứng.',
   Unauthorized: 'Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.',
   NotAssignedReviewer: 'Chỉ reviewer được phân công hiện tại có thể quyết định milestone.',
   ReviewExpired: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ. Chờ xử lý timeout.',
