@@ -1,0 +1,16 @@
+{
+  "source": "frontend/src/blockchain/config.ts",
+  "localFile": "frontend/.env.local (gitignored)",
+  "values": {
+    "VITE_ONCHAIN_CHAIN_ID": "11155111",
+    "VITE_SEPOLIA_REGISTRY_ADDRESS": "0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e",
+    "VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK": "11793704",
+    "VITE_SEPOLIA_MOCK_USDC_ADDRESS": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS": "0x3af777bfc0679574ce946be46b2a2b4464cee2bf",
+    "VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS": "0x6308117261a2c2fe9229d5203a186a8dd1f70926",
+    "VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK": "11850586"
+  },
+  "productionRegistryToken": "checked-in verified manifests",
+  "rpc": "PublicNode/Tenderly read-only pool; Sepolia ignores VITE_SEPOLIA_RPC_URL",
+  "remoteTrackingCheck": "local origin/main; no fetch"
+}

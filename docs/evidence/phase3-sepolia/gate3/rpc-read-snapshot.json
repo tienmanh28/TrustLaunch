@@ -1,0 +1,109 @@
+{
+  "scope": "One successful local DEV browser run, real public Sepolia; browser RPCs proxied by Playwright route.fetch to allow execution-host network. No statistically stable p95 claimed. Counts include completed RPC requests within each readiness marker; requests still in flight may cross sample boundaries.",
+  "browserSamples": [
+    {
+      "name": "wallet-free direct reviewer",
+      "ms": 1041,
+      "rpcCount": 0
+    },
+    {
+      "name": "wallet-free reload",
+      "ms": 588,
+      "rpcCount": 0
+    },
+    {
+      "name": "reviewer A explicit identity connect / live reads",
+      "ms": 1342,
+      "rpcCount": 13
+    },
+    {
+      "name": "disconnect event",
+      "ms": 12,
+      "rpcCount": 0
+    },
+    {
+      "name": "explicit reconnect",
+      "ms": 1010,
+      "rpcCount": 12
+    },
+    {
+      "name": "creator account change",
+      "ms": 802,
+      "rpcCount": 12
+    },
+    {
+      "name": "chain mismatch",
+      "ms": 10,
+      "rpcCount": 0
+    },
+    {
+      "name": "Phase 2 A detail and Phase 3 panel",
+      "ms": 2089,
+      "rpcCount": 23
+    },
+    {
+      "name": "Phase 2 B detail and Phase 3 panel",
+      "ms": 2094,
+      "rpcCount": 24
+    },
+    {
+      "name": "Phase 2 C detail and Phase 3 panel",
+      "ms": 2093,
+      "rpcCount": 26
+    },
+    {
+      "name": "navigation back to reviewer",
+      "ms": 109,
+      "rpcCount": 0
+    }
+  ],
+  "browserTotalRpc": 110,
+  "browserMethods": {
+    "eth_chainId": 4,
+    "eth_blockNumber": 7,
+    "eth_getBlockByNumber": 22,
+    "eth_getCode": 32,
+    "eth_call": 39,
+    "eth_getLogs": 6
+  },
+  "browserRpcLatencyMs": {
+    "min": 88,
+    "max": 321,
+    "mean": 114.5
+  },
+  "criticalRpcErrors": [],
+  "configAndAccountValidation": {
+    "ms": 612,
+    "rpcCount": 7
+  },
+  "projectGatewaySamples": [
+    {
+      "id": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "ms": 1048,
+      "rpcCount": 16
+    },
+    {
+      "id": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "ms": 1170,
+      "rpcCount": 16
+    },
+    {
+      "id": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "ms": 1034,
+      "rpcCount": 16
+    }
+  ],
+  "readGroups": [
+    "chain and pinned head/block/hash",
+    "code for Registry, MockUSDC, Coordinator, Staking",
+    "multicall binding, token decimals and staking/account/global reward/compensation getters",
+    "proposal/review discovery logs from Coordinator deployment",
+    "Registry project + escrow state + Phase 3 enrollment/proposal/review panel",
+    "canonical block rechecks"
+  ],
+  "consoleFinding": {
+    "severity": "LOW",
+    "count": 8,
+    "description": "React duplicate sibling key warnings in Phase 2 project pages: HistoricalActivity and ProjectReviewerPanel both key=projectId. No page exception or critical RPC error. Existing source retained for config-only gate."
+  }
+}
