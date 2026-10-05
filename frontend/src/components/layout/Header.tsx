@@ -41,6 +41,7 @@ export const Header: React.FC = () => {
     { label: 'Khám phá', path: '/explore', icon: <Compass className="w-4 h-4" /> },
     { label: 'Tạo dự án', path: createPath, icon: <PlusCircle className="w-4 h-4" /> },
     { label: 'Dashboard', path: isOnchainMode ? '/sepolia/dashboard' : '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    ...(isOnchainMode ? [{ label: 'Reviewer', path: '/sepolia/reviewer', icon: <LayoutDashboard className="w-4 h-4" /> }] : []),
     { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> },
     { label: onchainLabel, path: onchainPath, icon: <Radio className="w-4 h-4" /> }
   ];
@@ -98,7 +99,7 @@ export const Header: React.FC = () => {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center space-x-1" aria-label="Điều hướng chính">
+          <nav className={`${isOnchainMode ? 'hidden xl:flex' : 'hidden md:flex'} items-center space-x-1`} aria-label="Điều hướng chính">
             {navLinks.map(item => {
               const isActive = item.path === onchainPath
                 ? isOnchainMode : location.pathname === item.path;
@@ -280,7 +281,7 @@ export const Header: React.FC = () => {
           <button
             onClick={() => setMobileMenuOpen(prev => !prev)}
             aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu điều hướng'}
-            className="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -289,7 +290,7 @@ export const Header: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-5 space-y-1 shadow-lg animate-in slide-in-from-top-2 duration-150">
+        <div className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-5 space-y-1 shadow-lg animate-in slide-in-from-top-2 duration-150`}>
           {navLinks.map(item => {
             const isActive = location.pathname === item.path;
             return (

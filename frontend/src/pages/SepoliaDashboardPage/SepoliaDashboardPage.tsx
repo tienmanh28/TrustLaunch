@@ -35,6 +35,7 @@ export function SepoliaDashboardPage() {
   }, [gateway, revision]);
   return <main className="mx-auto max-w-4xl space-y-5 px-4 py-10">
     <h1 className="text-2xl font-bold">Portfolio · Sepolia</h1>
+    <Link className="text-teal-700 underline" to="/sepolia/reviewer">Reviewer dashboard</Link>
     <p>Account từ provider đã chọn · số dư và escrow đọc live cùng block · tách biệt Demo.</p>
     <Link className="text-teal-700 underline" to="/sepolia/projects">Danh sách dự án</Link>
     <button className="ml-4 text-teal-700 disabled:opacity-50" disabled={loading} onClick={() => setRevision(v => v + 1)}>Đọc lại ví và portfolio</button>

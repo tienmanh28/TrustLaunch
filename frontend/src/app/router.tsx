@@ -17,6 +17,8 @@ const SepoliaCreateProjectPage = lazy(() => import('../pages/SepoliaCreateProjec
 
 const SepoliaDashboardPage = lazy(() => import('../pages/SepoliaDashboardPage/SepoliaDashboardPage').then(module => ({ default: module.SepoliaDashboardPage })));
 
+const SepoliaReviewerPage = lazy(() => import('../pages/SepoliaReviewerPage/SepoliaReviewerPage').then(module => ({ default: module.SepoliaReviewerPage })));
+
 const withPageLoader = (page: React.ReactNode) => (
   <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500">Đang tải trang...</div>}>
     {page}
@@ -38,6 +40,7 @@ export const router = createBrowserRouter([
       { path: 'sepolia', element: withPageLoader(<SepoliaEscrowPage />) },
       { path: 'sepolia/projects/:projectId', element: withPageLoader(<SepoliaProjectPage />) },
       { path: 'sepolia/projects', element: withPageLoader(<SepoliaProjectsPage />) },
+      { path: 'sepolia/reviewer', element: withPageLoader(<SepoliaReviewerPage />) },
       { path: 'sepolia/dashboard', element: withPageLoader(<SepoliaDashboardPage />) },
       { path: 'sepolia/create', element: withPageLoader(<SepoliaCreateProjectPage />) },
       { path: '404', element: withPageLoader(<NotFoundPage />) },

@@ -1,0 +1,94 @@
+import {formatUnits, parseUnits, type Address, type Hash} from 'viem';
+import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transactions';
+
+export interface ReviewerSnapshot {
+  account: Address; blockNumber: bigint; blockHash: Hash; timestamp: bigint;
+  principal: bigint; locked: bigint; pending: bigint; readyAt: bigint;
+  active: bigint; available: bigint; capacity: bigint; eligible: boolean;
+  balance: bigint; allowance: bigint; minimum: bigint; bond: bigint; max: bigint; delay: bigint;
+}
+export type ReviewerAction = {kind: 'approve' | 'stake' | 'requestWithdraw'; amount: bigint}
+  | {kind: 'cancelWithdraw' | 'withdraw'};
+export const musdc = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
+export function parseStakeAmount(input: string): bigint {
+  if (!/^\d+(\.\d{1,6})?$/.test(input.trim())) throw new Error('Nhập số mUSDC hợp lệ, tối đa 6 chữ số thập phân.');
+  const amount = parseUnits(input.trim(), 6);
+  if (amount <= 0n) throw new Error('Nhập số mUSDC lớn hơn 0.');
+  if (amount > 2n ** 256n - 1n) throw new Error('Số mUSDC vượt phạm vi hệ thống hỗ trợ.');
+  return amount;
+}
+export function checkReviewerSnapshot(s: ReviewerSnapshot) {
+  if (s.bond <= 0n || s.active > s.max || s.locked + s.pending > s.principal) throw new Error('Stake snapshot không nhất quán.');
+  const slots = s.max - s.active;
+  const collateral = s.available / s.bond;
+  const capacity = s.principal < s.minimum ? 0n : slots < collateral ? slots : collateral;
+  if (s.available !== s.principal - s.locked - s.pending || s.capacity !== capacity || s.eligible !== (capacity > 0n)
+    || s.locked !== s.active * s.bond || (s.pending === 0n) !== (s.readyAt === 0n)) throw new Error('Stake snapshot không nhất quán.');
+}
+export function capacityReasons(s: ReviewerSnapshot): string[] {
+  const reasons: string[] = [];
+  if (s.active >= s.max) reasons.push(`Đã đạt tối đa ${s.max} đánh giá đang hoạt động.`);
+  if (s.principal < s.minimum) reasons.push(`Tổng stake chưa đạt ${musdc(s.minimum)}.`);
+  if (s.available < s.bond) reasons.push(`Không đủ stake khả dụng để bảo đảm thêm ${musdc(s.bond)}.`);
+  if (s.pending > 0n) reasons.push(`Yêu cầu rút đang giữ ${musdc(s.pending)}, làm giảm stake khả dụng.`);
+  return reasons;
+}
+export function validateReviewerAction(s: ReviewerSnapshot, action: ReviewerAction) {
+  if ('amount' in action && action.amount <= 0n) throw new Error('Nhập số mUSDC lớn hơn 0.');
+  if ((action.kind === 'approve' || action.kind === 'stake') && action.amount > s.balance) throw new Error('Số dư mUSDC không đủ');
+  if (action.kind === 'stake' && action.amount > s.allowance) throw new Error('Quyền dùng mUSDC chưa đủ cho đúng hợp đồng nhận.');
+  if (action.kind === 'requestWithdraw') {
+    if (s.pending > 0n) throw new Error('Đã có yêu cầu rút. Hủy hoặc hoàn tất yêu cầu đó trước.');
+    if (action.amount > s.available) throw new Error(`Stake khả dụng không đủ: cần ${musdc(action.amount)}, hiện có ${musdc(s.available)}.`);
+  }
+  if (action.kind === 'cancelWithdraw' || action.kind === 'withdraw') {
+    if (s.pending === 0n) throw new Error('Không còn yêu cầu rút đang chờ. Đọc lại trạng thái.');
+    if (action.kind === 'withdraw' && s.timestamp < s.readyAt) throw new Error(`Chưa đến hạn rút; có thể rút từ ${reviewerTime(s.readyAt)}.`);
+  }
+}
+export function reviewerTime(timestamp: bigint) {
+  return new Date(Number(timestamp) * 1000).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour12: false}) + ' UTC+07:00';
+}
+const errorCopy: Record<string, string> = {
+  Unauthorized: 'Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.',
+  InvalidBinding: 'Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.',
+  UnsupportedToken: 'Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.',
+  UnsupportedTokenBehavior: 'Token không chuyển đúng số lượng yêu cầu; giao dịch đã bị hoàn tác.',
+  InvalidReviewer: 'Địa chỉ reviewer không được phép: không dùng ví người tạo hoặc địa chỉ hợp đồng hệ thống.',
+  ZeroAmount: 'Nhập số mUSDC lớn hơn 0.',
+  WithdrawalPending: 'Đã có yêu cầu rút. Hủy hoặc hoàn tất yêu cầu đó trước.',
+  NoWithdrawalRequest: 'Không còn yêu cầu rút đang chờ. Đọc lại trạng thái.',
+  IneligibleReviewer: 'Tổng stake chưa đạt mức tối thiểu 100 mUSDC để nhận đánh giá mới.',
+  CapacityExceeded: 'Đã đạt tối đa 4 đánh giá đang hoạt động.',
+  DuplicateLock: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
+  InvalidLockState: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
+  AlreadySettled: 'Đánh giá này đã được xử lý / đã có quyết định; không thể thực hiện lại.',
+  NothingToClaim: 'Chưa có khoản bù để nhận.',
+  TimestampOverflow: 'Thời gian chain không nằm trong phạm vi hệ thống hỗ trợ. Chưa thể thực hiện.',
+  ReentrantCall: 'Hợp đồng đã chặn thao tác lồng nhau; giao dịch bị hoàn tác.',
+  TokenCallFailed: 'Không thực hiện được chuyển token / đọc số dư token.',
+  TokenBalanceQueryFailed: 'Không thực hiện được chuyển token / đọc số dư token.',
+  ZeroAddress: 'Địa chỉ nhận không hợp lệ',
+  InsufficientBalance: 'Số dư mUSDC không đủ',
+  InsufficientAllowance: 'Quyền dùng mUSDC chưa đủ cho đúng hợp đồng nhận.',
+};
+export function reviewerError(error: unknown): string {
+  if (error instanceof WrongNetworkError) return 'Ví đang ở mạng khác; chuyển sang Sepolia';
+  if (isUserRejected(error)) return 'Bạn đã từ chối yêu cầu trong ví';
+  if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Confirmation status unknown — Chưa xác minh được giao dịch; kiểm tra hash trước khi gửi lại';
+  const seen = new Set<unknown>();
+  let current = error;
+  while (current && typeof current === 'object' && !seen.has(current)) {
+    seen.add(current);
+    const value = current as {data?: {errorName?: string; args?: readonly unknown[]}; cause?: unknown};
+    const name = value.data?.errorName;
+    const args = value.data?.args;
+    if (name === 'InsufficientAvailableStake' && args) return `Stake khả dụng không đủ: cần ${musdc(args[0] as bigint)}, hiện có ${musdc(args[1] as bigint)}.`;
+    if (name === 'WithdrawalNotReady' && args) return `Chưa đến hạn rút; có thể rút từ ${reviewerTime(args[0] as bigint)}.`;
+    if (name && errorCopy[name]) return errorCopy[name];
+    current = value.cause;
+  }
+  // Only our plain client validation errors are suitable as primary copy; viem details remain diagnostic.
+  if (error instanceof Error && error.constructor === Error && /^(Nhập|Số |Stake |Đã có|Không còn|Chưa đến|Quyền |Ví |Cấu hình)/.test(error.message)) return error.message;
+  return 'Chưa thể hoàn tất thao tác. Đọc lại từ chain và xem thông tin kỹ thuật.';
+}

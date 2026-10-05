@@ -1,0 +1,94 @@
+import {createPublicClient, createWalletClient, custom, parseAbi, type Address, type Hash} from 'viem';
+import {chainForId, type ReviewerConfig} from './config';
+import {productionRpcTransport} from './rpcTransport';
+import {mockUSDCAbi} from './abi';
+import {reviewerStakingAbi} from './reviewerAbi';
+import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import {runTransaction, WrongNetworkError} from './transactions';
+import type {TransactionUpdate} from './types';
+import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
+
+const bindingAbi = parseAbi([
+  'function registry() view returns (address)', 'function token() view returns (address)',
+  'function staking() view returns (address)', 'function fundingToken() view returns (address)',
+]);
+const tokenErrors = parseAbi(['error InsufficientBalance()', 'error InsufficientAllowance()', 'error ZeroAddress()']);
+const stakeWriteAbi = [...reviewerStakingAbi, ...tokenErrors] as const;
+const tokenWriteAbi = [...mockUSDCAbi, ...tokenErrors] as const;
+export class ReviewerGateway {
+  readonly publicClient;
+  constructor(readonly config: ReviewerConfig) {
+    this.publicClient = createPublicClient({chain: chainForId(config.chainId), cacheTime: 0,
+      batch: {multicall: true}, transport: productionRpcTransport(config)});
+  }
+  async read(account: Address, minimumBlock = 0n): Promise<ReviewerSnapshot> {
+    if (await this.publicClient.getChainId() !== this.config.chainId) throw new Error('Cấu hình RPC không đúng chain.');
+    const blockNumber = await this.publicClient.getBlockNumber();
+    if (blockNumber < minimumBlock) throw new Error('Stake snapshot RPC chưa đến block xác nhận giao dịch.');
+    const {stakingAddress: staking, coordinatorAddress: coordinator, mockUSDCAddress: token, registryAddress: registry} = this.config;
+    const read = <T>(address: Address, abi: typeof bindingAbi | typeof mockUSDCAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
+      this.publicClient.readContract({address, abi, functionName, args, blockNumber} as never) as Promise<T>;
+    const uint = (name: string, args: readonly unknown[] = []) => read<bigint>(staking, reviewerStakingAbi, name, args);
+    const [block, codes, bindings, values] = await Promise.all([
+      this.publicClient.getBlock({blockNumber}),
+      Promise.all([staking, coordinator, token, registry].map(address => this.publicClient.getCode({address, blockNumber}))),
+      Promise.all([read<Address>(staking, reviewerStakingAbi, 'token'), read<Address>(staking, reviewerStakingAbi, 'coordinator'),
+        read<Address>(coordinator, bindingAbi, 'registry'), read<Address>(coordinator, bindingAbi, 'token'),
+        read<Address>(coordinator, bindingAbi, 'staking'), read<Address>(registry, bindingAbi, 'fundingToken'),
+        read<number>(token, mockUSDCAbi, 'decimals')]),
+      Promise.all([uint('principal', [account]), uint('lockedStake', [account]), uint('pendingWithdrawal', [account]),
+        uint('withdrawalReadyAt', [account]), uint('activeReviewCount', [account]), uint('availableStake', [account]),
+        uint('remainingCapacity', [account]), read<boolean>(staking, reviewerStakingAbi, 'isEligible', [account]),
+        read<bigint>(token, mockUSDCAbi, 'balanceOf', [account]), read<bigint>(token, mockUSDCAbi, 'allowance', [account, staking]),
+        uint('MINIMUM_STAKE'), uint('BOND_PER_REVIEW'), uint('MAX_CONCURRENT_REVIEWS'), uint('WITHDRAWAL_DELAY')]),
+    ]);
+    if (codes.some(code => !code || code === '0x') || !block.hash) throw new Error('Cấu hình hợp đồng chưa xác minh được bytecode.');
+    const expected = [token, coordinator, registry, token, staking, token];
+    if (bindings.slice(0, 6).some((value, i) => String(value).toLowerCase() !== expected[i].toLowerCase()) || bindings[6] !== 6)
+      throw new Error('Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.');
+    const [principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay] = values;
+    if (minimum !== 100_000_000n || bond !== 100_000_000n || max !== 4n || delay !== 172800n)
+      throw new Error('Cấu hình policy staking chưa được hỗ trợ.');
+    const snapshot = {account, blockNumber, blockHash: block.hash, timestamp: block.timestamp,
+      principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay};
+    checkReviewerSnapshot(snapshot);
+    if ((await this.publicClient.getBlock({blockNumber})).hash !== block.hash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
+    return snapshot;
+  }
+  async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void) {
+    const verify = async () => {
+      const current = await selectWalletProvider(this.config.chainId, selected);
+      if (current.provider !== selected.provider) throw new Error('Ví đã đổi provider. Đọc lại từ chain trước khi ký.');
+      const diagnostic = await inspectProvider(selected, this.config.chainId);
+      if (diagnostic.detectedChainId !== this.config.chainId) throw new WrongNetworkError(this.config.chainId, diagnostic.detectedChainId ?? 0);
+      if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) throw new Error('Ví đã đổi account. Đọc lại từ chain trước khi ký.');
+    };
+    await verify();
+    const fresh = await this.read(account);
+    validateReviewerAction(fresh, action);
+    await verify();
+    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)});
+    return runTransaction({expectedChainId: this.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+      requestSignature: async () => {
+        const approval = action.kind === 'approve';
+        const simulation = await this.publicClient.simulateContract({account,
+          address: approval ? this.config.mockUSDCAddress : this.config.stakingAddress,
+          abi: approval ? tokenWriteAbi : stakeWriteAbi, functionName: action.kind,
+          args: approval ? [this.config.stakingAddress, action.amount] : 'amount' in action ? [action.amount] : [],
+        } as never);
+        await verify();
+        return wallet.writeContract(simulation.request as never);
+      }, waitForReceipt: async hash => {
+        const receipt = await this.publicClient.waitForTransactionReceipt({hash});
+        if ((await this.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash) throw new Error('Receipt chưa nằm trên chain canonical.');
+        return receipt;
+      },
+    });
+  }
+  async recheck(hash: Hash) {
+    const receipt = await this.publicClient.getTransactionReceipt({hash});
+    if ((await this.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash)
+      throw new Error('Receipt chưa nằm trên chain canonical.');
+    return receipt;
+  }
+}

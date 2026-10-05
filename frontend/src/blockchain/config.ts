@@ -89,3 +89,19 @@ export function explorerAddress(address: Address): string {
 export function explorerTransaction(hash: `0x${string}`): string {
   return `${SEPOLIA_EXPLORER_URL}/tx/${hash}`;
 }
+
+export interface ReviewerConfig extends RegistryConfig {
+  stakingAddress: Address;
+  coordinatorAddress: Address;
+}
+
+// No Phase 3 deployment manifest exists yet. Explicit build configuration is required
+// in every mode; Phase 2 manifests and historical projects are never repurposed.
+export function readReviewerConfig(): ReviewerConfig | null {
+  const registry = readRegistryConfig();
+  const staking = import.meta.env.VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?.trim();
+  const coordinator = import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?.trim();
+  if (!registry || !isAddress(staking ?? '') || !isAddress(coordinator ?? '')
+    || /^0x0{40}$/i.test(staking!) || /^0x0{40}$/i.test(coordinator!)) return null;
+  return {...registry, stakingAddress: getAddress(staking!), coordinatorAddress: getAddress(coordinator!)};
+}
