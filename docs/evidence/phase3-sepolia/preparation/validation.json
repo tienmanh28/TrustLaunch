@@ -1,0 +1,40 @@
+{
+  "build": {
+    "command": "forge build",
+    "cwd": "contracts",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "sizes": {
+    "command": "forge build --sizes --skip script --skip test",
+    "cwd": "contracts",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "format": {
+    "command": "forge fmt --check script/DeployPhase3.s.sol",
+    "cwd": "contracts",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "dry-run": {
+    "command": "forge script script/DeployPhase3.s.sol:DeployPhase3 --sig runLocalRehearsal() --chain-id 31337 -vvv",
+    "cwd": "contracts",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "pythonSyntax": "PASS",
+  "sourceIdentity:1c97d90cc0b3699f1cc08776e85128df59215d99": "PASS",
+  "sourceIdentity:0bac4537a80b91cb477935fb0e9cefde80eec1a7": "PASS",
+  "gitDiffCheck": "PASS",
+  "productionSourceDiff": [],
+  "readOnlySepoliaBaseline": {
+    "result": "PASS",
+    "block": 11850255,
+    "archiveStateRequired": false
+  },
+  "metadataCanonicalVerification": "PASS: actual frontend prepareProjectMetadata/verifyProjectMetadata exact bytes/hash/criteria",
+  "publicTransactionsSent": 0,
+  "acceptance": "NOT STARTED",
+  "phase2Tag": "bbecdf2819d6aec0b6c4b5ee9311a34e0b08ee40"
+}

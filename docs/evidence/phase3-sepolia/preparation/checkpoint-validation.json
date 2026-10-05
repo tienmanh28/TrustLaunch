@@ -1,0 +1,37 @@
+{
+  "scope": "PREPARATION CHECKPOINT ONLY",
+  "baselineCommit": "2640b586baf1bfa690667f853dd666bb2c85f260",
+  "forgeVersion": "1.7.1",
+  "forgeBuildOffline": "PASS",
+  "deployScriptFormat": "PASS",
+  "offlineRehearsal": {
+    "result": "PASS",
+    "chainId": 31337,
+    "gasUsed": 10415559,
+    "rpcProvided": false,
+    "broadcast": false,
+    "dummyKey": "public local fixture 1 only"
+  },
+  "repositoryFormat": {
+    "result": "BASELINE DIFFERENCE",
+    "file": "contracts/test/MilestoneEscrow.t.sol",
+    "sameFailureAtHEAD": true,
+    "ciForgeVersion": "1.8.4",
+    "productionOrTestFilesModified": false
+  },
+  "pythonAstSyntax": "PASS",
+  "jsonSyntax": "PASS",
+  "credentialPatternScan": "PASS; no authentication values found; public hashes and fixture key reviewed",
+  "gitDiffCheck": "PASS",
+  "productionContractsUnchanged": true,
+  "mockUSDCPath": "contracts/src/mocks/MockUSDC.sol",
+  "frontendProductionUnchanged": true,
+  "publicTransactionsSentByCheckpoint": 0,
+  "priorPreparationEvidence": {
+    "publicTransactionsSent": 0,
+    "baselineBlock": 11850255,
+    "projectCount": 3
+  },
+  "sepoliaAcceptance": "NOT STARTED",
+  "evidenceWhitespaceNormalization": "Removed trailing whitespace and blank EOF lines from build.txt/sizes.txt; substantive output preserved"
+}

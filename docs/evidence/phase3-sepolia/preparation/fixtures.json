@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "phase3-sepolia-d",
+    "metadataFile": "project-d-v1.json",
+    "metadataBytes": 329,
+    "metadataHash": "0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9",
+    "criteriaHash": "0xd92e53ad8345af4cd9ea5e2bbfb580ba982ff23d59ea6a35e000ea3e79468dda",
+    "fundingGoalRaw": "1000000",
+    "allocationRaw": "1000000",
+    "budgetRaw": "20000000",
+    "fundingDeadlineOffsetSeconds": 604800,
+    "submissionDeadlineOffsetSeconds": 1209600,
+    "reviewPeriodSeconds": 172800,
+    "retryPeriodSeconds": 172800,
+    "projectId": null,
+    "escrow": null,
+    "coordinator": null,
+    "metadataURI": null,
+    "state": "PREPARED_LOCAL_BYTES_ONLY_NOT_PINNED_NOT_CREATED"
+  },
+  {
+    "slug": "phase3-sepolia-e-timeout",
+    "metadataFile": "project-e-v1.json",
+    "metadataBytes": 361,
+    "metadataHash": "0x4c34d20bcefd6aa6900e774aedb10b8f0a085154f189244fc708ba943ed95ce2",
+    "criteriaHash": "0x86987c06e7bb441f262426f7935888668bb07b978bc9fb1f2e526d4ff313b126",
+    "fundingGoalRaw": "1000000",
+    "allocationRaw": "1000000",
+    "budgetRaw": "20000000",
+    "fundingDeadlineOffsetSeconds": 604800,
+    "submissionDeadlineOffsetSeconds": 1209600,
+    "reviewPeriodSeconds": 172800,
+    "retryPeriodSeconds": 172800,
+    "projectId": null,
+    "escrow": null,
+    "coordinator": null,
+    "metadataURI": null,
+    "state": "PREPARED_LOCAL_BYTES_ONLY_NOT_PINNED_NOT_CREATED"
+  }
+]

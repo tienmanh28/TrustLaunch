@@ -1,0 +1,202 @@
+No files changed, compilation skipped
+
+╭--------------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract                 | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++============================================================================================================+
+| CoordinatorFaultEscrow   | 2,165            | 2,422             | 22,411             | 46,730              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| CoordinatorFaultRegistry | 1,534            | 1,659             | 23,042             | 47,493              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| MilestoneEscrow          | 8,058            | 10,225            | 16,518             | 38,927              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| MockUSDC                 | 2,050            | 2,357             | 22,526             | 46,795              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| ProjectRegistry          | 13,669           | 13,889            | 10,907             | 35,263              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| ReentrantFundingToken    | 1,556            | 1,653             | 23,020             | 47,499              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| ReviewCoordinator        | 17,778           | 25,972            | 6,798              | 23,180              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| ReviewerStaking          | 5,941            | 6,543             | 18,635             | 42,609              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| SafeTransferLib          | 85               | 135               | 24,491             | 49,017              |
+|--------------------------+------------------+-------------------+--------------------+---------------------|
+| StakingFaultToken        | 2,446            | 2,474             | 22,130             | 46,678              |
+╰--------------------------+------------------+-------------------+--------------------+---------------------╯
+
+2026-10-05T17:38:19.399131Z  WARN evm::traces: failed to flush signature cache err=failed to create file "/home/tienm/.foundry/cache/signatures": Read-only file system (os error 30)
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+   ╭▸ src/mocks/MockUSDC.sol:66:31
+   │
+66 │         if (lastClaim != 0 && block.timestamp < lastClaim + FAUCET_COOLDOWN) {
+   │                               ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:308:23
+    │
+308 │         if (!stale && block.timestamp <= p.acceptBy) revert DeadlineNotReached(p.acceptBy);
+    │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:130:70
+    │
+130 │             fundingGoal_ == 0 || fundingGoal_ > type(uint128).max || fundingDeadline_ <= block.timestamp
+    │                                                                      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:317:13
+    │
+317 │         if (block.timestamp > p.acceptBy) revert AssignmentExpired(p.acceptBy);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:182:13
+    │
+182 │         if (block.timestamp > fundingDeadline) revert FundingClosed();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:345:13
+    │
+345 │         if (block.timestamp > r.snapshot.deadline) revert ReviewExpired(r.snapshot.deadline);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:210:13
+    │
+210 │         if (block.timestamp <= fundingDeadline) revert DeadlineNotReached();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:367:13
+    │
+367 │         if (block.timestamp <= r.snapshot.deadline) revert DeadlineNotReached(r.snapshot.deadline);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:227:17
+    │
+227 │             if (block.timestamp > milestone.submissionDeadline) revert DeadlinePassed();
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewerStaking.sol:128:13
+    │
+128 │         if (block.timestamp > type(uint256).max - WITHDRAWAL_DELAY) revert TimestampOverflow();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:229:50
+    │
+229 │             if (milestone.rejectionCount != 1 || block.timestamp > milestone.retryDeadline) revert RetryUnavailable();
+    │                                                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewerStaking.sol:148:13
+    │
+148 │         if (block.timestamp < readyAt) revert WithdrawalNotReady(readyAt);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:250:13
+    │
+250 │         if (block.timestamp > milestone.reviewDeadline) revert DeadlinePassed();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:261:13
+    │
+261 │         if (block.timestamp > milestone.reviewDeadline) revert DeadlinePassed();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:271:17
+    │
+271 │             if (block.timestamp <= milestone.submissionDeadline) revert DeadlineNotReached();
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:278:17
+    │
+278 │             if (block.timestamp <= milestone.reviewDeadline) revert DeadlineNotReached();
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/MilestoneEscrow.sol:284:17
+    │
+284 │             if (block.timestamp <= milestone.retryDeadline) revert DeadlineNotReached();
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:485:13
+    │
+485 │         if (block.timestamp > type(uint64).max - REVIEW_PERIOD - RETRY_PERIOD) revert TimestampOverflow();
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:489:13
+    │
+489 │         if (deadline < block.timestamp || deadline - block.timestamp < MINIMUM_REVIEW_TIME) {
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:489:43
+    │
+489 │         if (deadline < block.timestamp || deadline - block.timestamp < MINIMUM_REVIEW_TIME) {
+    │                                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:500:16
+    │
+500 │             && s.deadline - REVIEW_PERIOD <= block.timestamp;
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/ReviewCoordinator.sol:512:20
+    │
+512 │                 && uint256(m.retryDeadline) == block.timestamp + RETRY_PERIOD
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
