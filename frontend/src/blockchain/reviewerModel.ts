@@ -4,6 +4,7 @@ import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transac
 
 export interface ReviewerSnapshot {
   account: Address; blockNumber: bigint; blockHash: Hash; timestamp: bigint;
+  rewardAvailable?: bigint;
   principal: bigint; locked: bigint; pending: bigint; readyAt: bigint;
   active: bigint; available: bigint; capacity: bigint; eligible: boolean;
   balance: bigint; allowance: bigint; minimum: bigint; bond: bigint; max: bigint; delay: bigint;
@@ -52,6 +53,12 @@ export function reviewerTime(timestamp: bigint) {
 }
 const errorCopy: Record<string, string> = {
   Unauthorized: 'Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.',
+  NotAssignedReviewer: 'Chỉ reviewer được phân công hiện tại có thể quyết định milestone.',
+  ReviewExpired: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ. Chờ xử lý timeout.',
+  DuplicateDecision: 'Đánh giá đã có quyết định; không thể thực hiện lại.',
+  InvalidRationaleHash: 'Hash lý do quyết định phải khác zero.',
+  EscrowStateMismatch: 'Không xác minh được kết quả chuyển quyết định sang escrow. Giao dịch hoàn tác; đọc lại chain.',
+  DeadlinePassed: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ.',
   NotProposedReviewer: 'Lời mời này dành cho ví reviewer khác.',
   AssignmentExpired: 'Lời mời đã hết hạn.',
   StaleProposal: 'Lời mời đã thay đổi hoặc đã đóng. Mở lời mời hiện tại.',

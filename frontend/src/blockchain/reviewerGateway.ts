@@ -10,6 +10,7 @@ import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
 
 const bindingAbi = parseAbi([
+  'function rewardCredit(address) view returns (uint256)',
   'function registry() view returns (address)', 'function token() view returns (address)',
   'function staking() view returns (address)', 'function fundingToken() view returns (address)',
 ]);
@@ -30,7 +31,7 @@ export class ReviewerGateway {
     const read = <T>(address: Address, abi: typeof bindingAbi | typeof mockUSDCAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
       this.publicClient.readContract({address, abi, functionName, args, blockNumber} as never) as Promise<T>;
     const uint = (name: string, args: readonly unknown[] = []) => read<bigint>(staking, reviewerStakingAbi, name, args);
-    const [block, codes, bindings, values] = await Promise.all([
+    const [block, codes, bindings, values, rewardAvailable] = await Promise.all([
       this.publicClient.getBlock({blockNumber}),
       Promise.all([staking, coordinator, token, registry].map(address => this.publicClient.getCode({address, blockNumber}))),
       Promise.all([read<Address>(staking, reviewerStakingAbi, 'token'), read<Address>(staking, reviewerStakingAbi, 'coordinator'),
@@ -42,6 +43,7 @@ export class ReviewerGateway {
         uint('remainingCapacity', [account]), read<boolean>(staking, reviewerStakingAbi, 'isEligible', [account]),
         read<bigint>(token, mockUSDCAbi, 'balanceOf', [account]), read<bigint>(token, mockUSDCAbi, 'allowance', [account, staking]),
         uint('MINIMUM_STAKE'), uint('BOND_PER_REVIEW'), uint('MAX_CONCURRENT_REVIEWS'), uint('WITHDRAWAL_DELAY')]),
+      read<bigint>(coordinator, bindingAbi, 'rewardCredit', [account]),
     ]);
     if (codes.some(code => !code || code === '0x') || !block.hash) throw new Error('Cấu hình hợp đồng chưa xác minh được bytecode.');
     const expected = [token, coordinator, registry, token, staking, token];
@@ -50,14 +52,14 @@ export class ReviewerGateway {
     const [principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay] = values;
     if (minimum !== 100_000_000n || bond !== 100_000_000n || max !== 4n || delay !== 172800n)
       throw new Error('Cấu hình policy staking chưa được hỗ trợ.');
-    const snapshot = {account, blockNumber, blockHash: block.hash, timestamp: block.timestamp,
+    const snapshot = {rewardAvailable, account, blockNumber, blockHash: block.hash, timestamp: block.timestamp,
       principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay};
     checkReviewerSnapshot(snapshot);
     if ((await this.publicClient.getBlock({blockNumber})).hash !== block.hash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
     return snapshot;
   }
   async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
-    if (action.kind === 'proposeReview' || action.kind === 'acceptReview') return executeReview(this, selected, account, action, onUpdate, sessionValid);
+    if (action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision') return executeReview(this, selected, account, action, onUpdate, sessionValid);
     const verify = async () => {
       if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
       const current = await selectWalletProvider(this.config.chainId, selected);

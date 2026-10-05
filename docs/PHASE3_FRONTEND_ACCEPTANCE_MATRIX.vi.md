@@ -6,6 +6,8 @@ Ngày 2026-10-05 (Asia/Saigon). Baseline `main` / `c6be4339732406b90a9155692d864
 
 Cập nhật Step 2 ngày 2026-10-05: [proposal/acceptance report](./PHASE3_FRONTEND_STEP2_PROPOSAL_ACCEPTANCE.vi.md). Chỉ current proposal/invitation/acceptance slice có evidence mới; local Anvil I/B không thay Sepolia S. Cancellation/cleanup, decision, retry, credits và deployment giữ PLANNED / NOT RUN. Không commit implementation tự động.
 
+Cập nhật Step 3: [review decision report](./PHASE3_FRONTEND_STEP3_REVIEW_DECISION.vi.md). Chỉ DECISION01..07 có status mới; timeout/retry/claims/refunds/Sepolia giữ nguyên. Local receipt evidence không phải Sepolia acceptance.
+
 ## Evidence và fixtures
 
 - Unit (U): pure role/gating/format/error/time selectors với independent expected values; không copy implementation làm oracle.
@@ -75,13 +77,13 @@ Evidence required cho mọi row: implementation commit, test command/environment
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-DECISION-01 | R1 approves current accepted milestone | Explicit approve confirmation IDs/evidence/criteria/D; coordinator recordDecision true, credit10/release100, no auto finalize | C/G/I | PLANNED / NOT RUN |
-| F3-UI-DECISION-02 | R1 rejects attempt1 then2 | Explicit reject with rationale; reject1 retry, reject2 Failed/Refundable; each valid decision credit10; no attempt3 | C/G/I | PLANNED / NOT RUN |
-| F3-UI-DECISION-03 | Empty/whitespace rationale, normalized newline text | Nonempty bytes exact UTF8/LF hashed, download matches hash; nonzero hash required; plaintext not promised on chain | U/C/G | PLANNED / NOT RUN |
-| F3-UI-DECISION-04 | Metadata/evidence missing, gateway failure/hash mismatch | Distinct status; no false verification badge; verified bytes or explicit source-other acknowledgment needed, user sees verification limit | C/G/B | PLANNED / NOT RUN |
-| F3-UI-DECISION-05 | D−1 /D /D+1; browser clock ahead/behind | Decision <=D, timeout only>D; local countdown0 not TimedOut; new chain snapshot authoritative, exact local timestamp/timezone | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-DECISION-06 | Wrong wallet / stale attempt / duplicate / escrow forward fail | Buttons role/snapshot gated; no shadow reward/unlock on failed receipt; errors mapped, current retry untouched | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-DECISION-07 | Approved vs accepted vs settled labels | Assigned acceptance never shown as milestone approved; valid decision settlement atomic, no cooling or pending-release fiction | C/I | PLANNED / NOT RUN |
+| F3-UI-DECISION-01 | R1 approves current accepted milestone | Explicit approve confirmation IDs/evidence/criteria/D; coordinator recordDecision true, credit10/release100, no auto finalize | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B local Anvil approve; no auto finalize) |
+| F3-UI-DECISION-02 | R1 rejects attempt1 then2 | Explicit reject with rationale; reject1 retry, reject2 Failed/Refundable; each valid decision credit10; no attempt3 | C/G/I | IMPLEMENTED / TEST PASS (C/G reject1 + reject2 Failed/Refundable readback; I/B real reject1; real attempt2 I NOT RUN) |
+| F3-UI-DECISION-03 | Empty/whitespace rationale, normalized newline text | Nonempty bytes exact UTF8/LF hashed, download matches hash; nonzero hash required; plaintext not promised on chain | U/C/G | IMPLEMENTED / TEST PASS (U/C/G), exact UTF-8/LF/non-trim hash, download normalized text; only hash sent |
+| F3-UI-DECISION-04 | Metadata/evidence missing, gateway failure/hash mismatch | Distinct status; no false verification badge; verified bytes or explicit source-other acknowledgment needed, user sees verification limit | C/G/B | IMPLEMENTED / TEST PASS (C/G/B), verified criterion or accurate hash-only fallback; evidence never claimed verified; explicit source-other acknowledgment required |
+| F3-UI-DECISION-05 | D−1 /D /D+1; browser clock ahead/behind | Decision <=D, timeout only>D; local countdown0 not TimedOut; new chain snapshot authoritative, exact local timestamp/timezone | U/C/G/I | IMPLEMENTED / TEST PASS (U/G chain D−1/D/D+1 + browser clock ahead), exact datetime; real I boundary NOT RUN |
+| F3-UI-DECISION-06 | Wrong wallet / stale attempt / duplicate / escrow forward fail | Buttons role/snapshot gated; no shadow reward/unlock on failed receipt; errors mapped, current retry untouched | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G), wrong wallet/network, stale replacement, duplicate/unknown, forwarding revert atomic UI; success collateral I/B PASS; forwarding failure I NOT RUN |
+| F3-UI-DECISION-07 | Approved vs accepted vs settled labels | Assigned acceptance never shown as milestone approved; valid decision settlement atomic, no cooling or pending-release fiction | C/I | IMPLEMENTED / TEST PASS (U/C/I/B), accepted vs approved/rejected explicit, authoritative lock/reward readback |
 
 ## Timeout và retry
 
@@ -204,7 +206,13 @@ Document validation completed in design task: source predicates/custom error cov
 
 **PROPOSAL + ACCEPTANCE = COMPLETE**
 
-**PHASE 3 FRONTEND REVIEW DECISION = NOT STARTED**
+**PHASE 3 FRONTEND STEP 3 = IMPLEMENTED / TESTED**
+
+**REVIEW DECISION APPROVE/REJECT = COMPLETE**
+
+**PHASE 3 FRONTEND TIMEOUT/RETRY = NOT STARTED**
+
+**PHASE 3 FRONTEND REWARD/REFUND = NOT STARTED**
 
 **PHASE 3 SEPOLIA ACCEPTANCE = NOT STARTED**
 

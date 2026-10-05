@@ -3,8 +3,10 @@ import {Link} from 'react-router-dom';
 import {isHex} from 'viem';
 import type {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {discoverInvitations, type InvitationDiscovery, type DiscoveryCursor} from '../../blockchain/reviewDiscovery';
+import {musdc} from '../../blockchain/reviewerModel';
 import {sameAddress} from '../../blockchain/reviewModel';
 import type {useReviewerAccount} from './useReviewerAccount';
+import {ReviewDecisionCard} from './ReviewDecisionCard';
 import {ReviewInvitationCard} from './ReviewCards';
 export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway; state: ReturnType<typeof useReviewerAccount>}) {
   const [data, setData] = useState<InvitationDiscovery>(), [loading, setLoading] = useState(false), [error, setError] = useState(''), [projectId, setProjectId] = useState('');
@@ -37,6 +39,7 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     {!account && <p>Kết nối ví để tìm lời mời dành cho bạn.</p>}
     <label className="block" htmlFor="invitation-project-id">Mở dự án bằng Project ID</label><input id="invitation-project-id" className="w-full rounded-lg border p-3" value={projectId} onChange={e => setProjectId(e.target.value.trim())} placeholder="0x… (bytes32)"/>
     {validId && <Link className="block min-h-11 text-teal-700 underline" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}
+    {snapshot?.rewardAvailable !== undefined && <p>Reward available: {musdc(snapshot.rewardAvailable)} · Chưa nhận token; chức năng claim thuộc bước sau.</p>}
     {account && <><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void state.refresh()}>Đọc lại lời mời</button>
       {loading && <><p role="status">Đang tìm lời mời (tối đa 20 lượt log mỗi lần)…</p><button className="min-h-11 underline" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
       {error && <p role="alert">{error}</p>}
@@ -44,7 +47,8 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
         {!visible.complete && <><p>Danh sách có thể chưa đầy đủ.</p><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void load(visible.page)}>Tải tiếp danh sách</button></>}
         {visible.complete && !visible.total && <p>Không có lời mời trong toàn bộ phạm vi đã kiểm tra.</p>}
         {visible.total > 0 && !visible.cards.length && <p>Không có lời mời hiện tại dành cho ví này trên trang đã xác minh.</p>}
-        <div className="grid gap-4 md:grid-cols-2">{visible.cards.map(s => <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${s.projectId}:${s.proposal.id}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>
+        <div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state === 0).map(s => <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${s.projectId}:${s.proposal.id}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>
+        <section className="space-y-4"><h2 className="text-lg font-semibold">Active reviews · Đánh giá đã nhận</h2><p>Đánh giá hiện tại và quyết định đã ghi nhận trên trang này; phạm vi discovery như trên.</p><div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state !== 0 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${s.reviewId}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div></section>
         {visible.page > 0 && <button className="min-h-11 underline" disabled={loading} onClick={() => void load(visible.page - 1)}>Trang trước</button>}
         {(visible.page + 1) * 10 < visible.total && <button className="ml-3 min-h-11 underline" disabled={loading} onClick={() => void load(visible.page + 1)}>Trang tiếp</button>}
       </>}

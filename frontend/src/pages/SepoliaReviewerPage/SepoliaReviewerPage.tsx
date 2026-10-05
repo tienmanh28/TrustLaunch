@@ -36,6 +36,7 @@ export function SepoliaReviewerPage() {
     {state.error && <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-800">{state.error}</p>}
     {tx.phase !== 'idle' && <section className="rounded-2xl border p-5" aria-live="polite"><p>{phases[tx.phase]}</p>
       <p className="break-all">Thao tác: {tx.action?.kind}{tx.action && 'amount' in tx.action ? ` ${musdc(tx.action.amount)}` : ''} · Ví gửi: {tx.sender} · Chain {tx.chainId}</p>
+      {tx.action?.kind === 'recordDecision' && <p className="break-all">{tx.action.approved ? 'Approve milestone' : 'Reject milestone'} · Dự án {tx.action.projectId} · Milestone ID {tx.action.snapshot.milestoneId.toString()} · Lần {tx.action.snapshot.attempt} · Rationale hash {tx.action.rationaleHash}</p>}
       {tx.hash && <><a className="block break-all text-teal-700 underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">{tx.hash}</a>
         <button className="min-h-11 text-teal-700" disabled={state.busy} onClick={() => void state.recheck()}>Kiểm tra lại giao dịch</button></>}
       {tx.phase === 'confirmation_unknown' && <p>Kiểm tra hash trước khi gửi lại. Không tự gửi lại giao dịch.</p>}
@@ -47,7 +48,7 @@ export function SepoliaReviewerPage() {
       <ReviewerWithdrawalCard snapshot={snapshot} blocked={state.blocked} execute={state.execute}/>
     </div>}
     <ReviewerInvitations gateway={gateway} state={state}/>
-    <section className="rounded-2xl border p-5"><h2 className="font-semibold">Quyết định review · Rewards</h2><p>Chưa khả dụng — sẽ triển khai ở bước tiếp theo. Số đánh giá hoạt động phía trên là getter staking.</p></section>
+    <section className="rounded-2xl border p-5"><h2 className="font-semibold">Reward claims</h2><p>Chức năng nhận reward sẽ triển khai ở bước tiếp theo.</p></section>
     <details className="rounded-2xl border p-5"><summary className="cursor-pointer">Thông tin kỹ thuật</summary><dl className="mt-3 space-y-2 break-all">
       {Object.entries({'ReviewerStaking': config?.stakingAddress, 'ReviewCoordinator': config?.coordinatorAddress,
         'Token / approval spender': config ? `${config.mockUSDCAddress} / ${config.stakingAddress}` : undefined,

@@ -2,7 +2,7 @@ import {beforeEach, expect, it, vi} from 'vitest';
 import {zeroHash} from 'viem';
 import {ReviewerGateway} from './reviewerGateway';
 import {readProjectReview} from './reviewGateway';
-import {creator, projectId, proposalId, reviewConfig, reviewFixture} from './reviewFixtures.test-support';
+import {creator, projectId, proposalId, reviewConfig, reviewFixture, activeReviewFixture} from './reviewFixtures.test-support';
 import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import type {ProjectReviewSnapshot} from './reviewModel';
 const mocks = vi.hoisted(() => ({public: {getBlockNumber: vi.fn(), getBlock: vi.fn(), getCode: vi.fn(), readContract: vi.fn(), simulateContract: vi.fn(), waitForTransactionReceipt: vi.fn(), getTransactionReceipt: vi.fn()}, wallet: {getChainId: vi.fn(), writeContract: vi.fn()}}));
@@ -96,4 +96,38 @@ it('session generation change during simulation aborts even if account returns t
   let valid = true; mocks.public.simulateContract.mockImplementation(async () => {valid = false; return {request: {}};});
   await expect(gateway.execute(provider, s.account!.account, {kind: 'acceptReview', projectId, proposalId}, vi.fn(), () => valid)).rejects.toThrow('phiên');
   expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+
+const decision = (approved = true, original = structuredClone(s)) => gateway.execute(provider, s.account!.account, {kind: 'recordDecision', projectId, reviewId: original.reviewId, snapshot: original.review.snapshot, approved, rationaleHash: hash}, vi.fn());
+it.each([true, false])('decision %s uses actual calldata pinned to fresh snapshot', async approved => {
+  s = activeReviewFixture(); await decision(approved);
+  expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'recordDecision', args: [s.reviewId, approved, hash], blockNumber: 100n}));
+});
+it.each([-1n, 0n, 1n])('decision deadline offset %s mirrors chain <= deadline', async offset => {
+  s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + offset;
+  if (offset <= 0n) {await decision(); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);}
+  else {await expect(decision()).rejects.toThrow('Quá hạn'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();}
+});
+it('prepared attempt1 cannot send after replacement attempt2 even with same reviewer', async () => {
+  s = activeReviewFixture(); const original = structuredClone(s);
+  s.reviewId = hash; s.project.openReview = hash; s.review.snapshot = {...s.review.snapshot, attempt: 2}; s.milestone.rejectionCount = 1;
+  await expect(decision(false, original)).rejects.toThrow('Review attempt has changed'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('decision blocks wrong wallet/network and zero rationale', async () => {
+  s = activeReviewFixture(); s.review.assignedReviewer = creator;
+  await expect(decision()).rejects.toThrow('Chỉ reviewer'); s = activeReviewFixture();
+  vi.mocked(inspectProvider).mockResolvedValue({account: s.account!.account, detectedChainId: 1} as never);
+  await expect(decision()).rejects.toThrow('Wrong network');
+  vi.mocked(inspectProvider).mockResolvedValue({account: s.account!.account, detectedChainId: 11155111} as never);
+  await expect(gateway.execute(provider, s.account!.account, {kind: 'recordDecision', projectId, reviewId: s.reviewId, snapshot: s.review.snapshot, approved: true, rationaleHash: zeroHash}, vi.fn())).rejects.toThrow('bytes32'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it.each([true, false])('unknown decision %s preserves hash and rechecks receipt without resend', async approved => {
+  s = activeReviewFixture(); mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('timeout'));
+  await expect(decision(approved)).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
+  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+it('escrow forwarding simulation revert keeps coordinator/escrow/collateral/reward unchanged', async () => {
+  s = activeReviewFixture(); const original = structuredClone(s);
+  mocks.public.simulateContract.mockRejectedValue({data: {errorName: 'InvalidMilestoneState', args: [0n, 4]}});
+  await expect(decision(false)).rejects.toThrow(); expect(s).toEqual(original); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });

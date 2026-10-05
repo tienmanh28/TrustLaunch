@@ -3,17 +3,18 @@ import React, {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
-import {zeroHash, type Address} from 'viem';
+import {zeroHash, keccak256, toBytes, type Address} from 'viem';
 import {ProjectReviewerPanel} from './ProjectReviewerPanel';
 import {ReviewerInvitations} from './ReviewerInvitations';
 import {ReviewerStakeForm} from './ReviewerStakingCards';
 import {useReviewerAccount} from './useReviewerAccount';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
-import {creator, projectId, proposalFixture, reviewConfig, reviewFixture} from '../../blockchain/reviewFixtures.test-support';
+import {creator, projectId, proposalFixture, reviewConfig, reviewFixture, activeReviewFixture} from '../../blockchain/reviewFixtures.test-support';
 import type {ReviewerAction} from '../../blockchain/reviewerModel';
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import type {TransactionUpdate} from '../../blockchain/types';
-const mocks = vi.hoisted(() => ({read: vi.fn(), readProject: vi.fn(), discover: vi.fn(), execute: vi.fn(), recheck: vi.fn(), account: undefined as string | undefined, chain: 11155111, change: undefined as (() => void) | undefined}));
+const mocks = vi.hoisted(() => ({metadata: vi.fn(), read: vi.fn(), readProject: vi.fn(), discover: vi.fn(), execute: vi.fn(), recheck: vi.fn(), account: undefined as string | undefined, chain: 11155111, change: undefined as (() => void) | undefined}));
+vi.mock('../../blockchain/registry', async original => ({...await original<typeof import('../../blockchain/registry')>(), fetchVerifiedProjectMetadata: mocks.metadata}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(), readReviewerConfig: () => reviewConfig}));
 vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {config = reviewConfig; read = mocks.read; execute = mocks.execute; recheck = mocks.recheck;}}));
 vi.mock('../../blockchain/reviewGateway', () => ({readProjectReview: mocks.readProject}));
@@ -119,4 +120,68 @@ it('parent Registry refresh preserves submitted hash/controller while disabling 
   await mount(); await click('Nhận đánh giá'); await click('Nhận đánh giá và khóa bảo đảm');
   await act(async () => root.render(<MemoryRouter><ProjectReviewerPanel projectId={projectId} registryVerified={false}/></MemoryRouter>));
   expect(body()).toContain(hash); expect(body()).toContain('Chưa xác định được trạng thái xác nhận'); expect(button('Nhận đánh giá').disabled).toBe(true); expect(mocks.execute).toHaveBeenCalledTimes(1);
+});
+
+async function prepareDecision(approved = true) {
+  const checkbox = document.querySelector('input[type="checkbox"]') as HTMLInputElement;
+  await act(async () => checkbox.click());
+  const area = document.querySelector('textarea')!;
+  await act(async () => {Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(area, 'Checked evidence.'); area.dispatchEvent(new Event('input', {bubbles: true}));});
+  await click(approved ? 'Approve milestone' : 'Reject milestone');
+}
+it.each([true, false])('active decision %s confirms clearly and refreshes all readback after receipt', async approved => {
+  s = activeReviewFixture(); await mount(true); expect(body()).toContain('Active reviews'); expect(body()).toContain('Hash tiêu chí milestone'); expect(body()).toContain('Evidence hash'); expect(body()).toContain('Hạn đánh giá');
+  expect(button('Approve milestone').disabled).toBe(true);
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, action: ReviewerAction, update: (u: TransactionUpdate) => void) => {
+    expect(action.kind).toBe('recordDecision'); update({phase: 'pending', hash});
+    s.review.state = approved ? 2 : 3; s.milestone.state = approved ? 3 : 4; s.project.openReview = zeroHash; s.project.reserved = 0n; s.lock = [s.review.assignedReviewer, creator, 2, false];
+    Object.assign(s.account!, {locked: 0n, available: 200_000_000n, active: 0n, capacity: 2n, rewardAvailable: 10_000_000n}); update({phase: 'confirmed', hash}); return {status: 'success', blockNumber: 100n};
+  });
+  await prepareDecision(approved); const dialog = document.querySelector('[role="dialog"]')!; expect(dialog.textContent).toContain(approved ? 'approving' : 'rejecting'); expect(dialog.textContent).toContain('Rationale hash');
+  const controls = dialog.querySelectorAll<HTMLButtonElement>('button'); const last = controls[controls.length - 1]; last.focus(); await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}))); expect(document.activeElement).toBe(controls[0]);
+  await act(async () => last.click()); expect(body()).toContain(approved ? 'Đã chấp nhận milestone' : 'Đã từ chối milestone'); expect(body()).toContain('Tài sản bảo đảm đã được giải phóng'); expect(body()).toContain('Reward available: 10 mUSDC'); expect(mocks.read.mock.calls.length).toBeGreaterThan(1); expect(mocks.discover.mock.calls.length).toBeGreaterThan(1); expect(mocks.execute).toHaveBeenCalledTimes(1);
+});
+it('unknown decision retains exact sender/attempt/type/hash, blocks duplicate, receipt recheck refreshes', async () => {
+  s = activeReviewFixture(); const {TransactionFlowError} = await import('../../blockchain/transactions');
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, _action: unknown, update: (u: TransactionUpdate) => void) => {update({phase: 'confirmation_unknown', hash}); throw new TransactionFlowError('confirmation_unknown', new Error('timeout'), hash);});
+  await mount(); await prepareDecision(false); const confirm = [...document.querySelectorAll('button')].filter(n => n.textContent === 'Reject milestone').at(-1)!; await act(async () => confirm.click());
+  expect(body()).toContain(hash); expect(body()).toContain('Reject'); expect(body()).toContain('Lần 1'); expect(body()).toContain('Chưa xác định'); expect(button('Approve milestone').disabled).toBe(true); expect(body()).toContain('Đang khóa 100');
+  mocks.recheck.mockImplementation(async () => {s.review.state = 3; s.milestone.state = 4; s.project.openReview = zeroHash; s.lock = [s.review.assignedReviewer, creator, 2, false]; return {status: 'success', blockNumber: 100n};});
+  await click('Kiểm tra lại giao dịch'); expect(body()).toContain('Đã từ chối milestone'); expect(mocks.execute).toHaveBeenCalledTimes(1); expect(mocks.readProject.mock.calls.length).toBeGreaterThan(1);
+});
+it('escrow forwarding failure preserves authoritative review/lock and allows manual refresh', async () => {
+  s = activeReviewFixture(); mocks.execute.mockRejectedValue({data: {errorName: 'EscrowStateMismatch'}}); await mount(); await prepareDecision(); const confirm = [...document.querySelectorAll('button')].filter(n => n.textContent === 'Approve milestone').at(-1)!; await act(async () => confirm.click());
+  expect(body()).toContain('Giao dịch hoàn tác'); expect(body()).toContain('Đang khóa 100'); expect(body()).toContain('Đang chờ reviewer'); expect(body()).not.toContain('Reward available: 10'); await click('Đọc lại từ chain'); expect(body()).toContain('Đang khóa 100');
+});
+it.each(['account', 'chain'])('wallet %s invalidates decision dialog and rationale before signing', async kind => {
+  s = activeReviewFixture(); await mount(); await prepareDecision(); if (kind === 'account') mocks.account = creator; else mocks.chain = 1; await act(async () => mocks.change!()); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('public active review displays status/evidence but has no decision controls', async () => {s = activeReviewFixture(); mocks.account = undefined; await mount(); expect(body()).toContain('Đang chờ reviewer'); expect(body()).toContain('Evidence hash'); expect(button('Approve milestone')).toBeUndefined();});
+it('replacement attempt closes prepared confirmation and clears rationale', async () => {
+  s = activeReviewFixture(); await mount(); await prepareDecision();
+  s = {...s, reviewId: hash, project: {...s.project, openReview: hash}, milestone: {...s.milestone, rejectionCount: 1}, review: {...s.review, snapshot: {...s.review.snapshot, attempt: 2}}};
+  await act(async () => mocks.change!()); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(document.querySelector('textarea')?.value).toBe(''); expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('attempt2 reject readback shows Failed escrow and settled coordinator without suggesting attempt3', async () => {
+  s = activeReviewFixture(); s.review.snapshot.attempt = 2; s.milestone.rejectionCount = 1; await mount();
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, action: ReviewerAction, update: (u: TransactionUpdate) => void) => {expect(action.kind).toBe('recordDecision'); s.review.state = 3; s.milestone.state = 6; s.projectState = 2; s.milestone.rejectionCount = 2; s.milestone.reviewDeadline = 0n; s.project.openReview = zeroHash; s.lock = [s.review.assignedReviewer, creator, 2, false]; update({phase:'confirmed',hash}); return {status:'success',blockNumber:100n};});
+  await prepareDecision(false); const confirm = [...document.querySelectorAll('button')].filter(n => n.textContent === 'Reject milestone').at(-1)!; await act(async () => confirm.click()); expect(body()).toContain('Đã từ chối milestone'); expect(body()).toContain('Trạng thái escrow milestone hiện tại: Failed'); expect(body()).toContain('Lần đánh giá 2 / 2'); expect(button('Reject milestone')).toBeUndefined();
+});
+it('unsafe evidence URI is never an executable external link', async () => {
+  const {evidenceLink} = await import('./ReviewDecisionCard');
+  expect(evidenceLink('javascript:alert(1)')).toBeUndefined(); expect(evidenceLink('https://user:pass@example.test')).toBeUndefined(); expect(evidenceLink('ipfs://b' + 'a'.repeat(58))).toBe('https://ipfs.io/ipfs/b' + 'a'.repeat(58));
+});
+
+it('verified criterion text appears; hash mismatch never claims verified contents', async () => {
+  s = activeReviewFixture(); s.metadataURI = 'https://example.test/meta'; s.metadataHash = hash; s.review.snapshot.criteriaHash = keccak256(toBytes('Verify result'));
+  mocks.metadata.mockResolvedValue({metadata: {title:'Research project', milestones:[{criteria:'Verify result'}]}}); await mount(); expect(body()).toContain('Tiêu chí milestone đã xác minh: Verify result'); expect(body()).toContain('Research project');
+  s = {...s, metadataHash: zeroHash}; mocks.metadata.mockResolvedValue({metadata:{title:'Bad metadata', milestones:[{criteria:'Other result'}]}}); await act(async () => mocks.change!()); expect(body()).toContain('Không xác minh được metadata/tiêu chí'); expect(body()).not.toContain('Tiêu chí milestone đã xác minh: Other result'); expect(button('Approve milestone').disabled).toBe(true);
+});
+it('downloaded rationale bytes match the hash preview and decision payload', async () => {
+  s = activeReviewFixture(); await mount();
+  const text = '  lý do\nEvidence checked.  ', area = document.querySelector('textarea')!;
+  await act(async () => {Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(area, text); area.dispatchEvent(new Event('input', {bubbles:true}));});
+  const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fixture'), revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}), anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  try {await click('Tải lý do .txt'); const blob = create.mock.calls[0][0] as Blob; expect(await blob.text()).toBe(text); expect(body()).toContain(keccak256(toBytes(await blob.text()))); expect(revoke).toHaveBeenCalledWith('blob:fixture'); expect(mocks.execute).not.toHaveBeenCalled();}
+  finally {create.mockRestore(); revoke.mockRestore(); anchor.mockRestore();}
 });

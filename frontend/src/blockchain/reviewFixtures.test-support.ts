@@ -15,3 +15,5 @@ export function reviewFixture(): ProjectReviewSnapshot {
     acceptanceTimeout: 86400n, minimumReviewTime: 86400n, reward: 10_000_000n, account};
 }
 export function proposalFixture() {const s = reviewFixture(); s.project.openProposal = zeroHash; s.proposal.exists = false; s.project.reserved = 0n; s.project.available = 20_000_000n; return s;}
+
+export function activeReviewFixture() {const s = reviewFixture(); s.proposal.open = false; s.project.openProposal = zeroHash; s.project.openReview = s.reviewId; s.review.state = 1; s.review.assignedReviewer = s.account!.account; s.lock = [s.account!.account, creator, 1, false]; return s;}

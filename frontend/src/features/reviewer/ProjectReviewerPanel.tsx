@@ -7,6 +7,7 @@ import {readProjectReview} from '../../blockchain/reviewGateway';
 import {invitationLabels, invitationStatus, type ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {useReviewerAccount} from './useReviewerAccount';
 import {ReviewInvitationCard, ReviewerProposalForm} from './ReviewCards';
+import {ReviewDecisionCard} from './ReviewDecisionCard';
 import {ReviewTransaction} from './ReviewTransaction';
 export function ProjectReviewerPanel({projectId, registryVerified = true}: {projectId: Hash; registryVerified?: boolean}) {
   const config = useMemo(() => readReviewerConfig(), []), gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
@@ -39,7 +40,8 @@ export function ProjectReviewerPanel({projectId, registryVerified = true}: {proj
       {snapshot && <><p>Snapshot block {snapshot.blockNumber.toString()} · Milestone {(snapshot.currentMilestone + 1n).toString()} (ID {snapshot.currentMilestone.toString()}) · Lần hiện tại {Math.min(2, snapshot.milestone.rejectionCount + 1)} / 2</p>
         {!snapshot.supported ? <p>Không áp dụng hệ thống reviewer Phase 3 cho dự án này.</p> : !snapshot.project.exists ? <p>Chưa hoàn tất thiết lập hệ thống đánh giá.</p> : <>
           <p role="status">{invitationLabels[invitationStatus(snapshot)]}</p><p>{snapshot.project.openReview === `0x${'0'.repeat(64)}` ? 'Chưa có reviewer đang hoạt động.' : 'Đã có reviewer đang hoạt động; không thể mời ví khác.'}</p>
-          {snapshot.proposal.exists && <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.proposal.id}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
+          {snapshot.review.state !== 0 && <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.reviewId}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
+          {snapshot.review.state === 0 && snapshot.proposal.exists && <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.proposal.id}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
           <ReviewerProposalForm key={`${account}:${state.wallet?.detectedChainId}`} snapshot={snapshot} account={account} config={config} blocked={blocked} execute={state.execute}/>
         </>}
       </>}

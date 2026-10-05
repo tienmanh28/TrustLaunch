@@ -9,7 +9,7 @@ import type {ReviewerGateway} from './reviewerGateway';
 import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import {runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
-import {acceptanceReasons, proposalReasons, reviewerAddressReason, sameAddress, type CoordinatorProject, type ProjectReviewSnapshot, type ReviewAction, type ReviewMilestone, type ReviewProposal, type ReviewRecord} from './reviewModel';
+import {changedAttempt, decisionReasons, sameAttempt, validRationaleHash, acceptanceReasons, proposalReasons, reviewerAddressReason, sameAddress, type CoordinatorProject, type ProjectReviewSnapshot, type ReviewAction, type ReviewMilestone, type ReviewProposal, type ReviewRecord} from './reviewModel';
 
 export async function readProjectReview(gateway: ReviewerGateway, projectId: Hash, account?: Address, pinnedBlock?: bigint, minimumBlock = 0n): Promise<ProjectReviewSnapshot> {
   const client = gateway.publicClient, config = gateway.config;
@@ -19,7 +19,7 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
     client.readContract({address, abi, functionName, args, blockNumber} as never) as Promise<T>;
   const [verified, identity, project, proposal, policy] = await Promise.all([
     gateway.read(account ?? zeroAddress, minimumBlock, blockNumber),
-    read<{creator: Address; escrow: Address}>(config.registryAddress, projectRegistryAbi, 'getProject', [projectId]),
+    read<{creator: Address; escrow: Address; metadataURI: string; metadataHash: Hash}>(config.registryAddress, projectRegistryAbi, 'getProject', [projectId]),
     read<CoordinatorProject>(config.coordinatorAddress, coordinatorAbi, 'getProject', [projectId]),
     read<ReviewProposal>(config.coordinatorAddress, coordinatorAbi, 'getProposal', [projectId]),
     Promise.all(['ACCEPTANCE_TIMEOUT', 'MINIMUM_REVIEW_TIME', 'REWARD_PER_REVIEW', 'REVIEW_PERIOD', 'RETRY_PERIOD'].map(name => read<bigint>(config.coordinatorAddress, coordinatorAbi, name))),
@@ -46,7 +46,7 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
     read<ProjectReviewSnapshot['lock']>(config.stakingAddress, reviewerStakingAbi, 'locks', [reviewId]),
   ]);
   if ((await client.getBlock({blockNumber})).hash !== verified.blockHash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
-  return {projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
+  return {metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
     supported: sameAddress(reviewer, config.coordinatorAddress), project, proposal, review, reviewId, lock,
     currentReviewState: (currentReview ?? review).state, currentMilestone, projectState, milestone,
     acceptanceTimeout: policy[0], minimumReviewTime: policy[1], reward: policy[2], account: account ? verified : undefined};
@@ -63,11 +63,14 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   };
   await verify();
   const fresh = await readProjectReview(gateway, action.projectId, account);
-  const reasons = action.kind === 'proposeReview' ? proposalReasons(fresh, account) : acceptanceReasons(fresh, account);
+  const reasons = action.kind === 'proposeReview' ? proposalReasons(fresh, account) : action.kind === 'acceptReview' ? acceptanceReasons(fresh, account) : decisionReasons(fresh, account);
   if (action.kind === 'proposeReview') {
     const addressReason = reviewerAddressReason(action.reviewer, fresh, gateway.config);
     if (addressReason) reasons.push(addressReason);
     if (action.milestoneId !== fresh.currentMilestone) reasons.push('Milestone hoặc lần đánh giá đã thay đổi.');
+  } else if (action.kind === 'recordDecision') {
+    if (action.reviewId !== fresh.reviewId || !sameAttempt(action.snapshot, fresh.review.snapshot)) throw new ReviewerPreflightError(changedAttempt);
+    if (!validRationaleHash(action.rationaleHash)) reasons.push('Hash lý do quyết định phải là bytes32 khác zero.');
   } else if (action.proposalId !== fresh.proposal.id) reasons.push('Lời mời đã thay đổi hoặc đã đóng.');
   if (reasons.length) throw new ReviewerPreflightError(reasons.join(' '));
   await verify();
@@ -76,7 +79,7 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
     requestSignature: async () => {
       const simulation = await gateway.publicClient.simulateContract({account, address: gateway.config.coordinatorAddress, abi,
-        functionName: action.kind, args: action.kind === 'proposeReview' ? [action.projectId, action.milestoneId, action.reviewer] : [action.proposalId], blockNumber: fresh.blockNumber} as never);
+        functionName: action.kind, args: action.kind === 'proposeReview' ? [action.projectId, action.milestoneId, action.reviewer] : action.kind === 'acceptReview' ? [action.proposalId] : [action.reviewId, action.approved, action.rationaleHash], blockNumber: fresh.blockNumber} as never);
       await verify();
       return wallet.writeContract(simulation.request as never);
     }, waitForReceipt: async hash => {

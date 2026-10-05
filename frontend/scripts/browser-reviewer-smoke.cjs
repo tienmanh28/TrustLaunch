@@ -8,7 +8,7 @@ const first=`0x${'a'.repeat(40)}`, second=`0x${'9'.repeat(40)}`;
 const scalarAbi = parseAbi([
   'function token() view returns (address)','function coordinator() view returns (address)','function registry() view returns (address)',
   'function staking() view returns (address)','function fundingToken() view returns (address)','function decimals() view returns (uint8)',
-  ...['principal','lockedStake','pendingWithdrawal','withdrawalReadyAt','activeReviewCount','availableStake','remainingCapacity','balanceOf'].map(name=>`function ${name}(address account) view returns (uint256)`),
+  ...['principal','lockedStake','pendingWithdrawal','withdrawalReadyAt','activeReviewCount','availableStake','remainingCapacity','balanceOf','rewardCredit'].map(name=>`function ${name}(address account) view returns (uint256)`),
   'function allowance(address owner, address spender) view returns (uint256)','function isEligible(address reviewer) view returns (bool)',
   ...['MINIMUM_STAKE','BOND_PER_REVIEW','MAX_CONCURRENT_REVIEWS','WITHDRAWAL_DELAY'].map(name=>`function ${name}() view returns (uint256)`),
 ]);
@@ -24,7 +24,7 @@ function call(to,data) {
   const values={token:addresses.token,fundingToken:addresses.token,coordinator:addresses.coordinator,registry:addresses.registry,staking:addresses.staking,
     decimals:6,principal:other?100_000_000n:300_000_000n,lockedStake:other?0n:100_000_000n,pendingWithdrawal:0n,withdrawalReadyAt:0n,
     activeReviewCount:other?0n:1n,availableStake:other?100_000_000n:200_000_000n,remainingCapacity:other?1n:2n,isEligible:true,
-    balanceOf:500_000_000n,allowance:0n,MINIMUM_STAKE:100_000_000n,BOND_PER_REVIEW:100_000_000n,MAX_CONCURRENT_REVIEWS:4n,WITHDRAWAL_DELAY:172800n};
+    rewardCredit:0n,balanceOf:500_000_000n,allowance:0n,MINIMUM_STAKE:100_000_000n,BOND_PER_REVIEW:100_000_000n,MAX_CONCURRENT_REVIEWS:4n,WITHDRAWAL_DELAY:172800n};
   if(!(name in values))throw new Error(`unexpected function ${name}`);
   return encodeFunctionResult({abi:scalarAbi,functionName:name,result:values[name]});
 }

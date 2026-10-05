@@ -13,7 +13,7 @@ const provider = {provider: {}, label:'Wallet'} as SelectedWalletProvider;
 const hash = `0x${'f'.repeat(64)}` as const;
 function reads() {
   const s = reviewerFixture();
-  const values: Record<string, unknown> = {principal:s.principal, lockedStake:s.locked, pendingWithdrawal:s.pending, withdrawalReadyAt:s.readyAt, activeReviewCount:s.active, availableStake:s.available, remainingCapacity:s.capacity, isEligible:s.eligible, balanceOf:s.balance, allowance:100_000_000n, MINIMUM_STAKE:s.minimum, BOND_PER_REVIEW:s.bond, MAX_CONCURRENT_REVIEWS:s.max, WITHDRAWAL_DELAY:s.delay};
+  const values: Record<string, unknown> = {rewardCredit: 0n, principal:s.principal, lockedStake:s.locked, pendingWithdrawal:s.pending, withdrawalReadyAt:s.readyAt, activeReviewCount:s.active, availableStake:s.available, remainingCapacity:s.capacity, isEligible:s.eligible, balanceOf:s.balance, allowance:100_000_000n, MINIMUM_STAKE:s.minimum, BOND_PER_REVIEW:s.bond, MAX_CONCURRENT_REVIEWS:s.max, WITHDRAWAL_DELAY:s.delay};
   mocks.public.readContract.mockImplementation(async ({address, functionName}: {address:string; functionName:string}) => {
     if (functionName === 'token' || functionName === 'fundingToken') return config.mockUSDCAddress;
     if (functionName === 'coordinator') return config.coordinatorAddress;

@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "chain": "disposable Anvil 31337",
+  "viewports": [
+    320,
+    375,
+    768,
+    1280
+  ],
+  "writes": [
+    "proposeReview",
+    "stake 100",
+    "acceptReview",
+    "proposeReview",
+    "stake 150",
+    "requestWithdraw 100",
+    "cancelWithdraw",
+    "acceptReview",
+    "Approve milestone",
+    "Reject milestone"
+  ],
+  "stakeAfterProposal": true,
+  "withdrawalBeforeAccept": true,
+  "atomicLockReadback": true,
+  "roleGating": true,
+  "transactionHashes": [
+    "0x2e10c82d4bfdb8c90feb30ff5e8673ec216bfdc35aa1d1434a01ecb1b3e8bd6c",
+    "0xbbbaa0e24f8ff24a5c4a158d6f8633fe90808c9c81c1336ba7a6b1415fccb7d9",
+    "0x45d095f27018aa6f5e9bbaf80c5c45c06dc7b137edf433305d50b61dfd634ac2",
+    "0xbd58283c4bfd41e8745fe1fe262a39d4f3b3223c555075c540d84c7714473148",
+    "0x27cf787b68cfca9e94ef6d210738d498db09e9502a478033656a5e52ec726617",
+    "0x5e5d596b175045487116daf0680494cfa26a9ad6bf950145cc78d7fa2dae73ae",
+    "0x2d1854447398df09e08b5ae79b2f9965468b3bab38d121829864644e70845703",
+    "0xa16514bc13da00d1bc7314bd22845fc3dcee2c332768fdff9c4b717b756f9c6a",
+    "0x799e1d17c613ce4ca262281a36f5cc318a91dcb59c1cfb283717308d638d3248",
+    "0x308ff6e1d74718c3519a679e18f406be736e17172e9e4f7573b2637f8b9742f6",
+    "0x8128f9aa7b1027487a978e1fd8b3f984c80ff3bb6b38eaed429e0ee6d4770678",
+    "0x29bee217bdaec08a6e086d8f45eab1ec54d1762144d0b0d5c1318e64cba17d18"
+  ],
+  "readbackBlock": "29",
+  "readbackBlockHash": "0x7dacc9d8ca2696dae63438fcfd57e765bbd31116b2de73b8b86b9da3d941a212",
+  "decisionEvidence": [
+    {
+      "txHash": "0x8128f9aa7b1027487a978e1fd8b3f984c80ff3bb6b38eaed429e0ee6d4770678",
+      "sender": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "target": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      "reviewId": "0xff6aab30692798c376c5aec4b33c01aaaa5829fd4b1344f019877988c0d7d318",
+      "rationaleHash": "0x36a099a5639864b60de3a94b9493d4974d98f6c6fbb572346802f1e136a6d7b9",
+      "receiptBlock": "28",
+      "receiptBlockHash": "0x02388bdc62a264d556d195aa8f7cca6bf0010032ab21616ec46fe3e92c4e95c9",
+      "project": "0xfc43f40dfc2f87133cc83b7515f53c52dc4fba8a65741b145281ba7dee2c48bc",
+      "approved": true,
+      "escrowState": 3,
+      "locked": "100000000",
+      "available": "150000000",
+      "active": "1"
+    },
+    {
+      "txHash": "0x29bee217bdaec08a6e086d8f45eab1ec54d1762144d0b0d5c1318e64cba17d18",
+      "sender": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "target": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      "reviewId": "0x949770348d8ec1adcf88fcae14cdf768a84accb71e17f11aabe12c2db8f3969d",
+      "rationaleHash": "0xa6669434cc25e5ffb9fc8fdc5cf105fd406cc98588ee5b72c10cda593b09eb80",
+      "receiptBlock": "29",
+      "receiptBlockHash": "0x7dacc9d8ca2696dae63438fcfd57e765bbd31116b2de73b8b86b9da3d941a212",
+      "project": "0xa7639c8117445baac45de5aae39b2279aaed107bc611bc9a6aaba07b7843641f",
+      "approved": false,
+      "escrowState": 4,
+      "locked": "0",
+      "available": "250000000",
+      "active": "0"
+    }
+  ],
+  "finalStake": {
+    "principal": "250 mUSDC",
+    "locked": "0 mUSDC",
+    "available": "250 mUSDC",
+    "active": 0
+  },
+  "rewardAvailable": "20 mUSDC",
+  "keyboardFocusTrap": true,
+  "networkInvalidation": true,
+  "errors": []
+}
