@@ -1,0 +1,99 @@
+import {beforeEach, expect, it, vi} from 'vitest';
+import {zeroHash} from 'viem';
+import {ReviewerGateway} from './reviewerGateway';
+import {readProjectReview} from './reviewGateway';
+import {creator, projectId, proposalId, reviewConfig, reviewFixture} from './reviewFixtures.test-support';
+import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import type {ProjectReviewSnapshot} from './reviewModel';
+const mocks = vi.hoisted(() => ({public: {getBlockNumber: vi.fn(), getBlock: vi.fn(), getCode: vi.fn(), readContract: vi.fn(), simulateContract: vi.fn(), waitForTransactionReceipt: vi.fn(), getTransactionReceipt: vi.fn()}, wallet: {getChainId: vi.fn(), writeContract: vi.fn()}}));
+vi.mock('viem', async original => ({...await original<typeof import('viem')>(), createPublicClient: () => mocks.public, createWalletClient: () => mocks.wallet}));
+vi.mock('./walletProvider', () => ({inspectProvider: vi.fn(), selectWalletProvider: vi.fn()}));
+const provider = {provider: {}, label: 'Wallet'} as SelectedWalletProvider, hash = `0x${'f'.repeat(64)}` as const;
+let s: ProjectReviewSnapshot, gateway: ReviewerGateway;
+beforeEach(() => {
+  vi.restoreAllMocks(); vi.resetAllMocks(); s = reviewFixture(); gateway = new ReviewerGateway(reviewConfig);
+  vi.spyOn(gateway, 'read').mockImplementation(async (account, _minimum, pinned) => ({...s.account!, timestamp: s.timestamp, account, blockNumber: pinned ?? s.blockNumber}));
+  mocks.public.getBlockNumber.mockResolvedValue(100n); mocks.public.getBlock.mockImplementation(async () => ({hash: s.blockHash, timestamp: s.timestamp})); mocks.public.getCode.mockResolvedValue('0x1234');
+  mocks.public.readContract.mockImplementation(async ({address, functionName}: {address: string; functionName: string}) => {
+    const values: Record<string, unknown> = {projectIdByEscrow: projectId, creator: s.creator, reviewer: reviewConfig.coordinatorAddress, fundingToken: reviewConfig.mockUSDCAddress, projectState: s.projectState, currentMilestoneId: s.currentMilestone, getMilestone: s.milestone, getProposal: s.proposal, getReview: s.review, reviewIdFor: s.reviewId, locks: s.lock,
+      ACCEPTANCE_TIMEOUT: 86400n, MINIMUM_REVIEW_TIME: 86400n, REWARD_PER_REVIEW: 10_000_000n, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n};
+    return functionName === 'getProject' ? address === reviewConfig.registryAddress ? {creator: s.creator, escrow: s.escrow} : s.project : values[functionName];
+  });
+  mocks.public.simulateContract.mockResolvedValue({request: {}}); mocks.public.waitForTransactionReceipt.mockResolvedValue({status: 'success', blockNumber: 100n, blockHash: s.blockHash});
+  mocks.wallet.getChainId.mockResolvedValue(11155111); mocks.wallet.writeContract.mockResolvedValue(hash);
+  vi.mocked(selectWalletProvider).mockResolvedValue(provider); vi.mocked(inspectProvider).mockImplementation(async () => ({account: s.account!.account, detectedChainId: 11155111}) as never);
+});
+const accept = () => gateway.execute(provider, s.account!.account, {kind: 'acceptReview', projectId, proposalId}, vi.fn());
+it('pins Registry/escrow/coordinator/stake/lock at one block and supports wallet-free public reads', async () => {
+  const data = await readProjectReview(gateway, projectId);
+  expect(data.creator).toBe(creator); expect(data.account).toBeUndefined(); expect(data.blockNumber).toBe(100n);
+  expect(mocks.public.readContract.mock.calls.every(([r]) => r.blockNumber === 100n)).toBe(true);
+  expect(gateway.read).toHaveBeenCalledWith(expect.any(String), 0n, 100n);
+});
+it('rejects identity, policy, reorg and readback older than receipt', async () => {
+  s.project.creator = reviewConfig.mockUSDCAddress;
+  await expect(readProjectReview(gateway, projectId)).rejects.toThrow('không phù hợp');
+  s = reviewFixture(); mocks.public.getBlock.mockResolvedValue({hash, timestamp: 1000n});
+  await expect(readProjectReview(gateway, projectId)).rejects.toThrow('reorg');
+  await expect(readProjectReview(gateway, projectId, undefined, undefined, 101n)).rejects.toThrow('block xác nhận');
+});
+it('creator proposes an unstaked wallet; does not read that candidate stake and uses actual method/args', async () => {
+  s.project.openProposal = zeroHash; s.proposal.exists = false; s.project.reserved = 0n;
+  vi.mocked(inspectProvider).mockResolvedValue({account: creator, detectedChainId: 11155111} as never);
+  await gateway.execute(provider, creator, {kind: 'proposeReview', projectId, milestoneId: 0n, reviewer: s.proposal.proposedReviewer}, vi.fn());
+  expect(gateway.read).toHaveBeenCalledWith(creator, 0n, 100n);
+  expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({address: reviewConfig.coordinatorAddress, functionName: 'proposeReview', args: [projectId, 0n, s.proposal.proposedReviewer], blockNumber: 100n}));
+  expect(inspectProvider).toHaveBeenCalledTimes(3);
+});
+it('blocks unrelated creator and invalid reviewer before wallet signature', async () => {
+  await expect(gateway.execute(provider, s.account!.account, {kind: 'proposeReview', projectId, milestoneId: 0n, reviewer: creator}, vi.fn())).rejects.toThrow('không có quyền');
+  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('freshly rechecks withdrawal availability despite previously eligible display snapshot', async () => {
+  const old = await readProjectReview(gateway, projectId, s.account!.account); expect(old.account!.eligible).toBe(true);
+  Object.assign(s.account!, {pending: 150_000_000n, readyAt: 99999n, available: 50_000_000n, capacity: 0n, eligible: false});
+  await expect(accept()).rejects.toThrow('Yêu cầu rút'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled(); expect(s.proposal.open).toBe(true);
+});
+it('stake after proposal makes a fresh acceptance succeed and receipt readback shows lock/count/availability', async () => {
+  Object.assign(s.account!, {principal: 0n, locked: 0n, active: 0n, available: 0n, capacity: 0n, eligible: false});
+  await expect(accept()).rejects.toThrow('Tổng stake');
+  Object.assign(s.account!, {principal: 100_000_000n, available: 100_000_000n, capacity: 1n, eligible: true});
+  await accept(); expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'acceptReview', args: [proposalId]}));
+  s.proposal.open = false; s.project.openProposal = zeroHash; s.project.openReview = s.reviewId; s.review.state = 1; s.review.assignedReviewer = s.account!.account; s.lock = [s.account!.account, creator, 1, false];
+  Object.assign(s.account!, {locked: 100_000_000n, active: 1n, available: 0n, capacity: 0n, eligible: false});
+  const data = await readProjectReview(gateway, projectId, s.account!.account, 100n, 100n);
+  expect(data.lock[2]).toBe(1); expect(data.account!.active).toBe(1n); expect(data.account!.available).toBe(0n); expect(data.review.state).toBe(1);
+});
+it('rejects expired, wrong reviewer, stale proposal ID and current full capacity', async () => {
+  s.timestamp = 87401n; await expect(accept()).rejects.toThrow('hết hạn'); s = reviewFixture();
+  vi.mocked(inspectProvider).mockResolvedValue({account: creator, detectedChainId: 11155111} as never);
+  await expect(gateway.execute(provider, creator, {kind: 'acceptReview', projectId, proposalId}, vi.fn())).rejects.toThrow('ví reviewer khác');
+  vi.mocked(inspectProvider).mockImplementation(async () => ({account: s.account!.account, detectedChainId: 11155111}) as never);
+  await expect(gateway.execute(provider, s.account!.account, {kind: 'acceptReview', projectId, proposalId: zeroHash}, vi.fn())).rejects.toThrow('đã thay đổi');
+  Object.assign(s.account!, {principal: 500_000_000n, locked: 400_000_000n, active: 4n, available: 100_000_000n, capacity: 0n, eligible: false});
+  await expect(accept()).rejects.toThrow('tối đa 4'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('failed lock simulation never assigns reviewer or persists acceptance', async () => {
+  mocks.public.simulateContract.mockRejectedValue({data: {errorName: 'InsufficientAvailableStake', args: [100_000_000n, 0n]}});
+  await expect(accept()).rejects.toThrow(); expect(s.proposal.open).toBe(true); expect(s.review.state).toBe(0); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+it('account/network/session changes during simulation invalidate signing', async () => {
+  vi.mocked(inspectProvider).mockResolvedValueOnce({account: s.account!.account, detectedChainId: 11155111} as never).mockResolvedValueOnce({account: s.account!.account, detectedChainId: 11155111} as never).mockResolvedValueOnce({account: creator, detectedChainId: 11155111} as never);
+  await expect(accept()).rejects.toThrow('account'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+  vi.mocked(inspectProvider).mockResolvedValue({account: s.account!.account, detectedChainId: 1} as never); await expect(accept()).rejects.toThrow('Wrong network');
+});
+it.each(['proposeReview', 'acceptReview'] as const)('preserves %s hash on unknown confirmation; receipt-only recheck never resends', async kind => {
+  const sender = kind === 'proposeReview' ? creator : s.account!.account;
+  if (kind === 'proposeReview') {s.project.openProposal = zeroHash; s.proposal.exists = false;}
+  vi.mocked(inspectProvider).mockResolvedValue({account: sender, detectedChainId: 11155111} as never);
+  mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('timeout')); const update = vi.fn();
+  const action = kind === 'proposeReview' ? {kind, projectId, milestoneId: 0n, reviewer: s.proposal.proposedReviewer} : {kind, projectId, proposalId};
+  await expect(gateway.execute(provider, sender, action, update)).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
+  expect(update).toHaveBeenLastCalledWith(expect.objectContaining({phase: 'confirmation_unknown', hash}));
+  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+});
+it('session generation change during simulation aborts even if account returns to original wallet', async () => {
+  let valid = true; mocks.public.simulateContract.mockImplementation(async () => {valid = false; return {request: {}};});
+  await expect(gateway.execute(provider, s.account!.account, {kind: 'acceptReview', projectId, proposalId}, vi.fn(), () => valid)).rejects.toThrow('phiên');
+  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});

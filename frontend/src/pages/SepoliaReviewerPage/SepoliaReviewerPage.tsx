@@ -1,3 +1,4 @@
+import {ReviewerInvitations} from '../../features/reviewer/ReviewerInvitations';
 import {useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {explorerTransaction, readReviewerConfig} from '../../blockchain/config';
@@ -9,7 +10,7 @@ import {ReviewerCapacityCard, ReviewerStakeForm, ReviewerStakingSummary, Reviewe
 const phases: Record<string, string> = {idle: 'Idle', preparing: 'Preparing — Đang kiểm tra chain', awaiting_signature: 'Wallet confirmation — Xác nhận trong ví',
   pending: 'Submitted → Confirming — Đã gửi, đang xác nhận', confirmed: 'Confirmed — Đã xác nhận',
   reverted: 'Failed — Không hoàn tất / đã hoàn tác', user_rejected: 'Bạn đã từ chối yêu cầu trong ví',
-  wrong_network: 'Ví đang ở mạng khác; chuyển sang Sepolia', confirmation_unknown: 'Confirmation status unknown — Chưa xác minh được giao dịch'};
+  wrong_network: 'Ví đang ở mạng khác; chuyển sang Sepolia', confirmation_unknown: 'Confirmation status unknown — Chưa xác định được trạng thái xác nhận'};
 export function SepoliaReviewerPage() {
   const config = useMemo(() => readReviewerConfig(), []);
   const gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
@@ -45,7 +46,8 @@ export function SepoliaReviewerPage() {
       <ReviewerStakeForm snapshot={snapshot} blocked={state.blocked} execute={state.execute}/>
       <ReviewerWithdrawalCard snapshot={snapshot} blocked={state.blocked} execute={state.execute}/>
     </div>}
-    <section className="rounded-2xl border p-5"><h2 className="font-semibold">Invitations · Active reviews · Rewards</h2><p>Chưa khả dụng — sẽ triển khai ở bước tiếp theo. Số đánh giá hoạt động phía trên là getter staking.</p></section>
+    <ReviewerInvitations gateway={gateway} state={state}/>
+    <section className="rounded-2xl border p-5"><h2 className="font-semibold">Quyết định review · Rewards</h2><p>Chưa khả dụng — sẽ triển khai ở bước tiếp theo. Số đánh giá hoạt động phía trên là getter staking.</p></section>
     <details className="rounded-2xl border p-5"><summary className="cursor-pointer">Thông tin kỹ thuật</summary><dl className="mt-3 space-y-2 break-all">
       {Object.entries({'ReviewerStaking': config?.stakingAddress, 'ReviewCoordinator': config?.coordinatorAddress,
         'Token / approval spender': config ? `${config.mockUSDCAddress} / ${config.stakingAddress}` : undefined,

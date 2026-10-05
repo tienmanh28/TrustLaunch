@@ -478,7 +478,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
               : snapshot ? `Dữ liệu đã lưu · block ${snapshot.blockNumber} · đang xác minh` : 'Đang chờ snapshot từ chain'}</p>
         {accountReading && <p role="status" className="mt-2 text-xs text-slate-500">Đang kiểm tra account và chain của ví…</p>}
         <WalletReconnectStatus diagnostic={reconnectDiagnostic} />
-        {account && snapshot && account.toLowerCase() !== snapshot.reviewer.toLowerCase() && <p role="status" className="mt-2 text-sm text-amber-700">Ví đang kết nối khác Reviewer {snapshot.reviewer}. Kiểm tra account trong MetaMask trước khi ký.</p>}
+        {account && snapshot && account.toLowerCase() !== snapshot.reviewer.toLowerCase() && <p role="status" className="mt-2 break-words text-sm text-amber-700">Ví đang kết nối khác Reviewer {snapshot.reviewer}. Kiểm tra account trong MetaMask trước khi ký.</p>}
         {tx.hash && config.chainId === SEPOLIA_CHAIN_ID && (
           <a className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">
             Xem transaction thật <ExternalLink className="h-3.5 w-3.5" />

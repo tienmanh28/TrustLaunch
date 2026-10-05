@@ -14,6 +14,7 @@ interface ImportMetaEnv {
   readonly VITE_SEPOLIA_ESCROW_ADDRESS?: string;
   readonly VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?: string;
   readonly VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?: string;
+  readonly VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?: string;
 }
 
 interface ImportMeta {

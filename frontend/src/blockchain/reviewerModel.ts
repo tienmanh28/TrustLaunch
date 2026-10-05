@@ -1,4 +1,5 @@
 import {formatUnits, parseUnits, type Address, type Hash} from 'viem';
+import type {ReviewAction} from './reviewModel';
 import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transactions';
 
 export interface ReviewerSnapshot {
@@ -8,7 +9,7 @@ export interface ReviewerSnapshot {
   balance: bigint; allowance: bigint; minimum: bigint; bond: bigint; max: bigint; delay: bigint;
 }
 export type ReviewerAction = {kind: 'approve' | 'stake' | 'requestWithdraw'; amount: bigint}
-  | {kind: 'cancelWithdraw' | 'withdraw'};
+  | {kind: 'cancelWithdraw' | 'withdraw'} | ReviewAction;
 export const musdc = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
 export function parseStakeAmount(input: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(input.trim())) throw new Error('Nhập số mUSDC hợp lệ, tối đa 6 chữ số thập phân.');
@@ -51,6 +52,21 @@ export function reviewerTime(timestamp: bigint) {
 }
 const errorCopy: Record<string, string> = {
   Unauthorized: 'Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.',
+  NotProposedReviewer: 'Lời mời này dành cho ví reviewer khác.',
+  AssignmentExpired: 'Lời mời đã hết hạn.',
+  StaleProposal: 'Lời mời đã thay đổi hoặc đã đóng. Mở lời mời hiện tại.',
+  StaleSnapshot: 'Milestone hoặc lần đánh giá đã thay đổi. Không thể dùng bản ghi cũ.',
+  InsufficientReviewTime: 'Không còn đủ 24 giờ để nhận đánh giá trước hạn. Không thể mời hoặc nhận lời mời này.',
+  InsufficientRewardBalance: 'Ngân sách phí reviewer không đủ cho thao tác này. Đọc lại ngân sách dự án.',
+  OutstandingReview: 'Còn lời mời hoặc đánh giá chưa xử lý. Hoàn tất bước đó trước.',
+  InvalidState: 'Đánh giá không ở trạng thái cho phép thao tác này. Đọc lại chain.',
+  AlreadyClosed: 'Ngân sách reviewer đã được chốt. Đọc lại khoản hoàn.',
+  InvalidProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
+  UnknownProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
+  InvalidEscrow: 'Không xác minh được hợp đồng giữ vốn của dự án. Đã khóa thao tác.',
+  InvalidProjectState: 'Trạng thái dự án hoặc milestone đã thay đổi.',
+  InvalidMilestoneState: 'Trạng thái dự án hoặc milestone đã thay đổi.',
+  InvalidMilestoneId: 'Milestone không hợp lệ.',
   InvalidBinding: 'Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.',
   UnsupportedToken: 'Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.',
   UnsupportedTokenBehavior: 'Token không chuyển đúng số lượng yêu cầu; giao dịch đã bị hoàn tác.',
@@ -72,10 +88,12 @@ const errorCopy: Record<string, string> = {
   InsufficientBalance: 'Số dư mUSDC không đủ',
   InsufficientAllowance: 'Quyền dùng mUSDC chưa đủ cho đúng hợp đồng nhận.',
 };
+export class ReviewerPreflightError extends Error {}
 export function reviewerError(error: unknown): string {
+  if (error instanceof ReviewerPreflightError) return error.message;
   if (error instanceof WrongNetworkError) return 'Ví đang ở mạng khác; chuyển sang Sepolia';
   if (isUserRejected(error)) return 'Bạn đã từ chối yêu cầu trong ví';
-  if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Confirmation status unknown — Chưa xác minh được giao dịch; kiểm tra hash trước khi gửi lại';
+  if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Confirmation status unknown — Chưa xác định được trạng thái xác nhận; kiểm tra hash trước khi gửi lại';
   const seen = new Set<unknown>();
   let current = error;
   while (current && typeof current === 'object' && !seen.has(current)) {
@@ -89,6 +107,6 @@ export function reviewerError(error: unknown): string {
     current = value.cause;
   }
   // Only our plain client validation errors are suitable as primary copy; viem details remain diagnostic.
-  if (error instanceof Error && error.constructor === Error && /^(Nhập|Số |Stake |Đã có|Không còn|Chưa đến|Quyền |Ví |Cấu hình)/.test(error.message)) return error.message;
+  if (error instanceof Error && error.constructor === Error && /^(Nhập|Số |Stake |Đã có|Không còn|Chưa đến|Quyền |Ví |Cấu hình|Lời mời|Địa chỉ|Trạng thái|Còn lời|Không còn đủ|Ngân sách|Chưa đọc|Chưa hoàn|Lần đánh giá|Đánh giá|Milestone)/.test(error.message)) return error.message;
   return 'Chưa thể hoàn tất thao tác. Đọc lại từ chain và xem thông tin kỹ thuật.';
 }

@@ -10,9 +10,10 @@ import {inspectProvider, selectWalletProvider} from '../../blockchain/walletProv
 import {TransactionFlowError} from '../../blockchain/transactions';
 import type {ReviewerAction, ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import type {TransactionUpdate} from '../../blockchain/types';
+vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: vi.fn(async (_gateway, account) => ({cursor: {account, next: 101n, through: 100n, candidates: []}, cards: [], complete: true, total: 0, page: 0}))}));
 const mocks = vi.hoisted(() => ({read:vi.fn(), execute:vi.fn(), recheck:vi.fn(), change:undefined as (()=>void)|undefined, request:vi.fn(), configured:true}));
 vi.mock('../../components/layout/AppLayout', () => ({AppLayout: () => <Outlet/>}));
-vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway:class {config={chainId:11155111};read=mocks.read;execute=mocks.execute;recheck=mocks.recheck;}}));
+vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway:class {config={chainId:11155111,registryDeploymentBlock:1n};read=mocks.read;execute=mocks.execute;recheck=mocks.recheck;}}));
 vi.mock('../../blockchain/walletProvider', () => ({selectWalletProvider:vi.fn(), inspectProvider:vi.fn(), walletRequestWithTimeout:(promise:Promise<unknown>)=>promise, watchProviderChanges: (_:unknown, callback:()=>void)=>{mocks.change=callback;return ()=>{};}}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(),readReviewerConfig:()=>mocks.configured ? {chainId:11155111,stakingAddress:`0x${'d'.repeat(40)}`,coordinatorAddress:`0x${'e'.repeat(40)}`} : null}));
 const first = reviewerFixture().account;

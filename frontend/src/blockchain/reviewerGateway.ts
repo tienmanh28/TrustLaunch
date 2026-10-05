@@ -1,3 +1,4 @@
+import {executeReview} from './reviewGateway';
 import {createPublicClient, createWalletClient, custom, parseAbi, type Address, type Hash} from 'viem';
 import {chainForId, type ReviewerConfig} from './config';
 import {productionRpcTransport} from './rpcTransport';
@@ -21,9 +22,9 @@ export class ReviewerGateway {
     this.publicClient = createPublicClient({chain: chainForId(config.chainId), cacheTime: 0,
       batch: {multicall: true}, transport: productionRpcTransport(config)});
   }
-  async read(account: Address, minimumBlock = 0n): Promise<ReviewerSnapshot> {
+  async read(account: Address, minimumBlock = 0n, pinnedBlock?: bigint): Promise<ReviewerSnapshot> {
     if (await this.publicClient.getChainId() !== this.config.chainId) throw new Error('Cấu hình RPC không đúng chain.');
-    const blockNumber = await this.publicClient.getBlockNumber();
+    const blockNumber = pinnedBlock ?? await this.publicClient.getBlockNumber();
     if (blockNumber < minimumBlock) throw new Error('Stake snapshot RPC chưa đến block xác nhận giao dịch.');
     const {stakingAddress: staking, coordinatorAddress: coordinator, mockUSDCAddress: token, registryAddress: registry} = this.config;
     const read = <T>(address: Address, abi: typeof bindingAbi | typeof mockUSDCAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
@@ -55,13 +56,16 @@ export class ReviewerGateway {
     if ((await this.publicClient.getBlock({blockNumber})).hash !== block.hash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
     return snapshot;
   }
-  async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void) {
+  async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
+    if (action.kind === 'proposeReview' || action.kind === 'acceptReview') return executeReview(this, selected, account, action, onUpdate, sessionValid);
     const verify = async () => {
+      if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
       const current = await selectWalletProvider(this.config.chainId, selected);
       if (current.provider !== selected.provider) throw new Error('Ví đã đổi provider. Đọc lại từ chain trước khi ký.');
       const diagnostic = await inspectProvider(selected, this.config.chainId);
       if (diagnostic.detectedChainId !== this.config.chainId) throw new WrongNetworkError(this.config.chainId, diagnostic.detectedChainId ?? 0);
       if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) throw new Error('Ví đã đổi account. Đọc lại từ chain trước khi ký.');
+      if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
     };
     await verify();
     const fresh = await this.read(account);

@@ -4,6 +4,8 @@ Ngày 2026-10-05 (Asia/Saigon). Baseline `main` / `c6be4339732406b90a9155692d864
 
 **Tại design freeze, mọi row: PLANNED / NOT RUN.** Không tests frontend mới, browser check, deployment hoặc transactions được chạy trong design task. Core121 PASS không chuyển status frontend thành PASS. Tên test dưới đây là planned categories, chưa là test functions có thật. Status chỉ đổi từng row khi có evidence thực, không blanket PASS theo category. Cập nhật Step 1 ngày 2026-10-05: xem [implementation report](./PHASE3_FRONTEND_STEP1_REVIEWER_STAKING.vi.md); chỉ staking/dashboard có evidence mới, U/C/G/B fixture không thay thế I/S.
 
+Cập nhật Step 2 ngày 2026-10-05: [proposal/acceptance report](./PHASE3_FRONTEND_STEP2_PROPOSAL_ACCEPTANCE.vi.md). Chỉ current proposal/invitation/acceptance slice có evidence mới; local Anvil I/B không thay Sepolia S. Cancellation/cleanup, decision, retry, credits và deployment giữ PLANNED / NOT RUN. Không commit implementation tự động.
+
 ## Evidence và fixtures
 
 - Unit (U): pure role/gating/format/error/time selectors với independent expected values; không copy implementation làm oracle.
@@ -20,13 +22,13 @@ Evidence required cho mọi row: implementation commit, test command/environment
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-ROLE-01 | Creator opens enrolled Submitted project | Creator thấy propose/budget controls, không approve/reject/accept; addresses và role từ live Registry/snapshot | U/C | PLANNED / NOT RUN |
-| F3-UI-ROLE-02 | Proposed R1 vs unrelated R2 | Chỉ R1 có accept; R2 observer; proposed != assigned và coordinator không là human reviewer | U/C | PLANNED / NOT RUN |
+| F3-UI-ROLE-01 | Creator opens enrolled Submitted project | Creator thấy propose/budget controls, không approve/reject/accept; addresses và role từ live Registry/snapshot | U/C | PARTIAL — proposal controls IMPLEMENTED / TEST PASS (U/C/B/I Step 2); budget controls PLANNED / NOT RUN |
+| F3-UI-ROLE-02 | Proposed R1 vs unrelated R2 | Chỉ R1 có accept; R2 observer; proposed != assigned và coordinator không là human reviewer | U/C | IMPLEMENTED / TEST PASS (U/C/G/B/I Step 2), named reviewer vs observer, proposed != assigned |
 | F3-UI-ROLE-03 | Assigned reviewer opens project | R1 explicit decisions, creator không cancel accepted; observer chỉ public lifecycle và intentional cleanup CTA | U/C | PLANNED / NOT RUN |
-| F3-UI-ROLE-04 | Disconnect / no provider / direct URL | Public reads không require connect; không wallet prompts, balances giả hoặc private withdrawal forms | C/G/B | PARTIAL — dashboard IMPLEMENTED / TEST PASS (C/B); project public reads unchanged, other G/B NOT RUN |
+| F3-UI-ROLE-04 | Disconnect / no provider / direct URL | Public reads không require connect; không wallet prompts, balances giả hoặc private withdrawal forms | C/G/B | IMPLEMENTED / TEST PASS (C/G/B local Anvil), project public readback + disconnected dashboard; S NOT RUN |
 | F3-UI-ROLE-05 | A creator X, assigned Y, proposed Z | Capabilities per project/address, không global exclusive role; checksum/case comparison đúng | U/C/I | PLANNED / NOT RUN |
 | F3-UI-ROLE-06 | EOA Phase2 A/B/C-style / unsupported coordinator | EOA gates unchanged; không stake retrofit; unsupported gateway read-only Phase3; coordinator address không giả human | U/C/I | PLANNED / NOT RUN |
-| F3-UI-ROLE-07 | Project/dashboard navigation and direct link | Existing project/create/portfolio routes + duy nhất `/sepolia/reviewer`; valid milestone/attempt query selects display only, invalid input guarded | C/B | PARTIAL — route/nav reviewer IMPLEMENTED / TEST PASS (C/B); project query selection PLANNED / NOT RUN |
+| F3-UI-ROLE-07 | Project/dashboard navigation and direct link | Existing project/create/portfolio routes + duy nhất `/sepolia/reviewer`; valid milestone/attempt query selects display only, invalid input guarded | C/B | PARTIAL — project/reviewer navigation + direct ID IMPLEMENTED / TEST PASS (C/B Step 2); history/query selection PLANNED / NOT RUN |
 
 ## Enrollment và creator budget
 
@@ -56,18 +58,18 @@ Evidence required cho mọi row: implementation commit, test command/environment
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-PROPOSAL-01 | Creator proposes unstaked/full-capacity/Q-reduced reviewer | Warning only, propose remains allowed with valid identity/state/time/budget; no staking check as hard gate or lock | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-PROPOSAL-02 | Candidate zero/creator/escrow/coordinator/staking or bad syntax | Precise identity validation and disabled confirm, no wallet write; allowed smart-wallet address not banned by code presence | U/C/G | PLANNED / NOT RUN |
-| F3-UI-PROPOSAL-03 | D−now24h−1 /24h /24h+1 | Too-short disallowed, equality valid with zero-length accept warning; estimate X capped atD−24h, actual getter replaces estimate | U/C/G/I | PLANNED / NOT RUN |
+| F3-UI-PROPOSAL-01 | Creator proposes unstaked/full-capacity/Q-reduced reviewer | Warning only, propose remains allowed with valid identity/state/time/budget; no staking check as hard gate or lock | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G/I/B), unstaked invitation on real Anvil; capacity/Q never proposal gates |
+| F3-UI-PROPOSAL-02 | Candidate zero/creator/escrow/coordinator/staking or bad syntax | Precise identity validation and disabled confirm, no wallet write; allowed smart-wallet address not banned by code presence | U/C/G | IMPLEMENTED / TEST PASS (U/C/G), syntax/zero/all frozen exclusions; no candidate economics lookup |
+| F3-UI-PROPOSAL-03 | D−now24h−1 /24h /24h+1 | Too-short disallowed, equality valid with zero-length accept warning; estimate X capped atD−24h, actual getter replaces estimate | U/C/G/I | IMPLEMENTED / TEST PASS (U/C synthetic chain boundaries); exact I boundary NOT RUN |
 | F3-UI-PROPOSAL-04 | Creator cancel, re-propose same attempt | Reserved10 returned, no slash; nonce/new proposal ID, old card accept invalid; attempt unchanged | C/G/I | PLANNED / NOT RUN |
-| F3-UI-PROPOSAL-05 | Expire X−1/X/X+1 or stale snapshot | Time-only expiry strict>X; proven stale allowed beforeX; objective cleanup, reserved returned, no bond/slash | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-PROPOSAL-06 | Last proposal open=false with no close logs | Closed generic copy, no invented cancellation/expiry reason; accepted status verified separately | U/C/G | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-01 | Unstaked invitation, accept attempt, stake then accept | Ineligible precise reason; deposit beforeX enables fresh accept; bond100/assignment atomic on success only | C/G/I | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-02 | Withdrawal requested after invitation before accept | Fresh Q/A/N read blocks if A<B, cancel withdrawal restores; no reliance on proposal-time stake | G/I | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-03 | Accept-first then request locked amount | Request limited to remainingA, no locked amount consumed; all summaries consistent | U/C/I | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-04 | R2 accept / old ID / creator cancel vs accept race | Wrong wallet/stale nonce blocked; canonical cancel-first or accept-first wins; failed acceptance leaves proposal reservation intact | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-05 | Acceptance atX±1 and admission equality | <=X allowed and >=24h remaining; +1 disallowed; deadline stays originalD, copy lock100 vs fee/slash10 distinct | U/C/G/I | PLANNED / NOT RUN |
-| F3-UI-ACCEPT-06 | Capacity changes during confirmation / wallet change | Preflight CURRENT getters + simulate + signer recheck; invalidation before sign; inclusion race may revert with useful error | C/G/I | PLANNED / NOT RUN |
+| F3-UI-PROPOSAL-05 | Expire X−1/X/X+1 or stale snapshot | Time-only expiry strict>X; proven stale allowed beforeX; objective cleanup, reserved returned, no bond/slash | U/C/G/I | PARTIAL — expired/stale display + strict >X TEST PASS (U/C/G); cleanup transaction PLANNED / NOT RUN |
+| F3-UI-PROPOSAL-06 | Last proposal open=false with no close logs | Closed generic copy, no invented cancellation/expiry reason; accepted status verified separately | U/C/G | IMPLEMENTED / TEST PASS (U/C/G), closed generic stale label, acceptance only from canonical review getter |
+| F3-UI-ACCEPT-01 | Unstaked invitation, accept attempt, stake then accept | Ineligible precise reason; deposit beforeX enables fresh accept; bond100/assignment atomic on success only | C/G/I | IMPLEMENTED / TEST PASS (C/G/I/B), Step 1 stake after invitation then atomic accept100 on Anvil |
+| F3-UI-ACCEPT-02 | Withdrawal requested after invitation before accept | Fresh Q/A/N read blocks if A<B, cancel withdrawal restores; no reliance on proposal-time stake | G/I | IMPLEMENTED / TEST PASS (G/I/B), fresh pending withdrawal blocks; cancel restores acceptance |
+| F3-UI-ACCEPT-03 | Accept-first then request locked amount | Request limited to remainingA, no locked amount consumed; all summaries consistent | U/C/I | IMPLEMENTED / TEST PASS (U/C/I/B), request only available, existing lock100 retained |
+| F3-UI-ACCEPT-04 | R2 accept / old ID / creator cancel vs accept race | Wrong wallet/stale nonce blocked; canonical cancel-first or accept-first wins; failed acceptance leaves proposal reservation intact | U/C/G/I | PARTIAL — wrong reviewer/stale ID/failed lock TEST PASS (U/C/G); cancellation UI/race I PLANNED / NOT RUN |
+| F3-UI-ACCEPT-05 | Acceptance atX±1 and admission equality | <=X allowed and >=24h remaining; +1 disallowed; deadline stays originalD, copy lock100 vs fee/slash10 distinct | U/C/G/I | IMPLEMENTED / TEST PASS (U/C/G synthetic X±1/admission); immutable D + lock copy B PASS; exact I boundary NOT RUN |
+| F3-UI-ACCEPT-06 | Capacity changes during confirmation / wallet change | Preflight CURRENT getters + simulate + signer recheck; invalidation before sign; inclusion race may revert with useful error | C/G/I | IMPLEMENTED / TEST PASS (C/G/B/I withdrawal), CURRENT preflight/simulation/provider/session recheck; live inclusion race NOT RUN |
 
 ## Decisions, evidence và deadline
 
@@ -115,47 +117,47 @@ Evidence required cho mọi row: implementation commit, test command/environment
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
 | F3-UI-WALLET-01 | Multiple EIP-6963 providers/connect button | Selected provider retained; account/network visible; explicit eth_requestAccounts only, no fake demo account | C/G/B | IMPLEMENTED / TEST PASS (C/G/B fixture); existing multi-provider regressions PASS; live wallet B NOT RUN |
-| F3-UI-WALLET-02 | accountsChanged Creator↔Reviewer↔Observer | Signer invalidation immediate, account slice/version guard, role controls recalc, project/history preserved | C/G/B | PARTIAL — reviewer account invalidation IMPLEMENTED / TEST PASS (C/B); project role flows PLANNED / NOT RUN |
-| F3-UI-WALLET-03 | chainChanged wrong↔Sepolia/disconnect | Writes disabled until same provider reverified; no auto switch; public Sepolia reads unchanged | C/G/B | PARTIAL — reviewer chain invalidation IMPLEMENTED / TEST PASS (C/G/B); project public state unchanged; disconnect browser NOT RUN |
-| F3-UI-WALLET-04 | Account changes during read/signature/tx pending | Old response ignored; stale sign guarded; pending hash tied original sender/chain, not moved to new wallet | C/G | PARTIAL — stale reads/signer guard/unknown tx original sender TEST PASS (C/G); live pending wallet race NOT RUN |
+| F3-UI-WALLET-02 | accountsChanged Creator↔Reviewer↔Observer | Signer invalidation immediate, account slice/version guard, role controls recalc, project/history preserved | C/G/B | PARTIAL — proposal/accept role/form/invitation invalidation IMPLEMENTED / TEST PASS (C/G/B Step 2); decision/credit roles future |
+| F3-UI-WALLET-03 | chainChanged wrong↔Sepolia/disconnect | Writes disabled until same provider reverified; no auto switch; public Sepolia reads unchanged | C/G/B | IMPLEMENTED / TEST PASS (C/G/B Step 2), wrong chain/disconnect invalidates invitations/preparation; public project readable |
+| F3-UI-WALLET-04 | Account changes during read/signature/tx pending | Old response ignored; stale sign guarded; pending hash tied original sender/chain, not moved to new wallet | C/G | PARTIAL — old discovery/read ignored + signer/session guard + original hash/sender TEST PASS (C/G); real-wallet pending race NOT RUN |
 | F3-UI-WALLET-05 | Wallet site warning/unavailable/rejected | No bypass advice/seed phrase/private key; read-only survives, rejection copy useful; Sepolia/test mUSDC clearly labeled | C/B | PLANNED / NOT RUN |
-| F3-UI-WALLET-06 | Approvals all flows | Exact amount/exact staking or coordinator spender; no unnecessary/unlimited approvals, claims/accept no ERC20 approval | G/I | PARTIAL — exact staking approvals IMPLEMENTED / TEST PASS (C/G); coordinator approval flows PLANNED / NOT RUN |
-| F3-UI-TX-01 | Every write lifecycle incl approval then action | Preparing→wallet→submitted hash→confirming→confirmed; no optimistic on-chain state, deterministic disable/double-click guards | C/G/I | PARTIAL — all five Step 1 writes IMPLEMENTED / TEST PASS (C/G); future writes and I NOT RUN |
-| F3-UI-TX-02 | Receipt polling timeout after returned hash | confirmation_unknown distinct failed; hash/explorer/sender/args preserved; read receipt retry no resend | C/G | IMPLEMENTED / TEST PASS (C/G mocked), Step 1 hash/sender/action and receipt-only recheck |
+| F3-UI-WALLET-06 | Approvals all flows | Exact amount/exact staking or coordinator spender; no unnecessary/unlimited approvals, claims/accept no ERC20 approval | G/I | PARTIAL — exact staking approval I/B PASS; accept uses no token approval; enrollment approval PLANNED / NOT RUN |
+| F3-UI-TX-01 | Every write lifecycle incl approval then action | Preparing→wallet→submitted hash→confirming→confirmed; no optimistic on-chain state, deterministic disable/double-click guards | C/G/I | PARTIAL — Step 1 + propose/accept lifecycle IMPLEMENTED / TEST PASS (C/G/I/B); other writes PLANNED / NOT RUN |
+| F3-UI-TX-02 | Receipt polling timeout after returned hash | confirmation_unknown distinct failed; hash/explorer/sender/args preserved; read receipt retry no resend | C/G | IMPLEMENTED / TEST PASS (C/G mocked), propose AND accept hash/context preserved; receipt-only recheck refreshes both ledgers |
 | F3-UI-TX-03 | User rejected / definite reverted receipt / signature response timeout | Rejection/revert explicit; wallet request possibly still submitted is unknown, no automatic retry; no fabricated hash | C/G | PLANNED / NOT RUN |
 | F3-UI-TX-04 | Success receipt then readback fails/reload | Confirmed transaction retained, stale dependent gates disabled until readback; session hash hint is display-only, fresh receipt/state on reload | C/G/B | PARTIAL — confirmed/readback failure gate TEST PASS (C/G); session reload persistence NOT IMPLEMENTED |
-| F3-UI-TX-05 | Reorg/orphaned receipt/events | Canonical blockHash verification, rollback display/history, unknown/reconcile canonical state; no auto-resubmit | G | PARTIAL — snapshot/receipt canonical hash checks IMPLEMENTED / TEST PASS (G mocked snapshot); event rollback future |
+| F3-UI-TX-05 | Reorg/orphaned receipt/events | Canonical blockHash verification, rollback display/history, unknown/reconcile canonical state; no auto-resubmit | G | PARTIAL — project/account/receipt hash checks + discovery cursor reset/orphan candidate removal TEST PASS (G); full pending receipt reorg NOT RUN |
 
 ## RPC, discovery và state consistency
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-RPC-01 | Mixed Registry/escrow/coordinator/staking reads | All authoritative fields oneB/hash/time; attempt snapshots separate; no buckets from mixed blocks | G/I | PARTIAL — dashboard staking/bindings/token same block TEST PASS (G/B); full project reads PLANNED / NOT RUN |
-| F3-UI-RPC-02 | Manual refresh/StrictMode/concurrent reads/late response | In-flight dedupe/version guard, one refresh group, preserve old cards during refresh; no late overwrite | C/G | PARTIAL — reviewer dedupe/version/manual refresh preserve cards TEST PASS (C); broader StrictMode concurrency NOT RUN |
+| F3-UI-RPC-01 | Mixed Registry/escrow/coordinator/staking reads | All authoritative fields oneB/hash/time; attempt snapshots separate; no buckets from mixed blocks | G/I | IMPLEMENTED / TEST PASS (G/I/B local), Registry/escrow/coordinator/proposal/review/lock/account all pinned to one B/hash/time |
+| F3-UI-RPC-02 | Manual refresh/StrictMode/concurrent reads/late response | In-flight dedupe/version guard, one refresh group, preserve old cards during refresh; no late overwrite | C/G | PARTIAL — reviewer/project manual refresh and late-response versions + discovery abort TEST PASS (C/G); broader StrictMode concurrency NOT RUN |
 | F3-UI-RPC-03 | Focus/blur/visibility/pageshow repeated | 0 RPC/new wallet prompts/project spinners; countdown local render only; preserve Phase2 regression | C/G/B | IMPLEMENTED / TEST PASS (C/B reviewer; existing Phase 2 lifecycle tests PASS) |
-| F3-UI-RPC-04 | RPC stall/failover/hash mismatch/missing historical block | Existing timeout policy +30s page watchdog visible retry; full group retry/fail closed; no mixed-provider conflicting snapshot | G/C | PARTIAL — reviewer RPC failure/watchdog/manual retry TEST PASS (C/G); existing transport regressions PASS; other combinations NOT RUN |
+| F3-UI-RPC-04 | RPC stall/failover/hash mismatch/missing historical block | Existing timeout policy +30s page watchdog visible retry; full group retry/fail closed; no mixed-provider conflicting snapshot | G/C | PARTIAL — project/discovery RPC failures explicit + manual retry + 30s watchdog implemented; C/G tests PASS; public failover regressions PASS |
 | F3-UI-RPC-05 | Critical counts cold/warm fixture1–2 milestones | Project cold<=18 requests, Phase3 increment<=3 multicall groups; account warm<=6/cold<=12; preflight warm<=8+simulation; record logical+HTTP/retry counts | G/B | PARTIAL — dashboard cold fixture 9 requests / 1 multicall TEST PASS (B); warm/project/preflight targets NOT RUN |
 | F3-UI-RPC-06 | Critical p95/time vs metadata/history failure | Healthy harness p95<=5s,0 critical getLogs; metadata/history independent; record environment/runs, public latency separately | G/B | PLANNED / NOT RUN |
 | F3-UI-RPC-07 | Account event while projectB preserved | Account slices read at B, role checks and stale response guards; no full project/history loops | C/G | PLANNED / NOT RUN |
-| F3-UI-RPC-08 | Dashboard logs from deployment toB | Correct targeted reviewer topics/decoded IDs, window<=2000/concurrency2/tranche<=20, hydration<=10 cards/concurrency4; all candidates verified live atB | G | PLANNED / NOT RUN |
-| F3-UI-RPC-09 | Partial discovery / provider limit / direct Project ID | Coverage/cursor/progress/cancel/continue shown; not false empty; direct lookup works independently, stake/reward usable without list completion | C/G/B | PLANNED / NOT RUN |
-| F3-UI-RPC-10 | Stale/reorged logs, cancelled/replaced invitations, settled reviews | Dedupe tx/log/hash; canonical cursor reset/orphan removal; no stale card authority, same-block getter filters | G | PLANNED / NOT RUN |
+| F3-UI-RPC-08 | Dashboard logs from deployment toB | Correct targeted reviewer topics/decoded IDs, window<=2000/concurrency2/tranche<=20, hydration<=10 cards/concurrency4; all candidates verified live atB | G | IMPLEMENTED / TEST PASS (G), both targeted topics, <=2000 blocks/window, <=20 calls/tranche, <=10 cards/page, concurrency2/4, sameB verification |
+| F3-UI-RPC-09 | Partial discovery / provider limit / direct Project ID | Coverage/cursor/progress/cancel/continue shown; not false empty; direct lookup works independently, stake/reward usable without list completion | C/G/B | IMPLEMENTED / TEST PASS (C/G/B), coverage/cancel/continue/paging + direct ID independent of discovery; partial != empty |
+| F3-UI-RPC-10 | Stale/reorged logs, cancelled/replaced invitations, settled reviews | Dedupe tx/log/hash; canonical cursor reset/orphan removal; no stale card authority, same-block getter filters | G | IMPLEMENTED / TEST PASS (G/C), canonical cursor reset, dedupe candidates, removed logs ignored, current getter filters replaced/closed invitations |
 | F3-UI-RPC-11 | sessionStorage/historical fallback tampering / no live data | Display hint only, no role/balance/permission source; writes blocked; historical/live separated clearly | C/G | PLANNED / NOT RUN |
-| F3-UI-RPC-12 | Sepolia Multicall3 vs dev Anvil missing multicall code | Actual grouped eth_calls, no one-request-per-field default; bounded sameB fallback explicit dev, counters honest | G/I | PARTIAL — Sepolia Multicall3 fixture TEST PASS (B); dev Anvil fallback NOT RUN |
+| F3-UI-RPC-12 | Sepolia Multicall3 vs dev Anvil missing multicall code | Actual grouped eth_calls, no one-request-per-field default; bounded sameB fallback explicit dev, counters honest | G/I | PARTIAL — Step 1 Sepolia aggregate3 fixture PASS; Step 2 real Anvil pinned eth_call fallback I/B PASS; full Sepolia request budget NOT RUN |
 | F3-UI-RPC-13 | Snapshot view states initial/refresh/stale/partial history | Deterministic skeleton, unknown !=0, refresh no full-page loss; failed discovery/history does not disable independent verified own credit write | C | PARTIAL — reviewer initial/refresh/stale states TEST PASS (C); history/credit UI PLANNED / NOT RUN |
 
 ## Errors, mobile và accessibility
 
 | ID | Trigger / planned category | Expected result / evidence | Class | Status |
 |---|---|---|---|---|
-| F3-UI-ERROR-01 | Every custom error from both Phase3 ABIs | Complete error-name coverage against compiled ABI, Vietnamese context copy; selector+args diagnostic; no raw-only errors | U/G | PARTIAL — all ReviewerStaking errors IMPLEMENTED / TEST PASS (U); coordinator errors PLANNED / NOT RUN |
+| F3-UI-ERROR-01 | Every custom error from both Phase3 ABIs | Complete error-name coverage against compiled ABI, Vietnamese context copy; selector+args diagnostic; no raw-only errors | U/G | PARTIAL — staking + proposal/accept-related coordinator errors IMPLEMENTED / TEST PASS (U/G); future-action coordinator error copy PLANNED / NOT RUN |
 | F3-UI-ERROR-02 | Nested token/escrow error and overloaded Unauthorized/DeadlineNotReached | Correct signature/target decoding, useful recovery; unknown generic copy no fictional outcome | U/G/C | PLANNED / NOT RUN |
-| F3-UI-ERROR-03 | Wrong account/network/stake/expired proposal/withdraw early/retry exhausted | Action-specific messages and disabled reasons, RetryUnavailable vs frontend exhausted projection, not fabricated ABI error | U/C/G | PARTIAL — staking amount/network/account/maturity gates TEST PASS (U/C/G); invitation/retry flows PLANNED / NOT RUN |
-| F3-UI-ERROR-04 | Error during preparation vs after submitted hash | No “tx failed” for no submission/unknown receipt; errors preserve confirmed/pending evidence and hashes | C/G | PARTIAL — Step 1 preparation/revert/unknown/confirmed-readback TEST PASS (C/G); future actions NOT RUN |
-| F3-UI-MOBILE-01 | 320/375/768px project/dashboard/form | No mandatory horizontal table scroll; cards stack, readable amounts/deadlines/timezone, reachable44px actions | B | PARTIAL — dashboard/forms 320/375/768/1280px TEST PASS (B); project panel PLANNED / NOT RUN |
-| F3-UI-MOBILE-02 | Long addresses/IDs/hash/errors/evidence URI | Visual truncation+copy full+accessible names; diagnostics wraps without screen overflow | C/B | PARTIAL — reviewer address truncation/copy and diagnostic wrapping IMPLEMENTED; layout B PASS; other IDs/evidence NOT RUN |
-| F3-UI-A11Y-01 | Status and disabled actions keyboard/screen reader | Text labels not color alone, aria-describedby reason reachable outside disabled button, live progress/alerts | C/B | PARTIAL — reviewer labels/status/alerts/reasons IMPLEMENTED, C TEST PASS; full screen-reader/keyboard B NOT RUN |
-| F3-UI-A11Y-02 | Modal decisions/withdrawal and tabs/navigation | Focus trap/return focus/Escape/visible focus; explicit approve/reject labels; usable zoom200%, no overlay hides action | C/B | PLANNED / NOT RUN |
+| F3-UI-ERROR-03 | Wrong account/network/stake/expired proposal/withdraw early/retry exhausted | Action-specific messages and disabled reasons, RetryUnavailable vs frontend exhausted projection, not fabricated ABI error | U/C/G | PARTIAL — proposal/accept wrong wallet/network/stake/capacity/expiry/current withdrawal reasons TEST PASS (U/C/G/B); retry controls PLANNED / NOT RUN |
+| F3-UI-ERROR-04 | Error during preparation vs after submitted hash | No “tx failed” for no submission/unknown receipt; errors preserve confirmed/pending evidence and hashes | C/G | PARTIAL — Step 1 + propose/accept preparing/revert/unknown/hash/readback TEST PASS (C/G); future actions NOT RUN |
+| F3-UI-MOBILE-01 | 320/375/768px project/dashboard/form | No mandatory horizontal table scroll; cards stack, readable amounts/deadlines/timezone, reachable44px actions | B | IMPLEMENTED / TEST PASS (B local Anvil), project invitation/proposal + dashboard 320/375/768/1280px; future forms NOT RUN |
+| F3-UI-MOBILE-02 | Long addresses/IDs/hash/errors/evidence URI | Visual truncation+copy full+accessible names; diagnostics wraps without screen overflow | C/B | PARTIAL — proposal/invitation address truncate+checksum+copy, tx/IDs wrap I/B PASS; evidence URI UI future |
+| F3-UI-A11Y-01 | Status and disabled actions keyboard/screen reader | Text labels not color alone, aria-describedby reason reachable outside disabled button, live progress/alerts | C/B | PARTIAL — invitation explicit states, disabled reasons aria-describedby + progress/alerts C/B PASS; full screen-reader audit NOT RUN |
+| F3-UI-A11Y-02 | Modal decisions/withdrawal and tabs/navigation | Focus trap/return focus/Escape/visible focus; explicit approve/reject labels; usable zoom200%, no overlay hides action | C/B | PARTIAL — proposal/accept confirmation focus trap/Escape/return IMPLEMENTED / TEST PASS (C/B); decision dialogs and 200% zoom NOT RUN |
 
 ## Sepolia acceptance — later authorization, không execute hôm nay
 
@@ -198,7 +200,11 @@ Document validation completed in design task: source predicates/custom error cov
 
 **PHASE 3 FRONTEND STEP 1 = IMPLEMENTED / TESTED**
 
-**PHASE 3 FRONTEND PROPOSAL/ACCEPTANCE = NOT STARTED**
+**PHASE 3 FRONTEND STEP 2 = IMPLEMENTED / TESTED**
+
+**PROPOSAL + ACCEPTANCE = COMPLETE**
+
+**PHASE 3 FRONTEND REVIEW DECISION = NOT STARTED**
 
 **PHASE 3 SEPOLIA ACCEPTANCE = NOT STARTED**
 

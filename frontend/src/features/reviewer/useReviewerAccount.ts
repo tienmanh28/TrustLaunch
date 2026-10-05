@@ -36,6 +36,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     setLoading(true); if (clearError) setError(''); setStale(true);
     const promise = (async () => {
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let watchdogFired = false;
       try {
         const result = await Promise.race([(async () => {
           const diagnostic = await inspectProvider(provider, gateway.config.chainId);
@@ -45,17 +46,19 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
             setSnapshot(undefined);
             return;
           }
-          const data = await gateway.read(diagnostic.account, minimumBlocks.current.get(diagnostic.account.toLowerCase()) ?? 0n);
+          const ownMinimum = minimumBlocks.current.get(diagnostic.account.toLowerCase()) ?? 0n;
+          const chainMinimum = minimumBlocks.current.get(`chain:${gateway.config.chainId}`) ?? 0n;
+          const data = await gateway.read(diagnostic.account, ownMinimum > chainMinimum ? ownMinimum : chainMinimum);
           if (generation.current === version) {setSnapshot(data); setStale(false);}
         })(), new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
-            if (generation.current === version) ++generation.current;
+            if (generation.current === version) {watchdogFired = true; ++generation.current;}
             reject(new Error('Reviewer read watchdog: 30s'));
           }, 30_000);
         })]);
         return result;
       } catch (cause) {
-        if (generation.current === version || generation.current === version + 1 && readableError(cause).includes('watchdog')) fail(cause, true);
+        if (generation.current === version || watchdogFired && generation.current === version + 1) fail(cause, true);
       } finally {
         clearTimeout(timer);
         if (inFlight.current?.generation === version) {inFlight.current = undefined; if (mounted.current) setLoading(false);}
@@ -67,6 +70,8 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const invalidate = useCallback(() => {
     ++generation.current;
     setSnapshot(undefined); setWallet(undefined); setStale(true);
+    // Unsigned/prepared actions are invalidated; submitted hashes retain original sender.
+    setTx(previous => previous.hash ? previous : {phase: 'idle'});
     void refresh();
   }, [refresh]);
   useEffect(() => {
@@ -105,18 +110,23 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
       const receipt = await gateway.execute(selected.current, sender, action, update => {
         // Hash belongs to the original sender even if the wallet changes during polling.
         if (update.hash && mounted.current) setHistory(previous => previous.some(item => item.hash === update.hash) ? previous : [...previous, {hash: update.hash!, sender, action: action.kind}]);
-        if (mounted.current) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
+        if (mounted.current && (generation.current === version || update.hash)) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
         if (update.hash && update.phase === 'confirmation_unknown') unresolved.current = update.hash;
-      });
+      }, () => mounted.current && generation.current === version);
       minimumBlocks.current.set(sender.toLowerCase(), receipt.blockNumber);
+      const chainKey = `chain:${gateway.config.chainId}`;
+      const previousMinimum = minimumBlocks.current.get(chainKey) ?? 0n;
+      minimumBlocks.current.set(chainKey, receipt.blockNumber > previousMinimum ? receipt.blockNumber : previousMinimum);
+      // Any in-flight account read started before this receipt is now too old.
+      ++generation.current;
     } catch (cause) {
       if (mounted.current) {
         fail(cause);
-        setTx(previous => ({...previous, phase: cause instanceof TransactionFlowError ? cause.phase : 'reverted'}));
+        setTx(previous => generation.current !== version && !previous.hash ? {phase: 'idle'} : {...previous, phase: cause instanceof TransactionFlowError ? cause.phase : 'reverted'});
       }
     } finally {
       operation.current = false;
-      if (mounted.current) {setBusy(false); if (generation.current === version) await refresh(false);}
+      if (mounted.current) {setBusy(false); await refresh(false);}
     }
   };
   const recheck = async () => {
@@ -127,6 +137,10 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
       setTx(previous => ({...previous, phase: receipt.status === 'success' ? 'confirmed' : 'reverted'}));
       unresolved.current = undefined;
       if (tx.sender) minimumBlocks.current.set(tx.sender.toLowerCase(), receipt.blockNumber);
+      const chainKey = `chain:${gateway.config.chainId}`;
+      const previousMinimum = minimumBlocks.current.get(chainKey) ?? 0n;
+      minimumBlocks.current.set(chainKey, receipt.blockNumber > previousMinimum ? receipt.blockNumber : previousMinimum);
+      ++generation.current;
       setError(receipt.status === 'success' ? '' : 'Giao dịch đã bị hoàn tác.');
       await refresh();
     } catch (cause) {fail(cause);}

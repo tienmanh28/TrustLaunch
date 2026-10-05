@@ -1,3 +1,4 @@
+import {ProjectReviewerPanel} from '../../features/reviewer/ProjectReviewerPanel';
 import {loadHistoricalSnapshot, type HistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 import {HistoricalProject} from './HistoricalProject';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -121,6 +122,7 @@ export function SepoliaProjectPage() {
         <div className="h-96 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
       </section>}
       {historical && projectId && <HistoricalProject snapshot={historical} projectId={projectId} liveAvailable={projectVerified && criticalReady} />}
+      {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={projectId} projectId={projectId} registryVerified={projectVerified}/>}
       {escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady} />}
     </div>
   );

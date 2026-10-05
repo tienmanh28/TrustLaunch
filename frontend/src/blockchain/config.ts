@@ -93,6 +93,7 @@ export function explorerTransaction(hash: `0x${string}`): string {
 export interface ReviewerConfig extends RegistryConfig {
   stakingAddress: Address;
   coordinatorAddress: Address;
+  coordinatorDeploymentBlock?: bigint;
 }
 
 // No Phase 3 deployment manifest exists yet. Explicit build configuration is required
@@ -101,7 +102,9 @@ export function readReviewerConfig(): ReviewerConfig | null {
   const registry = readRegistryConfig();
   const staking = import.meta.env.VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?.trim();
   const coordinator = import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?.trim();
+  const block = import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?.trim();
   if (!registry || !isAddress(staking ?? '') || !isAddress(coordinator ?? '')
     || /^0x0{40}$/i.test(staking!) || /^0x0{40}$/i.test(coordinator!)) return null;
-  return {...registry, stakingAddress: getAddress(staking!), coordinatorAddress: getAddress(coordinator!)};
+  if (block && (!/^\d+$/.test(block) || BigInt(block) < registry.registryDeploymentBlock)) return null;
+  return {...registry, stakingAddress: getAddress(staking!), coordinatorAddress: getAddress(coordinator!), coordinatorDeploymentBlock: block ? BigInt(block) : undefined};
 }
