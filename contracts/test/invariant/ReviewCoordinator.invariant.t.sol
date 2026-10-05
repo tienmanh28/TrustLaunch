@@ -24,6 +24,9 @@ contract CoordinatorHandler {
     uint256 public slashed;
     uint256 public slashPaid;
     uint256 public staked;
+    uint256 public withdrawn;
+    uint256 public withdrawals;
+    bool public replayViolation;
     uint256 public accepted;
     uint256 public decisions;
     uint256 public timeouts;
@@ -201,6 +204,29 @@ contract CoordinatorHandler {
         }
     }
 
+    function executeWithdrawal() public {
+        ReviewerStaking staking = coordinator.staking();
+        uint256 amount = staking.pendingWithdrawal(REVIEWER);
+        vm.prank(REVIEWER);
+        try staking.withdraw() {
+            withdrawn += amount;
+            withdrawals++;
+        } catch {}
+    }
+
+    // Probe historical terminal records while newer projects/attempts may be active.
+    function replay(uint256 seed) public {
+        if (acceptedIds.length == 0) return;
+        bytes32 id = acceptedIds[seed % acceptedIds.length];
+        if (!terminalReview[id]) return;
+        vm.prank(REVIEWER);
+        (bool ok,) =
+            address(coordinator).call(abi.encodeCall(ReviewCoordinator.recordDecision, (id, true, keccak256("replay"))));
+        if (ok) replayViolation = true;
+        (ok,) = address(coordinator).call(abi.encodeCall(ReviewCoordinator.settleTimeout, (id)));
+        if (ok) replayViolation = true;
+    }
+
     function advance(uint32 seed) public {
         vm.warp(block.timestamp + 1 + seed % 3 days);
     }
@@ -253,6 +279,10 @@ contract ReviewCoordinatorInvariantTest is TestBase {
         handler.timeout(2);
         handler.expire(3);
         handler.claimSlash();
+        handler.withdrawal(10e6 - 1, false);
+        handler.advance(uint32(48 hours));
+        handler.executeWithdrawal();
+        handler.replay(0);
     }
 
     function targetContracts() external view returns (address[] memory targets) {
@@ -262,7 +292,7 @@ contract ReviewCoordinatorInvariantTest is TestBase {
 
     function targetSelectors() external view returns (FuzzSelector[] memory targets) {
         targets = new FuzzSelector[](1);
-        bytes4[] memory s = new bytes4[](14);
+        bytes4[] memory s = new bytes4[](16);
         s[0] = handler.deposit.selector;
         s[1] = handler.propose.selector;
         s[2] = handler.cancel.selector;
@@ -277,6 +307,8 @@ contract ReviewCoordinatorInvariantTest is TestBase {
         s[11] = handler.claimSlash.selector;
         s[12] = handler.withdrawal.selector;
         s[13] = handler.advance.selector;
+        s[14] = handler.executeWithdrawal.selector;
+        s[15] = handler.replay.selector;
         targets[0] = FuzzSelector(address(handler), s);
     }
 
@@ -299,6 +331,7 @@ contract ReviewCoordinatorInvariantTest is TestBase {
     function targetInterfaces() external pure returns (FuzzInterface[] memory values) {}
 
     function invariantRewardConservationConsentAndLocks() public view {
+        assertTrue(!handler.replayViolation());
         uint256 u;
         uint256 z;
         uint256 f;
@@ -338,12 +371,23 @@ contract ReviewCoordinatorInvariantTest is TestBase {
         assertTrue(active <= 4);
         assertEq(staking.activeReviewCount(handler.REVIEWER()), active);
         assertEq(staking.lockedStake(handler.REVIEWER()), active * 100e6);
-        assertEq(staking.principal(handler.REVIEWER()), handler.staked() - handler.slashed());
+        assertEq(staking.principal(handler.REVIEWER()), handler.staked() - handler.slashed() - handler.withdrawn());
+        assertTrue(staking.lockedStake(handler.REVIEWER()) <= staking.principal(handler.REVIEWER()));
+        assertTrue(
+            staking.pendingWithdrawal(handler.REVIEWER())
+                <= staking.principal(handler.REVIEWER()) - staking.lockedStake(handler.REVIEWER())
+        );
+        assertEq(
+            staking.availableStake(handler.REVIEWER()),
+            staking.principal(handler.REVIEWER()) - staking.lockedStake(handler.REVIEWER())
+                - staking.pendingWithdrawal(handler.REVIEWER())
+        );
         assertEq(staking.totalSlashCredit(), handler.slashed() - handler.slashPaid());
         assertEq(token.balanceOf(address(staking)), staking.totalPrincipal() + staking.totalSlashCredit());
         assertTrue(
             handler.accepted() >= 4 && handler.decisions() >= 2 && handler.timeouts() >= 2
                 && handler.cancellations() > 0 && handler.expirations() > 0 && handler.closes() > 0
+                && handler.withdrawals() > 0
         );
     }
 }

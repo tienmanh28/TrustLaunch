@@ -571,6 +571,18 @@ contract ReviewCoordinatorTest is TestBase {
                 reviewId,
                 keccak256(abi.encode(block.chainid, address(coordinator), address(registry), id, deployed, i, uint8(1)))
             );
+            if (i == 1) {
+                bytes32 previous = coordinator.reviewIdFor(id, 0, 1);
+                vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadySettled.selector, previous));
+                coordinator.settleTimeout(previous);
+                vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.DuplicateDecision.selector, previous));
+                vm.prank(reviewer);
+                coordinator.recordDecision(previous, false, keccak256("stale milestone"));
+                assertEq(coordinator.getProject(id).openReview, reviewId);
+                assertEq(coordinator.getProject(id).reserved, 10e6);
+                assertEq(staking.lockedStake(reviewer), 100e6);
+                assertEq(uint256(e.getMilestone(1).state), uint256(MilestoneEscrow.MilestoneState.Submitted));
+            }
             vm.prank(reviewer);
             coordinator.recordDecision(reviewId, true, keccak256("reason"));
             e.finalizeMilestone(i);
@@ -626,5 +638,121 @@ contract ReviewCoordinatorTest is TestBase {
         );
         vm.prank(reviewer);
         coordinator.recordDecision(id, true, keccak256("reason"));
+    }
+
+    function testFuzzDeadlineOrderingHasOneTerminalOutcome(uint8 seed, bool timeoutFirst) public {
+        bytes32 id = _acceptedReview();
+        uint256 deadline = escrow.getMilestone(0).reviewDeadline;
+        uint256 timestamp = deadline - 1 + seed % 3;
+        vm.warp(timestamp);
+        if (timestamp <= deadline) {
+            if (timeoutFirst) {
+                vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.DeadlineNotReached.selector, deadline));
+                coordinator.settleTimeout(id);
+            }
+            vm.prank(reviewer);
+            coordinator.recordDecision(id, true, keccak256("reason"));
+            vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadySettled.selector, id));
+            coordinator.settleTimeout(id);
+            assertEq(coordinator.rewardCredit(reviewer), 10e6);
+            assertEq(staking.slashCredit(creator), 0);
+        } else {
+            if (!timeoutFirst) {
+                vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.ReviewExpired.selector, deadline));
+                vm.prank(reviewer);
+                coordinator.recordDecision(id, true, keccak256("reason"));
+            }
+            coordinator.settleTimeout(id);
+            vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadySettled.selector, id));
+            vm.prank(reviewer);
+            coordinator.recordDecision(id, true, keccak256("reason"));
+            assertEq(coordinator.rewardCredit(reviewer), 0);
+            assertEq(staking.slashCredit(creator), 10e6);
+        }
+        assertEq(staking.lockedStake(reviewer), 0);
+        assertEq(staking.activeReviewCount(reviewer), 0);
+        _solvent();
+    }
+
+    function testOldTimeoutReplayCannotMutateAcceptedRetry() public {
+        bytes32 first = _acceptedReview();
+        vm.warp(escrow.getMilestone(0).reviewDeadline + 1);
+        coordinator.settleTimeout(first);
+        _stake(10e6);
+        vm.prank(creator);
+        escrow.submitEvidence(0, keccak256("retry"), "ipfs://retry");
+        bytes32 second = _accept(_propose(projectId));
+        uint256 deadline = escrow.getMilestone(0).reviewDeadline;
+        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadySettled.selector, first));
+        coordinator.settleTimeout(first);
+        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadySettled.selector, first));
+        vm.prank(reviewer);
+        coordinator.recordDecision(first, true, keccak256("reason"));
+        vm.expectRevert(abi.encodeWithSelector(ReviewerStaking.Unauthorized.selector, reviewer));
+        vm.prank(reviewer);
+        staking.settleLock(first, false);
+        vm.expectRevert(ReviewCoordinator.NothingToClaim.selector);
+        vm.prank(reviewer);
+        coordinator.claimRewards();
+        assertEq(coordinator.getProject(projectId).openReview, second);
+        assertEq(uint256(coordinator.getReview(second).state), uint256(ReviewCoordinator.ReviewState.Accepted));
+        assertEq(escrow.getMilestone(0).reviewDeadline, deadline);
+        assertEq(escrow.getMilestone(0).evidenceHash, keccak256("retry"));
+        assertEq(staking.lockedStake(reviewer), 100e6);
+        assertEq(staking.slashCredit(creator), 10e6);
+        _solvent();
+    }
+
+    function testCrossProjectSlashPendingWithdrawalAndCapacityReuse() public {
+        _stake(250e6);
+        bytes32 first = _accept(_propose(projectId));
+        (bytes32 other, MilestoneEscrow e) = _create("other-project", true);
+        _activate(e);
+        bytes32 invitation = _propose(other);
+        vm.prank(reviewer);
+        coordinator.acceptReview(invitation);
+        bytes32 second = coordinator.getProject(other).openReview;
+        assertTrue(first != second);
+        vm.prank(reviewer);
+        staking.requestWithdraw(50e6);
+        vm.warp(escrow.getMilestone(0).reviewDeadline + 1);
+        coordinator.settleTimeout(first);
+        assertEq(staking.principal(reviewer), 240e6);
+        assertEq(staking.lockedStake(reviewer), 100e6);
+        assertEq(staking.pendingWithdrawal(reviewer), 50e6);
+        assertEq(staking.availableStake(reviewer), 90e6);
+        assertEq(coordinator.getProject(other).openReview, second);
+        assertEq(coordinator.getProject(other).reserved, 10e6);
+        assertEq(uint256(e.getMilestone(0).state), uint256(MilestoneEscrow.MilestoneState.Submitted));
+        vm.prank(reviewer);
+        staking.withdraw();
+        coordinator.settleTimeout(second);
+        assertEq(staking.principal(reviewer), 180e6);
+        assertEq(staking.remainingCapacity(reviewer), 1);
+        vm.prank(creator);
+        escrow.submitEvidence(0, keccak256("retry"), "ipfs://retry");
+        _accept(_propose(projectId));
+        assertEq(staking.availableStake(reviewer), 80e6);
+        assertEq(staking.activeReviewCount(reviewer), 1);
+        _solvent();
+    }
+
+    function testInvalidIndexAndUnacceptedAttemptIdsCannotMutateLedgers() public {
+        vm.expectRevert(abi.encodeWithSelector(MilestoneEscrow.InvalidMilestoneId.selector, type(uint256).max));
+        vm.prank(creator);
+        coordinator.proposeReview(projectId, type(uint256).max, reviewer);
+        bytes32 id = _acceptedReview();
+        for (uint8 attempt = 2; attempt <= 3; attempt++) {
+            bytes32 absent = coordinator.reviewIdFor(projectId, 0, attempt);
+            vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.InvalidState.selector, absent, uint256(0)));
+            coordinator.settleTimeout(absent);
+        }
+        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.InvalidState.selector, bytes32(0), uint256(0)));
+        coordinator.settleTimeout(bytes32(0));
+        assertEq(coordinator.getProject(projectId).openReview, id);
+        assertEq(coordinator.getProject(projectId).reserved, 10e6);
+        assertEq(staking.lockedStake(reviewer), 100e6);
+        assertEq(staking.slashCredit(creator), 0);
+        _solvent();
     }
 }

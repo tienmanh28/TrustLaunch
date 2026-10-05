@@ -101,4 +101,17 @@ contract ReviewCoordinatorReachabilityTest is TestBase {
         coordinator.recordDecision(reviewId, true, keccak256("reason"));
         _unchanged();
     }
+
+    function testTimeoutForwardRevertRollsBackAllLedgers() public {
+        vm.warp(escrow.getMilestone(0).reviewDeadline + 1);
+        vm.expectRevert(CoordinatorFaultEscrow.ForwardingFailure.selector);
+        coordinator.settleTimeout(reviewId);
+        assertEq(escrow.forwards(), 0);
+        assertEq(coordinator.getProject(projectId).openReview, reviewId);
+        assertEq(coordinator.totalReserved(), 10e6);
+        assertEq(coordinator.totalAvailable(), 10e6);
+        assertEq(coordinator.staking().principal(reviewer), 100e6);
+        assertEq(coordinator.staking().activeReviewCount(reviewer), 1);
+        _unchanged();
+    }
 }

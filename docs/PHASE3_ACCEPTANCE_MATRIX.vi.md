@@ -188,3 +188,37 @@ Remaining design blockers: **NONE** cho mock-token v1. Production economics, arb
 **REVIEWCOORDINATOR = IMPLEMENTED / LOCAL TESTS PASS**
 
 **PHASE 3 = IN PROGRESS**
+
+## Core security review evidence — 2026-10-05
+
+Baseline `a6b0d053a5a12c9cc29a934af9284579f5c87be6`. [Adversarial implementation report](./PHASE3_CORE_SECURITY_REVIEW.vi.md) là evidence mới nhất cho local security gate; các row conceptual lịch sử phía trên giữ lại để traceability. **Không suy ra mọi permutation hoặc SEP PASS từ group mapping.**
+
+| Checks actually completed | Actual evidence | Status / limits |
+|---|---|---|
+| Staking accounting/lock uniqueness/slash credits/withdrawal | ReviewerStaking unit/security/fuzz + strengthened invariantStakeConservation | LOCAL PASS; three-wallet independent ledger; replay uses sticky violation |
+| U-C01..05 registration/binding/terms | testPolicyHashAndChildBinding, testInvalidConstructorAndUnknownProject, testWrongEscrowReviewerCannotEnroll, testAtomicRegistrationFailureAndLateEnrollment, testUnsupportedPeriodsCannotEnroll, testExtremeTimestampFailsClosed, testForeignReverseBindingRejected | LOCAL PASS for actual cases; immutable trusted Registry/source still deployment assumption; no blanket arbitrary-binding proof |
+| U-C06..12 invitation/consent/current collateral | testInvitationIneligibleThenTopUpAndAccept, testWithdrawalAfterProposalRecheckedAtAcceptance, testAcceptanceFirstPreventsWithdrawalOfBond, testCapacityIsOnlyCheckedAtAcceptance, testCancelReproposeStaleNonceAndWrongCaller, testNoCancelOrCloseAccepted, testAcceptBoundaryAndExpiryBoundary | LOCAL PASS; proposal has no staking economic gate; both cancel/accept orderings covered by current-ID rejection |
+| U-C13..15; T05..08 decision/deadline/stale attempt | existing decision tests + testFuzzDeadlineOrderingHasOneTerminalOutcome, testOldTimeoutReplayCannotMutateAcceptedRetry | LOCAL PASS; D−1/D/D+1 and both orderings, state/balance assertions; fuzz512 |
+| U-C16/21; INT08 forwarding atomicity | testForwardRevertRollsBackAllLedgers, testImpossibleForwardPostStateRollsBackCallAndLedgers, testTimeoutForwardRevertRollsBackAllLedgers, testChangedDeadlineRejectsDecisionAndTimeout, testFuzzUnreachableTimeoutState | LOCAL PASS; fault trusted-anchor substitutes, not supported production Registry |
+| U-C17..22; INT02..04 retry/reconciliation | testTimeoutGatewayFirstExactlyOnce, testDirectTimeoutThenRetryDoesNotMutateNewSubmission, testDirectTimeoutThenMissedRetryReconcilesTerminal, testSecondAttemptDirectTimeout, testTwoTimeoutsContributorRefundAndSeparateSlashClaim, testRejectRetrySameEvidenceDistinctIdAndSecondReject | LOCAL PASS; old obligation/retry isolation, max two attempts, public cleanup |
+| U-C24..27; INT07; T09/15/17/19 reward/refund/token faults | existing pull/failure/donation tests + testSuccessfulNoOpAndRevertingTransfersCannotCreateOrConsumeLiabilities, testRefundExactDeltaAndCrossFunctionCallbackProtection, staking testSuccessfulNoOpOrRevertingDepositCannotCreditPrincipal | LOCAL PASS; false/no/malformed return, incorrect/no balance movement, reverting transfer/query, callback and zero-first rollback; dishonest balanceOf unsupported |
+| I02 and portions I03/I04; F03/F05 | invariantRewardConservationConsentAndLocks with executeWithdrawal/replay/withdrawn ghost model + independent reward and accepted-lock records | LOCAL PASS, 256 runs/depth64, one reviewer/six one-milestone projects; does not exhaust multiple creators/reviewers/milestones |
+| INT01/02/05/06 cross-project/milestone and Phase2 protection | testTwoMilestonesSequentialReviewAndExactFullBudget strengthened with stale milestone replay, testCrossProjectSlashPendingWithdrawalAndCapacityReuse, testRejectThenApprovePreservesContributorAllocation, full unchanged Phase2 suite | LOCAL PASS; actual two-milestone/same-reviewer scenarios, no A/B/C live writes |
+| U-C28; T18; INV-I1/I2/G1 static authority/events | Source/getter/call/selector/access-control matrix, canonical event tests, O(1) mutation review | STATIC REVIEW COMPLETE; no gas-scale benchmark (INT09 comparative-gas portion NOT RUN) |
+| T01/T02 economic identity limits | Static creator exclusion/per-address accounting review + explicit report limitations | REVIEW COMPLETE; dedicated secondary-wallet/global-person-cap simulation NOT ADDED; no Sybil/collusion security claim |
+| Build/full suite/modified formatting/diff | forge build; forge test --fuzz-seed 0x20261005; modified-file forge fmt --check; git diff --check | LOCAL PASS: 121 tests, 0 failures/skips; full-repo local fmt retains pre-existing Phase2 failure |
+| Frontend/indexer reorg T20, live deployment identity, SEP01..09 | Outside authorized core review | NOT RUN; FRONTEND NOT STARTED; SEPOLIA ACCEPTANCE NOT STARTED |
+
+INFO findings: test coverage/handler replay-oracle improvements and matrix traceability; addressed with tests/docs only. CRITICAL/HIGH/MEDIUM/LOW findings: 0 confirmed. Production contracts, Phase2 tests/libraries/config, historical evidence and frontend unchanged. Core review PASS covers frozen MockUSDC model; no production-ready claim.
+
+**PHASE 3 CORE SECURITY REVIEW = PASS**
+
+**NO CRITICAL/HIGH BLOCKERS**
+
+**READY FOR FRONTEND DESIGN**
+
+**PHASE 3 FRONTEND = NOT STARTED**
+
+**PHASE 3 SEPOLIA ACCEPTANCE = NOT STARTED**
+
+**PHASE 3 = IN PROGRESS**

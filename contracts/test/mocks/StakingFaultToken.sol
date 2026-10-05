@@ -3,7 +3,7 @@ pragma solidity ^0.8.30;
 import {IERC20} from "../../src/interfaces/IERC20.sol";
 
 /// @dev Local-only fault fixture. Modes: exact, false, no return, malformed, fee,
-/// inflated credit, reverting query, callback, excessive debit, short debit.
+/// inflated credit, reverting query, callback, excessive debit, short debit, successful no-op, reverting transfer.
 contract StakingFaultToken is IERC20 {
     uint8 public constant decimals = 6;
     mapping(address => uint256) private balances;
@@ -44,6 +44,8 @@ contract StakingFaultToken is IERC20 {
 
     function move(address from, address to, uint256 amount) internal returns (bool) {
         if (mode == 1) return false;
+        if (mode == 10) return true;
+        require(mode != 11, "transfer fault");
         balances[from] -= mode == 8 ? amount + 1 : mode == 9 ? amount - 1 : amount;
         balances[to] += mode == 4 ? amount - 1 : mode == 5 ? amount + 1 : amount;
         if (mode == 7) {

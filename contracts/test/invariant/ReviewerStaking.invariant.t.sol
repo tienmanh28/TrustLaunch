@@ -34,6 +34,7 @@ contract StakingHandler {
     uint256 public settlements;
     uint256 public withdrawals;
     uint256 public cancellations;
+    bool public replayViolation;
 
     constructor(ReviewerStaking staking_, MockUSDC token_) {
         staking = staking_;
@@ -82,7 +83,7 @@ contract StakingHandler {
         settlements++;
         vm.prank(AUTHORITY);
         (bool ok,) = address(staking).call(abi.encodeCall(ReviewerStaking.settleLock, (bytes32(index + 1), !timeout)));
-        require(!ok, "double settlement");
+        if (ok) replayViolation = true;
     }
 
     function request(uint256 seed, uint256 amountSeed) public {
@@ -212,6 +213,7 @@ contract ReviewerStakingInvariantTest is TestBase {
     function targetInterfaces() external pure returns (FuzzInterface[] memory values) {}
 
     function invariantStakeConservation() public view {
+        assertTrue(!handler.replayViolation());
         uint256 sum;
         for (uint256 i = 0; i < 3; i++) {
             address a = handler.actor(i);

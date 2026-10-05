@@ -170,4 +170,57 @@ contract ReviewCoordinatorSecurityTest is TestBase {
         assertEq(coordinator.totalAvailable(), 20e6);
         assertEq(token.balanceOf(address(coordinator)), 120e6);
     }
+
+    function testSuccessfulNoOpAndRevertingTransfersCannotCreateOrConsumeLiabilities() public {
+        for (uint256 mode = 10; mode <= 11; mode++) {
+            token.configure(mode, address(0), "");
+            vm.expectRevert(
+                mode == 10
+                    ? ReviewCoordinator.UnsupportedTokenBehavior.selector
+                    : SafeTransferLib.TokenCallFailed.selector
+            );
+            _register();
+            assertTrue(!coordinator.getProject(projectId).exists);
+            assertEq(coordinator.totalAvailable(), 0);
+            assertEq(token.balanceOf(address(coordinator)), 0);
+        }
+        token.configure(0, address(0), "");
+        _creditReward();
+        for (uint256 mode = 10; mode <= 11; mode++) {
+            token.configure(mode, address(0), "");
+            vm.expectRevert(
+                mode == 10
+                    ? ReviewCoordinator.UnsupportedTokenBehavior.selector
+                    : SafeTransferLib.TokenCallFailed.selector
+            );
+            vm.prank(reviewer);
+            coordinator.claimRewards();
+            assertEq(coordinator.rewardCredit(reviewer), 10e6);
+            assertEq(coordinator.totalRewardCredit(), 10e6);
+            assertEq(token.balanceOf(address(coordinator)), 20e6);
+        }
+    }
+
+    function testRefundExactDeltaAndCrossFunctionCallbackProtection() public {
+        _register();
+        vm.warp(escrow.fundingDeadline() + 1);
+        escrow.triggerFundingRefund();
+        coordinator.closeProjectBudget(projectId);
+        token.configure(10, address(0), "");
+        vm.expectRevert(ReviewCoordinator.UnsupportedTokenBehavior.selector);
+        vm.prank(creator);
+        coordinator.claimProjectRefund(projectId);
+        assertEq(coordinator.getProject(projectId).refundable, 20e6);
+        assertEq(coordinator.totalRefundable(), 20e6);
+        token.configure(7, address(coordinator), abi.encodeCall(ReviewCoordinator.closeProjectBudget, (projectId)));
+        uint256 beforeBalance = token.balanceOf(creator);
+        vm.prank(creator);
+        coordinator.claimProjectRefund(projectId);
+        assertEq(bytes32(token.callbackError()), bytes32(ReentrancyGuard.ReentrantCall.selector));
+        assertEq(token.balanceOf(creator) - beforeBalance, 20e6);
+        assertEq(coordinator.totalRefundable(), 0);
+        vm.expectRevert(ReviewCoordinator.NothingToClaim.selector);
+        vm.prank(creator);
+        coordinator.claimProjectRefund(projectId);
+    }
 }

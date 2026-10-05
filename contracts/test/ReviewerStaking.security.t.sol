@@ -42,7 +42,7 @@ contract ReviewerStakingSecurityTest is TestBase {
         staking.settleLock(bytes32(uint256(1)), true);
         staking.requestWithdraw(100e6);
         vm.warp(staking.withdrawalReadyAt(address(this)));
-        for (uint256 mode = 1; mode <= 9; mode++) {
+        for (uint256 mode = 1; mode <= 11; mode++) {
             if (mode == 2 || mode == 7) continue;
             token.configure(mode, address(0), "");
             (bool ok,) = address(staking).call(abi.encodeCall(ReviewerStaking.withdraw, ()));
@@ -99,5 +99,21 @@ contract ReviewerStakingSecurityTest is TestBase {
         vm.expectRevert(ReviewerStaking.TimestampOverflow.selector);
         staking.requestWithdraw(1);
         assertEq(staking.pendingWithdrawal(address(this)), 0);
+    }
+
+    function testSuccessfulNoOpOrRevertingDepositCannotCreditPrincipal() public {
+        for (uint256 mode = 10; mode <= 11; mode++) {
+            token.configure(mode, address(0), "");
+            vm.expectRevert(
+                mode == 10
+                    ? ReviewerStaking.UnsupportedTokenBehavior.selector
+                    : SafeTransferLib.TokenCallFailed.selector
+            );
+            staking.stake(100e6);
+            assertEq(staking.totalPrincipal(), 0);
+            assertEq(staking.principal(address(this)), 0);
+            assertEq(token.balanceOf(address(staking)), 0);
+            assertEq(token.balanceOf(address(this)), 1000e6);
+        }
     }
 }
