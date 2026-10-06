@@ -378,7 +378,7 @@ contract ReviewCoordinatorTest is TestBase {
         coordinator.closeProjectBudget(projectId);
     }
 
-    function testAtomicRegistrationFailureAndLateEnrollment() public {
+    function testAtomicRegistrationFailureAndActivationRequiresEnrollment() public {
         (bytes32 id, MilestoneEscrow e) = _create("unregistered", false);
         vm.prank(creator);
         token.approve(address(coordinator), 0);
@@ -386,10 +386,79 @@ contract ReviewCoordinatorTest is TestBase {
         vm.prank(creator);
         coordinator.registerProject(id);
         assertTrue(!coordinator.getProject(id).exists);
-        _activate(e);
-        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.EnrollmentTooLate.selector, id));
+        assertTrue(!coordinator.isEnrolledEscrow(address(e)));
+        token.approve(address(e), 100e6);
+        e.contribute(100e6);
+        assertEq(uint256(e.projectState()), 0);
+        assertEq(uint256(e.getMilestone(0).state), 0);
+        // Permissionless direct callers (including stale frontend calldata) fail.
+        vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
+        vm.prank(address(0xbad));
+        e.activateProject();
+        vm.prank(creator);
+        token.approve(address(coordinator), 20e6);
+        assertTrue(!coordinator.isEnrolledEscrow(address(e)));
+        assertEq(uint256(e.projectState()), 0);
+        vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
+        e.activateProject();
         vm.prank(creator);
         coordinator.registerProject(id);
+        assertTrue(coordinator.isEnrolledEscrow(address(e)));
+        assertEq(uint256(e.projectState()), 0);
+        assertEq(uint256(e.getMilestone(0).state), 0);
+        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadyRegistered.selector, id));
+        vm.prank(creator);
+        coordinator.registerProject(id);
+        vm.prank(address(0xbad));
+        e.activateProject();
+        assertEq(uint256(e.projectState()), 1);
+        assertEq(uint256(e.getMilestone(0).state), 1);
+    }
+
+    function testRawActivationCannotBorrowAnotherEscrowsAcknowledgement() public {
+        (, MilestoneEscrow e) = _create("raw-unenrolled", false);
+        assertTrue(coordinator.isEnrolledEscrow(address(escrow)));
+        assertTrue(!coordinator.isEnrolledEscrow(address(e)));
+        token.approve(address(e), 100e6);
+        e.contribute(100e6);
+        vm.prank(address(0xbad));
+        (bool ok, bytes memory reason) = address(e).call(abi.encodeWithSignature("activateProject()"));
+        assertTrue(!ok);
+        assertEq(keccak256(reason), keccak256(abi.encodeWithSelector(MilestoneEscrow.EnrollmentRequired.selector)));
+        assertEq(uint256(e.projectState()), 0);
+        assertEq(uint256(e.getMilestone(0).state), 0);
+    }
+
+    function testThirdPartyCannotAcknowledgeEnrollment() public {
+        (bytes32 id, MilestoneEscrow e) = _create("third-party-enroll", false);
+        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.Unauthorized.selector, address(0xbad)));
+        vm.prank(address(0xbad));
+        coordinator.registerProject(id);
+        assertTrue(!coordinator.isEnrolledEscrow(address(e)));
+        assertTrue(!coordinator.getProject(id).exists);
+    }
+
+    function testEnrollmentAndFundingRemainSeparateFromActivation() public {
+        (bytes32 id, MilestoneEscrow e) = _create("enrolled-unfunded", true);
+        assertTrue(coordinator.isEnrolledEscrow(address(e)));
+        assertEq(e.enrollmentRegistry(), address(registry));
+        assertEq(uint256(e.projectState()), 0);
+        assertEq(uint256(e.getMilestone(0).state), 0);
+        vm.expectRevert(MilestoneEscrow.FundingGoalNotReached.selector);
+        e.activateProject();
+        token.approve(address(e), 100e6);
+        e.contribute(100e6);
+        assertEq(uint256(e.projectState()), 0);
+        assertEq(uint256(e.getMilestone(0).state), 0);
+        e.activateProject();
+        assertEq(uint256(e.projectState()), 1);
+        assertTrue(coordinator.getProject(id).exists);
+    }
+
+    function testCoordinatorBoundToAnotherRegistryCannotCreate() public {
+        coordinator = new ReviewCoordinator(new ProjectRegistry(token));
+        vm.expectRevert(MilestoneEscrow.InvalidCoordinatorBinding.selector);
+        _create("wrong-binding", false);
     }
 
     function testFundingFailureFullBudgetRefund() public {

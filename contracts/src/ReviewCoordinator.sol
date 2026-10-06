@@ -72,6 +72,7 @@ contract ReviewCoordinator is ReentrancyGuard {
         Snapshot snapshot;
     }
     mapping(bytes32 => Project) private projects;
+    mapping(address => bool) public isEnrolledEscrow;
     // Only the latest invitation per project is retained; history is in events.
     mapping(bytes32 => Proposal) private proposals;
     mapping(bytes32 => uint256) public proposalNonce;
@@ -234,6 +235,7 @@ contract ReviewCoordinator is ReentrancyGuard {
         token.safeTransferFrom(msg.sender, address(this), budget);
         uint256 afterBalance = token.safeBalanceOf(address(this));
         if (afterBalance < beforeBalance || afterBalance - beforeBalance != budget) revert UnsupportedTokenBehavior();
+        isEnrolledEscrow[identity.escrow] = true;
         emit RewardFunded(projectId, msg.sender, budget);
         emit ProjectRegistered(projectId, identity.escrow, identity.creator, budget, policyHash);
     }

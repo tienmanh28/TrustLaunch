@@ -5,6 +5,12 @@ import {IERC20} from "./interfaces/IERC20.sol";
 import {SafeTransferLib} from "./libraries/SafeTransferLib.sol";
 import {ReentrancyGuard} from "./libraries/ReentrancyGuard.sol";
 
+interface IEnrollmentCoordinator {
+    function registry() external view returns (address);
+    function token() external view returns (address);
+    function isEnrolledEscrow(address escrow) external view returns (bool);
+}
+
 /// @notice Phase 1 TrustLaunch escrow. One immutable contract represents one project.
 contract MilestoneEscrow is ReentrancyGuard {
     using SafeTransferLib for IERC20;
@@ -57,6 +63,8 @@ contract MilestoneEscrow is ReentrancyGuard {
     IERC20 public immutable fundingToken;
     address public immutable creator;
     address public immutable reviewer;
+    /// @notice Zero for legacy reviewers; immutable registry binding for Coordinator reviewers.
+    address public immutable enrollmentRegistry;
     uint256 public immutable fundingGoal;
     uint64 public immutable fundingDeadline;
     uint64 public immutable reviewPeriod;
@@ -79,6 +87,8 @@ contract MilestoneEscrow is ReentrancyGuard {
 
     error ZeroAddress();
     error InvalidRoleConfiguration();
+    error InvalidCoordinatorBinding();
+    error EnrollmentRequired();
     error InvalidFundingConfiguration();
     error InvalidMilestoneConfiguration(uint256 milestoneId);
     error InvalidMilestoneId(uint256 milestoneId);
@@ -135,6 +145,24 @@ contract MilestoneEscrow is ReentrancyGuard {
         fundingToken = fundingToken_;
         creator = creator_;
         reviewer = reviewer_;
+        // The canonical Coordinator exposes an immutable registry getter. Preserve
+        // legacy EOAs and contracts without that API; never consult frontend config.
+        address boundRegistry;
+        if (reviewer_.code.length != 0) {
+            (bool success, bytes memory result) =
+                reviewer_.staticcall(abi.encodeCall(IEnrollmentCoordinator.registry, ()));
+            if (success && result.length != 0) {
+                if (result.length != 32) revert InvalidCoordinatorBinding();
+                boundRegistry = abi.decode(result, (address));
+                if (boundRegistry.code.length == 0 || boundRegistry != msg.sender) revert InvalidCoordinatorBinding();
+                try IEnrollmentCoordinator(reviewer_).token() returns (address boundToken) {
+                    if (boundToken != address(fundingToken_)) revert InvalidCoordinatorBinding();
+                } catch {
+                    revert InvalidCoordinatorBinding();
+                }
+            }
+        }
+        enrollmentRegistry = boundRegistry;
         fundingGoal = fundingGoal_;
         fundingDeadline = fundingDeadline_;
         reviewPeriod = reviewPeriod_;
@@ -199,6 +227,15 @@ contract MilestoneEscrow is ReentrancyGuard {
     function activateProject() external {
         _requireProjectState(ProjectState.Funding);
         if (totalContributed != fundingGoal) revert FundingGoalNotReached();
+        if (enrollmentRegistry != address(0)) {
+            // Missing/malformed APIs and failed reads also fail closed. Enrollment
+            // is acknowledged only after the Coordinator completes its budget pull.
+            try IEnrollmentCoordinator(reviewer).isEnrolledEscrow(address(this)) returns (bool enrolled) {
+                if (!enrolled) revert EnrollmentRequired();
+            } catch {
+                revert EnrollmentRequired();
+            }
+        }
 
         projectState = ProjectState.Active;
         milestones[0].state = MilestoneState.InProgress;

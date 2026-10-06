@@ -1,0 +1,12 @@
+$ vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts
+
+ RUN  v5.0.1 /home/tienm/blockchain/TrustLaunch/frontend
+
+
+ Test Files  42 passed (42)
+      Tests  415 passed (415)
+   Start at  07:19:12
+   Duration  10.96s (import 45%, tests 24%, transform 15%, environment 15%, worker 1%)
+
+    Isolate  42 workers spawned · ~618ms startup each (spawn + environment, per file)
+             at least ~1.74s faster with isolate: false — reuses workers across files instead of one per file

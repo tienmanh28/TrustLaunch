@@ -1,0 +1,42 @@
+{
+  "observedAtUTC": "2026-10-06T00:11:38.000063+00:00",
+  "requestedDeployer": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "deployerIdentity": "Explicit from address; no key loaded, no wallet ownership proof",
+  "publicTransactionsSent": 0,
+  "chainId": 11155111,
+  "blockNumber": 11852237,
+  "blockHash": "0xfc401472d65296431eb58dec4016bdebd8c2cdbfffbc9f9575a7008d364a868e",
+  "blockTimestamp": 1791245496,
+  "nonce": 29,
+  "pendingNonce": 29,
+  "deployerBalanceWei": "2171189862122277018",
+  "predictedRegistry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+  "predictedAddressCode": "0x",
+  "contracts": {
+    "registry": {
+      "address": "0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e",
+      "runtimeKeccak256": "0x11d3490ab14cd40f95ca8572aa42c4836912e37aa481f5eba20c867c90930e1f",
+      "runtimeBytes": 13669
+    },
+    "coordinator": {
+      "address": "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF",
+      "runtimeKeccak256": "0x372f0474c1c5cbc92b22723aa26ddbcb0422614e1285499575ff6d70709ead01",
+      "runtimeBytes": 17778
+    },
+    "staking": {
+      "address": "0x6308117261a2c2fe9229d5203a186a8dd1f70926",
+      "runtimeKeccak256": "0xcda1cd37c237cfa9aab56fcd09826fea1550e75b6cb01c38dc37fb6762768afa",
+      "runtimeBytes": 5941
+    },
+    "token": {
+      "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "runtimeKeccak256": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "runtimeBytes": 2050
+    }
+  },
+  "remediatedRegistryInventory": {
+    "scope": "All standard CREATE addresses for specified deployer before pinned nonce; not other deployers, CREATE2, internal factories, or differently compiled equivalent code",
+    "matchingDeployments": [],
+    "globalAbsenceVerified": false
+  }
+}

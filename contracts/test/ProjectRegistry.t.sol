@@ -7,6 +7,19 @@ import {MilestoneEscrow} from "../src/MilestoneEscrow.sol";
 import {MockUSDC} from "../src/mocks/MockUSDC.sol";
 import {IERC20} from "../src/interfaces/IERC20.sol";
 
+contract LegacyContractReviewer {}
+
+// Models an older Coordinator with valid bindings but no enrollment proof API.
+contract OldCoordinatorBinding {
+    address public immutable registry;
+    address public immutable token;
+
+    constructor(address registry_, address token_) {
+        registry = registry_;
+        token = token_;
+    }
+}
+
 contract ProjectRegistryTest is TestBase {
     uint256 internal constant UNIT = 1e6;
     address internal constant CREATOR = address(0xC0FFEE);
@@ -189,6 +202,50 @@ contract ProjectRegistryTest is TestBase {
 
         vm.expectRevert(abi.encodeWithSelector(ProjectRegistry.InvalidProjectIndex.selector, 0));
         registry.projectIdAt(0);
+    }
+
+    function testLegacyEOAActivationNeedsNoEnrollment() public {
+        _legacyActivation(REVIEWER);
+    }
+
+    function testLegacyContractReviewerWithoutCoordinatorAPIRetainsActivation() public {
+        _legacyActivation(address(new LegacyContractReviewer()));
+    }
+
+    function _legacyActivation(address reviewerAddress) internal {
+        ProjectRegistry.ProjectInput memory input = _input("legacy-activation");
+        input.reviewer = reviewerAddress;
+        vm.prank(CREATOR);
+        (, address deployed) = registry.createProject(input);
+        MilestoneEscrow e = MilestoneEscrow(deployed);
+        assertEq(e.enrollmentRegistry(), address(0));
+        token.approve(deployed, input.fundingGoal);
+        e.contribute(input.fundingGoal);
+        vm.prank(CONTRIBUTOR);
+        e.activateProject();
+        assertEq(uint256(e.projectState()), 1);
+        assertEq(uint256(e.getMilestone(0).state), 1);
+    }
+
+    function testOldCoordinatorWithoutProofFailsClosed() public {
+        ProjectRegistry.ProjectInput memory input = _input("old-coordinator");
+        input.reviewer = address(new OldCoordinatorBinding(address(registry), address(token)));
+        vm.prank(CREATOR);
+        (, address deployed) = registry.createProject(input);
+        MilestoneEscrow e = MilestoneEscrow(deployed);
+        token.approve(deployed, input.fundingGoal);
+        e.contribute(input.fundingGoal);
+        vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
+        e.activateProject();
+        assertEq(uint256(e.projectState()), 0);
+    }
+
+    function testCoordinatorWithWrongTokenRejected() public {
+        ProjectRegistry.ProjectInput memory input = _input("bad-token-binding");
+        input.reviewer = address(new OldCoordinatorBinding(address(registry), address(0xbad)));
+        vm.expectRevert(MilestoneEscrow.InvalidCoordinatorBinding.selector);
+        vm.prank(CREATOR);
+        registry.createProject(input);
     }
 
     function _input(string memory slug) internal view returns (ProjectRegistry.ProjectInput memory input) {

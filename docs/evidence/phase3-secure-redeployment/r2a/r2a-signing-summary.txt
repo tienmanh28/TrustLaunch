@@ -1,0 +1,40 @@
+R2A REGISTRY DEPLOYMENT PREPARATION = BLOCKED
+Reason: committed HEAD does not contain HIGH-1; working tree does. No commit authorized.
+Additional limitation: no chain-wide absence proof; standard CREATE scan of deployer nonces 0..28 found no matching remediated runtime. debug_traceCall unavailable; constructor effects verified by source and eth_call runtime output.
+HEAD: f1827f9787bda60a2731604ac13f5d201af0f5ad
+ACTION: Deploy remediated ProjectRegistry
+NETWORK: Ethereum Sepolia
+CHAIN ID: 11155111
+DEPLOYER: 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce
+CONTRACT: ProjectRegistry
+CONSTRUCTOR: constructor(IERC20 fundingToken_) ; ABI constructor(address)
+CONSTRUCTOR ARGS: [0xB6e887c91aEE5bF543545ccdF2Df717844ECd609]
+REUSED MOCKUSDC: 0xB6e887c91aEE5bF543545ccdF2Df717844ECd609
+PREDICTED REGISTRY ADDRESS: 0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547 (NOT DEPLOYED / NOT CANONICAL)
+DEPLOYER NONCE: 29 ; pending nonce: 29
+VALUE: 0 ETH
+PREFLIGHT BLOCK: 11852237 / 0xfc401472d65296431eb58dec4016bdebd8c2cdbfffbc9f9575a7008d364a868e
+DEPLOYER BALANCE: 2171189862122277018 wei
+ESTIMATED GAS: 3209777
+GAS LIMIT: 3851733 (20% margin, rounded up)
+MAX FEE PER GAS: 2159591648 wei
+MAX PRIORITY FEE PER GAS: 1000000 wei
+ESTIMATED MAX COST: 8318170417125984 wei (0.008318170417125985 ETH); gas-limit * fee-cap, not expected charge
+CREATION BYTECODE HASH: 0xe01f79570468281eb37d433acd13d13d090c4e1b8569a60631ea6cd1325c6ca5
+INITCODE WITH CONSTRUCTOR ARGS HASH: 0x2feab643f174bb63fefe021be42d418bc2715073c6ffbd13c8d0bdc3a0f863ed
+EXPECTED RUNTIME BYTECODE HASH: 0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db
+RUNTIME TEMPLATE HASH: 0xfcb681af5f13ddf11710b8f874cd38bc1f245635c47dea8bc5581b2c50e1b62b (zero immutable slots; not live runtime hash)
+SIMULATION: PASS, eth_call exact unsigned creation transaction at pinned Sepolia block
+BYTECODE VERIFIED: YES; complete remediated escrow creation code embedded in Registry runtime
+EXPECTED EFFECT:
+- exactly one new ProjectRegistry deployed by standard CREATE
+- no Coordinator deployment
+- no Staking deployment
+- no project creation (empty Registry)
+- no token transfer
+- old Registry untouched
+- A/B/C untouched
+- old Project D untouched
+- old 20 mUSDC allowance unchanged
+CURRENT EXECUTION: no signing, no broadcast, no blockchain writes, no production changes, no commit/push
+NEXT ACTION: WAIT FOR EXPLICIT MANUAL APPROVAL; resolve HEAD/source requirement and absence-verification scope first, then refresh all time-sensitive reads and simulation. This package does not authorize signing.

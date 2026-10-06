@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
+import {IERC20} from "../src/interfaces/IERC20.sol";
 import {ProjectRegistry} from "../src/ProjectRegistry.sol";
 import {ReviewCoordinator} from "../src/ReviewCoordinator.sol";
 import {ReviewerStaking} from "../src/ReviewerStaking.sol";
@@ -21,34 +22,41 @@ interface Phase3Vm {
 /// @notice Preparation tooling. Forge script simulates unless separately invoked with broadcast.
 contract DeployPhase3 {
     Phase3Vm private constant vm = Phase3Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-    address private constant SEPOLIA_REGISTRY = 0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e;
     address private constant SEPOLIA_TOKEN = 0xB6e887c91aEE5bF543545ccdF2Df717844ECd609;
 
     error InvalidDeploymentInput();
     error InvalidPostDeployment();
 
-    event DeploymentPrepared(address indexed coordinator, address indexed staking, bytes32 policyHash);
+    event DeploymentPrepared(
+        address indexed registry,
+        address indexed coordinator,
+        address indexed staking,
+        address token,
+        bytes32 policyHash
+    );
 
     function run() public returns (ReviewCoordinator coordinator) {
         uint256 expectedChain = vm.envOr("EXPECTED_CHAIN_ID", uint256(11_155_111));
         if (block.chainid != expectedChain || (expectedChain != 11_155_111 && expectedChain != 31337)) {
             revert InvalidDeploymentInput();
         }
-        address registryAddress = vm.envAddress("REGISTRY_ADDRESS");
         address tokenAddress = vm.envAddress("FUNDING_TOKEN_ADDRESS");
-        if (registryAddress.code.length == 0 || tokenAddress.code.length == 0) revert InvalidDeploymentInput();
-        if (expectedChain == 11_155_111 && (registryAddress != SEPOLIA_REGISTRY || tokenAddress != SEPOLIA_TOKEN)) {
+        if (tokenAddress.code.length == 0) revert InvalidDeploymentInput();
+        if (expectedChain == 11_155_111 && tokenAddress != SEPOLIA_TOKEN) {
             revert InvalidDeploymentInput();
         }
-        ProjectRegistry registry = ProjectRegistry(registryAddress);
-        if (address(registry.fundingToken()) != tokenAddress) revert InvalidDeploymentInput();
         uint256 privateKey = vm.envUint("PRIVATE_KEY");
         address expectedDeployer = vm.envAddress("EXPECTED_DEPLOYER_ADDRESS");
         if (expectedDeployer == address(0) || vm.addr(privateKey) != expectedDeployer) revert InvalidDeploymentInput();
 
         vm.startBroadcast(privateKey);
+        ProjectRegistry registry = new ProjectRegistry(IERC20(tokenAddress));
         coordinator = new ReviewCoordinator(registry);
         vm.stopBroadcast();
+        address registryAddress = address(registry);
+        if (registry.projectCount() != 0 || address(registry.fundingToken()) != tokenAddress) {
+            revert InvalidPostDeployment();
+        }
         ReviewerStaking staking = coordinator.staking();
         if (
             address(coordinator.registry()) != registryAddress || address(coordinator.token()) != tokenAddress
@@ -68,7 +76,7 @@ contract DeployPhase3 {
             )
         );
         if (coordinator.policyHash() != expectedPolicy) revert InvalidPostDeployment();
-        emit DeploymentPrepared(address(coordinator), address(staking), expectedPolicy);
+        emit DeploymentPrepared(registryAddress, address(coordinator), address(staking), tokenAddress, expectedPolicy);
     }
 
     /// @dev Disposable offline EVM fixture only; no real wallet or public RPC required.
@@ -76,15 +84,13 @@ contract DeployPhase3 {
     function runLocalRehearsal() external returns (ReviewCoordinator coordinator) {
         if (block.chainid != 31337) revert InvalidDeploymentInput();
         MockUSDC token = new MockUSDC(0);
-        ProjectRegistry registry = new ProjectRegistry(token);
         vm.setEnv("EXPECTED_CHAIN_ID", "31337");
-        vm.setEnv("REGISTRY_ADDRESS", vm.toString(address(registry)));
         vm.setEnv("FUNDING_TOKEN_ADDRESS", vm.toString(address(token)));
         // Public dummy key 1 is solely a local simulation fixture, never a funded role.
         vm.setEnv("PRIVATE_KEY", "1");
         vm.setEnv("EXPECTED_DEPLOYER_ADDRESS", vm.toString(vm.addr(1)));
         coordinator = run();
-        _rehearseProject(coordinator, registry, token);
+        _rehearseProject(coordinator, coordinator.registry(), token);
     }
 
     function _rehearseProject(ReviewCoordinator coordinator, ProjectRegistry registry, MockUSDC token) private {
@@ -105,6 +111,7 @@ contract DeployPhase3 {
         (bytes32 id, address escrow) = registry.createProject(input);
         token.faucet();
         token.approve(address(coordinator), 20e6);
+        _expectActivationRevert(MilestoneEscrow(escrow), MilestoneEscrow.FundingGoalNotReached.selector);
         coordinator.registerProject(id);
         ReviewCoordinator.Project memory project = coordinator.getProject(id);
         if (
@@ -112,5 +119,42 @@ contract DeployPhase3 {
                 || MilestoneEscrow(escrow).reviewer() != address(coordinator)
                 || registry.projectIdByEscrow(escrow) != id
         ) revert InvalidPostDeployment();
+        _expectActivationRevert(MilestoneEscrow(escrow), MilestoneEscrow.FundingGoalNotReached.selector);
+        token.approve(escrow, 1e6);
+        MilestoneEscrow(escrow).contribute(1e6);
+        MilestoneEscrow(escrow).activateProject();
+        if (MilestoneEscrow(escrow).projectState() != MilestoneEscrow.ProjectState.Active) {
+            revert InvalidPostDeployment();
+        }
+        // Funded but not enrolled: raw calldata bypass still fails closed.
+        input.slug = "phase3-local-unenrolled";
+        (, address blocked) = registry.createProject(input);
+        token.approve(blocked, 1e6);
+        MilestoneEscrow(blocked).contribute(1e6);
+        _expectActivationRevert(MilestoneEscrow(blocked), MilestoneEscrow.EnrollmentRequired.selector);
+        // Legacy EOA reviewer path on the same clean Registry.
+        input.slug = "phase2-local-legacy";
+        input.reviewer = address(0xbeef);
+        (, address legacy) = registry.createProject(input);
+        token.approve(legacy, 1e6);
+        MilestoneEscrow(legacy).contribute(1e6);
+        MilestoneEscrow(legacy).activateProject();
+        if (
+            MilestoneEscrow(legacy).enrollmentRegistry() != address(0)
+                || MilestoneEscrow(legacy).projectState() != MilestoneEscrow.ProjectState.Active
+        ) {
+            revert InvalidPostDeployment();
+        }
+    }
+
+    function _expectActivationRevert(MilestoneEscrow escrow, bytes4 expected) private {
+        (bool ok, bytes memory result) = address(escrow).call(abi.encodeCall(MilestoneEscrow.activateProject, ()));
+        if (
+            ok || result.length != 4 || bytes4(result) != expected
+                || escrow.projectState() != MilestoneEscrow.ProjectState.Funding
+                || escrow.getMilestone(0).state != MilestoneEscrow.MilestoneState.Pending
+        ) {
+            revert InvalidPostDeployment();
+        }
     }
 }

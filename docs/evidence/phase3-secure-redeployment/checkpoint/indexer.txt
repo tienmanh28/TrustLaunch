@@ -1,0 +1,17 @@
+$ bun test src/indexer/store.test.ts src/indexer/sync.test.ts
+bun test v1.4.2 (744846f84)
+
+src/indexer/sync.test.ts:
+(pass) polling catches a new project and its escrow event, then resumes without duplicate rows [26.45ms]
+(pass) RPC reorg or mixed-fork logs halt before advancing the SQLite cursor [4.08ms]
+
+src/indexer/store.test.ts:
+(pass) replaying identical events into a fresh database reconstructs the same projection [7.74ms]
+(pass) database rejects wrong chain and conflicting replay cursor [2.12ms]
+(pass) replay rejects changed Registry or escrow event payload at an existing log key [4.98ms]
+(pass) page rejects future logs and conflicting end-block hash without advancing cursor [0.78ms]
+
+ 6 pass
+ 0 fail
+ 21 expect() calls
+Ran 6 tests across 2 files. [255.00ms]
