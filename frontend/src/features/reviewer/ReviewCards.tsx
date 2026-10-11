@@ -1,7 +1,8 @@
+import {ContextProjectLink} from '../taskFlow/TaskContext';
+import {EvidenceAction} from '../evidence/EvidenceAction';
 import {writeClipboard} from '../../utils/clipboard';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useEffect, useState} from 'react';
-import {Link} from 'react-router-dom';
 import {getAddress, type Address} from 'viem';
 import type {ReviewerConfig} from '../../blockchain/config';
 import {cleanupReasons, acceptanceReasons, invitationLabels, invitationStatus, proposalExpiryEstimate, proposalReasons, reviewerAddressReason, sameAddress, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
@@ -15,7 +16,7 @@ export function ReviewAddress({address, label}: {address: Address; label: string
     <button className="tl-action tl-action--utility tl-action--copy min-h-11 text-teal-700" aria-label={`Sao chép ${label}`} onClick={() => void writeClipboard(address).then(() => setCopy('Đã sao chép')).catch(() => setCopy('Chưa sao chép được'))}><ActionIcon kind="copy"/>Sao chép</button><span role="status">{copy}</span></span>;
 }
 const buttonClass = 'min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50';
-export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {snapshot: ProjectReviewSnapshot; account?: Address; blocked: boolean; execute: (a: ReviewAction) => Promise<void>}) {
+export function ReviewInvitationCard({snapshot: s, account, blocked, execute, chain}: {snapshot: ProjectReviewSnapshot; account?: Address; blocked: boolean; execute: (a: ReviewAction) => Promise<void>; chain?: number}) {
   const [confirm, setConfirm] = useState(false), [cleanup, setCleanup] = useState<'cancelProposal' | 'expireProposal'>();
   useEffect(() => {if (blocked) {setConfirm(false); setCleanup(undefined);}}, [blocked]);
   const [title, setTitle] = useState<string>();
@@ -30,7 +31,7 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {
   const context = p.snapshot;
   const reasonId = `accept-reason-${s.projectId}`;
   return <article className="space-y-3 rounded-2xl border p-5" aria-label="Lời mời review">
-    <Link className="tl-action tl-action--secondary tl-link tl-link--action block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</Link>
+    <ContextProjectLink className="tl-action tl-action--secondary tl-link tl-link--action block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</ContextProjectLink>
     {title && <h3 className="font-semibold">{title}</h3>}
     <p>Creator: <ReviewAddress address={s.creator} label="ví Creator"/></p>
     <p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần đánh giá {context.attempt} / 2</p>
@@ -41,6 +42,7 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute}: {
     {s.proposalHistoryError && <details><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật lịch sử lời mời</summary><pre className="whitespace-pre-wrap break-all">{s.proposalHistoryError}</pre></details>}
     <p>Hạn chấp nhận: {reviewerTime(p.acceptBy)}</p><p>Hạn đánh giá: {reviewerTime(context.deadline)} · Nhận lời mời không gia hạn.</p>
     <p>Tài sản bảo đảm: {musdc(s.account?.bond ?? 100_000_000n)}</p>
+    <EvidenceAction uri={s.milestone.evidenceURI} hash={context.evidenceHash} context={{projectId: s.projectId, projectTitle: title, milestone: (context.milestoneId + 1n).toString(), chain: chain?.toString(), block: s.blockNumber.toString(), reviewer: p.proposedReviewer, back: `/sepolia/projects/${s.projectId}#review`, source: 'proposal', escrow: s.escrow}}/>
     {s.account && sameAddress(s.account.account, p.proposedReviewer) && <><p>Stake khả dụng: {musdc(s.account.available)} · Đang hoạt động: {s.account.active.toString()} / {s.account.max.toString()}</p><p>Có thể nhận thêm {s.account.capacity.toString()} đánh giá.</p></>}
     {status === 'accepted' && <><p>Reviewer đã nhận: <ReviewAddress address={s.review.assignedReviewer} label="ví đã nhận"/></p><p>{s.lock[2] === 1 ? 'Đang khóa 100 mUSDC bảo đảm · chưa chi tiêu.' : 'Chưa xác minh được khóa bảo đảm.'}</p></>}
     {canSeeAccept && <><div id={reasonId}>{reasons.map(reason => <p key={reason}>{reason}</p>)}{blocked && <p>Đang xác minh trạng thái hoặc ví/mạng; chưa thể ký.</p>}</div>

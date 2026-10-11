@@ -495,13 +495,14 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const actionDisabled = tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
     || snapshot.account?.toLowerCase() !== account.toLowerCase();
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
+  const ContextHeading = projectConfig ? 'h2' : 'h1';
 
   return (
     <main className="escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {advanced && <ModeBanner chainId={config.chainId} />}
       {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
       <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
-      {!advanced && snapshot && <ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/>}
+      {!advanced && snapshot && <details><summary className="tl-action tl-action--disclosure">Hiểu khoản đóng góp và hoàn tiền</summary><ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/></details>}
       {!advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} onAction={type => {
         if (type === 'assignedReview') document.getElementById('review')?.scrollIntoView({behavior:'auto'});
         else if (type === 'reward') window.location.assign('/sepolia/reviewer');
@@ -516,7 +517,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">{advanced ? `${projectConfig ? 'Project escrow' : 'Phase 1 Escrow'} · ${chainLabel(config.chainId)}` : 'Tiến độ và khoản đóng góp'}</h1>
+            <ContextHeading className="text-2xl font-bold">{advanced ? `${projectConfig ? 'Project escrow' : 'Phase 1 Escrow'} · ${chainLabel(config.chainId)}` : 'Tiến độ và khoản đóng góp'}</ContextHeading>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Trạng thái được xác minh từ Sepolia; dữ liệu đã lưu chỉ hiển thị trong lúc đồng bộ.
             </p>
@@ -556,13 +557,13 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         <ProjectSkeleton />
       ) : snapshot && (
         <>
-          <ProjectFundingOverview state={advanced ? PROJECT_STATES[snapshot.projectState] ?? `Unknown (${snapshot.projectState})` : ['Đang huy động', 'Đang thực hiện milestone', 'Hoàn tiền contributor đã mở', 'Các milestone đã hoàn tất'][snapshot.projectState] ?? 'Chưa xác định'}
+          <div id="project-progress"><ProjectFundingOverview state={advanced ? PROJECT_STATES[snapshot.projectState] ?? `Unknown (${snapshot.projectState})` : ['Đang huy động', 'Đang thực hiện milestone', 'Hoàn tiền contributor đã mở', 'Các milestone đã hoàn tất'][snapshot.projectState] ?? 'Chưa xác định'}
             funded={token(snapshot.totalContributed)} goal={token(snapshot.fundingGoal)}
             percentage={snapshot.fundingGoal > 0n ? Number(snapshot.totalContributed * 10000n / snapshot.fundingGoal) / 100 : 0}
             milestone={advanced ? snapshot.currentMilestoneId.toString() : `${Number(snapshot.currentMilestoneId)+1} / ${snapshot.milestones.length}`} milestoneState={currentMilestone ? advanced ? MILESTONE_STATES[currentMilestone.state] ?? String(currentMilestone.state) : ['Sắp tới', 'Chờ Creator nộp bằng chứng', 'Bằng chứng đã nộp · chờ đánh giá', 'Reviewer đã duyệt', 'Bằng chứng cần sửa', 'Đã hoàn tất · đã ghi khoản giải ngân', 'Milestone không hoàn thành'][currentMilestone.state] ?? 'Chưa xác định' : '—'}
             evidence={Boolean(currentMilestone?.evidenceURI)} deadline={currentMilestone ? date(currentMilestone.reviewDeadline || currentMilestone.submissionDeadline) : date(snapshot.fundingDeadline)}
             deadlineLabel={currentMilestone ? currentMilestone.reviewDeadline ? 'Hạn review' : 'Hạn nộp bằng chứng' : 'Hạn funding'}
-            credit={token(snapshot.totalReleaseCredited)} refund={token(snapshot.remainingRefundPool)}/>
+            credit={token(snapshot.totalReleaseCredited)} refund={token(snapshot.remainingRefundPool)}/></div>
           <details className="snapshot-details"><summary className="tl-action tl-action--disclosure">{advanced ? `Snapshot block · ${snapshot.blockNumber.toString()}` : 'Thông tin kỹ thuật · xác minh tiến độ'}</summary>
             <Metric label="Snapshot block" value={snapshot.blockNumber.toString()} />
             <Metric label="Đã credit creator" value={`${token(snapshot.totalReleaseCredited)} mUSDC`} />

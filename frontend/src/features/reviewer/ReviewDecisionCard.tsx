@@ -1,3 +1,4 @@
+import {ContextProjectLink} from '../taskFlow/TaskContext';
 import {writeClipboard} from '../../utils/clipboard';
 import {resourceLink as evidenceLink} from '../../utils/resourceLink';
 import {ActionIcon} from '../../components/ui/ActionIcon';
@@ -6,7 +7,6 @@ import {StepProgress} from '../guided/Guidance';
 import {useGuidedMode} from '../guided/GuidedMode';
 import {ShieldCheck, Clock3, LockKeyhole} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import {Link} from 'react-router-dom';
 import {keccak256, toBytes, type Address} from 'viem';
 import {fetchVerifiedProjectMetadata} from '../../blockchain/registry';
 import {decisionReasons, rationale, reviewStatus, sameAddress, sameAttempt, type ProjectReviewSnapshot, type ReviewAction} from '../../blockchain/reviewModel';
@@ -50,7 +50,7 @@ export function ReviewDecisionCard({snapshot: s, account, blocked, execute, chai
   };
   return <article className="review-decision-card min-w-0 space-y-3 rounded-2xl border p-5" aria-label="Đánh giá milestone">
     {canDecide && <><StepProgress current={!ack ? 1 : !payload ? 2 : 3} total={3} label={!ack ? 'Kiểm tra bằng chứng' : !payload ? 'Nhập lý do quyết định' : 'Xem lại và xác nhận'}/><p>Bạn đã nhận nhiệm vụ. Không quyết định đúng hạn có thể bị phạt 10 mUSDC khi xử lý quá hạn. Chấp thuận hay từ chối đúng hạn đều phải dựa trên tiêu chí và bằng chứng.</p></>}<div className="review-task-eyebrow"><ShieldCheck size={16}/><span>REVIEW TASK / {reviewStatus(s)}</span></div>
-    <Link title={s.projectId} className="tl-action tl-action--secondary tl-link tl-link--action review-project-link block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</Link>
+    <ContextProjectLink title={s.projectId} className="tl-action tl-action--secondary tl-link tl-link--action review-project-link block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</ContextProjectLink>
     {metadata && <><h3 className="font-semibold">{metadata.title}</h3><p className="whitespace-pre-wrap break-words">Tiêu chí milestone đã xác minh: {metadata.criterion}</p></>}{metadataError && <p role="status">{metadataError}</p>}
     <p>Creator: <ReviewAddress address={s.creator} label="ví Creator"/></p>
     <p className="review-task-milestone">Milestone {(context.milestoneId + 1n).toString()} {advanced && `(ID ${context.milestoneId.toString()})`} · Lần đánh giá {context.attempt} / 2</p>

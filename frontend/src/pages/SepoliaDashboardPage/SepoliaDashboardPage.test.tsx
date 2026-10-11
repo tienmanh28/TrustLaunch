@@ -56,7 +56,7 @@ it('shows a creator-contributed project once in Guided while retaining portfolio
   const entry={project:{projectId:id,creator:first},state:{creator:first,reviewer:second,account:first,projectState:3,currentMilestoneId:0n,milestones:[{state:5}],creatorWithdrawable:1_000_000n,accountContribution:1_000_000n,accountRefundClaimed:false},refundClaimable:0n};
   vi.mocked(readPortfolio).mockResolvedValue({...data(),contributedTotal:1_000_000n,creatorWithdrawable:1_000_000n,created:[entry],contributed:[entry]} as never);
   await act(async()=>root.render(<MemoryRouter><GuidedModeProvider><SepoliaDashboardPage/></GuidedModeProvider></MemoryRouter>));
-  expect(document.querySelectorAll('li a[href="/sepolia/projects/'+id+'"]').length).toBe(1);
+  expect(document.querySelectorAll('li a[href="/sepolia/projects/'+id+'?from=portfolio"]').length).toBe(1);
   expect(document.body.textContent).toContain('Vai trò: Creator');expect(document.body.textContent).toContain('Rút 1 mUSDC');
   expect(document.body.textContent).toContain('Dự án khác đã góp (0)');
   expect([...document.querySelectorAll('dt')].find(node => node.textContent === 'Đã góp (lũy kế)')?.nextElementSibling?.textContent).toBe('1');

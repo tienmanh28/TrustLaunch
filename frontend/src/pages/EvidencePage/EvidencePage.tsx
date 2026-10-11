@@ -1,4 +1,6 @@
 import {RawEvidenceLink} from '../../features/evidence/RawEvidenceLink';
+import {Breadcrumbs, ContextLink} from '../../features/taskFlow/TaskContext';
+import {taskOrigin, taskOrigins, withTaskOrigin} from '../../features/taskFlow/navigation';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {isAddress} from 'viem';
 import {useEffect, useRef, useState} from 'react';
@@ -40,13 +42,20 @@ export function EvidencePage() {
   const chainText = chain && /^\d+$/.test(chain) ? chainLabel(Number(chain)) : 'Chưa có dữ liệu';
   const escrow = params.get('escrow');
   const explorer = chain === '11155111' && escrow && isAddress(escrow) ? explorerAddress(escrow) : undefined;
+  const origin = taskOrigin(params.get('origin')) ?? taskOrigin(new URLSearchParams(back.split('?')[1]?.split('#')[0]).get('from')) ?? 'projects';
+  const projectId = params.get('projectId');
+  const projectPath = projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
   return <section className="evidence-viewer" aria-labelledby="evidence-title">
+    <Breadcrumbs items={[{label: taskOrigins[origin].label, to: taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
     <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={back}><ArrowLeft size={16} aria-hidden="true"/> Quay lại dự án</Link>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>
       <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'Bytes khớp hash tham chiếu' : matches === false ? 'Nội dung không khớp hash tham chiếu' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>
       <p>Hiển thị bởi TrustLaunch. {cid ? 'Dữ liệu gốc lưu trên IPFS.' : 'Dữ liệu gốc từ nguồn bên ngoài.'} Nội dung được hiển thị nguyên văn; TrustLaunch không chỉnh sửa hoặc lưu lại bằng chứng.</p>
+      <p>Sau khi kiểm tra: quay lại ngữ cảnh dự án để xem thao tác hợp lệ. Xem bằng chứng không tự chấp nhận nhiệm vụ hoặc ghi nhận quyết định.</p>
+      <p className="evidence-viewer-context">Ngữ cảnh từ liên kết mở trang; chưa đọc lại vai trò, milestone hoặc trạng thái từ chain tại đây.</p>
+      <ContextLink to={back} className="task-primary">← Trở về ngữ cảnh dự án</ContextLink>
     </header>
-    <section className="evidence-viewer-card" aria-labelledby="evidence-metadata-title"><h2 id="evidence-metadata-title">Thông tin bằng chứng</h2><p className="evidence-viewer-context">Ngữ cảnh do trang mở bằng chứng cung cấp, không được đọc lại từ chain tại đây. Đối chiếu hash không xác nhận chất lượng nội dung hoặc quyết định của reviewer.</p>
+    <details className="evidence-viewer-card"><summary className="tl-action tl-action--disclosure">Thông tin bằng chứng · ngữ cảnh và nguồn gốc</summary><section aria-labelledby="evidence-metadata-title"><h2 id="evidence-metadata-title">Thông tin bằng chứng</h2><p className="evidence-viewer-context">Ngữ cảnh do trang mở bằng chứng cung cấp, không được đọc lại từ chain tại đây. Đối chiếu hash không xác nhận chất lượng nội dung hoặc quyết định của reviewer.</p>
       <dl className="evidence-viewer-metadata">
         <div><dt>Dự án</dt><dd>{params.get('projectTitle') || 'Chưa có tên dự án'}<CopyMetadata label="Project ID" value={params.get('projectId') ?? undefined}/></dd></div>
         <div><dt>Cột mốc</dt><dd>{milestone || 'Chưa có dữ liệu'}</dd></div>
@@ -60,10 +69,11 @@ export function EvidencePage() {
         <div><dt>Nguồn dữ liệu</dt><dd>{cid ? 'IPFS' : 'Nguồn bên ngoài'}<CopyMetadata label="URI nguồn" value={uri}/></dd></div>
       </dl>
       {params.get('source') === 'review' && <p className="evidence-viewer-context">Hash thuộc lần đánh giá được mở; URI hiện tại có thể thuộc lần nộp mới. Kiểm tra kết quả đối chiếu trước khi dùng nội dung.</p>}
+      {params.get('source') === 'proposal' && <p className="evidence-viewer-context">Hash thuộc lời mời được mở; kiểm tra nội dung đúng hash và ngữ cảnh trước khi nhận nhiệm vụ.</p>}
       {params.get('source') === 'file' && <p className="evidence-viewer-context">Bản xem trước từ biểu mẫu; chưa xác nhận đã nộp on-chain.</p>}
       <div className="evidence-viewer-actions">{href && <RawEvidenceLink uri={uri} className="tl-action tl-action--external tl-link tl-link--action tl-link--external" href={href}>{cid ? 'Mở bản gốc trên IPFS' : 'Mở bản gốc bên ngoài'} <ExternalLink size={15} aria-hidden="true"/></RawEvidenceLink>}{explorer && <a className="tl-action tl-action--external tl-link tl-link--action tl-link--external" href={explorer} target="_blank" rel="noopener noreferrer">Mở trên Etherscan <ExternalLink size={15} aria-hidden="true"/></a>}</div>
       {cid && href && <details><summary className="tl-action tl-action--disclosure">Nguồn IPFS và cổng truy cập</summary><p className="break-all">Nguồn gốc: {uri}</p><p className="break-all">Cổng truy cập: {href}</p></details>}
-    </section>
+    </section></details>
     <section className="evidence-viewer-card" aria-labelledby="evidence-content-title" aria-busy={!current}><h2 id="evidence-content-title">Nội dung bằng chứng</h2>
       {!current && <p role="status">Đang tải bản gốc…</p>}
       {current?.error && <div className="evidence-viewer-error" role="alert"><p>{current.error}</p><button type="button" onClick={() => setRetry(v => v + 1)} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>Thử lại</button></div>}
