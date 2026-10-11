@@ -53,7 +53,7 @@ export const FounderDashboardPage: React.FC = () => {
 
   if (!project) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="tl-page-surface max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold">Không tìm thấy chiến dịch Founder</h2>
         <Link to="/explore" className="tl-action tl-action--wrapper tl-link tl-link--cta">
           <Button as="span" variant="outline" className="tl-action tl-action--secondary">Về trang khám phá</Button>
@@ -136,7 +136,7 @@ export const FounderDashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="tl-page-surface founder-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back button */}
       <div>
         <Link

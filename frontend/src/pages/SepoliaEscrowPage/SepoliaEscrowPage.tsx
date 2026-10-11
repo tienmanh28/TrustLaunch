@@ -469,7 +469,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
 
   if (!config || !gateway) {
     return (
-      <main className="max-w-4xl mx-auto px-4 py-12">
+      <main className="tl-page-surface max-w-4xl mx-auto px-4 py-12">
         <ModeBanner />
         <div className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
           <h1 className="text-xl font-bold">Sepolia chưa được cấu hình</h1>
@@ -498,7 +498,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const ContextHeading = projectConfig ? 'h2' : 'h1';
 
   return (
-    <main className="escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main className="tl-page-surface escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {advanced && <ModeBanner chainId={config.chainId} />}
       {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
       <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>

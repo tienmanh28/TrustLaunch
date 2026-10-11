@@ -69,7 +69,7 @@ export function SepoliaProjectsPage() {
   }, [gateway, start, refreshVersion]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 px-4 py-10">
+    <main className="tl-page-surface discovery-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">Khám phá dự án</h1>
       {config && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
       <Link className="tl-action tl-action--secondary tl-link tl-link--action block text-sm" to="/sepolia/dashboard">Dự án của tôi →</Link>

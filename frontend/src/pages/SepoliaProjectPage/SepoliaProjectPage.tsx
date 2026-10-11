@@ -128,7 +128,7 @@ function ActiveSepoliaProjectPage() {
 
 
   return (
-    <div className="task-project-surface live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
+    <div className="tl-page-surface task-project-surface live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <ProjectContextHeader title={metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`} origin={origin} network={config ? chainLabel(config.chainId) : 'Chưa cấu hình mạng'} snapshot={currentSnapshot} verified={projectVerified && criticalReady} review={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined}/>
       <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">VERIFIABLE RESEARCH / {config ? chainLabel(config.chainId) : 'ON-CHAIN'}</div>

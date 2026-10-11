@@ -45,7 +45,7 @@ export function EvidencePage() {
   const origin = taskOrigin(params.get('origin')) ?? taskOrigin(new URLSearchParams(back.split('?')[1]?.split('#')[0]).get('from')) ?? 'projects';
   const projectId = params.get('projectId');
   const projectPath = projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
-  return <section className="evidence-viewer" aria-labelledby="evidence-title">
+  return <section className="tl-page-surface evidence-viewer" aria-labelledby="evidence-title">
     <Breadcrumbs items={[{label: taskOrigins[origin].label, to: taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
     <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={back}><ArrowLeft size={16} aria-hidden="true"/> Quay lại dự án</Link>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>

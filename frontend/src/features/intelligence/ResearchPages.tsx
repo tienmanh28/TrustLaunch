@@ -31,7 +31,7 @@ export function ResearchPage() {
       ).includes(normalize(query.trim())),
   );
   return (
-    <div className="bi-page">
+    <div className="tl-page-surface bi-page">
       <header className="bi-hero">
         <span className="bi-eyebrow">
           THƯ VIỆN NGHIÊN CỨU · KHÔNG CẦN KẾT NỐI VÍ
@@ -158,13 +158,13 @@ export function ResearchDetailPage() {
   const c = getCase(caseId ?? "");
   if (!c)
     return (
-      <div className="bi-page">
+      <div className="tl-page-surface bi-page">
         <h1>Không tìm thấy nghiên cứu</h1>
         <Link to="/research">Quay lại thư viện</Link>
       </div>
     );
   return (
-    <div className="bi-page">
+    <div className="tl-page-surface bi-page">
       <Link to="/research">← Nghiên cứu kinh doanh</Link>
       <header className="bi-hero">
         <span className="bi-eyebrow">

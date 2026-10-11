@@ -28,7 +28,7 @@ export function SepoliaReviewerPage() {
   const [copy, setCopy] = useState('');
   const {wallet, snapshot, tx} = state;
   const account = wallet?.account;
-  return <main className="reviewer-workspace mx-auto max-w-6xl space-y-5 px-4 py-8 text-slate-800 dark:text-slate-100">
+  return <main className="tl-page-surface reviewer-workspace mx-auto max-w-6xl space-y-5 px-4 py-8 text-slate-800 dark:text-slate-100">
     <h1 className="text-2xl font-bold">Nhiệm vụ Reviewer</h1><BeginnerGlossary/>
     <details><summary className="tl-action tl-action--disclosure">Hiểu nhiệm vụ, bảo đảm và rủi ro quá hạn</summary><section className="guided-card" aria-label="Hướng dẫn reviewer"><h2>Nhận nhiệm vụ → kiểm tra bằng chứng → quyết định đúng hạn</h2><p>Creator chọn và mời ví reviewer; hệ thống không chứng minh vì sao ví được chọn hoặc chất lượng của reviewer. Lời mời chưa khóa bảo đảm. Khi nhận, 100 mUSDC bị khóa; không phản hồi đúng hạn có thể bị phạt 10 mUSDC.</p><p>Quyết định hợp lệ ghi có thưởng; nhận thưởng về ví cần giao dịch riêng. Đọc tiêu chí, bằng chứng và hạn trước khi nhận.</p><BeginnerTooltip term="Reviewer"/><BeginnerTooltip term="Collateral"/><BeginnerTooltip term="Slash"/><BeginnerTooltip term="Reward"/></section></details>
     {!advanced && state.loading && <DataStateGuide state="loading"/>}{!advanced && state.stale && !state.loading && snapshot && <DataStateGuide state="stale"/>}{!advanced && state.error && <DataStateGuide state="error" detail={recoveryMessage(state.error)} onRetry={() => void state.refresh()}/>}

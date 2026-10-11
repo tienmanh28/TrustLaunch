@@ -4,7 +4,7 @@
   padding: 32px clamp(16px, 3vw, 40px);
   display: grid;
   gap: 24px;
-  color: var(--text-primary, #e2e8f0);
+  color: var(--tl-ink);
 }
 .bi-demo {
   display: grid;
@@ -36,49 +36,49 @@
   font-size: 15px;
   line-height: 1.8;
   margin: 10px 0;
-  color: #aebdd2;
+  color: var(--tl-muted);
 }
 .bi-hero {
-  border: 1px solid #3b3c66;
+  border: 1px solid var(--tl-accent-border);
   border-radius: 24px;
   padding: clamp(24px, 4vw, 44px);
-  background: linear-gradient(120deg, #1e2140, #111c30);
+  background: var(--tl-section-fill);
   overflow: hidden;
 }
 .bi-eyebrow {
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.09em;
-  color: #b4abed;
+  color: var(--tl-accent-hover);
 }
 .bi-panel {
-  border: 1px solid #2b364b;
+  border: 1px solid var(--tl-border);
   border-radius: 20px;
-  background: #121e30;
+  background: var(--tl-card-fill);
   padding: clamp(18px, 3vw, 28px);
   min-width: 0;
 }
 .bi-page a,
 .bi-demo a {
-  color: #bbb3ff;
+  color: var(--tl-accent);
   text-decoration: underline;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
 }
 .bi-page a:hover,
 .bi-demo a:hover {
-  color: #ddd8ff;
+  color: var(--tl-accent-hover);
 }
 .bi-page :is(a, input, select, summary):focus-visible,
 .bi-demo :is(a, summary):focus-visible {
-  outline: 2px solid #a6b7ff;
+  outline: 2px solid var(--tl-accent);
   outline-offset: 4px;
 }
 .bi-notice {
-  border: 1px solid #445277;
+  border: 1px solid var(--tl-accent-border);
   border-radius: 16px;
   padding: 18px;
-  background: #1d2940;
+  background: var(--tl-info-surface);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -91,26 +91,26 @@
 }
 .bi-badge {
   display: inline-block;
-  border: 1px solid #475778;
+  border: 1px solid var(--tl-accent-border);
   border-radius: 99px;
   font-size: 11px;
   padding: 4px 10px;
-  color: #c7d2e6;
+  color: var(--tl-muted);
   line-height: 1.5;
   vertical-align: middle;
   max-width: 100%;
 }
 .bi-real_reported {
-  color: #a6e7ce;
-  border-color: #31665a;
+  color: #047857;
+  border-color: #a7d8c8;
 }
 .bi-real_calculated {
-  color: #bdc9ff;
-  border-color: #4c5998;
+  color: var(--tl-accent-hover);
+  border-color: var(--tl-accent-border);
 }
 .bi-unverified {
-  color: #f0d099;
-  border-color: #746144;
+  color: #92400e;
+  border-color: #ebce91;
 }
 .bi-grid {
   display: grid;
@@ -130,10 +130,10 @@
 }
 .bi-controls :is(input, select) {
   width: 100%;
-  border: 1px solid #53617a;
+  border: 1px solid var(--tl-accent-border);
   border-radius: 10px;
-  background: #0e1726;
-  color: #e2e8f0;
+  background: var(--tl-card-fill);
+  color: var(--tl-ink);
   padding: 12px;
   font: inherit;
 }
@@ -148,18 +148,18 @@
 .bi-card-kpi {
   display: grid;
   gap: 6px;
-  border-block: 1px solid #324057;
+  border-block: 1px solid var(--tl-border);
   padding: 16px 0;
   font-size: 13px;
 }
 .bi-card-kpi strong {
   font-size: 24px;
-  color: #ddd8ff;
+  color: var(--tl-accent-hover);
 }
 .bi-panel small,
 .bi-metric small {
   font-size: 12px;
-  color: #a4b1c6;
+  color: var(--tl-muted);
   line-height: 1.6;
   display: block;
 }
@@ -174,20 +174,20 @@
   scroll-margin-top: 100px;
 }
 .bi-metric {
-  background: #18243a;
+  background: var(--tl-card-fill);
   padding: 18px;
-  border: 1px solid #35425b;
+  border: 1px solid var(--tl-border);
   border-radius: 16px;
   min-width: 0;
 }
 .bi-metric .bi-metric-value {
   font-size: 20px;
   font-weight: 700;
-  color: #e1defb;
+  color: var(--tl-ink);
   line-height: 1.5;
 }
 .bi-disclosure {
-  border-top: 1px solid #35425b;
+  border-top: 1px solid var(--tl-border);
   padding: 14px 0;
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -220,11 +220,11 @@
 }
 .bi-panel dt {
   font-weight: 650;
-  color: #d9e1f2;
+  color: var(--tl-ink);
   margin-top: 12px;
 }
 .bi-panel dd {
-  color: #aebdd2;
+  color: var(--tl-muted);
   margin: 4px 0 10px;
 }
 .bi-knowledge {
@@ -240,7 +240,7 @@
   list-style: none;
 }
 .bi-flow li {
-  background: #20314a;
+  background: var(--tl-card-fill);
   border-radius: 14px;
   padding: 18px;
   font-size: 14px;
@@ -248,12 +248,12 @@
 }
 .bi-flow li span {
   display: block;
-  color: #b8b0ff;
+  color: var(--tl-accent);
   font-size: 20px;
   margin-bottom: 8px;
 }
 .bi-timeline {
-  border-left: 2px solid #60578d;
+  border-left: 2px solid var(--tl-accent-border);
   padding-left: 24px;
   list-style: none;
 }
@@ -262,7 +262,7 @@
 }
 .bi-timeline time {
   font-size: 12px;
-  color: #b7b2e6;
+  color: var(--tl-accent-hover);
 }
 .bi-link-grid {
   display: grid;
@@ -279,12 +279,12 @@
   font-size: 12px;
 }
 .bi-chart-row > div {
-  background: #1f2d45;
+  background: var(--tl-accent-soft);
   border-radius: 6px;
 }
 .bi-chart-bar {
   height: 24px;
-  background: linear-gradient(90deg, #7772d3, #6495c7);
+  background: linear-gradient(90deg, var(--tl-accent), #298fd9);
   border-radius: 6px;
 }
 .bi-chart-row strong {
@@ -306,11 +306,11 @@
   text-align: left;
   font-size: 12px;
   padding-bottom: 12px;
-  color: #b4bfd1;
+  color: var(--tl-muted);
 }
 .bi-table-wrap :is(th, td) {
   padding: 14px;
-  border-bottom: 1px solid #3a4760;
+  border-bottom: 1px solid var(--tl-border);
   text-align: left;
   vertical-align: top;
   line-height: 1.6;
@@ -322,7 +322,7 @@
   display: grid;
   gap: 8px;
   font-size: 13px;
-  color: #e3c897;
+  color: #92400e;
   margin: 18px 0;
 }
 @media (max-width: 600px) {
@@ -346,11 +346,21 @@
     width: fit-content;
   }
 }
-/* The current app shell is light; research cards retain their own dark palette. */
+/* Research and demo economics share the app’s light content hierarchy. */
 .bi-demo {
-  color: #e2e8f0;
+  color: var(--tl-ink);
 }
 .bi-panel :is(h2, h3, summary),
 .bi-notice strong {
-  color: #e2e8f0;
+  color: var(--tl-ink);
 }
+
+.bi-panel, .bi-metric { box-shadow: var(--tl-panel-shadow); }
+.bi-badge { background: var(--tl-info-surface); }
+.bi-real_reported { background: #edf9f4; }
+.bi-unverified { background: #fffbeb; }
+.bi-table-wrap table { background: var(--tl-card-fill); }
+.bi-table-wrap th { background: var(--tl-blue-soft); color: var(--tl-ink); }
+.bi-controls :is(input, select) { min-height: 44px; }
+.bi-disclosure summary { min-height: 44px; }
+.bi-flow li { border: 1px solid var(--tl-border); }

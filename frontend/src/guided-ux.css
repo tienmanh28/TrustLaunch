@@ -7,7 +7,7 @@
 .action-explanation dl { display: grid; gap: 14px; }
 .action-explanation dt { font-weight: 700; margin-bottom: 4px; }
 .action-explanation dd { margin: 0; line-height: 1.6; }
-.step-progress progress { width: 100%; height: 10px; accent-color: #0f766e; }
+.step-progress progress { width: 100%; height: 10px; accent-color: var(--tl-accent); }
 .step-progress p:first-child { font-weight: 700; }
 .advanced-details, .beginner-tooltip, .beginner-glossary { min-width: 0; margin-block: 10px; }
 .advanced-details summary, .beginner-tooltip summary, .beginner-glossary summary { cursor: pointer; padding-block: 8px; font-weight: 600; }
@@ -67,3 +67,8 @@ main :where(table) { width: 100%; }
 [data-header-popover][open] {z-index:60;}
 [data-header-popover][open]::details-content {opacity:1;}
 @media(prefers-reduced-motion:reduce) {[data-header-popover]::details-content {transition:none;}}
+
+.step-progress progress { appearance: none; height: 8px; border: 0; border-radius: 999px; overflow: hidden; background: var(--tl-accent-soft); }
+.step-progress progress::-webkit-progress-bar { background: var(--tl-accent-soft); border-radius: 999px; }
+.step-progress progress::-webkit-progress-value { background: var(--tl-accent); border-radius: 999px; }
+.step-progress progress::-moz-progress-bar { background: var(--tl-accent); border-radius: 999px; }

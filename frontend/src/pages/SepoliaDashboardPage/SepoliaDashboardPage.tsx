@@ -46,7 +46,7 @@ export function SepoliaDashboardPage() {
     return () => { ++generation.current; unwatch?.(); };
   }, [gateway, revision]);
   const disconnected = /Tab không có ví EIP-1193|Chưa có account được cấp quyền/.test(error);
-  return <main className="mx-auto max-w-4xl space-y-5 px-4 py-10">
+  return <main className="tl-page-surface dashboard-workspace mx-auto max-w-4xl space-y-5 px-4 py-10">
     <h1 className="text-2xl font-bold">Dự án của tôi</h1>
     <Link className="text-teal-700 underline" to="/sepolia/reviewer">Nhiệm vụ Reviewer</Link>
     <p>Theo dõi dự án bạn tạo hoặc đóng góp, khoản có thể nhận và bước tiếp theo.</p>

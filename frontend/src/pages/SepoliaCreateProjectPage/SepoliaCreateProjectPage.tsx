@@ -209,9 +209,9 @@ export function SepoliaCreateProjectPage() {
     finally { setBusy(false); }
   };
 
-  if (!config) return <main className="mx-auto max-w-3xl px-4 py-10"><h1 className="text-2xl font-bold">Tạo dự án gọi vốn</h1><BeginnerGlossary/><p className="mt-4">Registry chưa được cấu hình. Cần deployment thật trước khi tạo dự án.</p></main>;
+  if (!config) return <main className="tl-page-surface mx-auto max-w-3xl px-4 py-10"><h1 className="text-2xl font-bold">Tạo dự án gọi vốn</h1><BeginnerGlossary/><p className="mt-4">Registry chưa được cấu hình. Cần deployment thật trước khi tạo dự án.</p></main>;
 
-  return <main className="creation-workspace mx-auto max-w-3xl min-w-0 space-y-5 break-words px-4 py-10">
+  return <main className="tl-page-surface creation-workspace mx-auto max-w-3xl min-w-0 space-y-5 break-words px-4 py-10">
     <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
     <h1 className="text-2xl font-bold">Tạo dự án gọi vốn</h1>
     <p>Thiết lập mục tiêu, milestone và người xác minh. Khoản đóng góp được giữ trong escrow và xử lý theo milestone.</p>

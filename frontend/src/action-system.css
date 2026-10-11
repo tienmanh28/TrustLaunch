@@ -14,20 +14,28 @@
 .tl-action {text-decoration:none;transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease;}
 .tl-action:is(.tl-action--utility,.tl-action--secondary,.tl-action--wallet,.tl-action--external,.tl-action--destructive) {
   display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;padding:9px 13px;
-  border:1px solid var(--tl-accent-border);border-radius:var(--tl-action-radius-secondary);background:var(--tl-accent-soft);color:var(--tl-accent-hover);
+  border:1px solid var(--tl-accent-border);border-radius:var(--tl-action-radius-secondary);background:var(--tl-card-fill);color:var(--tl-accent-hover);
   box-shadow:var(--tl-action-shadow-secondary);font:600 12px/1.5 var(--font-sans);text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
 }
 .tl-action.tl-action--utility {border-radius:var(--tl-action-radius-utility);padding:8px 11px;box-shadow:var(--tl-action-shadow-utility);background:var(--tl-glass);}
 .tl-action.tl-action--wallet {background:var(--tl-blue-soft);border-color:var(--tl-accent-border);}
 .tl-action.tl-action--destructive,.ui-button.ui-button-destructive {background:var(--tl-action-danger-surface);border:1px solid var(--tl-action-danger-border);color:var(--tl-action-danger-ink);box-shadow:var(--tl-action-shadow-utility);border-radius:var(--tl-action-radius-secondary);text-decoration:none;}
 .tl-action:is(.tl-action--utility,.tl-action--secondary,.tl-action--wallet,.tl-action--external):visited {color:var(--tl-accent-hover);}
-.tl-action:is(.tl-action--utility,.tl-action--secondary,.tl-action--wallet,.tl-action--external):not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-blue-soft);border-color:var(--tl-accent);box-shadow:var(--tl-action-shadow-hover);text-decoration:none;}
-.tl-action.tl-action--destructive:not(:disabled):not([aria-disabled=true]):hover,.ui-button.ui-button-destructive:not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-action-danger-hover);border-color:var(--tl-action-danger-ink);color:var(--tl-action-danger-ink);box-shadow:var(--tl-action-shadow-hover);}
+@media (hover: hover) and (pointer: fine) {
+  .tl-action:is(.tl-action--utility,.tl-action--secondary,.tl-action--wallet,.tl-action--external):not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-box-surface-medium);border-color:var(--tl-accent);box-shadow:var(--tl-action-shadow-hover);text-decoration:none;}
+}
+@media (hover: hover) and (pointer: fine) {
+  .tl-action.tl-action--destructive:not(:disabled):not([aria-disabled=true]):hover,.ui-button.ui-button-destructive:not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-action-danger-hover);border-color:var(--tl-action-danger-ink);color:var(--tl-action-danger-ink);box-shadow:var(--tl-action-shadow-hover);}
+}
 .tl-action.tl-action--primary {min-height:44px;border-radius:var(--tl-action-radius-primary);text-decoration:none;white-space:normal;}
 .tl-action.tl-action--inline {background:transparent;box-shadow:none;}
-.tl-action.tl-action--inline:hover {text-decoration:underline;text-underline-offset:4px;}
+@media (hover: hover) and (pointer: fine) {
+  .tl-action.tl-action--inline:hover {text-decoration:underline;text-underline-offset:4px;}
+}
 .tl-action.tl-action--disclosure {min-height:44px;padding:10px 12px;border:1px solid var(--tl-border);border-radius:var(--tl-action-radius-utility);background:var(--tl-glass);color:var(--tl-muted);font-size:12px;font-weight:600;line-height:1.6;cursor:pointer;overflow-wrap:anywhere;}
-.tl-action.tl-action--disclosure:hover {background:var(--tl-blue-soft);border-color:var(--tl-accent-border);}
+@media (hover: hover) and (pointer: fine) {
+  .tl-action.tl-action--disclosure:hover {background:var(--tl-blue-soft);border-color:var(--tl-accent-border);}
+}
 .tl-action.tl-action--navigation:is(button,summary) {min-height:44px;}
 .tl-action:focus-visible {outline:3px solid var(--tl-accent);outline-offset:3px;}
 .tl-action svg,.tl-action-icon {display:inline-block;flex-shrink:0;vertical-align:-2px;}
@@ -36,8 +44,10 @@
 .tl-action--copy.registry-copy {min-width:44px;min-height:44px;}
 /* Retain the existing primary hierarchy; unify shared Button geometry. */
 .ui-button.tl-action {height:auto;min-height:44px;border-radius:var(--tl-action-radius-primary);white-space:normal;}
-.ui-button:is(.ui-button-outline,.ui-button-subtle,.ui-button-ghost,.ui-button-secondary) {background:var(--tl-accent-soft);color:var(--tl-accent-hover);border:1px solid var(--tl-accent-border);box-shadow:var(--tl-action-shadow-secondary);border-radius:var(--tl-action-radius-secondary);}
-.ui-button:is(.ui-button-outline,.ui-button-subtle,.ui-button-ghost,.ui-button-secondary):not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-blue-soft);border-color:var(--tl-accent);box-shadow:var(--tl-action-shadow-hover);}
+.ui-button:is(.ui-button-outline,.ui-button-subtle,.ui-button-ghost,.ui-button-secondary) {background:var(--tl-card-fill);color:var(--tl-accent-hover);border:1px solid var(--tl-accent-border);box-shadow:var(--tl-action-shadow-secondary);border-radius:var(--tl-action-radius-secondary);}
+@media (hover: hover) and (pointer: fine) {
+  .ui-button:is(.ui-button-outline,.ui-button-subtle,.ui-button-ghost,.ui-button-secondary):not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-box-surface-medium);border-color:var(--tl-accent);box-shadow:var(--tl-action-shadow-hover);}
+}
 .ui-button-label {min-width:0;white-space:normal;overflow-wrap:anywhere;}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   .tl-action:is(.tl-action--utility,.tl-action--secondary,.tl-action--external,.tl-action--destructive):not(:disabled):not([aria-disabled=true]):hover {transform:translateY(-1px);}
@@ -49,3 +59,9 @@
 
 /* Explicit disabled state wins over all action-role and shared Button surfaces. */
 .tl-action:is(button:disabled,[aria-disabled="true"]) {opacity:.45;cursor:not-allowed;box-shadow:none;transform:none;}
+
+.ui-button.ui-button-ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.ui-button.ui-button-primary, .tl-action.tl-action--primary:not(.ui-button-destructive):not(.tl-action--wrapper) { background: var(--tl-accent); color: white; }
+@media (hover: hover) and (pointer: fine) {
+  .tl-action.tl-action--primary:not(.ui-button-destructive):not(.tl-action--wrapper):not(:disabled):not([aria-disabled="true"]):hover { background: var(--tl-accent-hover); }
+}

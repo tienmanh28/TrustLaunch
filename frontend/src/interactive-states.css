@@ -22,25 +22,11 @@
   --tl-box-active-surface: var(--tl-box-surface-strong);
   --tl-box-active-shadow: var(--tl-interaction-lift);
   --tl-box-active-border: var(--tl-interaction-border);
-  --tl-box-lift: -6px;
-}
-.workspace .home-role-card { --tl-box-lift: -5px; }
-.workspace :is(.home-steps > li, .flow-stage) {
-  --tl-box-active-surface: var(--tl-box-surface-medium);
-  --tl-box-active-shadow: var(--tl-box-shadow-medium);
-  --tl-box-active-border: rgb(var(--tl-accent-rgb) / .55);
   --tl-box-lift: -3px;
 }
-.workspace :is(.home-benefit-grid > div, .home-trust-concept) {
-  --tl-box-active-surface: var(--tl-box-surface-light);
-  --tl-box-active-shadow: var(--tl-box-shadow-light);
-  --tl-box-active-border: rgb(var(--tl-accent-rgb) / .45);
-  --tl-box-lift: -2px;
-}
-
+.workspace .home-role-card { --tl-box-lift: -3px; }
 /* Homepage context wins over its existing themed fills without changing padding/radius. */
-.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card),
-.workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage) {
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card) {
   box-shadow: var(--tl-interaction-rest);
   transition: transform var(--tl-interaction-duration) var(--tl-interaction-ease),
     background-color var(--tl-interaction-duration) ease,
@@ -48,10 +34,12 @@
     box-shadow var(--tl-interaction-duration) ease;
 }
 
-.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):focus-within,
-.workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):where(:not([aria-disabled="true"]):not([data-disabled="true"])):focus-within {
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):focus-within {
   background: var(--tl-box-active-surface);
   --tl-muted: var(--tl-box-active-muted);
+  --tl-accent: var(--tl-accent-hover);
+  --color-teal-600: var(--tl-accent-hover);
+  --color-teal-700: var(--tl-accent-hover);
   --color-slate-400: var(--tl-box-active-muted);
   --color-slate-500: var(--tl-box-active-muted);
   --color-slate-600: var(--tl-box-active-muted);
@@ -61,7 +49,7 @@
 
 /* Research discovery cards use the same light surfaces as the other card families. */
 .workspace .bi-company-card {
-  background: var(--tl-surface);
+  background: var(--tl-card-fill);
   border-color: var(--tl-border);
   color: var(--tl-ink);
 }
@@ -119,10 +107,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover,
-  .workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover {
     background: var(--tl-box-active-surface);
     --tl-muted: var(--tl-box-active-muted);
+  --tl-accent: var(--tl-accent-hover);
+  --color-teal-600: var(--tl-accent-hover);
+  --color-teal-700: var(--tl-accent-hover);
     --color-slate-400: var(--tl-box-active-muted);
     --color-slate-500: var(--tl-box-active-muted);
     --color-slate-600: var(--tl-box-active-muted);
@@ -157,7 +147,7 @@
   .workspace .bi-company-card:where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover .bi-eyebrow { color: var(--tl-accent-hover); }
   .workspace .registry-card:where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover .registry-card-badges span { background: #d9ecff; }
 
-  .workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover {
+  .workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]):where(:not([aria-disabled="true"]):not([data-disabled="true"])):has(:is(a[href], button:not(:disabled), summary)):hover {
     border-inline-color: var(--tl-interaction-border);
     border-bottom-color: var(--tl-interaction-border);
     background: var(--tl-box-surface-workflow);
@@ -166,8 +156,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover,
-  .workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover {
     transform: translateY(var(--tl-box-lift));
   }
 
@@ -222,17 +211,7 @@
     background: var(--tl-accent);
     color: white;
   }
-  .workspace .home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .flow-stage):where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover > svg,
-  .workspace .home-beginner-first .home-steps > li:where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover .home-step-icon > svg,
-  .workspace .home-beginner-first .flow-stage:where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover .flow-node {
-    background: var(--tl-accent-border);
-    color: var(--tl-accent-hover);
-  }
-  .workspace .home-beginner-first .home-steps > li:where(:not([aria-disabled="true"]):not([data-disabled="true"])):hover .home-step-icon span {
-    background: var(--tl-accent);
-    border-color: var(--tl-accent);
-    color: white;
-  }
+
 }
 
 /* Action cards compress only when their native link/button is held. */
@@ -240,6 +219,9 @@
   transform: none;
   background: var(--tl-box-active-surface);
   --tl-muted: var(--tl-box-active-muted);
+  --tl-accent: var(--tl-accent-hover);
+  --color-teal-600: var(--tl-accent-hover);
+  --color-teal-700: var(--tl-accent-hover);
   --color-slate-400: var(--tl-box-active-muted);
   --color-slate-500: var(--tl-box-active-muted);
   --color-slate-600: var(--tl-box-active-muted);
@@ -258,21 +240,19 @@
 
 .workspace :is(.task-attention-summary, article[aria-label="Lời mời review"]):has(:is(a, button):not(:disabled):not([aria-disabled="true"]):active) { transform: none; }
 
-/* Informational tiles keep their default cursor and never acquire click/tab behavior. */
-.workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):where(:not([aria-disabled="true"]):not([data-disabled="true"])):active {
-  background: var(--tl-box-active-surface);
-  --tl-muted: var(--tl-box-active-muted);
-  --color-slate-400: var(--tl-box-active-muted);
-  --color-slate-500: var(--tl-box-active-muted);
-  --color-slate-600: var(--tl-box-active-muted);
-  transform: none;
-  box-shadow: var(--tl-interaction-pressed);
+/* Static explanatory tiles remain calm and are never focusable or pressed actions. */
+@media (hover: hover) and (pointer: fine) {
+  .workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):hover {
+    background: var(--tl-info-surface);
+    border-color: var(--tl-accent-border);
+    box-shadow: var(--tl-panel-shadow);
+    transform: none;
+  }
 }
 
 /* An explicitly disabled card cannot inherit activation from its descendants. */
-.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):is([aria-disabled="true"], [data-disabled="true"]),
-.workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage):is([aria-disabled="true"], [data-disabled="true"]) {
-  background: var(--tl-surface);
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card, .home-featured .registry-card):is([aria-disabled="true"], [data-disabled="true"]):is([aria-disabled="true"], [data-disabled="true"]) {
+  background: var(--tl-card-fill);
   border-color: var(--tl-border);
   box-shadow: none;
   transform: none;
@@ -285,6 +265,7 @@
 }
 
 @media (hover: none), (pointer: coarse) {
+  .workspace .ui-button:hover { transform: none; }
   /* Native tap feedback stays visible when touch browsers defer :active until release. */
   .workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child):not(:disabled):not([aria-disabled="true"]):not(.tl-action--navigation) {
     -webkit-tap-highlight-color: rgb(var(--tl-accent-rgb) / .20);

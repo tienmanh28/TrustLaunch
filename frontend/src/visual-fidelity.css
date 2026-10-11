@@ -23,7 +23,11 @@
   --tl-gap: 16px;
   --tl-sidebar-width: 252px;
   --tl-header-height: 78px;
-  --tl-panel-shadow: 0 4px 16px #335ba608;
+  --tl-panel-shadow: 0 4px 16px #335ba60d;
+  --tl-canvas-fill: #eaf5ff;
+  --tl-section-fill: radial-gradient(ellipse at 100% 0%, #bdeaff80, transparent 58%), linear-gradient(135deg, #dceeff, #e7f5ff 55%, #d8eeff);
+  --tl-card-fill: #fff;
+  --tl-radius-section: 24px;
   --tl-button-shadow: 0 6px 16px var(--tl-button-shadow-color);
   --text-page-title: clamp(1.6rem, 2.5vw, 2.25rem);
   --tl-hero-fill: radial-gradient(ellipse at 70% 40%, #d9e5ffb0, transparent 65%), linear-gradient(110deg, #f2faff, #e4f1ff);
@@ -31,8 +35,8 @@
   --color-teal-600: var(--tl-accent);
   --color-teal-700: var(--tl-accent-hover);
 }
-body { background: var(--tl-glass); }
-.app-shell { padding-left: var(--tl-sidebar-width); color: var(--tl-ink); background: radial-gradient(ellipse at top right, var(--tl-blue-soft), transparent 65%), var(--tl-glass); }
+body { background: var(--tl-canvas-fill); }
+.app-shell { padding-left: var(--tl-sidebar-width); color: var(--tl-ink); background: radial-gradient(ellipse at top right, #cbeaff, transparent 65%), var(--tl-canvas-fill); }
 .app-sidebar { width: var(--tl-sidebar-width); padding: 28px 19px 20px; background: var(--tl-navy); }
 .sidebar-brand { gap: 14px; font-size: 22px; padding: 0 12px; }
 .sidebar-brand img { width: 40px; height: 40px; }
@@ -221,7 +225,7 @@ body { background: var(--tl-glass); }
 /* Homepage theme reconciliation: retain the recovered RC hierarchy and tokens. */
 :root {
   --tl-footer-fill: linear-gradient(180deg, var(--tl-glass), var(--tl-blue-soft));
-  --tl-home-card-fill: linear-gradient(135deg, var(--tl-glass), var(--tl-blue-soft));
+  --tl-home-card-fill: var(--tl-card-fill);
 }
 .home-workspace.home-beginner-first { --home-space: 24px; padding-bottom: 20px; }
 .home-workspace.home-beginner-first .home-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
@@ -275,3 +279,66 @@ body { background: var(--tl-glass); }
 @media (prefers-reduced-motion: reduce) { .home-workspace.home-beginner-first .home-benefit-grid > div { transition: none; } }
 
 /* Preserved checkpoint accessibility, historical provenance and shared-review context. */
+
+/* Authoritative surface hierarchy: structural blue, white content, native blue interaction.
+   These named roles deliberately exclude semantic warning/error/success panels. */
+.workspace { background: linear-gradient(180deg, #dceeff80, transparent 70%); --color-slate-400: var(--tl-muted); --color-slate-500: var(--tl-muted); --color-slate-600: var(--tl-muted); }
+.workspace .tl-page-surface {
+  background: var(--tl-section-fill);
+  border-radius: var(--tl-radius-section);
+  min-width: 0;
+}
+/* Embedded escrow workflows share the project canvas; avoid nested page decoration. */
+.live-project-workspace > .tl-page-surface { background: transparent; border-radius: 0; }
+.workspace .home-workspace.home-beginner-first :is(.home-projects-section, .home-how-section, .home-roles-section, .home-why-section, .home-final-section) {
+  background: var(--tl-section-fill);
+  border: 1px solid #bedbf4;
+  border-radius: var(--tl-radius-section);
+  padding: clamp(18px, 2.4vw, 28px);
+}
+.workspace .home-workspace.home-beginner-first .home-featured.home-panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.workspace :is(.project-card, .registry-card, .home-role-card, .product-card, .funding-overview, .evidence-card, .evidence-viewer-card, .project-overview, .review-decision-card) {
+  background: var(--tl-card-fill);
+  border-color: var(--tl-border);
+  box-shadow: var(--tl-panel-shadow);
+}
+.workspace .home-workspace.home-beginner-first :is(.home-steps > li, .home-benefit-grid > div, .home-trust-concept, .flow-stage) { background: var(--tl-card-fill); }
+.workspace :is(.reviewer-wallet-context, .task-history-section, .registry-empty, .tl-empty-surface) {
+  background: var(--tl-section-fill);
+  border-color: var(--tl-accent-border);
+}
+.workspace .registry-technical-panel { background: var(--tl-card-fill); border: 1px solid var(--tl-border); }
+.workspace :is(.registry-card-fields, .review-integrity-value, .evidence-technical) { background: var(--tl-card-fill); }
+.workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select) {
+  min-height: 44px;
+  background: var(--tl-card-fill);
+  border-color: var(--tl-accent-border);
+  border-radius: var(--tl-button-radius);
+  color: var(--tl-ink);
+  transform: none;
+}
+.workspace :is(input, textarea, select):focus-visible { outline: 3px solid var(--tl-accent); outline-offset: 2px; }
+.workspace :is(input, textarea, select)[aria-invalid="true"] { border-color: #e11d48; }
+.workspace :is(input, textarea, select)[aria-invalid="true"]:focus { outline-color: #e11d48; }
+.workspace :is(input, textarea, select):disabled { cursor: not-allowed; }
+.workspace [role="tablist"] { background: var(--tl-card-fill); border-radius: var(--tl-button-radius); padding: 4px; }
+.workspace [role="tab"] { min-height: 44px; border-radius: 8px; }
+.workspace [role="tab"][aria-selected="true"] { background: var(--tl-accent-soft); border-color: var(--tl-accent); color: var(--tl-accent-hover); }
+.workspace table { background: var(--tl-card-fill); }
+.workspace thead { background: var(--tl-blue-soft); color: var(--tl-ink); }
+.workspace :is(th, td) { border-color: var(--tl-border); }
+.tl-modal-surface { background: var(--tl-card-fill); border-color: var(--tl-accent-border); box-shadow: 0 24px 72px #0b1c4933; }
+@media (max-width: 600px) {
+  .workspace .tl-page-surface { border-radius: 18px; }
+  .workspace .home-workspace.home-beginner-first :is(.home-projects-section, .home-how-section, .home-roles-section, .home-why-section, .home-final-section) { padding: 16px; border-radius: 18px; }
+}
+
+.workspace .task-attention-summary { background: var(--tl-card-fill); }
+
+.workspace .project-card .project-milestone-summary { color: var(--tl-muted); }
+.workspace :is(.funding-state, .funding-total > span, .funding-summary-grid small, .funding-summary-grid span, .review-overview-strip small, .snapshot-details, .evidence-label) { color: var(--tl-muted); }

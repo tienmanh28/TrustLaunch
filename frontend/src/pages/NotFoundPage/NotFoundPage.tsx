@@ -5,7 +5,7 @@ import { Compass, Home, ShieldAlert } from 'lucide-react';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4 py-16 text-center">
+    <div className="tl-page-surface min-h-[60vh] flex items-center justify-center px-4 py-16 text-center">
       <div className="max-w-md mx-auto space-y-5">
         <div className="w-16 h-16 rounded-2xl bg-teal-50 dark:bg-teal-950 flex items-center justify-center text-teal-600 mx-auto">
           <ShieldAlert className="w-8 h-8" />

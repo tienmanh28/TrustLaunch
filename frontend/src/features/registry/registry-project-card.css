@@ -5,21 +5,21 @@
 .registry-card-badges span { border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; background: var(--tl-accent-soft); color: var(--tl-accent-hover); }
 .registry-card-badges .registry-network-badge { background: #e9f5ff; color: #23658c; }
 .registry-card h3 { font-family: var(--font-sans); font-size: 21px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-.registry-card header p { margin: 6px 0 22px; font-size: 13px; color: #657394; }
-.registry-value-label { display: block; color: #52617f; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+.registry-card header p { margin: 6px 0 22px; font-size: 13px; color: var(--tl-muted); }
+.registry-value-label { display: block; color: var(--tl-muted); font-size: 12px; font-weight: 500; margin-bottom: 4px; }
 .registry-value-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .registry-value-row code { font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
 .registry-value-actions { display: flex; flex-shrink: 0; gap: 2px; }
-.registry-copy { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; border-radius: 10px; color: #657394; cursor: pointer; }
+.registry-copy { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--tl-muted); cursor: pointer; }
 .registry-copy:hover { color: var(--tl-accent-hover); background: var(--tl-accent-soft); }
 .registry-card-fields { margin: 18px 0 22px; padding: 0 16px; background: #f7faff; border: 1px solid #e1e8f4; border-radius: 16px; }
 .registry-card-fields .registry-value-block { padding: 12px 0; }
 .registry-card-fields .registry-value-block + .registry-value-block { border-top: 1px solid #e1e8f4; }
-.registry-metadata-kind { display: block; font-size: 11px; color: #657394; }
+.registry-metadata-kind { display: block; font-size: 11px; color: var(--tl-muted); }
 .registry-view-project { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: var(--tl-accent); color: white; font-size: 13px; font-weight: 600; min-height: 44px; }
 .registry-view-project:hover { background: var(--tl-accent-hover); }
 .registry-technical { margin-top: 12px; }
-.registry-technical summary { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: #52617f; font-size: 12px; list-style: none; }
+.registry-technical summary { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--tl-muted); font-size: 12px; list-style: none; }
 .registry-technical summary::-webkit-details-marker { display: none; }
 .registry-technical[open] summary svg { transform: rotate(180deg); }
 .registry-technical-panel { margin-top: 10px; padding: 18px; border-radius: 14px; background:var(--tl-info-surface);color:var(--tl-ink); }
@@ -31,7 +31,7 @@
 .registry-card :is(button, a, summary):focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 3px; }
 .registry-empty { padding: 32px; border: 1px dashed var(--tl-accent-border); border-radius: 22px; background: #ffffffc7; }
 .registry-empty h3 { font-weight: 700; margin-bottom: 8px; }
-.registry-empty p { font-size: 14px; color: #657394; }
+.registry-empty p { font-size: 14px; color: var(--tl-muted); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .registry-card:hover { transform: translateY(-2px); border-color: var(--tl-accent-border); box-shadow: 0 12px 32px #18255310; } }
 @media (prefers-reduced-motion: reduce) { .registry-card { transition: none; } }
 @media (max-width: 600px) { .registry-card-grid { grid-template-columns: minmax(0, 1fr); } .registry-card { padding: 18px; } .registry-card-fields { padding-inline: 12px; } }

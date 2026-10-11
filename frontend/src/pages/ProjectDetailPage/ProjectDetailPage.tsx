@@ -52,7 +52,7 @@ export const ProjectDetailPage: React.FC = () => {
 
   if (!project) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="tl-page-surface max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
           Không tìm thấy dự án
         </h1>
@@ -96,7 +96,7 @@ export const ProjectDetailPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="tl-page-surface detail-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back breadcrumb */}
       <div>
         <Link
