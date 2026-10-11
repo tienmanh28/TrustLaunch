@@ -54,7 +54,7 @@ it('creator proposal confirms and refreshes coordinator readback after receipt, 
 });
 it('stake using Step 1 refreshes invitation then accept readback shows bond/count/available', async () => {
   Object.assign(s.account!, {principal: 0n, locked: 0n, active: 0n, available: 0n, capacity: 0n, eligible: false, allowance: 100_000_000n}); await mount(true);
-  expect(button('Nhận đánh giá').disabled).toBe(true); await input('stake-amount', '100'); await click('Stake mUSDC'); expect(button('Nhận đánh giá').disabled).toBe(false);
+  expect(button('Nhận đánh giá').disabled).toBe(true); await input('stake-amount', '100'); await click('Stake mUSDC'); expect(mocks.execute).not.toHaveBeenCalled(); await click('Tiếp tục đến ví'); expect(button('Nhận đánh giá').disabled).toBe(false);
   await click('Nhận đánh giá'); await click('Nhận đánh giá và khóa bảo đảm'); expect(body()).toContain('Đã chấp nhận'); expect(body()).toContain('Đang khóa 100 mUSDC'); expect(body()).toContain('Stake khả dụng: 0 mUSDC'); expect(body()).toContain('Đang hoạt động: 1 / 4'); expect(mocks.discover.mock.calls.length).toBeGreaterThan(2);
 });
 it('account change invalidates old invitation list and ignores old asynchronous discovery', async () => {
@@ -72,8 +72,8 @@ it('account changes clear proposal input and confirmation before another account
   s = proposalFixture(); mocks.account = creator; await mount(); await input('proposal-reviewer', s.proposal.proposedReviewer); await click('Mời reviewer');
   mocks.account = reviewConfig.registryAddress; await act(async () => mocks.change!()); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(document.getElementById('proposal-reviewer')).toBeNull(); expect(mocks.execute).not.toHaveBeenCalled();
 });
-it('focus and visibility do not refetch project or invitations', async () => {
-  await mount(true); const count = mocks.discover.mock.calls.length; await act(async () => {window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange'));}); expect(mocks.discover).toHaveBeenCalledTimes(count);
+it('focus and visibility refresh discovery without signing', async () => {
+  await mount(true); const count = mocks.discover.mock.calls.length; await act(async () => {window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange'));}); expect(mocks.discover.mock.calls.length).toBeGreaterThan(count); expect(mocks.execute).not.toHaveBeenCalled();
 });
 it('project read failure is explicit and manual refresh recovers without signing', async () => {
   mocks.readProject.mockRejectedValue(new Error('RPC')); await mount(); expect(body()).toContain('Chưa đọc được chain'); expect(button('Nhận đánh giá')).toBeUndefined();
@@ -86,11 +86,11 @@ it('unknown acceptance retains original sender/hash, blocks resend, and receipt 
   mocks.recheck.mockImplementation(async () => {s.proposal.open = false; s.project.openProposal = zeroHash; s.project.openReview = s.reviewId; s.review.state = 1; s.review.assignedReviewer = s.account!.account; s.lock = [s.account!.account, creator, 1, false]; Object.assign(s.account!, {locked: 200_000_000n, active: 2n, available: 100_000_000n, capacity: 1n}); return {status: 'success', blockNumber: 100n};});
   await click('Kiểm tra lại giao dịch'); expect(body()).toContain('Confirmed'); expect(body()).toContain('Đang khóa 100 mUSDC'); expect(mocks.execute).toHaveBeenCalledTimes(1); expect(mocks.read.mock.calls.length).toBeGreaterThan(2);
 });
-it('partial discovery exposes coverage/continue and never claims an empty complete inbox; direct ID stays available', async () => {
+it('automatically continues beyond the first window without manual Project ID input', async () => {
   mocks.discover.mockResolvedValueOnce({cursor: {account: mocks.account, next: 20001n, through: 50000n, candidates: []}, cards: [], complete: false, total: 0, page: 0});
-  await mount(true); expect(body()).toContain('Danh sách có thể chưa đầy đủ'); expect(body()).not.toContain('Không có lời mời trong toàn bộ phạm vi');
-  await input('invitation-project-id', projectId); expect(body()).toContain('Mở dự án và đọc lời mời từ chain');
-  await click('Tải tiếp danh sách'); expect(mocks.discover.mock.calls[1][2]).toMatchObject({next: 20001n}); expect(body()).toContain('Reviewer được mời');
+  await mount(true); expect(mocks.discover.mock.calls[1][2]).toMatchObject({next: 20001n}); expect(body()).toContain('Reviewer được mời');
+  expect((document.getElementById('invitation-project-id') as HTMLInputElement).value).toBe('');
+  await input('invitation-project-id', projectId); expect(body()).toContain('Mở dự án và đọc lời mời từ chain'); expect(mocks.execute).not.toHaveBeenCalled();
 });
 it('cancel and watchdog stop a stalled discovery while leaving Step 1 staking usable', async () => {
   mocks.discover.mockImplementation(() => new Promise(() => {})); await mount(true); await click('Dừng tải'); expect(body()).toContain('Đã dừng tải'); expect(body()).not.toContain('Đang tìm lời mời'); expect(document.getElementById('stake-amount')).not.toBeNull();
@@ -132,7 +132,7 @@ async function prepareDecision(approved = true) {
   await click(approved ? 'Approve milestone' : 'Reject milestone');
 }
 it.each([true, false])('active decision %s confirms clearly and refreshes all readback after receipt', async approved => {
-  s = activeReviewFixture(); await mount(true); expect(body()).toContain('Active reviews'); expect(body()).toContain('Hash tiêu chí milestone'); expect(body()).toContain('Evidence hash'); expect(body()).toContain('Hạn đánh giá');
+  s = activeReviewFixture(); await mount(true); expect(body()).toContain('Đánh giá cần xử lý'); expect(body()).toContain('Hash tiêu chí milestone'); expect(body()).toContain('Evidence hash'); expect(body()).toContain('Hạn đánh giá');
   expect(button('Approve milestone').disabled).toBe(true);
   mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, action: ReviewerAction, update: (u: TransactionUpdate) => void) => {
     expect(action.kind).toBe('recordDecision'); update({phase: 'pending', hash});
@@ -140,8 +140,8 @@ it.each([true, false])('active decision %s confirms clearly and refreshes all re
     Object.assign(s.account!, {locked: 0n, available: 200_000_000n, active: 0n, capacity: 2n, rewardAvailable: 10_000_000n}); update({phase: 'confirmed', hash}); return {status: 'success', blockNumber: 100n};
   });
   await prepareDecision(approved); const dialog = document.querySelector('[role="dialog"]')!; expect(dialog.textContent).toContain(approved ? 'approving' : 'rejecting'); expect(dialog.textContent).toContain('Rationale hash');
-  const controls = dialog.querySelectorAll<HTMLButtonElement>('button'); const last = controls[controls.length - 1]; last.focus(); await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}))); expect(document.activeElement).toBe(controls[0]);
-  await act(async () => last.click()); expect(body()).toContain(approved ? 'Đã chấp nhận milestone' : 'Đã từ chối milestone'); expect(body()).toContain('Tài sản bảo đảm đã được giải phóng'); expect(body()).toContain('Reward available: 10 mUSDC'); expect(mocks.read.mock.calls.length).toBeGreaterThan(1); expect(mocks.discover.mock.calls.length).toBeGreaterThan(1); expect(mocks.execute).toHaveBeenCalledTimes(1);
+  const controls = dialog.querySelectorAll<HTMLElement>('button, summary'); const last = controls[controls.length - 1]; last.focus(); await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}))); expect(document.activeElement).toBe(controls[0]);
+  await act(async () => last.click()); expect(body()).toContain(approved ? 'Đã chấp nhận milestone' : 'Đã từ chối milestone'); expect(body()).toContain('Tài sản bảo đảm đã được giải phóng'); expect(body()).toContain('Phần thưởng có thể nhận: 10 mUSDC'); expect(mocks.read.mock.calls.length).toBeGreaterThan(1); expect(mocks.discover.mock.calls.length).toBeGreaterThan(1); expect(mocks.execute).toHaveBeenCalledTimes(1);
 });
 it('unknown decision retains exact sender/attempt/type/hash, blocks duplicate, receipt recheck refreshes', async () => {
   s = activeReviewFixture(); const {TransactionFlowError} = await import('../../blockchain/transactions');
@@ -171,7 +171,7 @@ it('attempt2 reject readback shows Failed escrow and settled coordinator without
 });
 it('unsafe evidence URI is never an executable external link', async () => {
   const {evidenceLink} = await import('./ReviewDecisionCard');
-  expect(evidenceLink('javascript:alert(1)')).toBeUndefined(); expect(evidenceLink('https://user:pass@example.test')).toBeUndefined(); expect(evidenceLink('ipfs://b' + 'a'.repeat(58))).toBe('https://ipfs.io/ipfs/b' + 'a'.repeat(58));
+  expect(evidenceLink('javascript:alert(1)')).toBeUndefined(); expect(evidenceLink('https://user:pass@example.test')).toBeUndefined(); expect(evidenceLink('ipfs://b' + 'a'.repeat(58))).toBe('https://lime-active-goose-564.mypinata.cloud/ipfs/b' + 'a'.repeat(58));
 });
 
 it('verified criterion text appears; hash mismatch never claims verified contents', async () => {
@@ -207,8 +207,8 @@ async function mountFinancial(){await act(async()=>root.render(<MemoryRouter><Fi
 const claimCases=[['claimRewards','Claim reviewer reward','rewardAvailable'],['claimSlashCredit','Claim inactivity compensation','compensationAvailable'],['claimProjectRefund','Claim unused reviewer budget','refundable']] as const;
 function financialFixture(){s.projectState=3;s.project.closed=true;s.project.openProposal=zeroHash;s.project.openReview=zeroHash;s.project.reserved=0n;s.project.refundable=10_000_000n;s.reviewerBudgetFunded=20_000_000n;Object.assign(s.account!,{rewardAvailable:12_345_678n,compensationAvailable:20_000_000n});mocks.account=creator;}
 it('multi-role wallet sees three distinct amounts, causes and global/project scopes',async()=>{
- financialFixture();await mountFinancial();expect(body()).toContain('12.345678 mUSDC');expect(body()).toContain('20 mUSDC');expect(body()).toContain('across Phase 3 projects');expect(body()).toContain('Global wallet credit');
- await mount();expect(body()).toContain('Unused reviewer budget refundable10 mUSDC');expect(body()).toContain('thuộc riêng dự án');expect(body()).toContain('Inactivity compensation');expect(button('Claim reviewer reward')).toBeUndefined();expect(button('Claim unused reviewer budget').disabled).toBe(false);expect(button('Claim inactivity compensation').disabled).toBe(false);
+ financialFixture();await mountFinancial();expect(body()).toContain('12.345678 mUSDC');expect(body()).toContain('20 mUSDC');expect(body()).toContain('Tổng phần thưởng của ví trên các dự án');expect(body()).toContain('Khoản bồi thường Creator có thể nhận trên tất cả dự án');
+ await mount();expect(body()).toContain('Ngân sách reviewer chưa dùng có thể hoàn lại10 mUSDC');expect(body()).toContain('thuộc riêng dự án');expect(body()).toContain('Bồi thường do reviewer quá hạn');expect(button('Claim reviewer reward')).toBeUndefined();expect(button('Claim unused reviewer budget').disabled).toBe(false);expect(button('Claim inactivity compensation').disabled).toBe(false);
 });
 it('zero rewards and compensation disable claims; unknown balances are not fabricated as zero',async()=>{
  financialFixture();s.account!.rewardAvailable=0n;s.account!.compensationAvailable=0n;await mountFinancial();expect(button('Claim reviewer reward').disabled).toBe(true);expect(button('Claim inactivity compensation').disabled).toBe(true);
@@ -222,7 +222,7 @@ it.each(claimCases)('%s confirmation specifies amount/type and successful claim 
  financialFixture();
  mocks.execute.mockImplementation(async(_p:unknown,_a:unknown,action:ReviewerAction,update:(u:TransactionUpdate)=>void)=>{expect(action.kind).toBe(kind);update({phase:'pending',hash});if(field==='refundable')s.project.refundable=0n;else s.account![field]=0n;s.account!.balance+=action.kind==='claimRewards'?12_345_678n:10_000_000n;update({phase:'confirmed',hash});return {status:'success',blockNumber:101n};});
  if(kind==='claimProjectRefund')await mount();else await mountFinancial();
- await click(label);expect(document.querySelector('[role="dialog"]')!.textContent).toContain('You are claiming');expect(document.querySelector('[role="dialog"]')!.textContent).toContain(creator);
+ await click(label);expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Bạn sẽ nhận');expect(document.querySelector('[role="dialog"]')!.textContent).toContain(creator);
  await click('Xác nhận '+label);expect(body()).toContain('Confirmed');expect(body()).toContain(hash);expect(button(label).disabled).toBe(true);await click(label);expect(mocks.execute).toHaveBeenCalledTimes(1);expect(mocks.read).toHaveBeenLastCalledWith(creator,101n);
 });
 it.each(claimCases)('unknown %s retains hash/sender/type/amount and blocks all writes; recheck refreshes without resend',async(kind,label,field)=>{
@@ -246,7 +246,7 @@ it('terminal budget close readback unlocks a separate refund confirmation withou
  await mount();await click('Chốt ngân sách reviewer');await click('Xác nhận Chốt ngân sách reviewer');expect(button('Claim unused reviewer budget').disabled).toBe(false);expect(mocks.execute).toHaveBeenCalledTimes(1);expect(body()).toContain('10 mUSDC');
 });
 it('claim dialogs trap focus, Escape returns focus, changed amount invalidates preparation',async()=>{
- financialFixture();await mountFinancial();await click('Claim reviewer reward');const dialog=document.querySelector('[role="dialog"]')!;const controls=dialog.querySelectorAll<HTMLButtonElement>('button');controls[controls.length-1].focus();await act(async()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',cancelable:true,bubbles:true})));expect(document.activeElement).toBe(controls[0]);await act(async()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));expect(document.querySelector('[role="dialog"]')).toBeNull();
+ financialFixture();await mountFinancial();await click('Claim reviewer reward');const dialog=document.querySelector('[role="dialog"]')!;const controls=dialog.querySelectorAll<HTMLElement>('button, summary');controls[controls.length-1].focus();await act(async()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',cancelable:true,bubbles:true})));expect(document.activeElement).toBe(controls[0]);await act(async()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));expect(document.querySelector('[role="dialog"]')).toBeNull();
  await click('Claim reviewer reward');s.account!.rewardAvailable=30_000_000n;await act(async()=>mocks.change!());expect(document.querySelector('[role="dialog"]')).toBeNull();expect(mocks.execute).not.toHaveBeenCalled();
 });
 
@@ -267,7 +267,7 @@ it.each(['proposal','accepted','retry','approved'] as const)('creator budget sta
 });
 it('new global reviewer credit after a prior claim re-enables a fresh separately confirmed claim',async()=>{
  financialFixture();s.account!.rewardAvailable=0n;await mountFinancial();expect(button('Claim reviewer reward').disabled).toBe(true);
- s.account!.rewardAvailable=10_000_000n;await act(async()=>mocks.change!());expect(button('Claim reviewer reward').disabled).toBe(false);await click('Claim reviewer reward');expect(document.querySelector('[role="dialog"]')!.textContent).toContain('10 mUSDC reviewer reward');expect(mocks.execute).not.toHaveBeenCalled();
+ s.account!.rewardAvailable=10_000_000n;await act(async()=>mocks.change!());expect(button('Claim reviewer reward').disabled).toBe(false);await click('Claim reviewer reward');expect(document.querySelector('[role="dialog"]')!.textContent).toContain('10 mUSDC từ khoản reviewer reward');expect(mocks.execute).not.toHaveBeenCalled();
 });
 const newCases = [
  ['approveReviewBudget','1. Approve ngân sách reviewer'], ['registerProject','2. Đăng ký hệ thống reviewer'],
@@ -292,4 +292,73 @@ it.each(newCases)('%s prepared confirmation invalidates on account/network chang
 });
 it('wallet-free public enrollment state and wrong wallet enrollment gate',async()=>{
  setupNewAction('registerProject');mocks.account=undefined;await mount();expect(body()).toContain('Chưa đăng ký hệ thống reviewer');expect(document.querySelector('button[aria-describedby="enrollment-reasons"]')).toBeNull();mocks.account=reviewConfig.registryAddress;await act(async()=>mocks.change!());expect(document.querySelector('button[aria-describedby="enrollment-reasons"]')).toBeNull();
+});
+
+it('reload/remount rediscovers the wallet invitation with empty technical lookup and no signatures', async () => {
+  await mount(true); expect(body()).toContain('Reviewer được mời');
+  await act(async () => root.unmount());
+  root = createRoot(document.getElementById('root')!);
+  await mount(true);
+  expect(body()).toContain(projectId);
+  expect((document.getElementById('invitation-project-id') as HTMLInputElement).value).toBe('');
+  expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('same-wallet stale discovery cannot erase a newer invitation', async () => {
+  let resolve!: (v: unknown) => void;
+  mocks.discover.mockImplementationOnce(() => new Promise(r => {resolve = r;}));
+  await mount(true);
+  await act(async () => {window.dispatchEvent(new Event('focus'));});
+  expect(body()).toContain('Reviewer được mời');
+  await act(async () => resolve({cursor: {account: mocks.account, next: 101n, through: 100n}, complete: true, total: 0, page: 0, cards: []}));
+  expect(body()).toContain('Reviewer được mời'); expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('terminal reviews leave the active section and remain available as historical decisions', async () => {
+  s = activeReviewFixture(); await mount(true);
+  expect(document.querySelector('.active-review-tasks')!.textContent).toContain('Đã chấp nhận lời mời');
+  s.review.state = 2; s.project.openReview = zeroHash; s.lock = [s.lock[0], s.lock[1], 2, s.lock[3]];
+  await click('Đọc lại lời mời');
+  expect(document.querySelector('.active-review-tasks')!.querySelector('article')).toBeNull();
+  expect(body()).toContain('Đã chấp nhận milestone'); expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('does not present an empty result while automatic coverage is still loading', async () => {
+  mocks.discover.mockImplementation(() => new Promise(() => {}));
+  await mount(true);
+  expect(body()).toContain('Đang tải lời mời reviewer...');
+  expect(body()).not.toContain('Hiện chưa có lời mời'); expect(mocks.execute).not.toHaveBeenCalled();
+});
+
+it('shows a pending retry invitation with its exact proposal ID and existing accept action', async () => {
+  s.milestone.rejectionCount = 1;
+  s.proposal.snapshot.attempt = 2;
+  await mount(true);
+  expect(body()).toContain(`Proposal ID: ${s.proposal.id}`);
+  expect(body()).toContain('Lần đánh giá 2 / 2');
+  expect(button('Nhận đánh giá').disabled).toBe(false);
+  expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('renders a freshly verified attempt2 invitation despite pruned historical coverage without retry-looping', async () => {
+  s.milestone.rejectionCount = 1; s.proposal.snapshot.attempt = 2;
+  mocks.discover.mockImplementation(async (_g, account) => ({cursor: {account, next: 50n, through: 100n},
+    cards: [s], complete: false, total: 1, page: 0, historyDegraded: true, historyError: 'pruned history unavailable'}));
+  await mount(true);
+  expect(body()).toContain(`Proposal ID: ${s.proposal.id}`);
+  expect(body()).toContain('Lịch sử lời mời chưa đầy đủ');
+  expect(button('Nhận đánh giá').disabled).toBe(false);
+  expect(mocks.discover).toHaveBeenCalledTimes(1);
+  expect(mocks.execute).not.toHaveBeenCalled();
+});
+it('blocks a previously visible accept action when fresh direct proposal revalidation fails', async () => {
+  await mount(true); expect(button('Nhận đánh giá').disabled).toBe(false);
+  mocks.discover.mockRejectedValue(new Error('getProposal fresh read unavailable'));
+  await click('Đọc lại lời mời');
+  expect(button('Nhận đánh giá').disabled).toBe(true);
+  expect(body()).toContain('Chưa đọc được lời mời');
+  expect(mocks.execute).not.toHaveBeenCalled();
+});
+it.each(['closed', 'wrongReviewer'] as const)('does not render an actionable invitation when direct state is %s', async condition => {
+  if (condition === 'closed') s.proposal.open = false;
+  else s.proposal.proposedReviewer = reviewConfig.registryAddress;
+  await mount(true);
+  expect(button('Nhận đánh giá')).toBeUndefined();
+  expect(mocks.execute).not.toHaveBeenCalled();
 });

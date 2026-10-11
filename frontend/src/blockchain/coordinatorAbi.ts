@@ -1,4 +1,4 @@
-// Derived from compiled contracts/src/ReviewCoordinator.sol; no runtime artifact dependency.
+// Derived from current compiled ReviewCoordinator.sol.
 export const coordinatorAbi = [
   {
     "type": "constructor",
@@ -371,6 +371,25 @@ export const coordinatorAbi = [
             ]
           }
         ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isEnrolledEscrow",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "stateMutability": "view"

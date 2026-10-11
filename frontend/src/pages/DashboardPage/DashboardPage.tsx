@@ -103,7 +103,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-medium">Tổng tiền đã góp</span>
             <Coins className="w-4 h-4 text-teal-600" />
           </div>
-          <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="font-sans text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {formatUSDC(totalContributedUSDC)}
           </p>
           <span className="text-[11px] text-slate-400">Mock USDC đã khóa</span>
@@ -115,7 +115,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-medium">Dự án đã tham gia</span>
             <FolderCheck className="w-4 h-4 text-blue-600" />
           </div>
-          <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="font-sans text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {myContributedProjects.length}
           </p>
           <span className="text-[11px] text-slate-400">Chiến dịch Escrow</span>
@@ -127,7 +127,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-medium">Lượt biểu quyết</span>
             <Vote className="w-4 h-4 text-amber-600" />
           </div>
-          <p className="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="font-sans text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {userVotes.length}
           </p>
           <span className="text-[11px] text-slate-400">Đã tham gia thẩm định</span>
@@ -139,7 +139,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-medium">Tiền đủ điều kiện Refund</span>
             <RotateCcw className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="font-mono text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <p className="font-sans text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatUSDC(totalRefundableUSDC)}
           </p>
           <span className="text-[11px] text-slate-400">Mock USDC có thể rút ngay</span>
@@ -157,7 +157,7 @@ export const DashboardPage: React.FC = () => {
               <div className="p-12 text-center text-slate-500">
                 <p>Bạn chưa góp vốn vào chiến dịch nào.</p>
                 <Link to="/explore" className="mt-3 inline-block">
-                  <Button variant="primary" size="sm">Khám phá dự án</Button>
+                  <Button as="span" variant="primary" size="sm">Khám phá dự án</Button>
                 </Link>
               </div>
             ) : (
@@ -175,15 +175,15 @@ export const DashboardPage: React.FC = () => {
                         </div>
                         <p className="text-xs text-slate-500 line-clamp-1">{proj.tagline}</p>
                         <div className="flex items-center gap-4 text-xs text-slate-400 pt-1">
-                          <span>Khoản góp của bạn: <strong className="font-mono text-teal-700 dark:text-teal-400">{formatUSDC(proj.userContributionUSDC || 0)} Mock USDC</strong></span>
+                          <span>Khoản góp của bạn: <strong className="font-sans tabular-nums text-teal-700 dark:text-teal-400">{formatUSDC(proj.userContributionUSDC || 0)} Mock USDC</strong></span>
                           <span>·</span>
-                          <span>Tiến độ tổng: <strong className="font-mono text-slate-700 dark:text-slate-300">{percentage}%</strong></span>
+                          <span>Tiến độ tổng: <strong className="font-sans tabular-nums text-slate-700 dark:text-slate-300">{percentage}%</strong></span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
                         <Link to={`/projects/${proj.id}`}>
-                          <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                          <Button as="span" variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
                             Chi tiết Escrow
                           </Button>
                         </Link>
@@ -222,21 +222,16 @@ export const DashboardPage: React.FC = () => {
                           {vote.choice === 'APPROVE' ? <ThumbsUp className="w-3 h-3" /> : <ThumbsDown className="w-3 h-3" />}
                           <span>{vote.choice === 'APPROVE' ? 'ĐỒNG Ý (Approve)' : 'TỪ CHỐI (Reject)'}</span>
                         </span>
-                        <span>Trọng số: <strong className="font-mono text-slate-700 dark:text-slate-300">{vote.votingWeightUSDC} Votes</strong></span>
+                        <span>Trọng số: <strong className="font-sans tabular-nums text-slate-700 dark:text-slate-300">{vote.votingWeightUSDC} Votes</strong></span>
                       </div>
                     </div>
 
-                    <div className="flex sm:flex-col sm:items-end justify-between font-mono text-[11px] text-slate-400">
+                    <div className="flex sm:flex-col sm:items-end justify-between font-sans tabular-nums text-[11px] text-slate-400">
                       <span>{vote.timestamp}</span>
-                      <a
-                        href={getExplorerUrl(vote.txHash, 'tx')}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-teal-600 hover:underline flex items-center gap-0.5"
-                      >
+                      <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                         <span>Demo Tx: {truncateTxHash(vote.txHash)}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
+                        
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -272,7 +267,7 @@ export const DashboardPage: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500">{ref.reason}</p>
-                      <div className="text-xs font-mono pt-1 text-slate-700 dark:text-slate-300">
+                      <div className="text-xs font-sans tabular-nums pt-1 text-slate-700 dark:text-slate-300">
                         Số tiền hoàn trả: <strong className="text-base text-emerald-600">{formatUSDC(ref.eligibleRefundUSDC)} Mock USDC</strong>
                       </div>
                     </div>
@@ -289,15 +284,10 @@ export const DashboardPage: React.FC = () => {
                         </Button>
                       ) : (
                         ref.claimTxHash && (
-                          <a
-                            href={getExplorerUrl(ref.claimTxHash, 'tx')}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-mono text-teal-600 hover:underline flex items-center gap-1"
-                          >
+                          <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                             <span>Demo Tx đã nhận: {truncateTxHash(ref.claimTxHash)}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+                            
+                          </span>
                         )
                       )}
                     </div>
@@ -344,20 +334,15 @@ export const DashboardPage: React.FC = () => {
                     <span className="text-slate-400">·</span>
                     <span className="text-teal-600 dark:text-teal-400 font-medium">{tx.project}</span>
                   </div>
-                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{tx.amount}</span>
+                  <span className="font-sans tabular-nums font-semibold text-slate-700 dark:text-slate-300">{tx.amount}</span>
                 </div>
 
-                <div className="flex sm:flex-col sm:items-end justify-between font-mono text-[11px] text-slate-400">
+                <div className="flex sm:flex-col sm:items-end justify-between font-sans tabular-nums text-[11px] text-slate-400">
                   <span className="text-emerald-600 font-semibold">{tx.status}</span>
-                  <a
-                    href={getExplorerUrl(tx.tx, 'tx')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-teal-600 hover:underline flex items-center gap-0.5"
-                  >
+                  <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                     <span>Demo Tx: {truncateTxHash(tx.tx)}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                    
+                  </span>
                 </div>
               </div>
             ))}

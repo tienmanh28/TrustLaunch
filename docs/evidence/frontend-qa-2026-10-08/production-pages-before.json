@@ -1,0 +1,1228 @@
+{
+  "result": [
+    {
+      "route": "/",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nDemo Mode\nFaucet +1K USDC\n0x19...20A7\nKiến trúc Ký quỹ Escrow trên Sepolia Testnet\nTRUSTLAUNCH / VERIFIABLE FUNDING\nTài trợ nghiên cứu.\nXác minh từng cột mốc.\nXây dựng niềm tin on-chain.\n\nGọi vốn theo cột mốc với escrow minh bạch, bằng chứng có thể kiểm chứng và thẩm định độc lập trên blockchain.\n\nKhám phá dự án\nCách hoạt động\nSmart Contract Escrow\nReviewer độc lập trong Phase 3\nBảo vệ quyền lợi hoàn tiền\n01 / PROTOCOL\nGọi vốn\nKý quỹ on-chain\n02 / PROTOCOL\nBằng chứng\nCột mốc có thể xác minh\n03 / PROTOCOL\nXác minh\nReviewer độc lập\nETHEREUM · VERIFIABLE MILESTONES\nCÁCH TRUSTLAUNCH HOẠT ĐỘNG\nTừ nguồn vốn đến bằng chứng.\nTừng bước đều có thể kiểm chứng.\n\nQuy trình Phase 3 sau khi dự án đã được tạo và thiết lập ngân sách reviewer.\n\n01\nTài trợ\n\nĐóng góp được giữ trong escrow theo điều khoản dự án.\n\nFunding → Active\n02\nNộp bằng chứng\n\nCreator nộp bằng chứng với hash và URI cho milestone.\n\nSubmitted\n03\nReview độc lập\n\nPhase 3: reviewer nhận đánh giá với stake bảo đảm; quyết định theo bằng chứng.\n\nReview → Decision\n04\nGiải ngân\n\nFinalize theo điều kiện hợp đồng; creator rút khoản vốn được credit.\n\nApproved → Released\n\nCác dự án bên dưới là dữ liệu Demo Mode. Dự án live được đọc từ Registry trong mục Dự án on-chain.\n\nDỰ ÁN DEMO TIÊU BIỂU\nĐược bảo vệ bởi cơ chế Ký quỹ Cột mốc\nXem tất cả chiến dịch\nMÃ NGUỒN MỞ\n#NTRACE\nĐang biểu quyết\nDemo · Sepolia\nMã nguồn mở\n0x3F...87a2\nOpenTrace\n\nNền tảng mã nguồn mở giúp các hợp tác xã sản xuất ghi nhận và xác thực chứng nhận sinh thái on-chain, ngăn ngừa gian lận nguồn gốc thực phẩm.\n\nĐã huy động\n7,200 / 10,000 USDC\n1 / 3 cột mốc đã giải ngân\n48 người góp\nCòn 23 ngày\nXem chi tiết\nDESCI & MÔI TRƯỜNG\n#R-GRID\nĐang thực hiện\nDemo · Sepolia\nDeSci & Môi trường\n0x4D...2901\nDeSci Water Sensor Network\n\nThiết bị cảm biến IoT mã nguồn mở giá rẻ gắn dọc lưu vực sông, ghi nhận chỉ số TDS, pH, kim loại nặng tự động lên blockchain chống làm sai lệch số liệu quan trắc.\n\nĐã huy động\n25,000 / 25,000 USDC\n1 / 3 cột mốc đã giải ngân\n112 người góp\nĐã kết thúc\nXem chi tiết\nBẢO MẬT & QUYỀN RIÊNG TƯ\n#-VAULT\nĐang gọi vốn\nDemo · Sepolia\nBảo mật & Quyền riêng tư\n0x99...0192\nZeroKnowledge Identity Vault\n\nCông cụ bảo mật cho phép người dùng chứng minh độ tuổi (>18) hoặc quyền công dân mà không cần để lộ tên, số thẻ căn cước hay địa chỉ cư trú.\n\nĐã huy động\n18,400 / 40,000 USDC\n0 / 3 cột mốc đã giải ngân\n65 người góp\nCòn 38 ngày\nXem chi tiết\nHiểu thêm về escrow, thẩm định và hoàn tiền\nDành cho Nhà sáng lập (Founders)\nXây dựng lòng tin tuyệt đối với cộng đồng\nDễ dàng thuyết phục người ủng hộ vì họ không sợ bị mất trắng toàn bộ khoản tiền.\nLộ trình phát triển được định hình rõ ràng theo tỷ lệ % giải ngân cụ thể.\nKhông cần trung gian ngân hàng hay phí môi giới tài chính phức tạp.\nKhởi tạo chiến dịch ngay\nDành cho Người tham gia (Contributors)\nToàn quyền giám sát và biểu quyết dòng vốn\nQuyền biểu quyết tỷ lệ thuận với số tiền đóng góp vào dự án.\nKhông lo founder \"ôm tiền biến mất\" sau khi gọi vốn thành công.\nChủ động rút lại phần tiền còn lại nếu dự án không thực hiện cam kết.\nKhám phá các dự án đang mở\nSmart Contract Escrow là gì?\n\nKý quỹ (Escrow) là thỏa thuận tài chính trong đó bên thứ ba độc lập (ở đây là mã nguồn hợp đồng thông minh bất biến trên Ethereum) nắm giữ và kiểm soát thanh toán. Mỗi cột mốc (Milestone) đại diện cho một bước chuyển giao công việc cụ thể. Khi cộng đồng biểu quyết xác nhận cột mốc đã hoàn tất, hợp đồng sẽ mở khóa đúng tỷ lệ phần trăm tiền tương ứng cho ví nhà sáng lập.\n\nXem hợp đồng mẫu trên Sepolia Etherscan\n·\nXem luồng giao dịch on-chain toàn hệ thống\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\nTrustLaunch\n\nNền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên Ethereum Sepolia testnet. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.\n\nContract chuẩn RFC-Escrow v1.0 · Open Source\nKHÁM PHÁ\nTất cả chiến dịch\nĐang biểu quyết\nĐang gọi vốn\nDòng sự kiện On-chain\nDÀNH CHO FOUNDER\nTạo chiến dịch mới\nFounder Portal mẫu\nBảng điều khiển cá nhân\nSepolia Explorer\nLỘ TRÌNH MỞ RỘNG\nVesting Protocol\nPhase 2\nReviewer Staking\nPhase 2\nDAO Governance\nPhase 3\nNFT Access Passes\nPhase 3\nConsensus Lab\nResearch\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Demo Mode",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Khám phá dự án",
+          "href": "/explore"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "#how-it-works"
+        },
+        {
+          "text": "Xem tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "OpenTrace",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "DeSci Water Sensor Network",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "ZeroKnowledge Identity Vault",
+          "href": "/projects/zk-id-vault"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/zk-id-vault"
+        },
+        {
+          "text": "Khởi tạo chiến dịch ngay",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá các dự án đang mở",
+          "href": "/explore"
+        },
+        {
+          "text": "Xem hợp đồng mẫu trên Sepolia Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "Xem luồng giao dịch on-chain toàn hệ thống",
+          "href": "/activity"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/sepolia/projects",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nSepolia Mode\nDự án Sepolia từ Registry\nTạo dự án Sepolia →\nPortfolio Sepolia →\nCANONICAL LIVE REGISTRY · Thông tin nguồn\nRegistry lịch sử · chỉ đọc\n\nRegistry live là nguồn authoritative cho discovery. Historical snapshot chỉ cung cấp lịch sử; tách biệt với Demo Mode.\n\nRefresh live Registry\n\nLive from Sepolia\n\n1 dự án · Live from Sepolia · block 11865247\n\nRegistry\nSepolia\nOn-chain Project\n\nRegistry project\n\nProject ID\n0x5f73...0be38\nCreator\nNot available\nEscrow\nNot available\nMetadata\nNot available\nView Project\nTechnical details\nTrang trước\nTrang sau\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Sepolia Mode",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án Sepolia →",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Portfolio Sepolia →",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "",
+          "href": "https://ipfs.io/ipfs/bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4"
+        },
+        {
+          "text": "",
+          "href": "/sepolia/projects/0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b?registry=legacy"
+        },
+        {
+          "text": "",
+          "href": "https://ipfs.io/ipfs/bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri"
+        },
+        {
+          "text": "",
+          "href": "/sepolia/projects/0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435?registry=legacy"
+        },
+        {
+          "text": "",
+          "href": "https://ipfs.io/ipfs/bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu"
+        },
+        {
+          "text": "",
+          "href": "/sepolia/projects/0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4?registry=legacy"
+        },
+        {
+          "text": "",
+          "href": "https://ipfs.io/ipfs/bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu"
+        },
+        {
+          "text": "",
+          "href": "/sepolia/projects/0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9?registry=legacy"
+        },
+        {
+          "text": "View Project",
+          "href": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/sepolia/dashboard",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nSepolia Mode\nPortfolio · Sepolia\nReviewer dashboard\n\nAccount từ provider đã chọn · số dư và escrow đọc live cùng block · tách biệt Demo.\n\nDanh sách dự ánĐọc lại ví và portfolio\n\nKhông có tổng live đầy đủ: Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.\n\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Sepolia Mode",
+          "href": "/explore"
+        },
+        {
+          "text": "Reviewer dashboard",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Danh sách dự án",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/sepolia/reviewer",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nSepolia Mode\nReviewer dashboard · Sepolia testnet\nPortfolio\nINDEPENDENT REVIEW / PHASE 3\nReviewer status\nChế độ công khai\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nChế độ công khai, chỉ đọc. Kết nối ví để xem stake của bạn.\n\nKết nối ví / Connect walletĐọc lại từ chain\nInvitations · Lời mời reviewer\n\nKết nối ví để tìm lời mời dành cho bạn.\n\nMở dự án bằng Project ID\nClaimable reviewer reward\n\nReviewer reward available across Phase 3 projects · Tổng credit của ví.\n\nChưa đọc được\n\nReward chỉ được ghi nhận sau quyết định review hợp lệ thành công (approve hoặc reject). Reviewer timeout không nhận success reward.\n\nCredit hiện tại không cho biết tổng đã nhận trong quá khứ. Trạng thái claim và hash phiên này hiển thị ở giao dịch; chưa tải lịch sử payout đầy đủ.\n\nThông tin kỹ thuật\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Sepolia Mode",
+          "href": "/explore"
+        },
+        {
+          "text": "Portfolio",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/sepolia/create",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nSepolia Mode\n← Danh sách Sepolia\nTạo dự án · Sepolia\nChẩn đoán ví đang dùng trong ứng dụng\nĐọc lại ví\n\nExpected chain ID: 11155111\n\nDetected chain ID: Chưa đọc được\n\nDetected account: Chưa cấp quyền / chưa đọc được\n\nProvider: Chưa xác định\n\nProvider candidates: Chưa đọc được\n\nProvider connection: Không có tín hiệu isConnected()\n\nYêu cầu provider chuyển sang Sepolia\n\nTab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.\n\nDự án mới sẽ có escrow riêng. Hãy tải file metadata, lưu ở một URL HTTPS hoặc IPFS có thể truy cập, rồi dán URI ở dưới. Trên Anvil local có thể dùng URL localhost. Ứng dụng đọc lại đúng byte và kiểm tra hash trước khi yêu cầu chữ ký.\n\n Dự án Phase 3 · reviewer staking\nSlug\nTiêu đề\nReviewer address\nGoal (mUSDC)\nFunding deadline (Unix seconds)\nReview period (seconds)\nRetry period (seconds)\nMetadata URI\nMô tả dự án\nMilestones\nMilestone 1: allocation (mUSDC)\nSubmission deadline (Unix seconds)\nTiêu chí hoàn thành\nXóa milestone 1\n+ Thêm milestone\n\nPublic upload chưa cấu hình. Có thể tải file metadata và nhập URI đã pin.\n\nTải file metadata\nKiểm tra và tạo dự án\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/sepolia/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Sepolia Mode",
+          "href": "/explore"
+        },
+        {
+          "text": "← Danh sách Sepolia",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/sepolia/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/explore",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nDemo Mode\nFaucet +1K USDC\n0x19...20A7\nKhám phá chiến dịch gọi vốn\n\nDữ liệu Demo Mode để trải nghiệm giao diện. Dự án live nằm trong mục Dự án on-chain.\n\nDemo Loading\nDemo Error State\nTất cả trạng thái\nĐang gọi vốn\nĐang thực hiện\nĐang biểu quyết\nHoàn thành\nĐã chấm dứt\nTất cả danh mục\nMã nguồn mở\nDeSci & Môi trường\nBảo mật & Quyền riêng tư\nCông cụ lập trình\nGiáo dục & Xã hội\nCơ sở hạ tầng Web3\nMới nhất\nĐã huy động nhiều nhất\nMục tiêu gọi vốn cao nhất\nSắp kết thúc\nHiển thị:\n6\nchiến dịch phù hợp\nMÃ NGUỒN MỞ\n#NTRACE\nĐang biểu quyết\nDemo · Sepolia\nMã nguồn mở\n0x3F...87a2\nOpenTrace\n\nNền tảng mã nguồn mở giúp các hợp tác xã sản xuất ghi nhận và xác thực chứng nhận sinh thái on-chain, ngăn ngừa gian lận nguồn gốc thực phẩm.\n\nĐã huy động\n7,200 / 10,000 USDC\n1 / 3 cột mốc đã giải ngân\n48 người góp\nCòn 23 ngày\nXem chi tiết\nDESCI & MÔI TRƯỜNG\n#R-GRID\nĐang thực hiện\nDemo · Sepolia\nDeSci & Môi trường\n0x4D...2901\nDeSci Water Sensor Network\n\nThiết bị cảm biến IoT mã nguồn mở giá rẻ gắn dọc lưu vực sông, ghi nhận chỉ số TDS, pH, kim loại nặng tự động lên blockchain chống làm sai lệch số liệu quan trắc.\n\nĐã huy động\n25,000 / 25,000 USDC\n1 / 3 cột mốc đã giải ngân\n112 người góp\nĐã kết thúc\nXem chi tiết\nBẢO MẬT & QUYỀN RIÊNG TƯ\n#-VAULT\nĐang gọi vốn\nDemo · Sepolia\nBảo mật & Quyền riêng tư\n0x99...0192\nZeroKnowledge Identity Vault\n\nCông cụ bảo mật cho phép người dùng chứng minh độ tuổi (>18) hoặc quyền công dân mà không cần để lộ tên, số thẻ căn cước hay địa chỉ cư trú.\n\nĐã huy động\n18,400 / 40,000 USDC\n0 / 3 cột mốc đã giải ngân\n65 người góp\nCòn 38 ngày\nXem chi tiết\nCÔNG CỤ LẬP TRÌNH\n#OFILER\nĐang biểu quyết\nDemo · Sepolia\nCông cụ lập trình\n0x12...4019\nAurora Layer 2 Gas Profiler\n\nTrình biên dịch và plugin VS Code giúp lập trình viên phát hiện các hàm tiêu tốn gas bất thường trong Solidity và Yul theo thời gian thực.\n\nĐã huy động\n12,000 / 12,000 USDC\n1 / 2 cột mốc đã giải ngân\n39 người góp\nĐã kết thúc\nXem chi tiết\nGIÁO DỤC & XÃ HỘI\n#-GUILD\nĐã chấm dứt (Refund)\nDemo · Sepolia\nGiáo dục & Xã hội\n0x77...4019\nDecentralized Peer Tutor Guild\n\nDự án hướng đến việc hỗ trợ dạy kèm trực tuyến giá rẻ giữa sinh viên các trường đại học với cơ chế đánh giá tín nhiệm on-chain.\n\nĐã huy động\n8,000 / 8,000 USDC\n1 / 2 cột mốc đã giải ngân\n42 người góp\nĐã kết thúc\nXem chi tiết\nDESCI & MÔI TRƯỜNG\n#RATIVE\nHoàn thành\nDemo · Sepolia\nDeSci & Môi trường\n0x88...0919\nEcoChain Regenerative Agriculture\n\nGiao thức xác thực phương pháp canh tác giữ carbon trong đất, giúp người nông dân nhận thêm thu nhập từ các quỹ phát triển xanh toàn cầu.\n\nĐã huy động\n15,000 / 15,000 USDC\n3 / 3 cột mốc đã giải ngân\n88 người góp\nĐã kết thúc\nXem chi tiết\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Demo Mode",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "OpenTrace",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "DeSci Water Sensor Network",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "ZeroKnowledge Identity Vault",
+          "href": "/projects/zk-id-vault"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/zk-id-vault"
+        },
+        {
+          "text": "Aurora Layer 2 Gas Profiler",
+          "href": "/projects/aurora-gas-profiler"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/aurora-gas-profiler"
+        },
+        {
+          "text": "Decentralized Peer Tutor Guild",
+          "href": "/projects/peer-tutor-guild"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/peer-tutor-guild"
+        },
+        {
+          "text": "EcoChain Regenerative Agriculture",
+          "href": "/projects/ecochain-regenerative"
+        },
+        {
+          "text": "Xem chi tiết",
+          "href": "/projects/ecochain-regenerative"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nDemo Mode\nFaucet +1K USDC\n0x19...20A7\nBảng điều khiển cá nhân (Contributor Dashboard)\n\nTheo dõi danh mục đóng góp, quyền biểu quyết và phần tiền đủ điều kiện hoàn trả.\n\nVí:\n0x19D4...20A7\nTổng tiền đã góp\n\n2,800\n\nMock USDC đã khóa\nDự án đã tham gia\n\n5\n\nChiến dịch Escrow\nLượt biểu quyết\n\n2\n\nĐã tham gia thẩm định\nTiền đủ điều kiện Refund\n\n240\n\nMock USDC có thể rút ngay\nDự án đã góp\n5\nBiểu quyết của tôi\n2\nHoàn tiền (Refunds)\n1\nLịch sử giao dịch\nOpenTrace\nĐang biểu quyết\n\nGiao thức kiểm toán minh bạch và truy xuất nguồn gốc chuỗi cung ứng mã nguồn mở.\n\nKhoản góp của bạn: 500 Mock USDC\n·\nTiến độ tổng: 72%\nChi tiết Escrow\nDeSci Water Sensor Network\nĐang thực hiện\n\nMạng lưới cảm biến đo lường ô nhiễm nguồn nước sông ngòi phi tập trung.\n\nKhoản góp của bạn: 1,000 Mock USDC\n·\nTiến độ tổng: 100%\nChi tiết Escrow\nAurora Layer 2 Gas Profiler\nĐang biểu quyết\n\nPhân tích và tối ưu hóa chi phí opcode smart contract chuẩn xác.\n\nKhoản góp của bạn: 300 Mock USDC\n·\nTiến độ tổng: 100%\nChi tiết Escrow\nDecentralized Peer Tutor Guild\nĐã chấm dứt (Refund)\n\nNền tảng kết nối gia sư sinh viên qua hợp đồng thông minh vi mô.\n\nKhoản góp của bạn: 400 Mock USDC\n·\nTiến độ tổng: 100%\nChi tiết Escrow\nEcoChain Regenerative Agriculture\nHoàn thành\n\nGhi nhận và giao dịch tín chỉ đa dạng sinh học cho nông nghiệp tái sinh.\n\nKhoản góp của bạn: 600 Mock USDC\n·\nTiến độ tổng: 100%\nChi tiết Escrow\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Demo Mode",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "OpenTrace",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "Chi tiết Escrow",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "DeSci Water Sensor Network",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "Chi tiết Escrow",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "Aurora Layer 2 Gas Profiler",
+          "href": "/projects/aurora-gas-profiler"
+        },
+        {
+          "text": "Chi tiết Escrow",
+          "href": "/projects/aurora-gas-profiler"
+        },
+        {
+          "text": "Decentralized Peer Tutor Guild",
+          "href": "/projects/peer-tutor-guild"
+        },
+        {
+          "text": "Chi tiết Escrow",
+          "href": "/projects/peer-tutor-guild"
+        },
+        {
+          "text": "EcoChain Regenerative Agriculture",
+          "href": "/projects/ecochain-regenerative"
+        },
+        {
+          "text": "Chi tiết Escrow",
+          "href": "/projects/ecochain-regenerative"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/create",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nDemo Mode\nFaucet +1K USDC\n0x19...20A7\nKhởi tạo chiến dịch gọi vốn Escrow\n\nTriển khai hợp đồng thông minh ký quỹ theo từng cột mốc minh bạch trên Sepolia Testnet.\n\n1\nThông tin cơ bản\n2\nThiết lập gọi vốn\n3\nPhân chia Milestones\n4\nKiểm tra & Triển khai\nBước 1: Thông tin cơ bản dự án\nTÊN DỰ ÁN*\nMÔ TẢ NGẮN GỌN (TAGLINE)*\n\nTóm tắt giá trị cốt lõi của dự án trong 1-2 câu ngắn gọn.\n\nDANH MỤC DỰ ÁN*\nMã nguồn mở\nDeSci & Môi trường\nBảo mật & Quyền riêng tư\nCông cụ lập trình\nGiáo dục & Xã hội\nCơ sở hạ tầng Web3\nMÔ TẢ CHI TIẾT & KẾ HOẠCH SỬ DỤNG VỐN*\n\nTrình bày giải pháp kỹ thuật, lý do gọi vốn qua Escrow và cam kết minh bạch.\n\nWEBSITE DỰ ÁN\nURL ẢNH BÌA (BANNER)\nTiếp tục\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Demo Mode",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    },
+    {
+      "route": "/activity",
+      "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nDự án on-chain\nDự án của tôi\nReviewer\nTạo dự án\nKhám phá demo\nHoạt động demo\nCách hoạt động\nSepolia\n\nChain ID\n11155111\n\nMôi trường thử nghiệm\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia\nChain ID 11155111 · Testnet\nDemo Mode\nFaucet +1K USDC\n0x19...20A7\nDEMO MODE · SEPOLIA EVENT PRESENTATION\nDòng sự kiện On-chain toàn hệ thống\n\nGhi nhận minh bạch mọi thao tác ký quỹ, bỏ phiếu thẩm định và hoàn tiền trong các smart contract.\n\nTất cả loại sự kiện\nĐóng góp vốn\nBỏ phiếu biểu quyết\nGiải ngân cột mốc\nRút hoàn tiền Escrow\nKhởi tạo chiến dịch\nNộp bằng chứng\nTất cả dự án\nOpenTrace\nDeSci Water Sensor Network\nZeroKnowledge Identity Vault\nAurora Layer 2 Gas Profiler\nDecentralized Peer Tutor Guild\nEcoChain Regenerative Agriculture\nTìm thấy 6 sự kiện on-chain\nNộp bằng chứng Cột mốc 2\n·\nOpenTrace\nCONFIRMED\n\nFounder đã gửi báo cáo nghiệm thu Web3 Client & SDK để cộng đồng mở cuộc bỏ phiếu thẩm định.\n\nThực hiện bởi: 0x3F82...87a2\nVừa xong (10 phút trước)\nDemo Tx: 0x321a48...a70392\nĐóng góp vốn mới\n·\nZeroKnowledge Identity Vault\nCONFIRMED\n\nNgười ủng hộ đã khóa 1,200 Mock USDC vào hợp đồng ký quỹ escrow.\n\nThực hiện bởi: 0x7B14...8401\n·\nGiá trị: 1,200 USDC\n32 phút trước\nDemo Tx: 0x491028...283019\nBỏ phiếu thông qua Cột mốc 2\n·\nAurora Layer 2 Gas Profiler\nCONFIRMED\n\nVí 0x8a92...31c2 đã bỏ phiếu ĐỒNG Ý với tỷ trọng 800 Mock USDC.\n\nThực hiện bởi: 0x8a92...31c2\n·\nGiá trị: 800 USDC\n2 giờ trước\nDemo Tx: 0x661829...284019\nNhận hoàn tiền Escrow\n·\nDecentralized Peer Tutor Guild\nCONFIRMED\n\nNgười tham gia đã rút 240 Mock USDC hoàn trả do dự án kết thúc sớm.\n\nThực hiện bởi: 0x19D4...20A7\n·\nGiá trị: 240 USDC\n5 giờ trước\nDemo Tx: 0x881829...284019\nGiải ngân cột mốc thành công\n·\nDeSci Water Sensor Network\nCONFIRMED\n\nSmart contract đã tự động giải ngân 7,500 Mock USDC cho đội ngũ sau khi hoàn tất cột mốc 1.\n\nThực hiện bởi: 0x7129...9284\n·\nGiá trị: 7,500 USDC\n1 ngày trước\nDemo Tx: 0x491823...230918\nKhởi tạo chiến dịch mới\n·\nOpenTrace\nCONFIRMED\n\nHợp đồng thông minh Escrow của OpenTrace đã được triển khai trên Sepolia Testnet.\n\nThực hiện bởi: 0x3F82...87a2\n3 ngày trước\nDemo Tx: 0x184029...283019\nMôi trường thử nghiệm Sepolia Testnet: Mock USDC là token thử nghiệm. Demo Mode dùng dữ liệu mô phỏng; On-chain Mode đọc dữ liệu và gửi giao dịch trên mạng đã cấu hình. Không sử dụng tiền thật.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+      "links": [
+        {
+          "text": "TrustLaunch\nVERIFIABLE FUNDING",
+          "href": "/"
+        },
+        {
+          "text": "Trang chủ",
+          "href": "/"
+        },
+        {
+          "text": "Dự án on-chain",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Dự án của tôi",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Reviewer",
+          "href": "/sepolia/reviewer"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Khám phá demo",
+          "href": "/explore"
+        },
+        {
+          "text": "Hoạt động demo",
+          "href": "/activity"
+        },
+        {
+          "text": "Cách hoạt động",
+          "href": "/#how-it-works"
+        },
+        {
+          "text": "Xem trên Etherscan",
+          "href": "https://sepolia.etherscan.io"
+        },
+        {
+          "text": "TrustLaunch",
+          "href": "/"
+        },
+        {
+          "text": "Khám phá",
+          "href": "/explore"
+        },
+        {
+          "text": "Tạo dự án",
+          "href": "/create"
+        },
+        {
+          "text": "Dashboard",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Hoạt động",
+          "href": "/activity"
+        },
+        {
+          "text": "Sepolia thật",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "Demo Mode",
+          "href": "/sepolia/projects"
+        },
+        {
+          "text": "OpenTrace",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "Demo Tx: 0x321a48...a70392",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "ZeroKnowledge Identity Vault",
+          "href": "/projects/zk-id-vault"
+        },
+        {
+          "text": "Demo Tx: 0x491028...283019",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "Aurora Layer 2 Gas Profiler",
+          "href": "/projects/aurora-gas-profiler"
+        },
+        {
+          "text": "Demo Tx: 0x661829...284019",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "Decentralized Peer Tutor Guild",
+          "href": "/projects/peer-tutor-guild"
+        },
+        {
+          "text": "Demo Tx: 0x881829...284019",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "DeSci Water Sensor Network",
+          "href": "/projects/desci-water-grid"
+        },
+        {
+          "text": "Demo Tx: 0x491823...230918",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "OpenTrace",
+          "href": "/projects/opentrace"
+        },
+        {
+          "text": "Demo Tx: 0x184029...283019",
+          "href": "#demo-mode-no-explorer"
+        },
+        {
+          "text": "Tất cả chiến dịch",
+          "href": "/explore"
+        },
+        {
+          "text": "Đang biểu quyết",
+          "href": "/explore?status=VOTING"
+        },
+        {
+          "text": "Đang gọi vốn",
+          "href": "/explore?status=FUNDING"
+        },
+        {
+          "text": "Dòng sự kiện On-chain",
+          "href": "/activity"
+        },
+        {
+          "text": "Tạo chiến dịch mới",
+          "href": "/create"
+        },
+        {
+          "text": "Founder Portal mẫu",
+          "href": "/founder/projects/opentrace"
+        },
+        {
+          "text": "Bảng điều khiển cá nhân",
+          "href": "/dashboard"
+        },
+        {
+          "text": "Sepolia Explorer",
+          "href": "https://sepolia.etherscan.io"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failed": []
+}

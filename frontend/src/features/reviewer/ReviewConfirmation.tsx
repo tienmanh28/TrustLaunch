@@ -1,21 +1,19 @@
-import {useEffect} from 'react';
+import {chainLabel, readReviewerConfig} from '../../blockchain/config';
+import type {ReviewerAction} from '../../blockchain/reviewerModel';
+import {ActionExplanation, AdvancedDetails} from '../guided/Guidance';
+import {reviewerActionGuide} from '../guided/reviewerGuidance';
 import {Modal, type ModalProps} from '../../components/ui/Modal';
-// Confine keyboard focus to this slice's confirmation, retaining the existing
-// modal's Escape and focus-return behavior without changing Phase 2 dialogs.
-export function ReviewConfirmation(props: ModalProps) {
-  useEffect(() => {
-    if (!props.isOpen) return;
-    const trap = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab') return;
-      const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
-      const controls = [...(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]') ?? [])];
-      if (!controls.length) {event.preventDefault(); return;}
-      const first = controls[0], last = controls[controls.length - 1], focused = document.activeElement;
-      if (event.shiftKey && (focused === first || !controls.includes(focused as HTMLElement))) {event.preventDefault(); last.focus();}
-      else if (!event.shiftKey && (focused === last || !controls.includes(focused as HTMLElement))) {event.preventDefault(); first.focus();}
-    };
-    window.addEventListener('keydown', trap);
-    return () => window.removeEventListener('keydown', trap);
-  }, [props.isOpen]);
-  return <Modal {...props}/>;
+// Presentation only: original execute/preflight/session checks remain authoritative.
+export function ReviewConfirmation({intent, wallet, ...props}: ModalProps & {intent?: ReviewerAction; wallet?: string}) {
+  const config = readReviewerConfig();
+  const target = intent && config ? intent.kind === 'approve' || intent.kind === 'approveReviewBudget' ? config.mockUSDCAddress
+    : ['stake','requestWithdraw','cancelWithdraw','withdraw','claimSlashCredit'].includes(intent.kind) ? config.stakingAddress : config.coordinatorAddress : undefined;
+  const method = intent?.kind === 'approveReviewBudget' ? 'approve' : intent?.kind;
+  return <Modal {...props}>{intent && <ActionExplanation {...reviewerActionGuide(intent)}/>}{props.children}
+    {intent && <AdvancedDetails><p className="break-all">Hợp đồng: {target ?? 'Chưa xác minh'} · Ví: {wallet ?? 'Đối chiếu ví đang kết nối ở trên'}</p><p>Method: {method} · Chain ID: {config?.chainId}</p>
+      <pre>{JSON.stringify(intent, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2)}</pre>
+      {(intent.kind === 'approve' || intent.kind === 'approveReviewBudget') && <p className="break-all">Spender: {intent.kind === 'approve' ? config?.stakingAddress : config?.coordinatorAddress}</p>}
+      <p>Native value: 0 wei. Phí gas và calldata được ví hiển thị sau bước kiểm tra/simulation.</p></AdvancedDetails>}
+    <div className="mt-4 border-t pt-3"><p>Mạng: {config ? chainLabel(config.chainId) : 'Chưa xác định'} · 1 giao dịch ở bước này.</p><p>Đối chiếu ví, số tiền và kết quả ở trên trước khi tiếp tục. Ví hiển thị phí gas thực tế. Các bước tiếp theo cần xác nhận riêng.</p></div>
+  </Modal>;
 }

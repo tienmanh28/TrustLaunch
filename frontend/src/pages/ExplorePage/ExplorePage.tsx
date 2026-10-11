@@ -110,18 +110,18 @@ export const ExplorePage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
             Khám phá chiến dịch gọi vốn
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Tất cả các dự án được lưu ký bằng Smart Contract Escrow trên mạng Sepolia Testnet.
+            Dữ liệu Demo Mode để trải nghiệm giao diện. Dự án live nằm trong mục Dự án on-chain.
           </p>
         </div>
 
         {/* State Toggle Bar for UI Reviewers */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="subtle"
             size="sm"
@@ -189,7 +189,7 @@ export const ExplorePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <span>Hiển thị:</span>
-            <strong className="text-slate-900 dark:text-slate-100 font-mono">
+            <strong className="text-slate-900 dark:text-slate-100 font-sans tabular-nums">
               {filteredProjects.length}
             </strong>
             <span>chiến dịch phù hợp</span>

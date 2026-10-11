@@ -1,0 +1,10 @@
+[
+  "frontend/src/indexer/store.ts",
+  "frontend/src/indexer/sync.ts",
+  "frontend/src/indexer/bun-sqlite.d.ts",
+  "frontend/src/pages/SepoliaReviewerPage/SepoliaReviewerPage.test.tsx",
+  "frontend/src/pages/SepoliaReviewerPage/SepoliaReviewerPage.tsx",
+  "frontend/scripts/reindex-registry.ts",
+  "frontend/scripts/serve-indexer.ts",
+  "frontend/scripts/check-public-runtime.ts"
+]

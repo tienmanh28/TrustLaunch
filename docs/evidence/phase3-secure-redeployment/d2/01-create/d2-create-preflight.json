@@ -1,0 +1,149 @@
+{
+  "status": "READY FOR SIGNING",
+  "sourceHead": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "observedAtUTC": "2026-10-06T02:55:42.889Z",
+  "publicBlockchainWrites": 0,
+  "signatures": 0,
+  "d2Created": false,
+  "metadata": {
+    "status": "VERIFIED",
+    "bytes": 832,
+    "sha256": "e74bcc1a15bfbb8b7f7424980907c3a1261e39e558f7d52adcd0f7e5a9aa8a11",
+    "keccak256": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+    "url": "https://gateway.pinata.cloud/ipfs/bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+    "byteForByteMatch": true
+  },
+  "chainId": 11155111,
+  "block": {
+    "number": "11853058",
+    "hash": "0x88cafbc9131b0912ca950aa2e4c1b98dd5ecfcd1c57d4e4cb1ae59456d03dd6b",
+    "timestamp": "1791255348"
+  },
+  "creator": {
+    "address": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "ethWei": "2162541250674370335",
+    "mockUSDCRaw": "1900000000",
+    "nonce": 31,
+    "pendingNonce": 31
+  },
+  "registry": {
+    "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+    "count": "0",
+    "createNonce": 1
+  },
+  "bytecode": {
+    "ProjectRegistry": {
+      "status": "MATCH",
+      "keccak256": "0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db",
+      "immutableWords": [
+        "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609"
+      ],
+      "runtimeBytes": 14502
+    },
+    "ReviewCoordinator": {
+      "status": "MATCH",
+      "keccak256": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+      "immutableWords": [
+        "0000000000000000000000002cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+        "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+        "000000000000000000000000c13ee7952fcbbff56b2538ff51e3c2ff2df5b318",
+        "32d45fdcb494c383545091d3033e080e43784da4d665edf7310dff2db4b3f6ac"
+      ],
+      "runtimeBytes": 17875
+    },
+    "ReviewerStaking": {
+      "status": "MATCH",
+      "keccak256": "0x5c9c2d974dff6a6060654ce5a6fa4d44c95c4aa636d8613e78d4a02ce3040109",
+      "immutableWords": [
+        "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+        "0000000000000000000000007526bdd1f33f98fb30fa60eaea404a2023713555"
+      ],
+      "runtimeBytes": 5941
+    },
+    "MockUSDC": {
+      "status": "MATCH",
+      "keccak256": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "immutableWords": [],
+      "runtimeBytes": 2050
+    }
+  },
+  "bindings": {
+    "registryToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    },
+    "coordinatorRegistry": {
+      "actual": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "expected": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547"
+    },
+    "coordinatorToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    },
+    "coordinatorStaking": {
+      "actual": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "expected": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318"
+    },
+    "stakingCoordinator": {
+      "actual": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "expected": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555"
+    },
+    "stakingToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    }
+  },
+  "serialization": "PASS",
+  "predictions": {
+    "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+    "mechanism": "ID keccak256(abi.encode(creator,keccak256(slug))); escrow CREATE by Registry at contract nonce; conditional on no intervening Registry creation"
+  },
+  "absence": {
+    "slugUnused": true,
+    "projectUnknown": true,
+    "escrowCodeAbsent": true,
+    "enrollment": {
+      "exists": false,
+      "closed": false,
+      "creator": "0x0000000000000000000000000000000000000000",
+      "escrow": "0x0000000000000000000000000000000000000000",
+      "available": "0",
+      "reserved": "0",
+      "refundable": "0",
+      "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "openReview": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "proposal": {
+      "exists": false,
+      "open": false,
+      "id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "reviewId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "proposedReviewer": "0x0000000000000000000000000000000000000000",
+      "nonce": "0",
+      "acceptBy": "0",
+      "snapshot": {
+        "projectId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "milestoneId": "0",
+        "attempt": 0,
+        "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "criteriaHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "deadline": "0"
+      }
+    },
+    "ack": false
+  },
+  "gas": {
+    "block": "11853058",
+    "estimatedGas": "2135193",
+    "gasLimit": "2562232",
+    "margin": "20 percent rounded up",
+    "maxFeePerGas": "1199115372",
+    "maxPriorityFeePerGas": "1000000",
+    "maximumGasCostWei": "3072411777830304",
+    "valueWei": "0",
+    "feeObservedAtUTC": "2026-10-06T02:55:53.129Z"
+  },
+  "simulation": "PASS",
+  "high1Precheck": "PASS"
+}

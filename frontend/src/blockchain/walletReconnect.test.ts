@@ -1,7 +1,10 @@
-import {describe, expect, it, vi} from 'vitest';
+import {acknowledgeExternalWalletRequest} from './walletConnectionState';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {EIP1193Provider} from 'viem';
 import {reconnectWallet, type WalletReconnectDiagnostic} from './walletReconnect';
 import type {SelectedWalletProvider} from './walletProvider';
+
+afterEach(acknowledgeExternalWalletRequest);
 
 const creator = `0x${'a'.repeat(40)}` as const;
 const other = `0x${'b'.repeat(40)}` as const;
@@ -106,4 +109,54 @@ describe('reconnect request diagnostics', () => {
     expect(updates.at(-1)).toMatchObject({stage: 'failed', requestStatus: 'not_sent', error: {stage: 'selecting_provider'}});
     expect(updates.at(-1)?.requestedAt).toBeUndefined();
   });
+});
+
+it('coordinates rapid clicks from different route entry points before discovery resolves', async () => {
+  let approve!: (value: readonly string[]) => void;
+  const {connect, request} = setup(() => new Promise(resolve => {approve = resolve;}));
+  const first = connect();
+  await expect(connect()).rejects.toMatchObject({code: -32002});
+  await expect(connect()).rejects.toMatchObject({code: -32002});
+  await Promise.resolve();
+  approve([creator]);
+  await first;
+  expect(request.mock.calls.filter(([p]) => p.method === 'eth_requestAccounts')).toHaveLength(1);
+});
+
+it('retains the lock after a timeout and publishes late approval for mounted routes', async () => {
+  vi.useFakeTimers();
+  try {
+    const {walletRequestPending} = await import('./walletConnectionState');
+    expect(walletRequestPending).toBe(false);
+    let approve!: (value: readonly string[]) => void;
+    const {connect, request} = setup(() => new Promise(resolve => {approve = resolve;}));
+    const first = expect(connect()).rejects.toThrow(/120 giây/);
+    await vi.advanceTimersByTimeAsync(120_000);
+    await first;
+    await expect(connect()).rejects.toMatchObject({code: -32002});
+    approve([creator]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await import('./walletConnectionState')).walletRequestPending).toBe(false);
+    expect(request.mock.calls.filter(([p]) => p.method === 'eth_requestAccounts')).toHaveLength(1);
+  } finally {vi.useRealTimers();}
+});
+
+it('explains the original MetaMask wallet_requestPermissions pending error without retrying', async () => {
+  const {walletConnectionMessage} = await import('./walletConnectionState');
+  const error = {code: -32002, message: "Request of type 'wallet_requestPermissions' already pending for origin http://127.0.0.1:3020. Please wait."};
+  const {connect, request} = setup(async () => {throw error;});
+  await expect(connect()).rejects.toBe(error);
+  expect(walletConnectionMessage(error)).toContain('Mở tiện ích MetaMask');
+  expect(walletConnectionMessage(error)).not.toContain('wallet_requestPermissions');
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('blocks repeated calls after MetaMask reports an existing origin request until explicit recovery', async () => {
+  const {connect, request} = setup(async () => {throw {code: -32002, message: "wallet_requestPermissions already pending"};});
+  await expect(connect()).rejects.toMatchObject({code: -32002});
+  await expect(connect()).rejects.toMatchObject({code: -32002});
+  expect(request).toHaveBeenCalledTimes(1);
+  acknowledgeExternalWalletRequest();
+  await expect(connect()).rejects.toMatchObject({code: -32002});
+  expect(request).toHaveBeenCalledTimes(2);
 });

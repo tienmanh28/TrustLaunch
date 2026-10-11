@@ -1,3 +1,5 @@
+import {reconnectWallet} from '../../blockchain/walletReconnect';
+import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
@@ -26,7 +28,8 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const mounted = useRef(true);
   const fail = useCallback((cause: unknown, read = false, action?: ReviewerAction) => {
     setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause, action));
-    setDiagnostic(readableError(cause));
+    // Viem shortMessage hides the RPC request, endpoint and underlying details.
+    setDiagnostic(read && cause instanceof Error ? cause.message : readableError(cause));
   }, []);
   const refresh = useCallback((clearError = true): Promise<void> => {
     if (!gateway || !selected.current) return Promise.resolve();
@@ -94,9 +97,9 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
       selected.current = provider;
       unwatch.current?.();
       unwatch.current = watchProviderChanges(provider.provider, invalidate);
-      await walletRequestWithTimeout(provider.provider.request({method: 'eth_requestAccounts'}), 'eth_requestAccounts');
+      await reconnectWallet(async () => provider, gateway.config.chainId);
       await refresh();
-    } catch (cause) { fail(cause); }
+    } catch (cause) { setError(walletConnectionMessage(cause)); setDiagnostic(readableError(cause)); }
     finally {operation.current = false; setBusy(false);}
   };
   const execute = async (action: ReviewerAction) => {

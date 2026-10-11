@@ -1,0 +1,34 @@
+import {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
+import {createPortal} from 'react-dom';
+const Context = createContext({advanced: true, toggle: () => {}});
+export function GuidedModeProvider({children}: {children: ReactNode}) {
+  const [advanced, setAdvanced] = useState(() => {try {return localStorage.getItem('trustlaunch.presentation') === 'advanced';} catch {return false;}});
+  return <Context.Provider value={{advanced, toggle: () => setAdvanced(value => {try {localStorage.setItem('trustlaunch.presentation', value ? 'guided' : 'advanced');} catch {} return !value;})}}>{children}</Context.Provider>;
+}
+export const useGuidedMode = () => useContext(Context);
+export function ModeToggle() {
+  const {advanced, toggle} = useGuidedMode();
+  return <div className="display-preference"><div role="group" aria-label="Chế độ hiển thị" className="display-options">
+    <button aria-pressed={!advanced} onClick={() => {if (advanced) toggle();}}>Hướng dẫn</button>
+    <button aria-pressed={advanced} onClick={() => {if (!advanced) toggle();}}>Nâng cao</button>
+  </div></div>;
+}
+export function Onboarding({portalTarget}: {portalTarget?: string} = {}) {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!portalTarget) return;
+    const findTarget = () => {
+      const element = document.getElementById(portalTarget);
+      if (element) {setTarget(element); observer.disconnect();}
+    };
+    const observer = new MutationObserver(findTarget);
+    observer.observe(document.body, {childList: true, subtree: true});
+    findTarget();
+    return () => observer.disconnect();
+  }, [portalTarget]);
+  const [reopened, setReopened] = useState(false);
+  const [open, setOpen] = useState(() => {try {return !localStorage.getItem('trustlaunch.onboarding');} catch {return false;}});
+  const content = !open && !reopened ? <button className="onboarding-reopen min-h-11" onClick={() => setReopened(true)}>Xem hướng dẫn</button>
+    : <aside className="guided-card" aria-label="Chào mừng"><h2>Chào mừng đến TrustLaunch</h2><p>Huy động → Nộp bằng chứng → Đánh giá độc lập → Hoàn tất → Rút tiền</p><p>Khám phá dự án và bằng chứng mà không cần kết nối ví. Kết nối khi bạn muốn đóng góp hoặc quản lý dự án.</p><button className="min-h-11 underline" onClick={() => {setOpen(false); setReopened(false); try {localStorage.setItem('trustlaunch.onboarding', 'seen');} catch {}}}>Tiếp tục khám phá</button></aside>;
+  return target ? createPortal(content, target) : content;
+}

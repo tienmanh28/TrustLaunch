@@ -1,0 +1,89 @@
+{
+  "checkedAtUTC": "2026-10-08T22:56:52.174Z",
+  "file": "docs/evidence/phase3-d2m-preparation-2026-10-09/fixture-evidence-attempt1.md",
+  "local": {
+    "size": 278,
+    "keccak256": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+    "expected": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+    "hashMatches": true,
+    "sha256": "d532d24c40f8f12f7cd0d3da7c1f0143baf59b5aa79053ec855d69f1ec8d76fa"
+  },
+  "preparedURI": "ipfs://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+  "cid": {
+    "version": 1,
+    "codec": 85,
+    "multihashCode": 18,
+    "digestLength": 32,
+    "digest": "d532d24c40f8f12f7cd0d3da7c1f0143baf59b5aa79053ec855d69f1ec8d76fa",
+    "matchesLocal": true
+  },
+  "gateways": [
+    {
+      "url": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.181Z",
+      "status": 403,
+      "finalURL": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "size": 161,
+      "keccak256": "0xa849172836c3a3821367abcd7f77b804bfae1110adf13fa7987be98870ddb831",
+      "sha256": "1acba8facc6c95d3416229e777095f682819cce71c701c42dfe7ba2c9aab0b2a",
+      "bytesEqual": false,
+      "hashMatches": false
+    },
+    {
+      "url": "https://gateway.pinata.cloud/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.213Z",
+      "error": "TimeoutError",
+      "message": "The operation was aborted due to timeout"
+    },
+    {
+      "url": "https://ipfs.io/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.214Z",
+      "status": 429,
+      "finalURL": "https://ipfs.io/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "size": 188,
+      "keccak256": "0x883949b277ce2342a36c0cb6a1fec14d52d69191465da13bc257db73880f9e4d",
+      "sha256": "6de82db20b3d6ba6ccdf43c20bd25234a936fa534800b90f3714e0ca6774a188",
+      "bytesEqual": false,
+      "hashMatches": false
+    },
+    {
+      "url": "https://dweb.link/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.215Z",
+      "status": 429,
+      "finalURL": "https://dweb.link/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "size": 188,
+      "keccak256": "0x883949b277ce2342a36c0cb6a1fec14d52d69191465da13bc257db73880f9e4d",
+      "sha256": "6de82db20b3d6ba6ccdf43c20bd25234a936fa534800b90f3714e0ca6774a188",
+      "bytesEqual": false,
+      "hashMatches": false
+    },
+    {
+      "url": "https://w3s.link/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.216Z",
+      "status": 429,
+      "finalURL": "https://dweb.link/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "size": 188,
+      "keccak256": "0x883949b277ce2342a36c0cb6a1fec14d52d69191465da13bc257db73880f9e4d",
+      "sha256": "6de82db20b3d6ba6ccdf43c20bd25234a936fa534800b90f3714e0ca6774a188",
+      "bytesEqual": false,
+      "hashMatches": false
+    },
+    {
+      "url": "https://gateway.lighthouse.storage/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "startedAtUTC": "2026-10-08T22:56:52.217Z",
+      "status": 402,
+      "finalURL": "https://gateway.lighthouse.storage/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "size": 17,
+      "keccak256": "0xa774f49f7202373760bc8e09d558abfc661a6e3293f2cb467c5da7cc01bf1cdb",
+      "sha256": "fed982932280bc0d7e190aa0e8e3fd103058804937d96ad69c0e2705560e7674",
+      "bytesEqual": false,
+      "hashMatches": false
+    }
+  ],
+  "transactions": 0,
+  "signatures": 0,
+  "deployments": 0,
+  "implementationChanges": 0,
+  "localUnchanged": true,
+  "publicReadbackVerified": false
+}

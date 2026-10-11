@@ -1,0 +1,14 @@
+{
+  "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-d2m-preparation-2026-10-09/fixture-evidence-attempt2.md",
+  "bytes": 278,
+  "sha256": "f031a1e65aec0e21475c53e2351ab8caa9010ee625f5139dda7208fc307bc84e",
+  "cid": "bafkreihqggq6mwxmbyquoxct4i2rvogkveaq5zrf6ujz3wtsbd6da66ijy",
+  "intendedUri": "ipfs://bafkreihqggq6mwxmbyquoxct4i2rvogkveaq5zrf6ujz3wtsbd6da66ijy",
+  "utf8Exact": "# TrustLaunch D2-M acceptance evidence — attempt 2\n\nThis is a dedicated Sepolia mock-token inactivity test. Reviewer accepts this attempt and intentionally records no decision. Observe the implemented timeout, collateral settlement and accounting; do not modify completed D2.\n",
+  "differentFromAttempt1": true,
+  "pinned": false,
+  "publicationVerified": false,
+  "pinningHandler": "JSON project metadata only; Markdown unsupported",
+  "providerCredentialAvailableInEnvironment": false,
+  "keccak256": "0x9a5e3bf15b32d3208cc34b3a6b738457eb033d289c3041af9c6150519c4e9d97"
+}

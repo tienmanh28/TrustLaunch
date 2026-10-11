@@ -1,0 +1,108 @@
+{
+  "method": "registerProject(bytes32 projectId)",
+  "mutability": "nonpayable",
+  "arguments": [
+    "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9"
+  ],
+  "authorization": "msg.sender must equal registry.getProject(projectId).creator",
+  "derivedInputs": {
+    "escrow": "registry.getProject(projectId).escrow",
+    "budget": "2 * escrow.milestoneCount() * REWARD_PER_REVIEW",
+    "periods": "escrow getters must equal REVIEW_PERIOD and RETRY_PERIOD (172800 each)",
+    "deadlines": "not passed; registration does not compare funding/submission deadlines to now; checks Funding and milestone 0 Pending/current/rejectionCount"
+  },
+  "spender": "ReviewCoordinator",
+  "transfer": "token.safeTransferFrom(msg.sender,address(this),20000000), exact received balance delta enforced",
+  "storedProject": {
+    "exists": true,
+    "closed": false,
+    "creator": "registry creator",
+    "escrow": "registry escrow",
+    "available": 20000000,
+    "reserved": 0,
+    "refundable": 0,
+    "openProposal": "bytes32(0)",
+    "openReview": "bytes32(0)"
+  },
+  "globalAccounting": "totalAvailable += 20000000; other totals unchanged",
+  "eventsInOrder": [
+    "MockUSDC.Approval(owner,Coordinator,0)",
+    "MockUSDC.Transfer(owner,Coordinator,20000000)",
+    "ReviewCoordinator.RewardFunded(projectId,owner,20000000)",
+    "ReviewCoordinator.ProjectRegistered(projectId,escrow,owner,20000000,policyHash)"
+  ],
+  "reverts": {
+    "UnknownProject": "Registry unknown ID, first lookup",
+    "Unauthorized": "Caller is not registered creator",
+    "AlreadyRegistered": "projects[id].exists",
+    "TimestampOverflow": "timestamp > uint64.max - REVIEW_PERIOD - RETRY_PERIOD",
+    "InvalidEscrow": "Registry creator/escrow mismatch, missing code, reverse ID mismatch, escrow creator/reviewer/token mismatch",
+    "EnrollmentTooLate": "escrow not Funding, currentMilestoneId != 0, milestone 0 not Pending, rejectionCount != 0",
+    "InvalidMilestoneId": "propagated from escrow.getMilestone(0) if missing",
+    "UnsupportedProjectTerms": "review/retry period mismatch or milestoneCount == 0 (missing milestone may revert earlier)",
+    "TokenBalanceQueryFailed": "safeBalanceOf fails/invalid return length",
+    "TokenCallFailed": "transferFrom fails or returns false; wraps token InsufficientAllowance/InsufficientBalance",
+    "UnsupportedTokenBehavior": "Coordinator token balance decreases or delta differs from budget",
+    "ReentrantCall": "nonReentrant guard",
+    "SolidityPanicOrABIDecode": "Checked arithmetic overflow or malformed ABI returns may also revert"
+  },
+  "frontend": "Separate approveReviewBudget and registerProject actions. registerProject args=[projectId]; amount is a frontend fresh-budget check only, not an ABI argument. No automatic approval or invitation.",
+  "inspectedTests": [
+    "testAtomicRegistrationFailureAndLateEnrollment",
+    "testUnsupportedPeriodsCannotEnroll",
+    "testTwoMilestonesSequentialReviewAndExactFullBudget",
+    "testInvalidConstructorAndUnknownProject",
+    "frontend enrollment creator, terms, balance, allowance, duplicate and late gates"
+  ],
+  "testsRun": "No contract changes; live exact eth_call plus full pinned-fork enrollment simulation are the gate validation.",
+  "sources": [
+    {
+      "path": "contracts/src/ReviewCoordinator.sol",
+      "sha256": "180631c56c5c59dc26f1104b5dcdf50962a33c9fb4f2f5e77ac27d96a3bd67be"
+    },
+    {
+      "path": "contracts/src/ReviewerStaking.sol",
+      "sha256": "0188d680617d32d5cea27630e4ad03604fe3495f3e052a7e003742784473b809"
+    },
+    {
+      "path": "contracts/src/ProjectRegistry.sol",
+      "sha256": "8c30a598f7b006e3c9638ba6038f1d92298b5181ee8cb4ee79cb425b96b9c852"
+    },
+    {
+      "path": "contracts/src/MilestoneEscrow.sol",
+      "sha256": "790000aeb69e4f3620e68be9ab5332b60c1f1afe832fc4ae8784d74b044c7c19"
+    },
+    {
+      "path": "contracts/src/mocks/MockUSDC.sol",
+      "sha256": "444c3d21bbffa898160cb95ab956a774b338611aa322e1e28ddb8b22485ca677"
+    },
+    {
+      "path": "contracts/src/libraries/SafeTransferLib.sol",
+      "sha256": "c9f4fb624507612f5291b76847fbbd2bc88a5a9aed9bef49089e90d999a93d89"
+    },
+    {
+      "path": "contracts/src/libraries/ReentrancyGuard.sol",
+      "sha256": "787ab05f61c1b9994f68e103a20c3438b80e877b62855732da4a68d0d33174f3"
+    },
+    {
+      "path": "frontend/src/blockchain/reviewGateway.ts",
+      "sha256": "112e79ee9b079c0d01ab7e61b0329524766525967f6378755f5c06c95bfe9e19"
+    },
+    {
+      "path": "frontend/src/blockchain/coordinatorAbi.ts",
+      "sha256": "89c4ebfa90d108715b27dc109d67583f995f17bdff834c7932ac8f9261694a26"
+    },
+    {
+      "path": "frontend/src/blockchain/enrollment.test.ts",
+      "sha256": "2e78c1f95397c39e7e5bc01472fc2f2698f2be891d69124c501ab5b6fde5283b"
+    },
+    {
+      "path": "contracts/test/ReviewCoordinator.t.sol",
+      "sha256": "ba5bdccb2912cb3949da6ae03ec1909c104ff93191900b59e187149a4b7e1544"
+    },
+    {
+      "path": "contracts/test/ReviewCoordinator.security.t.sol",
+      "sha256": "551367c783d7a4a626f98ef4d27cee50b4eb8d61df811ecc0da16d8a3d61eb3a"
+    }
+  ]
+}

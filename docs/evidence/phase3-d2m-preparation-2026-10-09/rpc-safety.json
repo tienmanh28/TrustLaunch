@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "methods": {
+    "eth_chainId": 1,
+    "eth_getBlockByNumber": 2,
+    "eth_call": 56,
+    "eth_getBalance": 2,
+    "eth_getCode": 5,
+    "eth_estimateGas": 4
+  },
+  "stateChangingRpc": 0,
+  "signatureRpc": 0
+}

@@ -1,0 +1,262 @@
+{
+  "catalogErrors": [],
+  "reported": [
+    {
+      "id": "golden-gate-REVENUE-2025",
+      "value": "7690510976578",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "7690510976578",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-COGS-2025",
+      "value": "2979838578497",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "2979838578497",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-GROSS_PROFIT-2025",
+      "value": "4710672398081",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "4710672398081",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-OPERATING_PROFIT-2025",
+      "value": "263359233601",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "263359233601",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-NET_INCOME-2025",
+      "value": "213768494518",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "213768494518",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-OPERATING_CASH_FLOW-2025",
+      "value": "408801421184",
+      "sourcePage": 51,
+      "sourceUnit": "VND",
+      "rawSourceValue": "408801421184",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "golden-gate-REVENUE-2024",
+      "value": "6633653937280",
+      "sourcePage": 50,
+      "sourceUnit": "VND",
+      "rawSourceValue": "6633653937280",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-REVENUE-2025",
+      "value": "153270923000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "153270923",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-COGS-2025",
+      "value": "106928352000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "106928352",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-GROSS_PROFIT-2025",
+      "value": "46342571000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "46342571",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-OPERATING_PROFIT-2025",
+      "value": "52437535000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "52437535",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-NET_INCOME-2025",
+      "value": "43334776000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "43334776",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-PARENT_NET_INCOME-2025",
+      "value": "41895255000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "41895255",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-OPERATING_CASH_FLOW-2025",
+      "value": "41189141000000",
+      "sourcePage": 93,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "41189141",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    },
+    {
+      "id": "vinhomes-REVENUE-2024",
+      "value": "102323186000000",
+      "sourcePage": 92,
+      "sourceUnit": "million VND",
+      "rawSourceValue": "102323186",
+      "numberPresentOnPage": true,
+      "scope": "Number location checked; see extracted page for row/sign context"
+    }
+  ],
+  "derived": [
+    {
+      "id": "golden-gate-GROSS_MARGIN-2025",
+      "inputIds": [
+        "golden-gate-GROSS_PROFIT-2025",
+        "golden-gate-REVENUE-2025"
+      ],
+      "inputs": [
+        "4710672398081",
+        "7690510976578"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn g\u1ed9p / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "61.25",
+      "engine": "61.25",
+      "equal": true
+    },
+    {
+      "id": "golden-gate-NET_MARGIN-2025",
+      "inputIds": [
+        "golden-gate-NET_INCOME-2025",
+        "golden-gate-REVENUE-2025"
+      ],
+      "inputs": [
+        "213768494518",
+        "7690510976578"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn sau thu\u1ebf / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "2.78",
+      "engine": "2.78",
+      "equal": true
+    },
+    {
+      "id": "golden-gate-OPERATING_MARGIN-2025",
+      "inputIds": [
+        "golden-gate-OPERATING_PROFIT-2025",
+        "golden-gate-REVENUE-2025"
+      ],
+      "inputs": [
+        "263359233601",
+        "7690510976578"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn ho\u1ea1t \u0111\u1ed9ng / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "3.42",
+      "engine": "3.42",
+      "equal": true
+    },
+    {
+      "id": "golden-gate-COST_RATIO-2025",
+      "inputIds": [
+        "golden-gate-COGS-2025",
+        "golden-gate-REVENUE-2025"
+      ],
+      "inputs": [
+        "2979838578497",
+        "7690510976578"
+      ],
+      "formula": "Gi\u00e1 v\u1ed1n / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "38.75",
+      "engine": "38.75",
+      "equal": true
+    },
+    {
+      "id": "vinhomes-GROSS_MARGIN-2025",
+      "inputIds": [
+        "vinhomes-GROSS_PROFIT-2025",
+        "vinhomes-REVENUE-2025"
+      ],
+      "inputs": [
+        "46342571000000",
+        "153270923000000"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn g\u1ed9p / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "30.24",
+      "engine": "30.24",
+      "equal": true
+    },
+    {
+      "id": "vinhomes-NET_MARGIN-2025",
+      "inputIds": [
+        "vinhomes-NET_INCOME-2025",
+        "vinhomes-REVENUE-2025"
+      ],
+      "inputs": [
+        "43334776000000",
+        "153270923000000"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn sau thu\u1ebf / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "28.27",
+      "engine": "28.27",
+      "equal": true
+    },
+    {
+      "id": "vinhomes-OPERATING_MARGIN-2025",
+      "inputIds": [
+        "vinhomes-OPERATING_PROFIT-2025",
+        "vinhomes-REVENUE-2025"
+      ],
+      "inputs": [
+        "52437535000000",
+        "153270923000000"
+      ],
+      "formula": "L\u1ee3i nhu\u1eadn ho\u1ea1t \u0111\u1ed9ng / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "34.21",
+      "engine": "34.21",
+      "equal": true
+    },
+    {
+      "id": "vinhomes-COST_RATIO-2025",
+      "inputIds": [
+        "vinhomes-COGS-2025",
+        "vinhomes-REVENUE-2025"
+      ],
+      "inputs": [
+        "106928352000000",
+        "153270923000000"
+      ],
+      "formula": "Gi\u00e1 v\u1ed1n / Doanh thu thu\u1ea7n \u00d7 100",
+      "independentPythonDecimal": "69.76",
+      "engine": "69.76",
+      "equal": true
+    }
+  ]
+}

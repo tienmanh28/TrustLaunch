@@ -12,25 +12,25 @@ export const NotFoundPage: React.FC = () => {
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-mono font-bold text-teal-600 uppercase tracking-wider">
+          <span className="text-xs font-sans tabular-nums font-bold text-teal-600 uppercase tracking-wider">
             Lỗi 404
           </span>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
             Trang không tồn tại
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-            Đường dẫn bạn yêu cầu không hợp lệ hoặc chiến dịch ký quỹ này đã được di chuyển trên mạng Sepolia Testnet.
+            Đường dẫn bạn yêu cầu không tồn tại. Chọn danh sách dự án hoặc trang chủ để tiếp tục.
           </p>
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link to="/">
-            <Button variant="primary" size="sm" leftIcon={<Home className="w-4 h-4" />}>
+            <Button as="span" variant="primary" size="sm" leftIcon={<Home className="w-4 h-4" />}>
               Về trang chủ
             </Button>
           </Link>
-          <Link to="/explore">
-            <Button variant="outline" size="sm" leftIcon={<Compass className="w-4 h-4" />}>
+          <Link to="/sepolia/projects">
+            <Button as="span" variant="outline" size="sm" leftIcon={<Compass className="w-4 h-4" />}>
               Khám phá dự án
             </Button>
           </Link>

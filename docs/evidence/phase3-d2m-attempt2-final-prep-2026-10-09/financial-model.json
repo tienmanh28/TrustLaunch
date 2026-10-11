@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "rawUnits": {
+    "reviewerPrincipal": 90000000,
+    "creatorCompensation": 20000000,
+    "custodyBefore": 120000001,
+    "topUp": 10000000,
+    "requiredPathCustody": 110000001,
+    "requiredPaid": 20000000,
+    "fullPayoutCustody": 90000000,
+    "fullPaid": 40000001
+  }
+}

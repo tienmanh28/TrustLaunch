@@ -5,7 +5,7 @@ import {chainForId, type ReviewerConfig} from './config';
 import {productionRpcTransport} from './rpcTransport';
 import {mockUSDCAbi} from './abi';
 import {reviewerStakingAbi} from './reviewerAbi';
-import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import {runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
@@ -76,7 +76,7 @@ export class ReviewerGateway {
     const fresh = await this.read(account);
     validateReviewerAction(fresh, action);
     await verify();
-    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)});
+    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
     return runTransaction({expectedChainId: this.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
       requestSignature: async () => {
         const approval = action.kind === 'approve';

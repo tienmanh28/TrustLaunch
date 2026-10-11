@@ -26,5 +26,5 @@ it.each([-1n,0n,1n])('public timeout presentation respects D + %s',async offset=
 it('slash is displayed once and compensation is global read-only',async()=>{
   const s=activeReviewFixture();s.review.state=4;s.lock=[s.review.assignedReviewer,creator,2,true];s.inactivitySlash=10_000_000n;s.creatorSlashCredit=20_000_000n;s.attempts=[{id:s.reviewId,review:s.review,lock:s.lock}];
   await act(async()=>root.render(<ReviewTimeoutCard snapshot={s} blocked={false} execute={vi.fn()}/>));
-  expect(document.body.textContent!.match(/Inactivity slash:/g)).toHaveLength(1);expect(document.body.textContent).toContain('20 mUSDC');expect(document.querySelectorAll('button')).toHaveLength(0);
+  expect(document.body.textContent!.match(/Bảo đảm bị phạt vì không phản hồi:/g)).toHaveLength(1);expect(document.body.textContent).toContain('20 mUSDC');expect(document.querySelectorAll('button')).toHaveLength(0);
 });

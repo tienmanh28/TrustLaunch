@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "block": {
+    "number": "11853058",
+    "hash": "0x88cafbc9131b0912ca950aa2e4c1b98dd5ecfcd1c57d4e4cb1ae59456d03dd6b",
+    "timestamp": "1791255348"
+  },
+  "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+  "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+  "canonicalInput": {
+    "slug": "phase3-sepolia-d2",
+    "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+    "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+    "reviewer": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+    "fundingGoal": "1000000",
+    "fundingDeadline": "1791892800",
+    "reviewPeriod": "172800",
+    "retryPeriod": "172800",
+    "milestones": [
+      {
+        "allocation": "1000000",
+        "submissionDeadline": "1793102400",
+        "criteriaHash": "0xf1bcfb97f306d43d5028afd98d6108d1240604b8e97c79fea8c971e5c2562805"
+      }
+    ]
+  },
+  "unfunded": {
+    "raw": "0x862a12d1",
+    "error": "FundingGoalNotReached"
+  },
+  "conceptualFundedUnenrolled": {
+    "raw": "0xf8c15e64",
+    "error": "EnrollmentRequired"
+  },
+  "override": {
+    "address": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+    "slot": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "value": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  },
+  "limitation": "Local conceptual funding storage override isolates HIGH-1; no token custody or real contribution is claimed. No approve/fund/activate transaction executed.",
+  "publicBlockchainWrites": 0,
+  "signatures": 0
+}

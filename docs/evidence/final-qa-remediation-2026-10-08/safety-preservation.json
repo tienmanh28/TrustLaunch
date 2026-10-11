@@ -1,0 +1,31 @@
+{
+  "head": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "branch": "main",
+  "changedSinceTaskStart": [
+    "frontend/src/blockchain/reviewerModel.ts",
+    "frontend/src/features/reviewer/ReviewerStakingCards.tsx",
+    "frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.test.tsx",
+    "frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.tsx",
+    "frontend/src/pages/SepoliaEscrowPage/SepoliaEscrowPage.lifecycle.test.tsx",
+    "frontend/src/pages/SepoliaEscrowPage/SepoliaEscrowPage.tsx"
+  ],
+  "newNonEvidenceFiles": [
+    "docs/FINAL_QA_REMEDIATION_2026-10-08.md",
+    "frontend/src/blockchain/tokenAmount.test.ts",
+    "frontend/src/blockchain/tokenAmount.ts",
+    "frontend/src/features/reviewer/ReviewerStakingCards.precision.test.tsx",
+    "frontend/src/pages/SepoliaCreateProjectPage/createDraft.test.ts",
+    "frontend/src/pages/SepoliaCreateProjectPage/createDraft.ts"
+  ],
+  "unchangedBaselineFiles": 1819,
+  "protectedChanges": [],
+  "stateChangingTransactions": 0,
+  "walletSignatures": 0,
+  "commits": 0,
+  "pushes": 0,
+  "deployments": 0,
+  "qaServersStopped": [
+    3140,
+    3141
+  ]
+}

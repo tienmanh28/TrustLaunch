@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "account": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "source": "Real public reviewer identified in the D2 on-chain review. Injected QA provider returns this address and chain only; no signing or write method supported.",
+    "overflow": {
+      "width": 1440,
+      "scroll": 1440
+    },
+    "summary": "Staking summary\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nCapacity\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.",
+    "activeCards": 1
+  },
+  {
+    "width": 375,
+    "account": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "source": "Real public reviewer identified in the D2 on-chain review. Injected QA provider returns this address and chain only; no signing or write method supported.",
+    "overflow": {
+      "width": 375,
+      "scroll": 375
+    },
+    "summary": "Staking summary\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nCapacity\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.",
+    "activeCards": 1
+  }
+]

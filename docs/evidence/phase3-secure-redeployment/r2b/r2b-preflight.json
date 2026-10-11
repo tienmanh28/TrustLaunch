@@ -1,0 +1,39 @@
+{
+  "sourceHEAD": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "observedAtUTC": "2026-10-06T01:03:51.277497+00:00",
+  "chainId": 11155111,
+  "blockNumber": 11852498,
+  "blockHash": "0x6ddaa1e0e4cf77e00b0e52e87225fec974e2b7a1abb9333d07d0df5c7a60420a",
+  "latestNonce": 30,
+  "pendingNonce": 30,
+  "pinnedNonce": 30,
+  "deployer": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "balanceWei": 2167615482952189413,
+  "predictedCoordinator": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+  "predictedStaking": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+  "addressStatus": "PREDICTED ONLY",
+  "publicTransactionsSent": 0,
+  "registry": {
+    "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+    "runtimeHash": "0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db",
+    "matchesFrozenBuild": true,
+    "projectCount": 0,
+    "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+  },
+  "token": {
+    "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "runtimeHash": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+    "decimals": 6
+  },
+  "feeData": {
+    "baseFeeWei": 982045871,
+    "gasPriceWei": 983045871,
+    "maxFeeWei": 1965091742,
+    "priorityFeeWei": 1000000
+  },
+  "readiness": "READ-ONLY SIMULATION PASS / UNSIGNED",
+  "approvedRPCEndpoint": "https://ethereum-sepolia-rpc.publicnode.com",
+  "authorization": "Explicit user approval for unsigned read-only simulation/gas estimate/preflight only",
+  "predictedAddressesEmptyAtPinnedBlock": true,
+  "approvedRpcEndpoint": "https://ethereum-sepolia-rpc.publicnode.com"
+}

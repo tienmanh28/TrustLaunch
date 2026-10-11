@@ -1,0 +1,4 @@
+{
+  "error": "Error: Transaction not finalized",
+  "stack": "Error: Transaction not finalized\n    at must (/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-d2l-final-2026-10-09/reconcile.ts:34:49)\n    at /home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-d2l-final-2026-10-09/reconcile.ts:107:33"
+}

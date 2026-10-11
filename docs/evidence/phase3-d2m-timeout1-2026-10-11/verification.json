@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "hash": "0xc70bbec4b0ac0f38ab15ea6073c58bc3fe62d92383ada6ab087e6de24b89be67",
+  "blockNumber": "11887830",
+  "blockTimestamp": "1791674964",
+  "gasUsed": "447840",
+  "receiptStatus": "success",
+  "checks": {
+    "singleSlash": true,
+    "singleRelease": true,
+    "singleSettlement": true,
+    "slashBeneficiary": true,
+    "lockSettled": true,
+    "principalDelta": true,
+    "compensationDelta": true,
+    "collateralReleased": true,
+    "noReward": true,
+    "noPayout": true,
+    "noRefund": true,
+    "noTransfers": true,
+    "walletsUnchanged": true,
+    "backing": true,
+    "principalAccounting": true,
+    "reviewTimedOut": true,
+    "retryEligible": true,
+    "budgetRestored": true,
+    "doubleSettlementRejected": true
+  },
+  "transactions": 1
+}

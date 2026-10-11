@@ -1,0 +1,42 @@
+{
+  "categories": {
+    "A": {
+      "files": 4,
+      "tracked": 4,
+      "untracked": 0
+    },
+    "B": {
+      "files": 11,
+      "tracked": 10,
+      "untracked": 1
+    },
+    "C": {
+      "files": 42,
+      "tracked": 15,
+      "untracked": 27
+    },
+    "D": {
+      "files": 1802,
+      "tracked": 13,
+      "untracked": 1789
+    },
+    "E": {
+      "files": 137,
+      "tracked": 53,
+      "untracked": 84
+    }
+  },
+  "total": 1996,
+  "trackedDiffAdditions": 2670,
+  "trackedDiffDeletions": 1137,
+  "bundle": {
+    "path": "frontend/dist/assets/index-jTP7ANUm.js",
+    "bytes": 674697,
+    "gzipBytes": 204770,
+    "sha256": "ada47a11e98b345c87d51aeee3533ea302b728f5c66799a9b2815f033e625aa5",
+    "warning": "Known >500 kB chunk-size advisory (P3)",
+    "freshBuildRun": false,
+    "priorBuild": "docs/evidence/phase3-wallet-session-2026-10-09/build.txt"
+  },
+  "auditSourceMatchesCurrent": true
+}

@@ -8,12 +8,19 @@ export const SEPOLIA_RPC_ENDPOINTS = [
 export const RPC_POLICY = {timeoutMs: 4_000, deadlineMs: 20_000, attemptsPerProvider: 2, cooldownMs: 30_000};
 type RpcRequest = {method: string; params?: unknown};
 class RpcResponseError extends Error {
-  constructor(message: string, readonly code: number, readonly data?: unknown) { super(message); }
+  constructor(message: string, readonly code: number, readonly data?: unknown,
+    readonly endpoint?: string, readonly request?: RpcRequest) {
+    super(`${message}${endpoint && request ? `; endpoint=${endpoint}; request=${JSON.stringify(request)}` : ''}`);
+  }
 }
 class RetryableRpcError extends Error {}
 export function retryableRpcError(error: unknown): boolean {
   if (error instanceof RpcResponseError) {
     if (/revert|execution|invalid|insufficient funds/i.test(error.message)) return false;
+    // A provider may advertise a head before every backend can serve its block/state.
+    // Retry the identical pinned resource, never substitute latest or stale data.
+    if (error.code === -32001 && error.request &&
+      ['eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBlockByHash'].includes(error.request.method)) return true;
     return [-32005, -32016, -32603].includes(error.code) && /limit|rate|busy|timeout|temporar|unavailable/i.test(error.message);
   }
   return error instanceof RetryableRpcError || error instanceof TypeError
@@ -41,7 +48,7 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
         throw new Error(`RPC HTTP ${response.status}`);
       }
       const body = await response.json();
-      if (body.error) throw new RpcResponseError(body.error.message, body.error.code, body.error.data);
+      if (body.error) throw new RpcResponseError(body.error.message, body.error.code, body.error.data, url, request);
       if (body.jsonrpc !== '2.0' || !Object.hasOwn(body, 'result')) throw new RetryableRpcError('Malformed RPC response');
       return body.result;
     })();
@@ -78,6 +85,12 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
           provider.failures = 0;
           return result;
         } catch (error) {
+          if (error instanceof RpcResponseError && request.method === 'eth_getLogs' && /pruned.*history|history.*pruned/i.test(error.message)) {
+            // This backend explicitly lacks the resource. Try the existing next
+            // provider once, without repeating or cooling unrelated live reads.
+            lastError = error;
+            break;
+          }
           if (!retryableRpcError(error)) throw error;
           lastError = error;
           provider.failures++;

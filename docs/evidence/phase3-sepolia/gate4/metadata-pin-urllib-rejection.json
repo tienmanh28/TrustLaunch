@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-10-05T21:57:30.249950+00:00",
+  "endpoint": "https://trustlaunch-pinning.tienmanh1728.workers.dev/v1/pins",
+  "uploadAttempts": 1,
+  "blockchainWrites": 0,
+  "status": "BLOCKED",
+  "httpStatus": 403,
+  "reason": "Worker rejected upload; secrets and response body withheld"
+}

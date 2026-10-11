@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "stage": "before",
+  "snapshotBlock": "11874994",
+  "blockHash": "0xbb45d18fd542ef9c42a41b19f5b747503eb3b7d137384a2f9fb464250fa36d00",
+  "timestamp": "1791520608",
+  "state": {
+    "projectId": "0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+    "escrow": "0xebc61474A89301946C830dC016c228a406515bD9",
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "reviewId": "0x3ddd841ff3ec425b32656ec42c403e1764d40d32b10ad2a2343e89d51ce76ef5",
+    "review": {
+      "state": 1,
+      "assignedReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "snapshot": {
+        "projectId": "0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+        "milestoneId": "0",
+        "attempt": 1,
+        "evidenceHash": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+        "criteriaHash": "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f",
+        "deadline": "1791674844"
+      }
+    },
+    "proposal": {
+      "exists": true,
+      "open": false,
+      "id": "0x3bc391dd848733c99857dea5fb7b2a97ef9c873e7a0d0aca6ed5278044ea48d7",
+      "reviewId": "0x3ddd841ff3ec425b32656ec42c403e1764d40d32b10ad2a2343e89d51ce76ef5",
+      "proposedReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "nonce": "1",
+      "acceptBy": "1791588444",
+      "snapshot": {
+        "projectId": "0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+        "milestoneId": "0",
+        "attempt": 1,
+        "evidenceHash": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+        "criteriaHash": "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f",
+        "deadline": "1791674844"
+      }
+    },
+    "lock": [
+      "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      1,
+      false
+    ],
+    "milestone": {
+      "allocation": "1",
+      "submissionDeadline": "1791668004",
+      "reviewDeadline": "1791674844",
+      "retryDeadline": "0",
+      "rejectionCount": 0,
+      "criteriaHash": "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f",
+      "evidenceHash": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+      "evidenceURI": "ipfs://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "state": 2
+    },
+    "project": {
+      "exists": true,
+      "closed": false,
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "escrow": "0xebc61474A89301946C830dC016c228a406515bD9",
+      "available": "10000000",
+      "reserved": "10000000",
+      "refundable": "0",
+      "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "openReview": "0x3ddd841ff3ec425b32656ec42c403e1764d40d32b10ad2a2343e89d51ce76ef5"
+    },
+    "projectState": 1,
+    "currentMilestone": "0",
+    "reviewer": {
+      "account": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "principal": "100000000",
+      "available": "0",
+      "locked": "100000000",
+      "pending": "0",
+      "active": "1",
+      "rewardAvailable": "0",
+      "compensationAvailable": "0"
+    }
+  },
+  "extra": {
+    "reviewerWallet": "10000000",
+    "reviewerAllowance": "0",
+    "creatorWallet": "1869999999",
+    "creatorCompensation": "0",
+    "stakingCustody": "100000000",
+    "coordinatorCustody": "20000000",
+    "escrowCustody": "1",
+    "totalPrincipal": "100000000",
+    "totalSlashCredit": "0",
+    "reviewId2": "0x5f59e83200efd9107c8b8dc042999c7688d608351234015dce906da363de8630"
+  },
+  "methods": {
+    "eth_blockNumber": 1,
+    "eth_chainId": 1,
+    "eth_getBlockByNumber": 3,
+    "eth_getCode": 5,
+    "eth_call": 17
+  },
+  "liveTransactions": 0,
+  "walletSignatures": 0
+}

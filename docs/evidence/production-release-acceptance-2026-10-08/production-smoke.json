@@ -1,0 +1,702 @@
+{
+  "base": "https://trustlaunch.pages.dev",
+  "checks": [
+    {
+      "name": "route / @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "heading": "Nền tảng gọi vốn minh bạch cho các dự án Web3"
+      }
+    },
+    {
+      "name": "refresh / @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Tiến độ và khoản đóng góp | TrustLaunch",
+        "heading": "Tiến độ và khoản đóng góp"
+      }
+    },
+    {
+      "name": "refresh /sepolia @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "heading": "Khám phá dự án"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/dashboard @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "heading": "Dự án của tôi"
+      }
+    },
+    {
+      "name": "refresh /sepolia/dashboard @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/reviewer @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "heading": "Nhiệm vụ Reviewer"
+      }
+    },
+    {
+      "name": "refresh /sepolia/reviewer @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/create @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "heading": "Tạo dự án gọi vốn"
+      }
+    },
+    {
+      "name": "refresh /sepolia/create @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Dự án #5f7382 · Sepolia | TrustLaunch",
+        "heading": "Dự án #5f7382 · Sepolia"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /research/openai @ 375",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "heading": "OpenAI"
+      }
+    },
+    {
+      "name": "refresh /research/openai @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /research/golden-gate @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "heading": "Golden Gate"
+      }
+    },
+    {
+      "name": "refresh /research/golden-gate @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /research/vinhomes @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "heading": "Vinhomes"
+      }
+    },
+    {
+      "name": "refresh /research/vinhomes @ 375",
+      "pass": true
+    },
+    {
+      "name": "route /projects/opentrace?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "heading": "OpenTrace"
+      }
+    },
+    {
+      "name": "refresh /projects/opentrace?tab=economics @ 375",
+      "pass": true
+    },
+    {
+      "name": "mobile nav @ 375",
+      "pass": true
+    },
+    {
+      "name": "theme @ 375",
+      "pass": true
+    },
+    {
+      "name": "route / @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "heading": "Nền tảng gọi vốn minh bạch cho các dự án Web3"
+      }
+    },
+    {
+      "name": "refresh / @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Tiến độ và khoản đóng góp | TrustLaunch",
+        "heading": "Tiến độ và khoản đóng góp"
+      }
+    },
+    {
+      "name": "refresh /sepolia @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "heading": "Khám phá dự án"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/dashboard @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "heading": "Dự án của tôi"
+      }
+    },
+    {
+      "name": "refresh /sepolia/dashboard @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/reviewer @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "heading": "Nhiệm vụ Reviewer"
+      }
+    },
+    {
+      "name": "refresh /sepolia/reviewer @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/create @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "heading": "Tạo dự án gọi vốn"
+      }
+    },
+    {
+      "name": "refresh /sepolia/create @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Dự án #5f7382 · Sepolia | TrustLaunch",
+        "heading": "Dự án #5f7382 · Sepolia"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /research/openai @ 430",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "heading": "OpenAI"
+      }
+    },
+    {
+      "name": "refresh /research/openai @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /research/golden-gate @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "heading": "Golden Gate"
+      }
+    },
+    {
+      "name": "refresh /research/golden-gate @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /research/vinhomes @ 430",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "heading": "Vinhomes"
+      }
+    },
+    {
+      "name": "refresh /research/vinhomes @ 430",
+      "pass": true
+    },
+    {
+      "name": "route /projects/opentrace?tab=economics @ 430",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "heading": "OpenTrace"
+      }
+    },
+    {
+      "name": "refresh /projects/opentrace?tab=economics @ 430",
+      "pass": true
+    },
+    {
+      "name": "mobile nav @ 430",
+      "pass": true
+    },
+    {
+      "name": "theme @ 430",
+      "pass": true
+    },
+    {
+      "name": "route / @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "heading": "Nền tảng gọi vốn minh bạch cho các dự án Web3"
+      }
+    },
+    {
+      "name": "refresh / @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Tiến độ và khoản đóng góp | TrustLaunch",
+        "heading": "Tiến độ và khoản đóng góp"
+      }
+    },
+    {
+      "name": "refresh /sepolia @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "heading": "Khám phá dự án"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/dashboard @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "heading": "Dự án của tôi"
+      }
+    },
+    {
+      "name": "refresh /sepolia/dashboard @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/reviewer @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "heading": "Nhiệm vụ Reviewer"
+      }
+    },
+    {
+      "name": "refresh /sepolia/reviewer @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/create @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "heading": "Tạo dự án gọi vốn"
+      }
+    },
+    {
+      "name": "refresh /sepolia/create @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Dự án #5f7382 · Sepolia | TrustLaunch",
+        "heading": "Dự án #5f7382 · Sepolia"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /research/openai @ 768",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "heading": "OpenAI"
+      }
+    },
+    {
+      "name": "refresh /research/openai @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /research/golden-gate @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "heading": "Golden Gate"
+      }
+    },
+    {
+      "name": "refresh /research/golden-gate @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /research/vinhomes @ 768",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "heading": "Vinhomes"
+      }
+    },
+    {
+      "name": "refresh /research/vinhomes @ 768",
+      "pass": true
+    },
+    {
+      "name": "route /projects/opentrace?tab=economics @ 768",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "heading": "OpenTrace"
+      }
+    },
+    {
+      "name": "refresh /projects/opentrace?tab=economics @ 768",
+      "pass": true
+    },
+    {
+      "name": "mobile nav @ 768",
+      "pass": true
+    },
+    {
+      "name": "theme @ 768",
+      "pass": true
+    },
+    {
+      "name": "route / @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "heading": "Nền tảng gọi vốn minh bạch cho các dự án Web3"
+      }
+    },
+    {
+      "name": "refresh / @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Tiến độ và khoản đóng góp | TrustLaunch",
+        "heading": "Tiến độ và khoản đóng góp"
+      }
+    },
+    {
+      "name": "refresh /sepolia @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "heading": "Khám phá dự án"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/dashboard @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "heading": "Dự án của tôi"
+      }
+    },
+    {
+      "name": "refresh /sepolia/dashboard @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/reviewer @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "heading": "Nhiệm vụ Reviewer"
+      }
+    },
+    {
+      "name": "refresh /sepolia/reviewer @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/create @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "heading": "Tạo dự án gọi vốn"
+      }
+    },
+    {
+      "name": "refresh /sepolia/create @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Dự án #5f7382 · Sepolia | TrustLaunch",
+        "heading": "Dự án #5f7382 · Sepolia"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /research/openai @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "heading": "OpenAI"
+      }
+    },
+    {
+      "name": "refresh /research/openai @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /research/golden-gate @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "heading": "Golden Gate"
+      }
+    },
+    {
+      "name": "refresh /research/golden-gate @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /research/vinhomes @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "heading": "Vinhomes"
+      }
+    },
+    {
+      "name": "refresh /research/vinhomes @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route /projects/opentrace?tab=economics @ 1024",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "heading": "OpenTrace"
+      }
+    },
+    {
+      "name": "refresh /projects/opentrace?tab=economics @ 1024",
+      "pass": true
+    },
+    {
+      "name": "theme @ 1024",
+      "pass": true
+    },
+    {
+      "name": "route / @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "heading": "Nền tảng gọi vốn minh bạch cho các dự án Web3"
+      }
+    },
+    {
+      "name": "refresh / @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Tiến độ và khoản đóng góp | TrustLaunch",
+        "heading": "Tiến độ và khoản đóng góp"
+      }
+    },
+    {
+      "name": "refresh /sepolia @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "heading": "Khám phá dự án"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/dashboard @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "heading": "Dự án của tôi"
+      }
+    },
+    {
+      "name": "refresh /sepolia/dashboard @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/reviewer @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "heading": "Nhiệm vụ Reviewer"
+      }
+    },
+    {
+      "name": "refresh /sepolia/reviewer @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/create @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "heading": "Tạo dự án gọi vốn"
+      }
+    },
+    {
+      "name": "refresh /sepolia/create @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Dự án #5f7382 · Sepolia | TrustLaunch",
+        "heading": "Dự án #5f7382 · Sepolia"
+      }
+    },
+    {
+      "name": "refresh /sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38 @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /research/openai @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "heading": "OpenAI"
+      }
+    },
+    {
+      "name": "refresh /research/openai @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /research/golden-gate @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "heading": "Golden Gate"
+      }
+    },
+    {
+      "name": "refresh /research/golden-gate @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /research/vinhomes @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "heading": "Vinhomes"
+      }
+    },
+    {
+      "name": "refresh /research/vinhomes @ 1440",
+      "pass": true
+    },
+    {
+      "name": "route /projects/opentrace?tab=economics @ 1440",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "heading": "OpenTrace"
+      }
+    },
+    {
+      "name": "refresh /projects/opentrace?tab=economics @ 1440",
+      "pass": true
+    },
+    {
+      "name": "theme @ 1440",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "missingAssets": [],
+  "forbiddenWrites": [],
+  "scope": "Actual production HTTPS; no injected wallet. Configured RPC reads and public GETs only; no signatures or transactions.",
+  "status": "PASS"
+}

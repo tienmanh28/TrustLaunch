@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "transactionHash": "0x2c9b6996a8af8f8b9656dd850f1ed5a2cb3f52d7dfb2a3ceb5e0e973dfe8b3d1",
+  "receiptStatus": "success",
+  "blockNumber": "11851922",
+  "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+  "escrow": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+  "registryCountBefore": 3,
+  "registryCountAfter": "4",
+  "record": {
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "escrow": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+    "slugHash": "0xd68092c7e56228d2a1c0624a278258d6e3135bdf2711cf2af02a9578957db9e0",
+    "metadataHash": "0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9",
+    "metadataURI": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu"
+  },
+  "event": {
+    "eventName": "ProjectCreated",
+    "args": {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "escrow": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+      "slugHash": "0xd68092c7e56228d2a1c0624a278258d6e3135bdf2711cf2af02a9578957db9e0",
+      "metadataHash": "0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9",
+      "metadataURI": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu"
+    }
+  },
+  "escrowState": {
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "reviewer": "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF",
+    "fundingGoal": "1000000",
+    "fundingDeadline": "1791843120",
+    "milestoneCount": "1",
+    "projectState": 0,
+    "totalContributed": "0"
+  },
+  "milestone": {
+    "allocation": "1000000",
+    "submissionDeadline": "1792447920",
+    "reviewDeadline": "0",
+    "retryDeadline": "0",
+    "rejectionCount": 0,
+    "criteriaHash": "0xd92e53ad8345af4cd9ea5e2bbfb580ba982ff23d59ea6a35e000ea3e79468dda",
+    "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "evidenceURI": "",
+    "state": 0
+  },
+  "enrollment": {
+    "exists": false,
+    "closed": false,
+    "creator": "0x0000000000000000000000000000000000000000",
+    "escrow": "0x0000000000000000000000000000000000000000",
+    "available": "0",
+    "reserved": "0",
+    "refundable": "0",
+    "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "openReview": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "proposal": {
+    "exists": false,
+    "open": false,
+    "id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "reviewId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "proposedReviewer": "0x0000000000000000000000000000000000000000",
+    "nonce": "0",
+    "acceptBy": "0",
+    "snapshot": {
+      "projectId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "milestoneId": "0",
+      "attempt": 0,
+      "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "criteriaHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "deadline": "0"
+    }
+  },
+  "balances": {
+    "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce": "1900000000",
+    "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69": "0",
+    "0x87Dd4D01056B295dEAe4396d8A7603175361A270": "100000000",
+    "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF": "0",
+    "0x6308117261a2c2FE9229D5203a186a8DD1F70926": "0"
+  },
+  "coordinator": {
+    "totalAvailable": "0",
+    "totalReserved": "0",
+    "totalRefundable": "0",
+    "totalRewardCredit": "0"
+  },
+  "staking": {
+    "totalPrincipal": "0",
+    "totalSlashCredit": "0"
+  },
+  "allowance": "0",
+  "publicTransactionsSent": 1,
+  "noEnrollment": true,
+  "noReviewerBudgetTransfer": true,
+  "noStaking": true,
+  "noReviewerInvitation": true,
+  "gate4BStarted": false,
+  "stop": "Gate 4A complete. No further transactions authorized or attempted."
+}

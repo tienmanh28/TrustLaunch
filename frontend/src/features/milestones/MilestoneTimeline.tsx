@@ -1,3 +1,4 @@
+import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import React, { useState } from 'react';
 import { Project, Milestone } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
@@ -54,7 +55,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                 {/* Header row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-xs font-mono font-semibold text-slate-400">
+                    <span className="text-xs font-sans tabular-nums font-semibold text-slate-400">
                       CỘT MỐC {ms.order}
                     </span>
                     <StatusBadge status={ms.status} size="sm" />
@@ -66,7 +67,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       <span>Hạn: {ms.deadline}</span>
                     </span>
                     <span>·</span>
-                    <span className="font-mono font-bold text-teal-700 dark:text-teal-400 tabular-nums">
+                    <span className="font-sans tabular-nums font-bold text-teal-700 dark:text-teal-400 tabular-nums">
                       {formatUSDC(ms.amountUSDC)} Mock USDC ({ms.releasePercentage}%)
                     </span>
                   </div>
@@ -100,16 +101,13 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                     {ms.proof.deliverables && ms.proof.deliverables.length > 0 && (
                       <div className="pt-1 flex flex-wrap gap-2">
                         {ms.proof.deliverables.map((item, dIdx) => (
-                          <a
-                            key={dIdx}
+                          <DemoResourceLink key={dIdx}
                             href={item.url}
-                            target="_blank"
-                            rel="noreferrer"
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800 transition-colors"
                           >
                             <span>{item.label}</span>
-                            <ExternalLink className="w-3 h-3 text-slate-400" />
-                          </a>
+                            
+                          </DemoResourceLink>
                         ))}
                       </div>
                     )}
@@ -207,15 +205,10 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       <span>Đã giải ngân {formatUSDC(ms.amountUSDC)} Mock USDC thành công vào ngày {ms.releasedAt}</span>
                     </span>
-                    <a
-                      href={getExplorerUrl(ms.releaseTxHash, 'tx')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-mono text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
-                    >
+                    <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                       <span>Demo Tx: {truncateTxHash(ms.releaseTxHash)}</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                      
+                    </span>
                   </div>
                 )}
               </div>

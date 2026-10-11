@@ -2,7 +2,7 @@
 import React, {StrictMode, act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {createMemoryRouter, RouterProvider, MemoryRouter, Route, Routes} from 'react-router-dom';
 import {writeCachedProject} from '../../blockchain/readCache';
 import type {RegistryGateway} from '../../blockchain/registryGateway';
 import {SepoliaProjectPage} from './SepoliaProjectPage';
@@ -69,4 +69,17 @@ describe('Sepolia Project Registry lifecycle', () => {
     await act(async () => { resolveProject(project); });
     expect(document.querySelector('[data-testid="escrow"]')?.getAttribute('data-verified')).toBe('true');
   });
+});
+
+
+it('clears the previous project and verified actions when the route parameter changes', async () => {
+  const router = createMemoryRouter([{path: '/sepolia/projects/:projectId', element: <SepoliaProjectPage/>}], {initialEntries: [`/sepolia/projects/${id}`]});
+  try {
+    await act(async () => root.render(<RouterProvider router={router}/>));
+    await act(async () => resolveProject(project));
+    expect(document.querySelector('[data-testid="escrow"]')?.getAttribute('data-verified')).toBe('true');
+    await act(async () => {await router.navigate('/sepolia/projects/invalid');});
+    expect(document.querySelector('[data-testid="escrow"]')).toBeNull();
+    expect(document.body.textContent).toContain('Project ID không hợp lệ.');
+  } finally {router.dispose();}
 });

@@ -1,0 +1,97 @@
+{
+  "executedAtUTC": "2026-10-08T21:50:55.138Z",
+  "verificationExecution": "PASS",
+  "gateStatus": "BLOCKED",
+  "metadata": {
+    "source": "docs/evidence/phase3-d2m-preparation-2026-10-09/fixture-metadata.json",
+    "byteLength": 878,
+    "canonicalBytesMatch": true,
+    "jsonParse": true,
+    "hash": "0xfdf15277e366fc7ba5ee1f14f102876fdff94bead862dc465080da65f4a823cd",
+    "rawCid": "bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+    "returnedCid": null,
+    "published": false,
+    "publicReadbackVerified": false,
+    "criteriaHashes": [
+      "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f"
+    ],
+    "fields": {
+      "version": 1,
+      "title": "TrustLaunch D2-M isolated timeout acceptance",
+      "description": "Dedicated Sepolia mock-token acceptance fixture: one milestone, goal/allocation 0.000001 mUSDC (1 raw), reviewer budget 20 mUSDC, fixed 48-hour review/retry, two accepted inactivity timeouts, each slash 10 mUSDC to Creator credit. No research delivery or reviewer decision is intended. Completed D2 remains historical evidence. Creator 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce; Coordinator 0x7526bDd1F33f98fb30FA60eaeA404A2023713555; Registry 0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547; Reviewer 0x87Dd4D01056B295dEAe4396d8A7603175361A270.",
+      "milestones": [
+        {
+          "criteria": "Observe the isolated two-attempt inactivity path and preserve exact receipts, review identities, collateral, compensation and independent escrow/budget refund accounting. This is an explicit mock-token acceptance fixture."
+        }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "attempt": 1,
+      "filename": "./fixture-evidence-attempt1.md",
+      "hash": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+      "uri": "ipfs://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "published": false,
+      "bytes": 278,
+      "originalBytesPreserved": true,
+      "localHash": "0x13c7525506a5d16023f2ac345ea13d913aaeb054ebdba836c0c12cb1c3b0ee84",
+      "localRawCid": "bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "responses": [
+        {
+          "contentType": "application/json",
+          "httpStatus": 400,
+          "body": {
+            "error": "Invalid metadata"
+          },
+          "scope": "LOCAL HANDLER ONLY; not a production HTTP response"
+        },
+        {
+          "contentType": "text/markdown",
+          "httpStatus": 415,
+          "body": {
+            "error": "JSON required"
+          },
+          "scope": "LOCAL HANDLER ONLY; not a production HTTP response"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "filename": "./fixture-evidence-attempt2.md",
+      "hash": "0x9a5e3bf15b32d3208cc34b3a6b738457eb033d289c3041af9c6150519c4e9d97",
+      "uri": "ipfs://bafkreihqggq6mwxmbyquoxct4i2rvogkveaq5zrf6ujz3wtsbd6da66ijy",
+      "published": false,
+      "bytes": 278,
+      "originalBytesPreserved": true,
+      "localHash": "0x9a5e3bf15b32d3208cc34b3a6b738457eb033d289c3041af9c6150519c4e9d97",
+      "localRawCid": "bafkreihqggq6mwxmbyquoxct4i2rvogkveaq5zrf6ujz3wtsbd6da66ijy",
+      "responses": [
+        {
+          "contentType": "application/json",
+          "httpStatus": 400,
+          "body": {
+            "error": "Invalid metadata"
+          },
+          "scope": "LOCAL HANDLER ONLY; not a production HTTP response"
+        },
+        {
+          "contentType": "text/markdown",
+          "httpStatus": 415,
+          "body": {
+            "error": "JSON required"
+          },
+          "scope": "LOCAL HANDLER ONLY; not a production HTTP response"
+        }
+      ]
+    }
+  ],
+  "projectId": "0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+  "upstreamRequests": 0,
+  "productionRequests": 0,
+  "rpcRequests": 0,
+  "blockchainTransactions": 0,
+  "signatures": 0,
+  "deployments": 0,
+  "stopReason": "Prepared Markdown evidence is incompatible with the existing metadata-only pinning worker. Changing bytes/hash, adding a JSON wrapper or changing worker configuration would violate this gate."
+}

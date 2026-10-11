@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "httpStatus": 201,
+  "cid": "bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+  "uri": "ipfs://bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+  "fileId": "01a11d87-6ed9-7b10-9c08-915cdd549f9e",
+  "gatewayURL": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+  "bytes": 878,
+  "hash": "0xfdf15277e366fc7ba5ee1f14f102876fdff94bead862dc465080da65f4a823cd",
+  "sha256": "a427776d31c0992b8bf423aaeba268c840a8ab926a73635506348298ce52e860",
+  "byteForByteMatch": true,
+  "jsonParse": true,
+  "schema": true,
+  "cidConsistency": true,
+  "publishedObjects": 1,
+  "markdownPublished": false,
+  "blockchainTransactions": 0,
+  "signatures": 0
+}

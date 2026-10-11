@@ -1,0 +1,7 @@
+{
+  "status": "GATE 4C = BLOCKED",
+  "reason": "UnknownRpcError: An unknown RPC error occurred.\n\nDetails: {\"code\":-32000,\"message\":\"Error: Forbidden public RPC: eth_getTransactionReceipt\"}\nVersion: viem@2.56.8",
+  "publicTransactionsSent": 0,
+  "signaturesRequested": 0,
+  "classification": "Simulation harness receipt-query allowlist failure; no failed enrollment receipt; resolved by allowing read-only receipt lookup and waiting for local mining."
+}

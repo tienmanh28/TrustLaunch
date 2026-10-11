@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "browserReports": [
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-creator.json",
+      "status": "PASS",
+      "checks": 26
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-fixtures.json",
+      "status": "PASS",
+      "checks": 4
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-pages.json",
+      "status": "PASS",
+      "checks": 29
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-portfolio.json",
+      "status": "PASS",
+      "checks": 4
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-reviewer-mobile.json",
+      "status": "PASS",
+      "checks": 3
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-reviewer.json",
+      "status": "PASS",
+      "checks": 3
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-qa-viewer.json",
+      "status": "PASS",
+      "checks": 1
+    },
+    {
+      "path": "docs/evidence/final-ux-cleanup-2026-10-08/browser-refresh.json",
+      "status": "PASS",
+      "checks": 8
+    }
+  ],
+  "checks": 78,
+  "screenshots": 48,
+  "requiredScreenshots": 20,
+  "stateChangingTransactions": 0,
+  "walletSignatures": 0,
+  "violations": [],
+  "pageErrors": []
+}

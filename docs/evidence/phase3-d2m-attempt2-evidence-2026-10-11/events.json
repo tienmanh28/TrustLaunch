@@ -1,0 +1,14 @@
+[
+  {
+    "eventName": "EvidenceSubmitted",
+    "args": {
+      "milestoneId": "0",
+      "attempt": 2,
+      "evidenceHash": "0x9a5e3bf15b32d3208cc34b3a6b738457eb033d289c3041af9c6150519c4e9d97",
+      "evidenceURI": "ipfs://bafkreihqggq6mwxmbyquoxct4i2rvogkveaq5zrf6ujz3wtsbd6da66ijy",
+      "reviewDeadline": "1791849696"
+    },
+    "address": "0xebc61474a89301946c830dc016c228a406515bd9",
+    "logIndex": 321
+  }
+]

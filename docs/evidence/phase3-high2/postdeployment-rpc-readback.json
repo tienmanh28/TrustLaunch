@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "observedAtUTC": "2026-10-07T05:38:18.068Z",
+  "chainId": 11155111,
+  "blockNumber": "11860940",
+  "blockHash": "0x9bb778c5e4085ab373abfa69e95b997b8a1a6ddf0c13ad704749f9a4d83dc68f",
+  "deployment": {
+    "schemaVersion": 1,
+    "network": "sepolia",
+    "chainId": 11155111,
+    "version": "phase3-post-high1",
+    "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "registry": {
+      "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "blockNumber": 11852376,
+      "transactionHash": "0x4a780475a30001a9dd7444b035143ab1d06e879a105685372bfa42a4d8aa0243"
+    },
+    "reviewerStaking": {
+      "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "blockNumber": 11852524,
+      "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d"
+    },
+    "reviewCoordinator": {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "blockNumber": 11852524,
+      "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d"
+    }
+  },
+  "bindings": [
+    {
+      "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "function": "fundingToken",
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    },
+    {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "function": "registry",
+      "actual": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547"
+    },
+    {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "function": "staking",
+      "actual": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318"
+    },
+    {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "function": "token",
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    },
+    {
+      "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "function": "coordinator",
+      "actual": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555"
+    },
+    {
+      "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "function": "token",
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+    }
+  ],
+  "discovery": {
+    "total": "1",
+    "ids": [
+      "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38"
+    ]
+  },
+  "d2": {
+    "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+    "slugHash": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c12",
+    "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+    "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+    "state": "Funding",
+    "milestone0": "Pending",
+    "enrollmentAcknowledgement": false
+  },
+  "sepoliaTransactions": 0
+}

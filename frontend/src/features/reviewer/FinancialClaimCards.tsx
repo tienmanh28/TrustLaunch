@@ -17,9 +17,9 @@ function ClaimControl({action, account, blocked, execute, reason = ''}: Controls
   const description = action.kind === 'claimRewards' ? 'reviewer reward' : action.kind === 'claimSlashCredit' ? 'inactivity compensation' : 'unused reviewer budget';
   return <><button className={button} aria-describedby={reason ? reasonId : undefined} disabled={blocked || !!reason} onClick={() => setPrepared(action)}>{label}</button>
     {reason && <p id={reasonId}>{reason}</p>}
-    <ReviewConfirmation isOpen={!!prepared} onClose={close} title={label}>
+    <ReviewConfirmation intent={prepared} wallet={account} isOpen={!!prepared} onClose={close} title={label}>
       <div className="space-y-3 break-words">
-        <p>{action.kind === 'closeProjectBudget' ? `Bạn đang chốt ${musdc(action.amount)} ngân sách reviewer chưa dùng. Bước này chưa chuyển token; sau receipt và readback, nhận lại bằng giao dịch riêng.` : `You are claiming ${musdc(action.amount)} ${description}.`}</p>
+        <p>{action.kind === 'closeProjectBudget' ? `Bạn đang chốt ${musdc(action.amount)} ngân sách reviewer chưa dùng. Bước này chưa chuyển token; sau receipt và readback, nhận lại bằng giao dịch riêng.` : `Bạn sẽ nhận ${musdc(action.amount)} từ khoản ${description}.`}</p>
         <p className="break-all">Ví nhận: {account}</p>
         {projectId ? <p className="break-all">Dự án: {projectId}</p> : <p>Toàn bộ credit của ví trên các dự án Phase 3, không thuộc riêng dự án đang mở.</p>}
         <p>Không cần ERC20 approval. Số tiền và quyền sẽ được đọc lại ngay trước ký.</p>
@@ -28,8 +28,8 @@ function ClaimControl({action, account, blocked, execute, reason = ''}: Controls
     </ReviewConfirmation></>;
 }
 export function ReviewerRewardCard({snapshot: s, ...controls}: Controls & {snapshot?: ReviewerSnapshot}) {
-  return <section className={card} aria-label="Reviewer reward"><h2 className="text-lg font-semibold">Claimable reviewer reward</h2>
-    <p>Reviewer reward available across Phase 3 projects · Tổng credit của ví.</p>
+  return <section className={card} aria-label="Reviewer reward"><h2 className="text-lg font-semibold">Phần thưởng reviewer có thể nhận</h2>
+    <p>Tổng phần thưởng của ví trên các dự án. Khoản này tách biệt với tài sản bảo đảm.</p>
     <p className="break-words text-2xl font-semibold">{s?.rewardAvailable === undefined ? 'Chưa đọc được' : musdc(s.rewardAvailable)}</p>
     {s && <p>Số dư token ví (snapshot chain): {musdc(s.balance)}</p>}
     <p>Reward chỉ được ghi nhận sau quyết định review hợp lệ thành công (approve hoặc reject). Reviewer timeout không nhận success reward.</p>
@@ -38,8 +38,8 @@ export function ReviewerRewardCard({snapshot: s, ...controls}: Controls & {snaps
   </section>;
 }
 export function CompensationCard({snapshot: s, ...controls}: Controls & {snapshot: ReviewerSnapshot}) {
-  return <section className={card} aria-label="Inactivity compensation"><h2 className="text-lg font-semibold">Inactivity compensation</h2>
-    <p>Khoản bù claimable của ví Creator trên tất cả dự án Phase 3 · Global wallet credit.</p>
+  return <section className={card} aria-label="Inactivity compensation"><h2 className="text-lg font-semibold">Bồi thường do reviewer quá hạn</h2>
+    <p>Khoản bồi thường Creator có thể nhận trên tất cả dự án.</p>
     <p className="break-words text-2xl font-semibold">{s.compensationAvailable === undefined ? 'Chưa đọc được' : musdc(s.compensationAvailable)}</p>
     <p>Số dư token ví (snapshot chain): {musdc(s.balance)}</p>
     <p>Khoản này được ghi nhận vì reviewer đã nhận nhiệm vụ nhưng không đưa ra quyết định trước hạn.</p>
@@ -49,10 +49,10 @@ export function CompensationCard({snapshot: s, ...controls}: Controls & {snapsho
 export function ProjectBudgetCard({snapshot: s, account, ...controls}: Controls & {snapshot: ProjectReviewSnapshot; account?: Address}) {
   const closeReasons = budgetCloseReasons(s), refundReasons = budgetRefundReasons(s, account);
   return <section className={card} aria-label="Project reviewer budget"><h2 className="text-lg font-semibold">Ngân sách reviewer của dự án</h2>
-    <dl className="space-y-2"><div><dt>Reviewer budget funded ban đầu</dt><dd className="text-xl font-semibold">{s.reviewerBudgetFunded === undefined ? 'Chưa đọc được' : musdc(s.reviewerBudgetFunded)}</dd></div>
+    <dl className="space-y-2"><div><dt>Ngân sách reviewer đã cấp ban đầu</dt><dd className="text-xl font-semibold">{s.reviewerBudgetFunded === undefined ? 'Chưa đọc được' : musdc(s.reviewerBudgetFunded)}</dd></div>
       <div><dt>Chưa dùng, còn dành cho review / retry</dt><dd>{musdc(s.project.available)}</dd></div>
       <div><dt>Đang giữ cho lời mời / review</dt><dd>{musdc(s.project.reserved)}</dd></div>
-      <div><dt>Unused reviewer budget refundable</dt><dd className="text-2xl font-semibold">{musdc(s.project.refundable)}</dd></div></dl>
+      <div><dt>Ngân sách reviewer chưa dùng có thể hoàn lại</dt><dd className="text-2xl font-semibold">{musdc(s.project.refundable)}</dd></div></dl>
     {s.account && sameAddress(account, s.creator) && sameAddress(account, s.account.account) && <p>Số dư token ví Creator (snapshot chain): {musdc(s.account.balance)}</p>}
     <details className="break-all"><summary>Thông tin kỹ thuật ngân sách</summary><p>Block {s.blockNumber.toString()} · {s.blockHash}</p><p>Available raw: {s.project.available.toString()} · Reserved raw: {s.project.reserved.toString()} · Refundable raw: {s.project.refundable.toString()}</p></details>
     <p>Khoản hoàn này thuộc riêng dự án. Tách biệt với reviewer reward, inactivity compensation và tiền contributor trong escrow.</p>

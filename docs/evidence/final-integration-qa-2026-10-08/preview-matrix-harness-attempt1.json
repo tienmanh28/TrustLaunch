@@ -1,0 +1,26 @@
+{
+  "tag": "preview",
+  "base": "http://127.0.0.1:3131",
+  "checks": [
+    {
+      "name": "/ @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "h1": "Nền tảng gọi vốn minh bạch cho các dự án Web3",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 609,
+        "scope": "External data deliberately unavailable"
+      }
+    }
+  ],
+  "errors": [
+    "TypeError: Cannot read properties of null (reading 'status')"
+  ],
+  "externalRequestsBlocked": 4,
+  "safety": "All external HTTP requests blocked; no provider injected; no transaction buttons used",
+  "status": "FAIL"
+}

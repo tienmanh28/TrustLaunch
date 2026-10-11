@@ -6,7 +6,7 @@ import {reviewerFixture} from './reviewerFixtures.test-support';
 import type {SelectedWalletProvider} from './walletProvider';
 const mocks = vi.hoisted(() => ({public: {getChainId: vi.fn(), getBlockNumber: vi.fn(), getBlock: vi.fn(), getCode: vi.fn(), readContract: vi.fn(), simulateContract: vi.fn(), waitForTransactionReceipt: vi.fn(), getTransactionReceipt: vi.fn()}, wallet: {getChainId: vi.fn(), writeContract: vi.fn()}}));
 vi.mock('viem', async original => ({...await original<typeof import('viem')>(), createPublicClient: () => mocks.public, createWalletClient: () => mocks.wallet}));
-vi.mock('./walletProvider', () => ({inspectProvider: vi.fn(), selectWalletProvider: vi.fn()}));
+vi.mock('./walletProvider', async original => ({...await original<typeof import('./walletProvider')>(), inspectProvider: vi.fn(), selectWalletProvider: vi.fn()}));
 const account = reviewerFixture().account;
 const config: ReviewerConfig = {chainId:11155111, registryAddress:`0x${'b'.repeat(40)}`, registryDeploymentBlock:1n, mockUSDCAddress:`0x${'c'.repeat(40)}`, stakingAddress:`0x${'d'.repeat(40)}`, coordinatorAddress:`0x${'e'.repeat(40)}`};
 const provider = {provider: {}, label:'Wallet'} as SelectedWalletProvider;

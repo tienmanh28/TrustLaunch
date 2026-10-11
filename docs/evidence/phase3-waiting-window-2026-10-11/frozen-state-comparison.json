@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "initialBlock": {
+    "number": "11888409",
+    "hash": "0xe0f17fa90311620a12c83cddd90ca6e8bc43c06e1e8962ce5bbcb2ad436ecea4",
+    "timestamp": "1791681960",
+    "utc": "2026-10-11T01:26:00.000Z"
+  },
+  "finalBlock": {
+    "number": "11888468",
+    "timestamp": "1791682668"
+  },
+  "commonStateFieldsCompared": 52,
+  "changes": {},
+  "d2mStateUnchanged": true,
+  "transactionsSubmitted": 0
+}

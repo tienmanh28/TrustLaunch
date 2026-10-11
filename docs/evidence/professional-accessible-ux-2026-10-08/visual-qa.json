@@ -1,0 +1,283 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "name": "home",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "discovery",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "myProjects",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "reviewerEmpty",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "reviewerActive",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "viewer",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "creator",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "dialogFocus",
+      "width": 375,
+      "pass": true
+    },
+    {
+      "name": "dialogEscape",
+      "width": 375,
+      "pass": true
+    },
+    {
+      "name": "advanced",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "create",
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "name": "home",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "discovery",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "myProjects",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "reviewerEmpty",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "reviewerActive",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "viewer",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "creator",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "dialogFocus",
+      "width": 430,
+      "pass": true
+    },
+    {
+      "name": "dialogEscape",
+      "width": 430,
+      "pass": true
+    },
+    {
+      "name": "advanced",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "create",
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "name": "home",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "discovery",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "myProjects",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "reviewerEmpty",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "reviewerActive",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "viewer",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "creator",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "dialogFocus",
+      "width": 768,
+      "pass": true
+    },
+    {
+      "name": "dialogEscape",
+      "width": 768,
+      "pass": true
+    },
+    {
+      "name": "advanced",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "create",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "home",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "discovery",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "myProjects",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "reviewerEmpty",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "reviewerActive",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "viewer",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "creator",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "dialogFocus",
+      "width": 1024,
+      "pass": true
+    },
+    {
+      "name": "dialogEscape",
+      "width": 1024,
+      "pass": true
+    },
+    {
+      "name": "advanced",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "create",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "home",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "discovery",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "myProjects",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "reviewerEmpty",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "reviewerActive",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "viewer",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "creator",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "dialogFocus",
+      "width": 1440,
+      "pass": true
+    },
+    {
+      "name": "dialogEscape",
+      "width": 1440,
+      "pass": true
+    },
+    {
+      "name": "advanced",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "create",
+      "width": 1440,
+      "overflow": false
+    }
+  ],
+  "blockedExternal": 40,
+  "walletSignatures": 0,
+  "stateChangingTransactions": 0
+}

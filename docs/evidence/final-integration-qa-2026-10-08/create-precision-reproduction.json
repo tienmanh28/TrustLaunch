@@ -1,0 +1,39 @@
+{
+  "severity": "P1",
+  "status": "REPRODUCED",
+  "scope": "Offline input construction only; no gateway, provider, simulation, signature, or network",
+  "examples": [
+    {
+      "input": "1000.0000004",
+      "raw": "1000000000",
+      "actual": "1000",
+      "acceptedByExistingInputBuilder": true,
+      "builtFundingGoal": "1000000000",
+      "builtAllocation": "1000000000"
+    },
+    {
+      "input": "1000.0000005",
+      "raw": "1000000001",
+      "actual": "1000.000001",
+      "acceptedByExistingInputBuilder": true,
+      "builtFundingGoal": "1000000001",
+      "builtAllocation": "1000000001"
+    },
+    {
+      "input": "0.0000005",
+      "raw": "1",
+      "actual": "0.000001",
+      "acceptedByExistingInputBuilder": true,
+      "builtFundingGoal": "1",
+      "builtAllocation": "1"
+    },
+    {
+      "input": "1.1234567",
+      "raw": "1123457",
+      "actual": "1.123457",
+      "acceptedByExistingInputBuilder": true,
+      "builtFundingGoal": "1123457",
+      "builtAllocation": "1123457"
+    }
+  ]
+}

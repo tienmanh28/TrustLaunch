@@ -1,0 +1,57 @@
+{
+  "chainId": 11155111,
+  "blockNumber": "11852614",
+  "blockHash": "0xd6c2bac05312c2cf1d259d7d6f69492e867158f2e22892fa1d9c46ab864807b2",
+  "observedAtUTC": "2026-10-06T01:27:06.336Z",
+  "blockchainWrites": 0,
+  "registry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+  "page": {
+    "projectIds": [],
+    "total": "0",
+    "snapshotBlock": "11852614"
+  },
+  "bindings": {
+    "coordinatorRegistry": {
+      "actual": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "expected": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "matches": true
+    },
+    "coordinatorStaking": {
+      "actual": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "expected": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "matches": true
+    },
+    "coordinatorToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "matches": true
+    },
+    "stakingCoordinator": {
+      "actual": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "expected": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "matches": true
+    },
+    "stakingToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "matches": true
+    },
+    "registryToken": {
+      "actual": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "expected": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "matches": true
+    }
+  },
+  "accounting": {
+    "totalAvailable": "0",
+    "totalReserved": "0",
+    "totalRewardCredit": "0",
+    "totalRefundable": "0"
+  },
+  "staking": {
+    "totalPrincipal": "0",
+    "totalSlashCredit": "0"
+  },
+  "status": "PASS",
+  "D2": "ABSENT: registry enumeration empty; no canonical enrollment or proposal possible for a nonexistent registry project; no placeholder D2 ID invented."
+}

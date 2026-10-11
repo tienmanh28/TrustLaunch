@@ -1,6 +1,18 @@
 # TrustLaunch Documentation
 
-This directory contains design and planning documents, not executable application modules.
+This directory contains design documents and dated engineering/acceptance evidence, not executable application modules.
+
+## Start here
+
+- [Project overview](../README.md): scope, architecture, status and local development.
+- [Architecture decisions](./ARCHITECTURE_DECISIONS.vi.md) and [security model](./SECURITY_MODEL.vi.md): engineering rationale and trust boundaries.
+- [Phase 3 checkpoint — 2026-10-11](./PHASE3_WAITING_WINDOW_PREPARATION_2026-10-11.md): final live acceptance remains pending.
+- [Attempt #2 acceptance verification](./PHASE3_D2M_ATTEMPT2_ACCEPTREVIEW_2026-10-11.md): receipt and collateral/deadline evidence.
+- [Portfolio audit and claim sources](./portfolio/PORTFOLIO_AUDIT_2026-10-11.md): local presentation review, not a published profile update.
+
+## Design and historical documentation
+
+The documents below retain their original dated scope. A planned feature or older checkpoint is not an evergreen statement of current release status.
 
 - [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md): product scope, actors, user stories, commercial boundaries, and approved Phase 1 decisions.
 - [`NEXT_DELIVERY_FLOW.vi.md`](./NEXT_DELIVERY_FLOW.vi.md): Vietnamese implementation flow from the tested escrow to the multi-project Phase 2 application and final learning deliverable.

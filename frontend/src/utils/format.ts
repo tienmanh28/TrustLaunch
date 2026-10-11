@@ -1,3 +1,4 @@
+import {writeClipboard} from './clipboard';
 export function formatUSDC(amount: number): string {
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
@@ -29,7 +30,7 @@ export function getExplorerUrl(identifier: string, type: 'tx' | 'address' = 'tx'
 
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
+    await writeClipboard(text);
     return true;
   } catch {
     return false;

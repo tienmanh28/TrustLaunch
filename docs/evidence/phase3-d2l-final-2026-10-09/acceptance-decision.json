@@ -1,0 +1,40 @@
+{
+  "overall": "PASS WITH LIMITATIONS",
+  "financialAcceptance": "PASS",
+  "criteria": {
+    "A": "PASS",
+    "B": "PASS",
+    "C": "PASS",
+    "D": "PASS",
+    "E": "PASS",
+    "F": "PASS",
+    "G": "PASS",
+    "H": "PASS",
+    "I": "PASS",
+    "J": "PASS",
+    "K": "PASS",
+    "L": "PASS",
+    "M": "PASS"
+  },
+  "transactions": {
+    "TX1": "PASS",
+    "TX2": "PASS",
+    "TX3": "PASS",
+    "TX4": "PASS"
+  },
+  "realMetaMaskProductionTransactionAcceptance": "PASS for the four user-attested financial calls; broader coverage PARTIAL",
+  "d3Attribution": "PASS WITH LIMITATIONS; isolated replay includes new lifecycle; unchanged application snapshot does not",
+  "accounting": "PASS",
+  "erc20Backing": "PASS",
+  "newDefects": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0
+  },
+  "transactionsSent": 0,
+  "signatures": 0,
+  "deployments": 0,
+  "applicationContractSourceChanges": 0,
+  "report": "docs/PHASE3_D2L_FINANCIAL_ACCEPTANCE_2026-10-09.md"
+}

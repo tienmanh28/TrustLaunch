@@ -4,6 +4,10 @@ import type {OnchainSnapshot} from './types';
 import {isAddress, isHex} from 'viem';
 
 const version = 'v1';
+// An escrow-global display hint must never restore another wallet's metrics.
+const publicSnapshot = (value: OnchainSnapshot): OnchainSnapshot => ({...value,
+  account: undefined, accountEthBalance: 0n, accountTokenBalance: 0n,
+  accountAllowance: 0n, accountContribution: 0n, accountRefundClaimed: false});
 const encode = (value: unknown) => JSON.stringify(value, (_, item) =>
   typeof item === 'bigint' ? {__bigint: item.toString()} : item);
 const decode = (value: string) => JSON.parse(value, (_, item) =>
@@ -34,13 +38,13 @@ export function readCachedSnapshot(config: OnchainConfig | null | undefined): On
         && typeof item.submissionDeadline === 'bigint' && typeof item.reviewDeadline === 'bigint'
         && typeof item.retryDeadline === 'bigint' && Number.isInteger(item.state)
         && typeof item.evidenceURI === 'string')) return;
-    return value;
+    return publicSnapshot(value);
   } catch { return; }
 }
 
 export function writeCachedSnapshot(config: OnchainConfig, snapshot: OnchainSnapshot): void {
   if (config.chainId !== 11155111 || typeof sessionStorage === 'undefined') return;
-  try { sessionStorage.setItem(snapshotKey(config), encode(snapshot)); } catch { /* storage may be disabled */ }
+  try { sessionStorage.setItem(snapshotKey(config), encode(publicSnapshot(snapshot))); } catch { /* storage may be disabled */ }
 }
 
 export function readCachedProject(config: RegistryConfig | null, projectId: string | undefined): RegistryProject | undefined {

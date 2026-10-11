@@ -1,0 +1,348 @@
+{
+  "tag": "preview",
+  "base": "http://127.0.0.1:3131",
+  "checks": [
+    {
+      "name": "/ @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "h1": "Nền tảng gọi vốn minh bạch cho các dự án Web3",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 604,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/#how-it-works @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nền tảng gọi vốn minh bạch cho các dự án Web3 | TrustLaunch",
+        "h1": "Nền tảng gọi vốn minh bạch cho các dự án Web3",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 100,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/explore @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá chiến dịch gọi vốn | TrustLaunch",
+        "h1": "Khám phá chiến dịch gọi vốn",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 483,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/sepolia/projects @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Khám phá dự án | TrustLaunch",
+        "h1": "Khám phá dự án",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 508,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/sepolia/dashboard @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Dự án của tôi | TrustLaunch",
+        "h1": "Dự án của tôi",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 476,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/sepolia/reviewer @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nhiệm vụ Reviewer | TrustLaunch",
+        "h1": "Nhiệm vụ Reviewer",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 500,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/sepolia/create @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Tạo dự án gọi vốn | TrustLaunch",
+        "h1": "Tạo dự án gọi vốn",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 491,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/research @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Nghiên cứu kinh doanh | TrustLaunch",
+        "h1": "Nghiên cứu kinh doanh",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 487,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/research/openai @ 375",
+      "pass": true,
+      "detail": {
+        "title": "OpenAI | TrustLaunch",
+        "h1": "OpenAI",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 528,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/research/golden-gate @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Golden Gate | TrustLaunch",
+        "h1": "Golden Gate",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 478,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/research/vinhomes @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Vinhomes | TrustLaunch",
+        "h1": "Vinhomes",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 560,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/opentrace @ 375",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "h1": "OpenTrace",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 657,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/opentrace?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "OpenTrace | TrustLaunch",
+        "h1": "OpenTrace",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 531,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/desci-water-grid @ 375",
+      "pass": true,
+      "detail": {
+        "title": "DeSci Water Sensor Network | TrustLaunch",
+        "h1": "DeSci Water Sensor Network",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 502,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/desci-water-grid?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "DeSci Water Sensor Network | TrustLaunch",
+        "h1": "DeSci Water Sensor Network",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 539,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/zk-id-vault @ 375",
+      "pass": true,
+      "detail": {
+        "title": "ZeroKnowledge Identity Vault | TrustLaunch",
+        "h1": "ZeroKnowledge Identity Vault",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 555,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/zk-id-vault?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "ZeroKnowledge Identity Vault | TrustLaunch",
+        "h1": "ZeroKnowledge Identity Vault",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 510,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/aurora-gas-profiler @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Aurora Layer 2 Gas Profiler | TrustLaunch",
+        "h1": "Aurora Layer 2 Gas Profiler",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 550,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/aurora-gas-profiler?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Aurora Layer 2 Gas Profiler | TrustLaunch",
+        "h1": "Aurora Layer 2 Gas Profiler",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 582,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/peer-tutor-guild @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Decentralized Peer Tutor Guild | TrustLaunch",
+        "h1": "Decentralized Peer Tutor Guild",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 511,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/peer-tutor-guild?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Decentralized Peer Tutor Guild | TrustLaunch",
+        "h1": "Decentralized Peer Tutor Guild",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 527,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/ecochain-regenerative @ 375",
+      "pass": true,
+      "detail": {
+        "title": "EcoChain Regenerative Agriculture | TrustLaunch",
+        "h1": "EcoChain Regenerative Agriculture",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 566,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/projects/ecochain-regenerative?tab=economics @ 375",
+      "pass": true,
+      "detail": {
+        "title": "EcoChain Regenerative Agriculture | TrustLaunch",
+        "h1": "EcoChain Regenerative Agriculture",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 508,
+        "scope": "External data deliberately unavailable"
+      }
+    },
+    {
+      "name": "/research/invalid @ 375",
+      "pass": true,
+      "detail": {
+        "title": "Không tìm thấy nghiên cứu | TrustLaunch",
+        "h1": "Không tìm thấy nghiên cứu",
+        "overflow": false,
+        "workspace": "rgba(0, 0, 0, 0)",
+        "sidebar": "rgb(0, 23, 53)",
+        "accent": "#5f2cff",
+        "localLoadMs": 503,
+        "scope": "External data deliberately unavailable"
+      }
+    }
+  ],
+  "errors": [
+    "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('h1').first() to be visible\u001b[22m\n"
+  ],
+  "externalRequestsBlocked": 8,
+  "safety": "All external HTTP requests blocked; no provider injected; no transaction buttons used",
+  "status": "FAIL"
+}

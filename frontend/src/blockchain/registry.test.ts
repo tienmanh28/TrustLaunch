@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {decodeEventLog, encodeAbiParameters, encodeEventTopics, toBytes} from 'viem';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, projectRegistryAbi, verifyProjectMetadata} from './registry';
 
 describe('Phase 2 registry identity and metadata', () => {
@@ -70,6 +70,29 @@ describe('Phase 2 registry identity and metadata', () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('falls back when a stalled gateway times out without bypassing byte verification', async () => {
+    const metadata = {version: 1 as const, title: 'Pinned', description: 'Timeout fallback', milestones: [{criteria: 'Report'}]};
+    const prepared = prepareProjectMetadata(metadata);
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+    const originalFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async (_input, init) => {
+      calls++;
+      if (calls === 1) return new Promise((_resolve, reject) => {
+        init!.signal!.addEventListener('abort', () => reject(new DOMException('Timed out', 'TimeoutError')), {once: true});
+      });
+      return new Response(new Blob([new Uint8Array(prepared.bytes)]), {status: 200});
+    };
+    try {
+      const pending = fetchVerifiedProjectMetadata(`ipfs://b${'a'.repeat(58)}`, prepared.hash);
+      controller.abort();
+      await expect(pending).resolves.toMatchObject({metadata});
+      expect(calls).toBe(2);
+      expect(timeout).toHaveBeenCalledWith(8000);
+    } finally {globalThis.fetch = originalFetch; timeout.mockRestore();}
   });
 
   it('uses the exact two frozen Sepolia fixture bytes in the frontend metadata gate', async () => {

@@ -1,0 +1,356 @@
+.bi-page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 32px clamp(16px, 3vw, 40px);
+  display: grid;
+  gap: 24px;
+  color: var(--text-primary, #e2e8f0);
+}
+.bi-demo {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.bi-page h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.bi-page h2,
+.bi-demo h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 10px 0 14px;
+}
+.bi-page h3,
+.bi-demo h3 {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 16px 0 6px;
+}
+.bi-page p,
+.bi-demo p {
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 10px 0;
+  color: #aebdd2;
+}
+.bi-hero {
+  border: 1px solid #3b3c66;
+  border-radius: 24px;
+  padding: clamp(24px, 4vw, 44px);
+  background: linear-gradient(120deg, #1e2140, #111c30);
+  overflow: hidden;
+}
+.bi-eyebrow {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  color: #b4abed;
+}
+.bi-panel {
+  border: 1px solid #2b364b;
+  border-radius: 20px;
+  background: #121e30;
+  padding: clamp(18px, 3vw, 28px);
+  min-width: 0;
+}
+.bi-page a,
+.bi-demo a {
+  color: #bbb3ff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.bi-page a:hover,
+.bi-demo a:hover {
+  color: #ddd8ff;
+}
+.bi-page :is(a, input, select, summary):focus-visible,
+.bi-demo :is(a, summary):focus-visible {
+  outline: 2px solid #a6b7ff;
+  outline-offset: 4px;
+}
+.bi-notice {
+  border: 1px solid #445277;
+  border-radius: 16px;
+  padding: 18px;
+  background: #1d2940;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.bi-legend,
+.bi-source-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.bi-badge {
+  display: inline-block;
+  border: 1px solid #475778;
+  border-radius: 99px;
+  font-size: 11px;
+  padding: 4px 10px;
+  color: #c7d2e6;
+  line-height: 1.5;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.bi-real_reported {
+  color: #a6e7ce;
+  border-color: #31665a;
+}
+.bi-real_calculated {
+  color: #bdc9ff;
+  border-color: #4c5998;
+}
+.bi-unverified {
+  color: #f0d099;
+  border-color: #746144;
+}
+.bi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+}
+.bi-controls {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.bi-controls label {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 220px;
+  font-size: 14px;
+}
+.bi-controls :is(input, select) {
+  width: 100%;
+  border: 1px solid #53617a;
+  border-radius: 10px;
+  background: #0e1726;
+  color: #e2e8f0;
+  padding: 12px;
+  font: inherit;
+}
+.bi-company-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bi-company-card > a:last-child {
+  margin-top: auto;
+}
+.bi-card-kpi {
+  display: grid;
+  gap: 6px;
+  border-block: 1px solid #324057;
+  padding: 16px 0;
+  font-size: 13px;
+}
+.bi-card-kpi strong {
+  font-size: 24px;
+  color: #ddd8ff;
+}
+.bi-panel small,
+.bi-metric small {
+  font-size: 12px;
+  color: #a4b1c6;
+  line-height: 1.6;
+  display: block;
+}
+.bi-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13px;
+}
+.bi-panel[id],
+.bi-disclosure[id] {
+  scroll-margin-top: 100px;
+}
+.bi-metric {
+  background: #18243a;
+  padding: 18px;
+  border: 1px solid #35425b;
+  border-radius: 16px;
+  min-width: 0;
+}
+.bi-metric .bi-metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #e1defb;
+  line-height: 1.5;
+}
+.bi-disclosure {
+  border-top: 1px solid #35425b;
+  padding: 14px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.bi-disclosure summary {
+  cursor: pointer;
+  line-height: 1.7;
+  font-weight: 600;
+}
+.bi-disclosure summary .bi-badge {
+  margin: 6px 0 0 10px;
+}
+.bi-disclosure ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.bi-disclosure li {
+  padding: 6px 0;
+}
+.bi-source-links {
+  font-size: 12px;
+}
+.bi-hash {
+  word-break: break-all;
+  font-family: monospace;
+}
+.bi-panel dl {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.bi-panel dt {
+  font-weight: 650;
+  color: #d9e1f2;
+  margin-top: 12px;
+}
+.bi-panel dd {
+  color: #aebdd2;
+  margin: 4px 0 10px;
+}
+.bi-knowledge {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 24px;
+}
+.bi-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  list-style: none;
+}
+.bi-flow li {
+  background: #20314a;
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.bi-flow li span {
+  display: block;
+  color: #b8b0ff;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.bi-timeline {
+  border-left: 2px solid #60578d;
+  padding-left: 24px;
+  list-style: none;
+}
+.bi-timeline li {
+  padding: 14px 0;
+}
+.bi-timeline time {
+  font-size: 12px;
+  color: #b7b2e6;
+}
+.bi-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  font-size: 14px;
+}
+.bi-chart-row {
+  display: grid;
+  grid-template-columns: 40px minmax(30px, 1fr) 190px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 12px;
+}
+.bi-chart-row > div {
+  background: #1f2d45;
+  border-radius: 6px;
+}
+.bi-chart-bar {
+  height: 24px;
+  background: linear-gradient(90deg, #7772d3, #6495c7);
+  border-radius: 6px;
+}
+.bi-chart-row strong {
+  font-weight: 600;
+  text-align: right;
+}
+.bi-table-wrap {
+  overflow: auto;
+  max-width: 100%;
+  margin: 20px 0;
+}
+.bi-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  min-width: 620px;
+}
+.bi-table-wrap caption {
+  text-align: left;
+  font-size: 12px;
+  padding-bottom: 12px;
+  color: #b4bfd1;
+}
+.bi-table-wrap :is(th, td) {
+  padding: 14px;
+  border-bottom: 1px solid #3a4760;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.6;
+}
+.bi-table-wrap th {
+  font-weight: 650;
+}
+.bi-availability {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: #e3c897;
+  margin: 18px 0;
+}
+@media (max-width: 600px) {
+  .bi-page {
+    padding-top: 24px;
+    gap: 18px;
+  }
+  .bi-chart-row {
+    grid-template-columns: 35px 1fr;
+  }
+  .bi-chart-row strong {
+    grid-column: 2;
+    text-align: left;
+  }
+  .bi-panel h2 {
+    font-size: 20px;
+  }
+  .bi-disclosure summary .bi-badge {
+    margin-left: 0;
+    display: block;
+    width: fit-content;
+  }
+}
+/* The current app shell is light; research cards retain their own dark palette. */
+.bi-demo {
+  color: #e2e8f0;
+}
+.bi-panel :is(h2, h3, summary),
+.bi-notice strong {
+  color: #e2e8f0;
+}

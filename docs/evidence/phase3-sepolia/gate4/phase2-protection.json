@@ -1,0 +1,9 @@
+{
+  "legacyRegistryRecordsReviewersStatesMatchGate1": true,
+  "legacyFrontendGatewaySnapshotsMatchGate3ExcludingSnapshotBlockAndTimings": true,
+  "coordinatorAndStakingMatchGate3": true,
+  "registryCount": 3,
+  "publicTransactionsSent": 0,
+  "transactionHashes": [],
+  "scope": "Selected authoritative fields; no all-storage audit"
+}

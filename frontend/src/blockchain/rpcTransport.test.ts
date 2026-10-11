@@ -6,6 +6,38 @@ const input = {method: 'eth_blockNumber', params: []};
 const method = (init?: RequestInit) => JSON.parse(init!.body as string).method;
 afterEach(() => vi.useRealTimers());
 describe('production RPC pool', () => {
+  it('skips an explicitly pruned log backend without retrying it or cooling its healthy live reads', async () => {
+    const fetcher = vi.fn(async (url, init) => method(init) === 'eth_chainId' ? reply('0xaa36a7')
+      : url === endpoints[0] && method(init) === 'eth_getLogs'
+        ? new Response(JSON.stringify({jsonrpc: '2.0', error: {code: -32001, message: 'pruned history unavailable'}}))
+        : reply(method(init) === 'eth_getLogs' ? [] : '0x100')) as unknown as typeof fetch;
+    const pool = makeRpcPool(endpoints, 11155111, fetcher);
+    await expect(pool.request({method: 'eth_getLogs', params: [{fromBlock: '0x100', toBlock: '0x200'}]})).resolves.toEqual([]);
+    expect((fetcher as ReturnType<typeof vi.fn>).mock.calls.filter(c => c[0] === endpoints[0] && method(c[1]) === 'eth_getLogs')).toHaveLength(1);
+    expect(pool.health()[0].cooldownUntil).toBe(0);
+    await expect(pool.request(input)).resolves.toBe('0x100');
+  });
+  it('retries a missing pinned resource on a chain-verified fallback without changing its block', async () => {
+    const request = {method: 'eth_call', params: [{to: '0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318', data: '0x1234'}, '0xb56530']};
+    const fetcher = vi.fn(async (url, init) => method(init) === 'eth_chainId' ? reply('0xaa36a7')
+      : url === endpoints[0] ? new Response(JSON.stringify({jsonrpc: '2.0', error: {code: -32001, message: 'header not found'}}))
+      : reply('0x01')) as unknown as typeof fetch;
+    await expect(makeRpcPool(endpoints, 11155111, fetcher).request(request)).resolves.toBe('0x01');
+    const reads = (fetcher as ReturnType<typeof vi.fn>).mock.calls.filter(c => method(c[1]) === 'eth_call');
+    expect(reads).toHaveLength(3);
+    for (const [, init] of reads) expect(JSON.parse(init.body as string).params).toEqual(request.params);
+    expect(reads[2][0]).toBe(endpoints[1]);
+  });
+  it('retains endpoint, request, code and provider error when all pinned-resource reads fail', async () => {
+    const request = {method: 'eth_getCode', params: ['0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318', '0xb56530']};
+    const fetcher = vi.fn(async (_, init) => method(init) === 'eth_chainId' ? reply('0xaa36a7')
+      : new Response(JSON.stringify({jsonrpc: '2.0', error: {code: -32001, message: 'state not found'}}))) as unknown as typeof fetch;
+    const error = await makeRpcPool(endpoints, 11155111, fetcher).request(request).catch(e => e);
+    expect(error).toMatchObject({code: -32001, endpoint: endpoints[1], request});
+    if (!(error instanceof Error)) throw new Error('Expected RPC error');
+    expect(error.message).toContain('state not found');
+    expect(error.message).toContain(JSON.stringify(request));
+  });
   it('bounds 429 retries, verifies fallback chain, cools primary, and deduplicates concurrent reads', async () => {
     const calls: string[] = [];
     const fetcher = vi.fn(async (url, init) => {

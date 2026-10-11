@@ -6,7 +6,7 @@ import {readProjectReview} from './reviewGateway';
 import {sameAddress, type ProjectReviewSnapshot} from './reviewModel';
 import {ReviewerPreflightError, type ReviewerAction} from './reviewerModel';
 import type {ReviewerGateway} from './reviewerGateway';
-import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import {runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 
@@ -62,7 +62,7 @@ export async function executeFinancialClaim(gateway: ReviewerGateway, selected: 
     throw new ReviewerPreflightError(action.kind === 'claimRewards' ? 'Chưa có reviewer reward để nhận.' : action.kind === 'claimSlashCredit' ? 'Chưa có khoản bù inactivity để nhận.' : 'Chưa có ngân sách hoàn lại để nhận.');
   if (amount !== action.amount) throw new ReviewerPreflightError('Số claim đã thay đổi. Đọc lại từ chain và xác nhận số mới.');
   await verify();
-  const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: custom(selected.provider)});
+  const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
     requestSignature: async () => {
       const simulation = await gateway.publicClient.simulateContract({account,

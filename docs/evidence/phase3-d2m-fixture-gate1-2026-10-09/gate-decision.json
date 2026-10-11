@@ -1,0 +1,30 @@
+{
+  "overall": "BLOCKED",
+  "metadata": "PASS (local canonical bytes only)",
+  "evidence": "FAIL (existing worker rejects prepared Markdown)",
+  "pinning": "FAIL (not attempted after stop condition)",
+  "readback": "FAIL (not run; no returned CID)",
+  "hashCidIntegrity": "FAIL (public integrity unverified; local hashes and raw CIDs match)",
+  "createSimulation": "FAIL (not run after stop condition)",
+  "slugAvailable": "UNKNOWN (not refreshed; YES in prior preparation)",
+  "productionRequests": 0,
+  "rpcRequests": 0,
+  "blockchainTransactions": 0,
+  "signatures": 0,
+  "deployments": 0,
+  "implementationSourceChanges": 0,
+  "documentationEvidenceChanges": 8,
+  "documentationEvidenceFiles": [
+    "docs/PHASE3_D2M_FIXTURE_GATE1_2026-10-09.md",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/compatibility.ts",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/create-input-unverified.json",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/gate-decision.json",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/local-verification.json",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/source-hashes-before.json",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/source-preservation.json",
+    "docs/evidence/phase3-d2m-fixture-gate1-2026-10-09/terminal-summary.txt"
+  ],
+  "userActionRequiredNow": "NONE",
+  "stopReason": "Prepared Markdown evidence is incompatible with the existing metadata-only pinning worker. Changing bytes/hash, adding a JSON wrapper or changing worker configuration would violate this gate.",
+  "report": "docs/PHASE3_D2M_FIXTURE_GATE1_2026-10-09.md"
+}

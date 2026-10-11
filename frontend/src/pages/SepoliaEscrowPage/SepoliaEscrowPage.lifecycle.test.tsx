@@ -4,7 +4,7 @@ import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {Address} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
-import type {SepoliaGateway} from '../../blockchain/gateway';
+import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
 const mocks = vi.hoisted(() => ({gateway: undefined as unknown}));
@@ -47,6 +47,7 @@ function harness() {
   let currentAccount: Address | undefined = creator;
   let currentChain = 11155111;
   let block = 11800190n;
+  let funding = false;
   const listeners = new Map<WalletEvent, Set<(value: unknown) => void>>();
   const request = vi.fn(async ({method}: {method: string}) => {
     if (method === 'eth_requestAccounts') return currentAccount ? [currentAccount] : [];
@@ -67,7 +68,7 @@ function harness() {
   const gateway = {
     selectedProvider: vi.fn(() => provider),
     authorizedAccount: vi.fn(async () => ({account: currentAccount, chainId: currentChain, diagnostic: diagnostic()})),
-    read: vi.fn(async (account?: Address) => snapshot(account, block)),
+    read: vi.fn(async (account?: Address) => {const s=snapshot(account,block);if(funding){s.projectState=0;s.totalContributed=0n;s.blockTimestamp=1700000000n;}return s;}),
     readAccount: vi.fn(async (account: Address) => {
       const value = snapshot(account, block);
       return {account: value.account, accountEthBalance: value.accountEthBalance,
@@ -87,6 +88,7 @@ function harness() {
     switchToConfiguredChain: vi.fn(),
   };
   return {gateway, provider, request,
+    funding: () => {funding=true;},
     setAccount: (account: Address) => { currentAccount = account; },
     setChain: (chain: number) => { currentChain = chain; },
     setBlock: (number: bigint) => { block = number; },
@@ -165,11 +167,16 @@ describe('Sepolia project escrow lifecycle', () => {
       onUpdate({phase:'confirmation_unknown',hash}); throw new Error('receipt RPC timeout');
     });
     await click('Finalize');
+    expect(view.gateway.execute).not.toHaveBeenCalled();
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  await click('Tiếp tục đến ví');
     expect(view.gateway.execute).toHaveBeenCalledTimes(1);
+    expect(view.gateway.execute).toHaveBeenCalledWith(creator, {kind:'finalize',milestoneId:0n}, expect.any(Function));
     expect(document.querySelector(`a[href="https://sepolia.etherscan.io/tx/${hash}"]`)).not.toBeNull();
     await click('Đọc lại từ chain');
     expect(button('Finalize').disabled).toBe(true);
     await click('Finalize');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(view.gateway.execute).toHaveBeenCalledTimes(1);
   });
 
@@ -303,4 +310,45 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each([false, true, 'unavailable'])('R4 activation requires fresh enrollment acknowledgement: %s', async enrolled => {
+  await act(async () => root.unmount());
+  const readContract = enrolled === 'unavailable' ? vi.fn().mockRejectedValue(new Error('RPC unavailable')) : vi.fn().mockResolvedValue(enrolled);
+  const phase3Gateway = {...view.gateway, publicClient:{readContract},
+    read: vi.fn(async (account?:Address) => ({...snapshot(account,11852600n),
+      reviewer:'0x7526bDd1F33f98fb30FA60eaeA404A2023713555' as Address,projectState:0,retryPeriod:172800n}))};
+  mocks.gateway=phase3Gateway;
+  root=createRoot(document.getElementById('root')!);
+  await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
+  expect(button('Activate').disabled).toBe(enrolled !== true);
+  expect(readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',args:[escrow],blockNumber:11852600n}));
+  expect(document.body.textContent).toContain('Hợp đồng kiểm tra đăng ký và đủ vốn');
+  expect(view.gateway.execute).not.toHaveBeenCalled();
+});
+
+
+it('rejects invalid contribution amounts and revalidates at final confirmation', async()=>{
+  view.funding();await click('Đọc lại từ chain');
+  const input=document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
+  const fill=async(value:string)=>{await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});};
+  for(const value of ['1000.0000005','1e3','-1','1,000','NaN','Infinity','']){await fill(value);expect(button('2. Contribute').disabled).toBe(true);await click('2. Contribute');expect(view.gateway.execute).not.toHaveBeenCalled();expect(input.value).toBe(value);}
+  await fill('1000.000001');await click('1. Approve');
+  await fill('1000.0000005');await click('Tiếp tục đến ví');expect(view.gateway.execute).not.toHaveBeenCalled();
+  await click('Đọc lại từ chain');await fill('1000.000001');await click('1. Approve');await click('Tiếp tục đến ví');
+  expect(view.gateway.execute).toHaveBeenCalledWith(creator,{kind:'approve',amount:1000000001n},expect.any(Function));
+});
+
+it('does not merge a delayed account-only result into a newer full snapshot block', async () => {
+  let resolve!: (value: Awaited<ReturnType<typeof view.gateway.readAccount>>) => void;
+  view.gateway.readAccount.mockImplementationOnce(() => new Promise(done => {resolve = done;}));
+  view.setAccount(reviewer);
+  await act(async () => {view.emit('accountsChanged', [reviewer]);});
+  view.setBlock(11800250n);
+  await click('Đọc lại từ chain');
+  expect(value('Snapshot block')).toBe('11800250');
+  const stale = {account: reviewer, accountEthBalance: 0n, accountTokenBalance: 0n, accountAllowance: 0n, accountContribution: 123000000n, accountRefundClaimed: false};
+  await act(async () => resolve(stale));
+  expect(value('Snapshot block')).toBe('11800250');
+  expect(value('Contribution')).not.toContain('123');
 });

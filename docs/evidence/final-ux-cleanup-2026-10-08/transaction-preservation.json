@@ -1,0 +1,13 @@
+{
+  "preRenderLogicUnchanged": {
+    "frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.tsx": true,
+    "frontend/src/pages/SepoliaEscrowPage/SepoliaEscrowPage.tsx": true,
+    "frontend/src/pages/SepoliaProjectPage/SepoliaProjectPage.tsx": true
+  },
+  "target": "UNCHANGED",
+  "function": "UNCHANGED",
+  "args": "UNCHANGED",
+  "value": "UNCHANGED",
+  "scope": "Diff against session-start local UI, preserving pre-existing workspace modifications.",
+  "frozenFilesModifiedByThisTask": []
+}

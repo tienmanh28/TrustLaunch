@@ -1,0 +1,1276 @@
+{
+  "caseStudies": [
+    {
+      "organization": {
+        "id": "openai",
+        "name": "OpenAI",
+        "industry": "AI & Phần mềm",
+        "country": "Hoa Kỳ"
+      },
+      "summary": "Từ nghiên cứu AI đến sản phẩm thuê bao, API và hợp đồng doanh nghiệp: vốn lớn chưa chứng minh lợi nhuận.",
+      "coverage": "Có nguồn về sản phẩm, cơ cấu và thông báo vốn; thiếu bộ báo cáo tài chính đủ để kết luận lợi nhuận.",
+      "verifiedPeriod": "Thông báo 27/02/2026; cơ cấu lịch sử 28/10/2025",
+      "metrics": [
+        {
+          "id": "openai-FUNDING_ANNOUNCED",
+          "entityId": "openai",
+          "metricCode": "FUNDING_ANNOUNCED",
+          "label": "Vốn mới được công bố",
+          "value": "110000000000",
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": "2026-02-27",
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": "openai-funding",
+          "sourcePage": "Đoạn thông báo vốn",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Thông báo ngày 27/02/2026; không xác nhận tiền thực nhận, doanh thu hay lợi nhuận."
+        },
+        {
+          "id": "openai-PRE_MONEY",
+          "entityId": "openai",
+          "metricCode": "PRE_MONEY",
+          "label": "Định giá trước vòng vốn",
+          "value": "730000000000",
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": "2026-02-27",
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": "openai-funding",
+          "sourcePage": "Đoạn thông báo vốn",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Thông báo ngày 27/02/2026; không xác nhận tiền thực nhận, doanh thu hay lợi nhuận."
+        },
+        {
+          "id": "openai-REVENUE",
+          "entityId": "openai",
+          "metricCode": "REVENUE",
+          "label": "Doanh thu đã ghi nhận",
+          "value": null,
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": null,
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": null,
+          "sourcePage": "",
+          "dataClassification": "UNVERIFIED",
+          "verificationStatus": "UNAVAILABLE",
+          "interpretation": "Chưa có dữ liệu công khai được xác minh. Bộ nguồn đang dùng không đủ để xác nhận chỉ tiêu này; không suy ra từ định giá hoặc số người đăng ký."
+        },
+        {
+          "id": "openai-REVENUE_RUN_RATE",
+          "entityId": "openai",
+          "metricCode": "REVENUE_RUN_RATE",
+          "label": "Doanh thu quy đổi theo tốc độ hiện tại",
+          "value": null,
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": null,
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": null,
+          "sourcePage": "",
+          "dataClassification": "UNVERIFIED",
+          "verificationStatus": "UNAVAILABLE",
+          "interpretation": "Chưa có dữ liệu công khai được xác minh. Bộ nguồn đang dùng không đủ để xác nhận chỉ tiêu này; không suy ra từ định giá hoặc số người đăng ký."
+        },
+        {
+          "id": "openai-NET_INCOME",
+          "entityId": "openai",
+          "metricCode": "NET_INCOME",
+          "label": "Lợi nhuận ròng",
+          "value": null,
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": null,
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": null,
+          "sourcePage": "",
+          "dataClassification": "UNVERIFIED",
+          "verificationStatus": "UNAVAILABLE",
+          "interpretation": "Chưa có dữ liệu công khai được xác minh. Bộ nguồn đang dùng không đủ để xác nhận chỉ tiêu này; không suy ra từ định giá hoặc số người đăng ký."
+        },
+        {
+          "id": "openai-OPERATING_CASH_FLOW",
+          "entityId": "openai",
+          "metricCode": "OPERATING_CASH_FLOW",
+          "label": "Dòng tiền hoạt động",
+          "value": null,
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": null,
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": null,
+          "sourcePage": "",
+          "dataClassification": "UNVERIFIED",
+          "verificationStatus": "UNAVAILABLE",
+          "interpretation": "Chưa có dữ liệu công khai được xác minh. Bộ nguồn đang dùng không đủ để xác nhận chỉ tiêu này; không suy ra từ định giá hoặc số người đăng ký."
+        },
+        {
+          "id": "openai-CASH_INVESTED",
+          "entityId": "openai",
+          "metricCode": "CASH_INVESTED",
+          "label": "Tiền đầu tư thực nhận",
+          "value": null,
+          "currency": "USD",
+          "unit": "money",
+          "periodStart": "2026-02-27",
+          "periodEnd": "2026-02-27",
+          "publicationDate": null,
+          "reportingScope": "ANNOUNCEMENT",
+          "sourceId": null,
+          "sourcePage": "",
+          "dataClassification": "UNVERIFIED",
+          "verificationStatus": "UNAVAILABLE",
+          "interpretation": "Chưa có dữ liệu công khai được xác minh. Bộ nguồn đang dùng không đủ để xác nhận chỉ tiêu này; không suy ra từ định giá hoặc số người đăng ký."
+        }
+      ],
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Tổng quan",
+          "paragraphs": [
+            "OpenAI được giới thiệu ngày 11/12/2015 dưới hình thức tổ chức nghiên cứu phi lợi nhuận. Năm 2019 có đơn vị vì lợi nhuận; cơ cấu công bố tháng 10/2025 gồm Foundation kiểm soát Group PBC."
+          ],
+          "sourceIds": [
+            "openai-founding",
+            "openai-structure"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "market",
+          "title": "Sản phẩm và thị trường",
+          "paragraphs": [
+            "ChatGPT phục vụ người dùng và tổ chức; API phục vụ nhà phát triển tích hợp AI vào sản phẩm. Các gói doanh nghiệp có quản trị, hỗ trợ và điều khoản riêng."
+          ],
+          "sourceIds": [
+            "openai-products"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "model",
+          "title": "Mô hình kiếm tiền",
+          "paragraphs": [
+            "Phân tích cơ chế: thuê bao tạo doanh thu định kỳ; API gắn tiền thu với lượng sử dụng; hợp đồng doanh nghiệp kết hợp quyền truy cập, quản trị và hỗ trợ. Giá niêm yết không cho biết doanh thu đã thực hiện.",
+            "Khách hàng có thể trả tiền nếu thời gian tiết kiệm và chất lượng đầu ra lớn hơn chi phí sử dụng, tích hợp và kiểm tra. Cần đo tỷ lệ tiếp tục dùng và chi phí phục vụ để kiểm chứng giả thuyết này."
+          ],
+          "sourceIds": [
+            "openai-products"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "financial",
+          "title": "Doanh thu, chi phí, lợi nhuận",
+          "paragraphs": [
+            "Phân tích chi phí: huấn luyện tạo năng lực mô hình trước khi bán; inference phát sinh khi xử lý yêu cầu. GPU, trung tâm dữ liệu, điện, nhân sự nghiên cứu và vận hành đều cần nguồn lực. Chi phí trên một yêu cầu phụ thuộc mô hình và tải, không thể tự điền số.",
+            "Không tính lợi nhuận từ số người dùng hoặc định giá. Doanh thu là số ghi nhận trong kỳ; revenue run rate là phép ngoại suy tốc độ tại một thời điểm, không thay thế báo cáo cả năm."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "cash",
+          "title": "Dòng tiền",
+          "paragraphs": [
+            "Vốn đầu tư là dòng tiền tài chính. Khoản thu khách hàng thuộc chu kỳ bán dịch vụ; chi hạ tầng có thể ra tiền trước khi tạo doanh thu. Thiếu báo cáo dòng tiền nên chưa kết luận dòng tiền hoạt động dương."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "capital",
+          "title": "Cấu trúc vốn",
+          "paragraphs": [
+            "Tại tái cấu trúc 28/10/2025, công bố nêu Foundation 26%, Microsoft khoảng 27%, còn lại 47% thuộc nhân viên và nhà đầu tư. Đây là tỷ lệ tại thời điểm đó, không được dùng làm bảng sở hữu hiện tại sau vòng vốn khác."
+          ],
+          "sourceIds": [
+            "openai-structure"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "investor",
+          "title": "Gọi vốn và quyền lợi nhà đầu tư",
+          "paragraphs": [
+            "Cần tách thông báo, cam kết và tiền thực nhận. Thông báo 27/02/2026 nêu vốn 110 tỷ USD, định giá trước vốn 730 tỷ USD và các bên SoftBank, NVIDIA, Amazon; bộ dữ liệu không xác nhận lịch chuyển tiền.",
+            "Về cơ chế, cổ đông có thể thu tiền khi bán cổ phần hoặc nhận phân phối được phê duyệt; tăng định giá chỉ là tăng giá trị trên giấy nếu chưa có giao dịch thực hiện. Không biết điều khoản thì không kết luận quyền thoái vốn hay lợi suất."
+          ],
+          "sourceIds": [
+            "openai-funding"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "macro",
+          "title": "Yếu tố kinh tế và xã hội",
+          "paragraphs": [
+            "Kịch bản rủi ro: hạn chế xuất khẩu chip của Hoa Kỳ có thể tác động khả năng mua thiết bị theo quốc gia và thời điểm. Cần kiểm tra quy định đang có hiệu lực trước mỗi quyết định; trang này không xác nhận một lệnh cấm cụ thể đang áp dụng.",
+            "Ví dụ lịch sử Hoa Kỳ: PDF BIS tháng 05/2025 thông báo khởi động rút AI Diffusion Rule và không thực thi quy tắc đó. Điều này cho thấy phải kiểm tra đúng phiên bản chính sách, không lấy tin cũ làm lệnh cấm hiện tại.",
+            "EU: GDPR áp dụng từ 25/05/2018. Việt Nam: Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 có hiệu lực 01/01/2026. Đây là bối cảnh cần rà soát nếu triển khai dịch vụ ở phạm vi tương ứng; chưa kết luận OpenAI tuân thủ hoặc vi phạm.",
+            "Nguồn cung tính toán, giá điện, lãi suất và tỷ giá có thể thay đổi chi phí vốn. Quyền dữ liệu, bản quyền, bảo mật và thói quen dùng AI của tổ chức có thể làm tăng thời gian tích hợp hoặc hạn chế khách hàng; đây là phân tích điều kiện, không phải kết luận nhân quả đã đo lường."
+          ],
+          "sourceIds": [
+            "bis-chips",
+            "gdpr",
+            "vn-personal-data"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "risk",
+          "title": "Rủi ro",
+          "paragraphs": [
+            "Claude của Anthropic và Gemini của Google là các sản phẩm AI được công bố chính thức; đây là lựa chọn để khảo sát cạnh tranh, không phải kết luận thị phần. Đối thủ cần đối chiếu theo sản phẩm: công cụ AI trả phí khác, mô hình mở và giải pháp nội bộ có thể tạo áp lực giá. Chất lượng mô hình, phân phối và hệ sinh thái tích hợp là lợi thế có thể hình thành, không bảo đảm giữ khách.",
+            "Sai đầu ra, yêu cầu pháp lý theo thị trường, chi phí tính toán, phụ thuộc đối tác hạ tầng và cạnh tranh có thể làm mô hình kinh doanh kém bền vững. Không dùng huy động vốn thành công làm bằng chứng sản phẩm có lãi."
+          ],
+          "sourceIds": [
+            "claude",
+            "gemini"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        }
+      ],
+      "funding": [
+        {
+          "date": "2015-12-11",
+          "title": "Cam kết hỗ trợ nghiên cứu ban đầu",
+          "stage": "COMMITMENT",
+          "sourceId": "openai-founding",
+          "description": "Cam kết hỗ trợ 1 tỷ USD được công bố; không phải xác nhận đã chi đủ.",
+          "cashReceived": null
+        },
+        {
+          "date": "2025-03-31",
+          "title": "Thông báo vòng vốn cùng SoftBank",
+          "stage": "ANNOUNCEMENT",
+          "sourceId": "openai-2025-funding",
+          "description": "40 tỷ USD vốn mới công bố, định giá sau vốn 300 tỷ USD; không coi là tiền đã chuyển hoặc lợi nhuận.",
+          "cashReceived": null
+        },
+        {
+          "date": "2026-02-27",
+          "title": "Thông báo vốn và đối tác chiến lược",
+          "stage": "ANNOUNCEMENT",
+          "sourceId": "openai-funding",
+          "description": "110 tỷ USD vốn mới được công bố; định giá trước vốn 730 tỷ USD. Chưa xác minh tiền thực nhận.",
+          "cashReceived": null
+        }
+      ],
+      "sourceIds": [
+        "openai-founding",
+        "openai-products",
+        "openai-structure",
+        "openai-2025-funding",
+        "openai-funding",
+        "claude",
+        "gemini",
+        "bis-chips",
+        "gdpr",
+        "vn-personal-data"
+      ],
+      "demoIds": [
+        "aurora-gas-profiler",
+        "zk-id-vault"
+      ],
+      "cashFlow": [
+        "Khách hàng → thuê bao / sử dụng API",
+        "Doanh nghiệp → vận hành / inference",
+        "Nhà đầu tư → vốn tài chính",
+        "Doanh nghiệp → nghiên cứu / năng lực tính toán"
+      ]
+    },
+    {
+      "organization": {
+        "id": "golden-gate",
+        "name": "Golden Gate",
+        "industry": "Nhà hàng & F&B",
+        "country": "Việt Nam"
+      },
+      "summary": "Vì sao quán đông khách vẫn có thể lỗ? Đọc báo cáo hợp nhất và kinh tế của một cửa hàng riêng.",
+      "coverage": "BCTC hợp nhất 2025 trong báo cáo thường niên đã kiểm toán; chưa có số liệu từng cửa hàng hoặc Vuvuzela.",
+      "verifiedPeriod": "Năm tài chính 2025; cột so sánh 2024",
+      "metrics": [
+        {
+          "id": "golden-gate-REVENUE-2025",
+          "entityId": "golden-gate",
+          "metricCode": "REVENUE",
+          "label": "Doanh thu thuần",
+          "value": "7690510976578",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / trang in 98–99 / B02 mã 10",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-COGS-2025",
+          "entityId": "golden-gate",
+          "metricCode": "COGS",
+          "label": "Giá vốn (chuẩn hóa số dương)",
+          "value": "2979838578497",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 11",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-GROSS_PROFIT-2025",
+          "entityId": "golden-gate",
+          "metricCode": "GROSS_PROFIT",
+          "label": "Lợi nhuận gộp",
+          "value": "4710672398081",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 20",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-OPERATING_PROFIT-2025",
+          "entityId": "golden-gate",
+          "metricCode": "OPERATING_PROFIT",
+          "label": "Lợi nhuận thuần từ hoạt động kinh doanh",
+          "value": "263359233601",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 30",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-NET_INCOME-2025",
+          "entityId": "golden-gate",
+          "metricCode": "NET_INCOME",
+          "label": "Lợi nhuận sau thuế hợp nhất",
+          "value": "213768494518",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 60",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-OPERATING_CASH_FLOW-2025",
+          "entityId": "golden-gate",
+          "metricCode": "OPERATING_CASH_FLOW",
+          "label": "Dòng tiền thuần hoạt động kinh doanh",
+          "value": "408801421184",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 51 / trang in 100–101 / B03 mã 20",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-REVENUE-2024",
+          "entityId": "golden-gate",
+          "metricCode": "REVENUE",
+          "label": "Doanh thu thuần (cột so sánh)",
+          "value": "6633653937280",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2024-01-01",
+          "periodEnd": "2024-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 10, cột năm trước",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "golden-gate-GROSS_MARGIN-2025",
+          "entityId": "golden-gate",
+          "metricCode": "GROSS_MARGIN",
+          "label": "Biên lợi nhuận gộp",
+          "value": "61.25",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 20",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận gộp / Doanh thu thuần × 100",
+          "inputIds": [
+            "golden-gate-GROSS_PROFIT-2025",
+            "golden-gate-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "golden-gate-NET_MARGIN-2025",
+          "entityId": "golden-gate",
+          "metricCode": "NET_MARGIN",
+          "label": "Biên lợi nhuận ròng",
+          "value": "2.78",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 60",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận sau thuế / Doanh thu thuần × 100",
+          "inputIds": [
+            "golden-gate-NET_INCOME-2025",
+            "golden-gate-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "golden-gate-OPERATING_MARGIN-2025",
+          "entityId": "golden-gate",
+          "metricCode": "OPERATING_MARGIN",
+          "label": "Biên lợi nhuận hoạt động (B02 mã 30)",
+          "value": "3.42",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 30",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận hoạt động / Doanh thu thuần × 100",
+          "inputIds": [
+            "golden-gate-OPERATING_PROFIT-2025",
+            "golden-gate-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "golden-gate-COST_RATIO-2025",
+          "entityId": "golden-gate",
+          "metricCode": "COST_RATIO",
+          "label": "Tỷ lệ giá vốn",
+          "value": "38.75",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": "2026-04-20",
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "golden-gate-2025",
+          "sourcePage": "PDF 50 / B02 mã 11",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Giá vốn / Doanh thu thuần × 100",
+          "inputIds": [
+            "golden-gate-COGS-2025",
+            "golden-gate-REVENUE-2025"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Tổng quan",
+          "paragraphs": [
+            "Nghiên cứu chuỗi nhà hàng với số liệu hợp nhất Golden Gate. Mọi KPI ở đây thuộc nhóm công ty; không gán cho thương hiệu Vuvuzela hoặc cho một quán riêng."
+          ],
+          "sourceIds": [
+            "golden-gate-2025"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "market",
+          "title": "Sản phẩm và thị trường",
+          "paragraphs": [
+            "Ở góc nhìn giáo dục, nhà hàng bán bữa ăn, dịch vụ và không gian gặp gỡ. Beer club như Vuvuzela là ví dụ để thảo luận nhu cầu tụ họp và đồ uống, không phải một báo cáo tài chính riêng.",
+            "Khách mục tiêu phụ thuộc menu, mức chi trả, vị trí và dịp ăn uống. Văn hóa ăn theo nhóm, du lịch và mùa vụ là giả thuyết cần đo bằng dữ liệu khách hàng từng địa điểm; không kết luận mọi quán có cùng nhu cầu."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "model",
+          "title": "Mô hình kiếm tiền",
+          "paragraphs": [
+            "Chuỗi có thể dùng thương hiệu, quy trình và mua hàng chung để phục vụ nhiều địa điểm. Doanh thu cửa hàng phụ thuộc số khách thực trả, hóa đơn bình quân và tần suất quay lại.",
+            "Một quán riêng cần theo dõi từng ca: số bàn, vòng quay bàn, hóa đơn sau giảm giá và hoàn trả. Công thức doanh thu = số hóa đơn thực thanh toán × giá trị bình quân sau giảm trừ; thiếu dữ liệu hóa đơn thì không điền số."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "financial",
+          "title": "Doanh thu, chi phí, lợi nhuận",
+          "paragraphs": [
+            "Giá vốn được trình bày riêng với chi phí bán hàng, quản lý, tài chính và thuế trong B02. Biên gộp chưa phải biên ròng; mã 30 theo báo cáo VAS có thành phần tài chính, không coi là EBIT thuần nhà hàng."
+          ],
+          "sourceIds": [
+            "golden-gate-2025"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "unit",
+          "title": "Một quán đông khách vẫn có thể thua lỗ",
+          "paragraphs": [
+            "Nguyên liệu, đồ uống, hao hụt, nhân viên, thuê nhà, marketing và khấu hao bếp đều ảnh hưởng kết quả. Khách đến vì giảm giá có thể làm phần đóng góp mỗi đơn quá thấp để bù tiền thuê và nhân sự.",
+            "Lãi cửa hàng = doanh thu thuần − giá vốn − chi phí vận hành phân bổ hợp lý − khấu hao − lãi vay − thuế. Cần hóa đơn POS, tồn kho, lịch ca, hợp đồng thuê, hóa đơn điện và sổ kế toán. Không lấy doanh thu tập đoàn chia số quán gọi là doanh thu thực tế mỗi quán."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "cash",
+          "title": "Dòng tiền",
+          "paragraphs": [
+            "Tiền thu bán hàng, tồn kho, công nợ nhà cung cấp và thanh toán chi phí tạo dòng tiền vận hành. B03 2025 có dòng tiền hoạt động được dẫn nguồn trong bảng; không dùng lợi nhuận thay cho dòng tiền."
+          ],
+          "sourceIds": [
+            "golden-gate-2025"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "capital",
+          "title": "Cấu trúc vốn",
+          "paragraphs": [
+            "Mở chuỗi cần chi đầu tư bếp, nội thất, đặt cọc mặt bằng và vốn lưu động trước khi cửa hàng ổn định. Vay tạo nghĩa vụ gốc/lãi; vốn cổ phần pha loãng quyền sở hữu theo điều khoản.",
+            "Bảng cân đối hợp nhất công bố vay ngắn hạn, vay dài hạn và vốn chủ sở hữu. Chưa phân bổ vốn này cho từng quán."
+          ],
+          "sourceIds": [
+            "golden-gate-2025"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "investor",
+          "title": "Gọi vốn và quyền lợi nhà đầu tư",
+          "paragraphs": [
+            "Cổ đông, bên cho vay và người góp tiền theo hợp đồng kinh doanh có quyền khác nhau. Phải đọc điều khoản và nghị quyết phân phối trước khi khẳng định cổ tức; chưa xác minh cổ tức trong bộ dữ liệu này.",
+            "Founder có thể hưởng lương hoặc phần lợi ích sở hữu theo điều khoản, đồng thời chịu rủi ro vốn và nghĩa vụ. Quán chưa có dữ liệu thu/chi đầy đủ thì chưa tính được lợi suất của chủ quán."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "macro",
+          "title": "Yếu tố kinh tế và xã hội",
+          "paragraphs": [
+            "Lạm phát thực phẩm có thể tăng giá vốn; sức mua và thu nhập ảnh hưởng khả năng giữ giá bán. Mùa du lịch và văn hóa tụ họp có thể thay đổi lượng khách theo khu vực; cần dữ liệu để kiểm chứng.",
+            "Với đồ uống có cồn tại Việt Nam, cần rà soát quy định bán hàng, tuổi người mua, quảng cáo và giao thông theo hiệu lực tại thời điểm vận hành. Trang này không nêu mức phạt hoặc thuế suất chưa được xác minh."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "risk",
+          "title": "Rủi ro",
+          "paragraphs": [
+            "Rủi ro gồm an toàn thực phẩm, mặt bằng đắt, nhân sự thiếu ổn định, cạnh tranh menu và mở rộng quá nhanh. Chuỗi có doanh thu lớn vẫn có thể thiếu tiền nếu đầu tư và trả nợ vượt tiền thu.",
+            "Blockchain có thể ghi dấu chứng từ hoặc tiến độ tài trợ; không tự kiểm tra vệ sinh bếp, chất lượng món ăn hoặc tính hợp lệ của hóa đơn."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        }
+      ],
+      "funding": [],
+      "sourceIds": [
+        "golden-gate-ir",
+        "golden-gate-2025"
+      ],
+      "demoIds": [
+        "opentrace",
+        "peer-tutor-guild"
+      ],
+      "cashFlow": [
+        "Khách ăn → thanh toán hóa đơn",
+        "Cửa hàng → nguyên liệu / lương / thuê nhà",
+        "Chuỗi → đầu tư địa điểm mới",
+        "Chủ sở hữu / ngân hàng → vốn và nghĩa vụ hoàn trả"
+      ]
+    },
+    {
+      "organization": {
+        "id": "vinhomes",
+        "name": "Vinhomes",
+        "industry": "Bất động sản",
+        "country": "Việt Nam"
+      },
+      "summary": "Theo dõi tiền từ đất, pháp lý và xây dựng đến bàn giao; tách lợi nhuận chủ đầu tư với lợi ích người mua.",
+      "coverage": "BCTC hợp nhất đã kiểm toán 2025 trong PDF thường niên; chưa có chuỗi dòng tiền từng dự án hoặc người mua.",
+      "verifiedPeriod": "Năm tài chính 2025; cột so sánh 2024",
+      "metrics": [
+        {
+          "id": "vinhomes-REVENUE-2025",
+          "entityId": "vinhomes",
+          "metricCode": "REVENUE",
+          "label": "Doanh thu thuần",
+          "value": "153270923000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / trang in 182–183 / B02 mã 10; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-COGS-2025",
+          "entityId": "vinhomes",
+          "metricCode": "COGS",
+          "label": "Giá vốn (chuẩn hóa số dương)",
+          "value": "106928352000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 11; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-GROSS_PROFIT-2025",
+          "entityId": "vinhomes",
+          "metricCode": "GROSS_PROFIT",
+          "label": "Lợi nhuận gộp",
+          "value": "46342571000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 20; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-OPERATING_PROFIT-2025",
+          "entityId": "vinhomes",
+          "metricCode": "OPERATING_PROFIT",
+          "label": "Lợi nhuận thuần từ hoạt động kinh doanh",
+          "value": "52437535000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 30; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-NET_INCOME-2025",
+          "entityId": "vinhomes",
+          "metricCode": "NET_INCOME",
+          "label": "Lợi nhuận sau thuế hợp nhất",
+          "value": "43334776000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 60; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-PARENT_NET_INCOME-2025",
+          "entityId": "vinhomes",
+          "metricCode": "PARENT_NET_INCOME",
+          "label": "Lợi nhuận sau thuế thuộc công ty mẹ",
+          "value": "41895255000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 61; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-OPERATING_CASH_FLOW-2025",
+          "entityId": "vinhomes",
+          "metricCode": "OPERATING_CASH_FLOW",
+          "label": "Dòng tiền thuần hoạt động kinh doanh",
+          "value": "41189141000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 93 / trang in 184–185 / B03 mã 20; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-REVENUE-2024",
+          "entityId": "vinhomes",
+          "metricCode": "REVENUE",
+          "label": "Doanh thu thuần (cột so sánh)",
+          "value": "102323186000000",
+          "currency": "VND",
+          "unit": "money",
+          "periodStart": "2024-01-01",
+          "periodEnd": "2024-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 10, cột năm trước; triệu VND × 1.000.000",
+          "dataClassification": "REAL_REPORTED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "Số liệu hợp nhất lịch sử; không đại diện từng dự án hoặc cửa hàng."
+        },
+        {
+          "id": "vinhomes-GROSS_MARGIN-2025",
+          "entityId": "vinhomes",
+          "metricCode": "GROSS_MARGIN",
+          "label": "Biên lợi nhuận gộp",
+          "value": "30.24",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 20; triệu VND × 1.000.000",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận gộp / Doanh thu thuần × 100",
+          "inputIds": [
+            "vinhomes-GROSS_PROFIT-2025",
+            "vinhomes-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "vinhomes-NET_MARGIN-2025",
+          "entityId": "vinhomes",
+          "metricCode": "NET_MARGIN",
+          "label": "Biên lợi nhuận ròng",
+          "value": "28.27",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 60; triệu VND × 1.000.000",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận sau thuế / Doanh thu thuần × 100",
+          "inputIds": [
+            "vinhomes-NET_INCOME-2025",
+            "vinhomes-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "vinhomes-OPERATING_MARGIN-2025",
+          "entityId": "vinhomes",
+          "metricCode": "OPERATING_MARGIN",
+          "label": "Biên lợi nhuận hoạt động (B02 mã 30)",
+          "value": "34.21",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 30; triệu VND × 1.000.000",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Lợi nhuận hoạt động / Doanh thu thuần × 100",
+          "inputIds": [
+            "vinhomes-OPERATING_PROFIT-2025",
+            "vinhomes-REVENUE-2025"
+          ]
+        },
+        {
+          "id": "vinhomes-COST_RATIO-2025",
+          "entityId": "vinhomes",
+          "metricCode": "COST_RATIO",
+          "label": "Tỷ lệ giá vốn",
+          "value": "69.76",
+          "currency": null,
+          "unit": "percent",
+          "periodStart": "2025-01-01",
+          "periodEnd": "2025-12-31",
+          "publicationDate": null,
+          "reportingScope": "CONSOLIDATED",
+          "sourceId": "vinhomes-2025",
+          "sourcePage": "PDF 92 / B02 mã 11; triệu VND × 1.000.000",
+          "dataClassification": "REAL_CALCULATED",
+          "verificationStatus": "VERIFIED",
+          "interpretation": "2 chữ số thập phân; làm tròn nửa ra xa 0. Chỉ phản ánh báo cáo hợp nhất; không phải lợi suất nhà đầu tư. Mã 30 có thể bao gồm hoạt động tài chính theo báo cáo VAS.",
+          "formula": "Giá vốn / Doanh thu thuần × 100",
+          "inputIds": [
+            "vinhomes-COGS-2025",
+            "vinhomes-REVENUE-2025"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Tổng quan",
+          "paragraphs": [
+            "Báo cáo thường niên bao gồm báo cáo tài chính hợp nhất đã kiểm toán. Hoạt động công bố gồm phát triển, kinh doanh bất động sản và dịch vụ liên quan; KPI không thuộc một dự án cụ thể."
+          ],
+          "sourceIds": [
+            "vinhomes-2025"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "market",
+          "title": "Sản phẩm và thị trường",
+          "paragraphs": [
+            "Người mua để ở tìm giá trị sử dụng: vị trí, tiện ích, quyền hợp lệ và chất lượng bàn giao. Người mua đầu tư cần đánh giá khả năng cho thuê hoặc bán lại sau chi phí; giá chào bán chưa phải giá giao dịch thực hiện."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "model",
+          "title": "Mô hình kiếm tiền",
+          "paragraphs": [
+            "Chủ đầu tư phát triển dự án từ tìm quỹ đất, quyền sử dụng đất, quy hoạch và hoàn thiện pháp lý đến hạ tầng, thiết kế, xây dựng rồi bán và bàn giao. Đây là chuỗi kinh tế khái quát; điều kiện bán từng loại đất/căn hộ cần kiểm tra theo dự án và pháp luật hiện hành.",
+            "Nguồn lợi nhuận chủ đầu tư là phần còn lại sau giá vốn, chi phí bán hàng, quản lý, tài chính và thuế. Lợi nhuận hợp nhất có thể gồm hoạt động khác, không được gán cho riêng một khu đô thị."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "financial",
+          "title": "Doanh thu, chi phí, lợi nhuận",
+          "paragraphs": [
+            "B02 tách doanh thu, giá vốn, thu nhập/chi phí tài chính và lợi nhuận sau thuế. Lợi nhuận sau thuế hợp nhất khác phần thuộc công ty mẹ. Dữ liệu gốc triệu VND được chuẩn hóa về VND và giữ vị trí từng dòng."
+          ],
+          "sourceIds": [
+            "vinhomes-2025"
+          ],
+          "classification": "REAL_REPORTED"
+        },
+        {
+          "id": "cash",
+          "title": "Dòng tiền",
+          "paragraphs": [
+            "Bán hàng, khách hàng trả trước, công nợ và bàn giao xảy ra ở các thời điểm khác nhau. Tiền nhận trước có thể tạo nghĩa vụ thực hiện, chưa đồng nghĩa doanh thu hay lãi. Hàng tồn kho và khoản phải thu có thể giữ vốn trong thời gian dài.",
+            "Đọc B03 song song B02; không dùng lợi nhuận kế toán để kết luận đã có đủ tiền trả nợ."
+          ],
+          "sourceIds": [
+            "vinhomes-2025"
+          ],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "capital",
+          "title": "Cấu trúc vốn",
+          "paragraphs": [
+            "Vốn chủ sở hữu, vay ngân hàng, trái phiếu nếu có điều khoản phù hợp và tiền khách hàng trả trước là các nguồn cần phân biệt. Khoản khách ứng trước đi kèm nghĩa vụ bàn giao; trái phiếu và vay đi kèm hạn trả, tài sản bảo đảm hoặc cam kết.",
+            "Chu kỳ phát triển kéo dài làm phát sinh vốn lưu động và rủi ro thanh khoản. Cần bảng cân đối, lịch đáo hạn và tài liệu pháp lý để phân tích sâu; không suy ra khả năng trả nợ từ một KPI lợi nhuận."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "investor",
+          "title": "Gọi vốn và quyền lợi nhà đầu tư",
+          "paragraphs": [
+            "Người mua để ở hưởng dịch vụ nhà ở và có chi phí bảo trì, tài chính. Người đầu tư thu lợi từ tiền thuê ròng và/hoặc bán lại thực hiện sau phí, thuế và lãi vay; không coi kỳ vọng tăng giá là lợi nhuận đã nhận.",
+            "ROI chỉ tính khi đủ vốn và lợi ích ròng của chính người mua. IRR/XIRR cần ngày và chuỗi dòng tiền hai chiều; thiếu dữ liệu thì không có kết quả. Cổ đông Vinhomes có quyền theo cổ phần, khác quyền của người mua nhà và người tài trợ demo."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "macro",
+          "title": "Yếu tố kinh tế và xã hội",
+          "paragraphs": [
+            "Lãi suất có thể ảnh hưởng chi phí xây dựng và khả năng vay mua nhà; tỷ giá có thể tác động chi phí nhập thiết bị và vốn ngoại tệ. Thu nhập, di cư và nhu cầu ở thật là yếu tố cần đo theo địa bàn.",
+            "Tại Việt Nam, phải kiểm tra quyền sử dụng đất, quy hoạch, điều kiện bán và nghĩa vụ hợp đồng theo văn bản hiệu lực và hồ sơ dự án. Chưa xác minh kết luận pháp lý từng dự án; không coi trạng thái on-chain là giấy phép xây dựng."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        },
+        {
+          "id": "risk",
+          "title": "Rủi ro",
+          "paragraphs": [
+            "Chậm pháp lý hoặc xây dựng có thể trì hoãn bàn giao và dòng tiền. Đòn bẩy, hàng tồn kho và thanh khoản thị trường có thể gây khó khăn dù có lợi nhuận kế toán.",
+            "Milestone escrow giúp chia giải ngân theo đầu ra nhưng không thay cơ quan cấp phép, kiểm định công trình hay khả năng bán sản phẩm. Không có bằng chứng doanh nghiệp này sử dụng TrustLaunch."
+          ],
+          "sourceIds": [],
+          "classification": "QUALITATIVE_ANALYSIS"
+        }
+      ],
+      "funding": [],
+      "sourceIds": [
+        "vinhomes-2025",
+        "vinhomes-ir"
+      ],
+      "demoIds": [
+        "desci-water-grid",
+        "ecochain-regenerative"
+      ],
+      "cashFlow": [
+        "Vốn chủ sở hữu / vay / ứng trước → dự án",
+        "Dự án → đất / hạ tầng / xây dựng",
+        "Bàn giao → doanh thu theo chính sách kế toán",
+        "Thu tiền → trả nợ / tái đầu tư / phân phối hợp lệ"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "openai-founding",
+      "title": "Introducing OpenAI",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/introducing-openai/",
+      "publicationDate": "2015-12-11",
+      "reportingPeriod": "2015",
+      "section": "Giới thiệu và cam kết tài trợ ban đầu",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "openai-funding",
+      "title": "Scaling AI for everyone",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/scaling-ai-for-everyone/",
+      "publicationDate": "2026-02-27",
+      "reportingPeriod": "Thông báo 27/02/2026",
+      "section": "Thông báo vốn và đối tác",
+      "audited": false,
+      "note": "Thông báo lịch sử; không xác nhận toàn bộ tiền đã được chuyển, không phải báo cáo doanh thu.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "openai-structure",
+      "title": "Our structure",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/our-structure/",
+      "publicationDate": "2025-10-28",
+      "reportingPeriod": "Cơ cấu tại đợt tái cấu trúc 28/10/2025",
+      "section": "Equity holders; quyền kiểm soát Foundation",
+      "audited": false,
+      "note": "Tỷ lệ sở hữu lịch sử không phải bảng sở hữu hiện tại sau các vòng vốn mới.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "openai-products",
+      "title": "Business pricing",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/business/pricing/",
+      "publicationDate": null,
+      "reportingPeriod": "Trang sản phẩm kiểm tra 08/10/2026",
+      "section": "Gói doanh nghiệp, hợp đồng tùy chỉnh và API",
+      "audited": false,
+      "note": "Không dùng giá niêm yết để suy ra doanh thu hoặc lợi nhuận.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "golden-gate-ir",
+      "title": "Quan hệ cổ đông — Báo cáo",
+      "publisher": "Golden Gate",
+      "url": "https://ggg.com.vn/quan-he-co-dong/",
+      "publicationDate": null,
+      "reportingPeriod": "Danh mục kiểm tra 08/10/2026",
+      "section": "Danh mục báo cáo thường niên và tài chính",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "golden-gate-2025",
+      "title": "Báo cáo thường niên 2025 — BCTC hợp nhất đã kiểm toán",
+      "publisher": "Golden Gate / EY Việt Nam",
+      "url": "https://ggg.com.vn/wp-content/uploads/2026/04/Bao-cao-thuong-nien-2025-Updated_signed.pdf",
+      "publicationDate": "2026-04-20",
+      "reportingPeriod": "01/01/2025–31/12/2025; cột so sánh 2024",
+      "section": "PDF 47: kiểm toán; PDF 50: B02; PDF 51: B03; trang in 92–101",
+      "audited": true,
+      "note": "Đã tải và đọc tài liệu chính thức. Chi phí được chuẩn hóa thành số dương để trừ; không gán cho Vuvuzela hoặc từng cửa hàng.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED",
+      "documentSha256": "3ae889c64cf71d77599fc941c92796a6be38306fb1330693477723667b488f63"
+    },
+    {
+      "id": "vinhomes-2025",
+      "title": "Báo cáo thường niên Vinhomes 2025 — BCTC hợp nhất đã kiểm toán",
+      "publisher": "Vinhomes / EY Việt Nam",
+      "url": "https://storage.googleapis.com/vinhomes-data-02/VIE_Vinhomes%20AR%202025%201-6_260411_Compressed_compressed.pdf",
+      "publicationDate": null,
+      "reportingPeriod": "01/01/2025–31/12/2025; cột so sánh 2024",
+      "section": "PDF 89: kiểm toán; PDF 92: B02; PDF 93: B03; trang in 176–185",
+      "audited": true,
+      "note": "Đã tải và đọc PDF chính thức. Ngày ký kiểm toán 23/03/2026; chưa xác minh ngày công bố bản thường niên. Đơn vị gốc triệu VND, chuẩn hóa × 1.000.000; không phải số liệu một dự án.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED",
+      "documentSha256": "58e21026c1f68d1474b7cebc5602910e3cb74b85ba7fdb6f13215205e7708771"
+    },
+    {
+      "id": "vinhomes-ir",
+      "title": "Báo cáo tài chính Vinhomes",
+      "publisher": "Vinhomes",
+      "url": "https://vinhomes.vn/vi/bao-cao-tai-chinh",
+      "publicationDate": null,
+      "reportingPeriod": "Danh mục báo cáo",
+      "section": "Trang báo cáo",
+      "audited": false,
+      "note": "Trang trả HTTP 403 qua công cụ; dùng PDF chính thức thay thế.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "UNAVAILABLE"
+    },
+    {
+      "id": "who-water",
+      "title": "Drinking-water",
+      "publisher": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/drinking-water",
+      "publicationDate": "2023-09-13",
+      "reportingPeriod": "Tài liệu sức khỏe cộng đồng",
+      "section": "Rủi ro ô nhiễm và quản lý an toàn nước",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "gs1",
+      "title": "EPCIS and CBV Implementation Guideline 2.0",
+      "publisher": "GS1",
+      "url": "https://ref.gs1.org/guidelines/epcis-cbv/2.0.0/",
+      "publicationDate": null,
+      "reportingPeriod": "Hướng dẫn phiên bản 2.0",
+      "section": "Giới thiệu và chia sẻ sự kiện chuỗi cung ứng",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "w3c-vc",
+      "title": "Verifiable Credentials Data Model v2.0",
+      "publisher": "W3C",
+      "url": "https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/",
+      "publicationDate": "2025-05-15",
+      "reportingPeriod": "W3C Recommendation 2.0",
+      "section": "Trust model; zero-knowledge proofs; privacy",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "ethereum-gas",
+      "title": "Gas and fees",
+      "publisher": "Ethereum.org",
+      "url": "https://ethereum.org/developers/docs/gas/",
+      "publicationDate": null,
+      "reportingPeriod": "Tài liệu kiểm tra 08/10/2026",
+      "section": "Gas, phí và thực thi EVM",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "unesco",
+      "title": "Technology in education: A tool on whose terms?",
+      "publisher": "UNESCO",
+      "url": "https://www.unesco.org/gem-report/en/publication/technology",
+      "publicationDate": null,
+      "reportingPeriod": "GEM Report 2023",
+      "section": "Vai trò và hạn chế của công nghệ trong giáo dục",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "fao-soil",
+      "title": "Global Assessment of Soil Carbon in Grasslands",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+      "publicationDate": "2023-02-14",
+      "reportingPeriod": "Tài liệu môi trường 2023",
+      "section": "Khó khăn đo và theo dõi carbon đất",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "openai-2025-funding",
+      "title": "New funding to build towards AGI",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/march-funding-updates/",
+      "publicationDate": "2025-03-31",
+      "reportingPeriod": "Thông báo 31/03/2025",
+      "section": "Vốn công bố và định giá sau vòng vốn",
+      "audited": false,
+      "note": "Thông báo 40 tỷ USD và định giá post-money 300 tỷ USD; không xác nhận tiền thực nhận.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "claude",
+      "title": "Claude product overview",
+      "publisher": "Anthropic",
+      "url": "https://claude.com/product/overview",
+      "publicationDate": null,
+      "reportingPeriod": "Trang sản phẩm kiểm tra 08/10/2026",
+      "section": "Sản phẩm AI",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "gemini",
+      "title": "Gemini — AI assistant",
+      "publisher": "Google",
+      "url": "https://gemini.google/about/",
+      "publicationDate": null,
+      "reportingPeriod": "Trang sản phẩm kiểm tra 08/10/2026",
+      "section": "Sản phẩm AI",
+      "audited": false,
+      "note": "",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "gdpr",
+      "title": "The general data protection regulation",
+      "publisher": "Council of the EU",
+      "url": "https://www.consilium.europa.eu/en/policies/data-protection-regulation/",
+      "publicationDate": "2026-05-22",
+      "reportingPeriod": "EU; áp dụng từ 25/05/2018",
+      "section": "Phạm vi và nghĩa vụ xử lý dữ liệu",
+      "audited": false,
+      "note": "Ngày công bố ở đây là ngày rà soát ghi trên nguồn. Không kết luận tuân thủ cho doanh nghiệp hoặc demo.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "vn-personal-data",
+      "title": "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15",
+      "publisher": "Bộ Công an Việt Nam",
+      "url": "https://bocongan.gov.vn/chinh-sach-phap-luat/co-so-du-lieu-van-ban/luat-bao-ve-du-lieu-ca-nhan-1753688803",
+      "publicationDate": null,
+      "reportingPeriod": "Việt Nam; có hiệu lực 01/01/2026",
+      "section": "Thuộc tính văn bản: số ký hiệu, tình trạng, ngày hiệu lực",
+      "audited": false,
+      "note": "Đối chiếu thuộc tính văn bản; chưa phân tích đầy đủ điều khoản hoặc văn bản hướng dẫn cho mỗi dự án.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    },
+    {
+      "id": "bis-chips",
+      "title": "Rescission of AI Diffusion Rule; chip-related controls",
+      "publisher": "BIS / U.S. Department of Commerce",
+      "url": "https://media.bis.gov/sites/default/files/documents/05.07%20Recission%20of%20AI%20Diffusion%20Press%20Release%20(1)_0.pdf",
+      "publicationDate": "2025-05-12",
+      "reportingPeriod": "Hoa Kỳ; thông báo lịch sử tháng 05/2025",
+      "section": "PDF trang 1",
+      "audited": false,
+      "note": "PDF ghi 12/05/2025; trang tin BIS liệt kê 13/05/2025. Lưu ngày của chính PDF. Không dùng thông báo lịch sử để kết luận lệnh cấm hiện tại.",
+      "verifiedAt": "2026-10-08",
+      "verificationStatus": "VERIFIED"
+    }
+  ],
+  "errors": []
+}

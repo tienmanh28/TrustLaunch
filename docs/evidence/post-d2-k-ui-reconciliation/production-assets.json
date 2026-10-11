@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "assets": [
+    {
+      "path": "index.html",
+      "matchesLocalBuild": true,
+      "sha256": "dacedf604817b12d410520192de390d3e9776872a335e1e2c6e488bd707a58ac"
+    },
+    {
+      "path": "assets/ReviewTransaction-BpHu7B78.js",
+      "matchesLocalBuild": true,
+      "sha256": "cae881c87050794da574c3a12e2fd8689f0314600ac35af2058b9223f426cd05"
+    },
+    {
+      "path": "assets/SepoliaEscrowPage-BQRUMkM7.js",
+      "matchesLocalBuild": true,
+      "sha256": "1af23d038c269eb1e72953ebe281f27652296d6fa52d5c4fbc3067be6fef1188"
+    },
+    {
+      "path": "assets/SepoliaProjectPage-CnxvEK8h.js",
+      "matchesLocalBuild": true,
+      "sha256": "024aafd95c0a7aeb68e5d29e96c2d671249f2c83cadcefd9d94747a9c2d32709"
+    },
+    {
+      "path": "assets/index-B37SFTh_.js",
+      "matchesLocalBuild": true,
+      "sha256": "e86b1269aa6c9bf48aaf962a707ce8a1c2800f283bbdb78b58ca28340e62ce8e"
+    }
+  ]
+}

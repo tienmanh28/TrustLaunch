@@ -1,0 +1,69 @@
+{
+  "status": "NOT VERIFIED",
+  "reason": "No real MetaMask extension/browser or user browser-control tool is accessible; no active Chrome/Chromium/Coc Coc/Firefox process was found. Production browser tests use headless Chromium. Read-only identity injection in D2 browser tests is not real MetaMask acceptance.",
+  "permissionApprovals": 0,
+  "cryptographicSignatures": 0,
+  "blockchainTransactions": 0,
+  "cases": [
+    {
+      "case": "initial load without connected wallet (real extension context)",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "Connect MetaMask",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "account after approval",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "Sepolia detection",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "refresh",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "reconnect",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "switch account",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "accountsChanged",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "switch away from Sepolia",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "wrong-chain detection",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "switch back to Sepolia",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "recovery without stale state",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "project deep-link reload",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "project state with real wallet",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "case": "unexpected extension warning/error",
+      "status": "NOT VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1440,
+    "route": "canonical-project",
+    "text": "Sepolia Mode · dữ liệu blockchain Sepolia\n\nĐịa chỉ và giao dịch đến từ deployment Sepolia đã cấu hình. Demo Mode vẫn nằm ở các trang còn lại.\n\nProject escrow · Sepolia\n\nTrạng thái được xác minh từ Sepolia; dữ liệu đã lưu chỉ hiển thị trong lúc đồng bộ.\n\nKết nối ví thật\nĐọc lại từ chain\nWallet\nChưa kết nối\nNetwork\nChưa xác định\nTransaction\nSẵn sàng\n\nLive from Sepolia · block 11862786\n\nSNAPSHOT BLOCK\n11862786\nPROJECT STATE\nActive\nĐÃ GÓP / GOAL\n1 / 1 mUSDC\nĐÃ CREDIT CREATOR\n0 mUSDC\nREFUND POOL CÒN LẠI\n0 mUSDC\nContract và vai trò\nMockUSDC\n0xB6e887...ECd609\nEscrow\n0xbAbc80...38ee43\nCreator\n0x3Ca48b...8471Ce\nReviewer\n0x7526bD...713555\nFunding deadline\n19:00:00 13/10/2026\nReview / retry\n172800s / 172800s\nVí đang kết nối\nSepolia ETH\n—\nMockUSDC\n—\nAllowance\n—\nContribution\n—\nVai trò\nRead-only\nFunding actions\n\nPhase 3: Create → approve reviewer budget → enroll → fund → activate. Activation requires a fresh enrollment acknowledgement. This UI check is UX only; the contract guard is authoritative.\n\nSỐ MUSDC\nFaucet 1,000\n1. Approve\nActivate\nTrigger funding refund\nClaim refund\nCreator withdraw (0)\nMilestone hiện tại\nID / State\n0 · Submitted\nAllocation\n1 mUSDC\nSubmission deadline\n19:00:00 27/10/202",
+    "overflow": false
+  },
+  {
+    "width": 1440,
+    "dialog": true,
+    "milestoneTab": true,
+    "overflow": false
+  },
+  {
+    "width": 375,
+    "route": "canonical-project",
+    "text": "Sepolia Mode · dữ liệu blockchain Sepolia\n\nĐịa chỉ và giao dịch đến từ deployment Sepolia đã cấu hình. Demo Mode vẫn nằm ở các trang còn lại.\n\nProject escrow · Sepolia\n\nTrạng thái được xác minh từ Sepolia; dữ liệu đã lưu chỉ hiển thị trong lúc đồng bộ.\n\nKết nối ví thật\nĐọc lại từ chain\nWallet\nChưa kết nối\nNetwork\nChưa xác định\nTransaction\nSẵn sàng\n\nLive from Sepolia · block 11862787\n\nSNAPSHOT BLOCK\n11862787\nPROJECT STATE\nActive\nĐÃ GÓP / GOAL\n1 / 1 mUSDC\nĐÃ CREDIT CREATOR\n0 mUSDC\nREFUND POOL CÒN LẠI\n0 mUSDC\nContract và vai trò\nMockUSDC\n0xB6e887...ECd609\nEscrow\n0xbAbc80...38ee43\nCreator\n0x3Ca48b...8471Ce\nReviewer\n0x7526bD...713555\nFunding deadline\n19:00:00 13/10/2026\nReview / retry\n172800s / 172800s\nVí đang kết nối\nSepolia ETH\n—\nMockUSDC\n—\nAllowance\n—\nContribution\n—\nVai trò\nRead-only\nFunding actions\n\nPhase 3: Create → approve reviewer budget → enroll → fund → activate. Activation requires a fresh enrollment acknowledgement. This UI check is UX only; the contract guard is authoritative.\n\nSỐ MUSDC\nFaucet 1,000\n1. Approve\nActivate\nTrigger funding refund\nClaim refund\nCreator withdraw (0)\nMilestone hiện tại\nID / State\n0 · Submitted\nAllocation\n1 mUSDC\nSubmission deadline\n19:00:00 27/10/202",
+    "overflow": true
+  },
+  {
+    "width": 375,
+    "dialog": true,
+    "milestoneTab": true,
+    "overflow": false
+  }
+]

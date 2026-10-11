@@ -1,0 +1,1811 @@
+[
+  {
+    "route": "/",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/",
+    "tag": "SUMMARY",
+    "text": "Hi\u1ec3u th\u00eam v\u1ec1 escrow, th\u1ea9m \u0111\u1ecbnh v\u00e0 ho\u00e0n ti\u1ec1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia",
+    "tag": "BUTTON",
+    "text": "K\u1ebft n\u1ed1i v\u00ed th\u1eadt",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i t\u1eeb chain",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "SUMMARY",
+    "text": "CANONICAL LIVE REGISTRY \u00b7 Th\u00f4ng tin ngu\u1ed3n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "SUMMARY",
+    "text": "Registry l\u1ecbch s\u1eed \u00b7 ch\u1ec9 \u0111\u1ecdc",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy project ID",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy Creator address",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy Escrow address",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy metadata URI",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "SUMMARY",
+    "text": "Technical details",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy project ID",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy Creator address",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy Escrow address",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Copy metadata URI",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "SUMMARY",
+    "text": "Technical details",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects",
+    "tag": "BUTTON",
+    "text": "Refresh live Registry",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/dashboard",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/dashboard",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/dashboard",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i v\u00ed v\u00e0 portfolio",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "BUTTON",
+    "text": "K\u1ebft n\u1ed1i v\u00ed / Connect wallet",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i t\u1eeb chain",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "INPUT",
+    "text": "",
+    "label": "M\u1edf d\u1ef1 \u00e1n b\u1eb1ng Project ID",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/reviewer",
+    "tag": "SUMMARY",
+    "text": "Th\u00f4ng tin k\u1ef9 thu\u1eadt",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i v\u00ed",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "Y\u00eau c\u1ea7u provider chuy\u1ec3n sang Sepolia",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": " D\u1ef1 \u00e1n Phase 3 \u00b7 reviewer staking",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Slug",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Ti\u00eau \u0111\u1ec1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Reviewer address",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Goal (mUSDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Funding deadline (Unix seconds)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Review period (seconds)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Retry period (seconds)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Metadata URI",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "TEXTAREA",
+    "text": "",
+    "label": "M\u00f4 t\u1ea3 d\u1ef1 \u00e1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Milestone 1: allocation (mUSDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Submission deadline (Unix seconds)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Ti\u00eau ch\u00ed ho\u00e0n th\u00e0nh",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "X\u00f3a milestone 1",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "+ Th\u00eam milestone",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "T\u1ea3i file metadata",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/create",
+    "tag": "BUTTON",
+    "text": "Ki\u1ec3m tra v\u00e0 t\u1ea1o d\u1ef1 \u00e1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Refresh live Registry",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "On-chain \u00b7 Th\u00f4ng tin Registry",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Th\u1eed l\u1ea1i l\u1ecbch s\u1eed",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i t\u1eeb chain",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "K\u1ebft n\u1ed1i v\u00ed",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p v\u00ed Creator",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p v\u00ed reviewer \u0111\u01b0\u1ee3c ph\u00e2n c\u00f4ng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p Hash ti\u00eau ch\u00ed milestone",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p Evidence hash",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p Evidence URI hi\u1ec7n t\u1ea1i",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Th\u00f4ng tin k\u1ef9 thu\u1eadt ng\u00e2n s\u00e1ch",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Review ID \u00b7 Th\u00f4ng tin l\u1ea7n \u0111\u00e1nh gi\u00e1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Review ID \u00b7 Th\u00f4ng tin l\u1ea7n \u0111\u00e1nh gi\u00e1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "K\u1ebft n\u1ed1i v\u00ed th\u1eadt",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "\u0110\u1ecdc l\u1ea1i t\u1eeb chain",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Snapshot block \u00b7 11865387",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "INPUT",
+    "text": "",
+    "label": "S\u1ed1 mUSDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Faucet 1,000",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "1. Approve",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Activate",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Trigger funding refund",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Claim refund",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Creator withdraw (0)",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "INPUT",
+    "text": "",
+    "label": "N\u1ea1p file evidence g\u1ed1c (UTF-8)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "TEXTAREA",
+    "text": "",
+    "label": "N\u1ed9i dung file evidence (ch\u1ec9 \u0111\u1ecdc)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Evidence URI",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Submit evidence",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Reviewer approve",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Reviewer reject",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Process timeout",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Finalize",
+    "disabled": true,
+    "classification": "INTENTIONALLY DISABLED",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p 0xc988b14672cd380f07f0c853bfbff24ef7a9f1f3d66f68f56ff11f463ba28b94",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Gi\u00e1 tr\u1ecb \u0111\u1ea7y \u0111\u1ee7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Sao ch\u00e9p",
+    "label": "Sao ch\u00e9p ipfs://bafkreifrjgirh7rkoqbctsxb3i7ulriryg2kmlugydthjh2hixq72uak2a",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "SUMMARY",
+    "text": "Gi\u00e1 tr\u1ecb \u0111\u1ea7y \u0111\u1ee7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "tag": "BUTTON",
+    "text": "Load recent Sepolia events",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "Demo Loading",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "BUTTON",
+    "text": "Demo Error State",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "INPUT",
+    "text": "",
+    "label": "T\u00ecm ki\u1ebfm d\u1ef1 \u00e1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "SELECT",
+    "text": "T\u1ea5t c\u1ea3 tr\u1ea1ng th\u00e1i\u0110ang g\u1ecdi v\u1ed1n\u0110ang th\u1ef1c hi\u1ec7n\u0110ang bi\u1ec3u quy\u1ebftHo\u00e0n th\u00e0nh\u0110\u00e3 ch\u1ea5m d\u1ee9t",
+    "label": "L\u1ecdc theo tr\u1ea1ng th\u00e1i",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "SELECT",
+    "text": "T\u1ea5t c\u1ea3 danh m\u1ee5cM\u00e3 ngu\u1ed3n m\u1edfDeSci & M\u00f4i tr\u01b0\u1eddngB\u1ea3o m\u1eadt & Quy\u1ec1n ri\u00eang t\u01b0C\u00f4ng c\u1ee5 l\u1eadp tr\u00ecnhGi\u00e1o d\u1ee5c & X\u00e3 h\u1ed9iC\u01a1 s\u1edf h\u1ea1 t\u1ea7ng Web3",
+    "label": "L\u1ecdc theo danh m\u1ee5c",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/explore",
+    "tag": "SELECT",
+    "text": "M\u1edbi nh\u1ea5t\u0110\u00e3 huy \u0111\u1ed9ng nhi\u1ec1u nh\u1ea5tM\u1ee5c ti\u00eau g\u1ecdi v\u1ed1n cao nh\u1ea5tS\u1eafp k\u1ebft th\u00fac",
+    "label": "S\u1eafp x\u1ebfp d\u1ef1 \u00e1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "D\u1ef1 \u00e1n \u0111\u00e3 g\u00f3p5",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft c\u1ee7a t\u00f4i2",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "Ho\u00e0n ti\u1ec1n (Refunds)1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/dashboard",
+    "tag": "BUTTON",
+    "text": "L\u1ecbch s\u1eed giao d\u1ecbch",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "T\u00ean d\u1ef1 \u00e1n*",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "M\u00f4 t\u1ea3 ng\u1eafn g\u1ecdn (Tagline)*",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "SELECT",
+    "text": "M\u00e3 ngu\u1ed3n m\u1edfDeSci & M\u00f4i tr\u01b0\u1eddngB\u1ea3o m\u1eadt & Quy\u1ec1n ri\u00eang t\u01b0C\u00f4ng c\u1ee5 l\u1eadp tr\u00ecnhGi\u00e1o d\u1ee5c & X\u00e3 h\u1ed9iC\u01a1 s\u1edf h\u1ea1 t\u1ea7ng Web3",
+    "label": "Danh m\u1ee5c d\u1ef1 \u00e1n*",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "TEXTAREA",
+    "text": "D\u1ef1 \u00e1n ph\u00e1t tri\u1ec3n m\u1ea1ng l\u01b0\u1edbi node phi t\u1eadp trung ghi nh\u1eadn nhi\u1ec7t \u0111\u1ed9, l\u01b0\u1ee3ng m\u01b0a v\u00e0 h\u1ea1n h\u00e1n t\u1eeb c\u00e1c tr\u1ea1m kh\u00ed t\u01b0\u1ee3ng t\u01b0 nh\u00e2n.\nD\u1eef li\u1ec7u \u0111\u01b0\u1ee3c chu\u1ea9n h\u00f3a v\u00e0 cung c\u1ea5p qua API on-chain Sepolia \u0111\u1ec3 t\u1ef1 \u0111\u1ed9ng h\u00f3a vi\u1ec7c chi tr\u1ea3 b\u1ea3o hi\u1ec3m h\u1ea1n h\u00e1n cho n\u00f4ng d\u00e2n.\nV\u1ed1n huy \u0111\u1ed9ng \u0111\u01b0\u1ee3c kh\u00f3a trong Escrow v\u00e0 ch\u1ec9 gi\u1ea3i ng\u00e2n khi ho\u00e0n th\u00e0nh c\u00e1c node tr\u1ea1m \u0111o th\u1ef1c \u0111\u1ecba.",
+    "label": "M\u00f4 t\u1ea3 chi ti\u1ebft & K\u1ebf ho\u1ea1ch s\u1eed d\u1ee5ng v\u1ed1n*",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "Website d\u1ef1 \u00e1n",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "INPUT",
+    "text": "",
+    "label": "URL \u1ea2nh b\u00eca (Banner)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/create",
+    "tag": "BUTTON",
+    "text": "Ti\u1ebfp t\u1ee5c",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "INPUT",
+    "text": "",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "SELECT",
+    "text": "T\u1ea5t c\u1ea3 lo\u1ea1i s\u1ef1 ki\u1ec7n\u0110\u00f3ng g\u00f3p v\u1ed1nB\u1ecf phi\u1ebfu bi\u1ec3u quy\u1ebftGi\u1ea3i ng\u00e2n c\u1ed9t m\u1ed1cR\u00fat ho\u00e0n ti\u1ec1n EscrowKh\u1edfi t\u1ea1o chi\u1ebfn d\u1ecbchN\u1ed9p b\u1eb1ng ch\u1ee9ng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/activity",
+    "tag": "SELECT",
+    "text": "T\u1ea5t c\u1ea3 d\u1ef1 \u00e1nOpenTraceDeSci Water Sensor NetworkZeroKnowledge Identity VaultAurora Layer 2 Gas ProfilerDecentralized Peer Tutor GuildEcoChain Regenerative Agriculture",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Milestones3",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd3",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain4",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "Milestones3",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/desci-water-grid",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "Milestones3",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/zk-id-vault",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "Milestones2",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft1",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/aurora-gas-profiler",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "Milestones2",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/peer-tutor-guild",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n (Mock USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "Sao ch\u00e9p \u0111\u1ecba ch\u1ec9 contract",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "T\u1ed5ng quan",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "Milestones3",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "T\u00e0i li\u1ec7u & Ph\u00e1p l\u00fd0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "Bi\u1ec3u quy\u1ebft0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "Ho\u1ea1t \u0111\u1ed9ng on-chain0",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/projects/ecochain-regenerative",
+    "tag": "BUTTON",
+    "text": "G\u00f3p v\u1ed1n ngay",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Ch\u1ea5m d\u1ee9t chi\u1ebfn d\u1ecbch",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "Y\u00eau c\u1ea7u gi\u1ea3i ng\u00e2n (3,000 USDC)",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/founder/projects/opentrace",
+    "tag": "BUTTON",
+    "text": "N\u1ed9p b\u1eb1ng ch\u1ee9ng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/404",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/404",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/404",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/404",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/unknown-qa-route",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf thanh \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/unknown-qa-route",
+    "tag": "BUTTON",
+    "text": "Faucet +1K USDC",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/unknown-qa-route",
+    "tag": "BUTTON",
+    "text": "0x19...20A7",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  },
+  {
+    "route": "/unknown-qa-route",
+    "tag": "BUTTON",
+    "text": "",
+    "label": "M\u1edf menu \u0111i\u1ec1u h\u01b0\u1edbng",
+    "disabled": false,
+    "classification": "WORKING",
+    "verification": "rendering/state inspection; UI regression coverage; transaction actions not executed"
+  }
+]

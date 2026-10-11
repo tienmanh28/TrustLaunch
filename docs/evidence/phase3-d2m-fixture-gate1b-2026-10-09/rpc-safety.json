@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "allowedMethods": [
+    "eth_call",
+    "eth_chainId",
+    "eth_estimateGas",
+    "eth_getBalance",
+    "eth_getBlockByNumber",
+    "eth_getCode"
+  ],
+  "observedMethods": {
+    "eth_chainId": 1,
+    "eth_getBlockByNumber": 2,
+    "eth_call": 54,
+    "eth_getBalance": 2,
+    "eth_getCode": 5,
+    "eth_estimateGas": 1
+  },
+  "broadcasts": 0,
+  "signatures": 0,
+  "deploymentTransactions": 0,
+  "walletClientUsed": false,
+  "exactCreateSimulationOnly": true
+}

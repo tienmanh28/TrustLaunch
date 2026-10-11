@@ -1,0 +1,85 @@
+{
+  "blockNumber": "11853092",
+  "proofs": {
+    "token": {
+      "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "storageHash": "0xf9d90a752c610922b7744c4decd7d5eb4b4f26b90f6b673a37ec94679f2b166c",
+      "codeHash": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "nonce": "0x1",
+      "balance": "0x0"
+    },
+    "coordinator": {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "storageHash": "0x821e2556a290c86405f8160a2d662042a431ba456b9db265c79bb837c04be5f0",
+      "codeHash": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+      "nonce": "0x2",
+      "balance": "0x0"
+    },
+    "staking": {
+      "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "storageHash": "0x821e2556a290c86405f8160a2d662042a431ba456b9db265c79bb837c04be5f0",
+      "codeHash": "0x5c9c2d974dff6a6060654ce5a6fa4d44c95c4aa636d8613e78d4a02ce3040109",
+      "nonce": "0x1",
+      "balance": "0x0"
+    },
+    "oldRegistry": {
+      "address": "0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e",
+      "storageHash": "0x88ae9f7aa3223706754399ba58210c9b995ea0fb68a6ff2ed8048d2bcc908f5b",
+      "codeHash": "0x11d3490ab14cd40f95ca8572aa42c4836912e37aa481f5eba20c867c90930e1f",
+      "nonce": "0x5",
+      "balance": "0x0"
+    },
+    "oldD": {
+      "address": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+      "storageHash": "0x158cb336b4f72d1eea8977a73e88df10bedd2fc75a02a38bab8dd1da6de1a53e",
+      "codeHash": "0x5cd75832768b753d8956923ada2f864294dbd45ce50550f35b8a0ee15df2b710",
+      "nonce": "0x1",
+      "balance": "0x0"
+    }
+  },
+  "balances": {
+    "creator": "1900000000",
+    "coordinator": "0",
+    "staking": "0",
+    "escrow": "0"
+  },
+  "accounting": {
+    "totalAvailable": "0",
+    "totalReserved": "0",
+    "totalRewardCredit": "0",
+    "totalRefundable": "0",
+    "totalPrincipal": "0",
+    "totalSlashCredit": "0"
+  },
+  "creatorCoordinatorAllowance": "0",
+  "enrollment": {
+    "exists": false,
+    "closed": false,
+    "creator": "0x0000000000000000000000000000000000000000",
+    "escrow": "0x0000000000000000000000000000000000000000",
+    "available": "0",
+    "reserved": "0",
+    "refundable": "0",
+    "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "openReview": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "proposal": {
+    "exists": false,
+    "open": false,
+    "id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "reviewId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "proposedReviewer": "0x0000000000000000000000000000000000000000",
+    "nonce": "0",
+    "acceptBy": "0",
+    "snapshot": {
+      "projectId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "milestoneId": "0",
+      "attempt": 0,
+      "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "criteriaHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "deadline": "0"
+    }
+  },
+  "proposalNonce": "0",
+  "ack": false
+}

@@ -1,3 +1,4 @@
+import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
@@ -55,7 +56,7 @@ export const FounderDashboardPage: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold">Không tìm thấy chiến dịch Founder</h2>
         <Link to="/explore">
-          <Button variant="outline">Về trang khám phá</Button>
+          <Button as="span" variant="outline">Về trang khám phá</Button>
         </Link>
       </div>
     );
@@ -183,28 +184,28 @@ export const FounderDashboardPage: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-xs text-slate-400 block">Tổng vốn đã huy động:</span>
-            <span className="font-mono text-xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="font-sans tabular-nums text-xl font-bold text-slate-900 dark:text-slate-100">
               {formatUSDC(project.totalRaisedUSDC)} USDC
             </span>
           </div>
 
           <div>
             <span className="text-xs text-slate-400 block">Đã giải ngân về ví:</span>
-            <span className="font-mono text-xl font-bold text-emerald-600">
+            <span className="font-sans tabular-nums text-xl font-bold text-emerald-600">
               {formatUSDC(project.totalReleasedUSDC)} USDC
             </span>
           </div>
 
           <div>
             <span className="text-xs text-slate-400 block">Còn khóa trong Escrow:</span>
-            <span className="font-mono text-xl font-bold text-teal-700 dark:text-teal-300">
+            <span className="font-sans tabular-nums text-xl font-bold text-teal-700 dark:text-teal-300">
               {formatUSDC(project.escrowBalanceUSDC)} USDC
             </span>
           </div>
 
           <div>
             <span className="text-xs text-slate-400 block">Tiến độ cột mốc:</span>
-            <span className="font-mono text-xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="font-sans tabular-nums text-xl font-bold text-slate-900 dark:text-slate-100">
               {completedMilestones} / {project.milestones.length} hoàn tất
             </span>
           </div>
@@ -214,7 +215,7 @@ export const FounderDashboardPage: React.FC = () => {
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-slate-500">
             <span>Tiến độ giải ngân nguồn vốn Escrow</span>
-            <span className="font-mono font-semibold">{releasedPercentage}% đã nhận</span>
+            <span className="font-sans tabular-nums font-semibold">{releasedPercentage}% đã nhận</span>
           </div>
           <ProgressBar percentage={percentage} releasedPercentage={releasedPercentage} size="md" />
         </div>
@@ -246,7 +247,7 @@ export const FounderDashboardPage: React.FC = () => {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono font-bold text-slate-400">
+                    <span className="text-xs font-sans tabular-nums font-bold text-slate-400">
                       #{ms.order}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -255,7 +256,7 @@ export const FounderDashboardPage: React.FC = () => {
                     <StatusBadge status={ms.status} size="sm" />
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-slate-500 font-mono">
+                  <div className="flex items-center gap-3 text-xs text-slate-500 font-sans tabular-nums">
                     <span>Hạn: {ms.deadline}</span>
                     <span>·</span>
                     <strong className="text-teal-700 dark:text-teal-400 text-sm">
@@ -287,16 +288,13 @@ export const FounderDashboardPage: React.FC = () => {
                     </div>
                     <p className="text-slate-600 dark:text-slate-300 italic">"{ms.proof.summary}"</p>
                     {ms.proof.deliverables?.map((d, dIdx) => (
-                      <a
-                        key={dIdx}
+                      <DemoResourceLink key={dIdx}
                         href={d.url}
-                        target="_blank"
-                        rel="noreferrer"
                         className="inline-flex items-center gap-1 text-teal-600 hover:underline font-mono text-[11px] mr-3"
                       >
                         <span>{d.label}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
+                        
+                      </DemoResourceLink>
                     ))}
                   </div>
                 ) : (

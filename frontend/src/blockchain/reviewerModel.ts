@@ -1,4 +1,5 @@
-import {formatUnits, parseUnits, type Address, type Hash} from 'viem';
+import {parseTokenAmount} from './tokenAmount';
+import {formatUnits, type Address, type Hash} from 'viem';
 import type {FinancialAction} from './financialClaims';
 import type {ReviewAction} from './reviewModel';
 import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transactions';
@@ -15,7 +16,7 @@ export type ReviewerAction = {kind: 'approve' | 'stake' | 'requestWithdraw'; amo
 export const musdc = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
 export function parseStakeAmount(input: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(input.trim())) throw new Error('Nhập số mUSDC hợp lệ, tối đa 6 chữ số thập phân.');
-  const amount = parseUnits(input.trim(), 6);
+  const amount = parseTokenAmount(input);
   if (amount <= 0n) throw new Error('Nhập số mUSDC lớn hơn 0.');
   if (amount > 2n ** 256n - 1n) throw new Error('Số mUSDC vượt phạm vi hệ thống hỗ trợ.');
   return amount;

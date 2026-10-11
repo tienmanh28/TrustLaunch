@@ -1,0 +1,62 @@
+{
+  "sourceHead": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "D2": "PREPARED OFFLINE ONLY; NOT CREATED",
+  "offlinePreparation": "BLOCKED",
+  "readyForFreshSepoliaPreflight": false,
+  "blockers": [
+    "Public metadata CID/URI pending: pinning JWT/origin unavailable",
+    "Canonical ProjectInput/calldata must be regenerated after publication"
+  ],
+  "localSerializationRoundtrip": "PASS",
+  "canonicalSerialization": "PENDING",
+  "localCreationSimulation": "PASS with local remediated dependency addresses and reserved invalid metadata URI",
+  "preEnrollmentActivation": {
+    "immediateUnfunded": "FundingGoalNotReached as expected",
+    "fundedUnenrolledLocalFixture": "EnrollmentRequired as expected",
+    "enrolledFundedLocalFixture": "activation PASS"
+  },
+  "tests": {
+    "frontend": 426,
+    "indexer": 7,
+    "contracts": 130,
+    "failed": 0,
+    "typecheckLint": "PASS after script narrowing fix; initial failure log retained",
+    "build": "PASS",
+    "forgeFormat": "PASS",
+    "gitDiffCheck": "PASS",
+    "warning": "Forge signature cache read-only; no test failures"
+  },
+  "metadata": {
+    "bytes": 685,
+    "sha256": "ff423fa1551de7591888ed662f087cccb1c9855402c7ff777713d21099bb97da",
+    "keccak256": "0x9adf8ef9317143de5a73a2ee5e8ed8bfa0a39921d1c0718d6008ebe9971c6dac",
+    "criteriaHashes": [
+      "0xf1bcfb97f306d43d5028afd98d6108d1240604b8e97c79fea8c971e5c2562805"
+    ],
+    "encoding": "UTF-8 JSON.stringify insertion order, no BOM/no newline",
+    "metadataURI": "PENDING",
+    "uploaded": false,
+    "reason": "Approved pinning service environment unavailable: PINATA_JWT and UPLOAD_ALLOWED_ORIGIN absent; access-token configuration alone is insufficient. No secret values accessed or exposed.",
+    "fundingDeadline": "1791892800",
+    "submissionDeadline": "1793102400",
+    "reviewPeriod": "172800",
+    "retryPeriod": "172800"
+  },
+  "writes": 0,
+  "signatures": 0,
+  "uploaded": false,
+  "freshSepoliaReads": false,
+  "namespaceSnapshot": {
+    "source": "R4 r4-new-stack-readback.json",
+    "blockNumber": 11852614,
+    "projectCount": 0,
+    "scope": "Historical pinned evidence only; refresh mandatory"
+  },
+  "filesSHA256": {
+    "frontend/scripts/r5-d2-offline.ts": "7b52ca98897b7da25e2ef8b68c6580a43565d0bd50df0433763d0cda2d46af52",
+    "contracts/test/D2OfflinePreparation.t.sol": "666690e6c77410dc89346e433df68c8710f4c8a97aa9caf8eb0aec37e4f2c6b2",
+    "contracts/src/ProjectRegistry.sol": "8c30a598f7b006e3c9638ba6038f1d92298b5181ee8cb4ee79cb425b96b9c852",
+    "contracts/src/MilestoneEscrow.sol": "e0595b358f12101704feb0c439d7d0dd0296d53f72586899f4980fe9678ea3b9",
+    "contracts/src/ReviewCoordinator.sol": "adbf2e7dec2cdff27e568a398a3ced99f1e508fb04c6aba5b772bd968b8f6f7d"
+  }
+}

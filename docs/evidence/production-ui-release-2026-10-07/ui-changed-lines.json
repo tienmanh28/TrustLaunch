@@ -1,0 +1,844 @@
+[
+  {
+    "file": "frontend/src/main.tsx",
+    "currentChangedLineSpans": [
+      [
+        4,
+        5
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/index.css",
+    "currentChangedLineSpans": [
+      [
+        2,
+        2
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        33,
+        405
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/ui/Tabs.tsx",
+    "currentChangedLineSpans": [
+      [
+        46,
+        46
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/ui/Button.tsx",
+    "currentChangedLineSpans": [
+      [
+        50,
+        50
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/layout/Header.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        90,
+        90
+      ],
+      [
+        103,
+        103
+      ],
+      [
+        125,
+        126
+      ],
+      [
+        163,
+        163
+      ],
+      [
+        172,
+        172
+      ],
+      [
+        222,
+        222
+      ],
+      [
+        229,
+        229
+      ],
+      [
+        254,
+        254
+      ],
+      [
+        287,
+        287
+      ],
+      [
+        319,
+        319
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/layout/Footer.tsx",
+    "currentChangedLineSpans": [
+      [
+        12,
+        12
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        23,
+        24
+      ],
+      [
+        105,
+        105
+      ],
+      [
+        112,
+        112
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/layout/AppLayout.tsx",
+    "currentChangedLineSpans": [
+      [
+        4,
+        4
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        14,
+        14
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/voting/VoteModal.tsx",
+    "currentChangedLineSpans": [
+      [
+        100,
+        100
+      ],
+      [
+        108,
+        108
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/projects/ProjectCard.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        2
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        15,
+        14
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        21,
+        21
+      ],
+      [
+        29,
+        29
+      ],
+      [
+        31,
+        31
+      ],
+      [
+        36,
+        36
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        69,
+        70
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/milestones/MilestoneTimeline.tsx",
+    "currentChangedLineSpans": [
+      [
+        57,
+        57
+      ],
+      [
+        69,
+        69
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/contributions/ContributeModal.tsx",
+    "currentChangedLineSpans": [
+      [
+        183,
+        183
+      ],
+      [
+        189,
+        189
+      ],
+      [
+        217,
+        218
+      ],
+      [
+        356,
+        356
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/reviewer/ReviewTimeoutCard.tsx",
+    "currentChangedLineSpans": [
+      [
+        18,
+        18
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/reviewer/ReviewDecisionCard.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        47,
+        49
+      ],
+      [
+        52,
+        52
+      ],
+      [
+        54,
+        54
+      ],
+      [
+        61,
+        61
+      ],
+      [
+        68,
+        68
+      ],
+      [
+        71,
+        71
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/reviewer/ReviewerInvitations.tsx",
+    "currentChangedLineSpans": [
+      [
+        39,
+        39
+      ],
+      [
+        51,
+        53
+      ],
+      [
+        55,
+        54
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/reviewer/ProjectReviewerPanel.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        39,
+        39
+      ],
+      [
+        41,
+        42
+      ],
+      [
+        45,
+        45
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/features/reviewer/ReviewerStakingCards.tsx",
+    "currentChangedLineSpans": [
+      [
+        7,
+        7
+      ],
+      [
+        15,
+        15
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/ProjectDetailPage/ProjectDetailPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        107,
+        107
+      ],
+      [
+        215,
+        215
+      ],
+      [
+        227,
+        227
+      ],
+      [
+        238,
+        238
+      ],
+      [
+        249,
+        249
+      ],
+      [
+        328,
+        328
+      ],
+      [
+        332,
+        332
+      ],
+      [
+        336,
+        336
+      ],
+      [
+        340,
+        340
+      ],
+      [
+        344,
+        344
+      ],
+      [
+        421,
+        421
+      ],
+      [
+        428,
+        428
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/NotFoundPage/NotFoundPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        15,
+        15
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/HomePage/HomePage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        2
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        10,
+        9
+      ],
+      [
+        14,
+        13
+      ],
+      [
+        17,
+        16
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        27,
+        27
+      ],
+      [
+        38,
+        38
+      ],
+      [
+        42,
+        42
+      ],
+      [
+        52,
+        52
+      ],
+      [
+        59,
+        59
+      ],
+      [
+        63,
+        63
+      ],
+      [
+        72,
+        81
+      ],
+      [
+        89,
+        89
+      ],
+      [
+        113,
+        113
+      ],
+      [
+        160,
+        165
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/FounderDashboardPage/FounderDashboardPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        186,
+        186
+      ],
+      [
+        193,
+        193
+      ],
+      [
+        200,
+        200
+      ],
+      [
+        207,
+        207
+      ],
+      [
+        217,
+        217
+      ],
+      [
+        249,
+        249
+      ],
+      [
+        258,
+        258
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/ExplorePage/ExplorePage.tsx",
+    "currentChangedLineSpans": [
+      [
+        113,
+        113
+      ],
+      [
+        119,
+        119
+      ],
+      [
+        124,
+        124
+      ],
+      [
+        192,
+        192
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage/DashboardPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        106,
+        106
+      ],
+      [
+        118,
+        118
+      ],
+      [
+        130,
+        130
+      ],
+      [
+        142,
+        142
+      ],
+      [
+        178,
+        178
+      ],
+      [
+        180,
+        180
+      ],
+      [
+        225,
+        229
+      ],
+      [
+        275,
+        275
+      ],
+      [
+        347,
+        347
+      ],
+      [
+        350,
+        350
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/CreateProjectPage/CreateProjectPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        417,
+        417
+      ],
+      [
+        508,
+        508
+      ],
+      [
+        536,
+        536
+      ],
+      [
+        602,
+        602
+      ],
+      [
+        609,
+        609
+      ],
+      [
+        639,
+        639
+      ],
+      [
+        651,
+        651
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/ActivityPage/ActivityPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        94,
+        95
+      ],
+      [
+        165,
+        165
+      ],
+      [
+        184,
+        184
+      ],
+      [
+        198,
+        198
+      ],
+      [
+        206,
+        206
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaEscrowPage/SepoliaEscrowPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        2
+      ],
+      [
+        466,
+        466
+      ],
+      [
+        512,
+        519
+      ],
+      [
+        521,
+        520
+      ],
+      [
+        523,
+        523
+      ],
+      [
+        581,
+        584
+      ],
+      [
+        604,
+        605
+      ],
+      [
+        629,
+        629
+      ],
+      [
+        690,
+        690
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaProjectsPage/SepoliaProjectsPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        50,
+        50
+      ],
+      [
+        58,
+        60
+      ],
+      [
+        62,
+        62
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaProjectPage/HistoricalActivity.tsx",
+    "currentChangedLineSpans": [
+      [
+        27,
+        27
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaProjectPage/SepoliaProjectPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        99,
+        99
+      ],
+      [
+        101,
+        103
+      ],
+      [
+        108,
+        109
+      ],
+      [
+        118,
+        118
+      ],
+      [
+        120,
+        122
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaProjectPage/LegacyRegistryView.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        49,
+        51
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/pages/SepoliaReviewerPage/SepoliaReviewerPage.tsx",
+    "currentChangedLineSpans": [
+      [
+        1,
+        1
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        28,
+        28
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        34,
+        34
+      ],
+      [
+        41,
+        41
+      ],
+      [
+        49,
+        49
+      ],
+      [
+        51,
+        53
+      ],
+      [
+        56,
+        56
+      ]
+    ]
+  },
+  {
+    "file": "frontend/src/components/layout/RouteScrollReset.test.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/layout/Sidebar.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/layout/RouteScrollReset.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/ProjectVisual.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/EvidenceIntegrityCard.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/ProtocolVisual.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/WalletAvatar.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/HashDisplay.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/ProtocolFlow.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/components/ui/ProjectFundingOverview.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/features/registry/registry-project-card.css",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/features/registry/RegistryProjectCard.tsx",
+    "newSincePreUiBaseline": true
+  },
+  {
+    "file": "frontend/src/features/registry/RegistryProjectCard.test.tsx",
+    "newSincePreUiBaseline": true
+  }
+]

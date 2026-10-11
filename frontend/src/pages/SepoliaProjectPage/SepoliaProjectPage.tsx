@@ -1,9 +1,13 @@
+import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
+import {useGuidedMode} from '../../features/guided/GuidedMode';
+import {ProjectVisual} from '../../components/ui/ProjectVisual';
+import {LegacyRegistryView} from './LegacyRegistryView';
 import {ProjectReviewerPanel} from '../../features/reviewer/ProjectReviewerPanel';
 import {loadHistoricalSnapshot, type HistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 import {HistoricalProject} from './HistoricalProject';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {isHex} from 'viem';
-import {Link, useParams} from 'react-router-dom';
+import {BaseError, ContractFunctionRevertedError, isHex} from 'viem';
+import {Link, useParams, useSearchParams} from 'react-router-dom';
 import {chainLabel, escrowConfigForProject, explorerAddress, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import type {ProjectMetadata} from '../../blockchain/registry';
@@ -11,8 +15,18 @@ import {HistoricalActivity} from './HistoricalActivity';
 import {readCachedProject, writeCachedProject} from '../../blockchain/readCache';
 import {readableError} from '../../blockchain/transactions';
 import {SepoliaEscrowPage} from '../SepoliaEscrowPage/SepoliaEscrowPage';
+import type {OnchainSnapshot} from '../../blockchain/types';
 
 export function SepoliaProjectPage() {
+  const [query] = useSearchParams();
+  const {projectId} = useParams<{projectId: string}>();
+  if (query.get('registry') === 'legacy') return <LegacyRegistryView projectId={projectId}/>;
+  if (query.has('registry')) return <p role="alert">Unknown Registry source; no actions available.</p>;
+  return <ActiveSepoliaProjectPage key={projectId}/>;
+}
+
+function ActiveSepoliaProjectPage() {
+  const {advanced} = useGuidedMode();
   const {projectId} = useParams<{projectId: string}>();
   const config = useMemo(() => readRegistryConfig(), []);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
@@ -21,12 +35,24 @@ export function SepoliaProjectPage() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [projectVerified, setProjectVerified] = useState(false);
   const [criticalReady, setCriticalReady] = useState(false);
+  const [currentReview, setCurrentReview] = useState<ProjectReviewSnapshot>();
+  const onReviewSnapshotReady = useCallback((value: ProjectReviewSnapshot) => setCurrentReview(previous => previous && previous.blockNumber > value.blockNumber ? previous : value), []);
+  const [currentSnapshot, setCurrentSnapshot] = useState<OnchainSnapshot>();
   const projectRead = useRef<{key: string; promise: Promise<RegistryProject>} | undefined>(undefined);
   const [metadata, setMetadata] = useState<ProjectMetadata>();
   const [metadataError, setMetadataError] = useState('');
   const [error, setError] = useState('');
+  const [unknownProject, setUnknownProject] = useState(false);
   const [loading, setLoading] = useState(true);
-  const onSnapshotReady = useCallback(() => setCriticalReady(true), []);
+  const onSnapshotReady = useCallback((snapshot: OnchainSnapshot) => {
+    setCurrentSnapshot(previous => previous && previous.blockNumber > snapshot.blockNumber ? previous : snapshot);
+    setCriticalReady(true);
+  }, []);
+  const onSnapshotInvalidated = useCallback(() => setCriticalReady(false), []);
+  const refreshLiveState = useCallback(() => {
+    setCriticalReady(false);
+    setRefreshVersion(v => v + 1);
+  }, []);
   const escrowAddress = project?.escrow;
   const escrowConfig = useMemo(() => config && escrowAddress
     ? escrowConfigForProject(config, escrowAddress) : undefined, [config, escrowAddress]);
@@ -52,6 +78,7 @@ export function SepoliaProjectPage() {
     setMetadata(undefined);
     setMetadataError('');
     setError('');
+    setUnknownProject(false);
     const key = `${config?.chainId}:${config?.registryAddress}:${projectId}`;
     if (projectRead.current?.key !== key) {
       const promise = gateway.readProject(projectId);
@@ -66,7 +93,12 @@ export function SepoliaProjectPage() {
         if (config) writeCachedProject(config, value);
       }
     }).catch(cause => {
-      if (!cancelled) setError(readableError(cause));
+      if (!cancelled) {
+        const reverted = cause instanceof BaseError ? cause.walk(error => error instanceof ContractFunctionRevertedError) : undefined;
+        const unknown = reverted instanceof ContractFunctionRevertedError && reverted.data?.errorName === 'UnknownProject';
+        setUnknownProject(unknown);
+        setError(unknown ? 'Không tìm thấy dự án trong Registry hiện tại.' : readableError(cause));
+      }
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -86,15 +118,17 @@ export function SepoliaProjectPage() {
 
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-10">
+    <div className="live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Dự án {config ? chainLabel(config.chainId) : 'on-chain'}</Link>
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-2xl font-bold">Dự án · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
-        {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh Registry…' : 'Đang đọc Registry và escrow từ chain…'}</p>}
-        {projectVerified && <p role="status" className="mt-3 text-sm text-emerald-700">Live from Sepolia · Registry verified</p>}
-        {error && <p role="alert" className="mt-4 text-rose-700">Live Sepolia unavailable · {error} · actions disabled</p>}
-        <button disabled={loading} className="mt-3 text-sm text-teal-700 disabled:text-slate-400" onClick={() => setRefreshVersion(v => v + 1)}>Refresh live Registry</button>
-        {project && <dl className="mt-5 space-y-3 break-all text-sm">
+      <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">VERIFIABLE RESEARCH / {config ? chainLabel(config.chainId) : 'ON-CHAIN'}</div>
+        <h1 className="text-2xl font-bold">{metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
+        {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh dữ liệu dự án…' : 'Đang tải dữ liệu dự án…'}</p>}
+        {projectVerified && <p role="status" className="mt-3 text-sm text-emerald-700">{advanced ? 'Live from Sepolia · Registry verified' : '✓ Đã xác minh on-chain'}</p>}
+        {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Live Sepolia unavailable'} · {error} · actions disabled</p>}
+        <button disabled={loading} className="mt-3 text-sm text-teal-700 disabled:text-slate-400" onClick={refreshLiveState}>{advanced ? 'Refresh live Registry' : 'Cập nhật dự án'}</button>
+        {advanced && project && <div className="project-identity"><span title={project.projectId}>Project ID · {project.projectId.slice(0, 10)}…{project.projectId.slice(-6)}</span><span title={project.creator}>Creator · {project.creator.slice(0, 6)}…{project.creator.slice(-4)}</span></div>}
+        {project && <details className="mt-5"><summary>Thông tin kỹ thuật · nguồn dữ liệu</summary><dl className="mt-3 space-y-3 break-all text-sm">
           <div><dt className="font-semibold">Project ID</dt><dd>{project.projectId}</dd></div>
           <div><dt className="font-semibold">Creator</dt><dd>{project.creator}</dd></div>
           <div><dt className="font-semibold">Escrow</dt><dd>{config?.chainId === SEPOLIA_CHAIN_ID
@@ -103,16 +137,16 @@ export function SepoliaProjectPage() {
           <div><dt className="font-semibold">Metadata URI</dt><dd>{project.metadataURI}</dd></div>
           <div><dt className="font-semibold">Metadata hash</dt><dd>{project.metadataHash}</dd></div>
           <div><dt className="font-semibold">Snapshot block</dt><dd>{project.snapshotBlock.toString()}</dd></div>
-        </dl>}
+        </dl></details>}
         {metadata && <section className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
-          <h2 className="text-lg font-semibold">{metadata.title}</h2>
-          <p className="mt-2 whitespace-pre-wrap text-sm">{metadata.description}</p>
-          <p className="mt-2 text-xs text-emerald-700">Metadata và tiêu chí milestone khớp hash on-chain.</p>
+          <h2 className="text-lg font-semibold">Tiêu chí milestone</h2>
+          <details className="project-description"><summary>Mô tả dự án</summary><p className="mt-2 whitespace-pre-wrap text-sm">{metadata.description}</p>
+          </details><p className="mt-2 text-xs text-emerald-700">Metadata và tiêu chí milestone khớp hash on-chain.</p>
           <ol className="mt-3 list-inside list-decimal space-y-1 text-sm">{metadata.milestones.map((item, index) => <li key={index}>{item.criteria}</li>)}</ol>
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
-      {config && project && <HistoricalActivity key={project.projectId} config={config} projectId={project.projectId} />}
+      {config && project && <details><summary>Hoạt động trước đây · dữ liệu lịch sử</summary><HistoricalActivity key={`activity:${project.projectId}`} config={config} projectId={project.projectId}/></details>}
       {!project && loading && <section aria-label="Đang tải bố cục dự án" className="space-y-6 animate-pulse">
         <div className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({length: 5}, (_, index) =>
@@ -122,8 +156,11 @@ export function SepoliaProjectPage() {
         <div className="h-96 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
       </section>}
       {historical && projectId && <HistoricalProject snapshot={historical} projectId={projectId} liveAvailable={projectVerified && criticalReady} />}
-      {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={projectId} projectId={projectId} registryVerified={projectVerified}/>}
-      {escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady} />}
+      {escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady}
+        onSnapshotInvalidated={onSnapshotInvalidated} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}
+      {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified}
+        currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
+
     </div>
   );
 }

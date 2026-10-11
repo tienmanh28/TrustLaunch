@@ -1,8 +1,10 @@
+import {locallyDisconnected, WALLET_SESSION_EVENT} from './walletConnectionState';
 import {createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider} from 'viem';
 import {chainForId, SEPOLIA_CHAIN_ID} from './config';
 
 type Injected = EIP1193Provider & {isMetaMask?: boolean; providers?: Injected[]; isConnected?: () => boolean};
 type Announcement = {info?: {rdns?: string; name?: string; uuid?: string}; provider?: EIP1193Provider};
+const disconnectedProviders = new WeakSet<object>();
 const WALLET_READ_TIMEOUT_MS = 8_000;
 
 export class WalletRequestTimeoutError extends Error {
@@ -106,27 +108,46 @@ export async function inspectProvider(selected: SelectedWalletProvider, expected
     walletRequestWithTimeout(wallet.getAddresses(), 'eth_accounts'),
   ]);
   const injected = selected.provider as Injected;
+  const unauthorized = locallyDisconnected || disconnectedProviders.has(selected.provider);
   return {
-    expectedChainId, detectedChainId, account: accounts[0], accounts,
+    expectedChainId, detectedChainId, account: unauthorized ? undefined : accounts[0], accounts: unauthorized ? [] : accounts,
     connected: typeof injected.isConnected === 'function' ? injected.isConnected() : undefined,
     providerLabel: selected.label, providerSource: selected.source,
     providerUuid: selected.uuid, candidateCount: selected.candidateCount,
   };
 }
 
+// Viem may await additional wallet reads after preflight. Check the session
+// again at the exact dispatch boundary, before handing a signing call to the wallet.
+export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: () => boolean) {
+  const signing = new Set(['eth_sendTransaction', 'eth_sendRawTransaction', 'eth_signTransaction',
+    'wallet_sendCalls', 'wallet_sendTransaction', 'eth_sign', 'personal_sign',
+    'eth_signTypedData', 'eth_signTypedData_v3', 'eth_signTypedData_v4']);
+  return custom({request: async args => {
+    if (signing.has(args.method) && !sessionValid()) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
+    return await provider.request(args) as never;
+  }});
+}
+
 export type WalletProviderChange = {kind: 'accountsChanged' | 'chainChanged' | 'disconnect'; value?: unknown};
 
 export function watchProviderChanges(provider: EIP1193Provider, refresh: (change: WalletProviderChange) => void): () => void {
-  const accountsChanged = (value: unknown) => refresh({kind: 'accountsChanged', value});
+  const accountsChanged = (value: unknown) => {disconnectedProviders.delete(provider); refresh({kind: 'accountsChanged', value});};
   const chainChanged = (value: unknown) => refresh({kind: 'chainChanged', value});
-  const disconnect = (value: unknown) => refresh({kind: 'disconnect', value});
+  const disconnect = (value: unknown) => {disconnectedProviders.add(provider); refresh({kind: 'disconnect', value});};
+  const connected = () => {disconnectedProviders.delete(provider); refresh({kind: 'chainChanged'});};
+  const sessionChanged = () => refresh({kind: 'accountsChanged'});
+  if (typeof window !== 'undefined') window.addEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
   provider.on?.('accountsChanged', accountsChanged);
   provider.on?.('chainChanged', chainChanged);
   provider.on?.('disconnect', disconnect);
+  provider.on?.('connect', connected);
   return () => {
+    if (typeof window !== 'undefined') window.removeEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
     provider.removeListener?.('accountsChanged', accountsChanged);
     provider.removeListener?.('chainChanged', chainChanged);
     provider.removeListener?.('disconnect', disconnect);
+    provider.removeListener?.('connect', connected);
   };
 }
 

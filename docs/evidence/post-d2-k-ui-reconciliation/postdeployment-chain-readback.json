@@ -1,0 +1,454 @@
+{
+  "observedAt": "2026-10-07T22:02:41.433Z",
+  "chainId": 11155111,
+  "block": {
+    "number": "11865844",
+    "hash": "0x4e6fcf1714d1839626a250ba264ad3915142f78f5e299dae327d0de604a559a7",
+    "timestamp": "1791410556"
+  },
+  "transactionsSent": 0,
+  "signatures": 0,
+  "bindings": {
+    "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+    "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "token": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "coordinator": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+    "registry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547"
+  },
+  "reads": {
+    "projectState": 3,
+    "milestone0": {
+      "allocation": "1000000",
+      "submissionDeadline": "1793102400",
+      "reviewDeadline": "1791542112",
+      "retryDeadline": "0",
+      "rejectionCount": 0,
+      "criteriaHash": "0xf1bcfb97f306d43d5028afd98d6108d1240604b8e97c79fea8c971e5c2562805",
+      "evidenceHash": "0xc988b14672cd380f07f0c853bfbff24ef7a9f1f3d66f68f56ff11f463ba28b94",
+      "evidenceURI": "ipfs://bafkreifrjgirh7rkoqbctsxb3i7ulriryg2kmlugydthjh2hixq72uak2a",
+      "state": 5
+    },
+    "milestoneCount": "1",
+    "currentMilestoneId": "0",
+    "totalReleaseCredited": "1000000",
+    "creatorWithdrawable": "1000000",
+    "totalCreatorWithdrawn": "0",
+    "escrowTokenBalance": "1000000",
+    "creatorTokenBalance": "1879000000",
+    "tokenDecimals": 6,
+    "budget": {
+      "exists": true,
+      "closed": false,
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "available": "10000000",
+      "reserved": "0",
+      "refundable": "0",
+      "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "openReview": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "registryIdentity": {
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "slugHash": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c12",
+      "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+      "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce"
+    }
+  },
+  "runtime": [
+    {
+      "name": "MilestoneEscrow",
+      "address": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "bytes": 8344,
+      "keccak256": "0x9a2873654eb6bdde31f335b61c1f6721503795ace451d9e6b8c903a16574f680",
+      "matchesFreshBuildOutsideImmutables": true,
+      "immutables": [
+        {
+          "id": "1762",
+          "value": "0x000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+          "references": [
+            {
+              "start": 840,
+              "length": 32
+            },
+            {
+              "start": 2902,
+              "length": 32
+            },
+            {
+              "start": 3383,
+              "length": 32
+            },
+            {
+              "start": 3724,
+              "length": 32
+            },
+            {
+              "start": 3777,
+              "length": 32
+            },
+            {
+              "start": 3831,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1764",
+          "value": "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce",
+          "references": [
+            {
+              "start": 535,
+              "length": 32
+            },
+            {
+              "start": 2762,
+              "length": 32
+            },
+            {
+              "start": 2936,
+              "length": 32
+            },
+            {
+              "start": 2975,
+              "length": 32
+            },
+            {
+              "start": 4719,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1766",
+          "value": "0x0000000000000000000000007526bdd1f33f98fb30fa60eaea404a2023713555",
+          "references": [
+            {
+              "start": 974,
+              "length": 32
+            },
+            {
+              "start": 2035,
+              "length": 32
+            },
+            {
+              "start": 4133,
+              "length": 32
+            },
+            {
+              "start": 4467,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1769",
+          "value": "0x0000000000000000000000002cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+          "references": [
+            {
+              "start": 1194,
+              "length": 32
+            },
+            {
+              "start": 1969,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1771",
+          "value": "0x00000000000000000000000000000000000000000000000000000000000f4240",
+          "references": [
+            {
+              "start": 918,
+              "length": 32
+            },
+            {
+              "start": 1350,
+              "length": 32
+            },
+            {
+              "start": 1903,
+              "length": 32
+            },
+            {
+              "start": 3614,
+              "length": 32
+            },
+            {
+              "start": 3918,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1773",
+          "value": "0x000000000000000000000000000000000000000000000000000000006ace1d40",
+          "references": [
+            {
+              "start": 879,
+              "length": 32
+            },
+            {
+              "start": 1277,
+              "length": 32
+            },
+            {
+              "start": 3540,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1775",
+          "value": "0x000000000000000000000000000000000000000000000000000000000002a300",
+          "references": [
+            {
+              "start": 666,
+              "length": 32
+            },
+            {
+              "start": 5146,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "1777",
+          "value": "0x000000000000000000000000000000000000000000000000000000000002a300",
+          "references": [
+            {
+              "start": 1080,
+              "length": 32
+            },
+            {
+              "start": 7004,
+              "length": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ReviewCoordinator",
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "bytes": 17875,
+      "keccak256": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+      "matchesFreshBuildOutsideImmutables": true,
+      "immutables": [
+        {
+          "id": "3692",
+          "value": "0x0000000000000000000000002cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+          "references": [
+            {
+              "start": 831,
+              "length": 32
+            },
+            {
+              "start": 1204,
+              "length": 32
+            },
+            {
+              "start": 10047,
+              "length": 32
+            },
+            {
+              "start": 10081,
+              "length": 32
+            },
+            {
+              "start": 10427,
+              "length": 32
+            },
+            {
+              "start": 10655,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "3695",
+          "value": "0x000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+          "references": [
+            {
+              "start": 1108,
+              "length": 32
+            },
+            {
+              "start": 2731,
+              "length": 32
+            },
+            {
+              "start": 2784,
+              "length": 32
+            },
+            {
+              "start": 2838,
+              "length": 32
+            },
+            {
+              "start": 11062,
+              "length": 32
+            },
+            {
+              "start": 11747,
+              "length": 32
+            },
+            {
+              "start": 11801,
+              "length": 32
+            },
+            {
+              "start": 11854,
+              "length": 32
+            },
+            {
+              "start": 11907,
+              "length": 32
+            },
+            {
+              "start": 11961,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "3698",
+          "value": "0x000000000000000000000000c13ee7952fcbbff56b2538ff51e3c2ff2df5b318",
+          "references": [
+            {
+              "start": 683,
+              "length": 32
+            },
+            {
+              "start": 5058,
+              "length": 32
+            },
+            {
+              "start": 5298,
+              "length": 32
+            },
+            {
+              "start": 6291,
+              "length": 32
+            },
+            {
+              "start": 9454,
+              "length": 32
+            },
+            {
+              "start": 9631,
+              "length": 32
+            },
+            {
+              "start": 9743,
+              "length": 32
+            },
+            {
+              "start": 9871,
+              "length": 32
+            },
+            {
+              "start": 14219,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "id": "3700",
+          "value": "0x32d45fdcb494c383545091d3033e080e43784da4d665edf7310dff2db4b3f6ac",
+          "references": [
+            {
+              "start": 474,
+              "length": 32
+            },
+            {
+              "start": 3086,
+              "length": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ProjectRegistry",
+      "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "bytes": 14502,
+      "keccak256": "0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db",
+      "matchesFreshBuildOutsideImmutables": true,
+      "immutables": [
+        {
+          "id": "3241",
+          "value": "0x000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+          "references": [
+            {
+              "start": 338,
+              "length": 32
+            },
+            {
+              "start": 730,
+              "length": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MockUSDC",
+      "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "bytes": 2050,
+      "keccak256": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "matchesFreshBuildOutsideImmutables": true,
+      "immutables": []
+    }
+  ],
+  "finalization": {
+    "status": "success",
+    "blockNumber": "11865728",
+    "blockHash": "0xb32ef53880f5953cafb09a7962623cad240e23f48f95177db75dae30d999d5b5",
+    "to": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+    "input": "0xcef6d2090000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000038000000000000000000000000000000000000000000000000000000000000003c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ceffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000c0661dff944c377cf9f7d808a905d2e7369859fdfda5c6d9a40889ef1d1e6f146b00000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000bd7b277507723490cd50b12eaafe87c616be6880000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000035013ca48bd05892e03db071f3acd704ab1d578471ce0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a681afc77768c171f576480f93ff409571790b9d75bd97db869f00ac8df765f033e14790a24b9990a40f9328934b03aa0cf61e2691d1650b34bec46c6ea4bc401b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000058babc80760486bd170580cedb21e36883d338ee4300000000000000000000000000000000000000000000000000000000000000004b959a4f00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "expectedInput": "0x4b959a4f0000000000000000000000000000000000000000000000000000000000000000",
+    "events": [
+      {
+        "eventName": "MilestoneFinalized",
+        "args": {
+          "milestoneId": "0",
+          "releaseCredit": "1000000"
+        }
+      }
+    ]
+  },
+  "rewardFundingEvents": [
+    {
+      "blockNumber": "11861021",
+      "transactionHash": "0xa812804aa55be37cb825ce327965eee962c46844f82605413dfb2fb7ac84fa7e",
+      "args": {
+        "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "amount": "20000000"
+      }
+    }
+  ],
+  "reviewSettlements": [
+    {
+      "blockNumber": "11865614",
+      "args": {
+        "reviewId": "0xb39cadeebf51ec4b823f60b4896bd83410956db994405c4eaa3aca9811496088",
+        "assignedReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+        "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+        "outcome": 2,
+        "rewardCredited": "10000000",
+        "slashAmount": "0",
+        "bondReleased": "100000000"
+      }
+    }
+  ],
+  "reviewerCredits": [
+    {
+      "address": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+      "rewardCredit": "10000000"
+    }
+  ]
+}

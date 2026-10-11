@@ -27,7 +27,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     },
     ref
   ) => {
-    const selectId = id || (label ? `select-${label.toLowerCase().replace(/\s+/g, '-')}` : undefined);
+    const generatedId = React.useId();
+    const selectId = id || generatedId;
     const hasError = Boolean(errorMessage);
 
     return (

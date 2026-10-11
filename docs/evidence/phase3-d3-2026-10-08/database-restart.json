@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": {
+    "sameHistory": true,
+    "registryPreserved": true,
+    "escrowHistoryPreserved": true,
+    "reviewerEvents": true,
+    "cursorPreserved": true
+  },
+  "cursor": {
+    "block": "11868608",
+    "hash": "0x5123604af32b5fd2aaab86671d73b2fbe4d4e40938255083ab69898dba6ee5be"
+  },
+  "path": "/tmp/trustlaunch-d3-20261008-1430.sqlite"
+}

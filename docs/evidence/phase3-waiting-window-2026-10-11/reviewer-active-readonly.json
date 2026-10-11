@@ -1,0 +1,32 @@
+{
+  "url": "http://localhost:3001/sepolia/reviewer",
+  "readOnlySyntheticReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+  "activeReviewId": "0x5f59e83200efd9107c8b8dc042999c7688d608351234015dce906da363de8630",
+  "activeReviewRendered": true,
+  "attempt2Visible": true,
+  "locked100Visible": true,
+  "prunedRequests": 18,
+  "historyDegradationVisible": true,
+  "freshFailureBanner": false,
+  "debugTraceRemoved": true,
+  "walletMethods": [
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts"
+  ],
+  "rpcMethods": [
+    "eth_chainId",
+    "eth_getBlockByNumber",
+    "eth_call",
+    "eth_blockNumber",
+    "eth_getCode",
+    "eth_getLogs"
+  ],
+  "transactions": 0,
+  "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nKhám phá dự án\nTạo dự án\nDự án của tôi\nReviewer\nCách hoạt động\nDemo / Testnet\nSepolia\nToken và giao dịch chỉ dùng cho thử nghiệm.\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia Testnet\nMôi trường thử nghiệm\nCông cụ testnet\n0x87Dd…A270\nTrạng thái ví\nNgười mới\nChuyên gia\nNhiệm vụ Reviewer\nGiải thích thuật ngữ Web3\nNhận nhiệm vụ → kiểm tra bằng chứng → quyết định đúng hạn\n\nCreator chọn và mời ví reviewer; hệ thống không chứng minh vì sao ví được chọn hoặc chất lượng của reviewer. Lời mời chưa khóa bảo đảm. Khi nhận, 100 mUSDC bị khóa; không phản hồi đúng hạn có thể bị phạt 10 mUSDC.\n\nQuyết định hợp lệ ghi có thưởng; nhận thưởng về ví cần giao dịch riêng. Đọc tiêu chí, bằng chứng và hạn trước khi nhận.\n\nReviewer · Giải thích\nCollateral · Giải thích\nSlash · Giải thích\nReward · Giải thích\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nĐọc lại từ chain\n\n1 đánh giá đang hoạt động\n\nTài sản bảo đảm khả dụng: 0 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nXem nhiệm vụ bên dưới và kiểm tra bằng chứng trước khi quyết định.\n\nNhiệm vụ và lời mời reviewer\nThông tin kỹ thuật lời mời\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\n\nLịch sử lời mời chưa đầy đủ. Lời mời hiện tại được xác minh riêng từ chain.\n\nPhạm vi lịch sử chưa đầy đủ; lời mời hiển thị được đọc mới từ chain.\n\nTải tiếp danh sách\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nBước 1 / 3\n\nKiểm tra bằng chứng\n\nBạn đã nhận nhiệm vụ. Không quyết định đúng hạn có thể bị phạt 10 mUSDC khi xử lý quá hạn. Chấp thuận hay từ chối đúng hạn đều phải dựa trên tiêu chí và bằng chứng.\n\nREVIEW TASK / Đang chờ reviewer quyết định\nDự án 0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840\n\nCreator: \n0x3Ca4…71Ce\nSao chép\n\nMilestone 1 · Lần đánh giá 2 / 2\n\nReviewer đã nhận: \n0x87Dd…A270\nSao chép\n\nĐang chờ reviewer quyết định\n\nĐã chấp nhận lời mời · chưa quyết định milestone.\n\nHạn đánh giá: 07:01:36 13/10/2026 UTC+07:00\n\nĐối chiếu dấu vân tay bằng chứng và tiêu chí\nXem bằng chứng\nMở bản gốc trên IPFS\nCách kiểm chứng bằng chứng\n\nĐang khóa 100 mUSDC bảo đảm · chưa chi tiêu.\n\nStake khả dụng: 0 mUSDC · Đang hoạt động: 1 / 4\n\nChấp thuận xác nhận bằng chứng đáp ứng tiêu chí. Từ chối xác nhận chưa đạt: lần 1 cho phép gửi lại, lần 2 mở hoàn tiền. Quyết định hợp lệ giải phóng bảo đảm và ghi có thưởng; không tự chuyển tiền dự án về ví.\n\n1. Kiểm tra bằng chứng · 2. Xác nhận đã đọc\nTôi đã kiểm tra tiêu chí và tài liệu đúng hash bằng nguồn khác. Frontend chưa xác minh nội dung.\n3. Nhập lý do · 4. Xem lại quyết định · 5. Tiếp tục đến ví\nLý do quyết định (off-chain)\nCách lưu và đối chiếu lý do quyết định\nChấp thuận bằng chứng\nYêu cầu sửa bằng chứng\nQuá hạn và cơ hội gửi lại bằng chứng\nAttempt 1 — Đã xử lý timeout\nReview ID · Thông tin lần đánh giá\n\nReviewer: 0x87Dd…A270 · Hạn: 06:27:24 11/10/2026 UTC+07:00\n\nBảo đảm bị phạt vì không phản hồi: 10 mUSDC · Tài sản bảo đảm đã được xử lý.\n\nReviewer đã nhận nhiệm vụ nhưng không đưa ra quyết định trước hạn.\n\nAttempt 2 — Đang chờ reviewer quyết định\nReview ID · Thông tin lần đánh giá\n\nReviewer: 0x87Dd…A270 · Hạn: 07:01:36 13/10/2026 UTC+07:00\n\nBồi hoàn do review quá hạn (tổng credit của Creator): 10 mUSDC · Chỉ đọc; chưa nhận token.\n\nINVITATIONS / LỜI MỜI\nQuyết định trước đây · lịch sử\nLịch sử reviewer\n\nĐang tải lịch sử reviewer…\n\nĐọc lại lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nStake · Giải thích\nCollateral · Giải thích\n\nPhần đang chờ rút không còn khả dụng. Chỉ giao dịch rút đến hạn mới chuyển token về ví.\n\nKhả năng nhận nhiệm vụ\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer · nhận sau khi xử lý nhiệm vụ\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật\nMôi trường thử nghiệm Sepolia Testnet: Token và giao dịch trên trang này chỉ dùng cho thử nghiệm.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet"
+}

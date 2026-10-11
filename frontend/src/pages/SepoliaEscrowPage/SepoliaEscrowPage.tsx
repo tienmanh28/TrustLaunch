@@ -1,5 +1,19 @@
+import {milestoneEscrowAbi} from '../../blockchain/abi';
+import {ContributorGuide} from '../../features/guided/ContributorGuide';
+import {BeginnerTooltip, DataStateGuide, recoveryMessage} from '../../features/guided/Guidance';
+import {parseTokenAmount, tokenAmountError} from '../../blockchain/tokenAmount';
+import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
+import {resourceLink} from '../../utils/resourceLink';
+import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
+import {useGuidedMode} from '../../features/guided/GuidedMode';
+import {GuidedProject} from '../../features/guided/GuidedProject';
+import {TransactionPreviewDialog} from '../../features/guided/TransactionPreview';
+import {EvidenceIntegrityCard} from '../../components/ui/EvidenceIntegrityCard';
+import {ProjectFundingOverview} from '../../components/ui/ProjectFundingOverview';
+import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
+import {REMEDIATED_STACK} from '../../blockchain/config';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {formatEther, formatUnits, parseUnits, type Address, type EIP1193Provider, type Hash} from 'viem';
+import {formatEther, formatUnits, type Address, type EIP1193Provider, type Hash} from 'viem';
 import {
   AlertCircle,
   CheckCircle2,
@@ -51,9 +65,13 @@ function phaseText(phase: TransactionPhase): string {
   }[phase];
 }
 
-export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSnapshotReady}: {
-  projectConfig?: OnchainConfig; registryVerified?: boolean; onSnapshotReady?: () => void;
+export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSnapshotReady, onSnapshotInvalidated, refreshVersion = 0, currentReview}: {
+  projectConfig?: OnchainConfig; registryVerified?: boolean; onSnapshotReady?: (snapshot: OnchainSnapshot) => void;
+  onSnapshotInvalidated?: () => void; refreshVersion?: number; currentReview?: ProjectReviewSnapshot;
 }) {
+  const {advanced} = useGuidedMode();
+  const [previewAction, setPreviewAction] = useState<ContractAction>();
+  const [guidedForm, setGuidedForm] = useState<string>();
   const config = useMemo(() => projectConfig ?? readOnchainConfig(), [projectConfig]);
   const gateway = useMemo(() => config ? new SepoliaGateway(config) : null, [config]);
   const [account, setAccount] = useState<Address>();
@@ -89,7 +107,21 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const [evidenceFileError, setEvidenceFileError] = useState('');
   const evidenceFileRequest = useRef(0);
 
+  const [enrollmentVerified, setEnrollmentVerified] = useState<string>();
+  const needsEnrollment = snapshot?.reviewer.toLowerCase() === REMEDIATED_STACK.coordinator.toLowerCase();
+  const enrollmentKey = config && snapshot ? `${config.escrowAddress}:${snapshot.blockNumber}` : undefined;
+  useEffect(() => {
+    let cancelled = false;
+    setEnrollmentVerified(undefined);
+    if (needsEnrollment && gateway && config && snapshot && snapshotVerified) {
+      void gateway.publicClient.readContract({address: REMEDIATED_STACK.coordinator, abi: coordinatorAbi,
+        functionName: 'isEnrolledEscrow', args: [config.escrowAddress], blockNumber: snapshot.blockNumber})
+        .then(enrolled => {if (!cancelled && enrolled) setEnrollmentVerified(enrollmentKey);}).catch(() => {});
+    }
+    return () => {cancelled = true;};
+  }, [needsEnrollment, gateway, config, snapshot?.blockNumber, snapshotVerified, enrollmentKey]);
   useEffect(() => { snapshotRef.current = snapshot; }, [snapshot]);
+  useEffect(() => {setPreviewAction(undefined); setGuidedForm(undefined);}, [account, chainId, snapshot?.blockNumber]);
 
   const clearAccount = useCallback(() => {
     walletRef.current = {};
@@ -130,6 +162,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     let completedBlock: bigint | undefined;
     setLoading(true);
     setError('');
+    onSnapshotInvalidated?.();
     const task = (async () => {
       let walletMismatch = false;
       try {
@@ -157,7 +190,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         completedBlock = next.blockNumber;
         setSnapshotVerified(true);
         writeCachedSnapshot(config!, next);
-        onSnapshotReady?.();
+        onSnapshotReady?.(next);
       } catch (cause) {
         if (request === snapshotRequest.current) {
           if (walletMismatch && walletVersion === walletSyncVersion.current) clearAccount();
@@ -179,7 +212,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     });
     readPromise.current = {gateway, promise};
     return promise;
-  }, [gateway, clearAccount, config, onSnapshotReady]);
+  }, [gateway, clearAccount, config, onSnapshotReady, onSnapshotInvalidated]);
 
   const syncWallet = useCallback(() => {
     if (!gateway || reconnecting.current) return Promise.resolve();
@@ -207,14 +240,19 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             setSelectedProvider(provider);
             if (wallet.account && wallet.chainId === config?.chainId && snapshotRef.current
               && (!sameAccount || snapshotRef.current.account?.toLowerCase() !== wallet.account.toLowerCase())) {
-              const values = await gateway.readAccount(wallet.account, snapshotRef.current.blockNumber);
+              const pinnedSnapshot = snapshotRef.current;
+              const values = await gateway.readAccount(wallet.account, pinnedSnapshot.blockNumber);
               const after = await gateway.authorizedAccount();
               if (version !== walletSyncVersion.current) continue;
               if (after.account?.toLowerCase() !== wallet.account.toLowerCase()
                 || after.chainId !== wallet.chainId || gateway.selectedProvider() !== provider) {
                 throw new Error('Account/chain/provider đổi khi đọc số dư. Hãy Đọc lại từ chain.');
               }
-              setSnapshot(current => current ? {...current, ...values} : current);
+              // A full refresh may have advanced the project while this read waited.
+              // Keep account metrics pinned to the public snapshot they describe.
+              if (snapshotRef.current?.blockNumber !== pinnedSnapshot.blockNumber) continue;
+              setSnapshot(current => current?.blockNumber === pinnedSnapshot.blockNumber
+                ? {...current, ...values} : current);
             }
           } catch (cause) {
             if (version === walletSyncVersion.current) {
@@ -313,7 +351,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     // StrictMode repeats mount effects in development. refresh() shares the
     // in-flight read for this gateway, so only one full RPC read is started.
     void refresh();
-  }, [gateway, refresh, clearAccount, config]);
+  }, [gateway, refresh, clearAccount, config, refreshVersion]);
 
   useEffect(() => {
     if (!selectedProvider) return;
@@ -374,7 +412,8 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         walletRef.current = {};
         await syncWallet();
       } else await refresh();
-    } catch {
+    } catch (cause) {
+      setError(walletConnectionMessage(cause));
       if (attempt !== reconnectAttempt.current) return;
       snapshotRequest.current += 1;
       clearAccount();
@@ -401,12 +440,21 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     }
   };
 
-  const execute = async (action: ContractAction) => {
+  const validateAmountAction = (action: ContractAction) => {
+    if (action.kind === 'approve' || action.kind === 'contribute') {
+      const amount = parseTokenAmount(contributionAmount);
+      if (amount !== action.amount) throw new Error('Số tiền đã thay đổi. Kiểm tra lại trước khi tiếp tục.');
+    }
+  };
+  const execute = (action: ContractAction) => {try {validateAmountAction(action); setPreviewAction(action);} catch (cause) {setError(readableError(cause));}};
+  const executeConfirmed = async (action: ContractAction) => {
+    setPreviewAction(undefined);
     if (!gateway || !account || tx.phase === 'confirmation_unknown' || tx.phase === 'pending') return;
     setBusy(true);
     setError('');
     setTx({phase: 'idle'});
     try {
+      validateAmountAction(action);
       await gateway.execute(account, action, setTx);
       await refresh();
     } catch (cause) {
@@ -436,7 +484,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const correctNetwork = chainId === config.chainId;
   const currentMilestone = snapshot?.milestones[Number(snapshot.currentMilestoneId)];
   let requestedAmount = 0n;
-  try { requestedAmount = parseUnits(contributionAmount || '0', 6); } catch { requestedAmount = 0n; }
+  try { requestedAmount = parseTokenAmount(contributionAmount); } catch { requestedAmount = 0n; }
   const nextContributionStep = snapshot ? contributionStep(snapshot.accountAllowance, requestedAmount) : 'approve';
   const isCreator = Boolean(account && snapshot && account.toLowerCase() === snapshot.creator.toLowerCase());
   const isReviewer = Boolean(account && snapshot && account.toLowerCase() === snapshot.reviewer.toLowerCase());
@@ -446,39 +494,52 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <ModeBanner chainId={config.chainId} />
+    <main className="escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      {advanced && <ModeBanner chainId={config.chainId} />}
+      {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
+      <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
+      {!advanced && snapshot && <ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/>}
+      {!advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} onAction={type => {
+        if (type === 'assignedReview') document.getElementById('review')?.scrollIntoView({behavior:'auto'});
+        else if (type === 'reward') window.location.assign('/sepolia/reviewer');
+        else if (type === 'connect') void connect();
+        else if (type === 'network') void switchNetwork();
+        else if (['fund','evidence','review'].includes(type)) {setGuidedForm(type); requestAnimationFrame(() => document.getElementById('guided-form')?.scrollIntoView({behavior:'auto', block:'start'}));}
+        else if (['finalize','processTimeout'].includes(type)) execute({kind:type as 'finalize' | 'processTimeout', milestoneId:snapshot.currentMilestoneId});
+        else execute({kind:type as 'withdraw' | 'claimRefund' | 'activate' | 'triggerFundingRefund'});
+      }}/>}
+      {tx.phase === 'confirmed' && <section className="guided-card" role="status"><h2>✓ Thao tác đã xác nhận</h2><p>{snapshotVerified ? 'Trạng thái mới đã được đọc từ chain. Xem bước tiếp theo phía trên.' : 'Đang xác minh trạng thái mới; chưa thể tiếp tục.'}</p></section>}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">{projectConfig ? 'Project escrow' : 'Phase 1 Escrow'} · {chainLabel(config.chainId)}</h1>
+            <h1 className="text-2xl font-bold">{advanced ? `${projectConfig ? 'Project escrow' : 'Phase 1 Escrow'} · ${chainLabel(config.chainId)}` : 'Tiến độ và khoản đóng góp'}</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Trạng thái được xác minh từ Sepolia; dữ liệu đã lưu chỉ hiển thị trong lúc đồng bộ.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <WalletRecoveryControls account={account} reading={loading} transactionBusy={busy}
+            {(advanced || account || !snapshot) && <WalletRecoveryControls account={account} reading={loading} transactionBusy={busy}
               reconnecting={busy && !!reconnectDiagnostic && !['complete', 'failed'].includes(reconnectDiagnostic.stage)}
-              onReconnect={() => { void connect(); }} onRefresh={() => { void refresh(); }} />
+              onReconnect={() => { void connect(); }} onRefresh={() => { void refresh(); }} />}
             {account && !correctNetwork && <Button disabled={busy} onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>}
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
+        <div hidden={!advanced} className="mt-5 grid gap-3 md:grid-cols-3">
           <Info label="Wallet" value={<span className="break-all font-mono text-xs">{account ?? 'Chưa kết nối'}</span>} />
           <Info label="Network" value={chainId ? `${chainId}${correctNetwork ? ` · ${chainLabel(config.chainId)}` : ' · Sai mạng'}` : 'Chưa xác định'} danger={Boolean(chainId && !correctNetwork)} />
           <Info label="Transaction" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network' || tx.phase === 'wallet_unavailable'} />
         </div>
-        {walletDiagnostic && <p className="mt-2 break-all text-xs text-slate-500">Provider: {walletDiagnostic.providerLabel} ({walletDiagnostic.providerSource}){walletDiagnostic.providerUuid ? ` · ${walletDiagnostic.providerUuid}` : ''} · {walletDiagnostic.candidateCount} candidate(s)</p>}
-        <p role="status" className="mt-2 text-xs text-slate-500">{loading
+        {advanced && walletDiagnostic && <p className="mt-2 break-all text-xs text-slate-500">Provider: {walletDiagnostic.providerLabel} ({walletDiagnostic.providerSource}){walletDiagnostic.providerUuid ? ` · ${walletDiagnostic.providerUuid}` : ''} · {walletDiagnostic.candidateCount} candidate(s)</p>}
+        <p hidden={!advanced} role="status" className="mt-2 text-xs text-slate-500">{loading
           ? 'Đang đồng bộ với Sepolia…'
           : error && snapshot ? `Live Sepolia unavailable · cached read through block ${snapshot.blockNumber} · actions disabled`
             : snapshotVerified && snapshot ? `Live from Sepolia · block ${snapshot.blockNumber}`
               : snapshot ? `Dữ liệu đã lưu · block ${snapshot.blockNumber} · đang xác minh` : 'Đang chờ snapshot từ chain'}</p>
         {accountReading && <p role="status" className="mt-2 text-xs text-slate-500">Đang kiểm tra account và chain của ví…</p>}
-        <WalletReconnectStatus diagnostic={reconnectDiagnostic} />
-        {account && snapshot && account.toLowerCase() !== snapshot.reviewer.toLowerCase() && <p role="status" className="mt-2 break-words text-sm text-amber-700">Ví đang kết nối khác Reviewer {snapshot.reviewer}. Kiểm tra account trong MetaMask trước khi ký.</p>}
+        {advanced && <WalletReconnectStatus diagnostic={reconnectDiagnostic} />}
+        {advanced && account && snapshot && account.toLowerCase() !== snapshot.reviewer.toLowerCase() && <p role="status" className="mt-2 break-words text-sm text-amber-700">Ví đang kết nối khác Reviewer {snapshot.reviewer}. Kiểm tra account trong MetaMask trước khi ký.</p>}
         {tx.hash && config.chainId === SEPOLIA_CHAIN_ID && (
           <a className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline" href={explorerTransaction(tx.hash)} target="_blank" rel="noreferrer">
             Xem transaction thật <ExternalLink className="h-3.5 w-3.5" />
@@ -492,15 +553,20 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         <ProjectSkeleton />
       ) : snapshot && (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ProjectFundingOverview state={advanced ? PROJECT_STATES[snapshot.projectState] ?? `Unknown (${snapshot.projectState})` : ['Đang huy động', 'Đang thực hiện milestone', 'Hoàn tiền contributor đã mở', 'Các milestone đã hoàn tất'][snapshot.projectState] ?? 'Chưa xác định'}
+            funded={token(snapshot.totalContributed)} goal={token(snapshot.fundingGoal)}
+            percentage={snapshot.fundingGoal > 0n ? Number(snapshot.totalContributed * 10000n / snapshot.fundingGoal) / 100 : 0}
+            milestone={advanced ? snapshot.currentMilestoneId.toString() : `${Number(snapshot.currentMilestoneId)+1} / ${snapshot.milestones.length}`} milestoneState={currentMilestone ? advanced ? MILESTONE_STATES[currentMilestone.state] ?? String(currentMilestone.state) : ['Sắp tới', 'Chờ Creator nộp bằng chứng', 'Bằng chứng đã nộp · chờ đánh giá', 'Reviewer đã duyệt', 'Bằng chứng cần sửa', 'Đã hoàn tất · đã ghi khoản giải ngân', 'Milestone không hoàn thành'][currentMilestone.state] ?? 'Chưa xác định' : '—'}
+            evidence={Boolean(currentMilestone?.evidenceURI)} deadline={currentMilestone ? date(currentMilestone.reviewDeadline || currentMilestone.submissionDeadline) : date(snapshot.fundingDeadline)}
+            deadlineLabel={currentMilestone ? currentMilestone.reviewDeadline ? 'Hạn review' : 'Hạn nộp bằng chứng' : 'Hạn funding'}
+            credit={token(snapshot.totalReleaseCredited)} refund={token(snapshot.remainingRefundPool)}/>
+          <details className="snapshot-details"><summary>{advanced ? `Snapshot block · ${snapshot.blockNumber.toString()}` : 'Thông tin kỹ thuật · xác minh tiến độ'}</summary>
             <Metric label="Snapshot block" value={snapshot.blockNumber.toString()} />
-            <Metric label="Project state" value={PROJECT_STATES[snapshot.projectState] ?? `Unknown (${snapshot.projectState})`} />
-            <Metric label="Đã góp / Goal" value={`${token(snapshot.totalContributed)} / ${token(snapshot.fundingGoal)} mUSDC`} />
             <Metric label="Đã credit creator" value={`${token(snapshot.totalReleaseCredited)} mUSDC`} />
             <Metric label="Refund pool còn lại" value={`${token(snapshot.remainingRefundPool)} mUSDC`} />
-          </section>
+          </details>
 
-          <section className="grid gap-6 lg:grid-cols-2">
+          {advanced && <section className="grid gap-6 lg:grid-cols-2">
             <Panel title="Contract và vai trò">
               <AddressRow label="MockUSDC" address={config.mockUSDCAddress} chainId={config.chainId} />
               <AddressRow label="Escrow" address={config.escrowAddress} chainId={config.chainId} />
@@ -517,32 +583,35 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
               <Info label="Contribution" value={account ? `${token(snapshot.accountContribution)} mUSDC` : '—'} />
               <Info label="Vai trò" value={isCreator ? 'Creator' : isReviewer ? 'Reviewer' : account ? 'Contributor / permissionless caller' : 'Read-only'} />
             </Panel>
-          </section>
+          </section>}
 
-          <Panel title="Funding actions">
-            <div className="grid gap-4 md:grid-cols-[1fr_auto_auto] md:items-end">
-              <Input label="Số mUSDC" value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
-              <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Faucet 1,000</Button>
+          {(advanced || guidedForm === 'fund') && <div id="guided-form"><Panel title="Funding actions">
+            {!advanced && <p role="status">{nextContributionStep === 'approve' ? 'Bước 1 / 2 · Cấp quyền token trước; đóng góp cần xác nhận riêng sau đó.' : 'Bước đóng góp · Quyền token đã đủ. Tiền sẽ chuyển vào escrow.'}</p>}
+            {actionDisabled && <p>Đang chờ xác minh chain hoặc ví/mạng, hoặc giao dịch trước chưa hoàn tất. Chưa thể tiếp tục.</p>}
+            {needsEnrollment && <p className="text-sm">Trước khi kích hoạt, Creator cần cấp quyền và nạp ngân sách reviewer bằng giao dịch riêng. Hợp đồng kiểm tra đăng ký và đủ vốn.</p>}
+            <div className="contribution-controls grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
+              <Input label="Số mUSDC" errorMessage={tokenAmountError(contributionAmount)} value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
+              {advanced && <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Faucet 1,000</Button>}
               {nextContributionStep === 'approve' ? (
                 <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})}>1. Approve</Button>
               ) : (
                 <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})}>2. Contribute</Button>
               )}
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate} onClick={() => execute({kind: 'activate'})}>Activate</Button>
+            {advanced && <div className="mt-4 flex flex-wrap gap-2">
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate || (needsEnrollment && enrollmentVerified !== enrollmentKey)} onClick={() => execute({kind: 'activate'})}>Activate</Button>
               <Button variant="outline" disabled={actionDisabled || !fundingActions?.canTriggerRefund} onClick={() => execute({kind: 'triggerFundingRefund'})}>Trigger funding refund</Button>
               <Button variant="outline" disabled={actionDisabled || !fundingActions?.canClaimRefund} onClick={() => execute({kind: 'claimRefund'})}>Claim refund</Button>
               <Button variant="outline" disabled={actionDisabled || !isCreator || snapshot.creatorWithdrawable === 0n} onClick={() => execute({kind: 'withdraw'})}>Creator withdraw ({token(snapshot.creatorWithdrawable)})</Button>
-            </div>
+            </div>}
             {snapshot.projectState === 2 && snapshot.accountRefundClaimed && (
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
                 Ví này đã nhận hoàn tiền. Bạn không thể claim lần thứ hai.
               </p>
             )}
-          </Panel>
+          </Panel></div>}
 
-          <Panel title="Milestone hiện tại">
+          {(advanced || guidedForm === 'evidence' || guidedForm === 'review') && <div id="guided-form"><Panel title="Milestone hiện tại">
             {currentMilestone ? (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -551,62 +620,62 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
                   <Info label="Submission deadline" value={date(currentMilestone.submissionDeadline)} />
                   <Info label="Review deadline" value={date(currentMilestone.reviewDeadline)} />
                 </div>
-                <Input key={`${config.escrowAddress}:${snapshot.currentMilestoneId}`} type="file" label="Nạp file evidence gốc (UTF-8)" accept=".md,.txt,.json,text/plain,text/markdown,application/json" disabled={busy}
-                  onChange={event => { void loadEvidenceFile(event.target.files?.[0]); }} />
+                {(advanced || guidedForm === 'evidence') && <><p>Bằng chứng là tài liệu hoặc dữ liệu chứng minh cột mốc đã hoàn thành. Hợp đồng lưu hash và đường dẫn, không lưu toàn bộ tệp.</p><BeginnerTooltip term="Evidence hash"/></>}
+                {(advanced || guidedForm === 'evidence') && <Input key={`${config.escrowAddress}:${snapshot.currentMilestoneId}`} type="file" label="Nạp file evidence gốc (UTF-8)" accept=".md,.txt,.json,text/plain,text/markdown,application/json" disabled={busy}
+                  onChange={event => { void loadEvidenceFile(event.target.files?.[0]); }} />}
                 {evidenceFileError && <p role="alert" className="text-sm text-rose-500">{evidenceFileError}</p>}
                 {evidenceFile && (
-                  <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">
-                    <div><strong>File:</strong> {evidenceFile.name} · <strong>Bytes:</strong> {evidenceFile.byteLength}</div>
-                    <div className="mt-1 break-all font-mono"><strong>Keccak-256:</strong> {evidenceFile.hash}</div>
-                    <p className="mt-2">Hash được tính từ bytes gốc của file. Đối chiếu hash và URI với bản đã công bố trước khi ký.</p>
-                  </div>
+                  <EvidenceIntegrityCard source="file" fileName={evidenceFile.name} bytes={evidenceFile.byteLength} hash={evidenceFile.hash}
+                    uri={evidenceURI || undefined} state={MILESTONE_STATES[currentMilestone.state] ?? String(currentMilestone.state)} deadline={date(currentMilestone.reviewDeadline)}>
+                    <p className="mt-2 text-xs">Hash được tính từ bytes gốc của file. Đối chiếu hash và URI với bản đã công bố trước khi ký.</p>
+                  </EvidenceIntegrityCard>
                 )}
-                <div className="grid gap-4 lg:grid-cols-2">
+                {(advanced || guidedForm === 'evidence') && <div className="grid gap-4 lg:grid-cols-2">
                   <Textarea label="Nội dung file evidence (chỉ đọc)" value={evidenceFile?.preview ?? ''} readOnly rows={5}
                     helperText="Nạp file gốc để giữ nguyên xuống dòng và nội dung; không gõ hoặc sửa report trong ô này." />
                   <Input label="Evidence URI" value={evidenceURI} onChange={event => setEvidenceURI(event.target.value)} placeholder="ipfs://... hoặc https://..." />
-                </div>
+                </div>}
+                {!advanced && guidedForm === 'evidence' && (!evidenceFile || !evidenceURI.trim()) && <p>Nạp file gốc và đường dẫn công bố để có thể nộp bằng chứng.</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceFile || !evidenceURI.trim()} onClick={() => evidenceFile && execute({
+                  {(advanced || guidedForm === 'evidence') && <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceFile || !evidenceURI.trim()} onClick={() => evidenceFile && execute({
                     kind: 'submitEvidence',
                     milestoneId: snapshot.currentMilestoneId,
                     evidenceHash: evidenceFile.hash,
                     evidenceURI: evidenceURI.trim(),
-                  })}>Submit evidence</Button>
-                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>
-                  <Button variant="destructive" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer reject</Button>
-                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canProcessTimeout} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Process timeout</Button>
-                  <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canFinalize} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Finalize</Button>
+                  })}>Submit evidence</Button>}
+                  {(advanced || guidedForm === 'review') && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>}
+                  {(advanced || guidedForm === 'review') && <Button variant="destructive" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer reject</Button>}
+                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canProcessTimeout} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Process timeout</Button>}
+                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canFinalize} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Finalize</Button>}
                 </div>
                 {currentMilestone.evidenceURI && (
-                  <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">
-                    <div><strong>Evidence URI:</strong> {currentMilestone.evidenceURI}</div>
-                    <div className="mt-1 break-all font-mono"><strong>Hash:</strong> {currentMilestone.evidenceHash}</div>
-                  </div>
+                  <EvidenceIntegrityCard source="chain" hash={currentMilestone.evidenceHash} uri={currentMilestone.evidenceURI}
+                    state={MILESTONE_STATES[currentMilestone.state] ?? String(currentMilestone.state)} deadline={date(currentMilestone.reviewDeadline)}/>
                 )}
               </div>
             ) : <p className="text-sm text-slate-500">Contract không có milestone hiện tại.</p>}
-          </Panel>
+          </Panel></div>}
 
+          {!advanced && currentMilestone?.evidenceURI && <section className="guided-card"><h2>Bằng chứng milestone</h2><p>Bằng chứng đã được ghi nhận on-chain. Đối chiếu nội dung với tiêu chí hoàn thành và quyết định đánh giá.</p>{resourceLink(currentMilestone.evidenceURI) && <a className="inline-flex min-h-11 items-center text-teal-700 underline" href={resourceLink(currentMilestone.evidenceURI)} target="_blank" rel="noreferrer">Mở bằng chứng</a>}<details><summary>Thông tin kỹ thuật bằng chứng</summary><EvidenceIntegrityCard source="chain" hash={currentMilestone.evidenceHash} uri={currentMilestone.evidenceURI} state={MILESTONE_STATES[currentMilestone.state]}/></details></section>}
           <Panel title="Tất cả milestone">
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {snapshot.milestones.map((milestone, index) => (
                 <div key={index} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0 text-sm">
-                  <span className="font-medium">Milestone {index}</span>
+                  <span className="font-medium">Milestone {advanced ? index : index + 1}</span>
                   <span>{MILESTONE_STATES[milestone.state] ?? `Unknown (${milestone.state})`} · {token(milestone.allocation)} mUSDC</span>
                 </div>
               ))}
             </div>
           </Panel>
 
-          <Panel title="Lịch sử on-chain">
+          <details open={advanced}><summary>Lịch sử on-chain · thông tin kỹ thuật</summary><Panel title="Lịch sử on-chain">
             <p className="mb-3 text-xs text-amber-700">Recent events may be partial · RPC history loads only on request, in bounded block ranges.</p>
             {!history && !historyLoading && !historyError && <Button variant="outline" disabled={!snapshotVerified} onClick={() => setHistoryRetry(v => v + 1)}>Load recent Sepolia events</Button>}
             {history?.snapshotBlock === snapshot.blockNumber && (
               <p className="mb-3 text-xs text-slate-500">Đã đọc block {history.fromBlock.toString()}–{history.toBlock.toString()}.</p>
             )}
             {history?.snapshotBlock === snapshot.blockNumber && history.events.length > 0 && (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="activity-timeline divide-y divide-slate-100 dark:divide-slate-800">
                 {history.events.map(event => (
                   <div key={`${event.transactionHash}-${event.logIndex}`} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -635,7 +704,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
               )}
               {historyLoading && <span className="self-center text-sm text-slate-500">Đang đọc lịch sử…</span>}
             </div>
-          </Panel>
+          </Panel></details>
         </>
       )}
     </main>
@@ -667,7 +736,7 @@ function ModeBanner({chainId = SEPOLIA_CHAIN_ID}: {chainId?: number}) {
 }
 
 function Panel({title, children}: {title: string; children: React.ReactNode}) {
-  return <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><h2 className="mb-4 text-lg font-bold">{title}</h2>{children}</section>;
+  return <section className={`${['Contract và vai trò', 'Ví đang kết nối', 'Lịch sử on-chain'].includes(title) ? 'chain-card' : 'action-panel'} rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900`}><h2 className="mb-4 text-lg font-bold">{title}</h2>{children}</section>;
 }
 
 function ProjectSkeleton() {

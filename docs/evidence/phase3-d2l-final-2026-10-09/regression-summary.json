@@ -1,0 +1,40 @@
+{
+  "foundry": {
+    "status": "PASS",
+    "total": 130,
+    "phase3": 88,
+    "suites": 13
+  },
+  "frontend": {
+    "status": "PASS",
+    "tests": 634,
+    "files": 61
+  },
+  "indexer": {
+    "status": "PASS",
+    "tests": 25,
+    "files": 3
+  },
+  "typescript": {
+    "status": "PASS",
+    "command": "bun run lint = tsc --noEmit"
+  },
+  "lint": {
+    "status": "PASS",
+    "command": "bun run lint = tsc --noEmit; no independent ESLint configured"
+  },
+  "historyScriptsTypescript": {
+    "status": "PASS"
+  },
+  "build": {
+    "status": "PASS",
+    "existingWarning": "main bundle 674.21 kB > 500 kB"
+  },
+  "publicRuntime": {
+    "status": "PASS"
+  },
+  "sourcePreservation": {
+    "status": "PASS",
+    "files": 335
+  }
+}

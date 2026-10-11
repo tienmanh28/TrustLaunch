@@ -1,10 +1,9 @@
 {
-  "blockNumber": 11852237,
+  "sourceHEAD": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "blockNumber": 11852335,
   "oldRegistry": "0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e",
   "oldRuntimeKeccak256": "0x11d3490ab14cd40f95ca8572aa42c4836912e37aa481f5eba20c867c90930e1f",
-  "historicalBroadcastInitcodeReproducesOldRuntime": true,
   "oldRuntimeContainsNewEscrowCreationCode": false,
   "newRuntimeContainsNewEscrowCreationCode": true,
-  "architecture": "Direct non-proxy ProjectRegistry. createProject executes new MilestoneEscrow using creation bytecode embedded in immutable factory runtime. No implementation pointer, upgrade function or setter. Source ProjectRegistry unchanged, imported MilestoneEscrow changed. Old Registry cannot be retrofitted; new Registry required.",
-  "newConstructorDependency": "Only IERC20 fundingToken, nonzero with code. No Coordinator dependency. fundingToken immutable patched at byte offsets 338 and 730. Escrows created only in createProject, not Registry constructor."
+  "architecture": "Direct immutable Registry factory; source has no upgrade setter. Existing factory cannot acquire the committed escrow guard."
 }

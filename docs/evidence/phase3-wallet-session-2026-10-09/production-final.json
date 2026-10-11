@@ -1,0 +1,373 @@
+{
+  "origin": "https://trustlaunch.pages.dev",
+  "label": "production-final",
+  "results": [
+    {
+      "name": "A. Initial public project / no wallet",
+      "status": "PASS",
+      "detail": {
+        "route": "https://trustlaunch.pages.dev/sepolia/projects/0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840"
+      }
+    },
+    {
+      "name": "B. Connect Creator",
+      "status": "PASS",
+      "detail": {
+        "wallet": "0x3Ca4…71Ce",
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "E/K. Creator project hard reload and deep link",
+      "status": "PASS",
+      "detail": {
+        "route": "https://trustlaunch.pages.dev/sepolia/projects/0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840"
+      }
+    },
+    {
+      "name": "C/H. Creator to Reviewer accountsChanged",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "D/H. Reviewer to Creator accountsChanged",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "I. Wrong chain clears readiness",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "I. Return to Sepolia",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "G. Provider disconnect clears role / public project survives",
+      "status": "PASS"
+    },
+    {
+      "name": "G. Provider reconnect restores role",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "J. Reviewer project deep link / reload",
+      "status": "PASS",
+      "detail": {
+        "route": "https://trustlaunch.pages.dev/sepolia/projects/0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+        "listeners": {
+          "accountsChanged": 3,
+          "chainChanged": 3,
+          "disconnect": 3,
+          "connect": 3
+        }
+      }
+    },
+    {
+      "name": "F/K. Reviewer direct entry / auto-discovery",
+      "status": "FAIL",
+      "error": "Error: Condition timed out",
+      "content": "Hướng dẫn\nNâng cao\nNhiệm vụ Reviewer\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nCập nhật dữ liệu\n\n1 đánh giá đang hoạt động\n\nTài sản bảo đảm khả dụng: 0 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nXem nhiệm vụ bên dưới và kiểm tra bằng chứng trước khi quyết định.\n\nNhiệm vụ và lời mời reviewer\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\n\nDanh sách có thể chưa đầy đủ.\n\nTải tiếp danh sách\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nINVITATIONS / LỜI MỜI\nQuyết định trước đây · lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nKhả năng nhận nhiệm vụ\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer · nhận sau khi xử lý nhiệm vụ\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật"
+    },
+    {
+      "name": "F. Reviewer hard reload / no duplicate active row",
+      "status": "FAIL",
+      "error": "Error: Condition timed out",
+      "content": "Hướng dẫn\nNâng cao\nNhiệm vụ Reviewer\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nCập nhật dữ liệu\n\n1 đánh giá đang hoạt động\n\nTài sản bảo đảm khả dụng: 0 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nXem nhiệm vụ bên dưới và kiểm tra bằng chứng trước khi quyết định.\n\nNhiệm vụ và lời mời reviewer\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\n\nDanh sách có thể chưa đầy đủ.\n\nTải tiếp danh sách\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nINVITATIONS / LỜI MỜI\nQuyết định trước đây · lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nKhả năng nhận nhiệm vụ\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer · nhận sau khi xử lý nhiệm vụ\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật"
+    },
+    {
+      "name": "D. Creator cannot retain Reviewer task/stake",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 1,
+          "chainChanged": 1,
+          "disconnect": 1,
+          "connect": 1
+        }
+      }
+    },
+    {
+      "name": "C. Reviewer restored on accountsChanged",
+      "status": "FAIL",
+      "error": "Error: Condition timed out",
+      "content": "Hướng dẫn\nNâng cao\nNhiệm vụ Reviewer\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nCập nhật dữ liệu\n\n1 đánh giá đang hoạt động\n\nTài sản bảo đảm khả dụng: 0 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nXem nhiệm vụ bên dưới và kiểm tra bằng chứng trước khi quyết định.\n\nNhiệm vụ và lời mời reviewer\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\n\nDanh sách có thể chưa đầy đủ.\n\nTải tiếp danh sách\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nINVITATIONS / LỜI MỜI\nQuyết định trước đây · lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nKhả năng nhận nhiệm vụ\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer · nhận sau khi xử lý nhiệm vụ\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật"
+    },
+    {
+      "name": "I. Reviewer wrong chain and back",
+      "status": "FAIL",
+      "error": "Error: Condition timed out",
+      "content": "Hướng dẫn\nNâng cao\nNhiệm vụ Reviewer\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nCập nhật dữ liệu\n\n1 đánh giá đang hoạt động\n\nTài sản bảo đảm khả dụng: 0 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nXem nhiệm vụ bên dưới và kiểm tra bằng chứng trước khi quyết định.\n\nNhiệm vụ và lời mời reviewer\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\n\nDanh sách có thể chưa đầy đủ.\n\nTải tiếp danh sách\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nINVITATIONS / LỜI MỜI\nQuyết định trước đây · lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n0 mUSDC\nĐang bảo đảm đánh giá\n100 mUSDC\nĐang chờ rút\n0 mUSDC\nKhả năng nhận nhiệm vụ\n1 / 4\n\nĐánh giá đang hoạt động: 1 / 4\n\nCó thể nhận thêm 0 đánh giá\n\nChưa đủ điều kiện kinh tế để nhận đánh giá mới\n\nKhông đủ stake khả dụng để bảo đảm thêm 100 mUSDC.\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer · nhận sau khi xử lý nhiệm vụ\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật"
+    },
+    {
+      "name": "G. Site disconnect/reconnect without writes",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 2,
+          "chainChanged": 2,
+          "disconnect": 2,
+          "connect": 2
+        }
+      }
+    },
+    {
+      "name": "L. Two tabs propagate account switch",
+      "status": "PASS",
+      "detail": {
+        "listeners": {
+          "accountsChanged": 2,
+          "chainChanged": 2,
+          "disconnect": 2,
+          "connect": 2
+        }
+      }
+    },
+    {
+      "name": "Listener cleanup across route changes",
+      "status": "PASS",
+      "detail": {
+        "before": {
+          "accountsChanged": 2,
+          "chainChanged": 2,
+          "disconnect": 2,
+          "connect": 2
+        },
+        "after": {
+          "accountsChanged": 1,
+          "chainChanged": 1,
+          "disconnect": 1,
+          "connect": 1
+        }
+      }
+    },
+    {
+      "name": "Safety allowlists",
+      "status": "PASS"
+    }
+  ],
+  "pass": 15,
+  "fail": 4,
+  "rpcMethods": [
+    "eth_chainId",
+    "eth_blockNumber",
+    "eth_getCode",
+    "eth_call",
+    "eth_getBlockByNumber",
+    "eth_getLogs"
+  ],
+  "rpcCalls": 455,
+  "walletMethods": [
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_requestAccounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_requestAccounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts"
+  ],
+  "blocked": [],
+  "pageErrors": [],
+  "liveTransactions": 0,
+  "walletSignatures": 0,
+  "limitation": "Synthetic EIP-6963 provider at real origin, not human MetaMask control."
+}

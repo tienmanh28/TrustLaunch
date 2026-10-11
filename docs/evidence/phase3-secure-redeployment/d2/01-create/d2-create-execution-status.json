@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "phase": "post-mine verification complete",
+  "tx": "0xbf0c602200c3337cd37752c98f427cb534aab4e142ced43fbad09080f4e8dd2d",
+  "publicTransactionsBroadcast": 1,
+  "extraTransactions": 0,
+  "nextAction": "STOP — wait for D2-B preparation"
+}

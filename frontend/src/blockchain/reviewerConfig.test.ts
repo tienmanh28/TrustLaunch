@@ -1,24 +1,28 @@
 import {afterEach, expect, it, vi} from 'vitest';
-import {readReviewerConfig} from './config';
-afterEach(()=>vi.unstubAllEnvs());
-it('does not assume a Phase 3 deployment when either address is absent/invalid/zero',()=>{
-  vi.stubEnv('DEV',false);
-  for(const value of ['', 'bad-address', `0x${'0'.repeat(40)}`]) {
-    vi.stubEnv('VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS',value);
-    vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS',`0x${'e'.repeat(40)}`);
-    expect(readReviewerConfig()).toBeNull();
-  }
-  vi.stubEnv('VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS',`0x${'d'.repeat(40)}`);
-  vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS','');expect(readReviewerConfig()).toBeNull();
+import {readRegistryConfig, readReviewerConfig, readLegacyRegistryConfig, REMEDIATED_STACK} from './config';
+import {loadHistoricalSnapshot} from './historicalSnapshot';
+import {readFileSync} from 'node:fs';
+afterEach(() => vi.unstubAllEnvs());
+it('uses the verified production stack even when build variables name obsolete contracts or Anvil', () => {
+  vi.stubEnv('DEV', false);
+  vi.stubEnv('VITE_ONCHAIN_CHAIN_ID', '31337');
+  for (const key of ['VITE_SEPOLIA_REGISTRY_ADDRESS', 'VITE_SEPOLIA_MOCK_USDC_ADDRESS', 'VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS', 'VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS']) vi.stubEnv(key, `0x${'d'.repeat(40)}`);
+  vi.stubEnv('VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK', '1');
+  vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK', '1');
+  expect(readReviewerConfig()).toMatchObject({chainId:11155111, registryAddress:REMEDIATED_STACK.registry, registryDeploymentBlock:11852376n,
+    mockUSDCAddress:REMEDIATED_STACK.token, stakingAddress:REMEDIATED_STACK.staking, coordinatorAddress:REMEDIATED_STACK.coordinator,
+    coordinatorDeploymentBlock:11852524n, rpcUrl:undefined});
 });
-it('injects Phase 3 addresses in production while retaining Phase 2 registry/token/chain policy',()=>{
-  vi.stubEnv('DEV',false);vi.stubEnv('VITE_ONCHAIN_CHAIN_ID','31337');
-  vi.stubEnv('VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS',`0x${'d'.repeat(40)}`);
-  vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS',`0x${'e'.repeat(40)}`);
-  expect(readReviewerConfig()).toMatchObject({chainId:11155111,stakingAddress:expect.any(String),coordinatorAddress:expect.any(String),registryAddress:'0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e',rpcUrl:undefined});
+it('works in production without reviewer build variables', () => {
+  vi.stubEnv('DEV', false);
+  vi.stubEnv('VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS', '');
+  vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS', '');
+  expect(readReviewerConfig()?.coordinatorAddress).toBe(REMEDIATED_STACK.coordinator);
 });
-it('accepts the verified coordinator discovery block and rejects malformed or impossible lower bounds', () => {
-  vi.stubEnv('DEV', false); vi.stubEnv('VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS', `0x${'d'.repeat(40)}`); vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS', `0x${'e'.repeat(40)}`);
-  vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK', '32000000'); expect(readReviewerConfig()?.coordinatorDeploymentBlock).toBe(32000000n);
-  for (const value of ['bad', '-1', '1']) {vi.stubEnv('VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK', value); expect(readReviewerConfig()).toBeNull();}
+it('rejects the old snapshot for canonical discovery and preserves it for the historical Registry', async () => {
+  vi.stubEnv('DEV', false);
+  const bytes = readFileSync(new URL('../../public/historical/sepolia-v1.json', import.meta.url), 'utf8');
+  const fetcher = (async () => new Response(bytes)) as typeof fetch;
+  await expect(loadHistoricalSnapshot(readRegistryConfig()!, fetcher)).rejects.toThrow('identity invalid');
+  await expect(loadHistoricalSnapshot(readLegacyRegistryConfig()!, fetcher)).resolves.toMatchObject({registry:readLegacyRegistryConfig()!.registryAddress});
 });

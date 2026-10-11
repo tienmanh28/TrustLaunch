@@ -1,0 +1,22 @@
+{
+  "phase3": true,
+  "slug": "phase3-sepolia-d2",
+  "title": "Project D2 — Remediated Phase 3 Acceptance",
+  "description": "Canonical Sepolia Phase 3 acceptance, remediated generation. Registry 0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547; ReviewCoordinator 0x7526bDd1F33f98fb30FA60eaeA404A2023713555; ReviewerStaking 0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318. Old Project D is historical and superseded. This payload describes acceptance to be performed, not completed results.",
+  "reviewer": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+  "goal": "1",
+  "fundingDeadline": "1791892800",
+  "reviewPeriod": "172800",
+  "retryPeriod": "172800",
+  "milestones": [
+    {
+      "allocation": "1",
+      "submissionDeadline": "1793102400",
+      "criteria": "Demonstrate enrollment acknowledgement before activation; verify one-milestone evidence, reviewer decision or timeout/retry, finalization and claims with independent Sepolia readbacks. No production acceptance claim."
+    }
+  ],
+  "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+  "metadataFile": "d2-metadata-v2.json",
+  "reviewerBudget": "20",
+  "reviewerBudgetRaw": "20000000"
+}

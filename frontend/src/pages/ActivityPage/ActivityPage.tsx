@@ -7,16 +7,16 @@ import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatUSDC, truncateAddress, truncateTxHash, getExplorerUrl } from '../../utils/format';
-import { 
-  Activity, 
-  Search, 
-  ExternalLink, 
-  Coins, 
-  Vote, 
-  FileText, 
-  CheckCircle2, 
-  RotateCcw, 
-  PlusCircle, 
+import {
+  Activity,
+  Search,
+  ExternalLink,
+  Coins,
+  Vote,
+  FileText,
+  CheckCircle2,
+  RotateCcw,
+  PlusCircle,
   Lock,
   Layers
 } from 'lucide-react';
@@ -91,8 +91,8 @@ export const ActivityPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">
-              Sepolia Testnet Real-time Events
+            <span className="text-xs font-sans tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">
+              Demo Mode · Sepolia event presentation
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
@@ -109,6 +109,7 @@ export const ActivityPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5">
             <Input
+              label="Tìm hoạt động"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Tìm theo ví 0x..., tx hash hoặc tên sự kiện..."
@@ -118,6 +119,7 @@ export const ActivityPage: React.FC = () => {
 
           <div className="md:col-span-4">
             <Select
+              label="Loại sự kiện"
               options={eventTypeOptions}
               value={selectedType}
               onChange={e => setSelectedType(e.target.value as any)}
@@ -126,6 +128,7 @@ export const ActivityPage: React.FC = () => {
 
           <div className="md:col-span-3">
             <Select
+              label="Dự án"
               options={projectOptions}
               value={selectedProject}
               onChange={e => setSelectedProject(e.target.value)}
@@ -162,7 +165,7 @@ export const ActivityPage: React.FC = () => {
           filteredActivities.map(item => (
             <div
               key={item.id}
-              className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+              className="activity-event p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
@@ -181,7 +184,7 @@ export const ActivityPage: React.FC = () => {
                     >
                       {item.projectTitle}
                     </Link>
-                    <span className="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-sans tabular-nums bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded">
                       {item.status}
                     </span>
                   </div>
@@ -195,7 +198,7 @@ export const ActivityPage: React.FC = () => {
                     {item.amountUSDC !== undefined && (
                       <>
                         <span>·</span>
-                        <span>Giá trị: <strong className="font-mono text-slate-700 dark:text-slate-200">{formatUSDC(item.amountUSDC)} USDC</strong></span>
+                        <span>Giá trị: <strong className="font-sans tabular-nums text-slate-700 dark:text-slate-200">{formatUSDC(item.amountUSDC)} USDC</strong></span>
                       </>
                     )}
                   </div>
@@ -203,17 +206,12 @@ export const ActivityPage: React.FC = () => {
               </div>
 
               {/* Tx Hash & Timestamp */}
-              <div className="flex sm:flex-col sm:items-end justify-between text-[11px] font-mono text-slate-400 shrink-0">
+              <div className="flex sm:flex-col sm:items-end justify-between text-[11px] font-sans tabular-nums text-slate-400 shrink-0">
                 <span>{item.timestamp}</span>
-                <a
-                  href={getExplorerUrl(item.txHash, 'tx')}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1 mt-0.5"
-                >
+                <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                   <span>Demo Tx: {truncateTxHash(item.txHash)}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+
+                </span>
               </div>
             </div>
           ))

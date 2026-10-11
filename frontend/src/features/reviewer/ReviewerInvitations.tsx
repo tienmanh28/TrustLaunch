@@ -1,16 +1,19 @@
+import {useGuidedMode} from '../guided/GuidedMode';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {isHex} from 'viem';
 import type {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {discoverInvitations, type InvitationDiscovery, type DiscoveryCursor} from '../../blockchain/reviewDiscovery';
 import {musdc} from '../../blockchain/reviewerModel';
-import {sameAddress} from '../../blockchain/reviewModel';
+import {invitationStatus, sameAddress} from '../../blockchain/reviewModel';
 import type {useReviewerAccount} from './useReviewerAccount';
 import {ReviewTimeoutCard} from './ReviewTimeoutCard';
 import {ReviewDecisionCard} from './ReviewDecisionCard';
 import {ReviewInvitationCard} from './ReviewCards';
 export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway; state: ReturnType<typeof useReviewerAccount>}) {
+  const {advanced} = useGuidedMode();
   const [data, setData] = useState<InvitationDiscovery>(), [loading, setLoading] = useState(false), [error, setError] = useState(''), [projectId, setProjectId] = useState('');
+  const [discoveryError, setDiscoveryError] = useState('');
   const cursor = useRef<DiscoveryCursor | undefined>(undefined), version = useRef(0), controller = useRef<AbortController | undefined>(undefined);
   const account = state.wallet?.account, snapshot = state.snapshot;
   const load = useCallback(async (page = 0) => {
@@ -18,13 +21,14 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     controller.current?.abort(); const abort = new AbortController(); controller.current = abort;
     const generation = ++version.current;
     setLoading(true); setError('');
+    setDiscoveryError('');
     let onAbort: (() => void) | undefined;
     const cancelled = new Promise<never>((_, reject) => {onAbort = () => reject(abort.signal.reason ?? new Error('Cancelled')); abort.signal.addEventListener('abort', onAbort, {once: true});});
     const timer = setTimeout(() => abort.abort(new Error('Discovery watchdog')), 30000);
     try {
       const result = await Promise.race([discoverInvitations(gateway, account, cursor.current, page, abort.signal, snapshot.blockNumber), cancelled]);
       if (version.current === generation) {setData(result); cursor.current = result.cursor;}
-    } catch (cause) {if (version.current === generation) setError(abort.signal.aborted ? 'Đã dừng tải; danh sách có thể chưa đầy đủ.' : 'Chưa đọc được lời mời; thử lại hoặc mở dự án bằng Project ID.');}
+    } catch (cause) {if (version.current === generation) {setDiscoveryError(cause instanceof Error ? cause.message : String(cause)); setError(abort.signal.aborted ? 'Đã dừng tải; danh sách có thể chưa đầy đủ.' : 'Chưa đọc được lời mời; thử lại hoặc mở dự án bằng Project ID.');}}
     finally {clearTimeout(timer); if (onAbort) abort.signal.removeEventListener('abort', onAbort); if (version.current === generation) setLoading(false);}
   }, [gateway, account, snapshot, state.stale]);
   useEffect(() => {
@@ -35,22 +39,39 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     return () => {++version.current; controller.current?.abort();};
   }, [load, account]);
   const visible = data && sameAddress(data.cursor.account, account) ? data : undefined;
+  // Bounded RPC pages continue automatically until canonical coverage is complete.
+  useEffect(() => {
+    if (visible && !visible.complete && !visible.historyDegraded && !loading && !error && !state.stale) void load(visible.page);
+  }, [visible, loading, error, state.stale, load]);
+  useEffect(() => {
+    if (!account || state.stale) return;
+    const recover = () => {if (document.visibilityState !== 'hidden') void state.refresh();};
+    const timer = setInterval(recover, 60000);
+    window.addEventListener('focus', recover);
+    document.addEventListener('visibilitychange', recover);
+    return () => {clearInterval(timer); window.removeEventListener('focus', recover); document.removeEventListener('visibilitychange', recover);};
+  }, [account, state.stale, state.refresh]);
+  const pending = visible?.cards.filter(s => sameAddress(s.proposal.proposedReviewer, account) && invitationStatus(s) === 'pending') ?? [];
+  const active = visible?.cards.filter(s => s.review.state === 1 && sameAddress(s.review.assignedReviewer, account)) ?? [];
   const validId = isHex(projectId, {strict: true}) && projectId.length === 66;
-  return <section className="space-y-4 rounded-2xl border p-5"><h2 className="text-lg font-semibold">Invitations · Lời mời reviewer</h2>
+  return <section className="reviewer-tasks space-y-4 rounded-2xl border p-5"><h2 className="text-lg font-semibold">Nhiệm vụ và lời mời reviewer</h2>
+    {(discoveryError || visible?.historyError) && <details><summary>Thông tin kỹ thuật lời mời</summary><pre className="whitespace-pre-wrap break-all">{discoveryError || visible?.historyError}</pre></details>}
     {!account && <p>Kết nối ví để tìm lời mời dành cho bạn.</p>}
-    <label className="block" htmlFor="invitation-project-id">Mở dự án bằng Project ID</label><input id="invitation-project-id" className="w-full rounded-lg border p-3" value={projectId} onChange={e => setProjectId(e.target.value.trim())} placeholder="0x… (bytes32)"/>
-    {validId && <Link className="block min-h-11 text-teal-700 underline" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}
-    {snapshot?.rewardAvailable !== undefined && <p>Reward available: {musdc(snapshot.rewardAvailable)} · Global wallet credit trên các dự án Phase 3 · Chưa nhận token; xem card reviewer reward.</p>}
+    <details open={advanced}><summary>Công cụ kỹ thuật · tra cứu dự án</summary><label className="block" htmlFor="invitation-project-id">Mở dự án bằng Project ID</label><input id="invitation-project-id" className="w-full rounded-lg border p-3" value={projectId} onChange={e => setProjectId(e.target.value.trim())} placeholder="0x… (bytes32)"/>
+    {validId && <Link className="block min-h-11 text-teal-700 underline" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}</details>
+    {advanced && snapshot?.rewardAvailable !== undefined && <p>Phần thưởng có thể nhận: {musdc(snapshot.rewardAvailable)} · Tổng phần thưởng của ví trên các dự án · Chưa chuyển vào ví.</p>}
     {account && <><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void state.refresh()}>Đọc lại lời mời</button>
-      {loading && <><p role="status">Đang tìm lời mời (tối đa 20 lượt log mỗi lần)…</p><button className="min-h-11 underline" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
+      {(loading || state.loading) && <><p role="status">Đang tải lời mời reviewer...</p><button className="min-h-11 underline" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
       {error && <p role="alert">{error}</p>}
-      {visible && <><p>Đã kiểm tra từ block {(gateway?.config.coordinatorDeploymentBlock ?? gateway?.config.registryDeploymentBlock)?.toString()} đến { (visible.cursor.next - 1n).toString()} · Snapshot block {visible.cursor.through.toString()}.</p>
-        {!visible.complete && <><p>Danh sách có thể chưa đầy đủ.</p><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void load(visible.page)}>Tải tiếp danh sách</button></>}
-        {visible.complete && !visible.total && <p>Không có lời mời trong toàn bộ phạm vi đã kiểm tra.</p>}
-        {visible.total > 0 && !visible.cards.length && <p>Không có lời mời hiện tại dành cho ví này trên trang đã xác minh.</p>}
-        <div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state === 0).map(s => <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${s.projectId}:${s.proposal.id}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>
-        <section className="space-y-4"><h2 className="text-lg font-semibold">Active reviews · Đánh giá đã nhận</h2><p>Đánh giá hiện tại và quyết định đã ghi nhận trên trang này; phạm vi discovery như trên.</p><div className="grid gap-4 md:grid-cols-2">{visible.cards.filter(s => s.review.state !== 0 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${s.reviewId}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>{visible.cards.filter(s => s.review.state === 1 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewTimeoutCard key={s.reviewId} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</section>
-        {visible.cards.flatMap(s => (s.attempts ?? []).filter(a => a.review.state >= 2 && a.id !== s.reviewId && sameAddress(a.review.assignedReviewer, account)).map(a => <ReviewDecisionCard key={a.id} snapshot={{...s, reviewId: a.id, review: a.review, lock: a.lock}} account={account} blocked={true} execute={state.execute}/>))}
+      {visible?.historyDegraded && <p role="status">Lịch sử lời mời chưa đầy đủ. Lời mời hiện tại được xác minh riêng từ chain.</p>}
+      {visible && <><p hidden={!advanced}>Đã kiểm tra từ block {(gateway?.config.coordinatorDeploymentBlock ?? gateway?.config.registryDeploymentBlock)?.toString()} đến { (visible.cursor.next - 1n).toString()} · Snapshot block {visible.cursor.through.toString()}.</p>
+        {!visible.complete && <><p>Phạm vi lịch sử chưa đầy đủ; lời mời hiển thị được đọc mới từ chain.</p><button className="min-h-11 underline" disabled={loading || state.stale} onClick={() => void load(visible.page)}>Tải tiếp danh sách</button></>}
+        {!loading && !state.loading && !state.stale && !error && visible.complete && !pending.length && !active.length && <p>{visible.total > 10 ? 'Trang này chưa có lời mời hoặc đánh giá đang hoạt động; xem trang tiếp theo.' : 'Hiện bạn chưa có nhiệm vụ đánh giá nào. Khi Creator mời bạn, lời mời sẽ xuất hiện ở đây. Chỉ nhận sau khi kiểm tra bằng chứng, bảo đảm và thời hạn.'}</p>}
+
+        <section className="active-review-tasks space-y-4"><h2 className="text-lg font-semibold">Đánh giá cần xử lý</h2><p>Kiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.</p><div className="grid gap-4 md:grid-cols-2">{active.map(s => <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${s.reviewId}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>{visible.cards.filter(s => s.review.state === 1 && sameAddress(s.review.assignedReviewer, account)).map(s => <ReviewTimeoutCard key={s.reviewId} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</section>
+        <div className="section-eyebrow">INVITATIONS / LỜI MỜI</div>
+        <div className="grid gap-4 md:grid-cols-2">{pending.map(s => <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${s.projectId}:${s.proposal.id}`} snapshot={s} account={account} blocked={state.blocked || loading || !!error} execute={state.execute}/>)}</div>
+        <details open={advanced}><summary>Quyết định trước đây · lịch sử</summary>{visible.cards.filter(s => s.review.state >= 2 && sameAddress(s.review.assignedReviewer, account) && !s.attempts?.some(a => a.id === s.reviewId)).map(s => <ReviewDecisionCard key={s.reviewId} snapshot={s} account={account} blocked={true} execute={state.execute}/>)}{visible.cards.flatMap(s => (s.attempts ?? []).filter(a => a.review.state >= 2 && sameAddress(a.review.assignedReviewer, account)).map(a => <ReviewDecisionCard key={a.id} snapshot={{...s, reviewId: a.id, review: a.review, lock: a.lock}} account={account} blocked={true} execute={state.execute}/>))}</details>
         {visible.page > 0 && <button className="min-h-11 underline" disabled={loading} onClick={() => void load(visible.page - 1)}>Trang trước</button>}
         {(visible.page + 1) * 10 < visible.total && <button className="ml-3 min-h-11 underline" disabled={loading} onClick={() => void load(visible.page + 1)}>Trang tiếp</button>}
       </>}

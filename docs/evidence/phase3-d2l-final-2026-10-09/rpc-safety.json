@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "methods": {
+    "eth_chainId": 6,
+    "eth_getBlockByNumber": 99,
+    "eth_call": 390,
+    "eth_getLogs": 15,
+    "eth_getTransactionReceipt": 21,
+    "eth_getTransactionByHash": 13,
+    "eth_getCode": 15
+  },
+  "stateChangingRPC": 0,
+  "signatures": 0
+}

@@ -97,7 +97,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             {milestone.title}
           </h4>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Số tiền giải ngân nếu thông qua: <strong className="text-teal-600 dark:text-teal-400 font-mono">{formatUSDC(milestone.amountUSDC)} Mock USDC</strong> ({milestone.releasePercentage}%)
+            Số tiền giải ngân nếu thông qua: <strong className="text-teal-600 dark:text-teal-400 font-sans tabular-nums">{formatUSDC(milestone.amountUSDC)} Mock USDC</strong> ({milestone.releasePercentage}%)
           </p>
         </div>
 
@@ -105,7 +105,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
         <div className="p-3 bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 rounded-xl flex items-center justify-between">
           <div>
             <span className="text-xs text-slate-500 dark:text-slate-400 block">Quyền trọng biểu quyết của bạn:</span>
-            <span className="font-mono text-base font-bold text-teal-800 dark:text-teal-300">
+            <span className="font-sans tabular-nums text-base font-bold text-teal-800 dark:text-teal-300">
               {userVotingPower} Votes
             </span>
           </div>

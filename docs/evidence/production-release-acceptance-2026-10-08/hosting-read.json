@@ -1,0 +1,55 @@
+{
+  "origin": "https://trustlaunch.pages.dev",
+  "scope": "Read-only checks of existing hosting/SPA configuration, not deployment of the current candidate",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "cfRay": true,
+      "spaShell": true,
+      "script": "/assets/index-NsBsk7WU.js"
+    },
+    {
+      "path": "/sepolia/create",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "cfRay": true,
+      "spaShell": true,
+      "script": "/assets/index-NsBsk7WU.js"
+    },
+    {
+      "path": "/research/openai",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "cfRay": true,
+      "spaShell": true,
+      "script": "/assets/index-NsBsk7WU.js"
+    },
+    {
+      "path": "/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "cfRay": true,
+      "spaShell": true,
+      "script": "/assets/index-NsBsk7WU.js"
+    },
+    {
+      "path": "/unknown-reaudit-route",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "cfRay": true,
+      "spaShell": true,
+      "script": "/assets/index-NsBsk7WU.js"
+    },
+    {
+      "path": "/assets/index-NsBsk7WU.js",
+      "status": 200,
+      "type": "application/javascript",
+      "bytes": 674213
+    }
+  ],
+  "status": "PASS",
+  "stateChangingTx": 0,
+  "deployments": 0
+}

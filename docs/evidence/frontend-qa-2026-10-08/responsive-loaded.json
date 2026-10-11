@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "width": 375,
+      "page": "loaded current + legacy Registry cards with technical details",
+      "pass": true
+    },
+    {
+      "width": 375,
+      "page": "loaded D2 detail with technical hashes",
+      "pass": true
+    },
+    {
+      "width": 430,
+      "page": "loaded current + legacy Registry cards with technical details",
+      "pass": true
+    },
+    {
+      "width": 430,
+      "page": "loaded D2 detail with technical hashes",
+      "pass": true
+    },
+    {
+      "width": 768,
+      "page": "loaded current + legacy Registry cards with technical details",
+      "pass": true
+    },
+    {
+      "width": 768,
+      "page": "loaded D2 detail with technical hashes",
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "page": "loaded current + legacy Registry cards with technical details",
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "page": "loaded D2 detail with technical hashes",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "page": "loaded current + legacy Registry cards with technical details",
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "page": "loaded D2 detail with technical hashes",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,29 @@
+{
+  "url": "http://localhost:3001/sepolia/reviewer",
+  "proposalVisible": true,
+  "acceptEnabled": true,
+  "cards": 1,
+  "buttons": 1,
+  "text": "TrustLaunch\nVERIFIABLE FUNDING\n\nKHÔNG GIAN LÀM VIỆC\n\nTrang chủ\nKhám phá dự án\nTạo dự án\nDự án của tôi\nReviewer\nCách hoạt động\nDemo / Testnet\nSepolia\nToken và giao dịch chỉ dùng cho thử nghiệm.\nXem trên Etherscan\nTrustLaunch\n◆\nSepolia Testnet\nMôi trường thử nghiệm\nCông cụ testnet\n0x87Dd…A270\nTrạng thái ví\nNgười mới\nChuyên gia\nNhiệm vụ Reviewer\nGiải thích thuật ngữ Web3\nNhận nhiệm vụ → kiểm tra bằng chứng → quyết định đúng hạn\n\nCreator chọn và mời ví reviewer; hệ thống không chứng minh vì sao ví được chọn hoặc chất lượng của reviewer. Lời mời chưa khóa bảo đảm. Khi nhận, 100 mUSDC bị khóa; không phản hồi đúng hạn có thể bị phạt 10 mUSDC.\n\nQuyết định hợp lệ ghi có thưởng; nhận thưởng về ví cần giao dịch riêng. Đọc tiêu chí, bằng chứng và hạn trước khi nhận.\n\nReviewer · Giải thích\nCollateral · Giải thích\nSlash · Giải thích\nReward · Giải thích\nDự án của tôi\nĐÁNH GIÁ ĐỘC LẬP\nTài khoản Reviewer\nVí đã kết nối\n\nMockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.\n\nVí: 0x87Dd…A270 · MetaMask\n\nSao chép địa chỉ ví\n\nMạng: Sepolia\n\nĐọc lại từ chain\n\nKhông có đánh giá nào cần xử lý\n\nTài sản bảo đảm khả dụng: 100 mUSDC · Phần thưởng có thể nhận: 0 mUSDC\n\nKhi một milestone được giao cho bạn, nhiệm vụ sẽ xuất hiện tại đây. Phần thưởng và tài sản bảo đảm là hai khoản riêng.\n\nNhiệm vụ và lời mời reviewer\nCông cụ kỹ thuật · tra cứu dự án\nĐọc lại lời mời\nĐánh giá cần xử lý\n\nKiểm tra bằng chứng và thời hạn trước khi đưa ra quyết định.\n\nINVITATIONS / LỜI MỜI\nDự án 0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840\nTrustLaunch D2-M isolated timeout acceptance\n\nCreator: \n0x3Ca4…71Ce\nSao chép\n\nMilestone 1 (ID 0) · Lần đánh giá 2 / 2\n\nĐang chờ reviewer\n\nReviewer được mời: \n0x87Dd…A270\nSao chép\n\nLời mời #1 · Trạng thái chain: Đang mở\n\nProposal ID: 0x06d2db65dc223032f43b177b5f1d891145174a2cf59a3e3dddfbab11aa519fd4\n\nHạn chấp nhận: 07:01:36 12/10/2026 UTC+07:00\n\nHạn đánh giá: 07:01:36 13/10/2026 UTC+07:00 · Nhận lời mời không gia hạn.\n\nTài sản bảo đảm: 100 mUSDC\n\nStake khả dụng: 100 mUSDC · Đang hoạt động: 0 / 4\n\nCó thể nhận thêm 1 đánh giá.\n\nNhận đánh giá\nQuyết định trước đây · lịch sử\nLịch sử reviewer\n\nChưa xác minh được lịch sử reviewer. Tài sản hiện tại vẫn được đọc riêng từ chain.\n\nĐọc lại lịch sử\nTài sản bảo đảm\nTổng đang stake\n100 mUSDC\nCó thể dùng\n100 mUSDC\nĐang bảo đảm đánh giá\n0 mUSDC\nĐang chờ rút\n0 mUSDC\nStake · Giải thích\nCollateral · Giải thích\n\nPhần đang chờ rút không còn khả dụng. Chỉ giao dịch rút đến hạn mới chuyển token về ví.\n\nKhả năng nhận nhiệm vụ\n0 / 4\n\nĐánh giá đang hoạt động: 0 / 4\n\nCó thể nhận thêm 1 đánh giá\n\nĐủ điều kiện kinh tế để nhận đánh giá mới\n\nMỗi đánh giá cần 100 mUSDC bảo đảm. Stake không chứng minh chất lượng hoặc tính độc lập của reviewer.\n\nQuản lý tài sản bảo đảm · thao tác phụ\nPhần thưởng reviewer có thể nhận\n\nTổng phần thưởng của ví trên các dự án. Khoản này tách biệt với tài sản bảo đảm.\n\n0 mUSDC\n\nSố dư token ví (snapshot chain): 0 mUSDC\n\nReward chỉ được ghi nhận sau quyết định review hợp lệ thành công (approve hoặc reject). Reviewer timeout không nhận success reward.\n\nClaim reviewer reward\n\nChưa có reviewer reward để nhận.\n\nCredit hiện tại không cho biết tổng đã nhận trong quá khứ. Trạng thái claim và hash phiên này hiển thị ở giao dịch; chưa tải lịch sử payout đầy đủ.\n\nKhoản bù quá hạn · khoản riêng của Creator\nThông tin kỹ thuật\nMôi trường thử nghiệm Sepolia Testnet: Token và giao dịch trên trang này chỉ dùng cho thử nghiệm.\n© 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.\nSepolia · Testnet",
+  "walletMethods": [
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts"
+  ],
+  "rpcMethods": [
+    "eth_chainId",
+    "eth_blockNumber",
+    "eth_getBlockByNumber",
+    "eth_getCode",
+    "eth_call",
+    "eth_getLogs"
+  ],
+  "rpcCalls": 91,
+  "failures": [],
+  "transactions": 0
+}

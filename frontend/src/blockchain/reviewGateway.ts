@@ -1,3 +1,4 @@
+import {REVIEW_REWARD} from './reviewPolicy';
 import {createWalletClient, custom, parseAbiItem, zeroAddress, zeroHash, type Address, type Hash} from 'viem';
 import {coordinatorAbi} from './coordinatorAbi';
 import {mockUSDCAbi, milestoneEscrowAbi} from './abi';
@@ -6,7 +7,7 @@ import {projectRegistryAbi} from './registry';
 import {ReviewerPreflightError} from './reviewerModel';
 import {chainForId} from './config';
 import type {ReviewerGateway} from './reviewerGateway';
-import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
+import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import {runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {cleanupReasons, enrollmentReasons, changedAttempt, timeoutReasons, decisionReasons, sameAttempt, validRationaleHash, acceptanceReasons, proposalReasons, reviewerAddressReason, sameAddress, type CoordinatorProject, type ProjectReviewSnapshot, type ReviewAction, type ReviewMilestone, type ReviewProposal, type ReviewRecord} from './reviewModel';
@@ -24,7 +25,7 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
     read<ReviewProposal>(config.coordinatorAddress, coordinatorAbi, 'getProposal', [projectId]),
     Promise.all(['ACCEPTANCE_TIMEOUT', 'MINIMUM_REVIEW_TIME', 'REWARD_PER_REVIEW', 'REVIEW_PERIOD', 'RETRY_PERIOD'].map(name => read<bigint>(config.coordinatorAddress, coordinatorAbi, name))),
   ]);
-  if (policy[0] !== 86400n || policy[1] !== 86400n || policy[2] !== 10_000_000n || policy[3] !== 172800n || policy[4] !== 172800n)
+  if (policy[0] !== 86400n || policy[1] !== 86400n || policy[2] !== REVIEW_REWARD || policy[3] !== 172800n || policy[4] !== 172800n)
     throw new Error('Cấu hình policy đánh giá chưa được hỗ trợ.');
   const escrow = identity.escrow;
   const [code, reverse, creator, reviewer, token, projectState, currentMilestone, milestoneCount] = await Promise.all([
@@ -106,7 +107,7 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   } else if (action.proposalId !== fresh.proposal.id) reasons.push('Lời mời đã thay đổi hoặc đã đóng.');
   if (reasons.length) throw new ReviewerPreflightError(reasons.join(' '));
   await verify();
-  const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: custom(selected.provider)});
+  const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   const abi = [...coordinatorAbi, ...reviewerStakingAbi.filter(item => item.type === 'error'), ...milestoneEscrowAbi.filter(item => item.type === 'error'), ...projectRegistryAbi.filter(item => item.type === 'error')] as const;
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
     requestSignature: async () => {

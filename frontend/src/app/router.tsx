@@ -2,6 +2,9 @@ import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 
+const ResearchPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchPage })));
+const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchDetailPage })));
+
 const HomePage = lazy(() => import('../pages/HomePage/HomePage').then(module => ({ default: module.HomePage })));
 const ExplorePage = lazy(() => import('../pages/ExplorePage/ExplorePage').then(module => ({ default: module.ExplorePage })));
 const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage/ProjectDetailPage').then(module => ({ default: module.ProjectDetailPage })));
@@ -31,6 +34,8 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: withPageLoader(<HomePage />) },
+      { path: 'research', element: withPageLoader(<ResearchPage />) },
+      { path: 'research/:caseId', element: withPageLoader(<ResearchDetailPage />) },
       { path: 'explore', element: withPageLoader(<ExplorePage />) },
       { path: 'projects/:projectId', element: withPageLoader(<ProjectDetailPage />) },
       { path: 'create', element: withPageLoader(<CreateProjectPage />) },

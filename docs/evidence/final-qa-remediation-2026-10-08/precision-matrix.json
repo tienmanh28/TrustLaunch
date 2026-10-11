@@ -1,0 +1,208 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "input": "1000",
+      "rawUnits": "1000000000",
+      "pass": true,
+      "payloads": [
+        {
+          "functionName": "contribute",
+          "data": "0xc1cbbca7000000000000000000000000000000000000000000000000000000003b9aca00",
+          "unchanged": true
+        },
+        {
+          "functionName": "stake",
+          "data": "0xa694fc3a000000000000000000000000000000000000000000000000000000003b9aca00",
+          "unchanged": true
+        },
+        {
+          "functionName": "requestWithdraw",
+          "data": "0x745400c9000000000000000000000000000000000000000000000000000000003b9aca00",
+          "unchanged": true
+        }
+      ],
+      "approvePayload": "0x095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000003b9aca00"
+    },
+    {
+      "input": "1000.1",
+      "rawUnits": "1000100000",
+      "pass": true,
+      "payloads": [
+        {
+          "functionName": "contribute",
+          "data": "0xc1cbbca7000000000000000000000000000000000000000000000000000000003b9c50a0",
+          "unchanged": true
+        },
+        {
+          "functionName": "stake",
+          "data": "0xa694fc3a000000000000000000000000000000000000000000000000000000003b9c50a0",
+          "unchanged": true
+        },
+        {
+          "functionName": "requestWithdraw",
+          "data": "0x745400c9000000000000000000000000000000000000000000000000000000003b9c50a0",
+          "unchanged": true
+        }
+      ],
+      "approvePayload": "0x095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000003b9c50a0"
+    },
+    {
+      "input": "1000.000001",
+      "rawUnits": "1000000001",
+      "pass": true,
+      "payloads": [
+        {
+          "functionName": "contribute",
+          "data": "0xc1cbbca7000000000000000000000000000000000000000000000000000000003b9aca01",
+          "unchanged": true
+        },
+        {
+          "functionName": "stake",
+          "data": "0xa694fc3a000000000000000000000000000000000000000000000000000000003b9aca01",
+          "unchanged": true
+        },
+        {
+          "functionName": "requestWithdraw",
+          "data": "0x745400c9000000000000000000000000000000000000000000000000000000003b9aca01",
+          "unchanged": true
+        }
+      ],
+      "approvePayload": "0x095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000003b9aca01"
+    },
+    {
+      "input": "0.000001",
+      "rawUnits": "1",
+      "pass": true,
+      "payloads": [
+        {
+          "functionName": "contribute",
+          "data": "0xc1cbbca70000000000000000000000000000000000000000000000000000000000000001",
+          "unchanged": true
+        },
+        {
+          "functionName": "stake",
+          "data": "0xa694fc3a0000000000000000000000000000000000000000000000000000000000000001",
+          "unchanged": true
+        },
+        {
+          "functionName": "requestWithdraw",
+          "data": "0x745400c90000000000000000000000000000000000000000000000000000000000000001",
+          "unchanged": true
+        }
+      ],
+      "approvePayload": "0x095ea7b300000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "input": "1000.123456",
+      "rawUnits": "1000123456",
+      "pass": true,
+      "payloads": [
+        {
+          "functionName": "contribute",
+          "data": "0xc1cbbca7000000000000000000000000000000000000000000000000000000003b9cac40",
+          "unchanged": true
+        },
+        {
+          "functionName": "stake",
+          "data": "0xa694fc3a000000000000000000000000000000000000000000000000000000003b9cac40",
+          "unchanged": true
+        },
+        {
+          "functionName": "requestWithdraw",
+          "data": "0x745400c9000000000000000000000000000000000000000000000000000000003b9cac40",
+          "unchanged": true
+        }
+      ],
+      "approvePayload": "0x095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000003b9cac40"
+    }
+  ],
+  "rejected": [
+    {
+      "input": "1000.0000005",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "0.0000001",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "1000.1234567",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "-1",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "NaN",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "Infinity",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "1e3",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "1,000",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "1..2",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "0",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    },
+    {
+      "input": "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "createRejected": true,
+      "tokenRejected": true,
+      "stakeRejected": true,
+      "pass": true
+    }
+  ],
+  "stateChangingTx": 0,
+  "walletSignatures": 0
+}

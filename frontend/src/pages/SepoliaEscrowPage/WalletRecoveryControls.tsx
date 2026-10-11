@@ -11,7 +11,7 @@ export function WalletRecoveryControls({account, reading, transactionBusy, recon
   onRefresh: () => void;
 }) {
   return <>
-    <Button variant="outline" onClick={onReconnect} disabled={transactionBusy} leftIcon={<Wallet className="h-4 w-4" />}>
+    <Button variant="outline" onClick={onReconnect} disabled={transactionBusy || reconnecting} leftIcon={<Wallet className="h-4 w-4" />}>
       {reconnecting ? 'Đang kết nối MetaMask…' : account ? 'Kết nối lại MetaMask' : 'Kết nối ví thật'}
     </Button>
     <Button variant="outline" onClick={onRefresh} disabled={transactionBusy}

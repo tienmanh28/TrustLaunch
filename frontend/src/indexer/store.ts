@@ -1,4 +1,6 @@
 import {Database} from 'bun:sqlite';
+import {ReviewerIndex} from './reviewerStore';
+import type {ReviewerHistoryIdentity} from '../blockchain/reviewerHistory';
 import {decodeEventLog, type Address, type Hex, type Log} from 'viem';
 import {milestoneEscrowAbi} from '../blockchain/abi';
 import {projectRegistryAbi} from '../blockchain/registry';
@@ -7,7 +9,8 @@ export const INDEX_SCHEMA_VERSION = 1;
 export type ChainLog = Pick<Log, 'address' | 'blockNumber' | 'blockHash' | 'transactionHash' | 'logIndex' | 'topics' | 'data'>;
 
 export class IndexStore {
-  constructor(readonly db: Database, readonly chainId: number, readonly registry: Address) {
+  readonly reviewer?: ReviewerIndex;
+  constructor(readonly db: Database, readonly chainId: number, readonly registry: Address, reviewerIdentity?: ReviewerHistoryIdentity) {
     db.exec(`CREATE TABLE IF NOT EXISTS index_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS projects (
         project_id TEXT PRIMARY KEY, creator TEXT NOT NULL, escrow TEXT NOT NULL UNIQUE,
@@ -23,6 +26,13 @@ export class IndexStore {
     const old = db.query('SELECT value FROM index_meta WHERE key = ?').get('identity') as {value: string} | null;
     if (old && old.value !== identity) throw new Error('Indexer database schema, chain, or Registry changed; replay into a new database.');
     db.query('INSERT OR IGNORE INTO index_meta(key, value) VALUES (?, ?)').run('identity', identity);
+    const reviewerMeta = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='reviewer_meta'").get();
+    if (reviewerMeta && !reviewerIdentity) throw new Error('Reviewer-enabled database requires its deployment identity.');
+    if (reviewerIdentity) {
+      if (reviewerIdentity.chainId !== chainId || reviewerIdentity.registry.toLowerCase() !== registry.toLowerCase()) throw new Error('Reviewer namespace differs from Registry');
+      if (!reviewerMeta && this.cursor()) throw new Error('Reviewer history requires full replay into a new database.');
+      this.reviewer = new ReviewerIndex(db, reviewerIdentity);
+    }
   }
 
   cursor(): {block: bigint; hash: Hex} | null {
@@ -46,7 +56,10 @@ export class IndexStore {
       throw new Error('Indexer page contains a log outside its cursor range or from a conflicting block.');
     }
     this.db.transaction(() => {
-      for (const log of logs) this.applyLog(log);
+      for (const log of logs) {
+        if (!this.reviewer || ![this.reviewer.identity.coordinator,this.reviewer.identity.staking].some(a=>a.toLowerCase()===log.address.toLowerCase())) this.applyLog(log);
+      }
+      this.reviewer?.apply(logs);
       this.db.query('INSERT OR REPLACE INTO index_meta(key, value) VALUES (?, ?)')
         .run('cursor', JSON.stringify({block: throughBlock.toString(), hash: throughHash}));
     })();

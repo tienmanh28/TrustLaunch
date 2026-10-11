@@ -285,7 +285,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
           Khởi tạo chiến dịch gọi vốn Escrow
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Triển khai hợp đồng thông minh ký quỹ theo từng cột mốc minh bạch trên Sepolia Testnet.
+          Thực hành gọi vốn theo từng cột mốc với dữ liệu mô phỏng trong trình duyệt.
         </p>
       </div>
 
@@ -414,7 +414,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                 value={formData.fundingGoalUSDC}
                 onChange={e => setFormData({ ...formData, fundingGoalUSDC: Number(e.target.value) })}
                 errorMessage={errors.fundingGoalUSDC}
-                rightAddon={<span className="text-xs font-mono font-bold text-slate-400">USDC</span>}
+                rightAddon={<span className="text-xs font-sans tabular-nums font-bold text-slate-400">USDC</span>}
               />
 
               <Input
@@ -505,7 +505,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   <span className="text-xs font-semibold uppercase tracking-wider block">
                     Tổng tỷ lệ phân bổ:
                   </span>
-                  <span className="text-base font-bold font-mono">
+                  <span className="text-base font-bold font-sans tabular-nums">
                     {totalPercentage}% / 100%
                   </span>
                 </div>
@@ -533,7 +533,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                     className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700 space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
+                      <span className="text-xs font-sans tabular-nums font-bold text-slate-500 uppercase tracking-wider">
                         Cột mốc #{index + 1}
                       </span>
                       <div className="flex items-center gap-1">
@@ -599,14 +599,14 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                         value={ms.releasePercentage}
                         onChange={e => updateMilestone(index, 'releasePercentage', Number(e.target.value))}
                         errorMessage={errors[`ms_percent_${index}`]}
-                        rightAddon={<span className="text-xs font-mono font-bold text-slate-400">%</span>}
+                        rightAddon={<span className="text-xs font-sans tabular-nums font-bold text-slate-400">%</span>}
                       />
 
                       <div className="w-full">
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                           Số tiền tương ứng
                         </label>
-                        <div className="py-2.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono font-semibold text-teal-700 dark:text-teal-400">
+                        <div className="py-2.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-sans tabular-nums font-semibold text-teal-700 dark:text-teal-400">
                           {formatUSDC(equivalentUSDC)} USDC
                         </div>
                       </div>
@@ -636,7 +636,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <span className="text-slate-400 block">Mục tiêu:</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{formatUSDC(formData.fundingGoalUSDC)} USDC</span>
+                  <span className="font-sans tabular-nums font-bold text-slate-900 dark:text-slate-100">{formatUSDC(formData.fundingGoalUSDC)} USDC</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">Thời hạn:</span>
@@ -648,7 +648,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                 </div>
                 <div>
                   <span className="text-slate-400 block">Mạng triển khai:</span>
-                  <span className="font-mono text-emerald-600 font-semibold">Sepolia Testnet</span>
+                  <span className="font-sans tabular-nums text-emerald-600 font-semibold">Sepolia Testnet</span>
                 </div>
               </div>
             </div>

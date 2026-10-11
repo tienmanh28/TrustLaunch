@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "network": "sepolia",
+  "chainId": 11155111,
+  "version": "phase3-post-high1",
+  "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+  "registry": {
+    "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+    "blockNumber": 11852376,
+    "transactionHash": "0x4a780475a30001a9dd7444b035143ab1d06e879a105685372bfa42a4d8aa0243"
+  },
+  "reviewerStaking": {
+    "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+    "blockNumber": 11852524,
+    "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d"
+  },
+  "reviewCoordinator": {
+    "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+    "blockNumber": 11852524,
+    "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d"
+  }
+}

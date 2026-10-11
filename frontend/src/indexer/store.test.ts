@@ -65,3 +65,18 @@ test('page rejects future logs and conflicting end-block hash without advancing 
   expect(store.cursor()).toEqual(null);
   expect(store.projectCount()).toEqual(0);
 });
+
+test('R4 equal IDs remain isolated by registry database and cannot share a database', () => {
+  const oldDb = new Database(':memory:');
+  const newDb = new Database(':memory:');
+  const oldStore = new IndexStore(oldDb, 11155111, registry);
+  const nextRegistry = '0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547' as const;
+  const newStore = new IndexStore(newDb, 11155111, nextRegistry);
+  oldStore.applyPage(logs, 6n, blockHash);
+  newStore.applyPage([{...logs[0], address: nextRegistry}], 6n, blockHash);
+  expect(oldStore.projectCount()).toEqual(1);
+  expect(newStore.projectCount()).toEqual(1);
+  expect(() => new IndexStore(oldDb, 11155111, nextRegistry)).toThrow();
+  expect(() => new IndexStore(newDb, 1, nextRegistry)).toThrow();
+  oldDb.close(); newDb.close();
+});

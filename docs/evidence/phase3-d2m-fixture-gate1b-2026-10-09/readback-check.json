@@ -1,0 +1,16 @@
+{
+  "observedAtUTC": "2026-10-08T21:59:38.778Z",
+  "url": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+  "cid": "bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima",
+  "httpStatus": 200,
+  "bytes": 878,
+  "byteForByteMatch": true,
+  "hash": "0xfdf15277e366fc7ba5ee1f14f102876fdff94bead862dc465080da65f4a823cd",
+  "sha256": "a427776d31c0992b8bf423aaeba268c840a8ab926a73635506348298ce52e860",
+  "expectedBytes": 878,
+  "expectedHash": "0xfdf15277e366fc7ba5ee1f14f102876fdff94bead862dc465080da65f4a823cd",
+  "jsonParse": true,
+  "schema": true,
+  "cidConsistency": true,
+  "cidProof": "Returned CID exactly equals locally recomputed CIDv1/raw/SHA-256 of the 878 readback bytes"
+}

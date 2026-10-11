@@ -1,0 +1,317 @@
+[
+  {
+    "name": "ProjectRegistry",
+    "address": "0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e",
+    "length": 13669,
+    "matchOutsideImmutables": true,
+    "immutableRanges": [
+      {
+        "start": 338,
+        "length": 32
+      },
+      {
+        "start": 730,
+        "length": 32
+      }
+    ]
+  },
+  {
+    "name": "MockUSDC",
+    "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "length": 2050,
+    "matchOutsideImmutables": true,
+    "immutableRanges": []
+  },
+  {
+    "name": "ReviewCoordinator",
+    "address": "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF",
+    "length": 17778,
+    "matchOutsideImmutables": true,
+    "immutableRanges": [
+      {
+        "start": 820,
+        "length": 32
+      },
+      {
+        "start": 1143,
+        "length": 32
+      },
+      {
+        "start": 9950,
+        "length": 32
+      },
+      {
+        "start": 9984,
+        "length": 32
+      },
+      {
+        "start": 10330,
+        "length": 32
+      },
+      {
+        "start": 10558,
+        "length": 32
+      },
+      {
+        "start": 1047,
+        "length": 32
+      },
+      {
+        "start": 2670,
+        "length": 32
+      },
+      {
+        "start": 2723,
+        "length": 32
+      },
+      {
+        "start": 2777,
+        "length": 32
+      },
+      {
+        "start": 10965,
+        "length": 32
+      },
+      {
+        "start": 11650,
+        "length": 32
+      },
+      {
+        "start": 11704,
+        "length": 32
+      },
+      {
+        "start": 11757,
+        "length": 32
+      },
+      {
+        "start": 11810,
+        "length": 32
+      },
+      {
+        "start": 11864,
+        "length": 32
+      },
+      {
+        "start": 672,
+        "length": 32
+      },
+      {
+        "start": 4958,
+        "length": 32
+      },
+      {
+        "start": 5198,
+        "length": 32
+      },
+      {
+        "start": 6189,
+        "length": 32
+      },
+      {
+        "start": 9357,
+        "length": 32
+      },
+      {
+        "start": 9534,
+        "length": 32
+      },
+      {
+        "start": 9646,
+        "length": 32
+      },
+      {
+        "start": 9774,
+        "length": 32
+      },
+      {
+        "start": 14122,
+        "length": 32
+      },
+      {
+        "start": 463,
+        "length": 32
+      },
+      {
+        "start": 2989,
+        "length": 32
+      }
+    ]
+  },
+  {
+    "name": "ReviewerStaking",
+    "address": "0x6308117261a2c2fe9229d5203a186a8dd1f70926",
+    "length": 5941,
+    "matchOutsideImmutables": true,
+    "immutableRanges": [
+      {
+        "start": 989,
+        "length": 32
+      },
+      {
+        "start": 4012,
+        "length": 32
+      },
+      {
+        "start": 4065,
+        "length": 32
+      },
+      {
+        "start": 4119,
+        "length": 32
+      },
+      {
+        "start": 4347,
+        "length": 32
+      },
+      {
+        "start": 4401,
+        "length": 32
+      },
+      {
+        "start": 4454,
+        "length": 32
+      },
+      {
+        "start": 4507,
+        "length": 32
+      },
+      {
+        "start": 4561,
+        "length": 32
+      },
+      {
+        "start": 461,
+        "length": 32
+      },
+      {
+        "start": 1998,
+        "length": 32
+      },
+      {
+        "start": 2706,
+        "length": 32
+      },
+      {
+        "start": 2925,
+        "length": 32
+      },
+      {
+        "start": 3056,
+        "length": 32
+      }
+    ]
+  },
+  {
+    "name": "MilestoneEscrow",
+    "address": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+    "length": 8058,
+    "matchOutsideImmutables": true,
+    "immutableRanges": [
+      {
+        "start": 829,
+        "length": 32
+      },
+      {
+        "start": 2616,
+        "length": 32
+      },
+      {
+        "start": 3097,
+        "length": 32
+      },
+      {
+        "start": 3438,
+        "length": 32
+      },
+      {
+        "start": 3491,
+        "length": 32
+      },
+      {
+        "start": 3545,
+        "length": 32
+      },
+      {
+        "start": 524,
+        "length": 32
+      },
+      {
+        "start": 2476,
+        "length": 32
+      },
+      {
+        "start": 2650,
+        "length": 32
+      },
+      {
+        "start": 2689,
+        "length": 32
+      },
+      {
+        "start": 4433,
+        "length": 32
+      },
+      {
+        "start": 963,
+        "length": 32
+      },
+      {
+        "start": 3847,
+        "length": 32
+      },
+      {
+        "start": 4181,
+        "length": 32
+      },
+      {
+        "start": 907,
+        "length": 32
+      },
+      {
+        "start": 1300,
+        "length": 32
+      },
+      {
+        "start": 1853,
+        "length": 32
+      },
+      {
+        "start": 3328,
+        "length": 32
+      },
+      {
+        "start": 3632,
+        "length": 32
+      },
+      {
+        "start": 868,
+        "length": 32
+      },
+      {
+        "start": 1227,
+        "length": 32
+      },
+      {
+        "start": 3254,
+        "length": 32
+      },
+      {
+        "start": 655,
+        "length": 32
+      },
+      {
+        "start": 4860,
+        "length": 32
+      },
+      {
+        "start": 1069,
+        "length": 32
+      },
+      {
+        "start": 6718,
+        "length": 32
+      }
+    ]
+  }
+]

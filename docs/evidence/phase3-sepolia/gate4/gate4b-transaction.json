@@ -1,0 +1,20 @@
+{
+  "chainId": 11155111,
+  "transaction": {
+    "from": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "to": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "data": "0x095ea7b30000000000000000000000003af777bfc0679574ce946be46b2a2b4464cee2bf0000000000000000000000000000000000000000000000000000000001312d00",
+    "value": "0x0"
+  },
+  "decoded": {
+    "functionName": "approve",
+    "args": [
+      "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF",
+      "20000000"
+    ]
+  },
+  "approvalAmount": "20000000",
+  "gasEstimate": "46539",
+  "gasPrice": "952735549",
+  "notBroadcast": true
+}

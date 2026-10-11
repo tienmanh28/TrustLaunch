@@ -14,7 +14,7 @@ vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: vi.fn(a
 const mocks = vi.hoisted(() => ({read:vi.fn(), execute:vi.fn(), recheck:vi.fn(), change:undefined as (()=>void)|undefined, request:vi.fn(), configured:true}));
 vi.mock('../../components/layout/AppLayout', () => ({AppLayout: () => <Outlet/>}));
 vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway:class {config={chainId:11155111,registryDeploymentBlock:1n};read=mocks.read;execute=mocks.execute;recheck=mocks.recheck;}}));
-vi.mock('../../blockchain/walletProvider', () => ({selectWalletProvider:vi.fn(), inspectProvider:vi.fn(), walletRequestWithTimeout:(promise:Promise<unknown>)=>promise, watchProviderChanges: (_:unknown, callback:()=>void)=>{mocks.change=callback;return ()=>{};}}));
+vi.mock('../../blockchain/walletProvider', async original => ({...await original<typeof import('../../blockchain/walletProvider')>(),selectWalletProvider:vi.fn(), inspectProvider:vi.fn(), walletRequestWithTimeout:(promise:Promise<unknown>)=>promise, watchProviderChanges: (_:unknown, callback:()=>void)=>{mocks.change=callback;return ()=>{};}}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(),readReviewerConfig:()=>mocks.configured ? {chainId:11155111,stakingAddress:`0x${'d'.repeat(40)}`,coordinatorAddress:`0x${'e'.repeat(40)}`} : null}));
 const first = reviewerFixture().account;
 const second = `0x${'b'.repeat(40)}` as const;
@@ -23,14 +23,14 @@ let root:Root;
 let data:ReviewerSnapshot;
 const body = () => document.body.textContent!;
 const button = (text:string) => Array.from(document.querySelectorAll('button')).find(node=>node.textContent!.includes(text))!;
-const click = async (text:string) => {await act(async()=>button(text).click());};
+const click = async (text:string) => {await act(async()=>button(text).click());if (['Approve mUSDC','Stake mUSDC','Request withdrawal','Cancel withdrawal','Execute withdrawal'].includes(text)) {const confirm=button('Tiếp tục đến ví');expect(confirm).toBeDefined();await act(async()=>confirm.click());}};
 const input = async (id:string, value:string) => {
   const node=document.getElementById(id) as HTMLInputElement;
   await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));});
 };
 async function mount() {await act(async()=>root.render(<MemoryRouter><SepoliaReviewerPage/></MemoryRouter>));}
 beforeEach(()=>{
-  vi.clearAllMocks();mocks.configured=true;data=reviewerFixture();
+  vi.clearAllMocks();mocks.request.mockResolvedValue([first]);mocks.configured=true;data=reviewerFixture();
   Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});document.body.innerHTML='<div id="root"></div>';root=createRoot(document.getElementById('root')!);
   vi.mocked(selectWalletProvider).mockResolvedValue({provider:{request:mocks.request},label:'MetaMask'} as never);
   vi.mocked(inspectProvider).mockResolvedValue({account:first,detectedChainId:11155111,providerLabel:'MetaMask'} as never);
@@ -50,13 +50,13 @@ it('loads the actual lazy /sepolia/reviewer route with the dashboard',async()=>{
   const {router}=await import('../../app/router');
   const memory=createMemoryRouter(router.routes,{initialEntries:['/sepolia/reviewer']});
   await act(async()=>{root.render(<RouterProvider router={memory}/>);await new Promise(resolve=>setTimeout(resolve,20));});
-  expect(body()).toContain('Reviewer dashboard');memory.dispose();
+  expect(body()).toContain('Nhiệm vụ Reviewer');memory.dispose();
 });
 it('shows public disconnected state without prompting or false balances; connect is explicit',async()=>{
   vi.mocked(inspectProvider).mockResolvedValue({detectedChainId:11155111} as never);
-  await mount();expect(body()).toContain('Chế độ công khai');expect(document.getElementById('stake-amount')).toBeNull();expect(mocks.request).not.toHaveBeenCalled();expect(mocks.read).not.toHaveBeenCalled();
+  await mount();expect(body()).toContain('Chế độ công khai');expect(body()).not.toContain('Chưa đọc được');expect(body()).toContain('Kết nối ví để xem nhiệm vụ');expect(document.getElementById('stake-amount')).toBeNull();expect(mocks.request).not.toHaveBeenCalled();expect(mocks.read).not.toHaveBeenCalled();
   vi.mocked(inspectProvider).mockResolvedValue({account:first,detectedChainId:11155111} as never);
-  await click('Connect wallet');expect(mocks.request).toHaveBeenCalledWith({method:'eth_requestAccounts'});expect(body()).toContain('300 mUSDC');
+  await click('Kết nối ví Reviewer');expect(mocks.request).toHaveBeenCalledWith({method:'eth_requestAccounts'});expect(body()).toContain('300 mUSDC');
 });
 it('shows an honest unconfigured state without RPC or wallet requests',async()=>{
   mocks.configured=false;await mount();expect(body()).toContain('Phase 3 chưa được cấu hình');expect(mocks.read).not.toHaveBeenCalled();expect(selectWalletProvider).not.toHaveBeenCalled();
@@ -109,10 +109,11 @@ it('invalidates prepared amount and balances on chain change and never writes on
 });
 it('keeps prior confirmed state during refresh, disables uncertain actions on RPC failure, and retries manually',async()=>{
   await mount();let reject!:(e:Error)=>void;mocks.read.mockImplementationOnce(()=>new Promise((_,fail)=>{reject=fail;}));
-  await act(async()=>button('Đọc lại từ chain').click());expect(body()).toContain('300 mUSDC');expect(body()).toContain('Đang đọc lại');
+  await act(async()=>button('Cập nhật dữ liệu').click());expect(body()).toContain('300 mUSDC');expect(body()).toContain('Đang đọc lại');
   await act(async()=>reject(new Error('RPC read failure')));expect(body()).toContain('Chưa đọc được chain');expect(body()).toContain('300 mUSDC');
   await input('stake-amount','100');expect(button('Approve mUSDC').disabled).toBe(true);
-  await click('Đọc lại từ chain');expect(document.querySelector('[role="alert"]')).toBeNull();
+  // History availability is independent of the current staking RPC snapshot.
+  await click('Cập nhật dữ liệu');expect(document.querySelector('.reviewer-workspace > [role="alert"]')).toBeNull();
 });
 it('preserves unknown hash and sender across account change, blocks resend and rechecks receipt manually',async()=>{
   mocks.execute.mockImplementation(async (_p:unknown,_a:unknown,_action:unknown,update:(u:TransactionUpdate)=>void)=>{
@@ -123,16 +124,16 @@ it('preserves unknown hash and sender across account change, blocks resend and r
   expect(body()).toContain(first);expect(body()).toContain(hash);await input('stake-amount','100');expect(button('Approve mUSDC').disabled).toBe(true);
   mocks.recheck.mockResolvedValue({status:'success',blockNumber:100n});await click('Kiểm tra lại giao dịch');expect(mocks.recheck).toHaveBeenCalledWith(hash);expect(mocks.execute).toHaveBeenCalledTimes(1);expect(body()).toContain('Confirmed');
 });
-it('focus/visibility do not trigger reads or wallet requests',async()=>{
+it('focus/visibility refresh read-only reviewer discovery without wallet permission requests',async()=>{
   await mount();const count=mocks.read.mock.calls.length;
   await act(async()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('pageshow'));});
-  expect(mocks.read).toHaveBeenCalledTimes(count);expect(mocks.request).not.toHaveBeenCalled();
+  expect(mocks.read.mock.calls.length).toBeGreaterThan(count);expect(mocks.request).not.toHaveBeenCalled();
 });
 it('retains confirmed status/hash while failed post-confirmation readback disables writes',async()=>{
   await mount();await input('stake-amount','100');
   mocks.read.mockRejectedValueOnce(new Error('readback unavailable'));
   await click('Approve mUSDC');expect(body()).toContain('Confirmed');expect(body()).toContain(hash);expect(body()).toContain('Chưa đọc được chain');expect(button('Approve mUSDC').disabled).toBe(true);
-  await click('Đọc lại từ chain');expect(button('Stake mUSDC').disabled).toBe(false);
+  await click('Cập nhật dữ liệu');expect(button('Stake mUSDC').disabled).toBe(false);
 });
 it('keeps both approval and staking hashes',async()=>{
   const secondHash=`0x${'8'.repeat(64)}` as const;
@@ -145,14 +146,14 @@ it('deduplicates a manual refresh group and makes a stalled read retryable after
   try {
     let resolve!:(s:ReviewerSnapshot)=>void;
     mocks.read.mockImplementationOnce(()=>new Promise(done=>{resolve=done;}));await mount();
-    await act(async()=>{button('Đọc lại từ chain').click();await vi.advanceTimersByTimeAsync(30_001);});
+    await act(async()=>{button('Cập nhật dữ liệu').click();await vi.advanceTimersByTimeAsync(30_001);});
     expect(mocks.read).toHaveBeenCalledTimes(1);expect(body()).toContain('Chưa đọc được chain');
     await act(async()=>resolve(reviewerFixture()));expect(body()).not.toContain('300 mUSDC');
-    await click('Đọc lại từ chain');expect(body()).toContain('300 mUSDC');
+    await click('Cập nhật dữ liệu');expect(body()).toContain('300 mUSDC');
   } finally {vi.useRealTimers();}
 });
 it('top-ups preserve pending withdrawal maturity; cancel then re-request starts a new delay',async()=>{
   data={...data,pending:50_000_000n,available:150_000_000n,capacity:1n,readyAt:173800n,allowance:100_000_000n};await mount();
   const original=data.readyAt;await input('stake-amount','10');await click('Stake mUSDC');expect(data.readyAt).toBe(original);expect(body()).toContain('Đang chờ rút: 50 mUSDC');expect(document.getElementById('withdraw-amount')).toBeNull();
-  await click('Cancel withdrawal');data.timestamp=2000n;await click('Đọc lại từ chain');await input('withdraw-amount','50');await click('Request withdrawal');expect(data.readyAt).toBe(174800n);
+  await click('Cancel withdrawal');data.timestamp=2000n;await click('Cập nhật dữ liệu');await input('withdraw-amount','50');await click('Request withdrawal');expect(data.readyAt).toBe(174800n);
 });

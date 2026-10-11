@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "chainId": 11155111,
+  "txHash": "0x3c84b1df91e4462af21ff47b23ed4b3839d17669e9e11401848a209585c7f1bd",
+  "proposalId": "0x06d2db65dc223032f43b177b5f1d891145174a2cf59a3e3dddfbab11aa519fd4",
+  "reviewId": "0x5f59e83200efd9107c8b8dc042999c7688d608351234015dce906da363de8630",
+  "receiptBlock": {
+    "number": "11888334",
+    "hash": "0x7f60df7f19cb24244b0697211a6965ce5f4ef1b51690feb06472f2de850d1014",
+    "timestamp": "1791681060"
+  },
+  "freshBlock": {
+    "number": "11888353",
+    "hash": "0x969ea2bb8b23a9a279cd7bb74a9b5dc2c8e5bba5be5eb37699d94a720d918c3c",
+    "timestamp": "1791681288"
+  },
+  "gasUsed": "1537772",
+  "decodedCall": {
+    "functionName": "acceptReview",
+    "args": [
+      "0x06d2db65dc223032f43b177b5f1d891145174a2cf59a3e3dddfbab11aa519fd4"
+    ]
+  },
+  "walletRoute": {
+    "outerTarget": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+    "outerMethod": "redeemDelegations",
+    "executionCount": 1,
+    "mode": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "innerTarget": "0x7526bdd1f33f98fb30fa60eaea404a2023713555",
+    "innerValue": "0",
+    "innerData": "0x530a620c06d2db65dc223032f43b177b5f1d891145174a2cf59a3e3dddfbab11aa519fd4"
+  },
+  "review": {
+    "state": 1,
+    "assignedReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "snapshot": {
+      "projectId": "0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840",
+      "milestoneId": "0",
+      "attempt": 2,
+      "evidenceHash": "0x9a5e3bf15b32d3208cc34b3a6b738457eb033d289c3041af9c6150519c4e9d97",
+      "criteriaHash": "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f",
+      "deadline": "1791849696"
+    }
+  },
+  "lock": [
+    "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    1,
+    false
+  ],
+  "checks": {
+    "walletExecutionEvent": true,
+    "allEventsDecoded": true,
+    "receiptSuccess": true,
+    "sender": true,
+    "destination": true,
+    "valueZero": true,
+    "chain": true,
+    "call": true,
+    "canonicalReceipt": true,
+    "preProposal": true,
+    "preStake": true,
+    "reviewDomain": true,
+    "acceptedReview": true,
+    "postStake": true,
+    "receiptStake": true,
+    "collateralLock": true,
+    "proposalConsumed": true,
+    "projectActive": true,
+    "milestoneSubmitted": true,
+    "deadlineUnchanged": true,
+    "compensationUnchanged": true,
+    "economicsUnchanged": true,
+    "collateralConserved": true,
+    "rewardBudgetUnchanged": true,
+    "exactProtocolEvents": true,
+    "acceptanceEvent": true,
+    "lockEvent": true,
+    "deployedRuntimeMatchesSourceArtifact": true,
+    "artifactSourceMatchesLocal": true,
+    "strictTimeoutBoundary": true,
+    "canonicalFresh": true
+  },
+  "economicsCompared": [
+    "compensation",
+    "reward",
+    "creatorWithdrawable",
+    "totalReleaseCredited",
+    "totalCreatorWithdrawn",
+    "totalRefunded",
+    "creatorBalance",
+    "reviewerBalance",
+    "escrowBalance",
+    "stakingBalance",
+    "coordinatorBalance",
+    "totalPrincipal",
+    "totalSlashCredit"
+  ],
+  "timeoutBoundary": {
+    "deadline": "1791849696",
+    "rule": "Accepted review AND chain timestamp > deadline; equality reverts DeadlineNotReached(deadline)",
+    "runtimeHash": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+    "runtimeMatches": true,
+    "sourceMatches": true
+  },
+  "transactionsSubmitted": 0
+}

@@ -9,7 +9,7 @@ describe('Registry project escrow configuration', () => {
     try {
       expect(configuredChainId()).toBe(11155111);
       expect(readRegistryConfig()).toMatchObject({chainId:11155111, rpcUrl:undefined,
-        registryAddress:'0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e', registryDeploymentBlock:11793704n});
+        registryAddress:'0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547', registryDeploymentBlock:11852376n});
       expect(() => chainForId(31337)).toThrow(/Unsupported/);
     } finally { vi.unstubAllEnvs(); }
   });

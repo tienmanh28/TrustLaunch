@@ -1,0 +1,354 @@
+[
+  {
+    "method": "eth_chainId",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": {
+      "code": 3,
+      "message": "execution reverted",
+      "data": "0x4cf6b27c6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9"
+    }
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_estimateGas",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionCount",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionCount",
+    "error": null
+  },
+  {
+    "method": "eth_gasPrice",
+    "error": null
+  },
+  {
+    "method": "eth_getBalance",
+    "error": null
+  },
+  {
+    "method": "eth_sendRawTransaction",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionByHash",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_getBlockByNumber",
+    "error": null
+  }
+]

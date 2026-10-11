@@ -2,6 +2,7 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  as?: 'button' | 'span';
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'subtle';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
@@ -13,6 +14,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       children,
+      as = 'button',
       variant = 'primary',
       size = 'md',
       isLoading = false,
@@ -42,12 +44,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       destructive: 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white shadow-sm focus-visible:ring-rose-500'
     };
 
+    const Element = as;
     return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={disabled || isLoading}
-        className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
+      <Element
+        ref={ref as React.Ref<HTMLButtonElement & HTMLSpanElement>}
+        type={as === 'button' ? type : undefined}
+        disabled={as === 'button' ? disabled || isLoading : undefined}
+        className={`ui-button ui-button-${variant} ${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
         {...props}
       >
         {isLoading ? (
@@ -57,7 +60,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         <span className="truncate">{children}</span>
         {!isLoading && rightIcon && <span className="shrink-0" aria-hidden="true">{rightIcon}</span>}
-      </button>
+      </Element>
     );
   }
 );

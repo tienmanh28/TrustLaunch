@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "observedAtUTC": "2026-10-08T22:20:41.462Z",
+  "origin": "https://trustlaunch.pages.dev",
+  "route": "/sepolia/create",
+  "routeHttpStatus": 200,
+  "assetURL": "https://trustlaunch.pages.dev/assets/index-NsBsk7WU.js",
+  "assetHttpStatus": 200,
+  "assetBytes": 674213,
+  "assetSHA256": "27d68ef03d68ab277785848dee79c248a1986343731cd1d35bc274fed063d403",
+  "localBuildMatches": false,
+  "localEntryMismatchMeaning": "Different build artifact; production creation transaction semantics independently inspected, no whole-site source equivalence claimed",
+  "canonicalAddressesPresent": true,
+  "productionPathChecks": {
+    "registryTarget": true,
+    "createProjectSimulation": true,
+    "walletWriteContract": true,
+    "accountAndChainChecked": true,
+    "noAlternateRouterInCreationMethod": true,
+    "noExplicitGasConstant": true,
+    "phase3PreparedPeriods": true
+  },
+  "chunks": [
+    {
+      "path": "assets/registryGateway-By4C2Vit.js",
+      "httpStatus": 200,
+      "bytes": 7414,
+      "sha256": "8bc562b650846c9ab5f143a0f81b0f0d33544e31f6a999dbc57b32f737ca644b"
+    },
+    {
+      "path": "assets/SepoliaCreateProjectPage-CW3LVg72.js",
+      "httpStatus": 200,
+      "bytes": 27926,
+      "sha256": "26c6a06f65ac0beb929495c418464acb30454a2008e511e7af0784f307f5c7b5"
+    }
+  ],
+  "productionCreateMethod": "async createProject(n,a,c,u){if(this.config.readOnly)throw Error(`LEGACY REGISTRY is read-only.`);await this.assertRpcChain();let f=u??window.ethereum;if(!f)throw Error(`Không tìm thấy ví EIP-1193.`);let p=h({chain:l(this.config.chainId),transport:d(f)}),g=e(n,a.slug),_=await r({expectedChainId:this.config.chainId,getChainId:()=>p.getChainId(),requestSignature:async()=>{let[e]=await p.getAddresses();if(!e||e.toLowerCase()!==n.toLowerCase())throw Error(`Ví đã đổi account; hãy kiểm tra và xác nhận lại điều khoản.`);let t=await this.publicClient.getBlockNumber(),[r,i]=await Promise.all([this.publicClient.getCode({address:this.config.registryAddress,blockNumber:t}),this.publicClient.readContract({address:this.config.registryAddress,abi:s,functionName:`fundingToken`,blockNumber:t})]);if(!r||r===`0x`||i.toLowerCase()!==this.config.mockUSDCAddress.toLowerCase())throw Error(`Registry hoặc funding token không khớp cấu hình.`);let o=await this.publicClient.simulateContract({account:n,address:this.config.registryAddress,abi:s,functionName:`createProject`,args:[a]}),[c]=await p.getAddresses();if(!c||c.toLowerCase()!==n.toLowerCase())throw Error(`Ví đã đổi account trước khi gửi giao dịch.`);let l=await p.getChainId();if(l!==this.config.chainId)throw Error(`Provider đã đổi sang chain ${l} trước khi gửi giao dịch; yêu cầu ${this.config.chainId}. Chưa gửi giao dịch.`);return p.writeContract(o.request)},waitForReceipt:e=>this.publicClient.waitForTransactionReceipt({hash:e}),onUpdate:c});try{let e=_.logs.flatMap(e=>{if(e.address.toLowerCase()!==this.config.registryAddress.toLowerCase())return[];try{let t=m({abi:s,data:e.data,topics:e.topics});return t.eventName===`ProjectCreated`?[t.args]:[]}catch{return[]}});if(e.length!==1||e[0].projectId.toLowerCase()!==g.toLowerCase()||e[0].creator.toLowerCase()!==n.toLowerCase())throw Error(`Receipt không có ProjectCreated khớp creator và project ID.`);let t=await this.readProject(g);if(t.escrow.toLowerCase()!==e[0].escrow.toLowerCase()||t.metadataHash.toLowerCase()!==a.metadataHash.toLowerCase()||t.metadataURI!==a.metadataURI)throw Error(`Dữ liệu Registry sau giao dịch không khớp receipt hoặc metadata.`);let r=e=>this.publicClient.readContract({address:t.escrow,abi:o,functionName:e,blockNumber:t.snapshotBlock}),[i,c,l,u]=await Promise.all([r(`reviewer`),r(`fundingGoal`),r(`fundingDeadline`),r(`milestoneCount`)]);if(i.toLowerCase()!==a.reviewer.toLowerCase()||c!==a.fundingGoal||l!==a.fundingDeadline||u!==BigInt(a.milestones.length))throw Error(`Điều khoản escrow sau giao dịch không khớp dữ liệu đã ký.`);if((await Promise.all(a.milestones.map((e,n)=>this.publicClient.readContract({address:t.escrow,abi:o,functionName:`getMilestone`,args:[BigInt(n)],blockNumber:t.snapshotBlock})))).some((e,t)=>e.allocation!==a.milestones[t].allocation||e.submissionDeadline!==a.milestones[t].submissionDeadline||e.criteriaHash.toLowerCase()!==a.milestones[t].criteriaHash.toLowerCase()))throw Error(`Milestone escrow sau giao dịch không khớp dữ liệu đã ký.`);return{project:t,hash:_.transactionHash}}catch(e){throw c({phase:`confirmation_unknown`,hash:_.transactionHash,message:`Receipt succeeded; project readback failed: ${t(e)}. Do not resend; inspect explorer and refresh.`}),new i(`confirmation_unknown`,e,_.transactionHash)}}",
+  "actualCreationSource": "Released RegistryGateway.createProject -> simulateContract configured Registry.createProject -> wallet.writeContract(simulation.request)",
+  "walletRequests": 0,
+  "signatures": 0
+}

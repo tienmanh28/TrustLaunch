@@ -12,6 +12,8 @@ export const mockUSDCAbi = parseAbi([
 export const milestoneEscrowAbi = parseAbi([
   'function fundingToken() view returns (address)',
   'function creator() view returns (address)',
+  'function enrollmentRegistry() view returns (address)',
+  'error EnrollmentRequired()',
   'function reviewer() view returns (address)',
   'function fundingGoal() view returns (uint256)',
   'function fundingDeadline() view returns (uint64)',

@@ -1,0 +1,194 @@
+{
+  "status": "PASS",
+  "block": {
+    "number": "11853058",
+    "hash": "0x88cafbc9131b0912ca950aa2e4c1b98dd5ecfcd1c57d4e4cb1ae59456d03dd6b",
+    "timestamp": "1791255348"
+  },
+  "publicEthCall": {
+    "result": [
+      "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "0xbAbc80760486Bd170580Cedb21E36883d338ee43"
+    ]
+  },
+  "fork": {
+    "scope": "Ephemeral local EVM only; unsigned impersonation; no public broadcast",
+    "receipt": {
+      "type": "eip1559",
+      "status": "success",
+      "cumulativeGasUsed": "2117222",
+      "logs": [
+        {
+          "address": "0x2cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+          "topics": [
+            "0xe33393bac2558438d4de5db9efbf9185897d4b61036a64c1f4766c6807f00f27",
+            "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+            "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce",
+            "0x000000000000000000000000babc80760486bd170580cedb21e36883d338ee43"
+          ],
+          "data": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c121487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000042697066733a2f2f6261666b72656968686a70676275666e37786f667836356265746165717071356265797064747a6b7936376b737678677136377332746b756b6365000000000000000000000000000000000000000000000000000000000000",
+          "blockHash": "0x6aa55dab436c5a75c333ac84d7636c5f30cecda26a1218af38679245ddba5a66",
+          "blockNumber": "11853059",
+          "blockTimestamp": "1791255349",
+          "transactionHash": "0x1eb8282b6c2b778cdaeefab8c7910186e95655b6c565e90895e4110b8cf0c02c",
+          "transactionIndex": 0,
+          "logIndex": 0,
+          "removed": false
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000000000000042000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000100000000000000000000000000000000000000000008000000000000000040000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000420000000000000000000000000000000000000000000000000000000000000000000000000001000010000000004000000000000000000000000000100000000000000",
+      "transactionHash": "0x1eb8282b6c2b778cdaeefab8c7910186e95655b6c565e90895e4110b8cf0c02c",
+      "transactionIndex": 0,
+      "blockHash": "0x6aa55dab436c5a75c333ac84d7636c5f30cecda26a1218af38679245ddba5a66",
+      "blockNumber": "11853059",
+      "gasUsed": "2117222",
+      "effectiveGasPrice": "2123020338",
+      "blobGasPrice": "1718427988125099296433861",
+      "from": "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+      "to": "0x2cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+      "contractAddress": null,
+      "blockTimestamp": 1791255349
+    },
+    "events": [
+      {
+        "eventName": "ProjectCreated",
+        "args": {
+          "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+          "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+          "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+          "slugHash": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c12",
+          "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+          "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce"
+        },
+        "address": "0x2cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+        "topics": [
+          "0xe33393bac2558438d4de5db9efbf9185897d4b61036a64c1f4766c6807f00f27",
+          "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+          "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce",
+          "0x000000000000000000000000babc80760486bd170580cedb21e36883d338ee43"
+        ],
+        "data": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c121487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000042697066733a2f2f6261666b72656968686a70676275666e37786f667836356265746165717071356265797064747a6b7936376b737678677136377332746b756b6365000000000000000000000000000000000000000000000000000000000000",
+        "blockHash": "0x6aa55dab436c5a75c333ac84d7636c5f30cecda26a1218af38679245ddba5a66",
+        "blockNumber": "11853059",
+        "blockTimestamp": "1791255349",
+        "transactionHash": "0x1eb8282b6c2b778cdaeefab8c7910186e95655b6c565e90895e4110b8cf0c02c",
+        "transactionIndex": 0,
+        "logIndex": 0,
+        "removed": false
+      }
+    ],
+    "state": {
+      "registryCount": "1",
+      "project": {
+        "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+        "escrow": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+        "slugHash": "0x5579335952c6610c42436d3a39c3d9e2244da251bfb7b517b3ada1e8c8e42c12",
+        "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+        "metadataURI": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce"
+      },
+      "milestone": {
+        "allocation": "1000000",
+        "submissionDeadline": "1793102400",
+        "reviewDeadline": "0",
+        "retryDeadline": "0",
+        "rejectionCount": 0,
+        "criteriaHash": "0xf1bcfb97f306d43d5028afd98d6108d1240604b8e97c79fea8c971e5c2562805",
+        "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "evidenceURI": "",
+        "state": 0
+      },
+      "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "reviewer": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "enrollmentRegistry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "fundingGoal": "1000000",
+      "fundingDeadline": "1791892800",
+      "reviewPeriod": "172800",
+      "retryPeriod": "172800",
+      "projectState": 0,
+      "milestoneCount": "1",
+      "totalContributed": "0",
+      "enrollment": {
+        "exists": false,
+        "closed": false,
+        "creator": "0x0000000000000000000000000000000000000000",
+        "escrow": "0x0000000000000000000000000000000000000000",
+        "available": "0",
+        "reserved": "0",
+        "refundable": "0",
+        "openProposal": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "openReview": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "proposal": {
+        "exists": false,
+        "open": false,
+        "id": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "reviewId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "proposedReviewer": "0x0000000000000000000000000000000000000000",
+        "nonce": "0",
+        "acceptBy": "0",
+        "snapshot": {
+          "projectId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "milestoneId": "0",
+          "attempt": 0,
+          "evidenceHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "criteriaHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "deadline": "0"
+        }
+      },
+      "ack": false
+    },
+    "unchanged": {
+      "creatorToken": {
+        "before": "1900000000",
+        "after": "1900000000"
+      },
+      "coordinatorToken": {
+        "before": "0",
+        "after": "0"
+      },
+      "stakingToken": {
+        "before": "0",
+        "after": "0"
+      },
+      "stakingPrincipal": {
+        "before": "0",
+        "after": "0"
+      },
+      "totalAvailable": {
+        "before": "0",
+        "after": "0"
+      },
+      "totalReserved": {
+        "before": "0",
+        "after": "0"
+      },
+      "totalRewardCredit": {
+        "before": "0",
+        "after": "0"
+      },
+      "totalRefundable": {
+        "before": "0",
+        "after": "0"
+      }
+    }
+  },
+  "remediatedEscrow": {
+    "status": "MATCH",
+    "keccak256": "0x9a2873654eb6bdde31f335b61c1f6721503795ace451d9e6b8c903a16574f680",
+    "immutableWords": [
+      "000000000000000000000000b6e887c91aee5bf543545ccdf2df717844ecd609",
+      "0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce",
+      "0000000000000000000000007526bdd1f33f98fb30fa60eaea404a2023713555",
+      "0000000000000000000000002cfd0c583f284e3fe6f352b927a1ba1c6e663547",
+      "00000000000000000000000000000000000000000000000000000000000f4240",
+      "000000000000000000000000000000000000000000000000000000006ace1d40",
+      "000000000000000000000000000000000000000000000000000000000002a300",
+      "000000000000000000000000000000000000000000000000000000000002a300"
+    ],
+    "runtimeBytes": 8344,
+    "immutableValuesVerifiedByGetters": true
+  },
+  "tokenTransfers": 0,
+  "publicBlockchainWrites": 0
+}

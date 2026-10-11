@@ -1,0 +1,67 @@
+process.env.LD_LIBRARY_PATH = '/tmp/trustlaunch-project-c-browser/libs/usr/lib/x86_64-linux-gnu:' + (process.env.LD_LIBRARY_PATH || '');
+const {chromium}=require('/tmp/trustlaunch-project-c-browser/node_modules/playwright');
+const fs=require('node:fs');
+const out='../docs/evidence/wallet-reconciliation-2026-10-08';
+const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce';
+const reviewer='0x87Dd4D01056B295dEAe4396d8A7603175361A270';
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:'/tmp/trustlaunch-project-c-browser/browsers/chromium-1243/chrome-linux64/chrome'});
+ const context=await browser.newContext({viewport:{width:1440,height:1000}});
+ await context.addInitScript(({creator})=>{
+  localStorage.setItem('trustlaunch.presentation','guided');localStorage.setItem('trustlaunch.onboarding','seen');
+  const handlers={};window.qa={account:null,chain:'0xaa36a7',requests:[],mode:'pending'};
+  const provider={isMetaMask:true,isConnected:()=>true,on:(e,f)=>(handlers[e]??=[]).push(f),removeListener:(e,f)=>handlers[e]=(handlers[e]??[]).filter(v=>v!==f),request:async({method})=>{
+   window.qa.requests.push(method);
+   if(method==='eth_chainId')return window.qa.chain;
+   if(method==='eth_accounts')return window.qa.account?[window.qa.account]:[];
+   if(method==='eth_requestAccounts'){
+    if(window.qa.mode==='external')throw {code:-32002,message:"Request of type 'wallet_requestPermissions' already pending for origin http://127.0.0.1:3020. Please wait."};
+    if(window.qa.mode==='reject')throw {code:4001,message:'User rejected'};
+    return new Promise(resolve=>window.qa.approve=()=>{window.qa.account=creator;resolve([creator]);});
+   }
+   throw Error('Unexpected wallet method: '+method);
+  }};
+  window.qa.emit=(event,value)=>{for(const fn of handlers[event]??[])fn(value);};
+  window.ethereum=provider;
+  window.addEventListener('eip6963:requestProvider',()=>window.dispatchEvent(new CustomEvent('eip6963:announceProvider',{detail:{info:{rdns:'io.metamask',name:'MetaMask',uuid:'wallet-regression'},provider}})));
+ },{creator});
+ const page=await context.newPage();page.on('pageerror', e=>console.error('PAGEERROR',e.message));const checks=[];
+ const check=(name,pass)=>{checks.push({name,pass});if(!pass)throw Error(name);};
+ const nav=async path=>{await page.evaluate(path=>{history.pushState({},'',path);window.dispatchEvent(new PopStateEvent('popstate'));},path);await page.waitForTimeout(450);};
+ await page.goto('http://127.0.0.1:3020/sepolia/create');await page.getByRole('button',{name:'5. Kiểm tra và tạo',exact:true}).click();
+ await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).waitFor().catch(async e=>{console.error(await page.locator('body').innerText());throw e;});
+ await page.evaluate(()=>window.qa.mode='external');
+ await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'MetaMask đang có yêu cầu'}).waitFor();
+ check('original pending error translated',!(await page.locator('body').innerText()).includes('wallet_requestPermissions'));
+ await page.getByRole('button',{name:'Đọc lại ví',exact:true}).last().click();await page.waitForTimeout(150);await page.evaluate(()=>window.qa.mode='reject');await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'Bạn đã từ chối'}).waitFor();check('user rejection recoverable',true);
+ await page.evaluate(()=>{window.qa.mode='pending';window.qa.requests=[];});
+ await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).click();
+ await nav('/sepolia/projects/0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38');
+ check('project detail preserves shared pending request',await page.locator('header .topbar-wallet').innerText().then(s=>s.includes('Đang chờ')));
+ await nav('/sepolia/reviewer');await page.getByRole('button',{name:'Kết nối ví Reviewer',exact:true}).click();
+ await nav('/sepolia/dashboard');
+ const dashboardConnect=page.getByRole('button',{name:'Kết nối ví',exact:true}).last();
+ await dashboardConnect.waitFor();await dashboardConnect.evaluate(b=>{b.click();b.click();b.click();});
+ check('route changes and rapid clicks send one request',await page.evaluate(()=>window.qa.requests.filter(m=>m==='eth_requestAccounts').length===1));
+ await page.evaluate(()=>window.qa.approve());await page.waitForTimeout(800);
+ check('late creator approval updates header',await page.locator('header .topbar-wallet').innerText().then(s=>s.includes(creator.slice(0,6))));
+ await page.evaluate(reviewer=>{window.qa.account=reviewer;window.qa.emit('accountsChanged',[reviewer]);},reviewer);await page.waitForTimeout(500);
+ check('Reviewer B account switching updates header',await page.locator('header .topbar-wallet').innerText().then(s=>s.includes(reviewer.slice(0,6))));
+ await nav('/sepolia/create');await page.getByRole('button',{name:'5. Kiểm tra và tạo',exact:true}).click();check('create reflects Reviewer B',await page.locator('body').innerText().then(s=>s.includes(reviewer.slice(0,6))));
+ await page.evaluate(()=>{window.qa.chain='0x1';window.qa.emit('chainChanged','0x1');});await page.waitForTimeout(500);
+ check('wrong network offers switch',await page.getByRole('button',{name:'Yêu cầu provider chuyển sang Sepolia',exact:true}).isVisible());
+ await page.locator('header summary').filter({hasText:'Trạng thái ví'}).click();await page.getByRole('button',{name:'Ngắt kết nối ví',exact:true}).click();await page.waitForTimeout(500);
+ check('local disconnect clears create authorization',await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).isVisible());
+ check('no transaction or signature methods',await page.evaluate(()=>window.qa.requests.every(m=>['eth_chainId','eth_accounts','eth_requestAccounts'].includes(m))));
+ await page.screenshot({path:out+'/create.png',fullPage:true});
+ await page.goto('http://127.0.0.1:3020/sepolia/create');await page.getByRole('button',{name:'5. Kiểm tra và tạo',exact:true}).click();await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).waitFor();
+ check('reload never prompts',await page.evaluate(()=>!window.qa.requests.includes('eth_requestAccounts')));
+ await page.goto('http://127.0.0.1:3020/research');await page.locator('.bi-company-card').first().waitFor();
+ check('research cards use Glass Blue',await page.locator('.bi-company-card').first().evaluate(e=>getComputedStyle(e).backgroundColor.startsWith('rgba(255, 255, 255,')));
+ await page.screenshot({path:out+'/research-1440.png',fullPage:true});await page.setViewportSize({width:375,height:900});await page.screenshot({path:out+'/research-375.png',fullPage:true});
+ check('research mobile has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ fs.writeFileSync(out+'/browser.json',JSON.stringify({checks,walletMethods:'Only eth_chainId, eth_accounts, eth_requestAccounts allowed; asserted before reload',browser:'Chromium with simulated EIP-6963 MetaMask; Coc Coc unavailable',stateChangingTx:0,walletSignatures:0},null,2));
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

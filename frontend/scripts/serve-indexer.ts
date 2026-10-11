@@ -1,4 +1,7 @@
 import {Database} from 'bun:sqlite';
+import type {ReviewerHistoryIdentity} from '../src/blockchain/reviewerHistory';
+import reviewerPin from '../src/blockchain/reviewerHistoryPin.json';
+const reviewerEnabled = process.env.INDEX_REVIEWER_HISTORY === '1';
 import {createServer} from 'node:http';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -17,7 +20,7 @@ if (!Number.isSafeInteger(chainId) || !registry || !isAddress(registry) || !dbPa
 }
 if (metadataDir && chainId !== 31337) throw new Error('Local metadata upload is allowed only for Anvil chain 31337.');
 if (chainId === 11155111) {
-  const path = resolve(import.meta.dirname, '../../contracts/deployments/sepolia/registry-manifest.json');
+  const path = resolve(import.meta.dirname, reviewerEnabled ? './r4-indexer.local.json' : '../../contracts/deployments/sepolia/registry-manifest.json');
   if (!existsSync(path)) throw new Error('Verified Sepolia Registry manifest is missing; do not serve guessed indexer data.');
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as {
     schemaVersion: number; network: string; chainId: number; registry: {address: Address};
@@ -29,7 +32,7 @@ if (chainId === 11155111) {
 }
 if (!existsSync(dbPath)) throw new Error('Indexer database does not exist; run reindex:registry first.');
 const db = new Database(dbPath);
-const store = new IndexStore(db, chainId, registry);
+const store = new IndexStore(db, chainId, registry, reviewerEnabled ? reviewerPin.identity as ReviewerHistoryIdentity : undefined);
 const base = {schemaVersion: INDEX_SCHEMA_VERSION, chainId, registry: registry.toLowerCase()};
 function pageNumber(value: string | null, fallback: number, max: number): number | null {
   if (value === null) return fallback;
@@ -77,6 +80,12 @@ createServer((req, res) => {
   if (start === null || limit === null || limit < 1) return json(res, 400, {error: 'Invalid page'});
   const cursor = store.cursor();
   const common = {...base, indexedBlock: cursor?.block.toString() ?? null};
+  if (url.pathname === '/api/indexer/reviewer-history') {
+    const reviewer = url.searchParams.get('reviewer');
+    if (!reviewer || !isAddress(reviewer)) return json(res,400,{error:'Invalid reviewer'});
+    if (!store.reviewer) return json(res,503,{error:'Reviewer history not configured'});
+    return json(res,200,{...common,indexedBlockHash:cursor?.hash??null,identity:store.reviewer.identity,reviewer:reviewer.toLowerCase(),total:store.reviewer.count(reviewer),history:store.reviewer.forAccount(reviewer,start,limit)});
+  }
   if (url.pathname === '/api/indexer/projects') {
     return json(res, 200, {...common, total: store.projectCount(), projects: store.projectPage(start, limit)});
   }

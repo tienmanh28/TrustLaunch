@@ -1,0 +1,338 @@
+{
+  "sourceHEAD": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "chainId": 11155111,
+  "blockNumber": 11852567,
+  "blockHash": "0x8fc30d1857854a7d9ef80a11e90984698d4c7b5e13462fd74cd01532dd0d95e7",
+  "observedAtUTC": "2026-10-06T01:17:45.775370+00:00",
+  "rpcMethodsAllowlisted": [
+    "eth_call",
+    "eth_chainId",
+    "eth_getBlockByNumber",
+    "eth_getCode",
+    "eth_getProof",
+    "eth_getTransactionByHash",
+    "eth_getTransactionCount",
+    "eth_getTransactionReceipt"
+  ],
+  "blockchainWrites": 0,
+  "contracts": {
+    "ProjectRegistry": {
+      "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+      "classification": "MATCH",
+      "liveRuntimeHash": "0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db",
+      "expectedRuntimeHash": "0x213bafd31ea0cb35bec86755837ee15f1358c6b27814c32fc09f11a58fb577db",
+      "runtimeBytes": 14502,
+      "immutableValues": {
+        "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+      },
+      "immutableReferences": {
+        "3241": [
+          {
+            "start": 338,
+            "length": 32
+          },
+          {
+            "start": 730,
+            "length": 32
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.8.30+commit.73712a01"
+      },
+      "settings": {
+        "remappings": [],
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "compilationTarget": {
+          "src/ProjectRegistry.sol": "ProjectRegistry"
+        },
+        "evmVersion": "prague",
+        "libraries": {}
+      }
+    },
+    "ReviewCoordinator": {
+      "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+      "classification": "MATCH",
+      "liveRuntimeHash": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+      "expectedRuntimeHash": "0xa8f8bd03e4310d2c4952021d187d5444ef104a9abe88b71a0c13757b33515d54",
+      "runtimeBytes": 17875,
+      "immutableValues": {
+        "registry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+        "token": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "staking": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+        "policyHash": "0x32d45fdcb494c383545091d3033e080e43784da4d665edf7310dff2db4b3f6ac"
+      },
+      "immutableReferences": {
+        "3692": [
+          {
+            "start": 831,
+            "length": 32
+          },
+          {
+            "start": 1204,
+            "length": 32
+          },
+          {
+            "start": 10047,
+            "length": 32
+          },
+          {
+            "start": 10081,
+            "length": 32
+          },
+          {
+            "start": 10427,
+            "length": 32
+          },
+          {
+            "start": 10655,
+            "length": 32
+          }
+        ],
+        "3695": [
+          {
+            "start": 1108,
+            "length": 32
+          },
+          {
+            "start": 2731,
+            "length": 32
+          },
+          {
+            "start": 2784,
+            "length": 32
+          },
+          {
+            "start": 2838,
+            "length": 32
+          },
+          {
+            "start": 11062,
+            "length": 32
+          },
+          {
+            "start": 11747,
+            "length": 32
+          },
+          {
+            "start": 11801,
+            "length": 32
+          },
+          {
+            "start": 11854,
+            "length": 32
+          },
+          {
+            "start": 11907,
+            "length": 32
+          },
+          {
+            "start": 11961,
+            "length": 32
+          }
+        ],
+        "3698": [
+          {
+            "start": 683,
+            "length": 32
+          },
+          {
+            "start": 5058,
+            "length": 32
+          },
+          {
+            "start": 5298,
+            "length": 32
+          },
+          {
+            "start": 6291,
+            "length": 32
+          },
+          {
+            "start": 9454,
+            "length": 32
+          },
+          {
+            "start": 9631,
+            "length": 32
+          },
+          {
+            "start": 9743,
+            "length": 32
+          },
+          {
+            "start": 9871,
+            "length": 32
+          },
+          {
+            "start": 14219,
+            "length": 32
+          }
+        ],
+        "3700": [
+          {
+            "start": 474,
+            "length": 32
+          },
+          {
+            "start": 3086,
+            "length": 32
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.8.30+commit.73712a01"
+      },
+      "settings": {
+        "remappings": [],
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "compilationTarget": {
+          "src/ReviewCoordinator.sol": "ReviewCoordinator"
+        },
+        "evmVersion": "prague",
+        "libraries": {}
+      }
+    },
+    "ReviewerStaking": {
+      "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+      "classification": "MATCH",
+      "liveRuntimeHash": "0x5c9c2d974dff6a6060654ce5a6fa4d44c95c4aa636d8613e78d4a02ce3040109",
+      "expectedRuntimeHash": "0x5c9c2d974dff6a6060654ce5a6fa4d44c95c4aa636d8613e78d4a02ce3040109",
+      "runtimeBytes": 5941,
+      "immutableValues": {
+        "token": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "coordinator": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555"
+      },
+      "immutableReferences": {
+        "6540": [
+          {
+            "start": 989,
+            "length": 32
+          },
+          {
+            "start": 4012,
+            "length": 32
+          },
+          {
+            "start": 4065,
+            "length": 32
+          },
+          {
+            "start": 4119,
+            "length": 32
+          },
+          {
+            "start": 4347,
+            "length": 32
+          },
+          {
+            "start": 4401,
+            "length": 32
+          },
+          {
+            "start": 4454,
+            "length": 32
+          },
+          {
+            "start": 4507,
+            "length": 32
+          },
+          {
+            "start": 4561,
+            "length": 32
+          }
+        ],
+        "6542": [
+          {
+            "start": 461,
+            "length": 32
+          },
+          {
+            "start": 1998,
+            "length": 32
+          },
+          {
+            "start": 2706,
+            "length": 32
+          },
+          {
+            "start": 2925,
+            "length": 32
+          },
+          {
+            "start": 3056,
+            "length": 32
+          }
+        ]
+      },
+      "compiler": {
+        "version": "0.8.30+commit.73712a01"
+      },
+      "settings": {
+        "remappings": [],
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "compilationTarget": {
+          "src/ReviewerStaking.sol": "ReviewerStaking"
+        },
+        "evmVersion": "prague",
+        "libraries": {}
+      }
+    },
+    "MockUSDC": {
+      "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+      "classification": "MATCH",
+      "liveRuntimeHash": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "expectedRuntimeHash": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+      "runtimeBytes": 2050,
+      "immutableValues": {},
+      "immutableReferences": {},
+      "compiler": {
+        "version": "0.8.30+commit.73712a01"
+      },
+      "settings": {
+        "remappings": [],
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "compilationTarget": {
+          "src/mocks/MockUSDC.sol": "MockUSDC"
+        },
+        "evmVersion": "prague",
+        "libraries": {}
+      }
+    }
+  },
+  "sourceSHA256": {
+    "contracts/src/MilestoneEscrow.sol": "e0595b358f12101704feb0c439d7d0dd0296d53f72586899f4980fe9678ea3b9",
+    "contracts/src/ProjectRegistry.sol": "8c30a598f7b006e3c9638ba6038f1d92298b5181ee8cb4ee79cb425b96b9c852",
+    "contracts/src/ReviewCoordinator.sol": "adbf2e7dec2cdff27e568a398a3ced99f1e508fb04c6aba5b772bd968b8f6f7d",
+    "contracts/src/ReviewerStaking.sol": "0188d680617d32d5cea27630e4ad03604fe3495f3e052a7e003742784473b809",
+    "contracts/src/interfaces/IERC20.sol": "806961f836ba2a4dbd50e8703e227511e76b51c52335d000a385df4c3a0bfa26",
+    "contracts/src/libraries/ReentrancyGuard.sol": "787ab05f61c1b9994f68e103a20c3438b80e877b62855732da4a68d0d33174f3",
+    "contracts/src/libraries/SafeTransferLib.sol": "c9f4fb624507612f5291b76847fbbd2bc88a5a9aed9bef49089e90d999a93d89",
+    "contracts/src/mocks/MockUSDC.sol": "444c3d21bbffa898160cb95ab956a774b338611aa322e1e28ddb8b22485ca677"
+  },
+  "remediatedEscrowCreationEmbeddedInLiveRegistry": true
+}

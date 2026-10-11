@@ -1,3 +1,5 @@
+import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
+import {WalletAvatar} from '../ui/WalletAvatar';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useWallet } from '../../features/wallet/WalletContext';
@@ -20,7 +22,8 @@ import {
   Menu, 
   X,
   Coins,
-  Check
+  Check,
+  FlaskConical
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -53,8 +56,10 @@ export const Header: React.FC = () => {
         setDropdownOpen(false);
       }
     };
+    const closeOnEscape = (event: KeyboardEvent) => {if (event.key === 'Escape') {setDropdownOpen(false); setMobileMenuOpen(false);}};
+    document.addEventListener('keydown', closeOnEscape);
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {document.removeEventListener('mousedown', handleClickOutside); document.removeEventListener('keydown', closeOnEscape);};
   }, []);
 
   // Close mobile menu on route change
@@ -73,6 +78,8 @@ export const Header: React.FC = () => {
         message: wallet.address
       });
       setTimeout(() => setCopied(false), 2000);
+    } else {
+      addToast({type: 'error', title: 'Chưa sao chép được địa chỉ ví', message: 'Clipboard không khả dụng. Hãy chọn và sao chép địa chỉ đầy đủ.'});
     }
   };
 
@@ -86,7 +93,7 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="app-topbar sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Zone */}
         <div className="flex items-center gap-6">
@@ -99,7 +106,7 @@ export const Header: React.FC = () => {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className={`${isOnchainMode ? 'hidden xl:flex' : 'hidden md:flex'} items-center space-x-1`} aria-label="Điều hướng chính">
+          <nav className={`legacy-desktop-nav ${isOnchainMode ? 'hidden xl:flex' : 'hidden md:flex'} items-center space-x-1`} aria-label="Điều hướng chính">
             {navLinks.map(item => {
               const isActive = item.path === onchainPath
                 ? isOnchainMode : location.pathname === item.path;
@@ -121,30 +128,17 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Action & Wallet Zone */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            to={isOnchainMode ? '/explore' : onchainPath}
-            className={`hidden sm:inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold ${
-              isOnchainMode
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300'
-            }`}
-          >
-            {isOnchainMode ? `${chainId ? chainLabel(chainId) : 'On-chain'} Mode` : 'Demo Mode'}
-          </Link>
-          {/* Faucet Quick Button (Testnet Only) */}
-          {!isOnchainMode && wallet.isConnected && (
-            <button
-              onClick={handleClaimFaucet}
-              title="Nhận 1,000 Mock USDC để test các tính năng"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-800 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900 transition-colors"
-            >
-              <Coins className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Faucet +1K USDC</span>
-            </button>
-          )}
+        <div className="topbar-controls flex items-center gap-2 sm:gap-3">
+          <div className="topbar-network" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Môi trường thử nghiệm</small></div></div>
+          <details className="testnet-tools"><summary aria-label="Công cụ testnet"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
+            <Link to={isOnchainMode ? '/explore' : onchainPath}>{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
+            <Link to="/activity">Hoạt động demo</Link>
+            {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet}>Faucet +1,000 Mock USDC</button>}
+            <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer">Faucet Sepolia ETH ↗</a>
+          </div></details>
 
           {/* Wallet Button */}
+          {isOnchainMode && <OnchainWalletControl/>}
           {!isOnchainMode && (!wallet.isConnected ? (
             <Button
               onClick={connectWallet}
@@ -158,7 +152,7 @@ export const Header: React.FC = () => {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(prev => !prev)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-all ${
+                className={`topbar-wallet flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-all ${
                   wallet.isCorrectNetwork
                     ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
                     : 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300'
@@ -167,6 +161,7 @@ export const Header: React.FC = () => {
                 aria-haspopup="true"
               >
                 <div className="flex items-center gap-1.5">
+                  <WalletAvatar address={wallet.address}/>
                   <span
                     className={`w-2 h-2 rounded-full ${
                       wallet.isCorrectNetwork ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
@@ -181,7 +176,8 @@ export const Header: React.FC = () => {
               {/* Wallet Dropdown Menu */}
               {dropdownOpen && (
                 <div
-                  role="menu"
+                  role="region"
+                  aria-label="Thông tin ví demo"
                   className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
                 >
                   <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
@@ -216,14 +212,14 @@ export const Header: React.FC = () => {
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 dark:text-slate-400">Số dư Mock USDC:</span>
-                      <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <span className="font-sans font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {formatUSDC(wallet.balanceUSDC)} USDC
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-500 dark:text-slate-400">Số dư Sepolia ETH:</span>
-                      <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                      <span className="font-sans tabular-nums tabular-nums text-slate-700 dark:text-slate-300">
                         {wallet.balanceETH} ETH
                       </span>
                     </div>
@@ -248,7 +244,7 @@ export const Header: React.FC = () => {
                         <RefreshCw className="w-4 h-4 text-slate-400" />
                         <span>Mô phỏng đổi mạng</span>
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-slate-400 font-sans tabular-nums">
                         {wallet.isCorrectNetwork ? 'Mainnet' : 'Sepolia'}
                       </span>
                     </button>
@@ -281,7 +277,7 @@ export const Header: React.FC = () => {
           <button
             onClick={() => setMobileMenuOpen(prev => !prev)}
             aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu điều hướng'}
-            className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
+            className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} legacy-menu-toggle p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -313,7 +309,7 @@ export const Header: React.FC = () => {
             <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs px-2 text-slate-500">
                 <span>Số dư ví:</span>
-                <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-sans tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                   {formatUSDC(wallet.balanceUSDC)} Mock USDC
                 </span>
               </div>

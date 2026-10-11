@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "deploymentBlock": "11852524",
+  "throughBlock": "11872695",
+  "claims": [
+    {
+      "tx": "0x862df61c6c83dba8180b998bd49c5e92d5539646e5c068d7c1355502bfd51eb9",
+      "amount": "10000000",
+      "priorWalletCredit": "10000000",
+      "priorCreditSources": [
+        {
+          "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+          "reviewId": "0xb39cadeebf51ec4b823f60b4896bd83410956db994405c4eaa3aca9811496088",
+          "amount": "10000000",
+          "earnedTx": "0xd0bc032c6b155ce6ee70102403335d42638e51b44e05b77d2cf0faa998790424"
+        }
+      ],
+      "eventScope": "wallet",
+      "eventHasProjectId": false,
+      "eventHasReviewId": false
+    }
+  ],
+  "finalReconstructedRewardCredit": "0",
+  "finalLiveRewardCredit": "0",
+  "uniqueD2EconomicSource": true,
+  "limitation": "Supplementary complete-credit-ledger reconciliation proves the sole origin at this checkpoint. RewardPaid and the D3 normalized row still have wallet scope; no project/review field is added or inferred into the claim event."
+}

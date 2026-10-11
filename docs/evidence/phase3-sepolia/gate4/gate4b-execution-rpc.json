@@ -1,0 +1,202 @@
+[
+  {
+    "method": "eth_chainId",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionReceipt",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_getTransactionByHash",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_blockNumber",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  },
+  {
+    "method": "eth_call",
+    "error": null
+  }
+]

@@ -180,13 +180,13 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/60 dark:border-slate-700">
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400">Số dư khả dụng:</span>
-                <p className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <p className="font-sans text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   {formatUSDC(wallet.balanceUSDC)} Mock USDC
                 </p>
               </div>
               <div className="text-right">
                 <span className="text-xs text-slate-500 dark:text-slate-400">Giới hạn đóng góp:</span>
-                <p className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                <p className="font-sans text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   {project.minContributionUSDC} – {project.maxContributionUSDC} USDC
                 </p>
               </div>
@@ -214,8 +214,8 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   value={amountInput}
                   onChange={e => setAmountInput(e.target.value)}
                   placeholder="Nhập số tiền..."
-                  className="font-mono text-base font-semibold pr-16"
-                  rightAddon={<span className="text-xs font-mono text-slate-400 font-bold">USDC</span>}
+                  className="font-sans tabular-nums text-base font-semibold pr-16"
+                  rightAddon={<span className="text-xs font-sans tabular-nums text-slate-400 font-bold">USDC</span>}
                   errorMessage={amountError || undefined}
                 />
               </div>
@@ -353,7 +353,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Giao dịch đang được khai thác on-chain (Pending)
             </h4>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto font-mono">
+            <p className="text-xs text-slate-500 max-w-sm mx-auto font-sans tabular-nums">
               Chờ khối xác nhận trên Sepolia Testnet... Vui lòng không đóng cửa sổ.
             </p>
           </div>

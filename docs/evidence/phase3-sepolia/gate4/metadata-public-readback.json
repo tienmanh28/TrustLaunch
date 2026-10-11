@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "uri": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+  "gateway": "https://gateway.pinata.cloud/ipfs/bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+  "verifiedAt": "2026-10-05T21:58:36.615241+00:00",
+  "verificationStrategy": "Exact raw UTF-8 bytes, SHA-256, Keccak256, and full semantic JSON equality; no transport canonicalization",
+  "bytes": 329,
+  "trailingNewline": false,
+  "byteForByteEqual": true,
+  "sha256": "e1fb1c73f59faba1d4b98c0b5d70b36acc909f92b3f73fcbe70300e951dbed25",
+  "keccak256": "0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9",
+  "jsonParses": true,
+  "semanticJsonEqual": true,
+  "titleMatches": true,
+  "milestonesMatch": true,
+  "slugBinding": "phase3-sepolia-d from fixture; slug absent in canonical JSON",
+  "attempts": [
+    {
+      "url": "https://gateway.pinata.cloud/ipfs/bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "httpStatus": 200
+    }
+  ],
+  "authorizationHeaders": 0
+}

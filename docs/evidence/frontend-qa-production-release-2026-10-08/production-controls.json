@@ -1,0 +1,259 @@
+{
+  "copy": [
+    {
+      "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "label": "project ID",
+      "expected": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "clipboard": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "pasted": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "label": "Creator address",
+      "expected": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "clipboard": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "pasted": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "label": "Escrow address",
+      "expected": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+      "clipboard": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+      "pasted": "0x07A301D4337da801B9FefC8f5c3249b009EcFdaB",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "label": "metadata URI",
+      "expected": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "clipboard": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "pasted": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "label": "project ID",
+      "expected": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "clipboard": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "pasted": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "label": "Creator address",
+      "expected": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "clipboard": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "pasted": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "label": "Escrow address",
+      "expected": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+      "clipboard": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+      "pasted": "0x4358D56F29aEDb5Ddb630669D830594E16d54F51",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "label": "metadata URI",
+      "expected": "ipfs://bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "clipboard": "ipfs://bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "pasted": "ipfs://bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "label": "project ID",
+      "expected": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "clipboard": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "pasted": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "label": "Creator address",
+      "expected": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "clipboard": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "pasted": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "label": "Escrow address",
+      "expected": "0xD586d3eE4DeC178798f142A7f902121E3a6A933e",
+      "clipboard": "0xD586d3eE4DeC178798f142A7f902121E3a6A933e",
+      "pasted": "0xD586d3eE4DeC178798f142A7f902121E3a6A933e",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "label": "metadata URI",
+      "expected": "ipfs://bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "clipboard": "ipfs://bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "pasted": "ipfs://bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "label": "project ID",
+      "expected": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "clipboard": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "pasted": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "label": "Creator address",
+      "expected": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "clipboard": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "pasted": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "label": "Escrow address",
+      "expected": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+      "clipboard": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+      "pasted": "0x1bf4F397d1f2031F8b59c9F8DCE7EAf43f578848",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "label": "metadata URI",
+      "expected": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "clipboard": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "pasted": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "label": "project ID",
+      "expected": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "clipboard": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "pasted": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "label": "Creator address",
+      "expected": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "clipboard": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "pasted": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "label": "Escrow address",
+      "expected": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "clipboard": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "pasted": "0xbAbc80760486Bd170580Cedb21E36883d338ee43",
+      "visibleSuccess": true,
+      "pass": true
+    },
+    {
+      "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "label": "metadata URI",
+      "expected": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "clipboard": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "pasted": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "visibleSuccess": true,
+      "pass": true
+    }
+  ],
+  "metadata": [
+    {
+      "projectId": "0x75610bab15b1cb674db46812973d520769b32995a4bde920a2c5e0de1d65730b",
+      "canonical": "ipfs://bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "href": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "result": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihmzvxabqu5mfv2xz32mrpfu644famalzfiebuej6oigrmegcgkt4",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "projectId": "0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435",
+      "canonical": "ipfs://bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "href": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "result": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreiayzkcpz75hzqjzqs75h6auhnbfjflhg4uhcq6mkroy4en3zy3iri",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "projectId": "0x5ead486c337716875454c01ea54a38001972f35f3804636ea260ccb4c9e964d4",
+      "canonical": "ipfs://bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "href": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "result": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreiesjmodcchopidpmpvnyljszzczmljilj7ioptjgo5d5lux4qt2qu",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "projectId": "0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9",
+      "canonical": "ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "href": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "result": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "projectId": "0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38",
+      "canonical": "ipfs://bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "href": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "result": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "secure production Clipboard API available",
+      "pass": true
+    },
+    {
+      "name": "independent technical details",
+      "pass": true
+    },
+    {
+      "name": "modal opens",
+      "pass": true
+    },
+    {
+      "name": "focus trapped",
+      "pass": true
+    },
+    {
+      "name": "Escape closes",
+      "pass": true
+    },
+    {
+      "name": "How It Works anchor",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "forbidden": [],
+  "transactions": 0,
+  "signatures": 0
+}

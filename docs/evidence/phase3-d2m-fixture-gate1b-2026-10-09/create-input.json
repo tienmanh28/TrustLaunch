@@ -1,0 +1,30 @@
+{
+  "status": "PUBLISHED METADATA VERIFIED; UNSIGNED; NOT SUBMITTED",
+  "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "assignedReviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+  "chainId": 11155111,
+  "target": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+  "nativeValue": "0",
+  "input": {
+    "slug": "phase3-d2m-timeout-20261009",
+    "reviewer": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+    "fundingGoal": "1",
+    "fundingDeadline": "1791581604",
+    "reviewPeriod": "172800",
+    "retryPeriod": "172800",
+    "milestones": [
+      {
+        "allocation": "1",
+        "submissionDeadline": "1791668004",
+        "criteriaHash": "0x83e8f613851e9d8369172454128ac7a4b9cf7edb096abdfe47d7a57feaa3a09f"
+      }
+    ],
+    "metadataHash": "0xfdf15277e366fc7ba5ee1f14f102876fdff94bead862dc465080da65f4a823cd",
+    "metadataURI": "ipfs://bafkreifee53w2moatevyx5bdvlv2e2giicukxetkonrvkbruqkmm4uxima"
+  },
+  "preparedInputPreserved": true,
+  "metadataURIChanged": false,
+  "budgetRaw": "20000000",
+  "requiredStakeRaw": "100000000",
+  "topUpRaw": "10000000"
+}

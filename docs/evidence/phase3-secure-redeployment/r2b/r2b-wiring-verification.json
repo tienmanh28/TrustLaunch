@@ -1,0 +1,63 @@
+{
+  "sourceHEAD": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "sourceWiringVerified": true,
+  "HIGH1SourceCompatible": true,
+  "dependencyGraph": "canonical MockUSDC <- NEW Registry <- NEW ReviewCoordinator -> constructor-created ReviewerStaking",
+  "constructor": "constructor(ProjectRegistry registry_) / ABI constructor(address)",
+  "constructorArgs": [
+    "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547"
+  ],
+  "tokenDerivation": "registry_.fundingToken() = canonical MockUSDC; no separate token constructor argument",
+  "childCreation": "new ReviewerStaking(token, address(this)); exactly one CREATE; child does not create other contracts",
+  "childConstructor": "constructor(IERC20 token_, address coordinator_) / ABI constructor(address,address)",
+  "childController": "immutable coordinator; onlyCoordinator protects lock and settleLock; no owner/admin role",
+  "childPrediction": "CREATE(Coordinator, nonce 1), EIP-161 initial created-account nonce; not EOA nonce + 1",
+  "noCircularDependency": "Registry constructor needs only token; Coordinator constructor needs existing Registry; Staking permits its Coordinator to be under construction; escrow created later after Coordinator has runtime code",
+  "identityChecks": "registerProject uses bound Registry getProject + reverse projectIdByEscrow, then escrow creator/reviewer/token; arbitrary or foreign escrows cannot be acknowledged",
+  "acknowledgement": "Coordinator sets isEnrolledEscrow[identity.escrow] only after exact budget transfer succeeds; escrow reads reviewer.isEnrolledEscrow(address(this)) during activateProject; no callback acknowledgement",
+  "activation": "Full funding is checked first; unenrolled Phase 3 escrow fails closed with EnrollmentRequired; enrolled fully funded escrow can activate",
+  "escrowConstructorBinding": "reviewer.registry must equal Registry factory msg.sender and reviewer.token must equal fundingToken; enrollmentRegistry immutable captures Registry",
+  "legacyIsolation": "No historical address in constructor; new Coordinator reads only NEW Registry; old bytecode/storage/projects unmodified",
+  "regressionTests": {
+    "passed": 129,
+    "failed": 0,
+    "evidence": "regression-tests.txt",
+    "HIGH1Cases": [
+      "testAtomicRegistrationFailureAndActivationRequiresEnrollment",
+      "testEnrollmentAndFundingRemainSeparateFromActivation",
+      "testThirdPartyCannotAcknowledgeEnrollment",
+      "testForeignReverseBindingRejected",
+      "testLegacyEOAActivationNeedsNoEnrollment",
+      "testPolicyHashAndChildBinding"
+    ]
+  },
+  "economics": {
+    "constructorSuppliedEconomics": [],
+    "stakingSolidityConstants": {
+      "MINIMUM_STAKE": 100000000,
+      "BOND_PER_REVIEW": 100000000,
+      "INACTIVITY_SLASH": 10000000,
+      "WITHDRAWAL_DELAY": 172800,
+      "MAX_CONCURRENT_REVIEWS": 4
+    },
+    "coordinatorSolidityConstants": {
+      "REWARD_PER_REVIEW": 10000000,
+      "ACCEPTANCE_TIMEOUT": 86400,
+      "MINIMUM_REVIEW_TIME": 86400,
+      "REVIEW_PERIOD": 172800,
+      "RETRY_PERIOD": 172800
+    },
+    "perProjectTerms": "Registry/escrow take reviewPeriod and retryPeriod per project; Coordinator enrollment requires both = 172800, milestoneCount > 0; budget = 2 * milestoneCount * 10000000",
+    "maximumAttempts": "Escrow state machine permits rejectionCount 1 retry, second rejection/timeout terminal; no constructor argument or MAX_ATTEMPTS constant",
+    "deadlineSemantics": "Decision <= deadline; timeout > deadline; acceptBy capped at min(now + 86400, reviewDeadline - 86400)",
+    "tokenDecimals": 6
+  },
+  "limitations": "Coordinator _identity does not independently compare escrow enrollmentRegistry; accepted escrow provenance comes from the immutable trusted NEW Registry factory and exact verified Registry runtime.",
+  "newRegistryRuntimeVerified": true,
+  "wiringVerified": true,
+  "HIGH1CompatibilityVerified": true,
+  "economicsSourceVerified": true,
+  "constructorSimulationPassed": true,
+  "coordinatorRuntimeVerifiedByEthCall": true,
+  "childRuntimeDirectlyTraced": false
+}

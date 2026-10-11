@@ -1,16 +1,27 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import {GuidedModeProvider, ModeToggle, Onboarding} from '../../features/guided/GuidedMode';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
+import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
+import { RouteScrollReset } from './RouteScrollReset';
+import { RoutePageTitle } from './RoutePageTitle';
 
 export const AppLayout: React.FC = () => {
+  const {pathname} = useLocation();
+  const demo = ['/explore', '/create', '/dashboard', '/activity'].includes(pathname)
+    || pathname.startsWith('/projects/') || pathname.startsWith('/founder/projects/');
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-teal-600 selection:text-white transition-colors">
+    <GuidedModeProvider><div className="app-shell min-h-screen flex flex-col font-sans">
+      <RouteScrollReset />
+      <RoutePageTitle />
+      <Sidebar />
       <Header />
-      <main className="flex-1">
-        <Outlet />
+      <main className="workspace flex-1">
+        {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
+        <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${pathname === '/' ? 'home-preference' : ''}`}><ModeToggle/>{pathname === '/' && <Onboarding portalTarget="home-onboarding-slot"/>}</div><Outlet />
       </main>
       <Footer />
-    </div>
+    </div></GuidedModeProvider>
   );
 };

@@ -13,7 +13,7 @@ import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
 import {chainForId, type OnchainConfig} from './config';
 import {eventRange, type OnchainEventPage} from './eventHistory';
 import {runTransaction} from './transactions';
-import {inspectProvider, watchProviderChanges, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
+import {inspectProvider, sessionWalletTransport, watchProviderChanges, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
 import {reconnectWallet, type WalletReconnectOptions} from './walletReconnect';
 import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
 
@@ -289,23 +289,23 @@ export class SepoliaGateway {
   }
 
   async execute(account: Address, action: ContractAction, onUpdate: (update: TransactionUpdate) => void) {
-    await this.assertRpcChain();
     const selected = this.selectedWallet;
     if (!selected) throw new Error('Chưa xác minh provider. Hãy Đọc lại từ chain trước khi ký.');
-    const current = await selectWalletProvider(this.config.chainId, selected);
-    if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi; Đọc lại từ chain trước khi ký.');
-    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: custom(selected.provider)});
+    const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: sessionWalletTransport(selected.provider, () => !invalidated)});
     let invalidated = false;
-    const unwatch = action.kind === 'activate' ? watchProviderChanges(selected.provider, () => {invalidated = true;}) : () => {};
+    const unwatch = watchProviderChanges(selected.provider, () => {invalidated = true;});
     const verifySigner = async () => {
-      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
+      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
       const diagnostic = await inspectProvider(selected, this.config.chainId);
-      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
+      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
       if (diagnostic.detectedChainId !== this.config.chainId || diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
         throw new Error(`Provider/account không khớp: cần ${account} trên chain ${this.config.chainId}, nhận ${diagnostic.account ?? 'không có account'} trên ${diagnostic.detectedChainId}. Không gửi transaction.`);
       }
     };
     try {
+      await this.assertRpcChain();
+      const current = await selectWalletProvider(this.config.chainId, selected);
+      if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi; Đọc lại từ chain trước khi ký.');
       await verifySigner();
       return await runTransaction({
         expectedChainId: this.config.chainId,
@@ -327,7 +327,7 @@ export class SepoliaGateway {
           } as never);
           await verifySigner();
           if (activation && (await this.publicClient.getBlock({blockNumber: activation.blockNumber})).hash !== activation.blockHash) throw new Error('Snapshot kích hoạt thay đổi; đọc lại chain.');
-          if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại kích hoạt.');
+          if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
           return wallet.writeContract({...simulation.request, account} as never);
         },
         waitForReceipt: hash => this.publicClient.waitForTransactionReceipt({hash}),

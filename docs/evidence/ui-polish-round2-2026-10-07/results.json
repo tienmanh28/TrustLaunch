@@ -1,0 +1,548 @@
+{
+  "results": [
+    {
+      "width": 1920,
+      "name": "home",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 394
+    },
+    {
+      "width": 1920,
+      "name": "explore",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1920,
+      "name": "live-explore",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1920,
+      "name": "reviewer",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1920,
+      "name": "activity",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1920,
+      "name": "create",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1920,
+      "name": "d2",
+      "overflow": {
+        "width": 1920,
+        "scroll": 1920
+      },
+      "errors": [],
+      "footerHeight": 108,
+      "projectTitle": "Dự án #5f7382 · Sepolia"
+    },
+    {
+      "width": 1920,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "width": 1440,
+      "name": "home",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 410
+    },
+    {
+      "width": 1440,
+      "name": "explore",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1440,
+      "name": "live-explore",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1440,
+      "name": "reviewer",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1440,
+      "name": "activity",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1440,
+      "name": "create",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1440,
+      "name": "d2",
+      "overflow": {
+        "width": 1440,
+        "scroll": 1440
+      },
+      "errors": [],
+      "footerHeight": 108,
+      "projectTitle": "Project D2 — Remediated Phase 3 Acceptance · Sepolia"
+    },
+    {
+      "width": 1440,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "width": 1024,
+      "name": "home",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 475
+    },
+    {
+      "width": 1024,
+      "name": "explore",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1024,
+      "name": "live-explore",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1024,
+      "name": "reviewer",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1024,
+      "name": "activity",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1024,
+      "name": "create",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 1024,
+      "name": "d2",
+      "overflow": {
+        "width": 1024,
+        "scroll": 1024
+      },
+      "errors": [],
+      "footerHeight": 108,
+      "projectTitle": "Dự án #5f7382 · Sepolia"
+    },
+    {
+      "width": 1024,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "width": 768,
+      "name": "home",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 475
+    },
+    {
+      "width": 768,
+      "name": "explore",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 768,
+      "name": "live-explore",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 768,
+      "name": "reviewer",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 768,
+      "name": "activity",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 768,
+      "name": "create",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108
+    },
+    {
+      "width": 768,
+      "name": "d2",
+      "overflow": {
+        "width": 768,
+        "scroll": 768
+      },
+      "errors": [],
+      "footerHeight": 108,
+      "projectTitle": "Dự án #5f7382 · Sepolia"
+    },
+    {
+      "width": 768,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "width": 430,
+      "name": "home",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 900
+    },
+    {
+      "width": 430,
+      "name": "explore",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144
+    },
+    {
+      "width": 430,
+      "name": "live-explore",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144
+    },
+    {
+      "width": 430,
+      "name": "reviewer",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144
+    },
+    {
+      "width": 430,
+      "name": "activity",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144
+    },
+    {
+      "width": 430,
+      "name": "create",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144
+    },
+    {
+      "width": 430,
+      "name": "d2",
+      "overflow": {
+        "width": 430,
+        "scroll": 430
+      },
+      "errors": [],
+      "footerHeight": 144,
+      "projectTitle": "Dự án #5f7382 · Sepolia"
+    },
+    {
+      "width": 430,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "width": 375,
+      "name": "home",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 936
+    },
+    {
+      "width": 375,
+      "name": "explore",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174
+    },
+    {
+      "width": 375,
+      "name": "live-explore",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174
+    },
+    {
+      "width": 375,
+      "name": "reviewer",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174
+    },
+    {
+      "width": 375,
+      "name": "activity",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174
+    },
+    {
+      "width": 375,
+      "name": "create",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174
+    },
+    {
+      "width": 375,
+      "name": "d2",
+      "overflow": {
+        "width": 375,
+        "scroll": 375
+      },
+      "errors": [],
+      "footerHeight": 174,
+      "projectTitle": "Project D2 — Remediated Phase 3 Acceptance · Sepolia"
+    },
+    {
+      "width": 375,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    },
+    {
+      "name": "drawer",
+      "navigates": true
+    },
+    {
+      "width": 320,
+      "name": "home",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 952
+    },
+    {
+      "width": 320,
+      "name": "explore",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191
+    },
+    {
+      "width": 320,
+      "name": "live-explore",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191
+    },
+    {
+      "width": 320,
+      "name": "reviewer",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191
+    },
+    {
+      "width": 320,
+      "name": "activity",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191
+    },
+    {
+      "width": 320,
+      "name": "create",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191
+    },
+    {
+      "width": 320,
+      "name": "d2",
+      "overflow": {
+        "width": 320,
+        "scroll": 320
+      },
+      "errors": [],
+      "footerHeight": 191,
+      "projectTitle": "Dự án #5f7382 · Sepolia"
+    },
+    {
+      "width": 320,
+      "name": "d2-evidence",
+      "evidenceCards": 1,
+      "readOnlyDisabled": true
+    }
+  ],
+  "reviewer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270"
+}

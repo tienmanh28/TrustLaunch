@@ -34,3 +34,16 @@ describe('read-only session cache isolation', () => {
     expect(readCachedProject(registry, `0x${'b'.repeat(64)}`)).toBeUndefined();
   });
 });
+
+it('never restores wallet metrics from the project-global cache, including legacy entries', () => {
+  const privateSnapshot = {...snapshot, account: `0x${'a'.repeat(40)}` as const,
+    accountAllowance: 900n, accountTokenBalance: 700n, accountContribution: 10n, accountRefundClaimed: true};
+  writeCachedSnapshot(config, privateSnapshot);
+  const key = sessionStorage.key(0)!;
+  // A previously serialized accountful snapshot must also be sanitized on read.
+  sessionStorage.setItem(key, JSON.stringify(privateSnapshot, (_, item) => typeof item === 'bigint' ? {__bigint: item.toString()} : item));
+  expect(readCachedSnapshot(config)).toMatchObject({account: undefined, accountAllowance: 0n,
+    accountTokenBalance: 0n, accountContribution: 0n, accountRefundClaimed: false, totalContributed: 10n});
+  writeCachedSnapshot(config, privateSnapshot);
+  expect(sessionStorage.getItem(key)).not.toContain(privateSnapshot.account);
+});

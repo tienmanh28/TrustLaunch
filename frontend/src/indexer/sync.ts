@@ -7,6 +7,7 @@ export interface IndexSource {
   blockHash(block: bigint): Promise<Hex>;
   registryEvents(from: bigint, to: bigint): Promise<ChainLog[]>;
   escrowEvents(addresses: Address[], from: bigint, to: bigint): Promise<ChainLog[]>;
+  reviewerEvents?(from: bigint, to: bigint): Promise<ChainLog[]>;
 }
 
 export async function syncIndex(store: IndexStore, source: IndexSource, deploymentBlock: bigint): Promise<{head: bigint; indexedBlock: bigint | null}> {
@@ -26,7 +27,10 @@ export async function syncIndex(store: IndexStore, source: IndexSource, deployme
       known.add(event.args.escrow.toLowerCase());
     }
     const escrowLogs = known.size ? await source.escrowEvents([...known] as Address[], next, end) : [];
-    const logs = [...created, ...escrowLogs].sort((a, b) =>
+    if (store.reviewer && !source.reviewerEvents) throw new Error('Reviewer-enabled indexer requires reviewer event source');
+    const reviewerLogs = store.reviewer ? await source.reviewerEvents!(next, end) : [];
+    if (store.reviewer && reviewerLogs.some(l => ![store.reviewer!.identity.coordinator, store.reviewer!.identity.staking].some(a => a.toLowerCase() === l.address.toLowerCase()))) throw new Error('Foreign reviewer source address');
+    const logs = [...created, ...escrowLogs, ...reviewerLogs].sort((a, b) =>
       a.blockNumber! < b.blockNumber! ? -1 : a.blockNumber! > b.blockNumber! ? 1 : a.logIndex! - b.logIndex!);
     const hashes = new Map<string, Hex>();
     for (const log of logs) {

@@ -1,5 +1,9 @@
+import {DemoEconomics} from '../../features/intelligence/DemoEconomics';
+import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
+import {resourceLink} from '../../utils/resourceLink';
+import {ProjectVisual} from '../../components/ui/ProjectVisual';
 import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
 import { useWallet } from '../../features/wallet/WalletContext';
 import { useToast } from '../../components/feedback/ToastContext';
@@ -40,21 +44,23 @@ export const ProjectDetailPage: React.FC = () => {
   const { addToast } = useToast();
 
   const project = getProjectById(projectId || '');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = ['overview','milestones','documents','voting','activity','economics'].includes(searchParams.get('tab') ?? '') ? searchParams.get('tab')! : 'overview';
+  const setActiveTab = (tab: string) => {const next = new URLSearchParams(searchParams); next.set('tab', tab); setSearchParams(next, {replace:true});};
   const [isContributeModalOpen, setIsContributeModalOpen] = useState(false);
   const [copiedContract, setCopiedContract] = useState(false);
 
   if (!project) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
           Không tìm thấy dự án
-        </h2>
+        </h1>
         <p className="text-sm text-slate-500">
-          Chiến dịch bạn đang tìm kiếm không tồn tại trên mạng Sepolia Testnet.
+          Không có dự án demo khớp với mã này. Dự án Registry nằm trong danh sách on-chain.
         </p>
         <Link to="/explore">
-          <Button variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />}>
+          <Button as="span" variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />}>
             Quay lại danh sách chiến dịch
           </Button>
         </Link>
@@ -75,11 +81,14 @@ export const ProjectDetailPage: React.FC = () => {
         message: project.contractAddress
       });
       setTimeout(() => setCopiedContract(false), 2000);
+    } else {
+      addToast({type: 'error', title: 'Chưa sao chép được địa chỉ contract', message: 'Clipboard không khả dụng. Hãy chọn giá trị đầy đủ để sao chép.'});
     }
   };
 
   const tabsList = [
     { id: 'overview', label: 'Tổng quan' },
+    { id: 'economics', label: 'Kinh tế & Tác động' },
     { id: 'milestones', label: 'Milestones', count: project.milestones.length },
     { id: 'documents', label: 'Tài liệu & Pháp lý', count: project.documents.length },
     { id: 'voting', label: 'Biểu quyết', count: project.milestones.filter(m => m.status === 'VOTING').length },
@@ -103,12 +112,7 @@ export const ProjectDetailPage: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
         {/* Banner image */}
         <div className="relative aspect-21/9 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden max-h-[300px]">
-          <img
-            src={project.bannerUrl}
-            alt={project.title}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+          <ProjectVisual id={project.id} state={project.status} category={project.category}/>
           <div className="absolute top-4 right-4 shadow-sm">
             <StatusBadge status={project.status} size="md" />
           </div>
@@ -150,7 +154,7 @@ export const ProjectDetailPage: React.FC = () => {
               </Button>
 
               <Link to={`/founder/projects/${project.id}`}>
-                <Button variant="outline" size="lg">
+                <Button as="span" variant="outline" size="lg">
                   Founder Portal
                 </Button>
               </Link>
@@ -172,39 +176,25 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 {copiedContract ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
-              <a
-                href={getExplorerUrl(project.contractAddress, 'address')}
-                target="_blank"
-                rel="noreferrer"
-                className="p-1 text-slate-400 hover:text-teal-600 rounded inline-flex items-center gap-0.5"
-                title="Demo address — không có explorer transaction"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              <span className="text-xs text-slate-500">Địa chỉ demo</span>
             </div>
 
             <div className="flex items-center gap-4">
               {project.websiteUrl && (
-                <a
-                  href={project.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                <DemoResourceLink href={project.websiteUrl}
                   className="flex items-center gap-1 hover:text-teal-600 transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
                   <span>Website dự án</span>
-                </a>
+                </DemoResourceLink>
               )}
               {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                <DemoResourceLink href={project.githubUrl}
                   className="flex items-center gap-1 hover:text-teal-600 transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
                   <span>GitHub Repository</span>
-                </a>
+                </DemoResourceLink>
               )}
             </div>
           </div>
@@ -216,7 +206,7 @@ export const ProjectDetailPage: React.FC = () => {
         {/* Raised vs Goal */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Đã huy động / Mục tiêu</span>
-          <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="font-sans text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {formatUSDC(project.totalRaisedUSDC)}{' '}
             <span className="text-xs text-slate-400 font-normal">/ {formatUSDC(project.fundingGoalUSDC)} USDC</span>
           </p>
@@ -228,7 +218,7 @@ export const ProjectDetailPage: React.FC = () => {
         {/* Released to Founder */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tiền đã giải ngân</span>
-          <p className="font-mono text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <p className="font-sans text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatUSDC(project.totalReleasedUSDC)} USDC
           </p>
           <span className="text-[11px] text-slate-400">
@@ -239,7 +229,7 @@ export const ProjectDetailPage: React.FC = () => {
         {/* Remaining in Escrow */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Còn khóa trong Escrow</span>
-          <p className="font-mono text-xl font-bold tabular-nums text-teal-700 dark:text-teal-300">
+          <p className="font-sans text-xl font-bold tabular-nums text-teal-700 dark:text-teal-300">
             {formatUSDC(project.escrowBalanceUSDC)} USDC
           </p>
           <span className="text-[11px] text-slate-400">
@@ -250,7 +240,7 @@ export const ProjectDetailPage: React.FC = () => {
         {/* Contributors & Deadline */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tham gia & Thời hạn</span>
-          <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="font-sans text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {project.contributorsCount} người góp
           </p>
           <span className="text-[11px] text-slate-400">
@@ -292,6 +282,8 @@ export const ProjectDetailPage: React.FC = () => {
           onChange={setActiveTab}
         />
 
+        {activeTab === 'economics' && <DemoEconomics project={project} />}
+
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -329,23 +321,23 @@ export const ProjectDetailPage: React.FC = () => {
                 <div className="space-y-3 text-xs text-slate-600 dark:text-slate-400">
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span>Token đóng góp:</span>
-                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">Mock USDC</span>
+                    <span className="font-sans tabular-nums font-semibold text-slate-900 dark:text-slate-100">Mock USDC</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span>Ngày khởi tạo:</span>
-                    <span className="font-mono">{project.startDate}</span>
+                    <span className="font-sans tabular-nums">{project.startDate}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span>Hạn kết thúc:</span>
-                    <span className="font-mono">{project.endDate}</span>
+                    <span className="font-sans tabular-nums">{project.endDate}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span>Mức góp tối thiểu:</span>
-                    <span className="font-mono font-semibold">{project.minContributionUSDC} USDC</span>
+                    <span className="font-sans tabular-nums font-semibold">{project.minContributionUSDC} USDC</span>
                   </div>
                   <div className="flex justify-between py-1">
                     <span>Mức góp tối đa:</span>
-                    <span className="font-mono font-semibold">{project.maxContributionUSDC} USDC</span>
+                    <span className="font-sans tabular-nums font-semibold">{project.maxContributionUSDC} USDC</span>
                   </div>
                 </div>
 
@@ -388,11 +380,11 @@ export const ProjectDetailPage: React.FC = () => {
                         <p className="text-xs text-slate-400 mt-0.5">{doc.fileSize} · Cập nhật: {doc.updatedAt}</p>
                       </div>
                     </div>
-                    <a href={doc.url} target="_blank" rel="noreferrer">
-                      <Button variant="subtle" size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
+                    {resourceLink(doc.url) ? <a href={resourceLink(doc.url)} target="_blank" rel="noreferrer">
+                      <Button as="span" variant="subtle" size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
                         Xem PDF
                       </Button>
-                    </a>
+                    </a> : <span className="text-xs text-slate-500">Tài liệu demo · chưa có PDF</span>}
                   </div>
                 ))}
               </div>
@@ -422,24 +414,19 @@ export const ProjectDetailPage: React.FC = () => {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">{act.titleVi}</span>
-                      <span className="text-[11px] bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded font-mono">
+                      <span className="text-[11px] bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded font-sans tabular-nums">
                         {act.status}
                       </span>
                     </div>
                     <p className="text-slate-500">{act.description}</p>
                   </div>
 
-                  <div className="flex sm:flex-col sm:items-end justify-between text-[11px] text-slate-400 font-mono">
+                  <div className="flex sm:flex-col sm:items-end justify-between text-[11px] text-slate-400 font-sans tabular-nums">
                     <span>{act.timestamp}</span>
-                    <a
-                      href={getExplorerUrl(act.txHash, 'tx')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-teal-600 hover:underline flex items-center gap-0.5"
-                    >
+                    <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
                       <span>Demo Tx: {act.txHash.slice(0, 8)}...</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                      
+                    </span>
                   </div>
                 </div>
               ))}

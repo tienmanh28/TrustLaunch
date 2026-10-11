@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "path": "/historical/reviewer-sepolia-v1.json",
+  "digest": "0x302fe2604c2f35e7a03b0ad0e2546655f6c46b113d1a2334850763266c46c9f2",
+  "identity": {
+    "chainId": 11155111,
+    "registry": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547",
+    "coordinator": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555",
+    "staking": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318",
+    "token": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+    "deploymentBlock": "11852524",
+    "policyHash": "0x32d45fdcb494c383545091d3033e080e43784da4d665edf7310dff2db4b3f6ac",
+    "rewardPerReview": "10000000"
+  }
+}

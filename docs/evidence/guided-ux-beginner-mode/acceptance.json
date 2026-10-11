@@ -1,0 +1,17 @@
+{
+  "overall": "PASS (local)",
+  "frontend": 677,
+  "indexer": 25,
+  "typescript": "PASS",
+  "lint": "PASS",
+  "build": "PASS",
+  "browserCombinations": 24,
+  "javascriptErrors": 0,
+  "expandedPreviewOverflow": false,
+  "D2MMutated": false,
+  "transactions": 0,
+  "walletSignatures": 0,
+  "contractChanges": 0,
+  "deployments": 0,
+  "pushes": 0
+}

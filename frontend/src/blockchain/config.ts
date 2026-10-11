@@ -1,3 +1,4 @@
+import canonicalDeployment from './phase3Deployment.json';
 import registryManifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
 import phase1Manifest from '../../../contracts/deployments/sepolia/manifest.json';
 import {getAddress, isAddress, type Address} from 'viem';
@@ -38,6 +39,7 @@ export interface RegistryConfig {
   registryAddress: Address;
   registryDeploymentBlock: bigint;
   mockUSDCAddress: Address;
+  readOnly?: boolean;
 }
 
 export function escrowConfigForProject(registry: RegistryConfig, escrowAddress: Address): OnchainConfig {
@@ -53,10 +55,13 @@ export function escrowConfigForProject(registry: RegistryConfig, escrowAddress: 
 
 export function readRegistryConfig(): RegistryConfig | null {
   const chainId = configuredChainId();
-  const registry = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_ADDRESS?.trim() : registryManifest.registry.address;
-  const deploymentBlock = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK?.trim() : String(registryManifest.registry.blockNumber);
-  const token = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim() : registryManifest.fundingToken;
+  const registry = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_ADDRESS?.trim() : canonicalDeployment.registry.address;
+  const deploymentBlock = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK?.trim() : String(canonicalDeployment.registry.blockNumber);
+  const token = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim() : canonicalDeployment.fundingToken;
   if (!chainId || !isAddress(registry ?? '') || !isAddress(token ?? '') || !/^\d+$/.test(deploymentBlock ?? '')) return null;
+  if (import.meta.env.DEV && chainId === SEPOLIA_CHAIN_ID
+    && (getAddress(registry!) !== REMEDIATED_STACK.registry || getAddress(token!) !== REMEDIATED_STACK.token
+      || BigInt(deploymentBlock!) !== BigInt(canonicalDeployment.registry.blockNumber))) return null;
   return {
     chainId,
     rpcUrl: import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined : undefined,
@@ -96,15 +101,38 @@ export interface ReviewerConfig extends RegistryConfig {
   coordinatorDeploymentBlock?: bigint;
 }
 
-// No Phase 3 deployment manifest exists yet. Explicit build configuration is required
-// in every mode; Phase 2 manifests and historical projects are never repurposed.
+// Production uses one verified post-HIGH-1 deployment; environment overrides are local only.
 export function readReviewerConfig(): ReviewerConfig | null {
   const registry = readRegistryConfig();
-  const staking = import.meta.env.VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?.trim();
-  const coordinator = import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?.trim();
-  const block = import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?.trim();
+  const staking = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?.trim() : canonicalDeployment.reviewerStaking.address;
+  const coordinator = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?.trim() : canonicalDeployment.reviewCoordinator.address;
+  const block = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?.trim() : String(canonicalDeployment.reviewCoordinator.blockNumber);
   if (!registry || !isAddress(staking ?? '') || !isAddress(coordinator ?? '')
     || /^0x0{40}$/i.test(staking!) || /^0x0{40}$/i.test(coordinator!)) return null;
   if (block && (!/^\d+$/.test(block) || BigInt(block) < registry.registryDeploymentBlock)) return null;
+  if (registry.chainId === SEPOLIA_CHAIN_ID
+    && (import.meta.env.DEV || getAddress(coordinator!) === REMEDIATED_STACK.coordinator || getAddress(staking!) === REMEDIATED_STACK.staking)
+    && (registry.registryAddress !== REMEDIATED_STACK.registry || getAddress(staking!) !== REMEDIATED_STACK.staking || getAddress(coordinator!) !== REMEDIATED_STACK.coordinator
+      || block !== String(canonicalDeployment.reviewCoordinator.blockNumber))) return null;
   return {...registry, stakingAddress: getAddress(staking!), coordinatorAddress: getAddress(coordinator!), coordinatorDeploymentBlock: block ? BigInt(block) : undefined};
+}
+
+// Shared with local migration guards and production transaction preparation.
+export const REMEDIATED_STACK = {
+  registry: getAddress(canonicalDeployment.registry.address),
+  coordinator: getAddress(canonicalDeployment.reviewCoordinator.address),
+  staking: getAddress(canonicalDeployment.reviewerStaking.address),
+  token: getAddress(canonicalDeployment.fundingToken),
+} as const;
+export const HISTORICAL_PROJECT_D = '0x6d1f81fc6f445188a2e11c40c21d7d48bf24d7a840b3ef77661b4ce2fcea1da9';
+export function readLegacyRegistryConfig(): RegistryConfig | null {
+  if (configuredChainId() !== SEPOLIA_CHAIN_ID) return null;
+  return {chainId: SEPOLIA_CHAIN_ID,
+    rpcUrl: import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined : undefined,
+    registryAddress: getAddress(registryManifest.registry.address),
+    registryDeploymentBlock: BigInt(registryManifest.registry.blockNumber),
+    mockUSDCAddress: getAddress(registryManifest.fundingToken), readOnly: true};
+}
+export function projectIdentity(config: RegistryConfig, projectId: string): string {
+  return `${config.chainId}:${config.registryAddress.toLowerCase()}:${projectId.toLowerCase()}`;
 }

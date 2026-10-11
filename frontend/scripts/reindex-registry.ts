@@ -1,4 +1,9 @@
 import {Database} from 'bun:sqlite';
+import deployment from '../src/blockchain/phase3Deployment.json';
+import {coordinatorAbi} from '../src/blockchain/coordinatorAbi';
+import {reviewerStakingAbi} from '../src/blockchain/reviewerAbi';
+import type {ReviewerHistoryIdentity} from '../src/blockchain/reviewerHistory';
+const reviewerEnabled = process.env.INDEX_REVIEWER_HISTORY === '1';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createPublicClient, http, isAddress, parseAbiItem, type Address} from 'viem';
@@ -23,7 +28,10 @@ const deploymentBlock = BigInt(deploymentBlockInput);
 let expectedFundingToken: Address | undefined;
 if (chainId === 11155111) {
   const root = resolve(import.meta.dirname, '../..');
-  const manifestPath = resolve(root, 'contracts/deployments/sepolia/registry-manifest.json');
+  // Explicit local R4 manifest; hosted defaults remain unchanged.
+  const manifestPath = process.env.INDEX_LOCAL_R4 === '1' || reviewerEnabled
+    ? resolve(root, 'frontend/scripts/r4-indexer.local.json')
+    : resolve(root, 'contracts/deployments/sepolia/registry-manifest.json');
   if (!existsSync(manifestPath)) throw new Error('Verified Sepolia Registry manifest is missing; do not index a guessed address.');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
     schemaVersion: number; network: string; chainId: number; fundingToken: Address;
@@ -54,10 +62,21 @@ if (expectedFundingToken && liveToken.toLowerCase() !== expectedFundingToken.toL
   throw new Error('Live Registry funding token differs from Phase 1 Sepolia token');
 }
 const db = new Database(dbPath, {create: true});
-const store = new IndexStore(db, chainId, registry);
+let reviewerIdentity: ReviewerHistoryIdentity | undefined;
+if (reviewerEnabled) {
+  if (chainId !== deployment.chainId || registry.toLowerCase() !== deployment.registry.address.toLowerCase() || deploymentBlock !== BigInt(deployment.registry.blockNumber)) throw new Error('Reviewer history requires verified active deployment');
+  const coordinator = deployment.reviewCoordinator.address as Address, staking = deployment.reviewerStaking.address as Address;
+  const cutoff = await client.getBlock({blockTag:'finalized'});
+  const read = (address: Address, abi: any, functionName: string) => client.readContract({address,abi,functionName,blockNumber:cutoff.number} as never) as Promise<any>;
+  const [policyHash,reward,reg,tok,child,parent,stakeToken] = await Promise.all([read(coordinator,coordinatorAbi,'policyHash'),read(coordinator,coordinatorAbi,'REWARD_PER_REVIEW'),read(coordinator,coordinatorAbi,'registry'),read(coordinator,coordinatorAbi,'token'),read(coordinator,coordinatorAbi,'staking'),read(staking,reviewerStakingAbi,'coordinator'),read(staking,reviewerStakingAbi,'token')]);
+  for (const [actual,expected] of [[reg,registry],[tok,liveToken],[child,staking],[parent,coordinator],[stakeToken,liveToken]]) if(actual.toLowerCase()!==expected.toLowerCase()) throw new Error('Reviewer live binding mismatch');
+  reviewerIdentity={chainId,registry,coordinator,staking,token:liveToken,deploymentBlock:String(deployment.reviewCoordinator.blockNumber),policyHash,rewardPerReview:String(reward)};
+}
+const store = new IndexStore(db, chainId, registry, reviewerIdentity);
 const createdEvent = parseAbiItem('event ProjectCreated(bytes32 indexed projectId, address indexed creator, address indexed escrow, bytes32 slugHash, bytes32 metadataHash, string metadataURI)');
 const source: IndexSource = {
-  head: () => client.getBlockNumber(),
+  reviewerEvents: reviewerIdentity ? async (fromBlock,toBlock) => toBlock < BigInt(reviewerIdentity!.deploymentBlock) ? [] : client.getLogs({address:[reviewerIdentity!.coordinator,reviewerIdentity!.staking],fromBlock:fromBlock<BigInt(reviewerIdentity!.deploymentBlock)?BigInt(reviewerIdentity!.deploymentBlock):fromBlock,toBlock}) as Promise<ChainLog[]> : undefined,
+  head: async () => reviewerEnabled ? (await client.getBlock({blockTag:'finalized'})).number! : client.getBlockNumber(),
   blockHash: async blockNumber => {
     const block = await client.getBlock({blockNumber});
     if (!block.hash) throw new Error('Block has no hash');
@@ -73,7 +92,7 @@ try {
       const result = await syncIndex(store, source, deploymentBlock);
       if (!watch || result.indexedBlock !== lastReportedBlock) {
         console.log(JSON.stringify({chainId, registry, head: result.head.toString(), indexedBlock: result.indexedBlock?.toString() ?? null,
-          projects: store.projectCount(), activity: store.activity().length, dbPath}));
+          projects: store.projectCount(), activity: store.activity().length, reviewerEvents: store.reviewer?.entries().length, dbPath}));
         lastReportedBlock = result.indexedBlock;
       }
     } catch (cause) {

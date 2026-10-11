@@ -1,0 +1,155 @@
+// @vitest-environment happy-dom
+import React, {act} from 'react';
+import {createRoot, type Root} from 'react-dom/client';
+import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {afterEach, beforeEach, expect, it, vi} from 'vitest';
+import {zeroHash} from 'viem';
+import {SepoliaProjectPage} from './SepoliaProjectPage';
+import {creator, projectId, reviewConfig, reviewFixture} from '../../blockchain/reviewFixtures.test-support';
+import type {OnchainSnapshot} from '../../blockchain/types';
+import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
+import type {HistoricalSnapshot} from '../../blockchain/historicalSnapshot';
+
+const mocks = vi.hoisted(() => ({escrow: undefined as unknown, registry: undefined as unknown,
+  reviewer: undefined as unknown, account: undefined as unknown, reviewRead: vi.fn(), history: vi.fn()}));
+vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(),
+  readRegistryConfig: () => reviewConfig, readReviewerConfig: () => reviewConfig}));
+vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {constructor() {return mocks.registry as object;}}}));
+vi.mock('../../blockchain/gateway', () => ({SepoliaGateway: class {constructor() {return mocks.escrow as object;}}}));
+vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {constructor() {return mocks.reviewer as object;}}}));
+vi.mock('../../blockchain/reviewGateway', () => ({readProjectReview: mocks.reviewRead}));
+vi.mock('../../features/reviewer/useReviewerAccount', () => ({useReviewerAccount: () => mocks.account}));
+vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: mocks.history}));
+vi.mock('../../blockchain/readModel', () => ({indexedActivity: vi.fn(async () => ({items: [], indexedBlock: 99n}))}));
+
+let root: Root, current: OnchainSnapshot, review: ProjectReviewSnapshot;
+let resolveHistory: (value: HistoricalSnapshot) => void;
+let history: HistoricalSnapshot;
+const text = () => document.body.textContent!;
+const button = (label: string, last = false) => {
+  const nodes = [...document.querySelectorAll('button')].filter(n => n.textContent?.includes(label));
+  return last ? nodes.at(-1)! : nodes[0];
+};
+async function click(label: string, last = false) {await act(async () => button(label, last).click());}
+function completed() {
+  current = {...current, blockNumber: 101n, projectState: 3, totalReleaseCredited: 1_000_000n,
+    creatorWithdrawable: 1_000_000n, milestones: [{...current.milestones[0], state: 5}]};
+  review = {...review, blockNumber: 101n, projectState: 3, milestone: {...review.milestone, state: 5}};
+}
+async function mount() {
+  await act(async () => root.render(<MemoryRouter initialEntries={[`/sepolia/projects/${projectId}`]}>
+    <Routes><Route path="/sepolia/projects/:projectId" element={<SepoliaProjectPage/>}/></Routes>
+  </MemoryRouter>));
+}
+beforeEach(() => {
+  vi.clearAllMocks(); sessionStorage.clear(); Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root')!);
+  review = reviewFixture();
+  review = {...review, projectState: 1, currentMilestone: 0n, blockNumber: 100n,
+    milestone: {...review.milestone, state: 3},
+    project: {...review.project, closed: false, available: 10_000_000n, reserved: 0n, refundable: 0n,
+      openProposal: zeroHash, openReview: zeroHash}};
+  current = {blockNumber: 100n, blockTimestamp: review.timestamp, creator, reviewer: reviewConfig.coordinatorAddress,
+    fundingToken: reviewConfig.mockUSDCAddress, fundingGoal: 1_000_000n, fundingDeadline: review.timestamp + 10000n,
+    reviewPeriod: 172800n, retryPeriod: 172800n, projectState: 1, currentMilestoneId: 0n,
+    totalContributed: 1_000_000n, totalReleaseCredited: 0n, creatorWithdrawable: 0n,
+    totalCreatorWithdrawn: 0n, remainingRefundPool: 0n, totalRefunded: 0n,
+    milestones: [{...review.milestone, retryDeadline: review.milestone.retryDeadline ?? 0n,
+      allocation: 1_000_000n, submissionDeadline: review.timestamp + 10000n}],
+    account: creator, accountEthBalance: 1n, accountTokenBalance: 1n, accountAllowance: 0n,
+    accountContribution: 1_000_000n, accountRefundClaimed: false};
+  const record = {projectId, creator, escrow: review.escrow, slugHash: zeroHash, metadataHash: zeroHash,
+    metadataURI: 'ipfs://metadata', snapshotBlock: 99n};
+  history = {projects: [{record, state: {...current, blockNumber: 99n}}], throughBlock: 99n,
+    throughBlockHash: zeroHash, generatedAt: '2026-10-08'} as unknown as HistoricalSnapshot;
+  const historyPromise = new Promise<HistoricalSnapshot>(resolve => {resolveHistory = resolve;});
+  mocks.history.mockReturnValue(historyPromise);
+  mocks.registry = {readProject: vi.fn(async () => record), readVerifiedMetadata: vi.fn(async () => ({title: 'Project', description: '', milestones: []}))};
+  mocks.escrow = {read: vi.fn(async () => current), authorizedAccount: vi.fn(async () => ({account: creator, chainId: 11155111})),
+    selectedProvider: vi.fn(), publicClient: {readContract: vi.fn(async () => true)}, execute: vi.fn()};
+  mocks.reviewer = {};
+  // This wallet snapshot deliberately remains at the pre-finalization block.
+  mocks.account = {wallet: {account: creator, detectedChainId: 11155111}, snapshot: {...review.account!, account: creator, blockNumber: 100n},
+    blocked: false, busy: false, refresh: vi.fn(), execute: vi.fn(), tx: {phase: 'idle'}, history: []};
+  const approved = review;
+  mocks.reviewRead.mockImplementation(async (_g, _id, account, block) => ({...(block === 100n ? approved : review),
+    account: {...review.account!, account, blockNumber: block ?? review.blockNumber}}));
+});
+afterEach(async () => {await act(async () => root.unmount()); document.body.innerHTML = '';});
+
+it.each(['reviewer', 'escrow', 'registry'])('%s refresh reconciles Approved/Active to Released/Completed at the escrow block', async source => {
+  await mount();
+  expect(text()).toContain('Project state: Active');
+  expect(text()).toContain('0 · Approved');
+  expect(text()).toContain('Dự án chưa Completed hoặc Refundable');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(true);
+  completed();
+  if (source === 'registry') await click('Refresh live Registry');
+  else await click('Đọc lại từ chain', source === 'escrow');
+  expect(text()).toContain('Project state: Completed');
+  expect(text()).toContain('0 · Released');
+  expect(text()).toContain('Creator withdraw (1)');
+  expect(button('Creator withdraw').disabled).toBe(false);
+  expect(button('Finalize').disabled).toBe(true);
+  expect(text()).not.toContain('Dự án chưa Completed hoặc Refundable');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
+  const budget = document.querySelector('[aria-label="Project reviewer budget"]')!;
+  expect(budget.textContent).toContain('10 mUSDC');
+  expect(budget.textContent).toContain('Reserved raw: 0');
+  expect(mocks.reviewRead).toHaveBeenLastCalledWith(mocks.reviewer, projectId, creator, 101n);
+  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('1 mUSDC đã credit');
+  // Late historical data remains explicitly historical and cannot restore Active.
+  await act(async () => resolveHistory(history));
+  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('Completed');
+  expect(text()).toContain('Historical state: Active');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
+  expect((mocks.account as {execute: ReturnType<typeof vi.fn>}).execute).not.toHaveBeenCalled();
+  expect((mocks.escrow as {execute: ReturnType<typeof vi.fn>}).execute).not.toHaveBeenCalled();
+});
+
+it('drops a late pre-finalization reviewer response after the fresh escrow snapshot wins', async () => {
+  let resolveOld!: (value: ProjectReviewSnapshot) => void;
+  const old = review;
+  mocks.reviewRead.mockImplementationOnce(() => new Promise(resolve => {resolveOld = resolve;}));
+  await mount();
+  completed();
+  await click('Đọc lại từ chain');
+  await act(async () => resolveOld(old));
+  expect(text()).toContain('Project state: Completed');
+  expect(text()).not.toContain('Dự án chưa Completed hoặc Refundable');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
+});
+
+it('finalization receipt readback updates both sections without another reviewer action', async () => {
+  const escrow = mocks.escrow as {execute: ReturnType<typeof vi.fn>};
+  escrow.execute.mockImplementation(async (_account, action, update) => {
+    expect(action).toEqual({kind: 'finalize', milestoneId: 0n});
+    completed();
+    update({phase: 'confirmed', hash: zeroHash});
+    return {status: 'success', blockNumber: 101n};
+  });
+  await mount();
+  expect(button('Finalize').disabled).toBe(false);
+  await click('Finalize');
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  await click('Tiếp tục đến ví');
+  expect(text()).toContain('Project state: Completed');
+  expect(text()).toContain('0 · Released');
+  expect(text()).toContain('Creator withdraw (1)');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
+  expect(mocks.reviewRead).toHaveBeenLastCalledWith(mocks.reviewer, projectId, creator, 101n);
+  expect(escrow.execute).toHaveBeenCalledTimes(1);
+});
+
+it('hides stale budget eligibility and fails closed when the shared escrow refresh fails', async () => {
+  await mount();
+  const read = (mocks.escrow as {read: ReturnType<typeof vi.fn>}).read;
+  read.mockRejectedValueOnce(new Error('RPC unavailable'));
+  await click('Đọc lại từ chain', true);
+  expect(text()).toContain('Live Sepolia unavailable');
+  expect(document.querySelector('[aria-label="Project reviewer budget"]')).toBeNull();
+  expect(button('Finalize').disabled).toBe(true);
+  completed();
+  await click('Thử lại');
+  expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
+});

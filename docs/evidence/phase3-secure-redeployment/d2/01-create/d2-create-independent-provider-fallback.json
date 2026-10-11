@@ -1,0 +1,8 @@
+{
+  "failedProviders": {
+    "https://sepolia.drpc.org": "Sepolia unavailable on free plan, RPC code35",
+    "https://1rpc.io/sepolia": "receipt RPC code35; call rate limited"
+  },
+  "fallbackProvider": "https://rpc.sepolia.ethpandaops.io",
+  "scope": "Read-only receipt-block verification only; no second transaction"
+}

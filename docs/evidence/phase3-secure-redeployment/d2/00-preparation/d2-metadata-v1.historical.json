@@ -1,0 +1,25 @@
+{
+  "status": "HISTORICAL DRAFT / SUPERSEDED",
+  "canonicalCandidate": false,
+  "file": "d2-metadata-v1.json",
+  "bytes": 685,
+  "sha256": "ff423fa1551de7591888ed662f087cccb1c9855402c7ff777713d21099bb97da",
+  "keccak256": "0x9adf8ef9317143de5a73a2ee5e8ed8bfa0a39921d1c0718d6008ebe9971c6dac",
+  "originalManifest": {
+    "bytes": 685,
+    "sha256": "ff423fa1551de7591888ed662f087cccb1c9855402c7ff777713d21099bb97da",
+    "keccak256": "0x9adf8ef9317143de5a73a2ee5e8ed8bfa0a39921d1c0718d6008ebe9971c6dac",
+    "criteriaHashes": [
+      "0xf1bcfb97f306d43d5028afd98d6108d1240604b8e97c79fea8c971e5c2562805"
+    ],
+    "encoding": "UTF-8 JSON.stringify insertion order, no BOM/no newline",
+    "metadataURI": "PENDING",
+    "uploaded": false,
+    "reason": "Approved pinning service environment unavailable: PINATA_JWT and UPLOAD_ALLOWED_ORIGIN absent; access-token configuration alone is insufficient. No secret values accessed or exposed.",
+    "fundingDeadline": "1791892800",
+    "submissionDeadline": "1793102400",
+    "reviewPeriod": "172800",
+    "retryPeriod": "172800"
+  },
+  "publishedByThisTask": false
+}

@@ -1,12 +1,13 @@
 {
-  "observedAtUTC": "2026-10-06T00:11:38.000063+00:00",
+  "sourceHEAD": "a5e7f7c043323d7757306da52d6c8a6842125706",
+  "observedAtUTC": "2026-10-06T00:31:18.228048+00:00",
   "requestedDeployer": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
   "deployerIdentity": "Explicit from address; no key loaded, no wallet ownership proof",
   "publicTransactionsSent": 0,
   "chainId": 11155111,
-  "blockNumber": 11852237,
-  "blockHash": "0xfc401472d65296431eb58dec4016bdebd8c2cdbfffbc9f9575a7008d364a868e",
-  "blockTimestamp": 1791245496,
+  "blockNumber": 11852335,
+  "blockHash": "0x304f07ebe2a7b8d54548cc5f38d25dd76b0539c8e4f63b59772003ec184e55f5",
+  "blockTimestamp": 1791246672,
   "nonce": 29,
   "pendingNonce": 29,
   "deployerBalanceWei": "2171189862122277018",
@@ -38,5 +39,11 @@
     "scope": "All standard CREATE addresses for specified deployer before pinned nonce; not other deployers, CREATE2, internal factories, or differently compiled equivalent code",
     "matchingDeployments": [],
     "globalAbsenceVerified": false
+  },
+  "feeData": {
+    "baseFeePerGasWei": "1103644354",
+    "gasPriceWei": "1063471550",
+    "maxPriorityFeePerGasWei": "1000000",
+    "maxFeePerGasWei": "2208288708"
   }
 }

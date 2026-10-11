@@ -24,7 +24,7 @@ export function HistoricalActivity({config, projectId}: {config: RegistryConfig;
     {error && <><p role="status" className="text-amber-700">{error}</p><button onClick={() => setRetry(v => v + 1)}>Thử lại lịch sử</button></>}
     {page && <>
       <p role="status" className="mt-2 text-sm text-amber-700">{page.afterSnapshot ? 'Project created after snapshot' : `Historical indexed snapshot through block ${page.indexedBlock}`} · Recent events may be partial.</p>
-      {page.items.length ? <ul className="mt-3 space-y-2 text-sm">{page.items.map(item =>
+      {page.items.length ? <ul className="activity-timeline mt-3 space-y-2 text-sm">{page.items.map(item =>
         <li key={`${item.txHash}:${item.logIndex}`} className="break-all border-t border-slate-200 pt-2 dark:border-slate-700">
           {item.eventName} · block {item.blockNumber} · {item.txHash}
         </li>)}</ul> : <p className="mt-3 text-sm">Chưa có sự kiện trong phần đã index.</p>}

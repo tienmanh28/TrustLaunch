@@ -1,0 +1,43 @@
+{
+  "checkedAtUTC": "2026-10-08T22:57:55.584Z",
+  "gateways": [
+    {
+      "url": "https://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i.ipfs.dweb.link/",
+      "status": 429,
+      "finalURL": "https://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i.ipfs.dweb.link/",
+      "size": 189,
+      "bytesEqual": false,
+      "keccak256": "0xd32213bdd7f493ee9e6ead58a4e1ec4ea60eb62104b711381f772d295d44c4af"
+    },
+    {
+      "url": "https://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i.ipfs.w3s.link/",
+      "status": 429,
+      "finalURL": "https://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i.ipfs.dweb.link/",
+      "size": 189,
+      "bytesEqual": false,
+      "keccak256": "0xd32213bdd7f493ee9e6ead58a4e1ec4ea60eb62104b711381f772d295d44c4af"
+    },
+    {
+      "url": "https://cloudflare-ipfs.com/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "error": "TypeError",
+      "message": "fetch failed",
+      "cause": "ENOTFOUND"
+    },
+    {
+      "url": "https://ipfs.filebase.io/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "error": "TimeoutError",
+      "message": "The operation was aborted due to timeout"
+    },
+    {
+      "url": "https://ipfs.4everland.io/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i",
+      "error": "TimeoutError",
+      "message": "The operation was aborted due to timeout"
+    },
+    {
+      "url": "https://gateway.pinata.cloud/ipfs/bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i?download=true",
+      "error": "TimeoutError",
+      "message": "The operation was aborted due to timeout"
+    }
+  ],
+  "publicReadbackVerified": false
+}

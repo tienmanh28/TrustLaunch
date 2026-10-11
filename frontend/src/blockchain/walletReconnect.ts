@@ -1,3 +1,4 @@
+import {markExternalWalletRequestPending, setWalletRequestPending, walletRequestPending, authorizeWalletSession, notifyWalletSession} from './walletConnectionState';
 import {getAddress, isAddress, type Address} from 'viem';
 import {inspectProvider, walletRequestWithTimeout, WalletRequestTimeoutError, type SelectedWalletProvider} from './walletProvider';
 
@@ -41,6 +42,9 @@ function connectionError(cause: unknown): {message: string; code?: number} {
 export async function reconnectWallet(
   select: () => Promise<SelectedWalletProvider>, expectedChainId: number, options: WalletReconnectOptions = {},
 ) {
+  if (walletRequestPending) throw Object.assign(new Error('Wallet connection already pending'), {code: -32002});
+  setWalletRequestPending(true);
+  let providerRequestStarted = false;
   const started = Date.now();
   let state: WalletReconnectDiagnostic = {
     startedAt: new Date(started).toISOString(), elapsedMs: 0,
@@ -60,9 +64,12 @@ export async function reconnectWallet(
     });
     // Call the selected EIP-1193 object directly: one request, no wrapper retries,
     // no account selector assumption. Preserve the actual returned address order.
-    const accounts = await walletRequestWithTimeout(
-      selected.provider.request({method: 'eth_requestAccounts'}), 'eth_requestAccounts', 120_000,
-    );
+    const request = Promise.resolve().then(() => selected.provider.request({method: 'eth_requestAccounts'}));
+    providerRequestStarted = true;
+    // A UI timeout cannot cancel an extension dialog. Release only on actual settlement.
+    void request.then(() => {authorizeWalletSession(); setWalletRequestPending(false); notifyWalletSession();},
+      cause => {if (connectionError(cause).code === -32002 || /already pending|already processing/i.test(connectionError(cause).message)) markExternalWalletRequestPending(); else setWalletRequestPending(false);});
+    const accounts = await walletRequestWithTimeout(request, 'eth_requestAccounts', 120_000);
     emit({requestStatus: 'resolved', settledAt: new Date().toISOString()});
     if (!Array.isArray(accounts) || !accounts.every(value => typeof value === 'string' && isAddress(value, {strict: false}))) {
       throw new Error('eth_requestAccounts trả dữ liệu account không hợp lệ.');
@@ -97,5 +104,7 @@ export async function reconnectWallet(
       error: {...connectionError(cause), stage: state.stage, timedOut},
     });
     throw cause;
+  } finally {
+    if (!providerRequestStarted) setWalletRequestPending(false);
   }
 }

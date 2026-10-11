@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "priorBlock": {
+    "number": "11872881",
+    "hash": "0xeb33aabbe39160f65a72ab76b166240f7618f5d15ff499c679229087239a35c6",
+    "timestamp": "1791495204"
+  },
+  "currentBlock": {
+    "number": "11873016",
+    "hash": "0xf91460ca81afab0eab5ef186e055f7023e6e8d438d70bfc03c514cc32a4cc430",
+    "timestamp": "1791496824"
+  },
+  "checkedFields": [
+    "d2.project",
+    "d2.projectState",
+    "d2.milestone",
+    "d2.creatorCredit",
+    "balance.oldEscrow"
+  ],
+  "differences": [],
+  "writes": 0
+}

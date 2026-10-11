@@ -149,7 +149,7 @@ export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: He
   let lastError: Error | undefined;
   for (const url of urls) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
       if (!response.ok) throw new Error(`Không tải được metadata: HTTP ${response.status}.`);
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.length > 1_000_000) throw new Error('Metadata vượt quá 1 MB.');

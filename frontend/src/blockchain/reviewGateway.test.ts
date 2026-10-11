@@ -7,7 +7,7 @@ import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from
 import type {ProjectReviewSnapshot} from './reviewModel';
 const mocks = vi.hoisted(() => ({public: {getLogs: vi.fn(), getBlockNumber: vi.fn(), getBlock: vi.fn(), getCode: vi.fn(), readContract: vi.fn(), simulateContract: vi.fn(), waitForTransactionReceipt: vi.fn(), getTransactionReceipt: vi.fn()}, wallet: {getChainId: vi.fn(), writeContract: vi.fn()}}));
 vi.mock('viem', async original => ({...await original<typeof import('viem')>(), createPublicClient: () => mocks.public, createWalletClient: () => mocks.wallet}));
-vi.mock('./walletProvider', () => ({inspectProvider: vi.fn(), selectWalletProvider: vi.fn()}));
+vi.mock('./walletProvider', async original => ({...await original<typeof import('./walletProvider')>(), inspectProvider: vi.fn(), selectWalletProvider: vi.fn()}));
 const provider = {provider: {}, label: 'Wallet'} as SelectedWalletProvider, hash = `0x${'f'.repeat(64)}` as const;
 let s: ProjectReviewSnapshot, gateway: ReviewerGateway;
 beforeEach(() => {

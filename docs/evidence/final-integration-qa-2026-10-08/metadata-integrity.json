@@ -1,0 +1,32 @@
+{
+  "metadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+  "expectedMetadataHash": "0x1487c20b0500204159c785bff3a29b3d64752c821f47f2208b3039b01672d1ad",
+  "metadata": {
+    "version": 1,
+    "title": "Project D2 — Remediated Phase 3 Acceptance",
+    "description": "Canonical Sepolia Phase 3 acceptance, remediated generation. Registry 0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547; ReviewCoordinator 0x7526bDd1F33f98fb30FA60eaeA404A2023713555; ReviewerStaking 0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318. Old Project D is historical and superseded. This payload describes acceptance to be performed, not completed results.",
+    "milestones": [
+      {
+        "criteria": "Demonstrate enrollment acknowledgement before activation; verify one-milestone evidence, reviewer decision or timeout/retry, finalization and claims with independent Sepolia readbacks. No production acceptance claim."
+      }
+    ],
+    "slug": "phase3-sepolia-d2",
+    "goal": {
+      "amount": "1",
+      "token": "mUSDC",
+      "raw": "1000000"
+    },
+    "reviewerBudget": {
+      "amount": "20",
+      "token": "mUSDC",
+      "raw": "20000000"
+    }
+  },
+  "evidenceHash": "0xc988b14672cd380f07f0c853bfbff24ef7a9f1f3d66f68f56ff11f463ba28b94",
+  "expectedEvidenceHash": "0xc988b14672cd380f07f0c853bfbff24ef7a9f1f3d66f68f56ff11f463ba28b94",
+  "evidenceHashMatches": true,
+  "bytes": {
+    "metadata": 832,
+    "evidence": 867
+  }
+}

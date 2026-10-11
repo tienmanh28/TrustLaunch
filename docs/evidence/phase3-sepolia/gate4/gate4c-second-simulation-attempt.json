@@ -1,0 +1,7 @@
+{
+  "status": "GATE 4C = BLOCKED",
+  "reason": "AbiEventSignatureNotFoundError: Encoded event signature \"0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925\" not found on ABI.\nMake sure you are using the correct ABI and that the event exists on it.\nYou can look up the signature here: https://4byte.sourcify.dev/?q=0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925.\n\nDocs: https://viem.sh/docs/contract/decodeEventLog\nVersion: viem@2.56.8",
+  "publicTransactionsSent": 0,
+  "signaturesRequested": 0,
+  "classification": "Token event decoding failed because frontend token ABI omits events. Enrollment post-state assertions passed before decoding. Resolved using authoritative compiled MockUSDC artifact ABI."
+}

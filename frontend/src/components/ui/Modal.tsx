@@ -22,20 +22,31 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' && isOpen && modalRef.current) {
+        const controls = Array.from(modalRef.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]')).filter(el => el.getClientRects().length > 0);
+        const first = controls[0], last = controls.at(-1);
+        if (!first) {e.preventDefault(); modalRef.current.focus();}
+        else if (e.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) {e.preventDefault(); last?.focus();}
+        else if (!e.shiftKey && document.activeElement === last) {e.preventDefault(); first.focus();}
+      }
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        closeRef.current();
       }
     };
     if (isOpen) {
+      const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
       const previouslyFocused = document.activeElement as HTMLElement | null;
-      requestAnimationFrame(() => modalRef.current?.focus());
+      const frame = requestAnimationFrame(() => modalRef.current?.focus());
       return () => {
-        document.body.style.overflow = '';
+        cancelAnimationFrame(frame);
+        document.body.style.overflow = previousOverflow;
         window.removeEventListener('keydown', handleKeyDown);
         previouslyFocused?.focus();
       };
@@ -44,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

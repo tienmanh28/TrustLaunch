@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ExternalLink, AlertTriangle } from 'lucide-react';
+import { ExternalLink, Info } from 'lucide-react';
 import {ANVIL_CHAIN_ID, configuredChainId} from '../../blockchain/config';
 
 export const Footer: React.FC = () => {
@@ -9,19 +9,19 @@ export const Footer: React.FC = () => {
   const isAnvil = isOnchainMode && configuredChainId() === ANVIL_CHAIN_ID;
   const createPath = isOnchainMode ? '/sepolia/create' : '/create';
   return (
-    <footer className="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto">
+    <footer className={`${location.pathname === '/' ? 'site-footer' : 'compact-footer'} w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto`}>
       {/* Testnet Disclaimer Banner */}
-      <div className="bg-amber-500/10 border-b border-amber-500/20 py-2.5 px-4 text-center">
+      <div className="footer-testnet-info bg-amber-500/10 border-b border-amber-500/20 py-2.5 px-4 text-center">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <Info className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>
-            <strong>Môi trường thử nghiệm {isAnvil ? 'Anvil local' : 'Sepolia Testnet'}:</strong> Toàn bộ dữ liệu, dự án, token Mock USDC và giao dịch đều mang tính chất mô phỏng minh họa kiến trúc Escrow Web3. Tuyệt đối không sử dụng tiền thật.
+            <strong>Môi trường thử nghiệm {isAnvil ? 'Anvil local' : 'Sepolia Testnet'}:</strong> Token và giao dịch trên trang này chỉ dùng cho thử nghiệm.
           </span>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+      <div className="footer-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="footer-marketing grid grid-cols-1 md:grid-cols-5 gap-8">
           {/* Brand Col */}
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100">
@@ -102,14 +102,14 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="footer-bottom mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
           </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>{isAnvil ? 'Anvil Local Active' : 'Sepolia Network Active'}</span>
+              <span>{isAnvil ? 'Anvil local · Testnet' : 'Sepolia · Testnet'}</span>
             </span>
           </div>
         </div>

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "openai-founding",
+    "url": "https://openai.com/index/introducing-openai/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.1579469389980659
+  },
+  {
+    "id": "openai-funding",
+    "url": "https://openai.com/index/scaling-ai-for-everyone/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.16341501197894104
+  },
+  {
+    "id": "openai-structure",
+    "url": "https://openai.com/our-structure/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.16657856098026969
+  },
+  {
+    "id": "openai-products",
+    "url": "https://openai.com/business/pricing/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.15977636101888493
+  },
+  {
+    "id": "golden-gate-ir",
+    "url": "https://ggg.com.vn/quan-he-co-dong/",
+    "http": 200,
+    "finalUrl": "https://ggg.com.vn/quan-he-co-dong/",
+    "contentType": "text/html; charset=UTF-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 167075,
+    "sha256": "8792f9e4c39b24441134504d1049820a24ad24d39549df3b69106fb0be994c60",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 1.732994043995859
+  },
+  {
+    "id": "vinhomes-ir",
+    "url": "https://vinhomes.vn/vi/bao-cao-tai-chinh",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.15071780802099966
+  },
+  {
+    "id": "who-water",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/drinking-water",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.24635928397765383
+  },
+  {
+    "id": "gs1",
+    "url": "https://ref.gs1.org/guidelines/epcis-cbv/2.0.0/",
+    "http": 200,
+    "finalUrl": "https://ref.gs1.org/guidelines/epcis-cbv/2.0.0/",
+    "contentType": "application/pdf",
+    "cors": "*",
+    "allowMethods": null,
+    "bytes": 1909800,
+    "sha256": "bb05b836bf40e2ee4c1a7a506d9873711de869c1f9d78a3698f8a6e5a26bf03f",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 1.9198633749911096
+  },
+  {
+    "id": "w3c-vc",
+    "url": "https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.17544771498069167
+  },
+  {
+    "id": "ethereum-gas",
+    "url": "https://ethereum.org/developers/docs/gas/",
+    "http": 200,
+    "finalUrl": "https://ethereum.org/developers/docs/gas/",
+    "contentType": "text/html; charset=utf-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 512119,
+    "sha256": "1bc0f05b2c341d4a4bf8349a8ffee95919fc55178d61da58d7e2c2247f8f804b",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 0.4514022849907633
+  },
+  {
+    "id": "unesco",
+    "url": "https://www.unesco.org/gem-report/en/publication/technology",
+    "http": 200,
+    "finalUrl": "https://www.unesco.org/gem-report/en/publication/technology",
+    "contentType": "text/html; charset=utf-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 148892,
+    "sha256": "bcfc37f77158295278d2703b5f4b0d490d5679d402802e64da861f3b21c0b5ff",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 3.28209338299348
+  },
+  {
+    "id": "fao-soil",
+    "url": "https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.13325136099592783
+  },
+  {
+    "id": "openai-2025-funding",
+    "url": "https://openai.com/index/march-funding-updates/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.1201242069946602
+  },
+  {
+    "id": "claude",
+    "url": "https://claude.com/product/overview",
+    "http": 200,
+    "finalUrl": "https://claude.com/product/overview",
+    "contentType": "text/html; charset=utf-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 789625,
+    "sha256": "1d1ac19046a6ff04062e57cdfafb130e26db1866034e493522e2bc614e7eecb9",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 0.9524587700143456
+  },
+  {
+    "id": "gemini",
+    "url": "https://gemini.google/about/",
+    "http": 200,
+    "finalUrl": "https://gemini.google/about/",
+    "contentType": "text/html; charset=utf-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 242952,
+    "sha256": "ff5d74e22e4252ec5ab249034bd2a4d14cd67bc108bbffdd6f19a382bbb955b6",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 1.0488375260028988
+  },
+  {
+    "id": "gdpr",
+    "url": "https://www.consilium.europa.eu/en/policies/data-protection-regulation/",
+    "http": 403,
+    "status": "NOT VERIFIED",
+    "error": "HTTP Error 403: Forbidden",
+    "seconds": 0.22995207700296305
+  },
+  {
+    "id": "vn-personal-data",
+    "url": "https://bocongan.gov.vn/chinh-sach-phap-luat/co-so-du-lieu-van-ban/luat-bao-ve-du-lieu-ca-nhan-1753688803",
+    "http": 200,
+    "finalUrl": "https://bocongan.gov.vn/chinh-sach-phap-luat/co-so-du-lieu-van-ban/luat-bao-ve-du-lieu-ca-nhan-1753688803",
+    "contentType": "text/html;charset=utf-8",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 239507,
+    "sha256": "0d512de4a8757fc6e7a27714666505ee207a3c68ff0e235bb656ebd8c6180c08",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 3.0015911210211925
+  },
+  {
+    "id": "bis-chips",
+    "url": "https://media.bis.gov/sites/default/files/documents/05.07%20Recission%20of%20AI%20Diffusion%20Press%20Release%20(1)_0.pdf",
+    "http": 200,
+    "finalUrl": "https://media.bis.gov/sites/default/files/documents/05.07%20Recission%20of%20AI%20Diffusion%20Press%20Release%20(1)_0.pdf",
+    "contentType": "application/pdf",
+    "cors": null,
+    "allowMethods": null,
+    "bytes": 130181,
+    "sha256": "1c8ed50c2a7b83904010bd5d303f710853e3462dc2a6c92b47ee1dfa51f22c46",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 3.408892781008035
+  },
+  {
+    "id": "production-root",
+    "url": "https://trustlaunch.pages.dev",
+    "http": 200,
+    "finalUrl": "https://trustlaunch.pages.dev",
+    "contentType": "text/html; charset=utf-8",
+    "cors": "*",
+    "allowMethods": null,
+    "bytes": 1668,
+    "sha256": "dacedf604817b12d410520192de390d3e9776872a335e1e2c6e488bd707a58ac",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 0.3501348609861452
+  },
+  {
+    "id": "production-deep-link",
+    "url": "https://trustlaunch.pages.dev/research/openai",
+    "http": 200,
+    "finalUrl": "https://trustlaunch.pages.dev/research/openai",
+    "contentType": "text/html; charset=utf-8",
+    "cors": "*",
+    "allowMethods": null,
+    "bytes": 1668,
+    "sha256": "dacedf604817b12d410520192de390d3e9776872a335e1e2c6e488bd707a58ac",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 0.2854392560257111
+  },
+  {
+    "id": "d2-metadata",
+    "url": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+    "http": 200,
+    "finalUrl": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreihhjpgbufn7xofx65betaeqpq5beypdtzky67ksvxgq67s2tkukce",
+    "contentType": "application/json",
+    "cors": "*",
+    "allowMethods": "*",
+    "bytes": 832,
+    "sha256": "e74bcc1a15bfbb8b7f7424980907c3a1261e39e558f7d52adcd0f7e5a9aa8a11",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 1.5655981669842731
+  },
+  {
+    "id": "d2-evidence",
+    "url": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreifrjgirh7rkoqbctsxb3i7ulriryg2kmlugydthjh2hixq72uak2a",
+    "http": 200,
+    "finalUrl": "https://lime-active-goose-564.mypinata.cloud/ipfs/bafkreifrjgirh7rkoqbctsxb3i7ulriryg2kmlugydthjh2hixq72uak2a",
+    "contentType": "text/plain",
+    "cors": "*",
+    "allowMethods": "*",
+    "bytes": 867,
+    "sha256": "b1499113fe2a740229cae1da3f45c511c1b4a62e86c0e6749f4745e1fd500ad0",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 1.4389902550028637
+  },
+  {
+    "id": "pinning-cors",
+    "url": "https://trustlaunch-pinning.tienmanh1728.workers.dev/v1/pins",
+    "method": "OPTIONS",
+    "http": 204,
+    "finalUrl": "https://trustlaunch-pinning.tienmanh1728.workers.dev/v1/pins",
+    "contentType": "application/json",
+    "cors": "https://trustlaunch.pages.dev",
+    "allowMethods": "POST, OPTIONS",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": "RETRIEVED; CONTENT VERIFICATION SEPARATE",
+    "seconds": 0.364680591999786
+  }
+]

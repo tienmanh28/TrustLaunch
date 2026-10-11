@@ -1,0 +1,39 @@
+.registry-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 22px; max-width: 1120px; padding: 0; list-style: none; }
+.registry-card-grid > li { min-width: 0; max-width: 820px; width: 100%; }
+.registry-card { position: relative; height: 100%; min-width: 0; padding: 24px; border: 1px solid #dfe7f4; border-radius: 24px; background: #ffffffc7; box-shadow: 0 8px 28px #18255308; color: #101a3a; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.registry-card-badges { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+.registry-card-badges span { border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; background: #f0edff; color: #5f2cda; }
+.registry-card-badges .registry-network-badge { background: #e9f5ff; color: #23658c; }
+.registry-card h3 { font-family: var(--font-sans); font-size: 21px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.registry-card header p { margin: 6px 0 22px; font-size: 13px; color: #657394; }
+.registry-value-label { display: block; color: #52617f; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+.registry-value-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.registry-value-row code { font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
+.registry-value-actions { display: flex; flex-shrink: 0; gap: 2px; }
+.registry-copy { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; border-radius: 10px; color: #657394; cursor: pointer; }
+.registry-copy:hover { color: #5f2cda; background: #f0edff; }
+.registry-card-fields { margin: 18px 0 22px; padding: 0 16px; background: #f7faff; border: 1px solid #e1e8f4; border-radius: 16px; }
+.registry-card-fields .registry-value-block { padding: 12px 0; }
+.registry-card-fields .registry-value-block + .registry-value-block { border-top: 1px solid #e1e8f4; }
+.registry-metadata-kind { display: block; font-size: 11px; color: #657394; }
+.registry-view-project { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #6934ee; color: white; font-size: 13px; font-weight: 600; min-height: 44px; }
+.registry-view-project:hover { background: #5f2cda; }
+.registry-technical { margin-top: 12px; }
+.registry-technical summary { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; cursor: pointer; color: #52617f; font-size: 12px; list-style: none; }
+.registry-technical summary::-webkit-details-marker { display: none; }
+.registry-technical[open] summary svg { transform: rotate(180deg); }
+.registry-technical-panel { margin-top: 10px; padding: 18px; border-radius: 14px; background: #071226; color: #e5edff; }
+.registry-technical-panel h4 { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.registry-technical-panel dl > div + div { margin-top: 16px; }
+.registry-technical-panel dt { font-size: 11px; color: #a5b6d6; margin-bottom: 5px; }
+.registry-technical-panel dd { margin: 0; }
+.registry-technical-panel code { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; white-space: normal; }
+.registry-card :is(button, a, summary):focus-visible { outline: 2px solid #7c3cff; outline-offset: 3px; }
+.registry-empty { padding: 32px; border: 1px dashed #cfc1ff; border-radius: 22px; background: #ffffffc7; }
+.registry-empty h3 { font-weight: 700; margin-bottom: 8px; }
+.registry-empty p { font-size: 14px; color: #657394; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .registry-card:hover { transform: translateY(-2px); border-color: #cfc1ff; box-shadow: 0 12px 32px #18255310; } }
+@media (prefers-reduced-motion: reduce) { .registry-card { transition: none; } }
+@media (max-width: 600px) { .registry-card-grid { grid-template-columns: minmax(0, 1fr); } .registry-card { padding: 18px; } .registry-card-fields { padding-inline: 12px; } }
+.registry-copy-status:empty { display: none; }
+.registry-copy-status { position: absolute; z-index: 1; right: 18px; max-width: calc(100% - 36px); padding: 6px 10px; border-radius: 8px; background: #071226; color: #fff; font-size: 12px; overflow-wrap: anywhere; }

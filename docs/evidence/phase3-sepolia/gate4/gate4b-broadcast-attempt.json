@@ -1,0 +1,15 @@
+{
+  "expectedHash": "0xdfc408ea9bcadd01fe8665f477e3d2f71c9e47cdf1a968d0af9b8adc1ec7f9ef",
+  "nonce": 28,
+  "gas": "55846",
+  "gasEstimate": "46539",
+  "gasPrice": "1071675895",
+  "from": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+  "to": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+  "spender": "0x3Af777bfC0679574Ce946BE46b2a2b4464cEE2BF",
+  "amount": "20000000",
+  "value": "0",
+  "chainId": 11155111,
+  "singleAttempt": true,
+  "doNotAutomaticallyRetry": true
+}
