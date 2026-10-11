@@ -61,7 +61,4 @@
 .tl-action:is(button:disabled,[aria-disabled="true"]) {opacity:.45;cursor:not-allowed;box-shadow:none;transform:none;}
 
 .ui-button.ui-button-ghost { background: transparent; border-color: transparent; box-shadow: none; }
-.ui-button.ui-button-primary, .tl-action.tl-action--primary:not(.ui-button-destructive):not(.tl-action--wrapper) { background: var(--tl-accent); color: white; }
-@media (hover: hover) and (pointer: fine) {
-  .tl-action.tl-action--primary:not(.ui-button-destructive):not(.tl-action--wrapper):not(:disabled):not([aria-disabled="true"]):hover { background: var(--tl-accent-hover); }
-}
+.ui-button.ui-button-primary { background: var(--tl-accent); color: white; }
