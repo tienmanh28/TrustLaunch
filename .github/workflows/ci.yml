@@ -16,11 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.4
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run check:deployment-scripts
       - run: bun run check:phase2-scripts
       - run: bun run check:pinning-scripts
+      # Timeout-tool tests verify compiled artifacts, runtime bytecode, and source metadata.
+      - run: forge build
+        working-directory: contracts
       - run: bun run test
       - run: bun run test:indexer
       - run: bun run build
