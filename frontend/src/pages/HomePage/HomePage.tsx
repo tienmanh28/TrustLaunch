@@ -1,4 +1,5 @@
 import {ProtocolFlow} from '../../components/ui/ProtocolFlow';
+import './ambient-motion.css';
 import {ProtocolVisual} from '../../components/ui/ProtocolVisual';
 import {HomeProjectDiscovery} from './HomeProjectDiscovery';
 import {chainLabel, configuredChainId} from '../../blockchain/config';

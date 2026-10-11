@@ -1,0 +1,10 @@
+diff --git a/frontend/src/pages/HomePage/HomePage.tsx b/frontend/src/pages/HomePage/HomePage.tsx
+index f27ac1a..447836f 100644
+--- a/frontend/src/pages/HomePage/HomePage.tsx
++++ b/frontend/src/pages/HomePage/HomePage.tsx
+@@ -1,4 +1,5 @@
+ import {ProtocolFlow} from '../../components/ui/ProtocolFlow';
++import './ambient-motion.css';
+ import {ProtocolVisual} from '../../components/ui/ProtocolVisual';
+ import {HomeProjectDiscovery} from './HomeProjectDiscovery';
+ import {chainLabel, configuredChainId} from '../../blockchain/config';
