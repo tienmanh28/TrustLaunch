@@ -9,6 +9,7 @@ import './guided-ux.css';
 import './link-system.css';
 import './action-system.css';
 import './interactive-states.css';
+import './footer-premium.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
