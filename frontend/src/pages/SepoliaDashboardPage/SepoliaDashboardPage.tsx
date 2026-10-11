@@ -1,3 +1,4 @@
+import {getProjectDisplayMetadata} from '../../features/registry/projectDisplayMetadata';
 import {acknowledgeExternalWalletRequest, walletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {reconnectWallet} from '../../blockchain/walletReconnect';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
@@ -78,7 +79,7 @@ function Projects({title, entries}: {title: string; entries: PortfolioEntry[]}) 
   return <section><h2 className="text-lg font-semibold">{title} ({entries.length})</h2>
     {!entries.length && <p>{title === 'Dự án khác đã góp' ? 'Chưa có dự án khác bạn đã đóng góp. Dự án bạn tạo được hiển thị phía trên.' : 'Chưa có dự án trong danh sách này.'}</p>}
     <ul className="space-y-3">{ordered.map(({project, state}) => <li key={project.projectId} className="break-all rounded-xl border p-4">
-      <Link className="text-teal-700 underline" to={`/sepolia/projects/${project.projectId}?from=portfolio`}>{advanced ? project.projectId : `Dự án #${project.projectId.slice(2,8)}`}</Link>
+      <Link className="text-teal-700 underline" to={`/sepolia/projects/${project.projectId}?from=portfolio`}>{advanced ? project.projectId : getProjectDisplayMetadata(project.projectId, {title: `Dự án #${project.projectId.slice(2,8)}`}).displayTitle}</Link>
       {advanced ? <p>Escrow: {project.escrow} · state {state.projectState} · góp {formatUnits(state.accountContribution, 6)} mUSDC</p> : <p>{['Đang huy động', 'Đang thực hiện milestone', 'Đã mở hoàn tiền', 'Các milestone đã hoàn tất'][state.projectState]} · Khoản bạn đã góp: {formatUnits(state.accountContribution,6)} mUSDC</p>}
       <p>Creator có thể rút: {formatUnits(state.creatorWithdrawable, 6)} mUSDC{(advanced || state.projectState === 2) && <> · Hoàn tiền {state.accountRefundClaimed ? 'đã nhận' : 'chưa nhận'}</>}</p>
       {!advanced && <p className="font-semibold">{!['wait', 'connect', 'network'].includes(getProjectNextAction(state, state.account).type) ? 'Cần xử lý' : state.projectState >= 2 ? 'Đã kết thúc' : 'Đang chờ'}</p>}

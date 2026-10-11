@@ -287,3 +287,26 @@ describe('project reviewer identity during Registry hydration', () => {
   });
 
 });
+
+
+it.each([
+  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'Phase 3 / D2'],
+  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'Phase 3 / D2-M'],
+])('keeps %s display headings separate from verified raw metadata and route identity', async (id, title, fixture) => {
+  const canonical = {version: 1 as const, title: 'Original fixture title', description: 'Canonical metadata description.', milestones: [{criteria: 'Canonical criterion'}]};
+  vi.mocked(mocks.registry.readVerifiedMetadata).mockResolvedValue(canonical);
+  escrowSnapshots.set(id, escrowSnapshot());
+  await render();
+  await act(async () => {navigate(`/sepolia/projects/${id}?from=explore`);});
+  await verify(id as Hash);
+  expect(document.querySelector('h1')?.textContent).toContain(title);
+  expect(document.querySelector('.project-description')?.textContent).not.toContain(canonical.description);
+  expect(document.querySelector('.project-description')?.textContent).toContain('Metadata gốc và tiêu chí milestone khớp hash on-chain.');
+  expect(document.querySelector('.project-description')?.textContent).toContain('Canonical criterion');
+  const technical = document.querySelector<HTMLDetailsElement>('.project-technical-details')!;
+  expect(technical.open).toBe(false);
+  for (const value of [fixture, canonical.title, canonical.description, id, project(id as Hash).metadataHash, project(id as Hash).escrow]) expect(technical.textContent).toContain(value);
+  expect(mocks.registry.readProject).toHaveBeenCalledWith(id);
+  expect(mocks.registry.readVerifiedMetadata).toHaveBeenCalledWith(project(id as Hash));
+  expect(canonical.description).toBe('Canonical metadata description.');
+});

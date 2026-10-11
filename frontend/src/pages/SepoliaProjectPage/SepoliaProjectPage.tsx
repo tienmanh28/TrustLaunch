@@ -1,3 +1,4 @@
+import {getProjectDisplayMetadata} from '../../features/registry/projectDisplayMetadata';
 import {ProjectContextHeader} from '../../features/taskFlow/ProjectContextHeader';
 import {taskOrigin} from '../../features/taskFlow/navigation';
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
@@ -127,12 +128,14 @@ function ActiveSepoliaProjectPage() {
   }, [gateway, project, criticalReady, projectVerified]);
 
 
+  const display = getProjectDisplayMetadata(projectId ?? '', {title: metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`, description: metadata?.description});
+
   return (
     <div className="tl-page-surface task-project-surface live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
-      <ProjectContextHeader title={metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`} origin={origin} network={config ? chainLabel(config.chainId) : 'Chưa cấu hình mạng'} snapshot={currentSnapshot} verified={projectVerified && criticalReady} review={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined}/>
+      <ProjectContextHeader title={display.displayTitle} origin={origin} network={config ? chainLabel(config.chainId) : 'Chưa cấu hình mạng'} snapshot={currentSnapshot} verified={projectVerified && criticalReady} review={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined}/>
       <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">VERIFIABLE RESEARCH / {config ? chainLabel(config.chainId) : 'ON-CHAIN'}</div>
-        <h1 className="text-2xl font-bold">{metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
+        <h1 className="text-2xl font-bold">{display.displayTitle} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh dữ liệu dự án…' : 'Đang tải dữ liệu dự án…'}</p>}
         {projectVerified && <p role="status" className="mt-3 text-sm text-emerald-700">{advanced ? 'Live from Sepolia · Registry verified' : '✓ Đã xác minh on-chain'}</p>}
         {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Live Sepolia unavailable'} · {error} · actions disabled</p>}
@@ -147,12 +150,13 @@ function ActiveSepoliaProjectPage() {
           <div><dt className="font-semibold">Metadata URI</dt><dd>{project.metadataURI}</dd></div>
           <div><dt className="font-semibold">Metadata hash</dt><dd>{project.metadataHash}</dd></div>
           <div><dt className="font-semibold">Snapshot block</dt><dd>{project.snapshotBlock.toString()}</dd></div>
+          {display.technicalFixtureLabel && <><div><dt className="font-semibold">Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{metadata && <><div><dt className="font-semibold">Tên trong metadata gốc</dt><dd>{metadata.title}</dd></div><div><dt className="font-semibold">Mô tả trong metadata gốc</dt><dd><DescriptionContent text={metadata.description}/></dd></div></>}</>}
         </dl></details>}
-        {metadata && <section className="project-description mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
+        {(metadata || display.technicalFixtureLabel) && <section className="project-description mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
           <h2 className="text-lg font-semibold">Thông tin dự án</h2>
-          <DescriptionContent text={metadata.description}/>
-          <p className="metadata-verification mt-2 text-xs text-emerald-700">Metadata và tiêu chí milestone khớp hash on-chain.</p>
-          <details><summary className="tl-action tl-action--disclosure">Tiêu chí hoàn thành theo từng milestone</summary><AcceptanceCriteria items={metadata.milestones}/></details>
+          <DescriptionContent text={display.displayDescription ?? ''}/>
+          {metadata && <><p className="metadata-verification mt-2 text-xs text-emerald-700">{display.technicalFixtureLabel ? 'Metadata gốc và tiêu chí milestone khớp hash on-chain.' : 'Metadata và tiêu chí milestone khớp hash on-chain.'}</p>
+          <details><summary className="tl-action tl-action--disclosure">Tiêu chí hoàn thành theo từng milestone</summary><AcceptanceCriteria items={metadata.milestones}/></details></>}
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>

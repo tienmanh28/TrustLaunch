@@ -1,3 +1,4 @@
+import {getProjectDisplayMetadata} from '../registry/projectDisplayMetadata';
 import {ContextProjectLink} from '../taskFlow/TaskContext';
 import {EvidenceAction} from '../evidence/EvidenceAction';
 import {writeClipboard} from '../../utils/clipboard';
@@ -29,10 +30,12 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute, ch
   const status = invitationStatus(s), reasons = acceptanceReasons(s, account), p = s.proposal;
   const canSeeAccept = sameAddress(account, p.proposedReviewer) && status !== 'accepted';
   const context = p.snapshot;
+  const display = getProjectDisplayMetadata(s.projectId, {title});
   const reasonId = `accept-reason-${s.projectId}`;
   return <article className="space-y-3 rounded-2xl border p-5" aria-label="Lời mời review">
     <ContextProjectLink className="tl-action tl-action--secondary tl-link tl-link--action block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</ContextProjectLink>
-    {title && <h3 className="font-semibold">{title}</h3>}
+    {display.displayTitle && <h3 className="font-semibold">{display.displayTitle}</h3>}
+    {display.technicalFixtureLabel && <details><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật</summary><dl><div><dt>Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{title && <div><dt>Tên trong metadata gốc</dt><dd>{title}</dd></div>}</dl></details>}
     <p>Creator: <ReviewAddress address={s.creator} label="ví Creator"/></p>
     <p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần đánh giá {context.attempt} / 2</p>
     <p role="status">{invitationLabels[status]}{status === 'accepted' && s.timestamp > s.review.snapshot.deadline && ' · Quá hạn, chờ xử lý'}</p>

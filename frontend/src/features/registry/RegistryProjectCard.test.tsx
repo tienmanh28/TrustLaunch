@@ -80,3 +80,40 @@ it('keeps fixture values and full technical prose while simplifying Beginner car
     }
   } finally {await act(async () => root.unmount()); host.remove(); localStorage.removeItem('trustlaunch.presentation');}
 });
+
+
+it.each([
+  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'Phase 3 / D2', 'Tài trợ theo từng cột mốc với bằng chứng có thể kiểm chứng, hỗ trợ các dự án nghiên cứu và phát triển ý tưởng mới.'],
+  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'Phase 3 / D2-M', 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với quy trình đánh giá độc lập theo từng cột mốc.'],
+])('uses display copy for %s while preserving provenance, routes and changing real states', async (id, title, fixtureLabel, displayDescription) => {
+  Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
+  const base = JSON.parse(JSON.stringify(snapshot.projects[1].state), (_, value) => value?.__bigint !== undefined ? BigInt(value.__bigint) : value);
+  const project = JSON.parse(JSON.stringify({...snapshot.projects[1].record, projectId: id}), (_, value) => value?.__bigint !== undefined ? BigInt(value.__bigint) : value) as Parameters<typeof RegistryProjectCard>[0]['project'];
+  const metadata = Object.freeze({version: 1 as const, title: 'Canonical title from verified metadata', description: 'Original description retained verbatim.', milestones: []});
+  try {
+    for (const [projectState, milestoneState, sentence] of [
+      [3, 5, 'Tất cả milestone đã hoàn tất'], [1, 2, 'Reviewer đang xác minh bằng chứng'],
+      [1, 1, 'Xem bằng chứng và trạng thái reviewer trong dự án'], [1, 4, 'Xem bằng chứng và trạng thái reviewer trong dự án'],
+      [2, 6, 'Có thể yêu cầu hoàn vốn'], [0, 0, 'Đang gọi vốn'],
+    ] as const) {
+      const state = {...base, projectState, milestones: [{...base.milestones[0], state: milestoneState}]};
+      const before = JSON.stringify({project, metadata, state}, (_, value) => typeof value === 'bigint' ? value.toString() : value);
+      await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={project} summary={{metadata, state}}/></MemoryRouter>));
+      expect(host.querySelector('h3')?.textContent).toBe(title);
+      expect(host.querySelector('.registry-card-description')?.textContent).toBe(displayDescription);
+      expect(host.querySelector('.project-card-current-step')?.textContent).toBe(sentence);
+      expect(host.querySelector('.project-card-status')?.textContent).toBe(['Đang gọi vốn','Đang thực hiện','Đã mở hoàn tiền','Đã hoàn tất'][projectState]);
+      expect(host.querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${id}`);
+      const technical = host.querySelector('details')!;
+      expect(technical.open).toBe(false);
+      for (const value of [fixtureLabel, metadata.title, metadata.description, id, project.creator!, project.escrow!, project.metadataURI!]) expect(technical.textContent).toContain(value);
+      expect(host.querySelector('header')?.textContent).not.toContain(fixtureLabel);
+      expect(JSON.stringify({project, metadata, state}, (_, value) => typeof value === 'bigint' ? value.toString() : value)).toBe(before);
+    }
+    await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={project}/></MemoryRouter>));
+    expect(host.querySelector('h3')?.textContent).toBe(title);
+    expect(host.querySelector('.project-card-current-step')?.textContent).toContain('Chưa có tiến độ đã xác minh');
+    expect(host.querySelector('.project-card-status')).toBeNull();
+  } finally {await act(async () => root.unmount()); host.remove();}
+});

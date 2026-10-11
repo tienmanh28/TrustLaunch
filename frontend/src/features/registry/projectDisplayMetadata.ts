@@ -1,0 +1,32 @@
+/** Presentation-only aliases for canonical Sepolia Phase 3 demo fixtures.
+ * Never feed these values into metadata hashing, evidence, or transactions.
+ */
+const fixtureDisplay: Readonly<Record<string, {
+  displayTitle: string;
+  displayDescription: string;
+  technicalFixtureLabel: string;
+}>> = Object.freeze({
+  '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38': {
+    displayTitle: 'Chương trình tài trợ nghiên cứu',
+    displayDescription: 'Tài trợ theo từng cột mốc với bằng chứng có thể kiểm chứng, hỗ trợ các dự án nghiên cứu và phát triển ý tưởng mới.',
+    technicalFixtureLabel: 'Phase 3 / D2',
+  },
+  '0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840': {
+    displayTitle: 'Quỹ đổi mới cộng đồng',
+    displayDescription: 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với quy trình đánh giá độc lập theo từng cột mốc.',
+    technicalFixtureLabel: 'Phase 3 / D2-M',
+  },
+});
+
+type ProjectDisplayMetadata = {
+  displayTitle?: string;
+  displayDescription?: string;
+  technicalFixtureLabel?: string;
+};
+export function getProjectDisplayMetadata(projectId: string, metadata: {title: string; description?: string}): ProjectDisplayMetadata & {displayTitle: string};
+export function getProjectDisplayMetadata(projectId: string, metadata?: {title?: string; description?: string}): ProjectDisplayMetadata;
+export function getProjectDisplayMetadata(projectId: string, metadata: {title?: string; description?: string} = {}): ProjectDisplayMetadata {
+  const key = projectId.toLowerCase();
+  const fixture = Object.hasOwn(fixtureDisplay, key) ? fixtureDisplay[key] : undefined;
+  return fixture ? {...fixture} : {displayTitle: metadata.title, displayDescription: metadata.description};
+}

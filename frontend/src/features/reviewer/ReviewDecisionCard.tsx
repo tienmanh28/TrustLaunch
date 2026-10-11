@@ -1,3 +1,4 @@
+import {getProjectDisplayMetadata} from '../registry/projectDisplayMetadata';
 import {ContextProjectLink} from '../taskFlow/TaskContext';
 import {writeClipboard} from '../../utils/clipboard';
 import {resourceLink as evidenceLink} from '../../utils/resourceLink';
@@ -39,6 +40,7 @@ export function ReviewDecisionCard({snapshot: s, account, blocked, execute, chai
     }).catch(() => {if (valid) setMetadataError('Không xác minh được metadata/tiêu chí; chỉ hash on-chain khả dụng.');});
     return () => {valid = false;};
   }, [s.metadataURI, s.metadataHash, identity]);
+  const display = getProjectDisplayMetadata(s.projectId, metadata);
   const disabled = blocked || reasons.length > 0 || !payload || !ack;
   useEffect(() => {if (reasons.length) setPrepared(undefined);}, [s.blockHash, r.state, s.timestamp]);
   const canDecide = s.timestamp <= context.deadline && r.state === 1 && s.project.openReview === s.reviewId && sameAddress(account, r.assignedReviewer);
@@ -51,12 +53,13 @@ export function ReviewDecisionCard({snapshot: s, account, blocked, execute, chai
   return <article className="review-decision-card min-w-0 space-y-3 rounded-2xl border p-5" aria-label="Đánh giá milestone">
     {canDecide && <><StepProgress current={!ack ? 1 : !payload ? 2 : 3} total={3} label={!ack ? 'Kiểm tra bằng chứng' : !payload ? 'Nhập lý do quyết định' : 'Xem lại và xác nhận'}/><p>Bạn đã nhận nhiệm vụ. Không quyết định đúng hạn có thể bị phạt 10 mUSDC khi xử lý quá hạn. Chấp thuận hay từ chối đúng hạn đều phải dựa trên tiêu chí và bằng chứng.</p></>}<div className="review-task-eyebrow"><ShieldCheck size={16}/><span>REVIEW TASK / {reviewStatus(s)}</span></div>
     <ContextProjectLink title={s.projectId} className="tl-action tl-action--secondary tl-link tl-link--action review-project-link block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</ContextProjectLink>
-    {metadata && <><h3 className="font-semibold">{metadata.title}</h3><p className="whitespace-pre-wrap break-words">Tiêu chí milestone đã xác minh: {metadata.criterion}</p></>}{metadataError && <p role="status">{metadataError}</p>}
+    {display.displayTitle && <h3 className="font-semibold">{display.displayTitle}</h3>}
+    {metadata && <p className="whitespace-pre-wrap break-words">Tiêu chí milestone đã xác minh: {metadata.criterion}</p>}{metadataError && <p role="status">{metadataError}</p>}
     <p>Creator: <ReviewAddress address={s.creator} label="ví Creator"/></p>
     <p className="review-task-milestone">Milestone {(context.milestoneId + 1n).toString()} {advanced && `(ID ${context.milestoneId.toString()})`} · Lần đánh giá {context.attempt} / 2</p>
     <p>Reviewer đã nhận: <ReviewAddress address={r.assignedReviewer} label="ví reviewer được phân công"/></p><p role="status">{reviewStatus(s)}</p>{r.state === 1 && <p>Đã chấp nhận lời mời · chưa quyết định milestone.</p>}
     <p className="review-task-deadline"><Clock3 size={15}/>Hạn đánh giá: {reviewerTime(context.deadline)}</p>{advanced && <p>Thời điểm gửi bằng chứng: {reviewerTime(context.deadline - 172800n)} (suy ra từ hạn và reviewPeriod 48 giờ cố định).</p>}
-    <details open={advanced}><summary className="tl-action tl-action--disclosure">Đối chiếu dấu vân tay bằng chứng và tiêu chí</summary><CopyValue label="Hash tiêu chí milestone" value={context.criteriaHash}/><p>Nội dung tiêu chí: xem metadata đã xác minh tại trang dự án; nếu chưa có, chỉ hash tiêu chí được đọc từ chain.</p>
+    <details open={advanced}><summary className="tl-action tl-action--disclosure">Đối chiếu dấu vân tay bằng chứng và tiêu chí</summary>{display.technicalFixtureLabel && <dl><div><dt>Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{metadata && <div><dt>Tên trong metadata gốc</dt><dd>{metadata.title}</dd></div>}</dl>}<CopyValue label="Hash tiêu chí milestone" value={context.criteriaHash}/><p>Nội dung tiêu chí: xem metadata đã xác minh tại trang dự án; nếu chưa có, chỉ hash tiêu chí được đọc từ chain.</p>
     <CopyValue label="Evidence hash" value={context.evidenceHash}/><CopyValue label="Evidence URI hiện tại" value={s.milestone.evidenceURI}/></details>
     {link && <EvidenceAction uri={s.milestone.evidenceURI} hash={context.evidenceHash} originalHref={link} context={{projectId: s.projectId, projectTitle: metadata?.title, milestone: (context.milestoneId + 1n).toString(), chain: chain?.toString(), block: s.blockNumber.toString(), reviewer: r.assignedReviewer, status: reviewStatus(s), back: `/sepolia/projects/${s.projectId}#review`, source: 'review', escrow: s.escrow}}/>}
     <details><summary className="tl-action tl-action--disclosure">Cách kiểm chứng bằng chứng</summary><p>Frontend chưa tải hoặc xác minh nội dung bằng chứng khớp hash. URI hiện tại có thể thuộc lần mới; hash phía trên thuộc lần đánh giá này.</p></details>

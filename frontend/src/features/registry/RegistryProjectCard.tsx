@@ -1,3 +1,4 @@
+import {getProjectDisplayMetadata} from './projectDisplayMetadata';
 import {DescriptionContent} from '../../components/ui/DescriptionContent';
 import {formatUnits} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
@@ -49,11 +50,12 @@ export function RegistryProjectCard({project, legacy = false, historical = false
   const description = summary?.metadata?.description;
   // Only choose a concise display excerpt; keep the original metadata verbatim below.
   const simpleDescription = description?.split(/(?<=[.!?])\s+|\n+/).find(sentence => !/0x[0-9a-f]{8,}|\b(registry|reviewcoordinator|reviewerstaking|coordinator|projectId|escrow|creator|reviewer)\b/i.test(sentence));
+  const display = getProjectDisplayMetadata(project.projectId, {title: summary?.metadata?.title || title, description: simpleDescription});
   const StatusIcon = state?.projectState === 3 ? CircleCheck : state?.projectState === 2 ? CircleAlert : Circle;
   return <article className="registry-card">
     {artwork && <div className="registry-card-art"><ProjectVisual id={project.projectId}/></div>}
     <div className="registry-card-badges"><span>{historical ? 'Historical / Superseded' : legacy ? 'Legacy Phase 2' : '✓ On-chain'}</span>{network && <span className="registry-network-badge">{network}</span>}</div>
-    <header><h3>{summary?.metadata?.title || title}</h3><p className="registry-card-description">{legacy ? 'Legacy Registry · read-only' : simpleDescription || 'Khám phá mục tiêu, tiến độ và bằng chứng của dự án.'}</p></header>
+    <header><h3>{display.displayTitle}</h3><p className="registry-card-description">{legacy ? 'Legacy Registry · read-only' : display.displayDescription || 'Khám phá mục tiêu, tiến độ và bằng chứng của dự án.'}</p></header>
     {state ? <section className="project-card-summary" aria-label="Tiến độ dự án">
       <div className="project-card-status" data-state={state.projectState}><StatusIcon size={18} aria-hidden="true"/><strong>{['Đang gọi vốn', 'Đang thực hiện', 'Đã mở hoàn tiền', 'Đã hoàn tất'][state.projectState] ?? 'Chưa xác định'}</strong></div>
       <div className="project-card-progress">
@@ -81,6 +83,7 @@ export function RegistryProjectCard({project, legacy = false, historical = false
         {Object.entries({'Vốn huy động (mUSDC)': formatUnits(state.totalContributed, 6), 'Mục tiêu (mUSDC)': formatUnits(state.fundingGoal, 6), 'Vốn huy động (raw units)': state.totalContributed.toString(), 'Mục tiêu (raw units)': state.fundingGoal.toString(), 'Milestone hoàn thành': `${completedMilestones} / ${state.milestones.length}`, 'Project state': state.projectState.toString(), Reviewer: state.reviewer, 'Funding token': state.fundingToken}).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
       </dl>}
       <dl>
+        {display.technicalFixtureLabel && <><div><dt>Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{summary?.metadata?.title && <div><dt>Tên trong metadata gốc</dt><dd>{summary.metadata.title}</dd></div>}</>}
         {Object.entries({'Project ID': project.projectId, Creator: project.creator, Escrow: project.escrow, 'Metadata URI': project.metadataURI}).map(([label, value]) => {
           return <div key={label}><dt>{label}</dt><dd><code>{value || 'Not available'}</code>{value && <CopyButton value={value} label={label}/>}</dd></div>;
         })}

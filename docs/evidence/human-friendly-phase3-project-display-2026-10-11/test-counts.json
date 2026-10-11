@@ -1,0 +1,32 @@
+{
+  "frontend-tests": [
+    "Test Files  80 passed (80)",
+    "Tests  888 passed (888)"
+  ],
+  "theme-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  14 passed (14)"
+  ],
+  "task-flow-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  47 passed (47)"
+  ],
+  "reviewer-tests": [
+    "Test Files  18 passed (18)",
+    "Tests  300 passed (300)"
+  ],
+  "evidence-tests": [
+    "Test Files  4 passed (4)",
+    "Tests  62 passed (62)"
+  ],
+  "wallet-tests": [
+    "Test Files  3 passed (3)",
+    "Tests  19 passed (19)"
+  ],
+  "timeout-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  14 passed (14)"
+  ],
+  "indexer": "to a fresh database reconstructs the same projection [1.45ms]\n(pass) database rejects wrong chain and conflicting replay cursor [0.56ms]\n(pass) replay rejects changed Registry or escrow event payload at an existing log key [0.94ms]\n(pass) page rejects future logs and conflicting end-block hash without advancing cursor [0.34ms]\n(pass) R4 equal IDs remain isolated by registry database and cannot share a database [1.00ms]\n\n 25 pass\n 0 fail\n 77 expect() calls\nRan 25 tests across 3 files. [197.00ms]\n",
+  "foundry": "storesCredit() (gas: 2066969)\n[PASS] testSuccessfulNoOpAndRevertingTransfersCannotCreateOrConsumeLiabilities() (gas: 2723068)\nSuite result: ok. 13 passed; 0 failed; 0 skipped; finished in 13.73s (14.13s CPU time)\n\nRan 14 test suites in 13.74s (56.80s CPU time): 172 tests passed, 0 failed, 0 skipped (172 total tests)\n2026-10-11T14:06:51.243411Z  WARN evm::traces: failed to flush signature cache err=failed to create file \"/home/tienm/.foundry/cache/signatures\": Read-only file system (os error 30)\n"
+}

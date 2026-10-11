@@ -1,0 +1,227 @@
+[
+  {
+    "Id": "0d38075b-524d-4e84-ac28-d5c48ed0e5ab",
+    "Environment": "Preview",
+    "Branch": "ui/native-light-dark-theme-2026-10-11",
+    "Source": "92a802d",
+    "Deployment": "https://0d38075b.trustlaunch.pages.dev",
+    "Status": "1 hour ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/0d38075b-524d-4e84-ac28-d5c48ed0e5ab"
+  },
+  {
+    "Id": "7b397e48-f74b-407b-b715-9cec47045b8a",
+    "Environment": "Preview",
+    "Branch": "ui/native-light-dark-theme-2026-10-11",
+    "Source": "92a802d",
+    "Deployment": "https://7b397e48.trustlaunch.pages.dev",
+    "Status": "1 hour ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/7b397e48-f74b-407b-b715-9cec47045b8a"
+  },
+  {
+    "Id": "aa958bb2-d413-439b-bdc5-26560a5adb54",
+    "Environment": "Preview",
+    "Branch": "ui/sitewide-authoritative-visual-system-2026-10-11",
+    "Source": "c63598f",
+    "Deployment": "https://aa958bb2.trustlaunch.pages.dev",
+    "Status": "2 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/aa958bb2-d413-439b-bdc5-26560a5adb54"
+  },
+  {
+    "Id": "b21f6597-37aa-46bb-8294-1385b665a720",
+    "Environment": "Preview",
+    "Branch": "ui/sitewide-authoritative-visual-system-2026-10-11",
+    "Source": "c63598f",
+    "Deployment": "https://b21f6597.trustlaunch.pages.dev",
+    "Status": "2 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/b21f6597-37aa-46bb-8294-1385b665a720"
+  },
+  {
+    "Id": "9a991d56-37fd-41ca-9324-922f2afe2645",
+    "Environment": "Preview",
+    "Branch": "ui/sitewide-authoritative-visual-system-2026-10-11",
+    "Source": "5d59d8c",
+    "Deployment": "https://9a991d56.trustlaunch.pages.dev",
+    "Status": "2 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/9a991d56-37fd-41ca-9324-922f2afe2645"
+  },
+  {
+    "Id": "2e17028c-1f0d-4a4d-8828-6d7f281eae87",
+    "Environment": "Preview",
+    "Branch": "ui/sitewide-authoritative-visual-system-2026-10-11",
+    "Source": "5d59d8c",
+    "Deployment": "https://2e17028c.trustlaunch.pages.dev",
+    "Status": "2 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/2e17028c-1f0d-4a4d-8828-6d7f281eae87"
+  },
+  {
+    "Id": "9a1882f3-f1ad-4b8c-94f4-93070a709fb6",
+    "Environment": "Preview",
+    "Branch": "ui/footer-final-premium-2026-10-11",
+    "Source": "7f03eb9",
+    "Deployment": "https://9a1882f3.trustlaunch.pages.dev",
+    "Status": "4 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/9a1882f3-f1ad-4b8c-94f4-93070a709fb6"
+  },
+  {
+    "Id": "b5ea96e4-1c05-48b8-9257-aabb66a1dcd7",
+    "Environment": "Preview",
+    "Branch": "ui/footer-final-premium-2026-10-11",
+    "Source": "7f03eb9",
+    "Deployment": "https://b5ea96e4.trustlaunch.pages.dev",
+    "Status": "4 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/b5ea96e4-1c05-48b8-9257-aabb66a1dcd7"
+  },
+  {
+    "Id": "82e3b55d-f43e-451b-ad44-3e3d1f0f7ea0",
+    "Environment": "Preview",
+    "Branch": "ui/global-premium-box-states-2026-10-11",
+    "Source": "22d70b8",
+    "Deployment": "https://82e3b55d.trustlaunch.pages.dev",
+    "Status": "5 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/82e3b55d-f43e-451b-ad44-3e3d1f0f7ea0"
+  },
+  {
+    "Id": "48e3cfaf-81ac-4403-97da-caa792555a7b",
+    "Environment": "Preview",
+    "Branch": "ui/global-premium-box-states-2026-10-11",
+    "Source": "22d70b8",
+    "Deployment": "https://48e3cfaf.trustlaunch.pages.dev",
+    "Status": "5 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/48e3cfaf-81ac-4403-97da-caa792555a7b"
+  },
+  {
+    "Id": "9ab09211-7a20-4eb6-9350-d20d2067d2ab",
+    "Environment": "Preview",
+    "Branch": "ui/visual-fidelity-pass-2026-10-11",
+    "Source": "6fe672a",
+    "Deployment": "https://9ab09211.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/9ab09211-7a20-4eb6-9350-d20d2067d2ab"
+  },
+  {
+    "Id": "06427117-877d-416d-aa6f-b09933dd340f",
+    "Environment": "Preview",
+    "Branch": "ui/visual-fidelity-pass-2026-10-11",
+    "Source": "6fe672a",
+    "Deployment": "https://06427117.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/06427117-877d-416d-aa6f-b09933dd340f"
+  },
+  {
+    "Id": "54f51a06-5d00-4316-a708-b08b31c75f6c",
+    "Environment": "Preview",
+    "Branch": "ui/visual-fidelity-pass-2026-10-11",
+    "Source": "745da03",
+    "Deployment": "https://54f51a06.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/54f51a06-5d00-4316-a708-b08b31c75f6c"
+  },
+  {
+    "Id": "1eae7d72-615c-4db4-bede-fb1acbf2371d",
+    "Environment": "Preview",
+    "Branch": "ui/visual-fidelity-pass-2026-10-11",
+    "Source": "745da03",
+    "Deployment": "https://1eae7d72.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/1eae7d72-615c-4db4-bede-fb1acbf2371d"
+  },
+  {
+    "Id": "a7caa251-2399-45f9-9194-30045333586d",
+    "Environment": "Preview",
+    "Branch": "ui/interactive-card-states-2026-10-11",
+    "Source": "f499d82",
+    "Deployment": "https://a7caa251.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/a7caa251-2399-45f9-9194-30045333586d"
+  },
+  {
+    "Id": "a3d6c391-bef3-4887-a8aa-e1441ae48244",
+    "Environment": "Preview",
+    "Branch": "ui/interactive-card-states-2026-10-11",
+    "Source": "f499d82",
+    "Deployment": "https://a3d6c391.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/a3d6c391-bef3-4887-a8aa-e1441ae48244"
+  },
+  {
+    "Id": "597094b4-73e2-4474-9c86-75dcdb1e9dac",
+    "Environment": "Preview",
+    "Branch": "ui/ux-plus-ambient-2026-10-11",
+    "Source": "93ce02b",
+    "Deployment": "https://597094b4.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/597094b4-73e2-4474-9c86-75dcdb1e9dac"
+  },
+  {
+    "Id": "beb14f0c-adcb-4574-b1ee-2fef9b35bb02",
+    "Environment": "Preview",
+    "Branch": "ui/ux-plus-ambient-2026-10-11",
+    "Source": "93ce02b",
+    "Deployment": "https://beb14f0c.trustlaunch.pages.dev",
+    "Status": "6 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/beb14f0c-adcb-4574-b1ee-2fef9b35bb02"
+  },
+  {
+    "Id": "ff731dba-2010-43f2-a063-c403e16dced7",
+    "Environment": "Preview",
+    "Branch": "ui/ambient-motion-background-2026-10-11",
+    "Source": "9dd1742",
+    "Deployment": "https://ff731dba.trustlaunch.pages.dev",
+    "Status": "7 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/ff731dba-2010-43f2-a063-c403e16dced7"
+  },
+  {
+    "Id": "140ff3bc-0dd8-4edb-8e60-33bd3fb6e13d",
+    "Environment": "Preview",
+    "Branch": "ui/ambient-motion-background-2026-10-11",
+    "Source": "0f56010",
+    "Deployment": "https://140ff3bc.trustlaunch.pages.dev",
+    "Status": "7 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/140ff3bc-0dd8-4edb-8e60-33bd3fb6e13d"
+  },
+  {
+    "Id": "3aa81749-585d-4187-b9c6-f8059b4898cf",
+    "Environment": "Preview",
+    "Branch": "ux/task-oriented-flow-2026-10-11",
+    "Source": "4e8a7cd",
+    "Deployment": "https://3aa81749.trustlaunch.pages.dev",
+    "Status": "8 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/3aa81749-585d-4187-b9c6-f8059b4898cf"
+  },
+  {
+    "Id": "c0ea5f66-44b6-4b43-831d-934ca512b9e3",
+    "Environment": "Preview",
+    "Branch": "preview/phase3-authoritative-2026-10-11",
+    "Source": "71b1f82",
+    "Deployment": "https://c0ea5f66.trustlaunch.pages.dev",
+    "Status": "9 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/c0ea5f66-44b6-4b43-831d-934ca512b9e3"
+  },
+  {
+    "Id": "0b5cc347-0bb0-4963-a26b-3a75493d5288",
+    "Environment": "Preview",
+    "Branch": "checkpoint/phase3-2026-10-11",
+    "Source": "0f56010",
+    "Deployment": "https://0b5cc347.trustlaunch.pages.dev",
+    "Status": "9 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/0b5cc347-0bb0-4963-a26b-3a75493d5288"
+  },
+  {
+    "Id": "7640b719-4d51-41a9-8865-6069dea05b97",
+    "Environment": "Preview",
+    "Branch": "checkpoint/phase3-2026-10-11",
+    "Source": "0a63267",
+    "Deployment": "https://7640b719.trustlaunch.pages.dev",
+    "Status": "10 hours ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/7640b719-4d51-41a9-8865-6069dea05b97"
+  },
+  {
+    "Id": "409a3266-a2b2-418a-9534-9606fd1e5903",
+    "Environment": "Production",
+    "Branch": "main",
+    "Source": "66fa23a",
+    "Deployment": "https://409a3266.trustlaunch.pages.dev",
+    "Status": "2 days ago",
+    "Build": "https://dash.cloudflare.com/f92f2972e24e7a1f3fdf8cd89d5c9220/pages/view/trustlaunch/409a3266-a2b2-418a-9534-9606fd1e5903"
+  }
+]
