@@ -1,0 +1,140 @@
+/* Shared visual feedback. Existing elements, actions and disabled guards stay native. */
+:root {
+  --tl-interaction-duration: 180ms;
+  --tl-interaction-ease: cubic-bezier(.2, .65, .3, 1);
+  --tl-interaction-border: rgb(var(--tl-accent-rgb) / .38);
+  --tl-interaction-rest: 0 3px 12px rgb(var(--tl-accent-rgb) / .035);
+  --tl-interaction-lift: 0 12px 26px rgb(var(--tl-accent-rgb) / .10), 0 0 18px #77ceef12;
+  --tl-interaction-focus: 0 5px 18px rgb(var(--tl-accent-rgb) / .09);
+  --tl-interaction-pressed: 0 2px 5px rgb(var(--tl-accent-rgb) / .07);
+}
+
+/* Discovery cards contain their own links; the card body is not a new click target. */
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card) {
+  box-shadow: var(--tl-interaction-rest);
+  transition: transform var(--tl-interaction-duration) var(--tl-interaction-ease),
+    border-color var(--tl-interaction-duration) ease,
+    box-shadow var(--tl-interaction-duration) ease;
+}
+
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):focus-within {
+  border-color: var(--tl-interaction-border);
+  box-shadow: var(--tl-interaction-focus);
+}
+
+/* Task forms keep their position steady while highlighting the focused action. */
+.workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]) {
+  transition: border-color var(--tl-interaction-duration) ease,
+    box-shadow var(--tl-interaction-duration) ease;
+}
+
+.workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]):focus-within {
+  border-inline-color: var(--tl-interaction-border);
+  border-bottom-color: var(--tl-interaction-border);
+  box-shadow: var(--tl-interaction-focus);
+}
+
+/* Informational benefits receive a quiet highlight without implying a new action. */
+.workspace .home-benefit-grid > div {
+  transition: filter var(--tl-interaction-duration) ease;
+}
+
+/* Make research's existing read-more link a clear, touch-sized secondary CTA. */
+.workspace .bi-company-card > a:last-child {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--tl-accent-border);
+  border-radius: 10px;
+  background: var(--tl-accent-soft);
+  color: var(--tl-accent-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.workspace .project-card .tl-link--cta { min-height: 44px; }
+
+.workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child) {
+  transition: transform 140ms var(--tl-interaction-ease),
+    background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* Existing primary/secondary colors and decision-button hierarchy remain authoritative. */
+.workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card a, .registry-card a, .project-card a):focus-visible {
+  outline: 3px solid var(--tl-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):hover {
+    border-color: var(--tl-interaction-border);
+    box-shadow: var(--tl-interaction-lift);
+  }
+
+  .workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child):not(:disabled):not([aria-disabled="true"]):not(.tl-action--destructive):not(.tl-action--navigation):hover {
+    box-shadow: var(--tl-interaction-focus);
+  }
+
+  .workspace .bi-company-card > a:last-child:hover {
+    background: var(--tl-blue-soft);
+    border-color: var(--tl-interaction-border);
+  }
+
+  .workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]):hover {
+    box-shadow: var(--tl-interaction-focus);
+  }
+
+  .workspace .home-benefit-grid > div:hover { filter: brightness(1.025); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):hover {
+    transform: translateY(-3px);
+  }
+
+  .workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child):not(:disabled):not([aria-disabled="true"]):not(.tl-action--navigation):hover {
+    transform: translateY(-1px);
+  }
+
+  .workspace :is(.home-cta, .registry-view-project, .tl-link--cta) > svg.lucide-arrow-right {
+    transition: transform var(--tl-interaction-duration) var(--tl-interaction-ease);
+  }
+
+  .workspace :is(.home-cta, .registry-view-project, .tl-link--cta):not([aria-disabled="true"]):hover > svg.lucide-arrow-right {
+    transform: translateX(2px);
+  }
+}
+
+/* Pressed feedback follows the actual link/button, never arbitrary card text. */
+.workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):has(:is(a, button):not(:disabled):not([aria-disabled="true"]):active) {
+  transform: none;
+  box-shadow: var(--tl-interaction-pressed);
+}
+
+.workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child):not(:disabled):not([aria-disabled="true"]):not(.tl-action--navigation):active {
+  transform: translateY(1px);
+  box-shadow: var(--tl-interaction-pressed);
+  transition-duration: 80ms;
+}
+
+/* Keep disabled controls visibly quiet, including nested labels and arrows. */
+.workspace :is(.tl-action, .ui-button):is(:disabled, [aria-disabled="true"]) {
+  transform: none;
+  box-shadow: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):hover {
+    transform: none;
+    box-shadow: var(--tl-interaction-rest);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card,
+    .tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child) {
+    transform: none !important;
+    transition: none !important;
+  }
+}
