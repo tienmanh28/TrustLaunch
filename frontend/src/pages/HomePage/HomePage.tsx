@@ -6,6 +6,7 @@ import {useProjects} from '../../features/projects/ProjectContext';
 import {ProjectCard} from '../../features/projects/ProjectCard';
 import {ArrowRight, Coins, FileCheck2, ShieldCheck, ArrowUpRight, Lock, Users, Plus, CheckCircle2, ExternalLink} from 'lucide-react';
 import './home-beginner-first.css';
+import './ambient-motion.css';
 
 const steps = [
   {icon: Coins, title: 'Gọi vốn', body: 'Người ủng hộ đóng góp vào quỹ được giữ trong hợp đồng ký quỹ.'},
