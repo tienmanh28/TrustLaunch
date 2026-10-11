@@ -2,6 +2,8 @@ import {beforeEach, expect, it, vi} from 'vitest';
 import {zeroHash} from 'viem';
 import {ReviewerGateway} from './reviewerGateway';
 import {readProjectReview} from './reviewGateway';
+import {discoverInvitations} from './reviewDiscovery';
+import {acceptanceReasons, invitationStatus} from './reviewModel';
 import {creator, projectId, proposalId, reviewConfig, reviewFixture, activeReviewFixture} from './reviewFixtures.test-support';
 import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import type {ProjectReviewSnapshot} from './reviewModel';
@@ -270,4 +272,65 @@ it('approval targets Coordinator separately; allowance, balance and role are rer
  expect(s.project.exists).toBe(false);await expect(gateway.execute(provider,creator,{kind:'registerProject',projectId,amount:20_000_000n},vi.fn())).rejects.toThrow('approve');
  s.coordinatorAllowance=20_000_000n;s.account!.balance=0n;await expect(gateway.execute(provider,creator,{kind:'registerProject',projectId,amount:20_000_000n},vi.fn())).rejects.toThrow('Số dư');
  s.account!.balance=100_000_000n;await gateway.execute(provider,creator,{kind:'registerProject',projectId,amount:20_000_000n},vi.fn());expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'registerProject',args:[projectId]}));
+});
+
+it('keeps a directly verified current invitation when an old closed candidate has pruned close-reason history', async () => {
+  s.milestone.rejectionCount = 1; s.proposal.snapshot.attempt = 2;
+  const old = structuredClone(s);
+  old.projectId = `0x${'7'.repeat(64)}`;
+  old.escrow = `0x${'1'.repeat(40)}`;
+  old.reviewId = `0x${'9'.repeat(64)}`;
+  old.project.escrow = old.escrow;
+  old.project.openProposal = zeroHash;
+  old.project.reserved = 0n;
+  old.proposal.id = `0x${'a'.repeat(64)}`;
+  old.proposal.open = false;
+  old.proposal.reviewId = old.reviewId;
+  old.proposal.snapshot.projectId = old.projectId;
+  old.review.snapshot.projectId = old.projectId;
+  const original = mocks.public.readContract.getMockImplementation()!;
+  mocks.public.readContract.mockImplementation(async args => {
+    const {address, functionName, args: inputs} = args;
+    if (functionName === 'projectIdByEscrow' && inputs[0] === old.escrow) return old.projectId;
+    if (functionName === 'getProject' && inputs[0] === old.projectId)
+      return address === reviewConfig.registryAddress ? {creator: old.creator, escrow: old.escrow} : old.project;
+    if (functionName === 'getProposal' && inputs[0] === old.projectId) return old.proposal;
+    if (functionName === 'reviewIdFor' && inputs[0] === old.projectId) return old.reviewId;
+    if (functionName === 'getReview' && inputs[0] === old.reviewId) return old.review;
+    if (functionName === 'locks' && inputs[0] === old.reviewId) return old.lock;
+    if (address === old.escrow) {
+      const values: Record<string, unknown> = {creator: old.creator, reviewer: reviewConfig.coordinatorAddress,
+        fundingToken: reviewConfig.mockUSDCAddress, projectState: old.projectState,
+        currentMilestoneId: old.currentMilestone, milestoneCount: 1n, getMilestone: old.milestone,
+        reviewPeriod: 172800n, retryPeriod: 172800n};
+      return values[functionName];
+    }
+    return original(args);
+  });
+  mocks.public.getLogs.mockImplementation(async ({event}) => {
+    if (event.name === 'ProposalClosed') throw new Error('pruned history unavailable; eth_getLogs ProposalClosed');
+    if (event.name === 'ReviewProposed') return [s, old].map(card => ({args: {projectId: card.projectId},
+      blockHash: s.blockHash, transactionHash: hash, logIndex: card === s ? 1 : 2, removed: false}));
+    return [];
+  });
+  const result = await discoverInvitations(gateway, s.account!.account);
+  const pending = result.cards.filter(card => invitationStatus(card) === 'pending');
+  expect(pending.map(card => card.proposal.id)).toEqual([s.proposal.id]);
+  expect(acceptanceReasons(pending[0], s.account!.account)).toEqual([]);
+  expect(result.historyDegraded).toBe(true);
+  expect(result.historyError).toContain('eth_getLogs ProposalClosed');
+  expect(result.cards.find(card => card.projectId === old.projectId)?.proposalCloseReason).toBeUndefined();
+  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+});
+
+it('still rejects discovery when the mandatory current proposal read fails', async () => {
+  mocks.public.getLogs.mockResolvedValue([{args: {projectId}, blockHash: s.blockHash,
+    transactionHash: hash, logIndex: 1, removed: false}]);
+  const original = mocks.public.readContract.getMockImplementation()!;
+  mocks.public.readContract.mockImplementation(async args => {
+    if (args.functionName === 'getProposal') throw new Error('getProposal fresh state unavailable');
+    return original(args);
+  });
+  await expect(discoverInvitations(gateway, s.account!.account)).rejects.toThrow('getProposal fresh state unavailable');
+  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });

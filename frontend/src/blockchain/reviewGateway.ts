@@ -60,21 +60,27 @@ export async function readProjectReview(gateway: ReviewerGateway, projectId: Has
       return {id, review: record, lock: collateral};
     })),
   ]);
-  let proposalCloseReason: number | undefined;
+  let proposalCloseReason: number | undefined, proposalHistoryError: string | undefined;
   if (proposal.exists && !proposal.open && review.state === 0) {
     // Latest retained proposal only, bounded recent window. Missing history
     // remains unknown; never infer a close reason from wall-clock expiry.
     const start = config.coordinatorDeploymentBlock ?? config.registryDeploymentBlock;
     const fromBlock = blockNumber > start + 20_000n ? blockNumber - 20_000n : start;
-    const logs = await client.getLogs({address: config.coordinatorAddress,
-      event: parseAbiItem('event ProposalClosed(bytes32 indexed proposalId, bytes32 indexed reviewId, uint8 reason)'),
-      args: {proposalId: proposal.id}, fromBlock, toBlock: blockNumber});
-    const log = logs.at(-1);
-    if (log && log.blockNumber !== null && (await client.getBlock({blockNumber: log.blockNumber})).hash === log.blockHash)
-      proposalCloseReason = Number(log.args.reason);
+    try {
+      const logs = await client.getLogs({address: config.coordinatorAddress,
+        event: parseAbiItem('event ProposalClosed(bytes32 indexed proposalId, bytes32 indexed reviewId, uint8 reason)'),
+        args: {proposalId: proposal.id}, fromBlock, toBlock: blockNumber});
+      const log = logs.at(-1);
+      if (log && log.blockNumber !== null && (await client.getBlock({blockNumber: log.blockNumber})).hash === log.blockHash)
+        proposalCloseReason = Number(log.args.reason);
+    } catch (cause) {
+      // A historical close reason is presentation only. Its absence must not
+      // discard freshly verified current proposals in the same discovery page.
+      proposalHistoryError = cause instanceof Error ? cause.message : String(cause);
+    }
   }
   if ((await client.getBlock({blockNumber})).hash !== verified.blockHash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
-  return {proposalCloseReason, reviewPeriod, retryPeriod, coordinatorAllowance, reviewerBudgetFunded: 2n * milestoneCount * policy[2], metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
+  return {proposalCloseReason, proposalHistoryError, reviewPeriod, retryPeriod, coordinatorAllowance, reviewerBudgetFunded: 2n * milestoneCount * policy[2], metadataURI: identity.metadataURI, metadataHash: identity.metadataHash, projectId, creator, escrow, blockNumber, blockHash: verified.blockHash, timestamp: verified.timestamp,
     attempts, inactivitySlash, creatorSlashCredit, supported: sameAddress(reviewer, config.coordinatorAddress), project, proposal, review, reviewId, lock,
     currentReviewState: (currentReview ?? review).state, currentMilestone, projectState, milestone,
     acceptanceTimeout: policy[0], minimumReviewTime: policy[1], reward: policy[2], account: account ? verified : undefined};

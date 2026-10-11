@@ -102,6 +102,7 @@ export async function discoverInvitations(gateway: ReviewerGateway, account: Add
     // Any failure here rejects discovery and blocks actions: current proposal,
     // escrow, milestone, attempt and reviewer stake must all be freshly verified.
     const group = await Promise.all(selected.slice(i, i + 4).map(id => readProjectReview(gateway, id, account, blockNumber)));
+    for (const card of group) if (card.proposalHistoryError) historyErrors.push(card.proposalHistoryError);
     cards.push(...group.filter(s => sameAddress(s.proposal.proposedReviewer, account) || sameAddress(s.review.assignedReviewer, account) || s.attempts?.some(a => sameAddress(a.review.assignedReviewer, account))));
   }
   if ((await client.getBlock({blockNumber})).hash !== block.hash) throw new Error('Lịch sử lời mời đã thay đổi do reorg. Đọc lại chain.');

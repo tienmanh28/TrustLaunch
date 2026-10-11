@@ -9,6 +9,7 @@ export interface ReviewRecord {state: number; assignedReviewer: Address; snapsho
 export interface ReviewMilestone {state: number; rejectionCount: number; evidenceHash: Hash; criteriaHash: Hash; reviewDeadline: bigint; retryDeadline?: bigint; evidenceURI: string}
 export interface ProjectReviewSnapshot {
   proposalCloseReason?: number;
+  proposalHistoryError?: string;
   reviewPeriod?: bigint; retryPeriod?: bigint; coordinatorAllowance?: bigint;
   reviewerBudgetFunded?: bigint;
   attempts?: {id: Hash; review: ReviewRecord; lock: ProjectReviewSnapshot["lock"]}[]; inactivitySlash?: bigint; creatorSlashCredit?: bigint;
