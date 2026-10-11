@@ -1,3 +1,4 @@
+import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
 import {WalletAvatar} from '../ui/WalletAvatar';
 import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
@@ -98,6 +99,8 @@ export const Header: React.FC = () => {
             {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1,000 Mock USDC</button>}
             <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
           </div></HeaderPopover>
+
+          <ThemeToggle />
 
           {/* Wallet Button */}
           {isOnchainMode && <OnchainWalletControl/>}
