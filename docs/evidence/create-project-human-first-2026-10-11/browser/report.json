@@ -1,0 +1,582 @@
+{
+  "origin": "http://127.0.0.1:4335",
+  "checks": [
+    {
+      "theme": "light",
+      "preset": 3,
+      "result": "Kết thúc: 14/10/2026 lúc 23:59\nCòn khoảng 3 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "light",
+      "preset": 7,
+      "result": "Kết thúc: 18/10/2026 lúc 23:59\nCòn khoảng 7 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "light",
+      "preset": 14,
+      "result": "Kết thúc: 25/10/2026 lúc 23:59\nCòn khoảng 14 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "light",
+      "preset": 30,
+      "result": "Kết thúc: 10/11/2026 lúc 23:59\nCòn khoảng 30 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "step": 1,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "step": 2,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "step": 3,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "step": 4,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "step": 5,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "step": 1,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "step": 2,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "step": 3,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "step": 4,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "step": 5,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "step": 1,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "step": 2,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "step": 3,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "step": 4,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "step": 5,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "step": 1,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "step": 2,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "step": 3,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "step": 4,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "step": 5,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "step": 1,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "step": 2,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "step": 3,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "step": 4,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "step": 5,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "step": 1,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "step": 2,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "step": 3,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "step": 4,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "step": 5,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "dark",
+      "preset": 3,
+      "result": "Kết thúc: 14/10/2026 lúc 23:59\nCòn khoảng 3 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "dark",
+      "preset": 7,
+      "result": "Kết thúc: 18/10/2026 lúc 23:59\nCòn khoảng 7 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "dark",
+      "preset": 14,
+      "result": "Kết thúc: 25/10/2026 lúc 23:59\nCòn khoảng 14 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "dark",
+      "preset": 30,
+      "result": "Kết thúc: 10/11/2026 lúc 23:59\nCòn khoảng 30 ngày 1 giờ · Giờ địa phương (GMT+7)"
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "step": 1,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "step": 2,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "step": 3,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "step": 4,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "step": 5,
+      "overflow": false,
+      "viewport": 320,
+      "scroll": 320
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "step": 1,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "step": 2,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "step": 3,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "step": 4,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "step": 5,
+      "overflow": false,
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "step": 1,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "step": 2,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "step": 3,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "step": 4,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "step": 5,
+      "overflow": false,
+      "viewport": 390,
+      "scroll": 390
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "step": 1,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "step": 2,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "step": 3,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "step": 4,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "step": 5,
+      "overflow": false,
+      "viewport": 430,
+      "scroll": 430
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "step": 1,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "step": 2,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "step": 3,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "step": 4,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "step": 5,
+      "overflow": false,
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "step": 1,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "step": 2,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "step": 3,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "step": 4,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "step": 5,
+      "overflow": false,
+      "viewport": 1440,
+      "scroll": 1440
+    }
+  ],
+  "screens": [
+    "1440-light-step1.png",
+    "1440-light-step2-presets.png",
+    "1440-light-preset-selected.png",
+    "1440-light-custom.png",
+    "1440-light-date-error.png",
+    "1440-light-final-storage-closed.png",
+    "1440-light-advanced-open.png",
+    "390-light-step1.png",
+    "390-light-step2.png",
+    "390-light-step5.png",
+    "1440-light-demo-step1.png",
+    "390-light-demo-step1.png",
+    "1440-dark-step1.png",
+    "1440-dark-step2-presets.png",
+    "1440-dark-preset-selected.png",
+    "1440-dark-custom.png",
+    "1440-dark-date-error.png",
+    "1440-dark-final-storage-closed.png",
+    "1440-dark-advanced-open.png",
+    "390-dark-step1.png",
+    "390-dark-step2.png",
+    "390-dark-step5.png",
+    "1440-dark-demo-step1.png",
+    "390-dark-demo-step1.png"
+  ],
+  "errors": [],
+  "wallet": [
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts",
+    "eth_chainId",
+    "eth_chainId",
+    "eth_accounts"
+  ],
+  "blocked": [],
+  "transactions": 0,
+  "signatures": 0,
+  "status": "PASS"
+}

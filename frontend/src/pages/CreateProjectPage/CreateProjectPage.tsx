@@ -1,3 +1,4 @@
+import {CreateStepper} from '../../components/ui/CreateStepper';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWallet } from '../../features/wallet/WalletContext';
@@ -154,7 +155,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
 
     if (step === 4) {
       if (!wallet.isConnected) newErrors.wallet = 'Bạn cần kết nối ví để ký giao dịch triển khai hợp đồng.';
-      if (!wallet.isCorrectNetwork) newErrors.network = 'Vui lòng chuyển sang mạng Sepolia Testnet.';
+      if (!wallet.isCorrectNetwork) newErrors.network = 'Hãy chuyển sang mạng Sepolia Testnet.';
       if (!formData.agreedTerms) newErrors.terms = 'Bạn cần đồng ý với điều khoản ký quỹ testnet.';
     }
 
@@ -261,8 +262,8 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
 
       addToast({
         type: 'success',
-        title: 'Triển khai chiến dịch thành công!',
-        message: `Hợp đồng ký quỹ Escrow của ${formData.title} đã được tạo trên Sepolia.`,
+        title: 'Đã tạo dự án minh họa!',
+        message: `Dự án ${formData.title} đã được lưu trong trình duyệt để thử nghiệm.`,
         txHash: created.txHash
       });
 
@@ -273,8 +274,8 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
   const stepNames = [
     'Thông tin cơ bản',
     'Thiết lập gọi vốn',
-    'Phân chia Milestones',
-    'Kiểm tra & Triển khai'
+    'Cột mốc',
+    'Kiểm tra & tạo'
   ];
 
   return (
@@ -282,49 +283,14 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
-          Khởi tạo chiến dịch gọi vốn Escrow
+          Tạo dự án minh họa
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
           Thực hành gọi vốn theo từng cột mốc với dữ liệu mô phỏng trong trình duyệt.
         </p>
       </div>
 
-      {/* Step Indicator */}
-      <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {stepNames.map((name, idx) => {
-            const stepNum = idx + 1;
-            const isDone = stepNum < currentStep;
-            const isCurrent = stepNum === currentStep;
-
-            return (
-              <div
-                key={stepNum}
-                className={`flex items-center gap-2.5 p-2 rounded-xl transition-all ${
-                  isCurrent
-                    ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 font-semibold'
-                    : isDone
-                    ? 'text-slate-500'
-                    : 'text-slate-400 opacity-60'
-                }`}
-              >
-                <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                    isDone
-                      ? 'bg-emerald-600 text-white'
-                      : isCurrent
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {isDone ? <Check className="w-3.5 h-3.5" /> : stepNum}
-                </div>
-                <span className="text-xs truncate">{name}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <CreateStepper labels={stepNames} current={currentStep - 1} completed={index => index < currentStep - 1}/>
 
       {/* Form Container */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-6">
@@ -375,7 +341,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               value={formData.detailedOverview}
               onChange={e => setFormData({ ...formData, detailedOverview: e.target.value })}
               errorMessage={errors.detailedOverview}
-              helperText="Trình bày giải pháp kỹ thuật, lý do gọi vốn qua Escrow và cam kết minh bạch."
+              helperText="Giới thiệu cách thực hiện dự án, lý do gọi vốn và kế hoạch sử dụng tiền."
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -386,7 +352,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                 placeholder="https://..."
               />
               <Input
-                label="URL Ảnh bìa (Banner)"
+                label="Đường dẫn ảnh bìa"
                 value={formData.bannerUrl}
                 onChange={e => setFormData({ ...formData, bannerUrl: e.target.value })}
                 placeholder="https://..."
@@ -403,7 +369,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             </h2>
 
             <div className="p-3 bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 rounded-xl text-xs text-teal-900 dark:text-teal-200">
-              <strong>Token thanh toán cố định:</strong> Mock USDC trên mạng Ethereum Sepolia Testnet. Toàn bộ tiền được khóa trong smart contract escrow và giải ngân theo từng cột mốc.
+              <strong>Token thử nghiệm:</strong> mUSDC trên Sepolia Testnet. Tiền được giữ và giải ngân theo từng cột mốc. Đây là dữ liệu mô phỏng trong trình duyệt.
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -470,10 +436,10 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Bước 3: Thiết lập các Cột mốc (Milestones)
+                  Bước 3: Cột mốc
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Phần trăm giải ngân của tất cả các cột mốc bắt buộc phải có tổng đúng 100%.
+                  Chia dự án thành các cột mốc. Tổng tỷ lệ giải ngân cần bằng 100%.
                 </p>
               </div>
 
@@ -512,7 +478,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               </div>
 
               <div className="text-xs font-medium">
-                {totalPercentage === 100 && '✓ Hợp lệ để triển khai smart contract escrow.'}
+                {totalPercentage === 100 && '✓ Tổng tỷ lệ đã đủ 100%.'}
                 {totalPercentage < 100 && `Cần thêm ${remainingPercentage}% nữa để đạt 100%.`}
                 {totalPercentage > 100 && `Đã vượt quá 100% (thừa ${totalPercentage - 100}%). Vui lòng giảm bớt.`}
               </div>
@@ -575,7 +541,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                     />
 
                     <Textarea
-                      label="Mô tả kết quả bàn giao (Deliverables)"
+                      label="Mô tả kết quả bàn giao"
                       rows={2}
                       value={ms.description}
                       onChange={e => updateMilestone(index, 'description', e.target.value)}
@@ -622,7 +588,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         {currentStep === 4 && (
           <div className="space-y-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-3">
-              Bước 4: Xem lại & Kiểm tra điều kiện triển khai
+              Bước 4: Kiểm tra & tạo
             </h2>
 
             {/* Campaign Summary Card */}
@@ -656,7 +622,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             {/* Verification Checklist */}
             <div className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Checklist kiểm tra tính hợp lệ on-chain:
+                Kiểm tra trước khi tạo:
               </h3>
 
               <div className="space-y-2 text-xs">
@@ -750,7 +716,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               isLoading={isSubmitting}
               leftIcon={<ShieldCheck className="w-5 h-5" />}
             >
-              Ký & Triển khai Escrow lên Sepolia
+              Tạo dự án minh họa
             </Button>
           )}
         </div>

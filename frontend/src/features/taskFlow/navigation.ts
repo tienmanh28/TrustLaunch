@@ -29,7 +29,7 @@ export function routeTask(pathname: string): {crumbs: Crumb[]; objective: string
     '/sepolia/projects': {label: 'Khám phá dự án', objective: 'Đọc mục tiêu và tiến độ trước khi chọn dự án để tham gia.'},
     '/sepolia/dashboard': {label: 'Dự án của tôi', objective: 'Mở dự án bạn tạo hoặc đóng góp để tiếp tục đúng việc của ví hiện tại.'},
     '/sepolia/reviewer': {label: 'Nhiệm vụ Reviewer', objective: 'Lời mời và đánh giá đang hoạt động ở trên; tài sản và lịch sử ở dưới.'},
-    '/sepolia/create': {label: 'Tạo dự án gọi vốn', objective: 'Hoàn thành bản nháp, công bố metadata và kiểm tra trước khi tới ví.'},
+    '/sepolia/create': {label: 'Tạo dự án gọi vốn', objective: 'Điền thông tin dự án, chọn thời hạn và kiểm tra trước khi xác nhận trong ví.'},
     '/sepolia': {label: 'Escrow thử nghiệm', objective: 'Đây là escrow được cấu hình riêng; xem trạng thái trước khi thực hiện thao tác.'},
     '/explore': {label: 'Khám phá demo', objective: 'Dữ liệu mô phỏng trong trình duyệt, tách biệt với dự án on-chain.'},
     '/dashboard': {label: 'Đóng góp demo của tôi', objective: 'Theo dõi khoản đóng góp mô phỏng; không phải số dư hoặc quyền trên chain.'},

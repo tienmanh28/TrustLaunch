@@ -1,0 +1,19 @@
+{
+  "baseline": "c4141aac192b66775e0234a71ee0307b476385e3",
+  "branch": "ux/create-project-human-first-2026-10-11",
+  "mergeBase": "c4141aac192b66775e0234a71ee0307b476385e3",
+  "protectedViolations": [],
+  "submitLogicIdenticalExceptConfirmationCopy": true,
+  "walletLogicIdentical": true,
+  "metadataPreparationIdentical": true,
+  "draftRestorationAndPersistenceIdentical": true,
+  "identityTrackingIdentical": true,
+  "dependenciesChanged": false,
+  "target": "existing configured ProjectRegistry",
+  "function": "createProject",
+  "argumentSchema": "unchanged ProjectRegistry CreateInput",
+  "transactions": 0,
+  "signatures": 0,
+  "demoActionIdenticalExceptSuccessCopy": true,
+  "demoValidationIdenticalExceptMessageCopy": true
+}

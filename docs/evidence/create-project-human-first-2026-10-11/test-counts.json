@@ -1,0 +1,36 @@
+{
+  "frontend-tests": [
+    "Test Files  84 passed (84)",
+    "Tests  932 passed (932)"
+  ],
+  "create-ux-tests": [
+    "Test Files  6 passed (6)",
+    "Tests  106 passed (106)"
+  ],
+  "theme-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  14 passed (14)"
+  ],
+  "task-flow-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  47 passed (47)"
+  ],
+  "reviewer-tests": [
+    "Test Files  18 passed (18)",
+    "Tests  300 passed (300)"
+  ],
+  "evidence-tests": [
+    "Test Files  4 passed (4)",
+    "Tests  62 passed (62)"
+  ],
+  "wallet-tests": [
+    "Test Files  3 passed (3)",
+    "Tests  19 passed (19)"
+  ],
+  "timeout-tests": [
+    "Test Files  1 passed (1)",
+    "Tests  14 passed (14)"
+  ],
+  "indexer": "25 tests / 3 files PASS",
+  "foundry": "172 tests / 14 suites PASS"
+}
