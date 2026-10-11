@@ -171,7 +171,12 @@ it('attempt2 reject readback shows Failed escrow and settled coordinator without
 });
 it('unsafe evidence URI is never an executable external link', async () => {
   const {evidenceLink} = await import('./ReviewDecisionCard');
-  expect(evidenceLink('javascript:alert(1)')).toBeUndefined(); expect(evidenceLink('https://user:pass@example.test')).toBeUndefined(); expect(evidenceLink('ipfs://b' + 'a'.repeat(58))).toBe('https://lime-active-goose-564.mypinata.cloud/ipfs/b' + 'a'.repeat(58));
+  const {ipfsGateways} = await import('../../utils/ipfs');
+  const cid = 'bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i';
+  expect(evidenceLink('javascript:alert(1)')).toBeUndefined();
+  expect(evidenceLink('https://user:pass@example.test')).toBeUndefined();
+  expect(evidenceLink('ipfs://b' + 'a'.repeat(58))).toBeUndefined();
+  expect(evidenceLink(`ipfs://${cid}`)).toBe(`${ipfsGateways()[0]}${cid}`);
 });
 
 it('verified criterion text appears; hash mismatch never claims verified contents', async () => {

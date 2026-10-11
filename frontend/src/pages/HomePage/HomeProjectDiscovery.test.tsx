@@ -55,3 +55,15 @@ it('does not let a late historical response overwrite live discovery', async () 
   expect(document.body.textContent).toContain('block 200');
   expect(document.body.textContent).not.toContain('Bản lưu lịch sử');
 });
+it('pins optional public summaries to the discovery block and renders verified metadata and amounts', async () => {
+  vi.mocked(discoverProjects).mockResolvedValue({source:'rpc',page:{projectIds:[id],total:1n,snapshotBlock:321n},projects:[],notice:''} as never);
+  mocks.metadata.mockResolvedValue({title:'Verified title',description:'Verified description'});
+  mocks.state.mockResolvedValue({projectState:1,totalContributed:123_456_789n,fundingGoal:200_000_000n,milestones:[{state:5},{state:2}]});
+  await render();
+  expect(mocks.read).toHaveBeenCalledWith(id,321n);
+  expect(mocks.state).toHaveBeenCalledWith(undefined,321n);
+  expect(document.body.textContent).toContain('Verified title');
+  expect(document.body.textContent).toContain('123.456789 / 200 mUSDC');
+  expect(document.body.textContent).toContain('1 / 2 hoàn thành');
+  expect(document.body.textContent).toContain('Reviewer đang xác minh bằng chứng');
+});

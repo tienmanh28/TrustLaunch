@@ -15,7 +15,7 @@ function ClaimControl({action, account, blocked, execute, reason = ''}: Controls
   useEffect(() => {setPrepared(undefined);}, [account, blocked, action.amount, action.kind, projectId, reason]);
   const label = financialLabels[action.kind];
   const description = action.kind === 'claimRewards' ? 'reviewer reward' : action.kind === 'claimSlashCredit' ? 'inactivity compensation' : 'unused reviewer budget';
-  return <><button className={button} aria-describedby={reason ? reasonId : undefined} disabled={blocked || !!reason} onClick={() => setPrepared(action)}>{label}</button>
+  return <><button className={`tl-action tl-action--primary ${button}`} aria-describedby={reason ? reasonId : undefined} disabled={blocked || !!reason} onClick={() => setPrepared(action)}>{label}</button>
     {reason && <p id={reasonId}>{reason}</p>}
     <ReviewConfirmation intent={prepared} wallet={account} isOpen={!!prepared} onClose={close} title={label}>
       <div className="space-y-3 break-words">
@@ -23,7 +23,7 @@ function ClaimControl({action, account, blocked, execute, reason = ''}: Controls
         <p className="break-all">Ví nhận: {account}</p>
         {projectId ? <p className="break-all">Dự án: {projectId}</p> : <p>Toàn bộ credit của ví trên các dự án Phase 3, không thuộc riêng dự án đang mở.</p>}
         <p>Không cần ERC20 approval. Số tiền và quyền sẽ được đọc lại ngay trước ký.</p>
-        <button className={button} disabled={blocked || !!reason} onClick={() => {const value = prepared; setPrepared(undefined); if (value) void execute(value);}}>Xác nhận {label}</button>
+        <button className={`tl-action tl-action--primary ${button}`} disabled={blocked || !!reason} onClick={() => {const value = prepared; setPrepared(undefined); if (value) void execute(value);}}>Xác nhận {label}</button>
       </div>
     </ReviewConfirmation></>;
 }
@@ -54,7 +54,7 @@ export function ProjectBudgetCard({snapshot: s, account, ...controls}: Controls 
       <div><dt>Đang giữ cho lời mời / review</dt><dd>{musdc(s.project.reserved)}</dd></div>
       <div><dt>Ngân sách reviewer chưa dùng có thể hoàn lại</dt><dd className="text-2xl font-semibold">{musdc(s.project.refundable)}</dd></div></dl>
     {s.account && sameAddress(account, s.creator) && sameAddress(account, s.account.account) && <p>Số dư token ví Creator (snapshot chain): {musdc(s.account.balance)}</p>}
-    <details className="break-all"><summary>Thông tin kỹ thuật ngân sách</summary><p>Block {s.blockNumber.toString()} · {s.blockHash}</p><p>Available raw: {s.project.available.toString()} · Reserved raw: {s.project.reserved.toString()} · Refundable raw: {s.project.refundable.toString()}</p></details>
+    <details className="break-all"><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật ngân sách</summary><p>Block {s.blockNumber.toString()} · {s.blockHash}</p><p>Available raw: {s.project.available.toString()} · Reserved raw: {s.project.reserved.toString()} · Refundable raw: {s.project.refundable.toString()}</p></details>
     <p>Khoản hoàn này thuộc riêng dự án. Tách biệt với reviewer reward, inactivity compensation và tiền contributor trong escrow.</p>
     <p>{s.project.closed ? 'Ngân sách đã chốt; số hoàn lấy từ chain.' : closeReasons.join(' ') || 'Dự án terminal và cleanup đã hoàn tất; cần chốt ngân sách trước khi claim.'}</p>
     {account && sameAddress(account, s.creator) && (s.project.closed ? <ClaimControl {...controls} account={account} action={{kind:'claimProjectRefund', projectId:s.projectId, amount:s.project.refundable}} reason={refundReasons.join(' ')}/> : <ClaimControl {...controls} account={account} action={{kind:'closeProjectBudget', projectId:s.projectId, amount:s.project.available}} reason={closeReasons.join(' ')}/>)}

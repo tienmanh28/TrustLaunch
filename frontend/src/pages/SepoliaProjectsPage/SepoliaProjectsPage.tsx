@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import {SepoliaGateway} from '../../blockchain/gateway';
 import {escrowConfigForProject} from '../../blockchain/config';
 import type {OnchainSnapshot} from '../../blockchain/types';
@@ -70,10 +71,10 @@ export function SepoliaProjectsPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">Khám phá dự án</h1>
-      {config && <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
-      <Link className="block text-sm text-teal-700 underline" to="/sepolia/dashboard">Dự án của tôi →</Link>
+      {config && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
+      <Link className="tl-action tl-action--secondary tl-link tl-link--action block text-sm" to="/sepolia/dashboard">Dự án của tôi →</Link>
       <p>Khám phá dự án được ghi nhận on-chain. Xem mục tiêu, tiến độ và bằng chứng trước khi đóng góp. </p>
-      <button className="text-sm text-teal-700 disabled:text-slate-400" disabled={loading} onClick={() => setRefreshVersion(v => v + 1)}>Cập nhật danh sách</button>
+      <button className="tl-action tl-action--utility tl-action--refresh text-sm disabled:text-slate-400" disabled={loading} onClick={() => setRefreshVersion(v => v + 1)}><ActionIcon kind="refresh"/>Cập nhật danh sách</button>
       {loading && <p>Đang tải danh sách dự án…</p>}
       {error && <p role="alert" className="text-rose-700">{error}</p>}
       {page && <>
@@ -86,8 +87,8 @@ export function SepoliaProjectsPage() {
           </li>)}
         </ul>}
         <div className="flex gap-4 text-sm">
-          <button className="text-teal-700 disabled:text-slate-400" disabled={start === 0n} onClick={() => setStart(start >= 20n ? start - 20n : 0n)}>Trang trước</button>
-          <button className="text-teal-700 disabled:text-slate-400" disabled={start + 20n >= page.page.total} onClick={() => setStart(start + 20n)}>Trang sau</button>
+          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={start === 0n} onClick={() => setStart(start >= 20n ? start - 20n : 0n)}>Trang trước</button>
+          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={start + 20n >= page.page.total} onClick={() => setStart(start + 20n)}>Trang sau</button>
         </div>
       </>}
       {advanced && config?.chainId === 11155111 && <><details className="registry-source-details"><summary>Thông tin nguồn on-chain</summary><p className="break-all">{config.registryAddress}</p></details><details className="rounded-2xl border p-5"><summary>Registry lịch sử · chỉ đọc</summary><LegacyRegistryView/></details></>}

@@ -1,4 +1,8 @@
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
+import {DescriptionContent, AcceptanceCriteria} from '../../components/ui/DescriptionContent';
+import {ActionIcon} from '../../components/ui/ActionIcon';
+import {ReviewerHistoryPanel} from '../../features/reviewer/ReviewerHistoryPanel';
+import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {ProjectVisual} from '../../components/ui/ProjectVisual';
 import {LegacyRegistryView} from './LegacyRegistryView';
@@ -8,7 +12,7 @@ import {HistoricalProject} from './HistoricalProject';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BaseError, ContractFunctionRevertedError, isHex} from 'viem';
 import {Link, useParams, useSearchParams} from 'react-router-dom';
-import {chainLabel, escrowConfigForProject, explorerAddress, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
+import {readReviewerConfig, chainLabel, escrowConfigForProject, explorerAddress, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import type {ProjectMetadata} from '../../blockchain/registry';
 import {HistoricalActivity} from './HistoricalActivity';
@@ -29,6 +33,8 @@ function ActiveSepoliaProjectPage() {
   const {advanced} = useGuidedMode();
   const {projectId} = useParams<{projectId: string}>();
   const config = useMemo(() => readRegistryConfig(), []);
+  const reviewerConfig = useMemo(() => readReviewerConfig(), []);
+  const reviewerGateway = useMemo(() => reviewerConfig ? new ReviewerGateway(reviewerConfig) : undefined, [reviewerConfig]);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [project, setProject] = useState<RegistryProject | undefined>(() => readCachedProject(config, projectId));
   const [historical, setHistorical] = useState<HistoricalSnapshot>();
@@ -119,30 +125,30 @@ function ActiveSepoliaProjectPage() {
 
   return (
     <div className="live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
-      <Link className="text-sm text-teal-700 hover:underline" to="/sepolia/projects">← Dự án {config ? chainLabel(config.chainId) : 'on-chain'}</Link>
+      <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/projects">← Dự án {config ? chainLabel(config.chainId) : 'on-chain'}</Link>
       <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">VERIFIABLE RESEARCH / {config ? chainLabel(config.chainId) : 'ON-CHAIN'}</div>
         <h1 className="text-2xl font-bold">{metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh dữ liệu dự án…' : 'Đang tải dữ liệu dự án…'}</p>}
         {projectVerified && <p role="status" className="mt-3 text-sm text-emerald-700">{advanced ? 'Live from Sepolia · Registry verified' : '✓ Đã xác minh on-chain'}</p>}
         {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Live Sepolia unavailable'} · {error} · actions disabled</p>}
-        <button disabled={loading} className="mt-3 text-sm text-teal-700 disabled:text-slate-400" onClick={refreshLiveState}>{advanced ? 'Refresh live Registry' : 'Cập nhật dự án'}</button>
+        <button disabled={loading} className="tl-action tl-action--utility tl-action--refresh mt-3 text-sm disabled:text-slate-400" onClick={refreshLiveState}><ActionIcon kind="refresh"/>{advanced ? 'Refresh live Registry' : 'Cập nhật dự án'}</button>
         {advanced && project && <div className="project-identity"><span title={project.projectId}>Project ID · {project.projectId.slice(0, 10)}…{project.projectId.slice(-6)}</span><span title={project.creator}>Creator · {project.creator.slice(0, 6)}…{project.creator.slice(-4)}</span></div>}
-        {project && <details className="mt-5"><summary>Thông tin kỹ thuật · nguồn dữ liệu</summary><dl className="mt-3 space-y-3 break-all text-sm">
+        {project && <details className="project-technical-details mt-5"><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật · nguồn dữ liệu</summary><dl className="mt-3 space-y-3 break-all text-sm">
           <div><dt className="font-semibold">Project ID</dt><dd>{project.projectId}</dd></div>
           <div><dt className="font-semibold">Creator</dt><dd>{project.creator}</dd></div>
           <div><dt className="font-semibold">Escrow</dt><dd>{config?.chainId === SEPOLIA_CHAIN_ID
-            ? <a className="text-teal-700 hover:underline" href={explorerAddress(project.escrow)} target="_blank" rel="noreferrer">{project.escrow}</a>
+            ? <a className="tl-action tl-action--inline tl-link tl-link--inline tl-link--external break-all" href={explorerAddress(project.escrow)} target="_blank" rel="noreferrer">{project.escrow}</a>
             : project.escrow}</dd></div>
           <div><dt className="font-semibold">Metadata URI</dt><dd>{project.metadataURI}</dd></div>
           <div><dt className="font-semibold">Metadata hash</dt><dd>{project.metadataHash}</dd></div>
           <div><dt className="font-semibold">Snapshot block</dt><dd>{project.snapshotBlock.toString()}</dd></div>
         </dl></details>}
-        {metadata && <section className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
-          <h2 className="text-lg font-semibold">Tiêu chí milestone</h2>
-          <details className="project-description"><summary>Mô tả dự án</summary><p className="mt-2 whitespace-pre-wrap text-sm">{metadata.description}</p>
-          </details><p className="mt-2 text-xs text-emerald-700">Metadata và tiêu chí milestone khớp hash on-chain.</p>
-          <ol className="mt-3 list-inside list-decimal space-y-1 text-sm">{metadata.milestones.map((item, index) => <li key={index}>{item.criteria}</li>)}</ol>
+        {metadata && <section className="project-description mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <h2 className="text-lg font-semibold">Thông tin dự án</h2>
+          <DescriptionContent text={metadata.description}/>
+          <p className="metadata-verification mt-2 text-xs text-emerald-700">Metadata và tiêu chí milestone khớp hash on-chain.</p>
+          <AcceptanceCriteria items={metadata.milestones}/>
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
@@ -157,9 +163,11 @@ function ActiveSepoliaProjectPage() {
       </section>}
       {historical && projectId && <HistoricalProject snapshot={historical} projectId={projectId} liveAvailable={projectVerified && criticalReady} />}
       {escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady}
+        evidenceContext={{projectId: project?.projectId, projectTitle: metadata?.title, back: `/sepolia/projects/${projectId}`}}
         onSnapshotInvalidated={onSnapshotInvalidated} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}
       {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified}
         currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
+      {projectVerified && project && reviewerGateway && <ReviewerHistoryPanel key={`financial-history:${project.projectId}`} projectId={project.projectId} escrow={project.escrow} gateway={reviewerGateway}/>}
 
     </div>
   );

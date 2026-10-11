@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useEffect, useState} from 'react';
 import type {Hex} from 'viem';
 import type {RegistryConfig} from '../../blockchain/config';
@@ -21,17 +22,17 @@ export function HistoricalActivity({config, projectId}: {config: RegistryConfig;
     <h2 className="text-lg font-semibold">Historical indexed activity</h2>
     <p className="mt-1 text-sm text-slate-600">Lịch sử từ static verified replay, không phải live feed. Current state và quyền thao tác được đọc từ Sepolia RPC.</p>
     {loading && <p role="status">Đang tải trang lịch sử…</p>}
-    {error && <><p role="status" className="text-amber-700">{error}</p><button onClick={() => setRetry(v => v + 1)}>Thử lại lịch sử</button></>}
+    {error && <><p role="status" className="text-amber-700">{error}</p><button onClick={() => setRetry(v => v + 1)} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>Thử lại lịch sử</button></>}
     {page && <>
       <p role="status" className="mt-2 text-sm text-amber-700">{page.afterSnapshot ? 'Project created after snapshot' : `Historical indexed snapshot through block ${page.indexedBlock}`} · Recent events may be partial.</p>
-      {page.items.length ? <ul className="activity-timeline mt-3 space-y-2 text-sm">{page.items.map(item =>
+      {page.items.length ? <ul className="mt-3 space-y-2 text-sm">{page.items.map(item =>
         <li key={`${item.txHash}:${item.logIndex}`} className="break-all border-t border-slate-200 pt-2 dark:border-slate-700">
           {item.eventName} · block {item.blockNumber} · {item.txHash}
         </li>)}</ul> : <p className="mt-3 text-sm">Chưa có sự kiện trong phần đã index.</p>}
       <div className="mt-4 flex gap-4 text-sm">
-        <button disabled={loading || start === 0} onClick={() => setStart(v => Math.max(0, v - 20))}>Lịch sử: trang trước</button>
+        <button disabled={loading || start === 0} onClick={() => setStart(v => Math.max(0, v - 20))} className="tl-action tl-action--secondary">Lịch sử: trang trước</button>
         <span>{page.total ? `${start + 1}–${start + page.items.length} / ${page.total}` : '0 sự kiện'}</span>
-        <button disabled={loading || page.nextStart === undefined} onClick={() => { if (page.nextStart !== undefined) setStart(page.nextStart); }}>Lịch sử: trang sau</button>
+        <button disabled={loading || page.nextStart === undefined} onClick={() => { if (page.nextStart !== undefined) setStart(page.nextStart); }} className="tl-action tl-action--secondary">Lịch sử: trang sau</button>
       </div>
     </>}
   </section>;

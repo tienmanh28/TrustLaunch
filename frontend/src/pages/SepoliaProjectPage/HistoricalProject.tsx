@@ -6,7 +6,7 @@ export function HistoricalProject({snapshot, projectId, liveAvailable}: {
   const archived = snapshot.projects.find(p => p.record.projectId.toLowerCase() === projectId.toLowerCase());
   if (!archived) return liveAvailable ? <p role="status">Project created after snapshot · Recent events may be partial</p> : null;
   const state = archived.state;
-  return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-slate-900">
+  return <section className="historical-project-notice rounded-2xl border border-amber-200 bg-amber-50 p-6 text-slate-900">
     <h2 className="text-lg font-semibold">Historical indexed snapshot through block {snapshot.throughBlock.toString()}</h2>
     <p className="mt-2 text-sm">Verified real Sepolia replay · finalized block · {snapshot.generatedAt}. Historical values are display only; actions require fresh live Sepolia reads.</p>
     <details open={!liveAvailable} className="mt-3 text-sm">

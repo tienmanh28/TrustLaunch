@@ -9,15 +9,15 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog';
 import { formatUSDC, truncateAddress, truncateTxHash, getExplorerUrl } from '../../utils/format';
-import { 
-  Coins, 
-  FolderCheck, 
-  Vote, 
-  RotateCcw, 
-  ExternalLink, 
-  ArrowRight, 
-  CheckCircle2, 
-  ThumbsUp, 
+import {
+  Coins,
+  FolderCheck,
+  Vote,
+  RotateCcw,
+  ExternalLink,
+  ArrowRight,
+  CheckCircle2,
+  ThumbsUp,
   ThumbsDown,
   Clock,
   AlertCircle
@@ -156,8 +156,8 @@ export const DashboardPage: React.FC = () => {
             {myContributedProjects.length === 0 ? (
               <div className="p-12 text-center text-slate-500">
                 <p>Bạn chưa góp vốn vào chiến dịch nào.</p>
-                <Link to="/explore" className="mt-3 inline-block">
-                  <Button as="span" variant="primary" size="sm">Khám phá dự án</Button>
+                <Link to="/explore" className="tl-action tl-action--wrapper tl-link tl-link--cta mt-3 inline-block">
+                  <Button as="span" variant="primary" size="sm" className="tl-action tl-action--primary">Khám phá dự án</Button>
                 </Link>
               </div>
             ) : (
@@ -168,7 +168,7 @@ export const DashboardPage: React.FC = () => {
                     <div key={proj.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                       <div className="space-y-1.5 flex-1">
                         <div className="flex items-center gap-2">
-                          <Link to={`/projects/${proj.id}`} className="text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-teal-600">
+                          <Link to={`/projects/${proj.id}`} className="tl-action tl-action--inline tl-link tl-link--inline text-sm font-bold text-slate-900 dark:text-slate-100">
                             {proj.title}
                           </Link>
                           <StatusBadge status={proj.status} size="sm" />
@@ -182,8 +182,8 @@ export const DashboardPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
-                        <Link to={`/projects/${proj.id}`}>
-                          <Button as="span" variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                        <Link to={`/projects/${proj.id}`} className="tl-action tl-action--wrapper tl-link tl-link--cta">
+                          <Button as="span" variant="outline" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />} className="tl-action tl-action--secondary">
                             Chi tiết Escrow
                           </Button>
                         </Link>
@@ -209,7 +209,7 @@ export const DashboardPage: React.FC = () => {
                   <div key={idx} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Link to={`/projects/${vote.projectId}`} className="font-bold text-slate-900 dark:text-slate-100 hover:underline">
+                        <Link to={`/projects/${vote.projectId}`} className="tl-action tl-action--inline tl-link tl-link--inline font-bold text-slate-900 dark:text-slate-100">
                           {vote.projectTitle}
                         </Link>
                         <span className="text-slate-400">·</span>
@@ -279,7 +279,7 @@ export const DashboardPage: React.FC = () => {
                           size="sm"
                           onClick={() => handleOpenRefundDialog(ref.projectId)}
                           leftIcon={<RotateCcw className="w-4 h-4" />}
-                        >
+                         className="tl-action tl-action--primary">
                           Rút tiền hoàn trả
                         </Button>
                       ) : (

@@ -5,6 +5,9 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import './visual-fidelity.css';
+import './guided-ux.css';
+import './link-system.css';
+import './action-system.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

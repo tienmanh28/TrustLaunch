@@ -1,3 +1,5 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
+import {HeaderPopover} from '../../components/layout/HeaderPopovers';
 import {useEffect, useRef, useState} from 'react';
 import {configuredChainId} from '../../blockchain/config';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, type WalletDiagnostic, type SelectedWalletProvider} from '../../blockchain/walletProvider';
@@ -37,19 +39,19 @@ export function OnchainWalletControl() {
     try {await reconnectWallet(() => selectWalletProvider(chain, selected.current), chain); setRevision(v => v + 1);}
     catch (cause) {setError(walletConnectionMessage(cause)); setRaw(cause instanceof Error ? cause.message : JSON.stringify(cause));}
   };
-  return <div className="relative">
-    <button className="topbar-wallet min-h-11 rounded-lg border px-3 text-sm" disabled={pending} onClick={() => void connect()}>
+  return <div className="wallet-control relative flex items-center gap-1">
+    <button className="tl-action tl-action--wallet topbar-wallet min-h-11 rounded-lg border px-3 text-sm" disabled={pending} onClick={() => void connect()}>
       {pending ? 'Đang chờ MetaMask…' : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : 'Kết nối ví'}
     </button>
-    <details className="absolute right-0 z-50 w-72 rounded-xl border bg-white p-3 text-sm">
-      <summary>Trạng thái ví</summary>
+    <HeaderPopover name="wallet-status" className="wallet-status-menu wallet-status-popover relative text-sm">
+      <summary aria-label="Trạng thái ví" className="tl-action tl-action--navigation wallet-status-heading"><span className="wallet-status-label">Trạng thái ví</span></summary><div className="wallet-status-content">
       <p>{wallet ? wallet.account ? 'Đã cấp quyền tài khoản.' : 'Đã tìm thấy ví; chưa cấp quyền tài khoản.' : 'Đang kiểm tra ví trong trình duyệt.'}</p>
       {wallet && wallet.detectedChainId !== chain && <p>Ví đang ở mạng khác. Mở MetaMask và chuyển sang Sepolia rồi đọc lại ví.</p>}
       {pending && <p role="status">MetaMask đang chờ xác nhận. Mở tiện ích để chấp thuận hoặc hủy yêu cầu. Không cần bấm kết nối thêm.</p>}
       {error && <p role="alert">{error}</p>}
-      <button onClick={() => {acknowledgeExternalWalletRequest(); setError(''); setRevision(v => v + 1);}}>Đọc lại ví</button>
-      {wallet?.account && <button className="ml-3" onClick={disconnectWalletSession}>Ngắt kết nối ví</button>}
+      <div className="wallet-status-actions"><button className="tl-action tl-action--utility tl-action--refresh" onClick={() => {acknowledgeExternalWalletRequest(); setError(''); setRevision(v => v + 1);}}><ActionIcon kind="refresh"/>Đọc lại ví</button>
+      {wallet?.account && <button className="tl-action tl-action--destructive wallet-status-disconnect" onClick={disconnectWalletSession}>Ngắt kết nối ví</button>}</div>
       {advanced && <p>{raw}</p>}
-    </details>
+    </div></HeaderPopover>
   </div>;
 }

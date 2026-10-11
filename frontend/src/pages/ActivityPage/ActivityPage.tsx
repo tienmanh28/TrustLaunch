@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
@@ -145,8 +146,8 @@ export const ActivityPage: React.FC = () => {
                 setSelectedType('ALL');
                 setSelectedProject('ALL');
               }}
-              className="text-teal-600 hover:underline"
-            >
+              className="tl-action tl-action--utility tl-action--refresh text-teal-600"
+            ><ActionIcon kind="refresh"/>
               Đặt lại bộ lọc
             </button>
           )}
@@ -165,7 +166,7 @@ export const ActivityPage: React.FC = () => {
           filteredActivities.map(item => (
             <div
               key={item.id}
-              className="activity-event p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+              className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
             >
               <div className="flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
@@ -180,7 +181,7 @@ export const ActivityPage: React.FC = () => {
                     <span className="text-slate-300 dark:text-slate-700">·</span>
                     <Link
                       to={`/projects/${item.projectId}`}
-                      className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                      className="tl-action tl-action--secondary tl-link tl-link--action text-xs font-medium"
                     >
                       {item.projectTitle}
                     </Link>

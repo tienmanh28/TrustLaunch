@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
@@ -127,14 +128,14 @@ export const ExplorePage: React.FC = () => {
             size="sm"
             onClick={simulateLoading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-          >
+           className="tl-action tl-action--secondary">
             Demo Loading
           </Button>
           <Button
             variant={hasError ? 'destructive' : 'subtle'}
             size="sm"
             onClick={() => setHasError(prev => !prev)}
-          >
+           className="tl-action tl-action--primary">
             {hasError ? 'Tắt Error State' : 'Demo Error State'}
           </Button>
         </div>
@@ -187,7 +188,7 @@ export const ExplorePage: React.FC = () => {
 
         {/* Active Filters Pill Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span>Hiển thị:</span>
             <strong className="text-slate-900 dark:text-slate-100 font-sans tabular-nums">
               {filteredProjects.length}
@@ -198,8 +199,8 @@ export const ExplorePage: React.FC = () => {
           {(searchQuery || statusFilter !== 'ALL' || categoryFilter !== 'ALL') && (
             <button
               onClick={resetFilters}
-              className="text-xs font-medium text-teal-600 hover:text-teal-700 hover:underline"
-            >
+              className="tl-action tl-action--utility tl-action--refresh text-xs font-medium text-teal-600 hover:text-teal-700"
+            ><ActionIcon kind="refresh"/>
               Xóa toàn bộ bộ lọc
             </button>
           )}
@@ -216,7 +217,7 @@ export const ExplorePage: React.FC = () => {
           <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-300 max-w-md mx-auto">
             Đã có lỗi mô phỏng kết nối mạng lưới hoặc timeout gateway. Vui lòng bấm thử lại để đồng bộ lại dữ liệu.
           </p>
-          <Button variant="outline" size="sm" onClick={() => setHasError(false)}>
+          <Button variant="outline" size="sm" onClick={() => setHasError(false)} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>
             Thử lại kết nối
           </Button>
         </div>

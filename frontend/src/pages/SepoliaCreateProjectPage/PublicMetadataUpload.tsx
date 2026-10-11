@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useState} from 'react';
 import {prepareProjectMetadata, type ProjectMetadata} from '../../blockchain/registry';
 import {configuredPinningUrl, uploadPublicMetadata, verifyPublicPin, type PublicPin} from '../../blockchain/publicPinning';
@@ -35,8 +36,8 @@ export function PublicMetadataUpload({metadata, onVerified, disabled}: {metadata
     <h2 className="font-semibold">Upload metadata công khai · Pinata</h2>
     <p className="text-sm">Mã truy cập do backend cấp, không phải Pinata API key. Nội dung metadata sẽ công khai.</p>
     <label className="block text-sm">Mã truy cập upload<input type="password" autoComplete="off" className="ml-3 rounded border px-3 py-2" value={accessToken} onChange={event => setAccessToken(event.target.value)} /></label>
-    <button className="text-teal-700 disabled:opacity-50" disabled={disabled || busy || !accessToken.trim()} onClick={() => void upload()}>{busy ? 'Đang xử lý…' : 'Upload và xác minh public metadata'}</button>
-    {pin && <><p className="break-all text-sm">CID đã upload: {pin.uri} · hash {pin.hash}</p><button className="text-teal-700 disabled:opacity-50" disabled={disabled || busy} onClick={() => void readback()}>Thử lại public readback</button></>}
+    <button className="tl-action tl-action--secondary text-teal-700 disabled:opacity-50" disabled={disabled || busy || !accessToken.trim()} onClick={() => void upload()}>{busy ? 'Đang xử lý…' : 'Upload và xác minh public metadata'}</button>
+    {pin && <><p className="break-all text-sm">CID đã upload: {pin.uri} · hash {pin.hash}</p><button className="tl-action tl-action--utility tl-action--refresh text-teal-700 disabled:opacity-50" disabled={disabled || busy} onClick={() => void readback()}><ActionIcon kind="refresh"/>Thử lại public readback</button></>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
   </section>;
 }

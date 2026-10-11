@@ -1,0 +1,17 @@
+// @vitest-environment happy-dom
+import React,{act} from 'react';
+import {createRoot,type Root} from 'react-dom/client';
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import {RawEvidenceLink} from './RawEvidenceLink';
+import {resolveIpfs,clearIpfsTransportHints,rememberIpfsGateway} from '../../utils/ipfs';
+const uri='ipfs://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i';
+let root:Root;
+beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});clearIpfsTransportHints();document.body.innerHTML='<div id="root"></div>';root=createRoot(document.getElementById('root')!);});
+afterEach(async()=>{await act(async()=>root.unmount());vi.restoreAllMocks();vi.unstubAllGlobals();});
+const render=async()=>act(async()=>root.render(<RawEvidenceLink uri={uri} href={resolveIpfs(uri)!.gateways[0]} className="tl-action">Mở bản gốc trên IPFS</RawEvidenceLink>));
+function popup(){const replace=vi.fn(),close=vi.fn(),tab={opener:window,document:{title:'',body:{textContent:''}},location:{replace},closed:false,close};vi.spyOn(window,'open').mockReturnValue(tab as unknown as Window);return {tab,replace,close};}
+it('cold raw action opens the first reachable secondary with the exact CID',async()=>{const {tab,replace}=popup();const f=vi.fn().mockRejectedValueOnce(new TypeError('Failed')).mockResolvedValueOnce(new Response('Original',{headers:{'content-type':'text/plain'}}));vi.stubGlobal('fetch',f);await render();await act(async()=>document.querySelector('a')!.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));expect(tab.opener).toBeNull();expect(replace).toHaveBeenCalledWith(resolveIpfs(uri)!.gateways[1]);expect(f).toHaveBeenCalledTimes(2);});
+it('known successful gateway stays a native external anchor without another fetch',async()=>{rememberIpfsGateway(resolveIpfs(uri)!,resolveIpfs(uri)!.gateways[1]);const f=vi.fn();vi.stubGlobal('fetch',f);await render();expect(document.querySelector('a')!.href).toBe(resolveIpfs(uri)!.gateways[1]);expect(document.querySelector('a')!.rel).toBe('noopener noreferrer');expect(f).not.toHaveBeenCalled();});
+it('unsupported preview still navigates raw to the reachable same-CID transport',async()=>{const {replace}=popup();vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('<html/>',{headers:{'content-type':'text/html'}})));await render();await act(async()=>document.querySelector('a')!.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));expect(replace).toHaveBeenCalledWith(resolveIpfs(uri)!.gateways[0]);});
+it('all unavailable transports close the provisional tab and show an error',async()=>{const {replace,close}=popup();vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new TypeError('Network')));await render();await act(async()=>document.querySelector('a')!.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));expect(replace).not.toHaveBeenCalled();expect(close).toHaveBeenCalled();expect(document.querySelector('[role="status"]')?.textContent).toContain('kết nối mạng');});
+it('unmount cancels an unresolved raw probe and closes its provisional tab',async()=>{const {close}=popup();let signal:AbortSignal|undefined;vi.stubGlobal('fetch',vi.fn((_u,options)=>{signal=options.signal;return new Promise(()=>{});}));await render();await act(async()=>document.querySelector('a')!.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await act(async()=>root.render(<div/>));expect(signal?.aborted).toBe(true);expect(close).toHaveBeenCalled();});

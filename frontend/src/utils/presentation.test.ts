@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import {afterEach, expect, it, vi} from 'vitest';
 import {writeClipboard} from './clipboard';
-import {IPFS_GATEWAY, resourceLink} from './resourceLink';
+import {resourceLink} from './resourceLink';
+import {ipfsGateways} from './ipfs';
 import {registryProjectHref} from '../features/registry/registryProjectHref';
 afterEach(() => vi.unstubAllGlobals());
 it('keeps Registry bytes32 IDs separate from demo slugs and preserves legacy source', () => {
@@ -11,11 +12,11 @@ it('keeps Registry bytes32 IDs separate from demo slugs and preserves legacy sou
   for (const bad of ['opentrace', '', '0x1234', '0x' + 'g'.repeat(64), id + '/x']) expect(registryProjectHref(bad)).toBeUndefined();
 });
 it('resolves IPFS resources through the product gateway without altering canonical input', () => {
-  const uri = 'ipfs://b' + 'a'.repeat(58);
-  expect(resourceLink(uri)).toBe(`${IPFS_GATEWAY}/ipfs/${uri.slice(7)}`);
-  expect(resourceLink(uri + '/report.txt')).toBe(`${IPFS_GATEWAY}/ipfs/${uri.slice(7)}/report.txt`);
+  const uri = 'ipfs://bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i';
+  expect(resourceLink(uri)).toBe(`${ipfsGateways()[0]}${uri.slice(7)}`);
+  expect(resourceLink(uri + '/report.txt')).toBe(`${ipfsGateways()[0]}${uri.slice(7)}/report.txt`);
   expect(resourceLink('https://example.org/report?q=1')).toBe('https://example.org/report?q=1');
-  for (const bad of ['', 'ipfs://', 'javascript:alert(1)', 'https://u:p@example.org', uri + '/../x', 'http://example.org']) expect(resourceLink(bad)).toBeUndefined();
+  for (const bad of ['', 'ipfs://', 'ipfs://b' + 'a'.repeat(58), 'javascript:alert(1)', 'https://u:p@example.org', uri + '/../x', 'http://example.org']) expect(resourceLink(bad)).toBeUndefined();
 });
 it('copies the full value using Clipboard API', async () => {
   const copy = vi.fn().mockResolvedValue(undefined);

@@ -1,5 +1,6 @@
-import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
+import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
 import {WalletAvatar} from '../ui/WalletAvatar';
+import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useWallet } from '../../features/wallet/WalletContext';
@@ -7,47 +8,29 @@ import { useToast } from '../feedback/ToastContext';
 import { truncateAddress, formatUSDC, copyToClipboard } from '../../utils/format';
 import { Button } from '../ui/Button';
 import {ANVIL_CHAIN_ID, chainLabel, configuredChainId, readRegistryConfig} from '../../blockchain/config';
-import { 
-  Wallet, 
-  ChevronDown, 
-  Copy, 
-  ExternalLink, 
-  LogOut, 
-  RefreshCw, 
-  PlusCircle, 
-  Compass, 
-  LayoutDashboard, 
-  Activity, 
-  Radio,
-  Menu, 
-  X,
+import {
+  Wallet,
+  ChevronDown,
+  Copy,
+  ExternalLink,
+  LogOut,
+  RefreshCw,
+  FlaskConical,
   Coins,
-  Check,
-  FlaskConical
+  Check
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { wallet, connectWallet, disconnectWallet, claimFaucetUSDC, toggleNetworkDemo } = useWallet();
   const { addToast } = useToast();
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
   const chainId = configuredChainId();
   const onchainPath = readRegistryConfig() ? '/sepolia/projects' : '/sepolia';
-  const createPath = isOnchainMode && readRegistryConfig() ? '/sepolia/create' : '/create';
   const onchainLabel = chainId === ANVIL_CHAIN_ID ? 'Anvil local' : 'Sepolia thật';
-
-  const navLinks = [
-    { label: 'Khám phá', path: '/explore', icon: <Compass className="w-4 h-4" /> },
-    { label: 'Tạo dự án', path: createPath, icon: <PlusCircle className="w-4 h-4" /> },
-    { label: 'Dashboard', path: isOnchainMode ? '/sepolia/dashboard' : '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-    ...(isOnchainMode ? [{ label: 'Reviewer', path: '/sepolia/reviewer', icon: <LayoutDashboard className="w-4 h-4" /> }] : []),
-    { label: 'Hoạt động', path: '/activity', icon: <Activity className="w-4 h-4" /> },
-    { label: onchainLabel, path: onchainPath, icon: <Radio className="w-4 h-4" /> }
-  ];
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -56,15 +39,14 @@ export const Header: React.FC = () => {
         setDropdownOpen(false);
       }
     };
-    const closeOnEscape = (event: KeyboardEvent) => {if (event.key === 'Escape') {setDropdownOpen(false); setMobileMenuOpen(false);}};
+    const closeOnEscape = (event: KeyboardEvent) => {if (event.key === 'Escape') setDropdownOpen(false);};
     document.addEventListener('keydown', closeOnEscape);
     document.addEventListener('mousedown', handleClickOutside);
     return () => {document.removeEventListener('mousedown', handleClickOutside); document.removeEventListener('keydown', closeOnEscape);};
   }, []);
 
-  // Close mobile menu on route change
+  // Close wallet dropdown on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
     setDropdownOpen(false);
   }, [location.pathname]);
 
@@ -99,43 +81,23 @@ export const Header: React.FC = () => {
         <div className="flex items-center gap-6">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg group"
+            className="tl-action tl-action--navigation tl-link tl-link--navigation flex items-center gap-2.5 text-slate-900 dark:text-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg group"
           >
             <img src="/assets/trustlaunch-logo.png" alt="" width={36} height={36} className="w-9 h-9 aspect-square shrink-0 rounded-full overflow-hidden object-cover" />
             <span className="text-base sm:text-xl font-bold tracking-tight">TrustLaunch</span>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <nav className={`legacy-desktop-nav ${isOnchainMode ? 'hidden xl:flex' : 'hidden md:flex'} items-center space-x-1`} aria-label="Điều hướng chính">
-            {navLinks.map(item => {
-              const isActive = item.path === onchainPath
-                ? isOnchainMode : location.pathname === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`px-3.5 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
-                    isActive
-                      ? 'text-teal-700 dark:text-teal-400 bg-teal-50/80 dark:bg-teal-950/50'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
         {/* Action & Wallet Zone */}
-        <div className="topbar-controls flex items-center gap-2 sm:gap-3">
+        <HeaderPopoverGroup resetKey={location.pathname} className="topbar-controls flex items-center gap-2 sm:gap-3">
           <div className="topbar-network" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Môi trường thử nghiệm</small></div></div>
-          <details className="testnet-tools"><summary aria-label="Công cụ testnet"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
-            <Link to={isOnchainMode ? '/explore' : onchainPath}>{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
-            <Link to="/activity">Hoạt động demo</Link>
-            {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet}>Faucet +1,000 Mock USDC</button>}
-            <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer">Faucet Sepolia ETH ↗</a>
-          </div></details>
+          <HeaderPopover name="testnet-tools" className="testnet-tools"><summary aria-label="Công cụ testnet" className="tl-action tl-action--navigation"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
+            <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
+            <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>
+            {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1,000 Mock USDC</button>}
+            <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
+          </div></HeaderPopover>
 
           {/* Wallet Button */}
           {isOnchainMode && <OnchainWalletControl/>}
@@ -145,14 +107,14 @@ export const Header: React.FC = () => {
               variant="primary"
               size="sm"
               leftIcon={<Wallet className="w-4 h-4" />}
-            >
+             className="tl-action tl-action--wallet">
               Kết nối ví
             </Button>
           ) : (
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(prev => !prev)}
-                className={`topbar-wallet flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-all ${
+                className={`tl-action tl-action--primary topbar-wallet flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-all ${
                   wallet.isCorrectNetwork
                     ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
                     : 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300'
@@ -190,7 +152,7 @@ export const Header: React.FC = () => {
                       </span>
                       <button
                         onClick={handleCopy}
-                        className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
+                        className="tl-action tl-action--utility tl-action--copy text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
                         title="Sao chép địa chỉ"
                         aria-label="Sao chép địa chỉ ví"
                       >
@@ -229,7 +191,7 @@ export const Header: React.FC = () => {
                   <div className="p-1 space-y-0.5">
                     <button
                       onClick={handleClaimFaucet}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 rounded-lg transition-colors"
+                      className="tl-action tl-action--primary w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 rounded-lg transition-colors"
                     >
                       <Coins className="w-4 h-4" />
                       <span>Nhận 1,000 Mock USDC (Faucet)</span>
@@ -237,7 +199,7 @@ export const Header: React.FC = () => {
 
                     <button
                       onClick={toggleNetworkDemo}
-                      className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      className="tl-action tl-action--secondary w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                       title="Chuyển mạng để kiểm tra trạng thái Wrong Network"
                     >
                       <span className="flex items-center gap-2">
@@ -251,7 +213,7 @@ export const Header: React.FC = () => {
 
                     <Link
                       to={onchainPath}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      className="tl-action tl-action--secondary tl-link tl-link--cta w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                     >
                       <ExternalLink className="w-4 h-4 text-slate-400" />
                       <span>Mở {onchainLabel} Mode</span>
@@ -262,7 +224,7 @@ export const Header: React.FC = () => {
                         disconnectWallet();
                         setDropdownOpen(false);
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+                      className="tl-action tl-action--destructive w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Ngắt kết nối ví</span>
@@ -273,58 +235,9 @@ export const Header: React.FC = () => {
             </div>
           ))}
 
-          {/* Mobile Hamburger Button */}
-          <button
-            onClick={() => setMobileMenuOpen(prev => !prev)}
-            aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu điều hướng'}
-            className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} legacy-menu-toggle p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
+        </HeaderPopoverGroup>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className={`${isOnchainMode ? 'xl:hidden' : 'md:hidden'} border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-5 space-y-1 shadow-lg animate-in slide-in-from-top-2 duration-150`}>
-          {navLinks.map(item => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg ${
-                  isActive
-                    ? 'text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-
-          {!isOnchainMode && wallet.isConnected && (
-            <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
-              <div className="flex items-center justify-between text-xs px-2 text-slate-500">
-                <span>Số dư ví:</span>
-                <span className="font-sans tabular-nums font-semibold text-slate-900 dark:text-slate-100">
-                  {formatUSDC(wallet.balanceUSDC)} Mock USDC
-                </span>
-              </div>
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={handleClaimFaucet}
-                leftIcon={<Coins className="w-4 h-4 text-teal-600" />}
-              >
-                Faucet +1,000 Mock USDC
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
     </header>
   );
 };

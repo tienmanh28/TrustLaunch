@@ -41,10 +41,10 @@ export function WalletReconnectStatus({diagnostic}: {diagnostic?: WalletReconnec
     </div>}
     <p className="mt-2 text-xs">MetaMask có thể trả account đã được cấp quyền cho site mà không mở popup. Kết nối lại không bảo đảm mở màn chọn account. Kết quả này được giữ khi đọc lại chain; F5 hoặc lần kết nối tiếp theo sẽ thay kết quả.</p>
     <details className="mt-2" open={diagnostic.accountUnchanged === true || failed}>
-      <summary className="cursor-pointer font-medium">Đổi account được phép kết nối với site</summary>
+      <summary className="tl-action tl-action--disclosure cursor-pointer font-medium">Đổi account được phép kết nối với site</summary>
       <p className="mt-2">Mở MetaMask → biểu tượng site → Manage permissions → Edit ở Accounts. Chọn account bạn muốn dùng cho site/origin bên trên; nếu cần một account duy nhất, bỏ chọn account cũ rồi lưu. Giữ mạng đúng với cấu hình của trang.</p>
       <p className="mt-2">Có thể tìm site qua menu All Permissions / Dapp connections (Connected sites ở một số phiên bản). Nếu không sửa được danh sách, Disconnect riêng site này, rồi quay lại trang và kết nối, chọn account mong muốn. Sau đó bấm Đọc lại từ chain và đối chiếu địa chỉ đầy đủ cùng vai trò.</p>
-      <a className="mt-2 inline-block text-teal-700 underline" href="https://support.metamask.io/more-web3/dapps/manage-dapp-permissions/" target="_blank" rel="noreferrer">Hướng dẫn quyền kết nối của MetaMask</a>
+      <a className="tl-action tl-action--external tl-link tl-link--action tl-link--external tl-link--external-mark mt-2 inline-block" href="https://support.metamask.io/more-web3/dapps/manage-dapp-permissions/" target="_blank" rel="noreferrer">Hướng dẫn quyền kết nối của MetaMask</a>
     </details>
   </section>;
 }

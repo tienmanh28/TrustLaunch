@@ -13,27 +13,27 @@ import { Button } from '../../components/ui/Button';
 import { Tabs } from '../../components/ui/Tabs';
 import { MilestoneTimeline } from '../../features/milestones/MilestoneTimeline';
 import { ContributeModal } from '../../features/contributions/ContributeModal';
-import { 
-  formatUSDC, 
-  truncateAddress, 
-  calculatePercentage, 
-  copyToClipboard, 
-  getExplorerUrl 
+import {
+  formatUSDC,
+  truncateAddress,
+  calculatePercentage,
+  copyToClipboard,
+  getExplorerUrl
 } from '../../utils/format';
-import { 
-  Copy, 
-  ExternalLink, 
-  Coins, 
-  Calendar, 
-  Users, 
-  ShieldCheck, 
-  FileText, 
-  Activity, 
-  Check, 
-  Github, 
-  Globe, 
-  Vote, 
-  Clock, 
+import {
+  Copy,
+  ExternalLink,
+  Coins,
+  Calendar,
+  Users,
+  ShieldCheck,
+  FileText,
+  Activity,
+  Check,
+  Github,
+  Globe,
+  Vote,
+  Clock,
   Layers,
   ArrowLeft
 } from 'lucide-react';
@@ -59,8 +59,8 @@ export const ProjectDetailPage: React.FC = () => {
         <p className="text-sm text-slate-500">
           Không có dự án demo khớp với mã này. Dự án Registry nằm trong danh sách on-chain.
         </p>
-        <Link to="/explore">
-          <Button as="span" variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />}>
+        <Link to="/explore" className="tl-action tl-action--wrapper tl-link tl-link--cta">
+          <Button as="span" variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />} className="tl-action tl-action--secondary">
             Quay lại danh sách chiến dịch
           </Button>
         </Link>
@@ -101,7 +101,7 @@ export const ProjectDetailPage: React.FC = () => {
       <div>
         <Link
           to="/explore"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-teal-600 transition-colors"
+          className="tl-action tl-action--secondary tl-link tl-link--action inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Quay lại Khám phá</span>
@@ -149,12 +149,12 @@ export const ProjectDetailPage: React.FC = () => {
                 size="lg"
                 onClick={() => setIsContributeModalOpen(true)}
                 leftIcon={<Coins className="w-5 h-5" />}
-              >
+               className="tl-action tl-action--primary">
                 Góp vốn (Mock USDC)
               </Button>
 
-              <Link to={`/founder/projects/${project.id}`}>
-                <Button as="span" variant="outline" size="lg">
+              <Link to={`/founder/projects/${project.id}`} className="tl-action tl-action--wrapper tl-link tl-link--cta">
+                <Button as="span" variant="outline" size="lg" className="tl-action tl-action--secondary">
                   Founder Portal
                 </Button>
               </Link>
@@ -170,7 +170,7 @@ export const ProjectDetailPage: React.FC = () => {
               </span>
               <button
                 onClick={handleCopyContract}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
+                className="tl-action tl-action--utility tl-action--copy p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
                 title="Sao chép địa chỉ contract"
                 aria-label="Sao chép địa chỉ contract"
               >
@@ -343,7 +343,7 @@ export const ProjectDetailPage: React.FC = () => {
 
                 <Button
                   variant="primary"
-                  className="w-full"
+                  className="tl-action tl-action--primary w-full"
                   onClick={() => setIsContributeModalOpen(true)}
                   leftIcon={<Coins className="w-4 h-4" />}
                 >

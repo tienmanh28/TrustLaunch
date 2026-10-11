@@ -13,19 +13,19 @@ import { Input } from '../../components/ui/Input';
 import { Textarea } from '../../components/ui/Textarea';
 import { ConfirmationDialog } from '../../components/ui/ConfirmationDialog';
 import { formatUSDC, truncateAddress, calculatePercentage, getExplorerUrl, truncateTxHash } from '../../utils/format';
-import { 
-  ArrowLeft, 
-  UploadCloud, 
-  Vote, 
-  Coins, 
-  CheckCircle2, 
-  AlertTriangle, 
-  ExternalLink, 
-  FileText, 
-  ShieldAlert, 
-  Clock, 
-  Plus, 
-  Trash2 
+import {
+  ArrowLeft,
+  UploadCloud,
+  Vote,
+  Coins,
+  CheckCircle2,
+  AlertTriangle,
+  ExternalLink,
+  FileText,
+  ShieldAlert,
+  Clock,
+  Plus,
+  Trash2
 } from 'lucide-react';
 
 export const FounderDashboardPage: React.FC = () => {
@@ -55,8 +55,8 @@ export const FounderDashboardPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold">Không tìm thấy chiến dịch Founder</h2>
-        <Link to="/explore">
-          <Button as="span" variant="outline">Về trang khám phá</Button>
+        <Link to="/explore" className="tl-action tl-action--wrapper tl-link tl-link--cta">
+          <Button as="span" variant="outline" className="tl-action tl-action--secondary">Về trang khám phá</Button>
         </Link>
       </div>
     );
@@ -141,7 +141,7 @@ export const FounderDashboardPage: React.FC = () => {
       <div>
         <Link
           to={`/projects/${project.id}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-teal-600 transition-colors"
+          className="tl-action tl-action--inline tl-link tl-link--inline inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Xem giao diện người góp vốn của dự án này</span>
@@ -173,7 +173,7 @@ export const FounderDashboardPage: React.FC = () => {
                 size="sm"
                 onClick={() => setConfirmAction({ type: 'TERMINATE' })}
                 leftIcon={<ShieldAlert className="w-4 h-4" />}
-              >
+               className="tl-action tl-action--destructive">
                 Chấm dứt chiến dịch
               </Button>
             )}
@@ -280,7 +280,7 @@ export const FounderDashboardPage: React.FC = () => {
                       {canSubmitProof && (
                         <button
                           onClick={() => handleOpenProofModal(ms)}
-                          className="text-teal-600 hover:underline"
+                          className="tl-action tl-action--secondary text-teal-600"
                         >
                           Cập nhật bằng chứng
                         </button>
@@ -328,7 +328,7 @@ export const FounderDashboardPage: React.FC = () => {
                         size="sm"
                         onClick={() => handleOpenProofModal(ms)}
                         leftIcon={<UploadCloud className="w-3.5 h-3.5" />}
-                      >
+                       className="tl-action tl-action--secondary">
                         {ms.proof ? 'Chỉnh sửa bằng chứng' : 'Nộp bằng chứng'}
                       </Button>
                     )}
@@ -340,7 +340,7 @@ export const FounderDashboardPage: React.FC = () => {
                         size="sm"
                         onClick={() => setConfirmAction({ type: 'OPEN_VOTING', milestone: ms })}
                         leftIcon={<Vote className="w-3.5 h-3.5" />}
-                      >
+                       className="tl-action tl-action--primary">
                         Mở biểu quyết
                       </Button>
                     )}
@@ -352,7 +352,7 @@ export const FounderDashboardPage: React.FC = () => {
                         size="sm"
                         onClick={() => setConfirmAction({ type: 'RELEASE_FUNDS', milestone: ms })}
                         leftIcon={<Coins className="w-3.5 h-3.5" />}
-                      >
+                       className="tl-action tl-action--primary">
                         Yêu cầu giải ngân ({formatUSDC(ms.amountUSDC)} USDC)
                       </Button>
                     )}
@@ -374,10 +374,10 @@ export const FounderDashboardPage: React.FC = () => {
           maxWidth="lg"
           footer={
             <>
-              <Button variant="outline" size="sm" onClick={() => setProofModalMilestone(null)}>
+              <Button variant="outline" size="sm" onClick={() => setProofModalMilestone(null)} className="tl-action tl-action--secondary">
                 Hủy
               </Button>
-              <Button variant="primary" size="sm" onClick={handleSaveProof} isLoading={isProcessing}>
+              <Button variant="primary" size="sm" onClick={handleSaveProof} isLoading={isProcessing} className="tl-action tl-action--primary">
                 Lưu & Ký bằng chứng
               </Button>
             </>
@@ -401,7 +401,7 @@ export const FounderDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setProofDeliverables(prev => [...prev, { label: '', url: '' }])}
-                  className="text-xs text-teal-600 hover:underline flex items-center gap-1"
+                  className="tl-action tl-action--secondary text-xs text-teal-600 flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Thêm link</span>

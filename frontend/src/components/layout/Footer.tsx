@@ -32,7 +32,7 @@ export const Footer: React.FC = () => {
               Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.
             </p>
             <div className="pt-2 text-xs text-slate-400">
-              Contract chuẩn RFC-Escrow v1.0 · Open Source
+              Escrow theo milestone · Mã nguồn mở
             </div>
           </div>
 
@@ -42,10 +42,10 @@ export const Footer: React.FC = () => {
               Khám phá
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              <li><Link to="/explore" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Tất cả chiến dịch</Link></li>
-              <li><Link to="/explore?status=VOTING" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Đang biểu quyết</Link></li>
-              <li><Link to="/explore?status=FUNDING" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Đang gọi vốn</Link></li>
-              <li><Link to="/activity" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Dòng sự kiện On-chain</Link></li>
+              <li><Link to="/explore" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Chiến dịch demo</Link></li>
+              <li><Link to="/explore?status=VOTING" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Đang biểu quyết</Link></li>
+              <li><Link to="/explore?status=FUNDING" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Đang gọi vốn</Link></li>
+              <li><Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Hoạt động demo</Link></li>
             </ul>
           </div>
 
@@ -55,15 +55,15 @@ export const Footer: React.FC = () => {
               Dành cho Founder
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              <li><Link to={createPath} className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Tạo chiến dịch mới</Link></li>
-              <li><Link to="/founder/projects/opentrace" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Founder Portal mẫu</Link></li>
-              <li><Link to="/dashboard" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Bảng điều khiển cá nhân</Link></li>
+              <li><Link to={createPath} className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Tạo chiến dịch mới</Link></li>
+              <li><Link to="/founder/projects/opentrace" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Founder Portal mẫu</Link></li>
+              <li><Link to="/dashboard" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors">Bảng điều khiển cá nhân</Link></li>
               {!isAnvil && <li>
-                <a 
-                  href="https://sepolia.etherscan.io" 
-                  target="_blank" 
-                  rel="noreferrer" 
-                  className="inline-flex items-center gap-1 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
+                <a
+                  href="https://sepolia.etherscan.io"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--muted tl-link--external inline-flex items-center gap-1 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
                 >
                   <span>Sepolia Explorer</span>
                   <ExternalLink className="w-3 h-3" />
@@ -75,30 +75,9 @@ export const Footer: React.FC = () => {
           {/* Extended features coming later */}
           <div>
             <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">
-              Lộ trình mở rộng
+              Tính năng ứng dụng
             </h4>
-            <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
-              <li className="flex items-center justify-between">
-                <span>Vesting Protocol</span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Phase 2</span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span>Reviewer Staking</span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Phase 2</span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span>DAO Governance</span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Phase 3</span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span>NFT Access Passes</span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Phase 3</span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span>Consensus Lab</span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded">Research</span>
-              </li>
-            </ul>
+            <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400"><li>Escrow theo milestone</li><li>Reviewer staking</li><li>Lịch sử tài chính đã xác minh</li><li>Hướng dẫn theo vai trò</li></ul>
           </div>
         </div>
 

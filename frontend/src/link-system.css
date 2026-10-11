@@ -1,0 +1,27 @@
+/* Shared text-link roles. Navigation and CTAs retain their surface colors. */
+:root {
+  --tl-link-color: var(--tl-accent);
+  --tl-link-hover: var(--tl-accent-hover);
+  --tl-link-focus: var(--tl-accent);
+  --tl-link-muted: var(--tl-muted);
+}
+.tl-link {text-decoration:none;text-underline-offset:4px;overflow-wrap:anywhere;transition:color 140ms ease,background-color 140ms ease;}
+.tl-link:is(.tl-link--inline,.tl-link--action) {color:var(--tl-link-color);font-weight:600;white-space:normal;}
+.tl-link.tl-link--inline {border-radius:3px;}
+.tl-link--inline.block {min-height:44px;align-content:center;}
+.tl-link--external.tl-link--action:has(> svg:only-child) {min-width:44px;text-align:center;}
+.tl-link.tl-link--action {display:inline-block;min-height:44px;align-content:center;border-radius:6px;line-height:1.6;}
+.tl-link:is(.tl-link--inline,.tl-link--action):visited {color:var(--tl-link-color);}
+.tl-link:is(.tl-link--inline,.tl-link--action):hover {color:var(--tl-link-hover);text-decoration:underline;}
+.tl-link.tl-link--action:hover {background:var(--tl-accent-soft);}
+.tl-link.tl-link--muted,.tl-link.tl-link--muted:visited {color:var(--tl-link-muted);font-weight:500;}
+.tl-link.tl-link--muted:hover {color:var(--tl-accent);text-decoration:underline;}
+.tl-link:focus-visible {outline:3px solid var(--tl-link-focus);outline-offset:3px;border-radius:4px;}
+.tl-link svg {display:inline-block;flex-shrink:0;vertical-align:-2px;}
+.tl-link--external svg {max-width:16px;max-height:16px;color:inherit;}
+.tl-link--external-mark::after {content:'\00a0↗';display:inline;white-space:nowrap;font-size:.85em;}
+/* Standalone explorer icons need the same usable target as other actions. */
+.tl-link--external.registry-copy {min-width:44px;min-height:44px;}
+@media(prefers-reduced-motion:reduce) {.tl-link {transition:none;}}
+
+.evidence-viewer-actions {display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;}

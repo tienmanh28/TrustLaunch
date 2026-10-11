@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useGuidedMode} from '../guided/GuidedMode';
 import {ShieldCheck, Clock3, LockKeyhole} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -65,10 +66,10 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, curren
     && snapshot.milestone.state === currentSnapshot.milestones[Number(snapshot.currentMilestone)]?.state;
   const blocked = !registryVerified || !synchronized || state.blocked || loading || !!error || snapshot?.account?.account !== account
     || !sharedState && snapshot?.account?.blockHash !== accountSnapshot?.blockHash;
-  return <section id="review" className="project-review-panel space-y-4 rounded-2xl border p-5"><h2 className="text-xl font-semibold">Đánh giá milestone</h2><Link className="mr-4 inline-flex min-h-11 items-center text-teal-700 underline" to="/sepolia/reviewer">Nhiệm vụ Reviewer</Link>
+  return <section id="review" className="project-review-panel space-y-4 rounded-2xl border p-5"><h2 className="text-xl font-semibold">Đánh giá milestone</h2><Link className="tl-action tl-action--secondary tl-link tl-link--action mr-4 inline-flex min-h-11 items-center" to="/sepolia/reviewer">Nhiệm vụ Reviewer</Link>
     {!config && <p>Phase 3 chưa được cấu hình trên Sepolia.</p>}
-    {config && <><button className="min-h-11 rounded-lg border border-slate-200 px-3 text-teal-700" disabled={loading || state.busy} onClick={() => {if (onRefresh) {if (account) void state.refresh(); onRefresh();} else if (account) void state.refresh(); else void refresh();}}>Đọc lại từ chain</button>
-      {!account && advanced && <button className="ml-3 min-h-11 rounded-lg bg-teal-700 px-4 text-white" disabled={state.busy} onClick={() => void state.connect()}>Kết nối ví</button>}
+    {config && <><button className="tl-action tl-action--utility tl-action--refresh min-h-11 rounded-lg border border-slate-200 px-3 text-teal-700" disabled={loading || state.busy} onClick={() => {if (onRefresh) {if (account) void state.refresh(); onRefresh();} else if (account) void state.refresh(); else void refresh();}}><ActionIcon kind="refresh"/>Đọc lại từ chain</button>
+      {!account && advanced && <button className="tl-action tl-action--wallet ml-3 min-h-11 rounded-lg bg-teal-700 px-4 text-white" disabled={state.busy} onClick={() => void state.connect()}>Kết nối ví</button>}
       {advanced && state.wallet && <p>Chain ví: {state.wallet.detectedChainId}{state.wallet.detectedChainId !== config.chainId && ' · Ví đang ở mạng khác; chuyển sang Sepolia'}</p>}
       {loading && <p role="status">Đang đọc trạng thái đánh giá…</p>}{error && <p role="alert">{error}</p>}
       {sharedState && !synchronized && <p role="status">Đang đồng bộ đánh giá với snapshot escrow; thao tác tạm khóa.</p>}
@@ -76,10 +77,10 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, curren
         {(advanced || account?.toLowerCase() === snapshot.creator.toLowerCase()) && <ReviewEnrollmentCard key={`enrollment:${account}:${state.wallet?.detectedChainId}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
         {!snapshot.supported ? <p>Không áp dụng hệ thống reviewer Phase 3 cho dự án này.</p> : !snapshot.project.exists ? <p>Chưa hoàn tất thiết lập hệ thống đánh giá.</p> : <>
           <p hidden={!advanced} role="status">{!advanced && snapshot.review.state !== 0 ? reviewStatus(snapshot) : invitationLabels[invitationStatus(snapshot)]}</p><p>{snapshot.project.openReview === `0x${'0'.repeat(64)}` ? 'Chưa có reviewer đang hoạt động.' : 'Đã có reviewer đang hoạt động; không thể mời ví khác.'}</p>
-          {snapshot.review.state !== 0 && (advanced || snapshot.review.state === 1 && account?.toLowerCase() === snapshot.review.assignedReviewer.toLowerCase()) && <ReviewDecisionCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.reviewId}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
+          {snapshot.review.state !== 0 && (advanced || snapshot.review.state === 1 && account?.toLowerCase() === snapshot.review.assignedReviewer.toLowerCase()) && <ReviewDecisionCard chain={config?.chainId} key={`${account}:${state.wallet?.detectedChainId}:${snapshot.reviewId}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
           {snapshot.review.state === 0 && snapshot.proposal.exists && (advanced || account?.toLowerCase() === snapshot.proposal.proposedReviewer.toLowerCase() || account?.toLowerCase() === snapshot.creator.toLowerCase()) && <ReviewInvitationCard key={`${account}:${state.wallet?.detectedChainId}:${snapshot.proposal.id}`} snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/>}
-          <details><summary>Ngân sách reviewer · tách biệt với giải ngân Creator</summary><ProjectBudgetCard snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/></details>
-          <details><summary>Thao tác quá hạn</summary><ReviewTimeoutCard snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/></details>
+          <details><summary className="tl-action tl-action--disclosure">Ngân sách reviewer · tách biệt với giải ngân Creator</summary><ProjectBudgetCard snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/></details>
+          <details><summary className="tl-action tl-action--disclosure">Thao tác quá hạn</summary><ReviewTimeoutCard snapshot={snapshot} account={account} blocked={blocked} execute={state.execute}/></details>
           {(advanced || account?.toLowerCase() === snapshot.creator.toLowerCase() && snapshot.projectState === 1 && snapshot.milestone.state === 2 && snapshot.review.state === 0 && !snapshot.proposal.open) && <ReviewerProposalForm key={`proposal:${account}:${state.wallet?.detectedChainId}`} snapshot={snapshot} account={account} config={config} blocked={blocked} execute={state.execute}/>}
         </>}
       </>}

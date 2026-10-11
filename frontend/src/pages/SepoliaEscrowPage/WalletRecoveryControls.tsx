@@ -15,7 +15,7 @@ export function WalletRecoveryControls({account, reading, transactionBusy, recon
       {reconnecting ? 'Đang kết nối MetaMask…' : account ? 'Kết nối lại MetaMask' : 'Kết nối ví thật'}
     </Button>
     <Button variant="outline" onClick={onRefresh} disabled={transactionBusy}
-      leftIcon={reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}>
+      leftIcon={reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} className="tl-action tl-action--utility">
       Đọc lại từ chain
     </Button>
   </>;

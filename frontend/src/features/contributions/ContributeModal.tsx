@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import React, { useState } from 'react';
 import { Project, ContributionTxState } from '../../types';
 import { useWallet } from '../wallet/WalletContext';
@@ -8,11 +9,11 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { formatUSDC } from '../../utils/format';
 import {
-  AlertTriangle, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Coins, 
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Coins,
   ArrowRight,
   RefreshCw,
   ExternalLink
@@ -139,7 +140,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             </span>
             <button
               onClick={() => setTxState('IDLE')}
-              className="text-[11px] text-teal-600 hover:underline flex items-center gap-1"
+              className="tl-action tl-action--secondary text-[11px] text-teal-600 flex items-center gap-1"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Reset Tự động</span>
@@ -161,7 +162,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               <button
                 key={stateKey}
                 onClick={() => setTxState(stateKey)}
-                className={`px-2 py-1 text-[11px] rounded-md font-medium transition-colors ${
+                className={`tl-action tl-action--primary px-2 py-1 text-[11px] rounded-md font-medium transition-colors ${
                   currentState === stateKey
                     ? 'bg-teal-600 text-white shadow-xs'
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'
@@ -201,7 +202,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                 <button
                   type="button"
                   onClick={handleMax}
-                  className="text-xs font-semibold text-teal-600 hover:text-teal-700 hover:underline"
+                  className="tl-action tl-action--secondary text-xs font-semibold text-teal-600 hover:text-teal-700"
                 >
                   Tối đa (Max)
                 </button>
@@ -252,7 +253,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   onClick={handleApprove}
                   isLoading={isApproving}
                   disabled={isApproved || Boolean(amountError)}
-                >
+                 className="tl-action tl-action--primary">
                   {isApproved ? '✓ Đã Approve' : '1. Approve USDC'}
                 </Button>
 
@@ -261,7 +262,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   onClick={handleConfirmContribute}
                   disabled={!isApproved || Boolean(amountError)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                >
+                 className="tl-action tl-action--primary">
                   2. Xác nhận Góp vốn
                 </Button>
               </div>
@@ -279,7 +280,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Vui lòng kết nối ví thử nghiệm Sepolia để tương tác với hợp đồng ký quỹ Escrow của dự án.
             </p>
-            <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }}>
+            <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }} className="tl-action tl-action--wallet">
               Kết nối ví ngay
             </Button>
           </div>
@@ -295,7 +296,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Smart contract của TrustLaunch chỉ hoạt động trên mạng <strong>Ethereum Sepolia Testnet</strong>. Bạn hiện đang ở mạng khác.
             </p>
-            <Button variant="primary" onClick={() => { switchNetwork('Sepolia'); setTxState('IDLE'); }}>
+            <Button variant="primary" onClick={() => { switchNetwork('Sepolia'); setTxState('IDLE'); }} className="tl-action tl-action--primary">
               Chuyển sang mạng Sepolia
             </Button>
           </div>
@@ -311,7 +312,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Số dư hiện tại của bạn là {formatUSDC(wallet.balanceUSDC)} Mock USDC, không đủ để thực hiện khoản góp {numericAmount} USDC.
             </p>
-            <Button variant="primary" onClick={() => { claimFaucetUSDC(1000); setTxState('IDLE'); }}>
+            <Button variant="primary" onClick={() => { claimFaucetUSDC(1000); setTxState('IDLE'); }} className="tl-action tl-action--primary">
               Nhận thêm 1,000 Mock USDC (Faucet)
             </Button>
           </div>
@@ -340,7 +341,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Giao dịch đã bị hủy bỏ bởi người dùng trong ví. Không có Mock USDC nào bị trừ.
             </p>
-            <Button variant="outline" onClick={() => setTxState('IDLE')}>
+            <Button variant="outline" onClick={() => setTxState('IDLE')} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>
               Thử lại
             </Button>
           </div>
@@ -377,7 +378,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               </div>
             )}
             <div className="pt-2">
-              <Button variant="secondary" onClick={resetModal}>
+              <Button variant="secondary" onClick={resetModal} className="tl-action tl-action--secondary">
                 Hoàn tất & Đóng
               </Button>
             </div>
@@ -394,7 +395,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Smart contract đã từ chối thực thi (Reverted). Nguyên nhân có thể do chiến dịch đã đạt mục tiêu hoặc thời gian gọi vốn đã kết thúc.
             </p>
-            <Button variant="outline" onClick={() => setTxState('IDLE')}>
+            <Button variant="outline" onClick={() => setTxState('IDLE')} className="tl-action tl-action--secondary">
               Quay lại thử lại
             </Button>
           </div>

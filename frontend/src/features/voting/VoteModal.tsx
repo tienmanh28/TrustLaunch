@@ -73,7 +73,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
       maxWidth="md"
       footer={
         <>
-          <Button variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSubmitting} className="tl-action tl-action--secondary">
             Hủy
           </Button>
           <Button
@@ -82,7 +82,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             onClick={handleCastVote}
             isLoading={isSubmitting}
             disabled={userVotingPower <= 0}
-          >
+           className="tl-action tl-action--primary">
             Ký phiếu bầu on-chain
           </Button>
         </>
@@ -130,7 +130,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             <button
               type="button"
               onClick={() => setChoice('APPROVE')}
-              className={`p-3.5 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
+              className={`tl-action tl-action--primary p-3.5 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
                 choice === 'APPROVE'
                   ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-600'
                   : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
@@ -144,7 +144,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             <button
               type="button"
               onClick={() => setChoice('REJECT')}
-              className={`p-3.5 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
+              className={`tl-action tl-action--primary p-3.5 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
                 choice === 'REJECT'
                   ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 ring-2 ring-rose-600'
                   : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50'

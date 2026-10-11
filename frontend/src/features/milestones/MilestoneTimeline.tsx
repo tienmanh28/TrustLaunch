@@ -5,14 +5,14 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Button } from '../../components/ui/Button';
 import { VoteModal } from '../voting/VoteModal';
 import { formatUSDC, truncateTxHash, getExplorerUrl } from '../../utils/format';
-import { 
-  Calendar, 
-  Coins, 
-  FileText, 
-  ExternalLink, 
-  Vote, 
-  CheckCircle2, 
-  Check, 
+import {
+  Calendar,
+  Coins,
+  FileText,
+  ExternalLink,
+  Vote,
+  CheckCircle2,
+  Check,
   AlertCircle,
   ThumbsUp,
   ThumbsDown,
@@ -190,7 +190,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                           size="sm"
                           onClick={() => setSelectedMilestoneForVote(ms)}
                           leftIcon={<Vote className="w-4 h-4" />}
-                        >
+                         className="tl-action tl-action--primary">
                           {ms.voting.userVoted ? 'Đổi phiếu bầu' : 'Biểu quyết ngay'}
                         </Button>
                       </div>

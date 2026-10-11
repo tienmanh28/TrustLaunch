@@ -24,8 +24,8 @@ export const NotFoundPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-2">
-          <Link to="/">
-            <Button as="span" variant="primary" size="sm" leftIcon={<Home className="w-4 h-4" />}>
+          <Link to="/" className="tl-action tl-action--wrapper tl-link tl-link--cta">
+            <Button as="span" variant="primary" size="sm" leftIcon={<Home className="w-4 h-4" />} className="tl-action tl-action--primary">
               Về trang chủ
             </Button>
           </Link>

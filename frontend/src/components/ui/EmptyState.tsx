@@ -33,7 +33,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         {description}
       </p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} variant="outline" size="sm">
+        <Button onClick={onAction} variant="outline" size="sm" className="tl-action tl-action--secondary">
           {actionLabel}
         </Button>
       )}

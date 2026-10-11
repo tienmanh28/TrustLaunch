@@ -34,7 +34,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
       maxWidth="md"
       footer={
         <>
-          <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading} className="tl-action tl-action--secondary">
             {cancelLabel}
           </Button>
           <Button
@@ -42,7 +42,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             size="sm"
             onClick={onConfirm}
             isLoading={isLoading}
-          >
+           className="tl-action tl-action--primary">
             {confirmLabel}
           </Button>
         </>
@@ -50,7 +50,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     >
       <div className="space-y-4">
         <div className={`flex items-start gap-3 p-3.5 rounded-xl border ${
-          isDestructive 
+          isDestructive
             ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200'
             : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200'
         }`}>

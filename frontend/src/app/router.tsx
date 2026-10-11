@@ -2,6 +2,8 @@ import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 
+const EvidencePage = lazy(() => import('../pages/EvidencePage/EvidencePage').then(module => ({default: module.EvidencePage})));
+
 const ResearchPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchPage })));
 const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchDetailPage })));
 
@@ -48,6 +50,7 @@ export const router = createBrowserRouter([
       { path: 'sepolia/reviewer', element: withPageLoader(<SepoliaReviewerPage />) },
       { path: 'sepolia/dashboard', element: withPageLoader(<SepoliaDashboardPage />) },
       { path: 'sepolia/create', element: withPageLoader(<SepoliaCreateProjectPage />) },
+      { path: 'sepolia/evidence', element: withPageLoader(<EvidencePage />) },
       { path: '404', element: withPageLoader(<NotFoundPage />) },
       { path: '*', element: <Navigate to="/404" replace /> }
     ]

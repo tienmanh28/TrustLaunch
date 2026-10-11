@@ -45,7 +45,7 @@ export const Tabs: React.FC<TabsProps> = ({
                 onChange(tabs[next].id);
                 document.getElementById(`${instanceId}-tab-${tabs[next].id}`)?.focus();
               }}
-              className={`flex items-center gap-2 py-3 px-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-[-2px] ${
+              className={`tl-action tl-action--navigation flex items-center gap-2 py-3 px-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-[-2px] ${
                 isActive
                   ? 'border-teal-600 text-teal-700 dark:text-teal-400 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700'

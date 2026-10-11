@@ -4,6 +4,9 @@ import {createRoot,type Root} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {ReviewerHistoryPanel} from './ReviewerHistoryPanel';
+import {readProjectFinancialHistory} from '../../blockchain/canonicalFinancialHistory';
+import {historyLog,creator,project,escrow} from '../../blockchain/reviewerHistory.test-support';
+vi.mock('../../blockchain/canonicalFinancialHistory', async original => ({...await original<typeof import('../../blockchain/canonicalFinancialHistory')>(),readProjectFinancialHistory:vi.fn()}));
 import {projectReviewerHistory,type ReviewerHistorySnapshot} from '../../blockchain/reviewerHistory';
 import {historyFlow,historyIdentity,reviewer,address,digest} from '../../blockchain/reviewerHistory.test-support';
 import type {ReviewerGateway} from '../../blockchain/reviewerGateway';
@@ -23,4 +26,19 @@ it('account change and late previous request never leak reviewer A history into 
 it('successful A history disappears immediately when changing to B',async()=>{const load=await mount();await mount(address(99),load);expect(container.querySelectorAll('li')).toHaveLength(0);});
 it('no connection has no fabricated history or source requests',async()=>{const load=vi.fn();await act(async()=>root.render(<MemoryRouter><ReviewerHistoryPanel gateway={gateway} load={load}/></MemoryRouter>));expect(load).not.toHaveBeenCalled();expect(container.textContent).toContain('Kết nối ví');});
 it('duplicate raw events produce one rendered item per canonical event',async()=>{const reconstructed={...data,entries:projectReviewerHistory(historyIdentity,[...historyFlow(),...historyFlow()])};await mount(reviewer,vi.fn().mockResolvedValue(reconstructed));const ids=[...container.querySelectorAll('li')].map(e=>e.getAttribute('data-event-id'));expect(ids).toHaveLength(7);expect(new Set(ids).size).toBe(7);});
-it('timeout distinguishes zero reviewer reward from returned project reservation',async()=>{const logs=historyFlow(undefined,undefined,0n,1,reviewer,4);await mount(reviewer,vi.fn().mockResolvedValue({...data,entries:projectReviewerHistory(historyIdentity,logs)}));expect(container.textContent).toContain('Không có reward cho reviewer');expect(container.textContent).toContain('hoàn 10 mUSDC về ngân sách dự án');expect(container.textContent).not.toContain('Reward được ghi nhận');});
+it('timeout distinguishes zero reviewer reward from returned project reservation',async()=>{const logs=historyFlow(undefined,undefined,0n,1,reviewer,4);await mount(reviewer,vi.fn().mockResolvedValue({...data,entries:projectReviewerHistory(historyIdentity,logs)}));expect(container.textContent).toContain('Khoản bù được ghi có cho Creator');expect(container.textContent).toContain(creator);expect(container.textContent).toContain('Không có reward cho reviewer');expect(container.textContent).toContain('hoàn 10 mUSDC về ngân sách dự án');expect(container.textContent).not.toContain('Reward được ghi nhận');});
+
+it('wallet-global claim displays an honest wallet label and no project link',async()=>{
+ const entries=projectReviewerHistory(historyIdentity,[...historyFlow(),historyLog('RewardPaid',{assignedReviewer:reviewer,amount:10_000_000n},5,0)]);
+ await mount(reviewer,vi.fn().mockResolvedValue({...data,entries}));
+ const row=[...container.querySelectorAll('li')].find(e=>e.textContent?.includes('Reward đã nhận vào ví'))!;
+ expect(row.textContent).toContain('Toàn ví');expect(row.textContent).toContain('10 mUSDC');expect(row.querySelector('a[href^="/sepolia/projects/"]')).toBeNull();
+});
+it('project switch hides previous history and ignores a late old-project response',async()=>{
+ let resolve!:(v:ReviewerHistoryRead)=>void;
+ vi.mocked(readProjectFinancialHistory).mockImplementationOnce(()=>new Promise(r=>{resolve=r;})).mockResolvedValue({...data,entries:[]});
+ const render=async(id:typeof project)=>{await act(async()=>root.render(<MemoryRouter><ReviewerHistoryPanel projectId={id} escrow={escrow} gateway={gateway}/></MemoryRouter>));};
+ await render(project);await render(digest(99));await act(async()=>resolve(data));
+ expect(container.querySelectorAll('li')).toHaveLength(0);expect(container.textContent).not.toContain('Milestone 0');
+ expect(container.textContent).toContain('không gán giả định');
+});

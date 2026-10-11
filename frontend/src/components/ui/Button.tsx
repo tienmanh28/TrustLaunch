@@ -50,7 +50,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref as React.Ref<HTMLButtonElement & HTMLSpanElement>}
         type={as === 'button' ? type : undefined}
         disabled={as === 'button' ? disabled || isLoading : undefined}
-        className={`ui-button ui-button-${variant} ${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
+        className={`tl-action ui-button ui-button-${variant} ${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
         {...props}
       >
         {isLoading ? (
@@ -58,7 +58,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           leftIcon && <span className="shrink-0" aria-hidden="true">{leftIcon}</span>
         )}
-        <span className="truncate">{children}</span>
+        <span className="ui-button-label">{children}</span>
         {!isLoading && rightIcon && <span className="shrink-0" aria-hidden="true">{rightIcon}</span>}
       </Element>
     );

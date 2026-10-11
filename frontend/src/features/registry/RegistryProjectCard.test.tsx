@@ -30,7 +30,7 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     expect(cards[0].querySelector('[role="status"]')?.textContent).toBe('Copied');
     expect(cards[0].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}?registry=legacy`);
     expect(cards[1].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}`);
-    expect(cards[0].querySelector('[aria-label="Open metadata in a new tab"]')?.getAttribute('href')).toBe(`https://lime-active-goose-564.mypinata.cloud/ipfs/${record.metadataURI.slice(7)}`);
+    expect(cards[0].querySelector('[aria-label="Open metadata in a new tab"]')?.getAttribute('href')).toBe(`https://gateway.pinata.cloud/ipfs/${record.metadataURI.slice(7)}`);
     const details = host.querySelectorAll('details');
     expect(details[0].open).toBe(false); details[0].open = true; expect(details[1].open).toBe(false);
     for (const value of [record.projectId, record.creator, record.escrow, record.metadataURI]) expect(details[0].textContent).toContain(value);
@@ -45,4 +45,38 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     await act(async () => root.render(<RegistryEmptyState/>));
     expect(host.textContent).toContain('No registry projects found.');
   } finally {await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();}
+});
+
+it('keeps fixture values and full technical prose while simplifying Beginner cards and showing exact Expert funding', async () => {
+  const {GuidedModeProvider, ModeToggle} = await import('../guided/GuidedMode');
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  const state = JSON.parse(JSON.stringify(snapshot.projects[1].state), (_, value) => value?.__bigint !== undefined ? BigInt(value.__bigint) : value);
+  const record = snapshot.projects[1].record as unknown as Parameters<typeof RegistryProjectCard>[0]['project'];
+  const description = `A concise project summary. Registry: ${record.creator}. ReviewCoordinator and ReviewerStaking details remain available.`;
+  localStorage.setItem('trustlaunch.presentation', 'guided');
+  try {
+    for (const projectState of [0, 1, 2, 3]) {
+      const fixture = {...state, projectState, fundingGoal: 1n, totalContributed: projectState === 0 ? 0n : 1n, milestones: [{...state.milestones[0], state: projectState === 3 ? 5 : 2}]};
+      const before = JSON.stringify(fixture, (_, value) => typeof value === 'bigint' ? value.toString() : value);
+      await act(async () => root.render(<MemoryRouter><GuidedModeProvider key={projectState}><ModeToggle/><RegistryProjectCard project={record} summary={{state: fixture, metadata: {version:1, title:'Acceptance fixture', description, milestones:[]}}}/></GuidedModeProvider></MemoryRouter>));
+      const card = host.querySelector('article')!;
+      const panel = card.querySelector('details')!;
+      expect(panel.open).toBe(false);
+      expect(card.querySelector('.registry-card-description')?.textContent).toBe('A concise project summary.');
+      expect(panel.textContent).toContain('A concise project summary.');
+      expect(panel.textContent).toContain('ReviewCoordinator and ReviewerStaking details remain available.');
+      expect(panel.querySelector('.description-fields dt')?.textContent).toBe('Registry');
+      expect(panel.querySelector('.description-fields dd details code')?.textContent).toBe(record.creator);
+      expect(panel.textContent).toContain(record.creator!);
+      expect(panel.textContent).toContain('0.000001');
+      expect(card.querySelector('.project-card-status')?.textContent).toBe(['Đang gọi vốn','Đang thực hiện','Đã mở hoàn tiền','Đã hoàn tất'][projectState]);
+      expect(card.querySelector('.project-card-progress')?.textContent).toContain(`${projectState === 3 ? 1 : 0} / 1 hoàn thành`);
+      if (projectState !== 0) expect(card.querySelector('.project-card-progress')?.textContent).toContain('Đã gọi đủ vốn');
+      await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Nâng cao')!.click());
+      expect(card.querySelector('.project-card-progress')?.textContent).toContain('0.000001 mUSDC');
+      expect(JSON.stringify(fixture, (_, value) => typeof value === 'bigint' ? value.toString() : value)).toBe(before);
+      localStorage.setItem('trustlaunch.presentation', 'guided');
+    }
+  } finally {await act(async () => root.unmount()); host.remove(); localStorage.removeItem('trustlaunch.presentation');}
 });

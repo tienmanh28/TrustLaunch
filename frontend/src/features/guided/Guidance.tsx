@@ -1,3 +1,4 @@
+import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useId, type ReactNode} from 'react';
 import {useGuidedMode} from './GuidedMode';
 export const beginnerGlossary = {
@@ -23,7 +24,7 @@ export const beginnerGlossary = {
 } as const;
 export function BeginnerTooltip({term}: {term: keyof typeof beginnerGlossary}) {
   const id = useId();
-  return <details className="beginner-tooltip"><summary aria-controls={id}>{term} · Giải thích</summary><p id={id}>{beginnerGlossary[term]}</p></details>;
+  return <details className="beginner-tooltip"><summary aria-controls={id} className="tl-action tl-action--disclosure">{term} · Giải thích</summary><p id={id}>{beginnerGlossary[term]}</p></details>;
 }
 export function StepProgress({current, total, label}: {current: number; total: number; label: string}) {
   return <section className="step-progress" aria-label="Tiến độ"><p>Bước {current} / {total}</p><progress value={current} max={total} aria-label={label}/><p>{label}</p></section>;
@@ -39,14 +40,14 @@ export function ActionExplanation({task, money, next, risk}: ActionGuide) {
 }
 export function AdvancedDetails({children}: {children: ReactNode}) {
   const {advanced} = useGuidedMode();
-  return <details className="advanced-details" open={advanced}><summary>Chi tiết Web3</summary>{children}</details>;
+  return <details className="advanced-details" open={advanced}><summary className="tl-action tl-action--disclosure">Chi tiết Web3</summary>{children}</details>;
 }
 export function NextStepCard({title, children}: {title: string; children: ReactNode}) {
   return <aside className="guided-card next-step-card"><p className="section-eyebrow">BƯỚC TIẾP THEO</p><h2>{title}</h2>{children}</aside>;
 }
 export function DataStateGuide({state, detail, onRetry}: {state: 'loading' | 'empty' | 'error' | 'stale'; detail?: string; onRetry?: () => void}) {
   const copy = {loading:'Đang đọc và kiểm tra dữ liệu. Chưa thể kết luận danh sách trống.',empty:'Hiện chưa có dữ liệu phù hợp cho ví này.',error:'Chưa đọc được dữ liệu. Đây không phải là kết quả danh sách trống.',stale:'Dữ liệu trước đó đang được kiểm tra lại. Thao tác tài chính tạm khóa.'};
-  return <section className="guided-card" role={state === 'error' ? 'alert' : 'status'} aria-label="Trạng thái dữ liệu"><p>{copy[state]}</p>{detail && <p>{detail}</p>}{onRetry && <button type="button" onClick={onRetry}>Đọc lại dữ liệu</button>}</section>;
+  return <section className="guided-card" role={state === 'error' ? 'alert' : 'status'} aria-label="Trạng thái dữ liệu"><p>{copy[state]}</p>{detail && <p>{detail}</p>}{onRetry && <button type="button" onClick={onRetry} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>Đọc lại dữ liệu</button>}</section>;
 }
 export function recoveryMessage(error: string) {
   if (/429|rate limit|too many/i.test(error)) return 'Dịch vụ đọc dữ liệu đang quá tải. Chờ một chút rồi đọc lại; không gửi lại giao dịch để thử khắc phục.';
@@ -57,5 +58,5 @@ export function recoveryMessage(error: string) {
 }
 
 export function BeginnerGlossary() {
-  return <details className="beginner-glossary"><summary>Giải thích thuật ngữ Web3</summary>{(Object.keys(beginnerGlossary) as (keyof typeof beginnerGlossary)[]).map(term=><BeginnerTooltip key={term} term={term}/>)}</details>;
+  return <details className="beginner-glossary"><summary className="tl-action tl-action--disclosure">Giải thích thuật ngữ Web3</summary>{(Object.keys(beginnerGlossary) as (keyof typeof beginnerGlossary)[]).map(term=><BeginnerTooltip key={term} term={term}/>)}</details>;
 }
