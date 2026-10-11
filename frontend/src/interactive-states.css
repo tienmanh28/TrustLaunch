@@ -22,6 +22,19 @@
   box-shadow: var(--tl-interaction-focus);
 }
 
+/* Research discovery cards use the same light surfaces as the other card families. */
+.workspace .bi-company-card {
+  background: var(--tl-surface);
+  border-color: var(--tl-border);
+  color: var(--tl-ink);
+}
+
+.workspace .bi-company-card :is(p, small) { color: var(--tl-muted); }
+.workspace .bi-company-card :is(.bi-eyebrow, a) { color: var(--tl-accent); }
+.workspace .bi-company-card a:hover { color: var(--tl-accent-hover); }
+.workspace .bi-company-card .bi-card-kpi { border-color: var(--tl-border); }
+.workspace .bi-company-card .bi-card-kpi strong { color: var(--tl-ink); }
+
 /* Task forms keep their position steady while highlighting the focused action. */
 .workspace :is(.task-attention-summary, .review-decision-card, article[aria-label="Lời mời review"], .guided-card[aria-label="Hướng dẫn dự án"]) {
   transition: border-color var(--tl-interaction-duration) ease,
