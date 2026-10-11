@@ -182,6 +182,11 @@
 }
 
 @media (hover: none), (pointer: coarse) {
+  /* Native tap feedback stays visible when touch browsers defer :active until release. */
+  .workspace :is(.tl-action, .ui-button, .home-text-link, .bi-company-card > a:last-child):not(:disabled):not([aria-disabled="true"]):not(.tl-action--navigation) {
+    -webkit-tap-highlight-color: rgb(var(--tl-accent-rgb) / .20);
+  }
+
   .workspace :is(.bi-company-card, .registry-card, .project-card, .home-role-card):hover {
     transform: none;
     box-shadow: var(--tl-interaction-rest);
