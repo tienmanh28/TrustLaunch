@@ -1,0 +1,183 @@
+{
+  "checkedAt": "2026-10-12",
+  "method": "Chromium mobile viewport; DOM article content, redirects and access prompts inspected; not iPhone Safari",
+  "results": [
+    {
+      "id": "evolved-decrypt",
+      "url": "https://decrypt.co/234302/evolved-apes-nft-game-ethereum-crypto-rug-pull",
+      "finalUrl": "https://decrypt.co/234302/evolved-apes-nft-game-ethereum-crypto-rug-pull",
+      "status": 200,
+      "title": "Feds Charge UK Nationals With $3 Million ‘Evolved Apes’ Ethereum NFT Scam - Decrypt",
+      "headlines": [
+        "Feds Charge UK Nationals With $3 Million ‘Evolved Apes’ Ethereum NFT Scam"
+      ],
+      "author": "Decrypt / Jason Nelson",
+      "date": "2024-06-07T00:28:30",
+      "canonical": "https://decrypt.co/234302/evolved-apes-nft-game-ethereum-crypto-rug-pull",
+      "paragraphs": 0,
+      "caseMentions": 7,
+      "caseSample": "Feds Charge UK Nationals With $3 Million ‘Evolved Apes’ Ethereum NFT Scam",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 9039,
+      "bylines": [
+        "By Jason Nelson"
+      ]
+    },
+    {
+      "id": "evolved-art",
+      "url": "https://www.theartnewspaper.com/2024/06/14/evolved-apes-nfts-fraud-charges-uk-nationals",
+      "finalUrl": "https://www.theartnewspaper.com/2024/06/14/evolved-apes-nfts-fraud-charges-uk-nationals",
+      "status": 200,
+      "title": "US authorities charge three UK nationals in Evolved Apes NFT fraud scheme - The Art Newspaper - International art news and events",
+      "headlines": [
+        "US authorities charge three UK nationals in Evolved Apes NFT fraud scheme"
+      ],
+      "date": "2024-06-14T20:28:13.355Z",
+      "paragraphs": 0,
+      "caseMentions": 4,
+      "caseSample": "US authorities charge three UK nationals in Evolved Apes NFT fraud scheme",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 13500,
+      "bylines": [
+        "Riah Pryor"
+      ]
+    },
+    {
+      "id": "evolved-coindesk",
+      "url": "https://www.coindesk.com/policy/2024/06/06/us-charges-three-in-connection-with-evolved-apes-nft-scam",
+      "finalUrl": "https://www.coindesk.com/policy/2024/06/06/us-charges-three-in-connection-with-evolved-apes-nft-scam",
+      "status": 200,
+      "title": "U.S. Charges Three in Connection With Evolved Apes NFT Scam",
+      "headlines": [
+        "U.S. Charges Three in Connection With Evolved Apes NFT Scam"
+      ],
+      "canonical": "https://www.coindesk.com/policy/2024/06/06/us-charges-three-in-connection-with-evolved-apes-nft-scam",
+      "paragraphs": 0,
+      "caseMentions": 5,
+      "caseSample": "U.S. Charges Three in Connection With Evolved Apes NFT Scam",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 5857,
+      "bylines": [
+        "By Sam Reynolds|Edited by Stephen Alpher",
+        "By CoinDesk Research"
+      ]
+    },
+    {
+      "id": "evolved-doj",
+      "url": "https://www.justice.gov/usao-sdny/pr/three-united-kingdom-nationals-charged-connection-evolved-apes-nft-scam",
+      "finalUrl": "https://www.justice.gov/usao-sdny/pr/three-united-kingdom-nationals-charged-connection-evolved-apes-nft-scam",
+      "status": 403,
+      "title": "Access Denied",
+      "headlines": [
+        "Access Denied"
+      ],
+      "paragraphs": 0,
+      "caseMentions": 0,
+      "denial": true,
+      "subscriptionPrompt": false,
+      "bodyLength": 279,
+      "bylines": []
+    },
+    {
+      "id": "baller-doj",
+      "url": "https://www.justice.gov/criminal/criminal-vns/case/united-states-v-le-ahn-tuan",
+      "finalUrl": "https://www.justice.gov/criminal/criminal-vns/case/united-states-v-le-ahn-tuan",
+      "status": 403,
+      "title": "Access Denied",
+      "headlines": [
+        "Access Denied"
+      ],
+      "paragraphs": 0,
+      "caseMentions": 0,
+      "denial": true,
+      "subscriptionPrompt": false,
+      "bodyLength": 249,
+      "bylines": []
+    },
+    {
+      "id": "baller-opa",
+      "url": "https://www.justice.gov/archives/opa/pr/justice-department-announces-enforcement-action-charging-six-individuals-cryptocurrency-fraud",
+      "finalUrl": "https://www.justice.gov/archives/opa/pr/justice-department-announces-enforcement-action-charging-six-individuals-cryptocurrency-fraud",
+      "status": 403,
+      "title": "Access Denied",
+      "headlines": [
+        "Access Denied"
+      ],
+      "paragraphs": 0,
+      "caseMentions": 0,
+      "denial": true,
+      "subscriptionPrompt": false,
+      "bodyLength": 304,
+      "bylines": []
+    },
+    {
+      "id": "baller-vnexpress",
+      "url": "https://vnexpress.net/mot-nguoi-viet-bi-cao-buoc-lua-dao-nft-tai-my-4482660.html",
+      "finalUrl": "https://vnexpress.net/mot-nguoi-viet-bi-cao-buoc-lua-dao-nft-tai-my-4482660.html",
+      "status": 200,
+      "title": "Một người Việt bị cáo buộc lừa đảo NFT tại Mỹ - Báo VnExpress",
+      "headlines": [
+        "Một người Việt bị cáo buộc lừa đảo NFT tại Mỹ"
+      ],
+      "author": "VnExpress",
+      "canonical": "https://vnexpress.net/mot-nguoi-viet-bi-cao-buoc-lua-dao-nft-tai-my-4482660.html",
+      "paragraphs": 10,
+      "caseMentions": 5,
+      "caseSample": "Lê Anh Tuấn, 26 tuổi, sáng lập dự án NFT Baller Ape Club, bị tố sử dụng chiêu \"rút thảm\" để chiếm 2,6 triệu USD của các nhà đầu tư.",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 4641,
+      "bylines": [
+        "Thứ sáu, 1/7/2022, 17:11 (GMT+7)",
+        "Lưu Quý"
+      ]
+    },
+    {
+      "id": "anubis-chainalysis",
+      "url": "https://www.chainalysis.com/blog/2021-crypto-scam-revenues/",
+      "finalUrl": "https://www.chainalysis.com/blog/2021-crypto-scam-revenues/",
+      "status": 200,
+      "title": "Crypto Scams: 2021 Rug Pulls Put Revenues Near All-Time High",
+      "headlines": [
+        "The Biggest Threat to Trust in Cryptocurrency: Rug Pulls Put 2021 Cryptocurrency Scam Revenue Close to All-time Highs"
+      ],
+      "author": "Chainalysis Team",
+      "date": "2021-12-16T08:55:32+00:00",
+      "canonical": "https://www.chainalysis.com/blog/2022-crypto-scam-revenue/",
+      "paragraphs": 0,
+      "caseMentions": 7,
+      "caseSample": "AnubisDAO, the second-biggest rug pull of 2021 at over $58 million worth of cryptocurrency stolen, provides an excellent example of how rug pulls in DeFi work.",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 22173,
+      "bylines": [
+        "By checking this box, you indicate that you'd like us to send you information on Chainalysis products, services, events, and news. Your personal data will be handled in accordance with the Chainalysis privacy policy."
+      ]
+    },
+    {
+      "id": "anubis-decrypt",
+      "url": "https://decrypt.co/84924/anubisdao-investors-lose-60-million-in-alleged-rug-pull",
+      "finalUrl": "https://decrypt.co/84924/anubisdao-investors-lose-60-million-in-alleged-rug-pull",
+      "status": 200,
+      "title": "AnubisDAO Investors Lose $60 Million in Alleged Rug Pull - Decrypt",
+      "headlines": [
+        "AnubisDAO Investors Lose $60 Million in Alleged Rug Pull"
+      ],
+      "author": "Decrypt / Tim Hakki",
+      "date": "2021-10-31T18:10:54",
+      "canonical": "https://decrypt.co/84924/anubisdao-investors-lose-60-million-in-alleged-rug-pull",
+      "paragraphs": 3,
+      "caseMentions": 6,
+      "caseSample": "AnubisDAO Investors Lose $60 Million in Alleged Rug Pull",
+      "denial": false,
+      "subscriptionPrompt": false,
+      "bodyLength": 11189,
+      "bylines": [
+        "By Tim Hakki"
+      ]
+    }
+  ]
+}

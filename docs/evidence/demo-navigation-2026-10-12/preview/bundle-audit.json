@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "publicEnvNames": [],
+  "envFiles": [
+    ".env.example"
+  ],
+  "assetsScanned": 66,
+  "sensitiveEnvLiteralChecks": 0,
+  "featuresPresent": true,
+  "limitations": "Static signature/environment-value scan; not an exhaustive secret detector",
+  "cloudflareCredentialLiteralCheck": "PASS"
+}

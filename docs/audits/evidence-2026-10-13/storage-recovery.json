@@ -1,0 +1,16 @@
+[
+  {
+    "scenario": "denied",
+    "errors": [
+      "Storage unavailable audit fixture"
+    ],
+    "text": "",
+    "h1": 0
+  },
+  {
+    "scenario": "null",
+    "errors": [],
+    "text": "Unexpected Application Error!\nCannot read properties of null (reading 'slice')\nTypeError: Cannot read properties of null (reading 'slice')\n    at re (https://5438bd33.trustlaunch.pages.dev/assets/HomePage-BbCta7Dy.js:1:22574)\n    at es (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:49182)\n    at qc (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:71902)\n    at ml (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:82550)\n    at Zd (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:128010)\n    at Jd (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:127091)\n    at qd (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:126929)\n    at Fd (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:123654)\n    at jf (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:9:135974)\n    at MessagePort.w (https://5438bd33.trustlaunch.pages.dev/assets/index-Cy4DB5pX.js:2:2451)\n\n💿 Hey developer 👋\n\nYou can provide a way better UX than this when your app throws errors by providing your own ErrorBoundary or errorElement prop on your route.",
+    "h1": 0
+  }
+]

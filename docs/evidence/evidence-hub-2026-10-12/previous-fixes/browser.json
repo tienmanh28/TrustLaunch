@@ -1,0 +1,284 @@
+{
+  "status": "PASS",
+  "engine": "Chromium",
+  "results": [
+    {
+      "phase": "baseline-positioning",
+      "menu": "tools",
+      "left": -62.90625,
+      "right": 172.09375,
+      "top": 54,
+      "bottom": 248,
+      "width": 235,
+      "viewport": 390
+    },
+    {
+      "phase": "baseline-positioning",
+      "menu": "wallet",
+      "left": 48,
+      "right": 336,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 390
+    },
+    {
+      "phase": "baseline-positioning",
+      "menu": "wallet",
+      "left": -22,
+      "right": 266,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 320
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 320,
+      "left": 16,
+      "right": 304,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 320
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 320,
+      "left": 16,
+      "right": 251,
+      "top": 62,
+      "bottom": 256,
+      "width": 235,
+      "viewport": 320
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 320,
+      "left": 16,
+      "right": 304,
+      "top": 62,
+      "bottom": 175.796875,
+      "width": 288,
+      "viewport": 320
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 375,
+      "left": 33,
+      "right": 321,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 375
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 375,
+      "left": 16,
+      "right": 251,
+      "top": 62,
+      "bottom": 256,
+      "width": 235,
+      "viewport": 375
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 375,
+      "left": 33,
+      "right": 321,
+      "top": 62,
+      "bottom": 175.796875,
+      "width": 288,
+      "viewport": 375
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 390,
+      "left": 48,
+      "right": 336,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 390
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 390,
+      "left": 16,
+      "right": 251,
+      "top": 62,
+      "bottom": 256,
+      "width": 235,
+      "viewport": 390
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 390,
+      "left": 48,
+      "right": 336,
+      "top": 62,
+      "bottom": 175.796875,
+      "width": 288,
+      "viewport": 390
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 430,
+      "left": 88,
+      "right": 376,
+      "top": 62,
+      "bottom": 445.59375,
+      "width": 288,
+      "viewport": 430
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 430,
+      "left": 16,
+      "right": 251,
+      "top": 62,
+      "bottom": 256,
+      "width": 235,
+      "viewport": 430
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 430,
+      "left": 88,
+      "right": 376,
+      "top": 62,
+      "bottom": 175.796875,
+      "width": 288,
+      "viewport": 430
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 768,
+      "left": 464,
+      "right": 752,
+      "top": 72,
+      "bottom": 455.59375,
+      "width": 288,
+      "viewport": 768
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 768,
+      "left": 268.53125,
+      "right": 503.53125,
+      "top": 75.1875,
+      "bottom": 269.1875,
+      "width": 235,
+      "viewport": 768
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 768,
+      "left": 464,
+      "right": 752,
+      "top": 77.5625,
+      "bottom": 191.359375,
+      "width": 288,
+      "viewport": 768
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 1024,
+      "left": 708,
+      "right": 996,
+      "top": 71.984375,
+      "bottom": 455.578125,
+      "width": 288,
+      "viewport": 1024
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 1024,
+      "left": 512.53125,
+      "right": 747.53125,
+      "top": 68.984375,
+      "bottom": 262.984375,
+      "width": 235,
+      "viewport": 1024
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 1024,
+      "left": 708,
+      "right": 996,
+      "top": 77.5625,
+      "bottom": 191.359375,
+      "width": 288,
+      "viewport": 1024
+    },
+    {
+      "phase": "after",
+      "menu": "wallet",
+      "w": 1440,
+      "left": 1124,
+      "right": 1412,
+      "top": 71.984375,
+      "bottom": 455.578125,
+      "width": 288,
+      "viewport": 1440
+    },
+    {
+      "phase": "after",
+      "menu": "tools",
+      "w": 1440,
+      "left": 916.53125,
+      "right": 1151.53125,
+      "top": 68.984375,
+      "bottom": 262.984375,
+      "width": 235,
+      "viewport": 1440
+    },
+    {
+      "phase": "after",
+      "menu": "status",
+      "w": 1440,
+      "left": 1124,
+      "right": 1412,
+      "top": 68.984375,
+      "bottom": 182.78125,
+      "width": 288,
+      "viewport": 1440
+    },
+    {
+      "phase": "after",
+      "menu": "short-resize",
+      "w": 320,
+      "left": 16,
+      "right": 304,
+      "top": 62,
+      "bottom": 284,
+      "width": 288,
+      "viewport": 320
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "No WebKit installed",
+    "No real device",
+    "Read-only browser fixtures; baseline positioning reproduced by disabling hook"
+  ]
+}

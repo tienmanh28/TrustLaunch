@@ -1,3 +1,4 @@
+import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {DemoEconomics} from '../../features/intelligence/DemoEconomics';
 import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import {resourceLink} from '../../utils/resourceLink';
@@ -99,13 +100,7 @@ export const ProjectDetailPage: React.FC = () => {
     <div className="tl-page-surface detail-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back breadcrumb */}
       <div>
-        <Link
-          to="/explore"
-          className="tl-action tl-action--secondary tl-link tl-link--action inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại Khám phá</span>
-        </Link>
+        <ContextualBack fallback="/explore" label="Khám phá demo"/>
       </div>
 
       {/* Header Section */}

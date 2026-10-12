@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
+import {RouteErrorRecovery} from '../components/feedback/Recovery';
 
 const EvidencePage = lazy(() => import('../pages/EvidencePage/EvidencePage').then(module => ({default: module.EvidencePage})));
 
@@ -13,6 +14,7 @@ const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage/ProjectD
 const CreateProjectPage = lazy(() => import('../pages/CreateProjectPage/CreateProjectPage').then(module => ({ default: module.CreateProjectPage })));
 const DashboardPage = lazy(() => import('../pages/DashboardPage/DashboardPage').then(module => ({ default: module.DashboardPage })));
 const FounderDashboardPage = lazy(() => import('../pages/FounderDashboardPage/FounderDashboardPage').then(module => ({ default: module.FounderDashboardPage })));
+const DemoJourneyPage = lazy(() => import('../pages/DemoJourneyPage/DemoJourneyPage').then(module => ({default: module.DemoJourneyPage})));
 const ActivityPage = lazy(() => import('../pages/ActivityPage/ActivityPage').then(module => ({ default: module.ActivityPage })));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(module => ({ default: module.NotFoundPage })));
 const SepoliaEscrowPage = lazy(() => import('../pages/SepoliaEscrowPage/SepoliaEscrowPage').then(module => ({ default: module.SepoliaEscrowPage })));
@@ -30,10 +32,16 @@ const withPageLoader = (page: React.ReactNode) => (
   </Suspense>
 );
 
+// Give a directly opened document an entry identity before the router reads it.
+// Reload keeps that identity; a new direct visit must not share the default key.
+if (!window.history.state?.key) {
+  window.history.replaceState({...window.history.state,key:crypto.randomUUID()},'');
+}
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppLayout />,
+    errorElement: <RouteErrorRecovery/>,
     children: [
       { index: true, element: withPageLoader(<HomePage />) },
       { path: 'research', element: withPageLoader(<ResearchPage />) },
@@ -43,6 +51,7 @@ export const router = createBrowserRouter([
       { path: 'create', element: withPageLoader(<CreateProjectPage />) },
       { path: 'dashboard', element: withPageLoader(<DashboardPage />) },
       { path: 'founder/projects/:projectId', element: withPageLoader(<FounderDashboardPage />) },
+      { path: 'demo/journey', element: withPageLoader(<DemoJourneyPage />) },
       { path: 'activity', element: withPageLoader(<ActivityPage />) },
       { path: 'sepolia', element: withPageLoader(<SepoliaEscrowPage />) },
       { path: 'sepolia/projects/:projectId', element: withPageLoader(<SepoliaProjectPage />) },
@@ -53,6 +62,6 @@ export const router = createBrowserRouter([
       { path: 'sepolia/evidence', element: withPageLoader(<EvidencePage />) },
       { path: '404', element: withPageLoader(<NotFoundPage />) },
       { path: '*', element: <Navigate to="/404" replace /> }
-    ]
+    ].map(route => ({...route, errorElement: <RouteErrorRecovery/>}))
   }
 ]);

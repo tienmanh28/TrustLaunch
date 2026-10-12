@@ -1,3 +1,4 @@
+import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -139,13 +140,7 @@ export const FounderDashboardPage: React.FC = () => {
     <div className="tl-page-surface founder-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back button */}
       <div>
-        <Link
-          to={`/projects/${project.id}`}
-          className="tl-action tl-action--inline tl-link tl-link--inline inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Xem giao diện người góp vốn của dự án này</span>
-        </Link>
+        <ContextualBack fallback={`/projects/${project.id}`} label="Dự án demo"/>
       </div>
 
       {/* Header Banner */}

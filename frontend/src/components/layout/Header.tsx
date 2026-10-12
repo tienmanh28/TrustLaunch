@@ -1,3 +1,4 @@
+import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
 import {WalletAvatar} from '../ui/WalletAvatar';
@@ -27,6 +28,7 @@ export const Header: React.FC = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  useBoundedPopover(dropdownRef, dropdownOpen);
   const location = useLocation();
   const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
   const chainId = configuredChainId();
@@ -40,10 +42,10 @@ export const Header: React.FC = () => {
         setDropdownOpen(false);
       }
     };
-    const closeOnEscape = (event: KeyboardEvent) => {if (event.key === 'Escape') setDropdownOpen(false);};
+    const closeOnEscape = (event: KeyboardEvent) => {if (event.key === 'Escape' && dropdownRef.current?.querySelector('[role=region]')) {setDropdownOpen(false); dropdownRef.current?.querySelector('button')?.focus();}};
     document.addEventListener('keydown', closeOnEscape);
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {document.removeEventListener('mousedown', handleClickOutside); document.removeEventListener('keydown', closeOnEscape);};
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => {document.removeEventListener('pointerdown', handleClickOutside); document.removeEventListener('keydown', closeOnEscape);};
   }, []);
 
   // Close wallet dropdown on route change
@@ -143,7 +145,7 @@ export const Header: React.FC = () => {
                 <div
                   role="region"
                   aria-label="Thông tin ví demo"
-                  className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="bounded-header-panel absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50"
                 >
                   <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                     <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">

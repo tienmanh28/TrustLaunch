@@ -1,6 +1,7 @@
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {projectRole} from '../guided/model';
+import {ContextualBack} from './ContextualBack';
 import {Breadcrumbs, ContextLink} from './TaskContext';
 import {projectCrumbs, taskOrigins, type TaskOrigin} from './navigation';
 
@@ -26,5 +27,5 @@ export function ProjectContextHeader({title, origin = 'projects', network, snaps
     <div><dt>Milestone</dt><dd>{snapshot ? milestone ? `${Number(snapshot.currentMilestoneId) + 1} (ID ${snapshot.currentMilestoneId}) · ${milestoneLabels[milestone.state] ?? 'Chưa xác định'}` : 'Không có milestone hiện tại' : 'Đang tải'}</dd></div>
     <div><dt>Vai trò của ví</dt><dd>{role === 'Viewer' ? 'Khách xem' : role ?? 'Đang xác minh'}</dd></div>
     {snapshot?.account && <div className="task-context-wallet"><dt>Ví tại snapshot</dt><dd title={snapshot.account}>{snapshot.account.slice(0, 6)}…{snapshot.account.slice(-4)}</dd></div>}
-  </dl><div className="task-context-links"><ContextLink to={taskOrigins[origin].to}>← Quay lại {taskOrigins[origin].label}</ContextLink><a className="tl-action tl-action--secondary tl-link" href="#current-task">Việc hiện tại</a><a className="tl-action tl-action--secondary tl-link" href="#project-history">Lịch sử</a></div></header>;
+  </dl><div className="task-context-links"><ContextualBack fallback={taskOrigins[origin].to} label={taskOrigins[origin].label}/><a className="tl-action tl-action--secondary tl-link" href="#current-task">Việc hiện tại</a><a className="tl-action tl-action--secondary tl-link" href="#project-history">Lịch sử</a></div></header>;
 }

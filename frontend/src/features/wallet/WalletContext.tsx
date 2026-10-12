@@ -1,4 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
+
+import {useSafePersistedState} from '../persistence/useSafePersistedState';
+import {hasShape, isBoolean, isFiniteNumber, isString, type PersistenceIssue} from '../persistence/safePersistence';
 
 export interface WalletState {
   isConnected: boolean;
@@ -11,6 +14,7 @@ export interface WalletState {
 
 interface WalletContextType {
   wallet: WalletState;
+  persistenceIssues: PersistenceIssue[];
   connectWallet: () => void;
   disconnectWallet: () => void;
   switchNetwork: (network: string) => void;
@@ -23,32 +27,23 @@ interface WalletContextType {
 
 const DEFAULT_ADDRESS = '0x19D4e2b82C317187c3e5C0b784E07b87e24820A7';
 
+export const isPersistedWallet = (value: unknown): value is WalletState => hasShape(value, {
+  isConnected: isBoolean, address: isString, network: isString, isCorrectNetwork: isBoolean,
+  balanceUSDC: isFiniteNumber, balanceETH: isFiniteNumber,
+});
+
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [wallet, setWallet] = useState<WalletState>(() => {
-    // Read from localStorage if available, or default to connected for a rich first-load experience
-    const saved = localStorage.getItem('trustlaunch_wallet');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return {
-      isConnected: true, // Connected by default for ease of testing, can disconnect anytime
+  const [wallet, setWallet, persistenceIssue] = useSafePersistedState('trustlaunch_wallet',
+    isPersistedWallet, () => ({
+      isConnected: true,
       address: DEFAULT_ADDRESS,
       network: 'Sepolia',
       isCorrectNetwork: true,
       balanceUSDC: 5000,
-      balanceETH: 0.45
-    };
-  });
-
-  useEffect(() => {
-    localStorage.setItem('trustlaunch_wallet', JSON.stringify(wallet));
-  }, [wallet]);
+      balanceETH: 0.45,
+    }));
 
   const connectWallet = () => {
     setWallet(prev => ({
@@ -114,6 +109,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     <WalletContext.Provider
       value={{
         wallet,
+        persistenceIssues: persistenceIssue ? [persistenceIssue] : [],
         connectWallet,
         disconnectWallet,
         switchNetwork,
@@ -136,3 +132,6 @@ export const useWallet = () => {
   }
   return context;
 };
+
+// Optional metadata reader keeps standalone layouts independent of mock providers.
+export const useWalletPersistenceIssues = () => useContext(WalletContext)?.persistenceIssues ?? [];

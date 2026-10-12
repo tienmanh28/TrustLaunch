@@ -1,4 +1,6 @@
 import React from 'react';
+import {DemoPersistenceNotice} from '../../features/persistence/DemoPersistenceNotice';
+import {ContextualNavigation} from '../../features/taskFlow/ContextualBack';
 import {RouteTaskNavigation} from '../../features/taskFlow/TaskContext';
 import {GuidedModeProvider, ModeToggle, Onboarding} from '../../features/guided/GuidedMode';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -13,16 +15,17 @@ export const AppLayout: React.FC = () => {
   const demo = ['/explore', '/create', '/dashboard', '/activity'].includes(pathname)
     || pathname.startsWith('/projects/') || pathname.startsWith('/founder/projects/');
   return (
-    <GuidedModeProvider><div className="app-shell min-h-screen flex flex-col font-sans">
+    <ContextualNavigation><GuidedModeProvider><div className="app-shell min-h-screen flex flex-col font-sans">
       <RouteScrollReset />
       <RoutePageTitle />
       <Sidebar />
       <Header />
       <main className="workspace flex-1">
+        <DemoPersistenceNotice/>
         {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
         <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${pathname === '/' ? 'home-preference' : ''}`}><ModeToggle/>{pathname === '/' && <Onboarding portalTarget="home-onboarding-slot"/>}</div><RouteTaskNavigation/><Outlet />
       </main>
       <Footer />
-    </div></GuidedModeProvider>
+    </div></GuidedModeProvider></ContextualNavigation>
   );
 };

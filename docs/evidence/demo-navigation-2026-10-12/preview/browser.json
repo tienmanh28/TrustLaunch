@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "engine": "Chromium",
+  "results": [
+    {
+      "theme": "light",
+      "width": 320,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "overflow": false,
+      "stages": 9,
+      "fallbackCorrect": true
+    },
+    {
+      "nestedBack": true,
+      "forward": true,
+      "reloadBack": true,
+      "branching": true,
+      "scrollRestored": true,
+      "detailsRestored": true,
+      "filterRestored": true,
+      "modalNoHistory": true,
+      "modalBrowserBack": true,
+      "reloadReadingRestored": true,
+      "legacyEvidenceNestedBack": true,
+      "reducedMotion": true
+    }
+  ]
+}

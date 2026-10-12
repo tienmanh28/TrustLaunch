@@ -44,7 +44,7 @@ it.each(['/sepolia/projects','/sepolia/dashboard','/sepolia/reviewer','/sepolia/
 it('does not fabricate context for a missing live project or unknown route', () => {expect(routeTask('/sepolia/projects/0x00')).toBeUndefined(); expect(routeTask('/unknown')).toBeUndefined();});
 it('demo Creator return points to the project rather than a navigation loop', async () => {
   await mount(<RouteTaskNavigation/>, '/founder/projects/demo');
-  const returnLink = [...document.querySelectorAll('a')].find(a => a.textContent?.includes('Quay lại'));
+  const returnLink = [...document.querySelectorAll('a')].find(a => a.textContent === 'Dự án demo');
   expect(returnLink?.getAttribute('href')).toBe('/projects/demo');
 });
 it('reviewer project links preserve dashboard origin and review anchor', async () => {

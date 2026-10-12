@@ -1,0 +1,408 @@
+{
+  "files": [
+    {
+      "file": "index.html",
+      "bytes": 1796,
+      "gzip": 715
+    },
+    {
+      "file": "theme-init.js",
+      "bytes": 490,
+      "gzip": 315
+    },
+    {
+      "file": "historical/sepolia-v1.json",
+      "bytes": 26664,
+      "gzip": 7852
+    },
+    {
+      "file": "historical/reviewer-sepolia-v1.json",
+      "bytes": 7383,
+      "gzip": 1815
+    },
+    {
+      "file": "assets/DemoResourceLink-DU_QYj6m.js",
+      "bytes": 755,
+      "gzip": 517
+    },
+    {
+      "file": "assets/ResearchPages-BX96cu3G.js",
+      "bytes": 7233,
+      "gzip": 2602
+    },
+    {
+      "file": "assets/jsx-runtime-DezoyGP8.js",
+      "bytes": 101080,
+      "gzip": 33271
+    },
+    {
+      "file": "assets/EvidencePage-CP3FLYBE.js",
+      "bytes": 9281,
+      "gzip": 3156
+    },
+    {
+      "file": "assets/HomePage-BbCta7Dy.js",
+      "bytes": 33728,
+      "gzip": 9958
+    },
+    {
+      "file": "assets/ConfirmationDialog-PQgk1iF_.js",
+      "bytes": 1952,
+      "gzip": 936
+    },
+    {
+      "file": "assets/Modal-Ryofm7fD.js",
+      "bytes": 3587,
+      "gzip": 1595
+    },
+    {
+      "file": "assets/SepoliaProjectPage-CvoykzQx.js",
+      "bytes": 22351,
+      "gzip": 6870
+    },
+    {
+      "file": "assets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2",
+      "bytes": 6712,
+      "gzip": 6735
+    },
+    {
+      "file": "assets/RegistryProjectCard-CNP18Nvz.css",
+      "bytes": 11818,
+      "gzip": 2725
+    },
+    {
+      "file": "assets/readModel-B7Ijvw_b.js",
+      "bytes": 1453,
+      "gzip": 793
+    },
+    {
+      "file": "assets/preload-helper-BZ1Pz5am.js",
+      "bytes": 1218,
+      "gzip": 691
+    },
+    {
+      "file": "assets/Guidance-DYTtcyBr.js",
+      "bytes": 6606,
+      "gzip": 2722
+    },
+    {
+      "file": "assets/SepoliaReviewerPage-BDJiliPO.js",
+      "bytes": 30914,
+      "gzip": 9315
+    },
+    {
+      "file": "assets/trustlaunch-logo.png",
+      "bytes": 85830,
+      "gzip": 85878
+    },
+    {
+      "file": "assets/gateway-CUzOQd8N.js",
+      "bytes": 11271,
+      "gzip": 3633
+    },
+    {
+      "file": "assets/DemoJourneyPage-Dmv0pv6B.css",
+      "bytes": 2720,
+      "gzip": 947
+    },
+    {
+      "file": "assets/Textarea-Dsk2nbI4.js",
+      "bytes": 1571,
+      "gzip": 777
+    },
+    {
+      "file": "assets/DashboardPage-DaQQcBJ3.js",
+      "bytes": 14581,
+      "gzip": 3845
+    },
+    {
+      "file": "assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2",
+      "bytes": 9004,
+      "gzip": 9027
+    },
+    {
+      "file": "assets/LegacyRegistryView-vsz_EHv9.js",
+      "bytes": 3531,
+      "gzip": 1746
+    },
+    {
+      "file": "assets/intelligence-B0_crkSr.css",
+      "bytes": 5843,
+      "gzip": 1674
+    },
+    {
+      "file": "assets/reviewerGateway-CTt_TqpB.js",
+      "bytes": 67905,
+      "gzip": 15325
+    },
+    {
+      "file": "assets/EmptyState-caGLZi4b.js",
+      "bytes": 1128,
+      "gzip": 605
+    },
+    {
+      "file": "assets/Input-CWm7UaT3.js",
+      "bytes": 1957,
+      "gzip": 874
+    },
+    {
+      "file": "assets/intelligence-Dpy5-bJB.js",
+      "bytes": 49814,
+      "gzip": 16076
+    },
+    {
+      "file": "assets/ProjectCard-D3gq2VV2.js",
+      "bytes": 4310,
+      "gzip": 1515
+    },
+    {
+      "file": "assets/projectDisplayMetadata-C1ZX1S5Z.js",
+      "bytes": 844,
+      "gzip": 539
+    },
+    {
+      "file": "assets/CreateStepper-BR7iOIiG.css",
+      "bytes": 5391,
+      "gzip": 1344
+    },
+    {
+      "file": "assets/SepoliaDashboardPage-C5jUNlJ7.js",
+      "bytes": 9197,
+      "gzip": 3525
+    },
+    {
+      "file": "assets/DemoJourneyPage-iXfXRyUS.js",
+      "bytes": 4636,
+      "gzip": 1749
+    },
+    {
+      "file": "assets/SepoliaProjectsPage-PU8IgJMI.js",
+      "bytes": 4787,
+      "gzip": 2136
+    },
+    {
+      "file": "assets/CreateProjectPage-DHpywLlQ.js",
+      "bytes": 20377,
+      "gzip": 5910
+    },
+    {
+      "file": "assets/resourceLink-CY_2jmOZ.js",
+      "bytes": 2839,
+      "gzip": 1374
+    },
+    {
+      "file": "assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2",
+      "bytes": 15196,
+      "gzip": 15219
+    },
+    {
+      "file": "assets/ccip-_P6sxDf0.js",
+      "bytes": 2846,
+      "gzip": 1321
+    },
+    {
+      "file": "assets/Select-CvogGhKp.js",
+      "bytes": 1890,
+      "gzip": 884
+    },
+    {
+      "file": "assets/CreateStepper-DaT4Nv-v.js",
+      "bytes": 1531,
+      "gzip": 752
+    },
+    {
+      "file": "assets/Tabs-CaYmsDIU.js",
+      "bytes": 2249,
+      "gzip": 1117
+    },
+    {
+      "file": "assets/shield-alert-CYo2iJiI.js",
+      "bytes": 353,
+      "gzip": 260
+    },
+    {
+      "file": "assets/rotate-ccw-Mg4j_2LQ.js",
+      "bytes": 200,
+      "gzip": 181
+    },
+    {
+      "file": "assets/arrow-left-BkYq_KQi.js",
+      "bytes": 165,
+      "gzip": 163
+    },
+    {
+      "file": "assets/ActivityPage-CLHIny1S.js",
+      "bytes": 7166,
+      "gzip": 2668
+    },
+    {
+      "file": "assets/createLucideIcon-DvYSmEE-.js",
+      "bytes": 1186,
+      "gzip": 692
+    },
+    {
+      "file": "assets/file-check-2-BCVy74Lg.js",
+      "bytes": 257,
+      "gzip": 200
+    },
+    {
+      "file": "assets/registryGateway-RIpf8jxu.js",
+      "bytes": 7612,
+      "gzip": 2403
+    },
+    {
+      "file": "assets/arrow-down-right-DDw5i3sh.js",
+      "bytes": 169,
+      "gzip": 164
+    },
+    {
+      "file": "assets/FounderDashboardPage-BCcEZkOz.js",
+      "bytes": 14793,
+      "gzip": 4659
+    },
+    {
+      "file": "assets/journey-CTclMsyR.js",
+      "bytes": 3481,
+      "gzip": 1576
+    },
+    {
+      "file": "assets/ReviewTransaction-Dr3Ix-w4.js",
+      "bytes": 68259,
+      "gzip": 18700
+    },
+    {
+      "file": "assets/SepoliaCreateProjectPage-CoAhy3Wt.js",
+      "bytes": 44854,
+      "gzip": 13936
+    },
+    {
+      "file": "assets/EvidencePage-CO_HeuDK.css",
+      "bytes": 3288,
+      "gzip": 1025
+    },
+    {
+      "file": "assets/index-BCx_2jHv.css",
+      "bytes": 182181,
+      "gzip": 34045
+    },
+    {
+      "file": "assets/SepoliaEscrowPage-6KGZrTMO.js",
+      "bytes": 58572,
+      "gzip": 17146
+    },
+    {
+      "file": "assets/ProjectVisual-D5H03H3B.js",
+      "bytes": 3306,
+      "gzip": 1435
+    },
+    {
+      "file": "assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2",
+      "bytes": 12108,
+      "gzip": 12123
+    },
+    {
+      "file": "assets/index-Cy4DB5pX.js",
+      "bytes": 594838,
+      "gzip": 179675
+    },
+    {
+      "file": "assets/NotFoundPage-aAWODdXy.js",
+      "bytes": 1645,
+      "gzip": 755
+    },
+    {
+      "file": "assets/ProgressBar-D6LkpK_3.js",
+      "bytes": 1321,
+      "gzip": 680
+    },
+    {
+      "file": "assets/RegistryProjectCard-Cbriw_b8.js",
+      "bytes": 14748,
+      "gzip": 5085
+    },
+    {
+      "file": "assets/arrow-right-B6nLCQr6.js",
+      "bytes": 165,
+      "gzip": 163
+    },
+    {
+      "file": "assets/RawEvidenceLink-He30r8zT.js",
+      "bytes": 5413,
+      "gzip": 2546
+    },
+    {
+      "file": "assets/HomePage-CE1FA0Xb.css",
+      "bytes": 23969,
+      "gzip": 4670
+    },
+    {
+      "file": "assets/model-Cuqw7Tb_.js",
+      "bytes": 4192,
+      "gzip": 1747
+    },
+    {
+      "file": "assets/StatusBadge-C2jvu_D1.js",
+      "bytes": 2533,
+      "gzip": 1029
+    },
+    {
+      "file": "assets/trustlaunch-favicon.png",
+      "bytes": 108030,
+      "gzip": 107830
+    },
+    {
+      "file": "assets/EvidenceAction-CQFhmROn.js",
+      "bytes": 1326,
+      "gzip": 685
+    },
+    {
+      "file": "assets/vote-DMLV0op8.js",
+      "bytes": 230,
+      "gzip": 192
+    },
+    {
+      "file": "assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2",
+      "bytes": 40404,
+      "gzip": 40437
+    },
+    {
+      "file": "assets/ExplorePage-BTH2qcr5.js",
+      "bytes": 7319,
+      "gzip": 2858
+    },
+    {
+      "file": "assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2",
+      "bytes": 18940,
+      "gzip": 18968
+    },
+    {
+      "file": "assets/layers-DzPxDY7S.js",
+      "bytes": 421,
+      "gzip": 240
+    },
+    {
+      "file": "assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2",
+      "bytes": 22288,
+      "gzip": 22316
+    },
+    {
+      "file": "assets/ProjectDetailPage-3DanpOUm.js",
+      "bytes": 84325,
+      "gzip": 21205
+    },
+    {
+      "file": "assets/trash-2-D3wpCk8_.js",
+      "bytes": 328,
+      "gzip": 214
+    },
+    {
+      "file": "assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2",
+      "bytes": 7504,
+      "gzip": 7527
+    }
+  ],
+  "totalBytes": 1954158,
+  "maps": [],
+  "patternHitsRedacted": [],
+  "scope": "Limited pattern scan all dist files; not proof absence of every secret; no credential files read."
+}

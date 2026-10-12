@@ -1,0 +1,432 @@
+{
+  "status": "PASS",
+  "engine": "Chromium",
+  "results": [
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 320,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 320,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 320,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 375,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 375,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 375,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 390,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 390,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 390,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 430,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 430,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 430,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 768,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 768,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 768,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 1024,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 1024,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 1024,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "light",
+      "width": 1440,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "light",
+      "width": 1440,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "light",
+      "width": 1440,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 320,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 320,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 320,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 375,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 375,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 375,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 390,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 390,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 390,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 430,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 430,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 430,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 768,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 768,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 768,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 1024,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 1024,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 1024,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "evolved-apes",
+      "theme": "dark",
+      "width": 1440,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "baller-ape-club",
+      "theme": "dark",
+      "width": 1440,
+      "primaryHost": "vnexpress.net",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    },
+    {
+      "id": "anubisdao",
+      "theme": "dark",
+      "width": 1440,
+      "primaryHost": "decrypt.co",
+      "viewportBounds": true,
+      "scrollRestored": true,
+      "focusTrap": true,
+      "footerVisible": true
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "WebKit unavailable",
+    "iPhone Safari owner check required",
+    "External article readability audited separately"
+  ]
+}

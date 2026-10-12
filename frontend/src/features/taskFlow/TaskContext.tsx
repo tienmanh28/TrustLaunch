@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {Link, useInRouterContext, useLocation} from 'react-router-dom';
 import {type Crumb, routeOrigin, routeTask, withTaskOrigin} from './navigation';
 import './task-flow.css';
-import {HOME_ESCROW_RETURN, isHomeActivityContext} from './HomeActivityLink';
+import {ContextualBack} from './ContextualBack';
 
 export function Breadcrumbs({items}: {items: Crumb[]}) {
   return <nav aria-label="Đường dẫn ngữ cảnh" className="task-breadcrumbs"><ol>{items.map((item, index) => <li key={`${index}:${item.label}`}>{index > 0 && <span aria-hidden="true">›</span>}{item.to ? <ContextLink to={item.to}>{item.label}</ContextLink> : <span aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}</li>)}</ol></nav>;
@@ -17,6 +17,9 @@ export function ContextProjectLink({to, children, className, title}: {to: string
 export function RouteTaskNavigation() {
   const location = useLocation(), task = routeTask(location.pathname);
   if (!task) return null;
-  const back = task.crumbs.at(-2);
-  return <section className="route-task-navigation mx-auto max-w-6xl px-4" aria-label="Ngữ cảnh trang">{location.pathname === '/activity' && isHomeActivityContext(location.state) && <ContextLink to={HOME_ESCROW_RETURN} className="home-contextual-return">← Quay lại Smart Contract Escrow</ContextLink>}<Breadcrumbs items={task.crumbs}/><p>{task.objective}</p>{back?.to && back.to !== '/' && <ContextLink to={back.to}>← Quay lại {back.label}</ContextLink>}</section>;
+  const parent = task.crumbs.at(-2);
+  const fallback = location.pathname === '/demo/journey' ? '/#smart-contract-escrow' : parent?.to ?? '/sepolia/projects';
+  // Detail pages supply their own control beside their actual page context.
+  const detail = /^\/(?:projects|founder\/projects)\//.test(location.pathname);
+  return <section className="route-task-navigation mx-auto max-w-6xl px-4" aria-label="Ngữ cảnh trang">{!detail && <ContextualBack fallback={fallback} label={location.pathname === '/demo/journey' ? 'Giải thích escrow' : parent?.label ?? 'Danh sách dự án'}/>}<Breadcrumbs items={task.crumbs}/>{location.pathname !== '/demo/journey' && <p>{task.objective}</p>}</section>;
 }

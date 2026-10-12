@@ -22,7 +22,8 @@ export const ExplorePage: React.FC = () => {
   const { projects } = useProjects();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const searchQuery = searchParams.get('q') ?? '';
+  const setSearchQuery = (value:string) => updateParam('q',value,'');
   const statusFilter = (searchParams.get('status') as ProjectStatus | 'ALL') || 'ALL';
   const categoryFilter = (searchParams.get('category') as ProjectCategory | 'ALL') || 'ALL';
   const sortBy = (searchParams.get('sort') as SortOption) || 'newest';
@@ -33,7 +34,7 @@ export const ExplorePage: React.FC = () => {
       if (value === defaultValue) next.delete(key);
       else next.set(key, value);
       return next;
-    });
+    },{replace:true});
   };
 
   // Interactive demo states for testing loading and error states
