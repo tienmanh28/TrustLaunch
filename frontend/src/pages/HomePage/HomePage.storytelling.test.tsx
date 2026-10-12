@@ -31,11 +31,11 @@ it('explains the problem and workflow before projects, research and role actions
   expect(document.querySelector('#real-world-problem')?.getAttribute('tabindex')).toBe('-1');
   expect(document.querySelectorAll('h1')).toHaveLength(1); expect(document.querySelectorAll('.home-story-steps > li')).toHaveLength(5);
 });
-it('provides primary-source links, attributes allegations and states protocol limits', async () => {
+it('provides evidence controls, attributes allegations and states protocol limits', async () => {
   await render();
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.home-case-source a')];
-  expect(links.map(a => a.href)).toEqual(['https://www.justice.gov/usao-sdny/pr/three-united-kingdom-nationals-charged-connection-evolved-apes-nft-scam','https://www.justice.gov/criminal/criminal-vns/case/united-states-v-le-ahn-tuan','https://www.chainalysis.com/blog/2021-crypto-scam-revenues/']);
-  for (const link of links) {expect(link.textContent).toBe('Xem nguồn ↗'); expect(link.target).toBe('_blank'); expect(link.rel).toContain('noopener'); expect(link.getAttribute('aria-label')).toContain('mở tab mới');}
+  const controls = [...document.querySelectorAll<HTMLButtonElement>('.home-case-source button')];
+  expect(controls).toHaveLength(3);
+  for (const control of controls) {expect(control.textContent).toBe('Xem nguồn'); expect(control.getAttribute('aria-haspopup')).toBe('dialog');}
   expect(document.querySelector('.home-case-legal')?.textContent).toContain('không được trình bày như phán quyết kết tội');
   expect(document.querySelector('.home-risk-note')?.textContent).toContain('không bảo đảm dự án thành công');
   expect(document.querySelector('.home-story-steps li:last-child')?.textContent).toContain('Phần chưa giải ngân có thể được hoàn theo trạng thái dự án');

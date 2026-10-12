@@ -1,7 +1,10 @@
+import {useState} from 'react';
 import {FileSearch, ArrowDownRight} from 'lucide-react';
 import {homepageCases} from './homepageCases';
+import {SourceEvidenceModal} from './SourceEvidenceModal';
 
 export function HomeProblemCases() {
+  const [selectedCase, setSelectedCase] = useState<(typeof homepageCases)[number] | null>(null);
   return <section id="real-world-problem" className="home-problem-section" aria-labelledby="home-problem-title" tabIndex={-1}>
     <div className="home-section-heading">
       <span className="home-eyebrow">01 · VẤN ĐỀ THỰC TẾ</span>
@@ -15,9 +18,10 @@ export function HomeProblemCases() {
       <p className="home-case-title">{item.title}</p>
       <p className="home-case-story">{item.story}</p>
       <div className="home-case-lesson"><ArrowDownRight size={18} aria-hidden="true"/><p>{item.lesson}</p></div>
-      <div className="home-case-source"><span>Nguồn: {item.source}<small>{item.sourceDate}</small></span><a className="tl-action tl-action--external tl-link tl-link--external" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`Xem nguồn ${item.source} về ${item.name} (mở tab mới)`}>Xem nguồn ↗</a></div>
+      <div className="home-case-source"><span>Nguồn: {item.source}<small>{item.sourceDate}</small></span><button type="button" className="tl-action tl-action--external" onClick={() => setSelectedCase(item)} aria-haspopup="dialog">Xem nguồn</button></div>
     </article>)}</div>
     <p className="home-case-legal">Hai trường hợp NFT được tóm tắt theo cáo buộc của DOJ, không được trình bày như phán quyết kết tội.</p>
     <div className="home-story-bridge"><span className="home-eyebrow">TỪ LỜI HỨA ĐẾN BẰNG CHỨNG</span><h3>Vốn nên đi cùng tiến độ có thể kiểm tra.</h3><p>Những câu chuyện này đặt ra một nhu cầu chung: giữ lại vốn theo từng giai đoạn, nhìn thấy bằng chứng và kiểm tra kết quả trước bước tiếp theo.</p></div>
+    <SourceEvidenceModal item={selectedCase} onClose={() => setSelectedCase(null)}/>
   </section>;
 }
