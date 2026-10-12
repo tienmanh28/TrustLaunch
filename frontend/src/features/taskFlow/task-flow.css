@@ -36,3 +36,5 @@
 .workspace .tl-action.task-primary:not(:disabled):hover {background:#1943b6!important;color:white!important;}
 .reviewer-tasks article .tl-action--primary {background:white!important;color:#183578!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
 .task-account-context {display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.75rem 1rem;background:#f1f6ff;border-radius:.8rem;font-size:.85rem;overflow-wrap:anywhere;}
+
+.route-task-navigation .home-contextual-return {display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.82rem;margin-bottom:.5rem;}

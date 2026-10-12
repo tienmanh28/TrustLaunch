@@ -1,8 +1,10 @@
+import {useLayoutEffect, useRef} from 'react';
+import {HOME_ESCROW_ANCHOR, HomeActivityLink} from '../../features/taskFlow/HomeActivityLink';
 import {HomeProblemCases} from './HomeProblemCases';
 import {ProtocolFlow} from '../../components/ui/ProtocolFlow';
 import {HomeProjectDiscovery} from './HomeProjectDiscovery';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
-import {Link} from 'react-router-dom';
+import {Link, useLocation} from 'react-router-dom';
 import {useProjects} from '../../features/projects/ProjectContext';
 import {ProjectCard} from '../../features/projects/ProjectCard';
 import {ArrowRight, Coins, FileCheck2, ShieldCheck, ArrowUpRight, Lock, Users, Plus, CheckCircle2, ExternalLink} from 'lucide-react';
@@ -30,6 +32,12 @@ const benefits = [
 ];
 
 export function HomePage() {
+  const {hash} = useLocation();
+  const escrowHeading = useRef<HTMLHeadingElement>(null);
+  const returningToEscrow = hash === `#${HOME_ESCROW_ANCHOR}`;
+  useLayoutEffect(() => {
+    if (returningToEscrow) escrowHeading.current?.focus({preventScroll: true});
+  }, [returningToEscrow]);
   const {projects} = useProjects();
   const featuredProjects = projects.slice(0, 3);
   const {advanced} = useGuidedMode();
@@ -56,10 +64,10 @@ export function HomePage() {
     <section id="how-it-works" className="home-how-section" aria-labelledby="home-how-title">
       <div className="home-section-heading"><span className="home-eyebrow">03 · CÁCH HOẠT ĐỘNG</span><h2 id="home-how-title">TrustLaunch hoạt động như thế nào?</h2></div>
       <ol className="home-steps home-story-steps">{steps.map(({icon: Icon, title, body}, index) => <li key={title}><div className="home-step-icon"><Icon size={21} aria-hidden="true"/><span>0{index + 1}</span></div><h3>{title}</h3><p>{body}</p></li>)}</ol>
-      <details id="how-it-works-details" className="home-technical-education" open={advanced}><summary className="tl-action tl-action--disclosure">Xem cách hoạt động chi tiết →</summary><div className="home-education-content"><ProtocolFlow/>
+      <details id="how-it-works-details" className="home-technical-education" open={advanced || returningToEscrow}><summary className="tl-action tl-action--disclosure">Xem cách hoạt động chi tiết →</summary><div className="home-education-content"><ProtocolFlow/>
         <h3>Ai làm gì và hợp đồng kiểm chứng gì?</h3><p>Contributor góp vào escrow. Creator công bố bằng chứng theo tiêu chí milestone. Reviewer nhận nhiệm vụ với tài sản bảo đảm, kiểm tra và đưa ra quyết định trong hạn.</p><p>Hợp đồng ghi nhận dấu vân tay bằng chứng, quyền thao tác, thời hạn và khoản tiền theo quy tắc milestone. Khi milestone được duyệt và hoàn tất, Creator có khoản giải ngân để rút bằng thao tác riêng.</p><p>Hợp đồng không tự xác minh chất lượng nội dung bằng chứng. Hoàn tiền chỉ mở theo trạng thái và điều kiện của dự án; khoản hoàn phụ thuộc quỹ còn lại.</p>
-        <h3>Smart Contract Escrow là gì?</h3><p>Ký quỹ (Escrow) là thỏa thuận tài chính trong đó bên thứ ba độc lập — ở đây là hợp đồng thông minh trên Ethereum — nắm giữ và kiểm soát thanh toán. Mỗi cột mốc (Milestone) đại diện cho một bước công việc. Khi cột mốc đáp ứng điều kiện hợp đồng và được hoàn tất, khoản giải ngân tương ứng được ghi nhận để người tạo dự án rút.</p>
-        <div className="home-detail-links"><a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer" className="tl-action tl-action--external tl-link tl-link--action tl-link--external">Xem hợp đồng mẫu trên Sepolia Etherscan <ExternalLink size={14}/></a><Link to="/activity" className="tl-action tl-action--secondary tl-link tl-link--action">Xem hoạt động demo</Link></div>
+        <h3 id={HOME_ESCROW_ANCHOR} ref={escrowHeading} tabIndex={-1}>Smart Contract Escrow là gì?</h3><p>Ký quỹ (Escrow) là thỏa thuận tài chính trong đó bên thứ ba độc lập — ở đây là hợp đồng thông minh trên Ethereum — nắm giữ và kiểm soát thanh toán. Mỗi cột mốc (Milestone) đại diện cho một bước công việc. Khi cột mốc đáp ứng điều kiện hợp đồng và được hoàn tất, khoản giải ngân tương ứng được ghi nhận để người tạo dự án rút.</p>
+        <div className="home-detail-links"><a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer" className="tl-action tl-action--external tl-link tl-link--action tl-link--external">Xem hợp đồng mẫu trên Sepolia Etherscan <ExternalLink size={14}/></a><HomeActivityLink/></div>
       </div></details>
     </section>
 

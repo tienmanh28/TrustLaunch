@@ -50,3 +50,6 @@
   .home-storytelling .home-case-story {font-size:13px;}
   .home-storytelling .home-section-heading > p {font-size:13px;}
 }
+
+.home-storytelling #smart-contract-escrow {scroll-margin-top:7rem;}
+.home-storytelling #smart-contract-escrow:focus-visible {outline:2px solid var(--tl-accent);outline-offset:4px;border-radius:4px;}

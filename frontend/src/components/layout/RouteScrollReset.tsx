@@ -45,12 +45,9 @@ export function RouteScrollReset() {
       return () => {stop(); clearTimeout(timeout);};
     }
 
-    // `auto` otherwise inherits the document's CSS smooth-scroll behavior.
-    const root = document.documentElement;
-    const previous = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    root.style.scrollBehavior = previous;
+    // Explicitly bypass CSS smooth scrolling on route changes. Restoring the
+    // inline style immediately after an `auto` scroll can still animate in Chromium.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash]);
 
   return null;
