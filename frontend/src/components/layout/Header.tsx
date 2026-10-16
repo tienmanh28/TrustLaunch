@@ -95,7 +95,7 @@ export const Header: React.FC = () => {
 
         {/* Action & Wallet Zone */}
         <HeaderPopoverGroup resetKey={location.pathname} className="topbar-controls flex items-center gap-2 sm:gap-3">
-          <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Môi trường thử nghiệm</small></div></div>
+          <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Mạng ứng dụng</small></div></div>
           <HeaderPopover name="testnet-tools" className="testnet-tools"><summary aria-label="Công cụ testnet" className="tl-action tl-action--navigation"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
             <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
             <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>

@@ -1,20 +1,21 @@
-name: Exact revision CI
+name: G2 exact successor validation
 
 on:
+  workflow_dispatch:
   push:
     branches:
-      - 'review/phase3-combined-*'
-      - 'ci/phase3-combined-*'
+      # Push only after independent exclusion proof for this exact new branch.
+      - 'ci/phase3-g2-successor-b0d6efd4-20261016'
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  validation:
-    name: Exact revision validation
+  g2-successor:
+    name: G2 affected source and artifact validation
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
       CI: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -34,17 +35,24 @@ jobs:
         with:
           bun-version: '1.4.2'
           no-cache: true
-      - name: Bind source to checked-out commit
-        run: python3 .ci/verify.py --git
-      - name: Provision checksum-pinned Foundry, solc and actionlint
-        run: python3 .ci/tools.py --github-path
-      - name: Run complete exact-revision validation
-        run: python3 .ci/run.py --install-browser
-      - name: Upload validation metadata
-        if: always()
+      - name: Bind reviewed successor to new checked-out commit
+        run: python3 .ci/g2-verify.py --git
+      - name: Run affected gates and produce newly bound static assets
+        run: python3 .ci/g2-run.py --git --install --install-browser --provision-actionlint
+      - name: Retain exact successor metadata and static assets
+        if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: exact-revision-${{ github.sha }}-${{ github.run_attempt }}
-          path: .ci-results/validation/artifacts/*.json
-          if-no-files-found: warn
+          name: g2-successor-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            .ci/g2-source-manifest.json
+            .ci/g2-expected-assets.json
+            .ci-results/g2-validation/summary.json
+            .ci-results/g2-validation/assets.json
+            .ci-results/g2-validation/targeted.json
+            .ci-results/g2-validation/browser.json
+            frontend/dist/
+          # Explicit paths above contain only public assets and sanitized JSON.
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 7
