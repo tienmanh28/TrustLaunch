@@ -1,0 +1,55 @@
+/* Homepage narrative only. Project cards and global navigation retain their CSS. */
+.workspace .home-workspace.home-storytelling .home-primary {gap:32px;}
+.home-storytelling .home-section-heading > p {max-width:72ch;font-size:14px;line-height:1.8;}
+.workspace .home-workspace.home-storytelling .home-problem-section {background:var(--tl-section-fill);border:1px solid var(--tl-border);border-radius:var(--tl-radius-section);padding:clamp(18px,2.4vw,28px);scroll-margin-top:110px;}
+.home-storytelling .home-case-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.home-storytelling .home-case-card {min-width:0;display:flex;flex-direction:column;padding:22px;border:1px solid var(--tl-border);border-radius:18px;background:var(--tl-card-fill);box-shadow:var(--tl-panel-shadow);}
+.home-storytelling .home-case-top {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px;}
+.home-storytelling .home-case-symbol {display:inline-flex;padding:11px;border-radius:13px;background:var(--tl-warning-fill, #fff3e5);color:var(--tl-warning-ink, #87511b);}
+.home-storytelling .home-case-category {font-size:11px;font-weight:600;color:var(--tl-muted);text-align:right;}
+.home-storytelling .home-case-card h3 {font-size:21px;line-height:1.3;font-weight:700;margin:0 0 6px;color:var(--tl-ink);}
+.home-storytelling .home-case-context {font-size:11px;line-height:1.6;color:var(--tl-muted);margin:0 0 20px;}
+.home-storytelling .home-case-title {font-size:15px;font-weight:600;line-height:1.6;color:var(--tl-ink);margin:0 0 12px;}
+.home-storytelling .home-case-story {font-size:13px;line-height:1.85;color:var(--tl-muted);margin:0 0 22px;}
+.home-storytelling .home-case-lesson {display:flex;gap:9px;padding:14px 0;border-top:1px solid var(--tl-border);margin-top:auto;color:var(--tl-warning-ink, #87511b);}
+.home-storytelling .home-case-lesson svg {flex-shrink:0;margin-top:3px;}
+.home-storytelling .home-case-lesson p {margin:0;font-size:12px;line-height:1.75;font-weight:500;}
+.home-storytelling .home-case-source {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--tl-border);padding-top:10px;}
+.home-storytelling .home-case-source > span {font-size:11px;color:var(--tl-muted);line-height:1.6;}
+.home-storytelling .home-case-source small {display:block;font-size:10px;}
+.home-storytelling .home-case-source button {display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;font-size:12px;font-weight:600;border-radius:6px;white-space:nowrap;}
+.home-storytelling .home-case-legal {font-size:11px;line-height:1.75;color:var(--tl-muted);margin:18px 0 0;max-width:90ch;}
+.home-storytelling .home-story-bridge {padding-top:24px;margin-top:24px;border-top:1px solid var(--tl-border);max-width:76ch;}
+.home-storytelling .home-story-bridge h3 {font-size:clamp(19px,2vw,24px);line-height:1.4;margin:8px 0;color:var(--tl-ink);}
+.home-storytelling .home-story-bridge p,.home-storytelling .home-risk-note {font-size:13px;line-height:1.8;color:var(--tl-muted);margin:0;}
+.workspace .home-workspace.home-storytelling .home-benefit-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.home-storytelling .home-benefit-problem {display:block;font-size:11px;line-height:1.65;color:var(--tl-muted);margin-bottom:8px;}
+.home-storytelling .home-risk-note {margin-top:20px;padding-top:18px;border-top:1px solid var(--tl-border);max-width:85ch;}
+.workspace .home-workspace.home-storytelling .home-story-steps {grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px;}
+.home-storytelling .home-story-steps > li {position:relative;min-width:0;}
+.home-storytelling .home-story-steps > li:not(:last-child)::after {content:'→';position:absolute;right:-14px;top:28px;z-index:1;color:var(--tl-accent);font-size:20px;}
+.home-storytelling .home-step-icon {gap:6px;}
+.home-storytelling .home-step-icon > svg {padding:8px;}
+.home-storytelling .home-primary > .home-onboarding-section {padding:0 12px;}
+.home-storytelling .home-role-intro {margin-top:20px;padding-top:18px;border-top:1px solid var(--tl-border);font-size:12px;line-height:1.8;color:var(--tl-muted);}
+@media(max-width:1100px) {
+  .home-storytelling .home-case-grid {grid-template-columns:minmax(0,1fr);}
+  .home-storytelling .home-case-card {padding:24px;}
+  .workspace .home-workspace.home-storytelling .home-story-steps {grid-template-columns:minmax(0,1fr);gap:16px;}
+  .workspace .home-workspace.home-storytelling .home-story-steps > li {padding-left:64px;min-height:104px;}
+  .home-storytelling .home-story-steps .home-step-icon {position:absolute;left:16px;top:16px;flex-direction:column;gap:8px;}
+  .home-storytelling .home-story-steps .home-step-icon > svg {display:none;}
+  .home-storytelling .home-story-steps > li:not(:last-child)::after {content:'↓';left:29px;right:auto;top:auto;bottom:-21px;}
+}
+@media(max-width:700px) {
+  .workspace .home-workspace.home-storytelling .home-primary {gap:24px;}
+  .workspace .home-workspace.home-storytelling .home-benefit-grid {grid-template-columns:minmax(0,1fr);}
+  .workspace .home-workspace.home-storytelling .home-problem-section {padding:16px;border-radius:18px;}
+  .home-storytelling .home-case-card {padding:18px;}
+  .home-storytelling .home-case-top {margin-bottom:16px;}
+  .home-storytelling .home-case-story {font-size:13px;}
+  .home-storytelling .home-section-heading > p {font-size:13px;}
+}
+
+.home-storytelling #smart-contract-escrow {scroll-margin-top:7rem;}
+.home-storytelling #smart-contract-escrow:focus-visible {outline:2px solid var(--tl-accent);outline-offset:4px;border-radius:4px;}

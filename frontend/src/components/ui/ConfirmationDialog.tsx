@@ -60,7 +60,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           )}
           <div className="text-xs leading-relaxed font-medium">
-            Hành động này sẽ gửi lệnh đến smart contract ký quỹ (Sepolia Testnet). Hãy đọc kỹ các tác động bên dưới trước khi ký:
+            Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:
           </div>
         </div>
 

@@ -16,7 +16,7 @@
 .task-observed-progress > p {font-size:.78rem;color:#64748b;}
 .task-observed-progress ol {display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:.5rem 0;gap:.6rem;}
 .task-observed-progress li {flex:1 1 130px;background:#f1f5fd;border:1px solid #dce6f9;border-radius:.75rem;padding:.65rem;display:grid;gap:.3rem;overflow-wrap:anywhere;}
-.task-observed-progress small {color:#64748b;}.task-observed-progress strong {font-size:.87rem;}
+.task-observed-progress small {color:var(--tl-progress-label);}.task-observed-progress strong {font-size:.87rem;}
 .task-attention-summary {background:#f1f6ff;border:1px solid #ceddfb;border-radius:1rem;padding:1rem;}
 .task-attention-summary > h3 {font-size:1.05rem;font-weight:700;}.task-attention-summary > p {margin:.4rem 0;}
 .task-attention-summary .task-primary {display:inline-flex;align-items:center;min-height:44px;background:#2455db;color:white;padding:.5rem 1rem;border-radius:.7rem;}
@@ -36,3 +36,5 @@
 .workspace .tl-action.task-primary:not(:disabled):hover {background:#1943b6!important;color:white!important;}
 .reviewer-tasks article .tl-action--primary {background:white!important;color:#183578!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
 .task-account-context {display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.75rem 1rem;background:#f1f6ff;border-radius:.8rem;font-size:.85rem;overflow-wrap:anywhere;}
+
+.route-task-navigation .home-contextual-return {display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.82rem;margin-bottom:.5rem;}

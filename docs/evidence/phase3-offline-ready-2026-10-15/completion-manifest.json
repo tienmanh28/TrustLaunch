@@ -1,0 +1,224 @@
+{
+  "status": "PASS_ALL_COMPLETED_OFFLINE_SCOPES_PHASE3_PARTIAL",
+  "worktree": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014",
+  "branch": "phase3/completion-durable-20261014",
+  "HEAD": "9dd174248558a6e7cb444f3474cc6eb8a58a50ff",
+  "candidate": "/home/tienm/blockchain/TrustLaunch/.phase3-candidates/autonomous-20261014",
+  "sourceManifestDigest": "9471c59a44ad0358354620b5f15f098f8be884f0f6941b9a66b4c8e62b3eb53f",
+  "sourceArchiveSHA256": "c74234b294687fccf1828dd45ef018c3b87756602126122ca2b2b72fe2a8ff70",
+  "packageSHA256": "9b857888f35f340eafe39969b7956632ebd8481502be20bcf17fd51214c1c955",
+  "runtimeChanged": false,
+  "canonicalHistoryChanged": false,
+  "defaultLint": "PASS",
+  "toolingTypecheck": "PASS",
+  "vitestDiscoveryIsolation": "PASS",
+  "exactSourceRebuild": "PASS_78_OF_78_BYTE_IDENTICAL",
+  "newTestsPassed": 25,
+  "newTestsEvidence": "SYNTHETIC_AND_OFFLINE_ONLY",
+  "remainingDependencies": [
+    "Permitted RPC endpoint qualification",
+    "Owner real MetaMask/browser evidence",
+    "Fresh mature chain/preflight and financial approval/signing",
+    "Actual finalized withdrawal receipt/history gap/UI acceptance",
+    "Exact preview publication approval, integration and final acceptance"
+  ],
+  "networkRequests": 0,
+  "walletRequests": 0,
+  "deployments": 0,
+  "commits": 0,
+  "evidence": [
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/REPORT.vi.md",
+      "bytes": 7063,
+      "sha256": "f2a3dbea5702bdd7a750c07819287616d25c56ce21f32f9aa0861c06408212fb"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/RUNBOOK.vi.md",
+      "bytes": 5678,
+      "sha256": "29b2697f9c6b03b979f04d8ec8273fe6310665509066e40a0373623e0fcac7cb"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/artifact-readback.json",
+      "bytes": 633,
+      "sha256": "c1c3ae69a1482937c7cca57752a8e1731de13de788e608d18b2c9c5ec9ddb553"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/asset-scan.log",
+      "bytes": 112,
+      "sha256": "11a4923bbc83b89c6b47e430efd5fd1418303c153eb8870e7c7ae4316e7ae45e"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/build-comparison-initial.json",
+      "bytes": 1970,
+      "sha256": "38dbe1e6900e0084b0f10224eacb4d4d5e27c7fb559bdec9d693f1de596a277b"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/build-exact.log",
+      "bytes": 7028,
+      "sha256": "68331179f173d0aff51583ce7cdc1606399cac7e4df9434bd30b40f59bcdffd2"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/build.log",
+      "bytes": 7028,
+      "sha256": "b2daf389d048f5cc18c403687d3056ddddd4d3c003b3c3fa46b6d6b1dbd011aa"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/dependency-before.json",
+      "bytes": 487,
+      "sha256": "8a55de19fb0627b1528ebca783644c528a8a9ef4fa2c8f8ebe23feb11269bc94"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/environment-ready.json",
+      "bytes": 764,
+      "sha256": "e97018447d60160400f60254a4d1d42b4514f8f09ae4a6535afd72ab1d66f1b3"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/finalize-evidence.py",
+      "bytes": 4610,
+      "sha256": "4b5e2a015603e7e5d32413de62a98d6cb98ee20df0b50ef03c78a5ea2959e4d4"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/git-status-final.txt",
+      "bytes": 25694,
+      "sha256": "5d4f53122d84a5fb0ff99cb63928f5a8e36c5fb00592d3612ec4a3b1111696b0"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/install-authorized.log",
+      "bytes": 96,
+      "sha256": "ce493ece3c33127424f1c2337e89c2bd614868810356e394235d45290fdb1ef2"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/install.log",
+      "bytes": 114,
+      "sha256": "47af693fb3f4f0b630c760674cee2642ea6d0f23c53aae8f1f9390c74b771bd9"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/lint-final-corrected.log",
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/lint-final.log",
+      "bytes": 382,
+      "sha256": "9079e74d1b81e4bb0660206a812ed3e6816e3d4544c108c6ba9e9d8ac909c074"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/lint.log",
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/rebuild-exact.json",
+      "bytes": 681,
+      "sha256": "0b440afaf06bc5bf2c34302fcb75ec3f3d7214b9a219e5d629551658f191cdca"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/rebuild-exact.py",
+      "bytes": 2388,
+      "sha256": "d3d83ddd57355c8261feb96529af701b4ac708d4ce1182c4951b5a714c467a8b"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/runtime-scan.log",
+      "bytes": 300,
+      "sha256": "d1cd2cba15c210b677a640f6c1f2d088d1e85e6f345582c60157572ab3328de7"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/test-summary.json",
+      "bytes": 1731,
+      "sha256": "66c5eac49d3cc5c2bcc54c5f63278de2467a1e678bcf6924ebc2401037bf2691"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/tooling-typecheck.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/vitest-discovery.log",
+      "bytes": 7101,
+      "sha256": "03d88bb8753989a32ec43e61f3d4d6fbd8eb0880d380ef7e9552b8ec672a3efe"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-before-relocation.txt",
+      "bytes": 9839,
+      "sha256": "f350def634d92a2789ba96940c1e486a3cc4c1854d7a98d1cadcb5435b24ecb8"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-final.log",
+      "bytes": 1867,
+      "sha256": "d72662832d4d2765d87a81c5b03ae82cfeaf9dc867b0448caee1f4d659690736"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-gap-tests.log",
+      "bytes": 1595,
+      "sha256": "5b5cc2cdee6f96946a1f5b5d4c2effd47fffa51a1239a691416dba38149715c0"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-history-tests-fixed.log",
+      "bytes": 1473,
+      "sha256": "fda2a7fe6827b338ed3967bc69885c24ac259f1d7d064a41a30f8d3769d62354"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-history-tests.log",
+      "bytes": 24679,
+      "sha256": "e28918c476a00a3d4edb1ec09cc90522c41bea9bc30d628dc3899a2abae452dd"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-readonly.mjs",
+      "bytes": 5887,
+      "sha256": "b37b21d6b3d9c12c44a25211b18996476c5ccd668ecdfe8b573727493d3a7317"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-readonly.test.ts",
+      "bytes": 9846,
+      "sha256": "55ed8bf8fde0d273be62fb30ffcb6415063d7e6e2d887ccf0c8f85ad9a7253e7"
+    },
+    {
+      "path": "docs/evidence/phase3-offline-ready-2026-10-15/withdrawal-tests.log",
+      "bytes": 930,
+      "sha256": "97792701476827787cb9c609bd01724d249524489f495de4dc45de1d3f8cdb05"
+    },
+    {
+      "path": "frontend/stage-withdrawal-history.ts",
+      "bytes": 5150,
+      "sha256": "05bda3715fcfffa7c487e927ebafb640ee5c2aa95342f95cc862d9ba18ff274c"
+    }
+  ],
+  "reusedDependencies": [
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/release-manifest.json",
+      "sha256": "e7342cf877539a259e561fbfa48076a4f97a42295ffec5c765bea481f4172836"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/preview-proposal.json",
+      "sha256": "3c21cc272f05a575a6494674a9d2d5c64763c9cc532aece2f4e1464324cd5857"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-preview-release-review-2026-10-14/sep05-ready.mjs",
+      "sha256": "e43cd76d587cfb4f74dc25b3933e8af3806a6b91fae0d45adde37fe3d96a6636"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-sep05-mature-withdraw-preparation-2026-10-14/withdraw-receipt.mjs",
+      "sha256": "814d5083efeeab20ca62842ff6b75d8c3dda6009722cfdbd912592c6f05d3937"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-timeout2-success-sep05-2026-10-14/sep05-preflight.mjs",
+      "sha256": "36e071df539efea1f08e86599bba135f56334a6b5cb3ca50e59297e05a4bd916"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-timeout2-success-sep05-2026-10-14/sep05-policy.mjs",
+      "sha256": "152e1014c02ef1863188243b554289fd76b2025f3629d4c7f7ac795554f369ac"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/frontend/scripts/d2m-timeout2-readonly.mjs",
+      "sha256": "717471d9805696dfeffc7ff3d4f1bc5f231c4f7f804787f6597d7d07d4511a6d"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-closure-retained-2026-10-14/closure-pass.json",
+      "sha256": "e2d3ba5c1085792f1bed32436a048a32b1182589611a60b4b4e8e49152c55b86"
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014/docs/evidence/phase3-resume-2026-10-15/external-readiness.json",
+      "sha256": "5ef2215091baf79ba07b0462d12970a4773c35e7ac64384492bafb9b084ccf36"
+    }
+  ]
+}

@@ -14,3 +14,17 @@ frontend/public/local-metadata/
 .wrangler/
 *.swp
 *.swo
+
+# Local built-app browser artifacts
+frontend/test-results/
+frontend/playwright-report/
+
+frontend/test-results-device-*/
+
+# Reviewer backend local runtime state and public configuration template
+frontend/var/
+!frontend/.env.reviewer.example
+
+# Exact-revision CI outputs and local handoff evidence
+.ci-results/
+.verification/

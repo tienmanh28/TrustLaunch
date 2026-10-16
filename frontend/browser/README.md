@@ -1,0 +1,22 @@
+# Built-app browser gates
+
+From `frontend`: `bun install --frozen-lockfile`, `bunx playwright install --with-deps chromium`, `bun run build`, `bun run test:browser`.
+
+Pinned Playwright and axe are dev-only. Config launches the production build on loopback; CI refuses to reuse an existing server. Tests use isolated contexts, external requests blocked, and a test-only JSON-RPC responder. Pagination fixtures exercise the compiled Registry gateway (chain/code/token/count/IDs and multicall ABI), with totals 0/1/20/21/41. Project metadata/detail reads intentionally fail and are not presented as verified chain snapshots. No source module replacements, real provider, signing, upload or live transactions.
+
+Native history/scroll/disclosures, 3 editorial cases, 21 storage/recovery scenarios and 48 readonly R2 scenarios retain their original assertions. Browser output directories are overridden into ignored `test-results`; owner evidence files are preserved. AA axe scans cover 20 routes in both themes, landmark assertions are separate. Menus cover 7 widths and a short viewport. Broken DOM fixtures prove landmark/name detectors reject defects; they are not shipped in app assets. JSON result and failure traces are CI artifacts. Retries are zero; failures block the gate.
+
+This is Chromium lab coverage, not Safari, VoiceOver, field performance or wallet signing acceptance. R10 records other engines/devices separately.
+
+Keep `dist` unchanged while browsers run. Rebuilding concurrently can temporarily remove imported chunks and is not a valid regression run. CI builds once before the browser job.
+
+R10 device coverage: `QA_ENGINE=webkit bunx playwright test --config playwright.device.config.ts` after installing Playwright WebKit and host libraries. This config selects only tests using the requested browser fixture; legacy CJS wrappers always use Chromium and are excluded. `QA_WEBKIT_EXECUTABLE` optionally supplies a local launcher when libraries are extracted into an isolated directory; record the actual engine version and launcher arrangement in evidence. Default CI runs all release and device tests in Chromium. No tests sign or send transactions.
+
+Device scenarios add Project B/Evidence/history/reading positions, all 3 editorial modals with exact URL/focus/inert/scroll checks, reduced motion, 7 responsive widths, slow failed fonts, keyboard focus-visible, denied storage and lazy failures with explicit recovery. CSS root-font 200% at 320px is a deterministic text/reflow proxy; it does not certify Safari zoom, iPhone hardware or VoiceOver. External source readability/current RPC state still require owner acceptance on a new authorized Preview.
+
+Reproduce performance separately: `PERF_OUTPUT=/tmp/mobile-performance.json node scripts/mobile-performance.cjs`. Run only on a fixed build without concurrent tests/builds: 3 first-visit + 3 returning cold contexts, CPU4x/RTT150ms/1.6Mbps,390x844. The runner aborts external requests; report this as lab data, never live-network performance.
+
+
+WebKit 27.2 retained a rejected dynamic module in the same page across reload in this lab (both abort and HTTP503/no-store fixtures); a fresh tab loaded it. Recovery keeps explicit reload and adds a user-initiated same-page new-tab link with unsaved-memory warning. The device gate checks this fallback on WebKit and normal reload recovery on Chromium; no automatic retry/reload or fixture error filtering. This is an engine-specific limit to verify on owner Safari.
+
+Offline route scans return synthetic unavailable HTTP/JSON-RPC responses with valid CORS instead of inspector-aborting RPC. This preserves failure UI and the no-pageerror assertion; every write/sign/account/switch method remains forbidden. Font/chunk fault tests inject their specific failures separately. Device config uses its own `test-results-device-<engine>` directory so concurrent engines cannot erase each other's traces.

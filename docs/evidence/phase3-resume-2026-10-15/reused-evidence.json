@@ -1,0 +1,82 @@
+{
+  "status": "PASS_REUSED_EVIDENCE_FILES_PRESENT_AND_TARGETED_RESULTS_VERIFIED",
+  "evidence": [
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/receipt-canonical-fixed-related.json",
+      "sha256": "10247c6505804f047f0197a538def9c7cff5114941cb6144b7febde6a3ead699",
+      "bytes": 10711
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/receipt-canonical-controls.json",
+      "sha256": "224c50ef3cb7e854e13432d7e809363cdebcee9ae1482a682f1f96d2ec542bb7",
+      "bytes": 2571
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/postwithdraw-ui.json",
+      "sha256": "adfa5780275c32264db101c8a210304bac2d4de3206c963b347351c719da095e",
+      "bytes": 1415
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/postwithdraw-indexer-typed.log",
+      "sha256": "15469af244f51873844ea9ec63cd3dd2b18bc7aef748d6a46b9a076b5692341f",
+      "bytes": 409
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/local-two-milestone.json",
+      "sha256": "076bb37f97f576c9a616acb23ad5f01d0f31cf609932082fcd502a4a04cd3e58",
+      "bytes": 1468647
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-verification.json",
+      "sha256": "60323e97875620809ca8ee766af9e2c6c6b6157d75af8523f3790427dafd73cf",
+      "bytes": 926
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-install.log",
+      "sha256": "4eadf0ee514ebc66da5aa27c0a07d09332053970f44c10f49c0da807b51b726d",
+      "bytes": 675
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-lint-final.log",
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-build.log",
+      "sha256": "64b2089f732acb56a26750a7755c833025e1638ae188c54a975bcd5e003e0f6b",
+      "bytes": 7028
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-runtime.log",
+      "sha256": "d1cd2cba15c210b677a640f6c1f2d088d1e85e6f345582c60157572ab3328de7",
+      "bytes": 300
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/clean-assets.log",
+      "sha256": "11a4923bbc83b89c6b47e430efd5fd1418303c153eb8870e7c7ae4316e7ae45e",
+      "bytes": 112
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/g5-additional-checks.json",
+      "sha256": "f3c54909fb3c3979e1d132116189bde2fa837b8e08d8cc2cb4e44d01427d1355",
+      "bytes": 666
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/preview-binding-check.json",
+      "sha256": "fb4e08f9b7468f138e81407626b57e290371a34fa7364ef3fcd8516f05ac8e05",
+      "bytes": 1040
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/tooling-offline-review.json",
+      "sha256": "402b3c4a010148b2cd0fe597f85c8f3bc7666218d71efcb597e5581ebcb4d8f4",
+      "bytes": 4028
+    },
+    {
+      "path": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/postpublish-check.json",
+      "sha256": "8a2cac4a07224172e751e7e72a6caedc613bbd7b20713b09a3c0db9b2adfa19c",
+      "bytes": 270
+    }
+  ],
+  "rerun": false,
+  "limits": "Log presence and source binding validate reuse; no new execution claim for these historical results."
+}

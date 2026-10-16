@@ -10,6 +10,9 @@ export function acknowledgeExternalWalletRequest() {
   if (externalRequestPending) {externalRequestPending = false; setWalletRequestPending(false);}
 }
 export let locallyDisconnected = false;
+// An explicit disconnect revokes any older connection request, including one
+// whose extension dialog settles after the UI watchdog has expired.
+export let walletSessionRevision = 0;
 export function setWalletRequestPending(value: boolean) {
   walletRequestPending = value;
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(WALLET_REQUEST_EVENT));
@@ -18,6 +21,7 @@ export function notifyWalletSession() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(WALLET_SESSION_EVENT));
 }
 export function disconnectWalletSession() {
+  ++walletSessionRevision;
   locallyDisconnected = true;
   notifyWalletSession();
 }

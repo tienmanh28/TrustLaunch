@@ -3,7 +3,7 @@ import {expect,test} from 'bun:test';
 import {IndexStore,type ChainLog} from './store';
 import {syncIndex} from './sync';
 import {historyIdentity as identity,historyFlow,historyLog,address,digest,reviewer,project,reviewIdFor,creator} from '../blockchain/reviewerHistory.test-support';
-import {projectReviewerHistory,reviewerHistoryTotals,type ReviewerHistoryLog} from '../blockchain/reviewerHistory';
+import {projectReviewerHistory,reviewerHistoryFor,reviewerHistoryTotals,type ReviewerHistoryLog} from '../blockchain/reviewerHistory';
 const chain=(logs:ReviewerHistoryLog[])=>logs.map(l=>({...l,blockNumber:BigInt(l.blockNumber),topics:l.topics as ChainLog['topics']}));
 const store=()=>new IndexStore(new Database(':memory:'),31337,identity.registry,identity);
 const apply=(s:IndexStore,l:ReviewerHistoryLog[],end=4)=>s.applyPage(chain(l),BigInt(end),digest(end));
@@ -35,3 +35,30 @@ test('multiple milestones of one project preserve separate review IDs and shared
 test('retry assignment to a different reviewer never moves the original reward/history',()=>{const s=store();const b=address(9);apply(s,[...historyFlow(project,address(7),0n,1,reviewer,3),...historyFlow(project,address(7),0n,6,b,2,2).slice(1)],9);expect(reviewerHistoryTotals(s.reviewer!.entries(),reviewer).earned).toEqual(10_000_000n);expect(reviewerHistoryTotals(s.reviewer!.entries(),b).earned).toEqual(10_000_000n);expect(s.reviewer!.forAccount(reviewer).filter(e=>e.category==='REWARD_EARNED').map(e=>e.attempt)).toEqual([1]);expect(s.reviewer!.forAccount(b).filter(e=>e.category==='REWARD_EARNED').map(e=>e.attempt)).toEqual([2]);});
 test('expired proposal unreserves for original candidate without creating a reward or slash',()=>{const s=store();apply(s,[...historyFlow().slice(0,3),historyLog('ProposalClosed',{proposalId:digest(1001),reviewId:reviewIdFor(),reason:1},4)]);const e=s.reviewer!.forAccount(reviewer);expect(e.at(-1)?.category).toEqual('REWARD_UNRESERVED');expect(reviewerHistoryTotals(e,reviewer)).toMatchObject({earned:0n,slashed:0n});});
 test('creator beneficiary does not leak another reviewer task history into own reviewer history',()=>{const s=store();apply(s,historyFlow(project,address(7),0n,1,reviewer,4));expect(s.reviewer!.forAccount(creator).some(e=>e.reviewer===reviewer)).toEqual(false);expect(s.reviewer!.entries().find(e=>e.category==='SLASHED')?.beneficiary).toEqual(creator);});
+
+ test('SQL count equals fully projected wallet ownership for reviewer, beneficiary, overlap and empty wallets',()=>{
+  const s=store();apply(s,historyFlow(project,address(7),0n,1,reviewer,4));
+  const entries=s.reviewer!.entries();
+  for(const account of [reviewer,creator,address(10),reviewer.toUpperCase().replace('0X','0x') as typeof reviewer]){
+   const expected=entries.filter(e=>(e.reviewer??e.beneficiary)?.toLowerCase()===account.toLowerCase()).length;
+   expect(s.reviewer!.count(account)).toEqual(expected);
+   expect(s.reviewer!.forAccount(account).length).toEqual(expected);
+  }
+ });
+
+test('post-audit: empty history and wallet-global null attribution do not leak counts',()=>{
+ const s=store(); expect(s.reviewer!.count(reviewer)).toBe(0); expect(s.reviewer!.forAccount(reviewer)).toEqual([]);
+ apply(s,[historyLog('ReviewerStaked',{reviewer,amount:1n},1)]);
+ const entry=s.reviewer!.entries()[0]; expect(entry.projectId).toBeUndefined(); expect(entry.beneficiary).toBeUndefined();
+ expect(s.reviewer!.count(reviewer)).toBe(1); expect(s.reviewer!.count(creator)).toBe(0);
+});
+
+test('post-audit: count and every boundary page equal old wallet filter across duplicates',()=>{
+ const s=store(); const logs=Array.from({length:41},(_,i)=>historyLog('ReviewerStaked',{reviewer,amount:BigInt(i+1)},i+1));
+ apply(s,[...logs,...logs],41);
+ const expected=reviewerHistoryFor(s.reviewer!.entries(),reviewer);
+ expect(expected.length).toBe(41); expect(s.reviewer!.count(reviewer)).toBe(41);
+ for(const start of [0,1,19,20,21,40,41,42])for(const limit of [1,20])expect(s.reviewer!.forAccount(reviewer,start,limit)).toEqual(expected.slice(start,start+limit));
+ for(const [start,limit] of [[-1,20],[0,0],[0,21],[0.5,1]])expect(()=>s.reviewer!.forAccount(reviewer,start,limit)).toThrow();
+ expect(s.reviewer!.forAccount(creator)).toEqual([]); expect(s.reviewer!.count(creator)).toBe(0);
+});

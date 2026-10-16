@@ -42,9 +42,9 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
 
   const numericAmount = parseFloat(amountInput) || 0;
   const amountError = numericAmount < project.minContributionUSDC
-    ? `Số tiền tối thiểu là ${formatUSDC(project.minContributionUSDC)} USDC.`
+    ? `Số tiền tối thiểu là ${formatUSDC(project.minContributionUSDC)} Mock USDC.`
     : numericAmount > project.maxContributionUSDC
-      ? `Số tiền tối đa là ${formatUSDC(project.maxContributionUSDC)} USDC.`
+      ? `Số tiền tối đa là ${formatUSDC(project.maxContributionUSDC)} Mock USDC.`
       : numericAmount > wallet.balanceUSDC
         ? 'Số dư Mock USDC không đủ.'
         : '';
@@ -73,8 +73,8 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
       setIsApproved(true);
       addToast({
         type: 'success',
-        title: 'Approve Mock USDC thành công',
-        message: 'Hợp đồng Escrow đã được cấp quyền chuyển Mock USDC từ ví của bạn.'
+        title: 'Đã mô phỏng cấp quyền Mock USDC',
+        message: 'Demo ghi nhận bước cấp quyền; không cấp allowance cho hợp đồng hoặc ví thật.'
       });
     }, 1200);
   };
@@ -97,8 +97,8 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           setTxState('CONFIRMED');
           addToast({
             type: 'success',
-            title: 'Góp vốn Escrow thành công!',
-            message: `Đã khóa ${numericAmount} Mock USDC vào hợp đồng ký quỹ của dự án ${project.title}.`,
+            title: 'Đã góp vốn mô phỏng!',
+            message: `Demo ghi khoản góp ${numericAmount} Mock USDC cho dự án ${project.title}; không chuyển token trên Sepolia.`,
             txHash: result.txHash
           });
         } else {
@@ -119,8 +119,8 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={resetModal}
-      title={`Góp vốn vào ${project.title}`}
-      description="Tiền góp được khóa trong Smart Contract Escrow trên Sepolia và giải ngân theo từng cột mốc."
+      title={`Góp vốn mô phỏng vào ${project.title}`}
+      description="Thử quy trình góp vốn bằng dữ liệu trong trình duyệt; không ký hoặc gửi giao dịch blockchain."
       maxWidth="lg"
     >
       <div className="space-y-5">
@@ -128,7 +128,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
         <div className="flex items-start gap-2.5 p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300">
           <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
           <div>
-            <strong>Lưu ý Testnet:</strong> Giao dịch sử dụng Mock USDC (token thử nghiệm) trên mạng Ethereum Sepolia. Bạn có thể nhận miễn phí tại Faucet.
+            <strong>Demo mô phỏng:</strong> Số dư Mock USDC và các trạng thái bên dưới chỉ minh họa trong trình duyệt; không kết nối ví thật hoặc chuyển token.
           </div>
         </div>
 
@@ -188,7 +188,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               <div className="text-right">
                 <span className="text-xs text-slate-500 dark:text-slate-400">Giới hạn đóng góp:</span>
                 <p className="font-sans text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {project.minContributionUSDC} – {project.maxContributionUSDC} USDC
+                  {project.minContributionUSDC} – {project.maxContributionUSDC} Mock USDC
                 </p>
               </div>
             </div>
@@ -227,13 +227,13 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               <div className="flex justify-between">
                 <span>Quyền biểu quyết milestone dự kiến:</span>
                 <span className="font-semibold text-teal-700 dark:text-teal-400 tabular-nums">
-                  {numericAmount} Votes (1 USDC = 1 Vote)
+                  {numericAmount} Votes (1 Mock USDC = 1 phiếu demo)
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Cơ chế bảo vệ ký quỹ:</span>
                 <span className="text-slate-700 dark:text-slate-200 font-medium">
-                  Hoàn tiền tự động nếu milestone bị reject
+                  Nhận khoản hoàn bằng thao tác riêng khi demo mở hoàn tiền
                 </span>
               </div>
             </div>
@@ -254,7 +254,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   isLoading={isApproving}
                   disabled={isApproved || Boolean(amountError)}
                  className="tl-action tl-action--primary">
-                  {isApproved ? '✓ Đã Approve' : '1. Approve USDC'}
+                  {isApproved ? '✓ Đã Approve' : '1. Mô phỏng cấp quyền'}
                 </Button>
 
                 <Button
@@ -263,7 +263,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   disabled={!isApproved || Boolean(amountError)}
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                  className="tl-action tl-action--primary">
-                  2. Xác nhận Góp vốn
+                  2. Xác nhận góp vốn mô phỏng
                 </Button>
               </div>
             </div>
@@ -275,10 +275,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-6 space-y-3">
             <Coins className="w-10 h-10 text-slate-400 mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Chưa kết nối ví Web3
+              Chưa kết nối ví mô phỏng
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Vui lòng kết nối ví thử nghiệm Sepolia để tương tác với hợp đồng ký quỹ Escrow của dự án.
+              Kết nối ví mô phỏng để thử quy trình góp vốn; không yêu cầu quyền truy cập ví thật.
             </p>
             <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }} className="tl-action tl-action--wallet">
               Kết nối ví ngay
@@ -294,10 +294,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               Mạng lưới không tương thích
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Smart contract của TrustLaunch chỉ hoạt động trên mạng <strong>Ethereum Sepolia Testnet</strong>. Bạn hiện đang ở mạng khác.
+              Nhãn mạng của ví mô phỏng cần là <strong>Sepolia</strong> để tiếp tục demo. Thao tác này không chuyển mạng ví thật.
             </p>
             <Button variant="primary" onClick={() => { switchNetwork('Sepolia'); setTxState('IDLE'); }} className="tl-action tl-action--primary">
-              Chuyển sang mạng Sepolia
+              Chọn nhãn Sepolia cho demo
             </Button>
           </div>
         )}
@@ -310,7 +310,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               Không đủ số dư Mock USDC
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Số dư hiện tại của bạn là {formatUSDC(wallet.balanceUSDC)} Mock USDC, không đủ để thực hiện khoản góp {numericAmount} USDC.
+              Số dư hiện tại của bạn là {formatUSDC(wallet.balanceUSDC)} Mock USDC, không đủ để thực hiện khoản góp {numericAmount} Mock USDC.
             </p>
             <Button variant="primary" onClick={() => { claimFaucetUSDC(1000); setTxState('IDLE'); }} className="tl-action tl-action--primary">
               Nhận thêm 1,000 Mock USDC (Faucet)
@@ -323,10 +323,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-8 space-y-3">
             <div className="w-12 h-12 rounded-full border-4 border-teal-200 border-t-teal-600 animate-spin mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Đang chờ xác nhận từ ví...
+              Đang mô phỏng bước xác nhận...
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Vui lòng kiểm tra ứng dụng ví của bạn (MetaMask, Coinbase Wallet) để ký xác nhận lệnh chuyển {numericAmount} Mock USDC vào hợp đồng Escrow.
+              Demo minh họa bước xác nhận khoản góp {numericAmount} Mock USDC. Không mở ứng dụng ví hoặc yêu cầu chữ ký thật.
             </p>
           </div>
         )}
@@ -336,10 +336,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-6 space-y-3">
             <XCircle className="w-10 h-10 text-rose-500 mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Người dùng đã từ chối giao dịch
+              Trạng thái từ chối mô phỏng
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Giao dịch đã bị hủy bỏ bởi người dùng trong ví. Không có Mock USDC nào bị trừ.
+              Đây là trạng thái minh họa khi hủy xác nhận; chọn trạng thái này không thực hiện thao tác ví thật.
             </p>
             <Button variant="outline" onClick={() => setTxState('IDLE')} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>
               Thử lại
@@ -352,10 +352,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-8 space-y-3">
             <Clock className="w-12 h-12 text-teal-600 animate-pulse mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Giao dịch đang được khai thác on-chain (Pending)
+              Đang xử lý mô phỏng (Pending)
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto font-sans tabular-nums">
-              Chờ khối xác nhận trên Sepolia Testnet... Vui lòng không đóng cửa sổ.
+              Bộ đếm thời gian minh họa bước chờ; không chờ khối hoặc biên nhận Sepolia.
             </p>
           </div>
         )}
@@ -365,10 +365,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-6 space-y-3">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Đã góp vốn thành công!
+              Trạng thái góp vốn mô phỏng (Confirmed)
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto">
-              Khoản đóng góp {numericAmount} Mock USDC đã được chuyển an toàn vào Smart Contract Escrow của dự án. Bạn đã nhận được quyền biểu quyết tương ứng.
+              Khi quy trình demo hoàn tất, khoản góp {numericAmount} Mock USDC cập nhật dữ liệu dự án và ví mô phỏng. Chọn trạng thái minh họa này không tự thực hiện góp vốn; không có token thật được chuyển.
             </p>
             {txHash && (
               <div className="pt-2 text-xs font-mono text-teal-700 dark:text-teal-400">
@@ -390,10 +390,10 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
           <div className="text-center py-6 space-y-3">
             <XCircle className="w-12 h-12 text-rose-500 mx-auto" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Giao dịch bị Reverted on-chain
+              Trạng thái thất bại mô phỏng (Reverted)
             </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Smart contract đã từ chối thực thi (Reverted). Nguyên nhân có thể do chiến dịch đã đạt mục tiêu hoặc thời gian gọi vốn đã kết thúc.
+              Đây là trạng thái minh họa khi quy trình không hoàn tất; không có giao dịch blockchain bị revert.
             </p>
             <Button variant="outline" onClick={() => setTxState('IDLE')} className="tl-action tl-action--secondary">
               Quay lại thử lại

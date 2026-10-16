@@ -1,0 +1,13 @@
+{
+  "status": "PASS_ISOLATED_DEPENDENCIES_AND_EXACT_DIST_READY",
+  "dependencySymlinkPreserved": true,
+  "sharedUITargetModified": false,
+  "packageAndLockfileUnchanged": true,
+  "defaultLint": "PASS",
+  "worktreeDist": "Exact verified release assets restored after preserving contextual build output",
+  "assets": 78,
+  "contextualOutputPreserved": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014/frontend/.dist-contextual-preserved-20261015",
+  "priorDistPreserved": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014/frontend/.dist-preserved-20261015",
+  "install": "Offline frozen-lockfile; initial temporary-directory EROFS retained, authorized retry PASS",
+  "browserOrWalletStarted": false
+}

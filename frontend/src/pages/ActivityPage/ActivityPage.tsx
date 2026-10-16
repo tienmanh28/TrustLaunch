@@ -1,6 +1,6 @@
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
 import { ActivityEventType } from '../../types';
 import { Input } from '../../components/ui/Input';
@@ -25,9 +25,10 @@ import {
 export const ActivityPage: React.FC = () => {
   const { globalActivities, projects } = useProjects();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<ActivityEventType | 'ALL'>('ALL');
-  const [selectedProject, setSelectedProject] = useState<string>('ALL');
+  const [params,setParams]=useSearchParams();
+  const update=(key:string,value:string)=>setParams(old=>{const next=new URLSearchParams(old);if(value===''||value==='ALL')next.delete(key);else next.set(key,value);return next;},{replace:true});
+  const searchQuery=params.get('q')??'', selectedType=params.get('type')??'ALL', selectedProject=params.get('project')??'ALL';
+  const setSearchQuery=(v:string)=>update('q',v), setSelectedType=(v:string)=>update('type',v), setSelectedProject=(v:string)=>update('project',v);
 
   const eventTypeOptions = [
     { value: 'ALL', label: 'Tất cả loại sự kiện' },
@@ -93,14 +94,14 @@ export const ActivityPage: React.FC = () => {
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-sans tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">
-              Demo Mode · Sepolia event presentation
+              Dữ liệu mô phỏng trong trình duyệt
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
-            Dòng sự kiện On-chain toàn hệ thống
+            Nhật ký hoạt động mô phỏng
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Ghi nhận minh bạch mọi thao tác ký quỹ, bỏ phiếu thẩm định và hoàn tiền trong các smart contract.
+            Quan sát nhiều dự án demo. Địa chỉ, mã giao dịch và thời gian là dữ liệu minh họa, không phải bằng chứng Sepolia.
           </p>
         </div>
       </div>
@@ -138,13 +139,11 @@ export const ActivityPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between text-xs text-slate-400 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
-          <span>Tìm thấy {filteredActivities.length} sự kiện on-chain</span>
+          <span>Tìm thấy {filteredActivities.length} hoạt động mô phỏng</span>
           {(searchQuery || selectedType !== 'ALL' || selectedProject !== 'ALL') && (
             <button
               onClick={() => {
-                setSearchQuery('');
-                setSelectedType('ALL');
-                setSelectedProject('ALL');
+                setParams(previous=>{const next=new URLSearchParams(previous);['q','type','project'].forEach(key=>next.delete(key));return next;},{replace:true});
               }}
               className="tl-action tl-action--utility tl-action--refresh text-teal-600"
             ><ActionIcon kind="refresh"/>
@@ -186,7 +185,7 @@ export const ActivityPage: React.FC = () => {
                       {item.projectTitle}
                     </Link>
                     <span className="text-[10px] font-sans tabular-nums bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded">
-                      {item.status}
+                      Mô phỏng
                     </span>
                   </div>
 
@@ -210,7 +209,7 @@ export const ActivityPage: React.FC = () => {
               <div className="flex sm:flex-col sm:items-end justify-between text-[11px] font-sans tabular-nums text-slate-400 shrink-0">
                 <span>{item.timestamp}</span>
                 <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
-                  <span>Demo Tx: {truncateTxHash(item.txHash)}</span>
+                  <span>Mã demo: {truncateTxHash(item.txHash)}</span>
 
                 </span>
               </div>

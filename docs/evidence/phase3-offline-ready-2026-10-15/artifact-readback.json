@@ -1,0 +1,14 @@
+{
+  "status": "PASS_FINAL_RELEASE_IDENTITY_UNCHANGED",
+  "sourceFiles": 423,
+  "protectedContracts": 42,
+  "assets": 78,
+  "sourceManifestDigest": "9471c59a44ad0358354620b5f15f098f8be884f0f6941b9a66b4c8e62b3eb53f",
+  "sourceArchiveSHA256": "c74234b294687fccf1828dd45ef018c3b87756602126122ca2b2b72fe2a8ff70",
+  "packageSHA256": "9b857888f35f340eafe39969b7956632ebd8481502be20bcf17fd51214c1c955",
+  "sourceCandidateAndEditingParity": true,
+  "worktreeDistByteParity": true,
+  "proposalBinding": "PASS",
+  "newRuntimeCandidateCreated": false,
+  "rebuildDirectory": "Separate verification-only extraction, not a new approved artifact"
+}

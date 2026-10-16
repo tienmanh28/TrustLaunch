@@ -2,12 +2,12 @@ import {createWalletClient, custom, zeroHash, type Address, type Hash} from 'vie
 import {coordinatorAbi} from './coordinatorAbi';
 import {reviewerStakingAbi} from './reviewerAbi';
 import {chainForId} from './config';
-import {readProjectReview} from './reviewGateway';
+import {readProjectReviewForPreflight} from './reviewGateway';
 import {sameAddress, type ProjectReviewSnapshot} from './reviewModel';
 import {ReviewerPreflightError, type ReviewerAction} from './reviewerModel';
 import type {ReviewerGateway} from './reviewerGateway';
 import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
-import {runTransaction, WrongNetworkError} from './transactions';
+import {simulateBeforeSubmission, runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 
 export type FinancialAction = {kind: 'claimRewards' | 'claimSlashCredit'; amount: bigint}
@@ -48,7 +48,7 @@ export async function executeFinancialClaim(gateway: ReviewerGateway, selected: 
   await verify();
   let amount: bigint | undefined, blockNumber: bigint;
   if ('projectId' in action) {
-    const fresh = await readProjectReview(gateway, action.projectId, account);
+    const fresh = await readProjectReviewForPreflight(gateway, action.projectId, account);
     const reasons = action.kind === 'closeProjectBudget' ? budgetCloseReasons(fresh) : budgetRefundReasons(fresh, account);
     if (reasons.length) throw new ReviewerPreflightError(reasons.join(' '));
     amount = action.kind === 'closeProjectBudget' ? fresh.project.available : fresh.project.refundable;
@@ -64,16 +64,19 @@ export async function executeFinancialClaim(gateway: ReviewerGateway, selected: 
   await verify();
   const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
-    requestSignature: async () => {
-      const simulation = await gateway.publicClient.simulateContract({account,
+    prepareSignature: async () => {
+      const simulation = await simulateBeforeSubmission(() => gateway.publicClient.simulateContract({account,
         address: action.kind === 'claimSlashCredit' ? gateway.config.stakingAddress : gateway.config.coordinatorAddress,
         abi: action.kind === 'claimSlashCredit' ? reviewerStakingAbi : coordinatorAbi,
-        functionName: action.kind, args: 'projectId' in action ? [action.projectId] : [], blockNumber} as never);
+        functionName: action.kind, args: 'projectId' in action ? [action.projectId] : [], blockNumber} as never));
       await verify();
-      return wallet.writeContract(simulation.request as never);
+      return () => wallet.writeContract(simulation.request as never);
     }, waitForReceipt: async hash => {
       const receipt = await gateway.publicClient.waitForTransactionReceipt({hash});
-      if ((await gateway.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash) throw new Error('Receipt chưa nằm trên chain canonical.');
+      if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
+        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
+      const canonical = await gateway.publicClient.getBlock({blockNumber: receipt.blockNumber});
+      if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error('Receipt chưa nằm trên chain canonical.');
       return receipt;
     }});
 }

@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./*"
+      ],
+      "@playwright/test": [
+        "/home/tienm/.bun/install/cache/@playwright/test@1.64.0@@@1/index.d.ts"
+      ],
+      "playwright/test": [
+        "/home/tienm/.bun/install/cache/playwright@1.64.0@@@1/test.d.ts"
+      ],
+      "playwright-core": [
+        "/home/tienm/.bun/install/cache/playwright-core@1.64.0@@@1/index.d.ts"
+      ],
+      "axe-core": [
+        "/home/tienm/.bun/install/cache/axe-core@4.14.0@@@1/axe.d.ts"
+      ]
+    }
+  }
+}

@@ -3,11 +3,11 @@ import {useGuidedMode} from '../guided/GuidedMode';
 import {ShieldCheck, Clock3, LockKeyhole} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
-import type {Hash} from 'viem';
+import type {Address, Hash} from 'viem';
 import {musdc} from '../../blockchain/reviewerModel';
 import {readReviewerConfig} from '../../blockchain/config';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
-import {readProjectReview} from '../../blockchain/reviewGateway';
+import {readProposalCloseHistory, readProjectReviewForPreflight, readProjectReviewForDisplay} from '../../blockchain/reviewGateway';
 import {invitationLabels, invitationStatus, reviewStatus, type ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {useReviewerAccount} from './useReviewerAccount';
 import {ReviewInvitationCard, ReviewerProposalForm} from './ReviewCards';
@@ -17,8 +17,8 @@ import {ProjectBudgetCard} from './FinancialClaimCards';
 import {ReviewEnrollmentCard} from './ReviewEnrollmentCard';
 import {ReviewTransaction} from './ReviewTransaction';
 import type {OnchainSnapshot} from '../../blockchain/types';
-export function ProjectReviewerPanel({projectId, registryVerified = true, currentSnapshot, currentStateVerified = false, onRefresh, onReviewSnapshotReady}: {
-  projectId: Hash; registryVerified?: boolean; currentSnapshot?: OnchainSnapshot;
+export function ProjectReviewerPanel({projectId, registryVerified = true, escrowAddress, currentSnapshot, currentStateVerified = false, onRefresh, onReviewSnapshotReady}: {
+  projectId: Hash; registryVerified?: boolean; escrowAddress?: Address; currentSnapshot?: OnchainSnapshot;
   currentStateVerified?: boolean; onRefresh?: () => void; onReviewSnapshotReady?: (snapshot: ProjectReviewSnapshot) => void;
 }) {
   const {advanced} = useGuidedMode();
@@ -28,10 +28,20 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, curren
   const version = useRef(0), inFlight = useRef<{key: string; promise: Promise<ProjectReviewSnapshot>} | undefined>(undefined);
   const account = state.wallet?.account, accountSnapshot = state.snapshot;
   const sharedState = !!onRefresh;
+  const historyRead = useRef<{key: string; promise: ReturnType<typeof readProposalCloseHistory>} | undefined>(undefined);
   const lastBlock = useRef(0n);
+  const requestedBaseBlock = useRef(0n);
   // Wallet changes and reviewer transaction readbacks also refresh the escrow.
   // A wallet-account snapshot must never select the current project state block.
-  useEffect(() => {if (accountSnapshot) onRefresh?.();}, [accountSnapshot, onRefresh]);
+  useEffect(() => {
+    // Same-B account changes do not restart the complete public project read.
+    // A receipt/new head ahead of the project still requests a fresh base.
+    if (accountSnapshot && currentSnapshot && accountSnapshot.blockNumber > currentSnapshot.blockNumber
+      && accountSnapshot.blockNumber > requestedBaseBlock.current) {
+      requestedBaseBlock.current = accountSnapshot.blockNumber;
+      onRefresh?.();
+    }
+  }, [accountSnapshot, currentSnapshot, onRefresh]);
   const refresh = useCallback(async () => {
     if (!gateway) return;
     const generation = ++version.current;
@@ -39,7 +49,9 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, curren
     setLoading(true); setError('');
     const pinnedBlock = sharedState ? currentSnapshot!.blockNumber : accountSnapshot?.blockNumber;
     const key = `${projectId}:${account}:${pinnedBlock}`;
-    if (inFlight.current?.key !== key) inFlight.current = {key, promise: readProjectReview(gateway, projectId, account, pinnedBlock)};
+    if (inFlight.current?.key !== key) inFlight.current = {key, promise: sharedState && escrowAddress && currentSnapshot
+      ? readProjectReviewForDisplay(gateway, projectId, account, escrowAddress, currentSnapshot, false)
+      : readProjectReviewForPreflight(gateway, projectId, account, pinnedBlock)};
     const promise = inFlight.current.promise;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -54,10 +66,20 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, curren
         lastBlock.current = data.blockNumber;
         setSnapshot(data);
         onReviewSnapshotReady?.(data);
+        // Optional close reason paints later. A stale history response cannot
+        // replace current authority, restart the base or lock current actions.
+        if (data.proposal.exists && !data.proposal.open && data.review.state === 0) {
+          const historyKey = `${data.projectId}:${data.proposal.id}:${data.blockNumber}:${data.blockHash}`;
+          if (historyRead.current?.key !== historyKey) historyRead.current = {key: historyKey, promise: readProposalCloseHistory(gateway, data)};
+          void historyRead.current.promise.then(history => {
+            if (generation === version.current) setSnapshot(previous => previous?.blockNumber === data.blockNumber
+              && previous.projectId === data.projectId ? {...previous, ...history} : previous);
+          }).catch(() => {});
+        }
       }
     } catch {if (generation === version.current) setError('Chưa đọc được chain; thử Đọc lại từ chain. Thao tác tạm khóa.');}
     finally {clearTimeout(timer); if (inFlight.current?.promise === promise) inFlight.current = undefined; if (generation === version.current) setLoading(false);}
-  }, [gateway, projectId, account, accountSnapshot, sharedState, currentSnapshot, currentStateVerified, onReviewSnapshotReady]);
+  }, [gateway, projectId, account, accountSnapshot, sharedState, escrowAddress, currentSnapshot, currentStateVerified, onReviewSnapshotReady]);
   useEffect(() => {void refresh(); return () => {++version.current;};}, [refresh]);
   const synchronized = !sharedState || currentStateVerified && !!currentSnapshot && !!snapshot
     && snapshot.blockNumber === currentSnapshot.blockNumber

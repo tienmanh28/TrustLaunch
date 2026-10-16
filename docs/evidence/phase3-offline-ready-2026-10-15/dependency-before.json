@@ -1,0 +1,9 @@
+{
+  "previousDependencyLink": "/home/tienm/blockchain/TrustLaunch/frontend/node_modules",
+  "preservedLinkPath": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014/frontend/.node_modules-shared-preserved-20261015",
+  "files": {
+    "frontend/package.json": "eee9bdab60019880ad7680220f349645c4846bc19a0dff48713ff27b61c58ced",
+    "frontend/bun.lock": "83b34779ebf6cf2b8b9e7cf49a8cdecbcec3fa47d3dbc8b2894ff246521eed70"
+  },
+  "sharedTargetModified": false
+}

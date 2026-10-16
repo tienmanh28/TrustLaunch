@@ -1,0 +1,14 @@
+{
+  "status": "PASS_EXACT_SOURCE_REBUILD",
+  "sourceArchiveSHA256": "c74234b294687fccf1828dd45ef018c3b87756602126122ca2b2b72fe2a8ff70",
+  "output": "/home/tienm/blockchain/TrustLaunch/.phase3-candidates/rebuild-exact-20261015",
+  "matchedAssets": 78,
+  "expected": 78,
+  "actual": 78,
+  "samePaths": true,
+  "sourceFileCount": 423,
+  "dependencyInstall": "Fresh isolated editing-worktree node_modules from unchanged frozen lockfile; symlink reused for this rebuild",
+  "networkRequests": 0,
+  "releaseCandidateModified": false,
+  "worktreeBuildLimitation": "Tailwind auto discovery also scans non-release workspace content; release rebuild uses only the verified source archive"
+}

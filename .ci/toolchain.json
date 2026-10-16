@@ -1,0 +1,60 @@
+{
+  "bun": "1.4.2",
+  "node": "24.19.0",
+  "python": "3.14.4",
+  "forge": "1.8.4",
+  "solc": "0.8.30",
+  "playwright": "1.64.0",
+  "chromiumRevision": "1248",
+  "runner": "ubuntu-24.04",
+  "actions": [
+    {
+      "repository": "actions/checkout",
+      "version": "v4.2.2",
+      "sha": "11bd71901bbe5b1630ceea73d27597364c9af683",
+      "actionYamlSha256": "5349b6eea0a1797a9a993c48db9d95b33d27ee1b6227ceced0c9cbf8e655c939"
+    },
+    {
+      "repository": "actions/setup-node",
+      "version": "v4.4.0",
+      "sha": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "actionYamlSha256": "8aee59063ebc272d850507febb30930de2684be1b1240cf5f3dff13179fcff0b"
+    },
+    {
+      "repository": "actions/setup-python",
+      "version": "v5.6.0",
+      "sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+      "actionYamlSha256": "0acca40eee6f548ea8269ece66fd625fe9deb1f61f31f0b58562068fc083eb37"
+    },
+    {
+      "repository": "oven-sh/setup-bun",
+      "version": "v2.0.2",
+      "sha": "735343b667d3e6f658f44d0eca948eb6282f2b76",
+      "actionYamlSha256": "2b7d62dcf206081d8fe0f6ac95e69d87d0e67b6c3e8462b2d06d7d66dab7e1d5"
+    },
+    {
+      "repository": "actions/upload-artifact",
+      "version": "v4.6.2",
+      "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "actionYamlSha256": "29b21270ff44638a165ea12abb4481796770c629e513217af7b4df1aa3821177"
+    }
+  ],
+  "artifacts": {
+    "forge": {
+      "url": "https://github.com/foundry-rs/foundry/releases/download/v1.8.4/foundry_v1.8.4_linux_amd64.tar.gz",
+      "sha256": "699e2207a6a9b27ca17c48c81e56f1677ed9c58b623b59128b4e15ec9da0625e",
+      "member": "forge",
+      "binarySha256": "04a8d7a77bb789cf386f416450cd020a7db5826484ce3609610adb9b04d3d0a3"
+    },
+    "solc": {
+      "url": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.30+commit.73712a01",
+      "sha256": "f3e987dc6ecebd4bd350c48edcbc320b46cf9e3109bd3fc3d88f1acaf4c428f7"
+    },
+    "actionlint": {
+      "version": "1.7.12",
+      "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+      "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+      "member": "actionlint"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status": "PASS_ARCHIVED_G6_SOURCE_PIN_ORDER_BINDING",
+  "unchangedSources": [
+    "frontend/src/blockchain/reviewerHistory.ts",
+    "frontend/src/blockchain/reviewerHistoryGateway.ts",
+    "frontend/src/blockchain/canonicalFinancialHistory.ts",
+    "frontend/src/indexer/reviewerStore.ts",
+    "frontend/src/blockchain/reviewerHistoryPin.json",
+    "frontend/public/historical/reviewer-sepolia-v1.json"
+  ],
+  "pin": "0x469632218343b139f5119915b4d360e5cd95a6633031e242341d6461728a6470",
+  "events": 32,
+  "throughBlock": "11910839",
+  "throughBlockHash": "0x6dbf8a53e56c07be94f8566d3ac6e6c7f1252c74304d30ceb5bad977b02babf0",
+  "actualWithdrawalEvents": 0,
+  "networkRequests": 0,
+  "scope": "Stored canonical history through archived cutoff only; no fresh chain/finality claim. Existing replay/pagination/isolation/receipt joins reused by unchanged source binding.",
+  "syntheticFixtureMerged": false
+}

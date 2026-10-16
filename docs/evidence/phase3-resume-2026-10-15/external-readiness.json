@@ -1,0 +1,155 @@
+{
+  "status": "NO_NEW_ENDPOINT_AUTHORIZATION_OR_LOCAL_BROWSER_FOUND",
+  "envKeyInventory": [
+    {
+      "path": "frontend/.env",
+      "example": false,
+      "rpcKeys": []
+    },
+    {
+      "path": "frontend/.env.example",
+      "example": true,
+      "rpcKeys": [
+        {
+          "key": "VITE_SEPOLIA_RPC_URL",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        },
+        {
+          "key": "SEPOLIA_RPC_PROXY_TARGET",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    },
+    {
+      "path": "frontend/.env.local",
+      "example": false,
+      "rpcKeys": [
+        {
+          "key": "VITE_SEPOLIA_RPC_URL",
+          "nonempty": true,
+          "relative": true,
+          "valueDisclosed": false
+        },
+        {
+          "key": "SEPOLIA_RPC_PROXY_TARGET",
+          "nonempty": true,
+          "relative": false,
+          "valueDisclosed": false
+        },
+        {
+          "key": "INDEX_RPC_URL",
+          "nonempty": true,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    },
+    {
+      "path": "contracts/.env",
+      "example": false,
+      "rpcKeys": [
+        {
+          "key": "SEPOLIA_RPC_URL",
+          "nonempty": true,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    },
+    {
+      "path": "contracts/.env.example",
+      "example": true,
+      "rpcKeys": [
+        {
+          "key": "SEPOLIA_RPC_URL",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    },
+    {
+      "path": ".worktrees/phase3-completion-durable-20261014/frontend/.env.example",
+      "example": true,
+      "rpcKeys": [
+        {
+          "key": "VITE_SEPOLIA_RPC_URL",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        },
+        {
+          "key": "SEPOLIA_RPC_PROXY_TARGET",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    },
+    {
+      "path": ".worktrees/phase3-completion-durable-20261014/contracts/.env.example",
+      "example": true,
+      "rpcKeys": [
+        {
+          "key": "SEPOLIA_RPC_URL",
+          "nonempty": false,
+          "relative": false,
+          "valueDisclosed": false
+        }
+      ]
+    }
+  ],
+  "priorScopeResolution": {
+    "status": "READ_ONLY_NO_REQUESTS",
+    "VITE_SEPOLIA_RPC_URL_is_relative_proxy_path": true,
+    "proxy_target_and_index_are_STOP": true,
+    "new_authorized_endpoint_found": false,
+    "values_disclosed": false,
+    "requests": 0
+  },
+  "localBrowserProcesses": [],
+  "userOpenPage": null,
+  "realExtension": "NOT_RUN_NO_CONNECTED_OWNER_SESSION",
+  "endpointQualification": "NOT_RUN_NO_NEW_AUTHORIZATION",
+  "RPCRequests": 0,
+  "walletRequests": 0,
+  "secretsDisclosed": false,
+  "endpointValueClassification": [
+    {
+      "key": "frontend/.env.local:VITE_SEPOLIA_RPC_URL",
+      "relative": true,
+      "matchesFrontendProxyTarget": false,
+      "matchesFrontendIndexer": false,
+      "knownSTOPProvider": false,
+      "endpointDisclosed": false
+    },
+    {
+      "key": "frontend/.env.local:SEPOLIA_RPC_PROXY_TARGET",
+      "relative": false,
+      "matchesFrontendProxyTarget": true,
+      "matchesFrontendIndexer": true,
+      "knownSTOPProvider": true,
+      "endpointDisclosed": false
+    },
+    {
+      "key": "frontend/.env.local:INDEX_RPC_URL",
+      "relative": false,
+      "matchesFrontendProxyTarget": true,
+      "matchesFrontendIndexer": true,
+      "knownSTOPProvider": true,
+      "endpointDisclosed": false
+    },
+    {
+      "key": "contracts/.env:SEPOLIA_RPC_URL",
+      "relative": false,
+      "matchesFrontendProxyTarget": true,
+      "matchesFrontendIndexer": true,
+      "knownSTOPProvider": true,
+      "endpointDisclosed": false
+    }
+  ]
+}

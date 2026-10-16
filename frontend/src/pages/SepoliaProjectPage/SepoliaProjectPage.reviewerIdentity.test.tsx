@@ -26,7 +26,7 @@ vi.mock('../../blockchain/config', async original => ({
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {constructor() {return mocks.registry;}}}));
 vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {config = reviewConfig;}}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: mocks.historical}));
-vi.mock('../../blockchain/reviewGateway', () => ({readProjectReview: mocks.readReview}));
+vi.mock('../../blockchain/reviewGateway', () => ({readProjectReviewForPreflight: mocks.readReview, readProposalCloseHistory: async () => ({}), readProjectReview: mocks.readReview, readProjectReviewForDisplay: (gateway: unknown, id: unknown, account: unknown, _escrow: unknown, snapshot: {blockNumber: bigint}) => mocks.readReview(gateway, id, account, snapshot.blockNumber)}));
 vi.mock('../../features/reviewer/useReviewerAccount', () => ({useReviewerAccount: () => React.useContext(Session)!}));
 vi.mock('./HistoricalActivity', () => ({HistoricalActivity: ({projectId: id}: {projectId: string}) =>
   <section data-testid="historical-activity" data-project={id}>Historical indexed activity</section>}));

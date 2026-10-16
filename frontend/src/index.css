@@ -160,7 +160,7 @@ body { margin: 0; background: #f7faff; }
 .topbar-controls { gap: 14px; }
 .topbar-network { display: flex; align-items: center; gap: 9px; border: 1px solid #dce6f4; border-radius: 14px; padding: 8px 13px; background: #f6faff; color: #233253; }
 .topbar-network strong { display: block; font-size: 12px; }
-.topbar-network small { display: block; font: 9px/1.7 var(--font-mono); color: #687b9e; }
+.topbar-network small { display: block; font: 9px/1.7 var(--font-mono); color: #52658a; }
 .ethereum-mark { color: var(--tl-network-accent); font-size: 24px; text-shadow: 0 2px 8px rgb(var(--tl-accent-rgb) / .12); }
 .topbar-wallet { padding: 7px 12px; background: white; border-color: #dce6f4; border-radius: 14px; }
 .wallet-avatar { width: 34px; height: 34px; border-radius: 12px; display: inline-grid; place-items: center; flex-shrink: 0; color: #fff; overflow: hidden; background: linear-gradient(140deg, hsl(var(--wallet-hue) 85% 68%), hsl(calc(var(--wallet-hue) + 45) 78% 53%)); box-shadow: inset 0 0 0 1px #ffffff60; }
@@ -261,7 +261,7 @@ body { margin: 0; background: #f7faff; }
 .reviewer-profile-heading .wallet-avatar { width: 54px; height: 54px; border-radius: 17px; }
 .reviewer-profile-heading h2 { font-size: 22px; margin-top: 5px; }
 .profile-connection { margin-left: auto; color: #5a7097; font-size: 11px; border: 1px solid #d8e3f2; background: #f6faff; border-radius: 8px; padding: 7px 11px; }
-.reviewer-profile > p { font-size: 13px; max-width: 70ch; color: #667b9c; }
+.reviewer-profile > p { font-size: 13px; max-width: 70ch; color: #52658a; }
 .reviewer-profile > button { border-radius: 10px; }
 .reviewer-overview-grid > .staking-summary { background: #fff; }
 .staking-summary dl > div { border-bottom: 1px solid #edf0f7; padding-bottom: 12px; }
@@ -272,7 +272,7 @@ body { margin: 0; background: #f7faff; }
 .capacity-meter progress::-webkit-progress-bar { background: #edf0f8; border-radius: 10px; }
 .capacity-meter progress::-webkit-progress-value { background: linear-gradient(90deg, var(--tl-accent), #4fa5f4); border-radius: 10px; }
 .capacity-meter span { font: 17px var(--font-sans); white-space: nowrap; color: var(--tl-accent-hover); }
-.capacity-card > p { font-size: 12px; color: #6b7e9e; }
+.capacity-card > p { font-size: 12px; color: #52658a; }
 .capacity-card > p.text-xl { font-size: 20px; color: #253454; }
 .reviewer-funding-actions > h2 { margin: 8px 0; font-size: 24px; }
 .reviewer-funding-actions > p { font-size: 12px; color: #6b7d9b; margin-bottom: 20px; }
@@ -289,7 +289,7 @@ body { margin: 0; background: #f7faff; }
 .review-decision-actions button { border-radius: 12px; min-height: 48px; }
 .compact-footer .footer-marketing { display: none; }
 .compact-footer .footer-content { padding-top: 18px; padding-bottom: 18px; }
-.compact-footer .footer-bottom { margin-top: 0; padding-top: 0; border-top: 0; }
+.compact-footer .footer-bottom { margin-top: 0; padding-top: 0; border-top: 0; color: #52658a; }
 .compact-footer > div:first-child { padding-top: 10px; padding-bottom: 10px; background: #fff9ed; }
 .compact-footer > div:first-child > div { font-size: 10px; max-width: 1050px; line-height: 1.7; }
 @keyframes cube-float { 50% { translate: 0 -5px; } }
@@ -363,11 +363,11 @@ a[href*="/tx/"], a[href*="/address/"], a[aria-label^="Transaction hash"], .proje
 }
 
 /* Preserved checkpoint accessibility, historical provenance and shared-review context. */
-.review-overview-strip { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 16px; padding: 22px; border: 1px solid #e0e8f5; border-radius: 17px; background: #f4f8ff; }
+.review-overview-strip { display: grid; grid-template-columns: 1.4fr .8fr 1fr; gap: 16px; padding: 22px; border: 1px solid #e0e8f5; border-radius: 17px; background: var(--tl-info-surface); }
 .review-overview-strip > div { display: flex; flex-direction: column; gap: 9px; }
 .review-overview-strip svg { color: var(--tl-accent); }
-.review-overview-strip small { color: #7a8baa; font-size: 10px; }
-.review-overview-strip strong { color: #3d587d; font-size: 13px; }
+.review-overview-strip small { color: var(--tl-muted); font-size: 10px; }
+.review-overview-strip strong { color: var(--tl-ink); font-size: 13px; }
 @media (max-width: 480px) { .review-overview-strip { grid-template-columns: 1fr; padding: 18px; gap: 18px; } .review-overview-strip > div { gap: 6px; } }
 .demo-resource-placeholder { cursor: default; color: #64748b; }
 .demo-resource-placeholder small { font-family: var(--font-sans); font-size: 10px; }

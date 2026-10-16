@@ -7,6 +7,9 @@ export type TransactionPhase =
   | 'awaiting_signature'
   | 'pending'
   | 'confirmation_unknown'
+  | 'submission_unknown'
+  | 'simulation_failed'
+  | 'preparation_failed'
   | 'confirmed'
   | 'user_rejected'
   | 'reverted';
@@ -62,4 +65,5 @@ export interface TransactionUpdate {
   phase: TransactionPhase;
   hash?: Hash;
   message?: string;
+  receiptBlockNumber?: bigint;
 }

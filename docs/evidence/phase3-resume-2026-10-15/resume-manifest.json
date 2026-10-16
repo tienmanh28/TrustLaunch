@@ -1,0 +1,136 @@
+{
+  "status": "PASS_RESUME_OFFLINE_SCOPES_PHASE3_PARTIAL",
+  "worktree": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014",
+  "branch": "phase3/completion-durable-20261014",
+  "HEAD": "9dd174248558a6e7cb444f3474cc6eb8a58a50ff",
+  "candidate": "/home/tienm/blockchain/TrustLaunch/.phase3-candidates/autonomous-20261014",
+  "releaseManifest": "/home/tienm/blockchain/TrustLaunch/docs/evidence/phase3-autonomous-completion-2026-10-14/release-manifest.json",
+  "releaseManifestSHA256": "e7342cf877539a259e561fbfa48076a4f97a42295ffec5c765bea481f4172836",
+  "sourceManifestDigest": "9471c59a44ad0358354620b5f15f098f8be884f0f6941b9a66b4c8e62b3eb53f",
+  "sourceArchiveSHA256": "c74234b294687fccf1828dd45ef018c3b87756602126122ca2b2b72fe2a8ff70",
+  "packageSHA256": "9b857888f35f340eafe39969b7956632ebd8481502be20bcf17fd51214c1c955",
+  "runtimeChangedThisSession": false,
+  "candidateRepackaged": false,
+  "supplementalQAIncludedInReleaseArchive": false,
+  "newTests": {
+    "passed": 5,
+    "failed": 0,
+    "realExtension": false
+  },
+  "typechecks": {
+    "independentCandidateDefault": "PASS",
+    "editingDefault": "FAIL_MISSING_SHARED_PLAYWRIGHT_AXE",
+    "editingExistingCacheConfig": "PASS",
+    "supplementalQAWithEnvironmentDeclaration": "PASS"
+  },
+  "gates": {
+    "G1": "OPEN",
+    "G2": "PARTIAL",
+    "G3": "CLOSED_PASS_PRESERVED",
+    "G4": "CLOSED_PASS_SCOPED_PRESERVED",
+    "G5": "PARTIAL",
+    "G6": "ARCHIVED_INDEPENDENT_SCOPES_PASS_OVERALL_PARTIAL",
+    "G7": "LOCAL_CHECKS_PASS_OVERALL_PARTIAL"
+  },
+  "networkRequests": 0,
+  "walletRequests": 0,
+  "deployments": 0,
+  "gitCommits": 0,
+  "evidence": [
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/REPORT.vi.md",
+      "bytes": 9453,
+      "sha256": "42230cc03892eb474929d96afde166a892806482aee930a7f3a0756a8f659c12"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/candidate-typecheck.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/checkpoint.json",
+      "bytes": 1367,
+      "sha256": "8985f0ea8f2e42fbdab3e0a077283a0cdc8bbf9b7c5155ece7abc8bad3b85fb3"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/checkpoint.log",
+      "bytes": 1367,
+      "sha256": "8985f0ea8f2e42fbdab3e0a077283a0cdc8bbf9b7c5155ece7abc8bad3b85fb3"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/editing-cache-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/external-readiness.json",
+      "bytes": 3906,
+      "sha256": "5ef2215091baf79ba07b0462d12970a4773c35e7ac64384492bafb9b084ccf36"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/git-status.txt",
+      "bytes": 12555,
+      "sha256": "4dee7998b6b95edb36d7fed5c3517582d78f361db8d7c9d110bcc59c85025e46"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/history-binding.json",
+      "bytes": 908,
+      "sha256": "8bc25c92c303a5b06cd828a7db382b4dcb14d8a7c562dffadaddd5fd81708a5d"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/qa-typecheck-corrected.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/qa-typecheck.log",
+      "bytes": 257,
+      "sha256": "903ce7c61361694017e5ea123a6c62767e89ecbdaa31062a4bf32e5fbeff6b8a"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/registry-receipts.json",
+      "bytes": 2187,
+      "sha256": "3c5cf6946e9d8fa74c7ea4523296ffdcd794b67e34301f372bc963e0a80998df"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/registry-receipts.log",
+      "bytes": 166,
+      "sha256": "98d6da94922028f2b4e4251fc851940c0fd06a378cb4bc73d80743146f2076f3"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/reused-evidence.json",
+      "bytes": 3941,
+      "sha256": "6e0a91cbe78a48cbe3974e308652ec3f5d18e98e336db047586d08fe76ce87f7"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/typecheck.log",
+      "bytes": 6108,
+      "sha256": "cc9921702184f425ff8be37a061ae40c02bfec6dee4318bcf692942d60030b80"
+    },
+    {
+      "path": "docs/evidence/phase3-resume-2026-10-15/verify-checkpoint.py",
+      "bytes": 2737,
+      "sha256": "03fcb917165223484f3755278b75347564ddc2f2cdc43f47ef6746605d065865"
+    },
+    {
+      "path": "frontend/resume-history.ts",
+      "bytes": 2384,
+      "sha256": "f653270950787660f282f02db535f232d68b7b26f748ceeb34b25d080f768b64"
+    },
+    {
+      "path": "frontend/resume-receipts.test.ts",
+      "bytes": 3105,
+      "sha256": "0e9f147d4dab1173213ef7a035d3bc2eaffc7f70a2306af4997b33766b23bb37"
+    },
+    {
+      "path": "frontend/resume.config.ts",
+      "bytes": 176,
+      "sha256": "682c03312ab98a5207f66611af572440b8476a3763dbc436bc9dfea362119e00"
+    }
+  ]
+}

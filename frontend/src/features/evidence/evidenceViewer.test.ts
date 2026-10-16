@@ -29,3 +29,8 @@ it('propagates cancellation to fetch',async()=>{const c=new AbortController();c.
 it('round trips exact URI/hash and context without URL injection',()=>{const hash='0x'+'f'.repeat(64);const url=new URL(evidenceViewerUrl(uri,hash,{projectTitle:'A & B',milestone:'1',back:'/sepolia'}),'https://example.test');expect(url.pathname).toBe('/sepolia/evidence');expect(url.searchParams.get('uri')).toBe(uri);expect(url.searchParams.get('hash')).toBe(hash);expect(url.searchParams.get('projectTitle')).toBe('A & B');});
 it('extracts CID separately from unchanged canonical path',()=>{expect(evidenceCid(uri)).toBe('bafkreigvgljeyqhy6exxzugt3j6b6akdxl2zwwvhsbj6zbk5nhy6zdlw7i');expect(evidenceCid('https://gateway.pinata.cloud/ipfs/QmCID/path.txt')).toBeUndefined();expect(evidenceCid('https://example.test/file')).toBeUndefined();});
 it('limits back navigation to existing project routes',()=>{expect(evidenceBackPath('/sepolia/projects/0x'+'f'.repeat(64)+'#review')).toContain('#review');expect(evidenceBackPath('//evil.test')).toBe('/sepolia/projects');expect(evidenceBackPath('javascript:alert(1)')).toBe('/sepolia/projects');});
+it('retains only the explicit read-only legacy project fallback',()=>{
+ const path='/sepolia/projects/0x'+'a'.repeat(64)+'?registry=legacy';
+ expect(evidenceBackPath(path)).toBe(path);
+ expect(evidenceBackPath(path+'&redirect=https://evil.example')).toBe('/sepolia/projects');
+});

@@ -1,0 +1,50 @@
+{
+  "status": "PASS_CHECKPOINT_BYTES_AND_PROPOSAL_BINDING",
+  "worktree": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-durable-20261014",
+  "branch": "phase3/completion-durable-20261014",
+  "HEAD": "9dd174248558a6e7cb444f3474cc6eb8a58a50ff",
+  "checks": [
+    {
+      "scope": "candidate-source",
+      "files": 423,
+      "status": "PASS"
+    },
+    {
+      "scope": "editing-source",
+      "files": 423,
+      "status": "PASS"
+    },
+    {
+      "scope": "contracts",
+      "files": 42,
+      "status": "PASS"
+    },
+    {
+      "scope": "candidate-contracts",
+      "files": 42,
+      "status": "PASS"
+    },
+    {
+      "scope": "assets",
+      "files": 78,
+      "status": "PASS"
+    },
+    {
+      "scope": "preview-source.tar.gz",
+      "entries": 465,
+      "status": "PASS_EVERY_BYTE"
+    },
+    {
+      "scope": "preview-dist.tar.gz",
+      "entries": 78,
+      "status": "PASS_EVERY_BYTE"
+    }
+  ],
+  "sourceManifestDigest": "9471c59a44ad0358354620b5f15f098f8be884f0f6941b9a66b4c8e62b3eb53f",
+  "sourceArchiveSHA256": "c74234b294687fccf1828dd45ef018c3b87756602126122ca2b2b72fe2a8ff70",
+  "packageSHA256": "9b857888f35f340eafe39969b7956632ebd8481502be20bcf17fd51214c1c955",
+  "candidate": "/home/tienm/blockchain/TrustLaunch/.phase3-candidates/autonomous-20261014",
+  "changedTracked": 113,
+  "untracked": 131,
+  "networkRequests": 0
+}

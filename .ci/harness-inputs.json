@@ -1,0 +1,218 @@
+{
+  "donorBundleSha256": "720e186643cc32de221a2ef6434b9af3377517560bab03bff65994375638a7bc",
+  "probes": [
+    {
+      "path": ".ci/harness/adversarial-http.cjs",
+      "sha256": "5c53433c11b53dc69f4e36498f5eead77caa6f5cec4e84919579f1fc610a624a",
+      "donorBundlePath": ".integration/harness/adversarial-http.cjs"
+    },
+    {
+      "path": ".ci/harness/adversarial-preload.cjs",
+      "sha256": "26c344c987a6c830cbc527c5949e641f50f6ec13638e0cc388859cbe07776aee",
+      "donorBundlePath": ".integration/harness/adversarial-preload.cjs"
+    },
+    {
+      "path": ".ci/harness/compatibility-pre02.ts",
+      "sha256": "4f1a75528133837255e5cdeea72a7be52a84a58a5f6535f997afb66e0920b244",
+      "donorBundlePath": ".integration/harness/compatibility-pre02.ts"
+    },
+    {
+      "path": ".ci/harness/compatibility.ts",
+      "sha256": "0b661efd12033eb392fab2353c8cf5539c92c1efe9aedb5e9b08e3d9c8da9f60",
+      "donorBundlePath": ".integration/harness/compatibility.ts"
+    },
+    {
+      "path": ".ci/harness/concurrency-worker.ts",
+      "sha256": "87e9ad74fc8200520b125434609660288317237dbc0ae87c15867a2b12d82264",
+      "donorBundlePath": ".integration/harness/concurrency-worker.ts"
+    },
+    {
+      "path": ".ci/harness/concurrency.test.ts",
+      "sha256": "db1a6eb4bf9e6bb6e1dd4e41473e6ff1a512b6ab43b6d507300fbcd2ae40739f",
+      "donorBundlePath": ".integration/harness/concurrency.test.ts"
+    },
+    {
+      "path": ".ci/harness/differential.ts",
+      "sha256": "2900ed8177e9a713ff403f7cf26194ec23bfe96d1660f554d4a34a170a742ecb",
+      "donorBundlePath": ".integration/harness/differential.ts"
+    },
+    {
+      "path": ".ci/harness/extra-http.cjs",
+      "sha256": "9254c59819401f34865ebe721a4b7b758b514817d8fdd9d71f8ce50f30d83639",
+      "donorBundlePath": ".integration/harness/extra-http.cjs"
+    },
+    {
+      "path": ".ci/harness/extra-preload.cjs",
+      "sha256": "5235d9ec04d8a3145f4db2cbb92c00b29c8d7f08b06897c7914c0eedd701fc2d",
+      "donorBundlePath": ".integration/harness/extra-preload.cjs"
+    },
+    {
+      "path": ".ci/harness/http-lib.cjs",
+      "sha256": "e71cd35a324690941baacb46b00e3b48745955fc72757239dfdb898b95997b3b",
+      "donorBundlePath": ".integration/harness/http-lib.cjs"
+    },
+    {
+      "path": ".ci/harness/independent-corpus.json",
+      "sha256": "fde541b3f76b2c3778ab7cd85ec682187a31beea13872e0719d3b7060d7e1cbc",
+      "donorBundlePath": ".integration/harness/independent-corpus.json"
+    },
+    {
+      "path": ".ci/harness/operations-final.cjs",
+      "sha256": "f2f336b12c02cfac513e72032245f9d53d960dd136898b4521855b833388bb7e",
+      "donorBundlePath": ".integration/harness/operations-final.cjs"
+    },
+    {
+      "path": ".ci/harness/ownership-oracle.test.ts",
+      "sha256": "49d07c52ff8acab09386d0c350180c0ea0828d52bebf01cbf0a220e240927177",
+      "donorBundlePath": ".integration/harness/ownership-oracle.test.ts"
+    },
+    {
+      "path": ".ci/harness/receipt-probe.ts",
+      "sha256": "77fa361b503b04e925ff3c4af57a626cc8301446a9a3fdec2d7fd48a578616f8",
+      "donorBundlePath": ".integration/harness/receipt-probe.ts"
+    },
+    {
+      "path": ".ci/harness/snapshot-adversarial.test.ts",
+      "sha256": "d1d565a8ef29ab5ec9d8fb3a962f1f095a0165ded4898a1228add36e9cf55d82",
+      "donorBundlePath": ".integration/harness/snapshot-adversarial.test.ts"
+    },
+    {
+      "path": ".ci/harness/trust-boundary.test.ts",
+      "sha256": "ed5e5e58d16404744ca84653b8994703fe66899bb0b6d481235b114ac71d1014",
+      "donorBundlePath": ".integration/harness/trust-boundary.test.ts"
+    }
+  ],
+  "baselines": [
+    {
+      "label": "fix02c",
+      "sourceArchiveSha256": "99b150131881868295c6155272c71fe2701a7921b95a8e8c7cd5c37870b98193",
+      "roots": [
+        "frontend/src/indexer/store.ts",
+        "frontend/src/indexer/apiResponse.ts",
+        "frontend/scripts/serve-indexer.ts"
+      ],
+      "files": [
+        {
+          "path": "frontend/scripts/serve-indexer.ts",
+          "sha256": "6a980dbef9c9ddc507d529c4a60106986e3d76b649e4501c34b7c32b004f6d2b",
+          "bytes": 5125
+        },
+        {
+          "path": "frontend/src/blockchain/abi.ts",
+          "sha256": "5ca546f48e96a2c5722af19fafab2b5deab96a52f2121a48a30bd8b5a9bc3c4c",
+          "bytes": 3875
+        },
+        {
+          "path": "frontend/src/blockchain/coordinatorAbi.ts",
+          "sha256": "576b212b6b487da5ac870cf525317b4af5867d8dbea7f028b8ba095be31ab352",
+          "bytes": 26503
+        },
+        {
+          "path": "frontend/src/blockchain/registry.ts",
+          "sha256": "268713e6c20286c4019fccf1f78fa10ab6a037f01e4d896faa8399bb1c4fe1f1",
+          "bytes": 8377
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerAbi.ts",
+          "sha256": "db57bc102c63cb121f7364c5efbdf3a9fcc4f7cdc63a7ee6924be14f90e2c257",
+          "bytes": 14311
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerHistory.ts",
+          "sha256": "c837a86947a060d91f6fd345d28ddd898e5477fd5bd1b71deda9089cc77f016a",
+          "bytes": 13717
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerHistoryPin.json",
+          "sha256": "9c7939f9d8ff4f96059335c17bf073ab8421844d815dfcdf267438ab5932a452",
+          "bytes": 607
+        },
+        {
+          "path": "frontend/src/indexer/apiResponse.ts",
+          "sha256": "ada52a48e5ecbb825d74524f8c5fe37e660e6ac353c0e8d695508058b05dc253",
+          "bytes": 3129
+        },
+        {
+          "path": "frontend/src/indexer/httpBoundary.ts",
+          "sha256": "bac931bb1411d34c10c55f04d0273bf201efaae1e55f8d34283889ea40ee6182",
+          "bytes": 1503
+        },
+        {
+          "path": "frontend/src/indexer/metadataStore.ts",
+          "sha256": "70834d3c4c056062e2af226947dcfb449067cced23c4b76b0e7ce428c284a2c4",
+          "bytes": 2082
+        },
+        {
+          "path": "frontend/src/indexer/reviewerStore.ts",
+          "sha256": "f8765f9e210e5d5019d60d0be23a8238d401143c3dc9d737d46486b3ad6e650e",
+          "bytes": 4331
+        },
+        {
+          "path": "frontend/src/indexer/store.ts",
+          "sha256": "a90c84434bbe021fa55699def26d6719d51e42f394d2959158a3458929a12806",
+          "bytes": 9255
+        }
+      ]
+    },
+    {
+      "label": "fix01",
+      "sourceArchiveSha256": "5f846f542f9e1a8a263ab76fff83cb36146e63d6c5ca8014fc5eb1cd31226adc",
+      "roots": [
+        "frontend/src/indexer/store.ts",
+        "frontend/scripts/serve-indexer.ts"
+      ],
+      "files": [
+        {
+          "path": "frontend/scripts/serve-indexer.ts",
+          "sha256": "4d9290eaf1a1c49ac2da7643a6919c1f7ad71df43a3d0711351c1b6c71931db6",
+          "bytes": 6649
+        },
+        {
+          "path": "frontend/src/blockchain/abi.ts",
+          "sha256": "5ca546f48e96a2c5722af19fafab2b5deab96a52f2121a48a30bd8b5a9bc3c4c",
+          "bytes": 3875
+        },
+        {
+          "path": "frontend/src/blockchain/coordinatorAbi.ts",
+          "sha256": "576b212b6b487da5ac870cf525317b4af5867d8dbea7f028b8ba095be31ab352",
+          "bytes": 26503
+        },
+        {
+          "path": "frontend/src/blockchain/registry.ts",
+          "sha256": "268713e6c20286c4019fccf1f78fa10ab6a037f01e4d896faa8399bb1c4fe1f1",
+          "bytes": 8377
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerAbi.ts",
+          "sha256": "db57bc102c63cb121f7364c5efbdf3a9fcc4f7cdc63a7ee6924be14f90e2c257",
+          "bytes": 14311
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerHistory.ts",
+          "sha256": "c837a86947a060d91f6fd345d28ddd898e5477fd5bd1b71deda9089cc77f016a",
+          "bytes": 13717
+        },
+        {
+          "path": "frontend/src/blockchain/reviewerHistoryPin.json",
+          "sha256": "9c7939f9d8ff4f96059335c17bf073ab8421844d815dfcdf267438ab5932a452",
+          "bytes": 607
+        },
+        {
+          "path": "frontend/src/indexer/metadataStore.ts",
+          "sha256": "1a9a38814f228edf9aadd472fc550b8d5988e81ddb128326d9a816b1c66f8320",
+          "bytes": 1426
+        },
+        {
+          "path": "frontend/src/indexer/reviewerStore.ts",
+          "sha256": "f8765f9e210e5d5019d60d0be23a8238d401143c3dc9d737d46486b3ad6e650e",
+          "bytes": 4331
+        },
+        {
+          "path": "frontend/src/indexer/store.ts",
+          "sha256": "73e30a157897ca83c8cb72ccb0252edc6e2fe4244a84c0a158da905104d7d079",
+          "bytes": 8079
+        }
+      ]
+    }
+  ]
+}

@@ -43,7 +43,7 @@ export const DashboardPage: React.FC = () => {
     { id: 'contributions', label: 'Dự án đã góp', count: myContributedProjects.length },
     { id: 'votes', label: 'Biểu quyết của tôi', count: userVotes.length },
     { id: 'refunds', label: 'Hoàn tiền (Refunds)', count: userRefunds.filter(r => r.status === 'AVAILABLE').length },
-    { id: 'transactions', label: 'Lịch sử giao dịch' }
+    { id: 'transactions', label: 'Lịch sử mô phỏng' }
   ];
 
   const handleOpenRefundDialog = (projectId: string) => {
@@ -61,8 +61,8 @@ export const DashboardPage: React.FC = () => {
         addUSDC(res.amount);
         addToast({
           type: 'success',
-          title: 'Rút hoàn tiền Escrow thành công!',
-          message: `Đã hoàn lại ${res.amount} Mock USDC về ví của bạn từ hợp đồng ký quỹ.`,
+          title: 'Đã nhận hoàn tiền mô phỏng!',
+          message: `Số dư ví mô phỏng đã tăng ${res.amount} Mock USDC; không chuyển token từ hợp đồng thật.`,
           txHash: res.txHash
         });
       }
@@ -81,7 +81,7 @@ export const DashboardPage: React.FC = () => {
             Bảng điều khiển cá nhân (Contributor Dashboard)
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Theo dõi danh mục đóng góp, quyền biểu quyết và phần tiền đủ điều kiện hoàn trả.
+            Theo dõi đóng góp, biểu quyết và khoản hoàn trong dữ liệu demo của trình duyệt; tách biệt với dữ liệu Sepolia lịch sử và trạng thái on-chain hiện tại.
           </p>
         </div>
 
@@ -244,7 +244,7 @@ export const DashboardPage: React.FC = () => {
         {activeTab === 'refunds' && (
           <div className="space-y-4">
             <div className="p-4 bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 rounded-xl text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>Cơ chế hoàn trả ký quỹ (Escrow Refund):</strong> Khi một dự án bị chấm dứt hoặc cột mốc không được thông qua, số tiền còn lại chưa giải ngân trong smart contract được bảo toàn và phân chia hoàn trả cho người góp vốn theo đúng tỷ lệ đóng góp ban đầu.
+              <strong>Hoàn trả trong bản mô phỏng:</strong> Demo tính khoản hoàn khi người tạo chấm dứt dự án theo đóng góp và vốn còn lại. Bạn cần chọn nhận hoàn; không tự chuyển token hoặc bảo đảm hoàn đủ vốn. Protocol Sepolia có điều kiện riêng theo trạng thái hợp đồng.
             </div>
 
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs divide-y divide-slate-100 dark:divide-slate-800">
@@ -263,7 +263,7 @@ export const DashboardPage: React.FC = () => {
                             ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                         }`}>
-                          {ref.status === 'AVAILABLE' ? 'Khả dụng rút ngay' : 'Đã rút về ví'}
+                          {ref.status === 'AVAILABLE' ? 'Có thể nhận trong demo' : 'Đã nhận trong demo'}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500">{ref.reason}</p>
@@ -280,7 +280,7 @@ export const DashboardPage: React.FC = () => {
                           onClick={() => handleOpenRefundDialog(ref.projectId)}
                           leftIcon={<RotateCcw className="w-4 h-4" />}
                          className="tl-action tl-action--primary">
-                          Rút tiền hoàn trả
+                          Nhận hoàn tiền mô phỏng
                         </Button>
                       ) : (
                         ref.claimTxHash && (
@@ -305,7 +305,7 @@ export const DashboardPage: React.FC = () => {
               {
                 type: 'Góp vốn (Deposit to Escrow)',
                 project: 'OpenTrace Protocol',
-                amount: '- 500 USDC',
+                amount: '- 500 Mock USDC',
                 status: 'CONFIRMED',
                 time: '2 ngày trước',
                 tx: '0x88f4a13d7890b345ef12c3498bfe1234907a1b2c3d4e5f6a7b8c9d0e1f2a3b4c'
@@ -321,7 +321,7 @@ export const DashboardPage: React.FC = () => {
               {
                 type: 'Rút hoàn tiền (Claim Refund)',
                 project: 'DeFi Micro-Lending Hub',
-                amount: '+ 300 USDC',
+                amount: '+ 300 Mock USDC',
                 status: 'CONFIRMED',
                 time: 'Vừa xong',
                 tx: '0x33b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4'
@@ -355,14 +355,14 @@ export const DashboardPage: React.FC = () => {
         isOpen={Boolean(selectedRefundProjectId)}
         onClose={() => setSelectedRefundProjectId(null)}
         onConfirm={handleConfirmRefund}
-        title="Xác nhận rút tiền hoàn trả từ Escrow"
+        title="Xác nhận nhận hoàn tiền mô phỏng"
         isLoading={isClaiming}
         consequences={[
-          `Số tiền hoàn trả ${formatUSDC(selectedRefundRecord?.eligibleRefundUSDC || 0)} Mock USDC sẽ được hợp đồng chuyển trực tiếp về địa chỉ ví của bạn (${truncateAddress(wallet.address, 6, 4)}).`,
-          'Quyền biểu quyết gắn liền với phần vốn rút này trong dự án sẽ bị hủy bỏ vĩnh viễn.',
-          'Giao dịch được ghi nhận bất biến trên mạng Sepolia Testnet.'
+          `Demo ghi khoản hoàn ${formatUSDC(selectedRefundRecord?.eligibleRefundUSDC || 0)} Mock USDC và cập nhật số dư ví mô phỏng (${truncateAddress(wallet.address, 6, 4)}); không chuyển token thật.`,
+          'Bản ghi khoản hoàn demo chuyển sang "Đã nhận"; không phải xác nhận quyền hoặc số dư on-chain.',
+          'Thay đổi chỉ được lưu trong trình duyệt khi lưu trữ khả dụng; không có giao dịch Sepolia.'
         ]}
-        confirmLabel="Xác nhận ký lệnh rút hoàn tiền"
+        confirmLabel="Xác nhận nhận hoàn tiền mô phỏng"
       />
     </div>
   );
