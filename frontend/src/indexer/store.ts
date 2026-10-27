@@ -4,9 +4,10 @@ import type {ReviewerHistoryIdentity} from '../blockchain/reviewerHistory';
 import {decodeEventLog, type Address, type Hex, type Log} from 'viem';
 import {milestoneEscrowAbi} from '../blockchain/abi';
 import {projectRegistryAbi} from '../blockchain/registry';
+import {parseStoredCursor} from './storedCursor';
 
 export const INDEX_SCHEMA_VERSION = 1;
-export type ChainLog = Pick<Log, 'address' | 'blockNumber' | 'blockHash' | 'transactionHash' | 'logIndex' | 'topics' | 'data'>;
+export type ChainLog = Pick<Log, 'address' | 'blockNumber' | 'blockHash' | 'transactionHash' | 'logIndex' | 'topics' | 'data'> & {removed?: boolean};
 
 export class IndexStore {
   readonly reviewer?: ReviewerIndex;
@@ -38,8 +39,7 @@ export class IndexStore {
   cursor(): {block: bigint; hash: Hex} | null {
     const row = this.db.query('SELECT value FROM index_meta WHERE key = ?').get('cursor') as {value: string} | null;
     if (!row) return null;
-    const value = JSON.parse(row.value) as {block: string; hash: Hex};
-    return {block: BigInt(value.block), hash: value.hash};
+    return parseStoredCursor(row.value);
   }
 
   // One transaction makes a page atomic: a crash cannot advance the cursor past missing rows.

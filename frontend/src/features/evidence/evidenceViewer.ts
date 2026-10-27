@@ -16,7 +16,7 @@ export function evidenceViewerUrl(uri: string, hash: string, context: EvidenceCo
 }
 export function evidenceCid(uri: string) {return resolveIpfs(uri)?.cid ?? (uri.startsWith('ipfs://') ? uri.slice(7).split('/')[0] || undefined : undefined);}
 export function evidenceBackPath(value: string | null) {
-  return value && /^\/sepolia(?:\/projects\/0x[0-9a-fA-F]{64}(?:\?from=(?:reviewer|portfolio|projects))?)?(?:#(?:review|current-task))?$/.test(value) ? value : '/sepolia/projects';
+  return value && /^\/sepolia(?:\/projects\/0x[0-9a-fA-F]{64}(?:\?(?:from=(?:reviewer|portfolio|projects)|registry=legacy))?)?(?:#(?:review|current-task))?$/.test(value) ? value : '/sepolia/projects';
 }
 export interface GatewayAttempt {url: string; duration: number; status?: number; kind: string}
 export interface EvidencePreview {text: string; mime: string; hash: string; bytes: number; gatewayUrl?: string; canonicalUri?: string; attempts?: GatewayAttempt[]}

@@ -12,6 +12,7 @@ import {evidenceBackPath} from '../evidence/evidenceViewer';
 import {GuidedProject} from '../guided/GuidedProject';
 import {getProjectNextAction} from '../guided/model';
 import {Breadcrumbs, ContextProjectLink, RouteTaskNavigation} from './TaskContext';
+import {ContextualNavigation} from './ContextualBack';
 import {ObservedProgress, ProjectContextHeader, observedProgress} from './ProjectContextHeader';
 import {projectCrumbs, routeTask, taskOrigin, withTaskOrigin} from './navigation';
 const mocks = vi.hoisted(() => ({discover: vi.fn()}));
@@ -44,7 +45,7 @@ it.each(['/sepolia/projects','/sepolia/dashboard','/sepolia/reviewer','/sepolia/
 it('does not fabricate context for a missing live project or unknown route', () => {expect(routeTask('/sepolia/projects/0x00')).toBeUndefined(); expect(routeTask('/unknown')).toBeUndefined();});
 it('demo Creator return points to the project rather than a navigation loop', async () => {
   await mount(<RouteTaskNavigation/>, '/founder/projects/demo');
-  const returnLink = [...document.querySelectorAll('a')].find(a => a.textContent?.includes('Quay lại'));
+  const returnLink = [...document.querySelectorAll('a')].find(a => a.textContent === 'Dự án demo');
   expect(returnLink?.getAttribute('href')).toBe('/projects/demo');
 });
 it('reviewer project links preserve dashboard origin and review anchor', async () => {
@@ -132,4 +133,23 @@ it('separates pending, active and past decisions without invoking a transaction'
   expect(document.querySelector('#reviewer-current')?.querySelectorAll('.review-decision-card')).toHaveLength(1);
   expect([...document.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent==='Quyết định trước đây · lịch sử')?.querySelectorAll('.review-decision-card')).toHaveLength(1);
   expect(document.querySelector('.task-attention-summary')?.textContent).toContain('1 lời mời đang chờ · 1 đánh giá đang hoạt động');expect(execute).not.toHaveBeenCalled();
+});
+
+it('direct escrow entry retains one native Home exit through its breadcrumb', async () => {
+  await mount(<RouteTaskNavigation/>, '/sepolia');
+  expect(document.querySelectorAll('a[href="/"]')).toHaveLength(1);
+  expect(document.querySelector('.task-breadcrumbs a[href="/"]')?.textContent).toBe('Trang chủ');
+  expect(document.querySelector('.contextual-back')).toBeNull();
+});
+it('escrow entry with prior app history retains contextual Back and its breadcrumb', async () => {
+  window.history.replaceState({trustlaunchPreviousEntry: true}, '');
+  try {
+    await mount(<ContextualNavigation><RouteTaskNavigation/></ContextualNavigation>, '/sepolia');
+    expect(document.querySelector('button.contextual-back')?.textContent).toContain('Quay lại trang trước');
+    expect(document.querySelectorAll('a[href="/"]')).toHaveLength(1);
+  } finally {window.history.replaceState({}, '');}
+});
+it.each([['/sepolia/projects', '/'], ['/demo/journey', '/#smart-contract-escrow']])('keeps direct route %s fallback %s', async (path, fallback) => {
+  await mount(<RouteTaskNavigation/>, path);
+  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe(fallback);
 });

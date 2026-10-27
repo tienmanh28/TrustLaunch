@@ -7,6 +7,7 @@ import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {RegistryProjectCard, RegistryEmptyState} from '../../features/registry/RegistryProjectCard';
 import {LegacyRegistryView} from '../SepoliaProjectPage/LegacyRegistryView';
 import {loadHistoricalSnapshot} from '../../blockchain/historicalSnapshot';
+import {useReadingState} from '../../features/taskFlow/ContextualBack';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {chainLabel, readRegistryConfig} from '../../blockchain/config';
@@ -19,7 +20,7 @@ export function SepoliaProjectsPage() {
   const config = useMemo(() => readRegistryConfig(), []);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [summaries, setSummaries] = useState<Record<string, {state?: OnchainSnapshot; metadata?: ProjectMetadata}>>({});
-  const [start, setStart] = useState(0n);
+  const [start, setStart] = useReadingState('registry-page',0n);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [page, setPage] = useState<DiscoveryResult>();
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,10 @@ export function SepoliaProjectsPage() {
     setSummaries({});
     void discoverProjects(gateway, start).then(async value => {
       liveResolved = true;
-      if (!cancelled) setPage(value);
+      if (cancelled) return;
+      const lastStart = value.page.total > 0n ? ((value.page.total - 1n) / 20n) * 20n : 0n;
+      if (start > lastStart) {setStart(lastStart); return;}
+      setPage(value);
       if (value.source !== 'rpc') return;
       const records = await boundedMap(value.page.projectIds, 2, async id => {
         try {
@@ -69,7 +73,7 @@ export function SepoliaProjectsPage() {
   }, [gateway, start, refreshVersion]);
 
   return (
-    <main className="tl-page-surface discovery-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
+    <div className="tl-page-surface discovery-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">Khám phá dự án</h1>
       {config && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
       <Link className="tl-action tl-action--secondary tl-link tl-link--action block text-sm" to="/sepolia/dashboard">Dự án của tôi →</Link>
@@ -86,12 +90,13 @@ export function SepoliaProjectsPage() {
             <RegistryProjectCard artwork summary={summaries[id]} project={page.projects.find(project => project.projectId.toLowerCase() === id.toLowerCase()) ?? {projectId: id}} network={config ? chainLabel(config.chainId) : undefined}/>
           </li>)}
         </ul>}
-        <div className="flex gap-4 text-sm">
-          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={start === 0n} onClick={() => setStart(start >= 20n ? start - 20n : 0n)}>Trang trước</button>
-          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={start + 20n >= page.page.total} onClick={() => setStart(start + 20n)}>Trang sau</button>
-        </div>
+        {page.page.total > 20n && <nav aria-label="Phân trang dự án" className="flex flex-wrap items-center gap-4 text-sm">
+          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={loading || start === 0n} onClick={() => setStart(start >= 20n ? start - 20n : 0n)}>Trang trước</button>
+          <button className="tl-action tl-action--secondary text-teal-700 disabled:text-slate-400" disabled={loading || start + 20n >= page.page.total} onClick={() => setStart(start + 20n)}>Trang sau</button>
+          <span aria-live="polite">Trang {(start / 20n + 1n).toString()} / {((page.page.total + 19n) / 20n).toString()}</span>
+        </nav>}
       </>}
       {advanced && config?.chainId === 11155111 && <><details className="registry-source-details"><summary>Thông tin nguồn on-chain</summary><p className="break-all">{config.registryAddress}</p></details><details className="rounded-2xl border p-5"><summary>Registry lịch sử · chỉ đọc</summary><LegacyRegistryView/></details></>}
-    </main>
+    </div>
   );
 }

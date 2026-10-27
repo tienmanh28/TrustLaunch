@@ -5,14 +5,26 @@ import realSnapshot from '../../public/historical/reviewer-sepolia-v1.json';
 import pin from './reviewerHistoryPin.json';
 import {readFileSync} from 'node:fs';
 describe('canonical reviewer history',()=>{
- it('reconstructs actual D2 assignment, reservation, acceptance, lock, release and earned10',()=>{
+ it('reconstructs the canonical D2 claim and D2-M both timeouts and SEP05 request/cancel/re-request at the pinned cutoff',()=>{
   const snapshot=validateReviewerHistorySnapshot(realSnapshot,pin.identity as ReviewerHistorySnapshot['identity']);const entries=projectReviewerHistory(snapshot.identity,snapshot.logs);
   const account='0x87Dd4D01056B295dEAe4396d8A7603175361A270';const own=reviewerHistoryFor(entries,account);
-  expect(own.map(e=>e.category)).toEqual(['STAKE_DEPOSITED','REWARD_RESERVED','STAKE_LOCKED','REVIEW_ACCEPTED','STAKE_RELEASED','REVIEW_DECIDED','REWARD_EARNED']);
+  expect(entries).toHaveLength(32);
+  expect(own.map(e=>e.category)).toEqual(['STAKE_DEPOSITED','REWARD_RESERVED','STAKE_LOCKED','REVIEW_ACCEPTED','STAKE_RELEASED','REVIEW_DECIDED','REWARD_EARNED','REWARD_CLAIMED','REWARD_RESERVED','STAKE_LOCKED','REVIEW_ACCEPTED','SLASHED','STAKE_RELEASED','REVIEW_TIMED_OUT','STAKE_DEPOSITED','REWARD_RESERVED','STAKE_LOCKED','REVIEW_ACCEPTED','SLASHED','STAKE_RELEASED','REVIEW_TIMED_OUT','WITHDRAWAL_REQUESTED','WITHDRAWAL_CANCELLED','WITHDRAWAL_REQUESTED']);
+  expect(own.filter(e=>e.category==='WITHDRAWAL_REQUESTED')).toHaveLength(2);
+  expect(own.filter(e=>e.category==='WITHDRAWAL_CANCELLED')).toHaveLength(1);
+  expect(own.find(e=>e.transactionHash==='0x2ae00c30e9cb49bd70cabd5d79dcf9263aa8a67e61242199ac175b3227627e71')).toMatchObject({category:'WITHDRAWAL_REQUESTED',amount:'90000000'});
+  expect(entries.find(e=>e.category==='COMPENSATION_CLAIMED')).toMatchObject({amount:'20000000',scope:'wallet',beneficiary:'0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce',transactionHash:'0x09581698feb6b10cfb80c3ebe7c88e5a423d0ef264fd7bfaa04817d20ee9a3f9'});
+  expect(entries.find(e=>e.transactionHash==='0xb6c3f748792e40818be3be3b82e550d576224df0f1f98616c05f2e860aa98055')).toMatchObject({category:'BUDGET_CLOSED',amount:'20000000',scope:'project',projectId:'0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840'});
   const reward=own.find(e=>e.category==='REWARD_EARNED')!;
   expect(reward).toMatchObject({amount:'10000000',projectId:'0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38',reviewId:'0xb39cadeebf51ec4b823f60b4896bd83410956db994405c4eaa3aca9811496088',milestone:'0',attempt:1});
   expect(own.find(e=>e.category==='STAKE_RELEASED')?.amount).toBe('100000000');
-  expect(reviewerHistoryTotals(entries,account)).toMatchObject({earned:10_000_000n,claimed:0n,deposited:100_000_000n,completed:1});
+  expect(reviewerHistoryTotals(entries,account)).toEqual({earned:10_000_000n,claimed:10_000_000n,deposited:110_000_000n,withdrawn:0n,slashed:20_000_000n,completed:1});
+  const timeout=own.filter(e=>e.category==='REVIEW_TIMED_OUT');
+  expect(timeout).toHaveLength(2);
+  expect(timeout[1]).toMatchObject({attempt:2,reviewId:'0x5f59e83200efd9107c8b8dc042999c7688d608351234015dce906da363de8630',transactionHash:'0x2160cc3c721a87039fa6a5214bfdfee38e02ef0564f9baab38402afff7d2586d',rewardReturned:'10000000'});
+  expect(own.filter(e=>e.transactionHash==='0x2160cc3c721a87039fa6a5214bfdfee38e02ef0564f9baab38402afff7d2586d'&&e.category==='STAKE_RELEASED')[0]?.amount).toBe('90000000');
+  expect(timeout[0]).toMatchObject({amount:'0',rewardReturned:'10000000',attempt:1,reviewId:'0x3ddd841ff3ec425b32656ec42c403e1764d40d32b10ad2a2343e89d51ce76ef5'});
+  expect(entries.some(e=>e.category==='STAKE_WITHDRAWN')).toBe(false);
   expect(reviewerHistoryFor(entries,'0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69')).toEqual([]);
   const bytes=readFileSync(new URL('../../public/historical/reviewer-sepolia-v1.json',import.meta.url),'utf8');expect(historyDigest(bytes)).toBe(pin.digest);
  });

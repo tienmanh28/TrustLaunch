@@ -17,13 +17,13 @@
     "smoke:registry-anvil": "bun scripts/smoke-registry-anvil.ts",
     "setup:browser-anvil": "bun scripts/setup-browser-anvil.ts",
     "create:one-project-anvil": "bun scripts/create-one-project-anvil.ts",
-    "test": "vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts --exclude src/indexer/reviewerStore.test.ts",
+    "test": "vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts --exclude src/indexer/reviewerStore.test.ts --exclude src/indexer/postWithdraw.autonomous.test.ts --exclude src/indexer/apiResponse.test.ts --exclude src/indexer/httpBoundary.test.ts --exclude src/indexer/storedCursor.test.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "reindex:registry": "bun scripts/reindex-registry.ts",
     "index:watch": "bun scripts/reindex-registry.ts --watch",
-    "test:indexer": "bun test src/indexer/store.test.ts src/indexer/sync.test.ts src/indexer/reviewerStore.test.ts",
+    "test:indexer": "bun test src/indexer/store.test.ts src/indexer/sync.test.ts src/indexer/reviewerStore.test.ts src/indexer/postWithdraw.autonomous.test.ts src/indexer/apiResponse.test.ts src/indexer/httpBoundary.test.ts src/indexer/storedCursor.test.ts",
     "serve:indexer": "bun scripts/serve-indexer.ts",
     "snapshot:generate": "bun scripts/historical-snapshot.ts",
     "snapshot:verify": "bun scripts/historical-snapshot.ts --verify",
@@ -42,7 +42,15 @@
     "check:review-step5-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/setup-review-step5-anvil.ts",
     "history:reviewer": "bun scripts/reviewer-history.ts",
     "history:reviewer:verify": "bun scripts/reviewer-history.ts --verify",
-    "check:reviewer-history-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts src/indexer/bun-sqlite.d.ts scripts/reviewer-history.ts scripts/reindex-registry.ts scripts/serve-indexer.ts"
+    "check:reviewer-history-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts src/indexer/bun-sqlite.d.ts scripts/reviewer-history.ts scripts/reindex-registry.ts scripts/serve-indexer.ts scripts/reviewer-backend-health.ts",
+    "test:browser": "playwright test",
+    "check:public-assets": "bun scripts/public-assets-scan.ts",
+    "test:indexer-api": "bun scripts/serve-indexer.audit.cjs && bun scripts/serve-indexer.snapshot.cjs && bun scripts/serve-indexer.errors.cjs && bun scripts/serve-indexer.strict.cjs && bun scripts/serve-indexer.lossless.cjs",
+    "index:reviewer": "INDEX_REVIEWER_HISTORY=1 bun scripts/reindex-registry.ts",
+    "watch:reviewer": "INDEX_REVIEWER_HISTORY=1 bun scripts/reindex-registry.ts --watch",
+    "serve:reviewer": "INDEX_REVIEWER_HISTORY=1 bun scripts/serve-indexer.ts",
+    "health:reviewer": "bun scripts/reviewer-backend-health.ts",
+    "test:reviewer-backend": "bun scripts/reviewer-backend.acceptance.cjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -61,11 +69,13 @@
     "vite": "^8.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.0",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
+    "axe-core": "4.14.0",
     "esbuild": "^0.25.0",
     "happy-dom": "^20.14.5",
     "tailwindcss": "^4.3.3",
@@ -73,5 +83,9 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.1",
     "wrangler": "4.147.0"
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "source-map-js": "1.2.2"
   }
 }

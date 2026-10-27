@@ -35,8 +35,8 @@ export const VoteModal: React.FC<VoteModalProps> = ({
     if (!wallet.isConnected) {
       addToast({
         type: 'warning',
-        title: 'Chưa kết nối ví',
-        message: 'Vui lòng kết nối ví để ký biểu quyết.'
+        title: 'Chưa kết nối ví mô phỏng',
+        message: 'Vui lòng kết nối ví mô phỏng để thử biểu quyết; không cần chữ ký ví thật.'
       });
       return;
     }
@@ -56,8 +56,8 @@ export const VoteModal: React.FC<VoteModalProps> = ({
       const result = voteMilestone(project.id, milestone.id, choice, wallet.address, userVotingPower);
       addToast({
         type: 'success',
-        title: `Bỏ phiếu ${choice === 'APPROVE' ? 'ĐỒNG Ý' : 'TỪ CHỐI'} thành công`,
-        message: `Đã ghi nhận trọng số ${userVotingPower} Mock USDC vào smart contract.`,
+        title: `Đã mô phỏng phiếu ${choice === 'APPROVE' ? 'ĐỒNG Ý' : 'TỪ CHỐI'}`,
+        message: `Đã ghi trọng số ${userVotingPower} Mock USDC trong dữ liệu demo; không gửi giao dịch blockchain.`,
         txHash: result.txHash
       });
       onClose();
@@ -68,8 +68,8 @@ export const VoteModal: React.FC<VoteModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Biểu quyết nghiệm thu Cột mốc"
-      description={`Dự án: ${project.title}`}
+      title="Biểu quyết cột mốc mô phỏng"
+      description={`Dự án demo: ${project.title}. Phiếu chỉ cập nhật trong trình duyệt, không thay quyết định Reviewer trên Sepolia.`}
       maxWidth="md"
       footer={
         <>
@@ -83,7 +83,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             isLoading={isSubmitting}
             disabled={userVotingPower <= 0}
            className="tl-action tl-action--primary">
-            Ký phiếu bầu on-chain
+            Ghi phiếu mô phỏng
           </Button>
         </>
       }
@@ -97,7 +97,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             {milestone.title}
           </h4>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Số tiền giải ngân nếu thông qua: <strong className="text-teal-600 dark:text-teal-400 font-sans tabular-nums">{formatUSDC(milestone.amountUSDC)} Mock USDC</strong> ({milestone.releasePercentage}%)
+            Khoản giải ngân minh họa: <strong className="text-teal-600 dark:text-teal-400 font-sans tabular-nums">{formatUSDC(milestone.amountUSDC)} Mock USDC</strong> ({milestone.releasePercentage}%)
           </p>
         </div>
 
@@ -138,7 +138,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
             >
               <ThumbsUp className="w-5 h-5 text-emerald-600" />
               <span className="text-xs font-bold">ĐỒNG Ý (Approve)</span>
-              <span className="text-[11px] text-slate-500 text-center">Nghiệm thu & Giải ngân</span>
+              <span className="text-[11px] text-slate-500 text-center">Chấp thuận trong demo</span>
             </button>
 
             <button

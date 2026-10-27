@@ -108,6 +108,7 @@ export function reviewerError(error: unknown, action?: ReviewerAction): string {
   if (error instanceof ReviewerPreflightError) return error.message;
   if (error instanceof WrongNetworkError) return 'Ví đang ở mạng khác; chuyển sang Sepolia';
   if (isUserRejected(error)) return 'Bạn đã từ chối yêu cầu trong ví';
+  if (error instanceof TransactionFlowError && ['submission_unknown', 'simulation_failed', 'preparation_failed'].includes(error.phase)) return error.message;
   if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Confirmation status unknown — Chưa xác định được trạng thái xác nhận; kiểm tra hash trước khi gửi lại';
   const seen = new Set<unknown>();
   let current = error;

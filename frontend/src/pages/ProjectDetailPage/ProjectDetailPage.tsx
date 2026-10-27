@@ -1,3 +1,4 @@
+import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {DemoEconomics} from '../../features/intelligence/DemoEconomics';
 import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import {resourceLink} from '../../utils/resourceLink';
@@ -77,7 +78,7 @@ export const ProjectDetailPage: React.FC = () => {
       setCopiedContract(true);
       addToast({
         type: 'success',
-        title: 'Đã sao chép địa chỉ Contract Escrow',
+        title: 'Đã sao chép địa chỉ Escrow minh họa',
         message: project.contractAddress
       });
       setTimeout(() => setCopiedContract(false), 2000);
@@ -92,20 +93,14 @@ export const ProjectDetailPage: React.FC = () => {
     { id: 'milestones', label: 'Milestones', count: project.milestones.length },
     { id: 'documents', label: 'Tài liệu & Pháp lý', count: project.documents.length },
     { id: 'voting', label: 'Biểu quyết', count: project.milestones.filter(m => m.status === 'VOTING').length },
-    { id: 'activity', label: 'Hoạt động on-chain', count: project.activities.length }
+    { id: 'activity', label: 'Hoạt động mô phỏng', count: project.activities.length }
   ];
 
   return (
     <div className="tl-page-surface detail-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back breadcrumb */}
       <div>
-        <Link
-          to="/explore"
-          className="tl-action tl-action--secondary tl-link tl-link--action inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại Khám phá</span>
-        </Link>
+        <ContextualBack fallback="/explore" label="Khám phá demo"/>
       </div>
 
       {/* Header Section */}
@@ -129,7 +124,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <span>·</span>
                 <span className="inline-flex items-center gap-1 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{project.network} Testnet</span>
+                  <span>Mô phỏng · nhãn mạng {project.network}</span>
                 </span>
               </div>
 
@@ -140,6 +135,7 @@ export const ProjectDetailPage: React.FC = () => {
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {project.tagline}
               </p>
+              <p role="note" className="text-xs text-slate-500 dark:text-slate-400">Dự án mô phỏng: mô tả, bằng chứng, địa chỉ và nhật ký là tình huống minh họa, không phải dữ liệu Sepolia đã xác minh hoặc trạng thái on-chain hiện tại.</p>
             </div>
 
             {/* Action CTAs */}
@@ -150,7 +146,7 @@ export const ProjectDetailPage: React.FC = () => {
                 onClick={() => setIsContributeModalOpen(true)}
                 leftIcon={<Coins className="w-5 h-5" />}
                className="tl-action tl-action--primary">
-                Góp vốn (Mock USDC)
+                Góp vốn mô phỏng (Mock USDC)
               </Button>
 
               <Link to={`/founder/projects/${project.id}`} className="tl-action tl-action--wrapper tl-link tl-link--cta">
@@ -164,7 +160,7 @@ export const ProjectDetailPage: React.FC = () => {
           {/* Contract Address & External Links Strip */}
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-700 dark:text-slate-300">Demo Escrow Address:</span>
+              <span className="font-medium text-slate-700 dark:text-slate-300">Địa chỉ Escrow minh họa:</span>
               <span className="font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-900 dark:text-slate-100">
                 {truncateAddress(project.contractAddress, 8, 6)}
               </span>
@@ -208,7 +204,7 @@ export const ProjectDetailPage: React.FC = () => {
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Đã huy động / Mục tiêu</span>
           <p className="font-sans text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {formatUSDC(project.totalRaisedUSDC)}{' '}
-            <span className="text-xs text-slate-400 font-normal">/ {formatUSDC(project.fundingGoalUSDC)} USDC</span>
+            <span className="text-xs text-slate-400 font-normal">/ {formatUSDC(project.fundingGoalUSDC)} Mock USDC</span>
           </p>
           <span className="text-[11px] text-teal-600 dark:text-teal-400 font-medium">
             Đạt {percentage}% mục tiêu
@@ -219,7 +215,7 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tiền đã giải ngân</span>
           <p className="font-sans text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {formatUSDC(project.totalReleasedUSDC)} USDC
+            {formatUSDC(project.totalReleasedUSDC)} Mock USDC
           </p>
           <span className="text-[11px] text-slate-400">
             Nghiệm thu hoàn tất {releasedPercentage}%
@@ -230,10 +226,10 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Còn khóa trong Escrow</span>
           <p className="font-sans text-xl font-bold tabular-nums text-teal-700 dark:text-teal-300">
-            {formatUSDC(project.escrowBalanceUSDC)} USDC
+            {formatUSDC(project.escrowBalanceUSDC)} Mock USDC
           </p>
           <span className="text-[11px] text-slate-400">
-            Bảo vệ bởi Smart Contract
+            Số dư Escrow mô phỏng
           </span>
         </div>
 
@@ -253,16 +249,16 @@ export const ProjectDetailPage: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between text-xs gap-2">
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Phân bổ nguồn vốn trong Smart Contract Escrow:
+            Phân bổ vốn trong Escrow mô phỏng:
           </span>
           <div className="flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-              <span>Đã giải ngân ({formatUSDC(project.totalReleasedUSDC)} USDC)</span>
+              <span>Đã giải ngân ({formatUSDC(project.totalReleasedUSDC)} Mock USDC)</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-              <span>Khóa an toàn trong Escrow ({formatUSDC(project.escrowBalanceUSDC)} USDC)</span>
+              <span>Vốn chưa giải ngân mô phỏng ({formatUSDC(project.escrowBalanceUSDC)} Mock USDC)</span>
             </span>
           </div>
         </div>
@@ -297,16 +293,16 @@ export const ProjectDetailPage: React.FC = () => {
 
               <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
                 <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-                  Quy tắc an toàn vốn
+                  Quy tắc của bản mô phỏng
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-400">
                   <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Quyền lực phi tập trung</strong>
-                    Founder không thể tự động rút tiền nếu không có biểu quyết nghiệm thu từ những người góp vốn.
+                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Biểu quyết mô phỏng của người góp vốn</strong>
+                    Bản demo minh họa biểu quyết theo trọng số đóng góp; đây không phải cơ chế Reviewer của protocol Sepolia.
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Cơ chế Refund tự động</strong>
-                    Nếu cột mốc bị từ chối 3 lần liên tiếp hoặc founder dừng dự án, phần vốn escrow còn lại sẽ mở cho hoàn tiền.
+                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Hoàn tiền mô phỏng</strong>
+                    Khi người tạo chấm dứt dự án demo, phần vốn còn lại được dùng để tính khoản hoàn. Người góp vốn nhận bằng thao tác riêng; không tự chuyển token.
                   </div>
                 </div>
               </div>
@@ -333,11 +329,11 @@ export const ProjectDetailPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span>Mức góp tối thiểu:</span>
-                    <span className="font-sans tabular-nums font-semibold">{project.minContributionUSDC} USDC</span>
+                    <span className="font-sans tabular-nums font-semibold">{project.minContributionUSDC} Mock USDC</span>
                   </div>
                   <div className="flex justify-between py-1">
                     <span>Mức góp tối đa:</span>
-                    <span className="font-sans tabular-nums font-semibold">{project.maxContributionUSDC} USDC</span>
+                    <span className="font-sans tabular-nums font-semibold">{project.maxContributionUSDC} Mock USDC</span>
                   </div>
                 </div>
 
@@ -396,7 +392,7 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'voting' && (
           <div className="space-y-4">
             <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300">
-              Biểu quyết cột mốc diễn ra trực tiếp on-chain trên mạng Sepolia Testnet. Trọng số phiếu bầu bằng số lượng Mock USDC bạn đã đóng góp vào dự án.
+              Biểu quyết này chỉ cập nhật dữ liệu mô phỏng trong trình duyệt, không ký hoặc gửi giao dịch blockchain. Trọng số dùng số Mock USDC đã góp trong demo; protocol Sepolia dùng Reviewer, không dùng phiếu góp vốn này.
             </div>
             <MilestoneTimeline project={project} />
           </div>
@@ -406,7 +402,7 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'activity' && (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Nhật ký giao dịch Escrow trên Sepolia Testnet
+              Nhật ký hoạt động Escrow mô phỏng
             </h3>
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {project.activities.map(act => (

@@ -1,5 +1,5 @@
 import type {Database} from 'bun:sqlite';
-import {historyNamespace, projectReviewerHistory, reviewerHistoryFor, type ReviewerHistoryEntry, type ReviewerHistoryIdentity, type ReviewerHistoryLog} from '../blockchain/reviewerHistory';
+import {historyNamespace, projectReviewerHistory, type ReviewerHistoryEntry, type ReviewerHistoryIdentity, type ReviewerHistoryLog} from '../blockchain/reviewerHistory';
 import type {Address} from 'viem';
 import type {ChainLog} from './store';
 
@@ -40,5 +40,8 @@ export class ReviewerIndex {
   }
   /** Transactionally fixes materialized corruption from retained canonical raw logs. */
   rebuild():void {this.db.transaction(()=>this.apply([]))();}
-  count(account:Address):number {return reviewerHistoryFor(this.entries(),account).length;}
+  count(account:Address):number {
+    // Match forAccount's ownership predicate without deserializing all payloads.
+    return (this.db.query('SELECT COUNT(*) AS count FROM reviewer_history WHERE reviewer = ? OR (reviewer IS NULL AND beneficiary = ?)').get(account.toLowerCase(),account.toLowerCase()) as {count:number}).count;
+  }
 }

@@ -173,7 +173,7 @@ function ActiveSepoliaProjectPage() {
       <div id="current-task">{escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady}
         evidenceContext={{projectId: project?.projectId, projectTitle: metadata?.title, back: `/sepolia/projects/${projectId}`}}
         onSnapshotInvalidated={onSnapshotInvalidated} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}</div>
-      {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified}
+      {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified} escrowAddress={project?.escrow}
         currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
       <section id="project-history" className="task-history-section" aria-label="Lịch sử dự án"><h2 className="text-lg font-semibold">Lịch sử dự án · chỉ đọc</h2>
       {config && project && <details><summary>Hoạt động trước đây · dữ liệu lịch sử</summary><HistoricalActivity key={`activity:${project.projectId}`} config={config} projectId={project.projectId}/></details>}

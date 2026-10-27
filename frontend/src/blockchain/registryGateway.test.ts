@@ -50,7 +50,8 @@ describe('RegistryGateway', () => {
     vi.spyOn(gateway.publicClient, 'readContract').mockResolvedValue(tokenAddress as never);
     vi.spyOn(gateway.publicClient, 'simulateContract').mockResolvedValue({request:{account:creator,
       address:registryAddress, abi:projectRegistryAbi, functionName:'createProject', args:[input]}} as never);
-    vi.spyOn(gateway.publicClient, 'waitForTransactionReceipt').mockResolvedValue({status:'success', transactionHash:hash,
+    vi.spyOn(gateway.publicClient, 'getBlock').mockResolvedValue({number:100n, hash:projectId} as never);
+    vi.spyOn(gateway.publicClient, 'waitForTransactionReceipt').mockResolvedValue({status:'success', transactionHash:hash, blockNumber:100n, blockHash:projectId,
       logs:[{address:registryAddress,
         topics:encodeEventTopics({abi:projectRegistryAbi,eventName:'ProjectCreated',args:{projectId:expectedId,creator,escrow:escrowAddress}}),
         data:encodeAbiParameters([{type:'bytes32'},{type:'bytes32'},{type:'string'}],[projectId,projectId,input.metadataURI])}]} as never);
@@ -65,6 +66,7 @@ describe('RegistryGateway', () => {
     await expect(gateway.createProject(creator,input,updates,provider as unknown as EIP1193Provider))
       .rejects.toMatchObject({phase:'confirmation_unknown', hash});
     expect(updates).toHaveBeenLastCalledWith(expect.objectContaining({phase:'confirmation_unknown',hash}));
+    expect(gateway.readProject).toHaveBeenCalledWith(expectedId);
     expect(provider.request.mock.calls.filter(([r]) => r.method === 'eth_sendTransaction')).toHaveLength(1);
   });
 

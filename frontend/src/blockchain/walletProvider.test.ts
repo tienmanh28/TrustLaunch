@@ -1,5 +1,7 @@
+import {createWalletClient, parseAbi} from 'viem';
+import {sepolia} from 'viem/chains';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, walletRequestWithTimeout, watchProviderChanges} from './walletProvider';
+import {sessionWalletTransport, inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, walletRequestWithTimeout, watchProviderChanges} from './walletProvider';
 
 const creator = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 function provider(chain: string, account = creator, isMetaMask = false) {
@@ -256,4 +258,25 @@ describe('Sepolia switch on the selected transaction provider', () => {
     await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/account changed/);
     expect(metamask.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
   });
+});
+
+it('session signing transport never retries an ambiguous dispatched request', async () => {
+  const request = vi.fn(async () => {throw Object.assign(Error('Rate limited after dispatch'), {code: -32005});});
+  const transport = sessionWalletTransport({request} as never, () => true)({retryCount: 3});
+  await expect(transport.request({method: 'eth_sendTransaction', params: [{}]} as never)).rejects.toThrow();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('blocks viem wallet_sendTransaction fallback after ambiguous eth_sendTransaction -32000',async()=>{
+  const request=vi.fn(async({method}:{method:string})=>{
+    if(method==='eth_chainId')return '0xaa36a7';
+    if(method==='eth_accounts')return [creator];
+    if(method==='eth_sendTransaction')throw {code:-32000,message:'submission result unknown'};
+    if(method==='wallet_sendTransaction')throw Error('Must never dispatch namespace fallback');
+    throw Error('Unexpected '+method);
+  });
+  const wallet=createWalletClient({chain:sepolia,transport:sessionWalletTransport({request} as never,()=>true)});
+  await expect(wallet.writeContract({account:creator,address:creator,abi:parseAbi(['function stake(uint256 amount)']),functionName:'stake',args:[1n]})).rejects.toThrow();
+  expect(request.mock.calls.filter(([q])=>q.method==='eth_sendTransaction')).toHaveLength(1);
+  expect(request.mock.calls.filter(([q])=>q.method==='wallet_sendTransaction')).toHaveLength(0);
 });

@@ -5,6 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {Address} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
+import {REMEDIATED_STACK} from '../../blockchain/config';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
 const mocks = vi.hoisted(() => ({gateway: undefined as unknown}));
@@ -66,6 +67,7 @@ function harness() {
     account: currentAccount, providerLabel: 'MetaMask', providerSource: 'eip6963',
     providerUuid: 'selected-provider', candidateCount: 1});
   const gateway = {
+    publicClient: {readContract: vi.fn(async () => true)},
     selectedProvider: vi.fn(() => provider),
     authorizedAccount: vi.fn(async () => ({account: currentAccount, chainId: currentChain, diagnostic: diagnostic()})),
     read: vi.fn(async (account?: Address) => {const s=snapshot(account,block);if(funding){s.projectState=0;s.totalContributed=0n;s.blockTimestamp=1700000000n;}return s;}),
@@ -351,4 +353,14 @@ it('does not merge a delayed account-only result into a newer full snapshot bloc
   await act(async () => resolve(stale));
   expect(value('Snapshot block')).toBe('11800250');
   expect(value('Contribution')).not.toContain('123');
+});
+
+it('reads Phase3 enrollment only while funding; activated projects avoid the duplicate RPC and never relax activation preflight', async () => {
+  view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800191n),reviewer:REMEDIATED_STACK.coordinator}));
+  await click('Đọc lại từ chain');
+  expect(view.gateway.publicClient.readContract).not.toHaveBeenCalled();
+  view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800192n),reviewer:REMEDIATED_STACK.coordinator,projectState:0}));
+  await click('Đọc lại từ chain');
+  expect(view.gateway.publicClient.readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:11800192n}));
+  expect(view.gateway.execute).not.toHaveBeenCalled();
 });

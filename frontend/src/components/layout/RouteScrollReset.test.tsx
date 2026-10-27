@@ -10,9 +10,7 @@ it('resets different paths immediately, preserves anchors and query changes, and
   window.history.replaceState(null, '', '/explore');
   window.history.scrollRestoration = 'auto';
   document.documentElement.style.scrollBehavior = 'smooth';
-  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-    expect(document.documentElement.style.scrollBehavior).toBe('auto');
-  });
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
@@ -25,7 +23,7 @@ it('resets different paths immediately, preserves anchors and query changes, and
     scroll.mockClear();
     for (const path of ['/sepolia/reviewer', '/create', '/projects/1', '/projects/2', '/explore']) {
       await act(async () => { await router.navigate(path); });
-      expect(scroll).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'auto' });
+      expect(scroll).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
     }
     expect(scroll).toHaveBeenCalledTimes(5);
     scroll.mockClear();

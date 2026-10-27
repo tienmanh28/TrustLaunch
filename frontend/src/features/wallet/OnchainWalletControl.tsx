@@ -1,7 +1,7 @@
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {HeaderPopover} from '../../components/layout/HeaderPopovers';
 import {useEffect, useRef, useState} from 'react';
-import {configuredChainId} from '../../blockchain/config';
+import {chainLabel, configuredChainId} from '../../blockchain/config';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, type WalletDiagnostic, type SelectedWalletProvider} from '../../blockchain/walletProvider';
 import {reconnectWallet} from '../../blockchain/walletReconnect';
 import {acknowledgeExternalWalletRequest, disconnectWalletSession, walletConnectionMessage, walletRequestPending, WALLET_REQUEST_EVENT} from '../../blockchain/walletConnectionState';
@@ -10,6 +10,7 @@ import {useGuidedMode} from '../guided/GuidedMode';
 export function OnchainWalletControl() {
   const {advanced} = useGuidedMode();
   const chain = configuredChainId() ?? 11155111;
+  const walletChainLabel = (id: number) => id === 8453 ? 'Base' : id === 11155111 ? 'Sepolia' : id === 31337 ? 'Anvil local' : `Chain ${id}`;
   const [wallet, setWallet] = useState<WalletDiagnostic>();
   const [pending, setPending] = useState(walletRequestPending);
   const [error, setError] = useState('');
@@ -46,6 +47,7 @@ export function OnchainWalletControl() {
     <HeaderPopover name="wallet-status" className="wallet-status-menu wallet-status-popover relative text-sm">
       <summary aria-label="Trạng thái ví" className="tl-action tl-action--navigation wallet-status-heading"><span className="wallet-status-label">Trạng thái ví</span></summary><div className="wallet-status-content">
       <p>{wallet ? wallet.account ? 'Đã cấp quyền tài khoản.' : 'Đã tìm thấy ví; chưa cấp quyền tài khoản.' : 'Đang kiểm tra ví trong trình duyệt.'}</p>
+      <p>Mạng ứng dụng: {chainLabel(chain)} ({chain}). Mạng ví hiện tại: {wallet?.detectedChainId !== undefined ? `${walletChainLabel(wallet.detectedChainId)} (${wallet.detectedChainId})` : 'Chưa xác minh'}.</p>
       {wallet && wallet.detectedChainId !== chain && <p>Ví đang ở mạng khác. Mở MetaMask và chuyển sang Sepolia rồi đọc lại ví.</p>}
       {pending && <p role="status">MetaMask đang chờ xác nhận. Mở tiện ích để chấp thuận hoặc hủy yêu cầu. Không cần bấm kết nối thêm.</p>}
       {error && <p role="alert">{error}</p>}
@@ -53,5 +55,8 @@ export function OnchainWalletControl() {
       {wallet?.account && <button className="tl-action tl-action--destructive wallet-status-disconnect" onClick={disconnectWalletSession}>Ngắt kết nối ví</button>}</div>
       {advanced && <p>{raw}</p>}
     </div></HeaderPopover>
+    {wallet?.detectedChainId !== undefined && wallet.detectedChainId !== chain && <p role="alert" className="wallet-network-warning basis-full text-xs">
+      Mạng ứng dụng: {chainLabel(chain)} ({chain}). Mạng ví hiện tại: {walletChainLabel(wallet.detectedChainId)} ({wallet.detectedChainId}). Chuyển MetaMask sang {chainLabel(chain)} trước khi giao dịch.
+    </p>}
   </div>;
 }

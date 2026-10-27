@@ -1,11 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
 import { Project, Milestone, ProjectActivityEvent, UserVoteRecord, UserRefundRecord } from '../../types';
 import { MOCK_PROJECTS } from '../../mocks/projects';
 import { MOCK_USER_VOTES, MOCK_USER_REFUNDS } from '../../mocks/user';
 import { MOCK_GLOBAL_ACTIVITIES, GlobalActivityItem } from '../../mocks/activity';
+import {useSafePersistedState} from '../persistence/useSafePersistedState';
+import type {PersistenceIssue} from '../persistence/safePersistence';
+import {isPersistedProjects, isPersistedVotes, isPersistedRefunds, isPersistedActivities} from './persistedProjectState';
 
 interface ProjectContextType {
   projects: Project[];
+  persistenceIssues: PersistenceIssue[];
   getProjectById: (id: string) => Project | undefined;
   contributeToProject: (projectId: string, amount: number, contributorAddress: string) => { success: boolean; txHash: string };
   voteMilestone: (projectId: string, milestoneId: string, choice: 'APPROVE' | 'REJECT', voterAddress: string, weightUSDC: number) => { success: boolean; txHash: string };
@@ -24,69 +28,16 @@ interface ProjectContextType {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [projects, setProjects] = useState<Project[]>(() => {
-    const saved = localStorage.getItem('trustlaunch_projects');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return MOCK_PROJECTS;
-  });
-
-  const [userVotes, setUserVotes] = useState<UserVoteRecord[]>(() => {
-    const saved = localStorage.getItem('trustlaunch_votes');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return MOCK_USER_VOTES;
-  });
-
-  const [userRefunds, setUserRefunds] = useState<UserRefundRecord[]>(() => {
-    const saved = localStorage.getItem('trustlaunch_refunds');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return MOCK_USER_REFUNDS;
-  });
-
-  const [globalActivities, setGlobalActivities] = useState<GlobalActivityItem[]>(() => {
-    const saved = localStorage.getItem('trustlaunch_activities');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return MOCK_GLOBAL_ACTIVITIES;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('trustlaunch_projects', JSON.stringify(projects));
-  }, [projects]);
-
-  useEffect(() => {
-    localStorage.setItem('trustlaunch_votes', JSON.stringify(userVotes));
-  }, [userVotes]);
-
-  useEffect(() => {
-    localStorage.setItem('trustlaunch_refunds', JSON.stringify(userRefunds));
-  }, [userRefunds]);
-
-  useEffect(() => {
-    localStorage.setItem('trustlaunch_activities', JSON.stringify(globalActivities));
-  }, [globalActivities]);
+  const [projects, setProjects, projectIssue] = useSafePersistedState(
+    'trustlaunch_projects', isPersistedProjects, () => structuredClone(MOCK_PROJECTS));
+  const [userVotes, setUserVotes, voteIssue] = useSafePersistedState(
+    'trustlaunch_votes', isPersistedVotes, () => structuredClone(MOCK_USER_VOTES));
+  const [userRefunds, setUserRefunds, refundIssue] = useSafePersistedState(
+    'trustlaunch_refunds', isPersistedRefunds, () => structuredClone(MOCK_USER_REFUNDS));
+  const [globalActivities, setGlobalActivities, activityIssue] = useSafePersistedState(
+    'trustlaunch_activities', isPersistedActivities, () => structuredClone(MOCK_GLOBAL_ACTIVITIES));
+  const persistenceIssues = [projectIssue, voteIssue, refundIssue, activityIssue]
+    .filter((issue): issue is PersistenceIssue => issue !== null);
 
   const getProjectById = (id: string) => {
     return projects.find(p => p.id === id);
@@ -437,6 +388,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     <ProjectContext.Provider
       value={{
         projects,
+        persistenceIssues,
         getProjectById,
         contributeToProject,
         voteMilestone,
@@ -463,3 +415,5 @@ export const useProjects = () => {
   }
   return context;
 };
+
+export const useProjectPersistenceIssues = () => useContext(ProjectContext)?.persistenceIssues ?? [];

@@ -61,7 +61,7 @@ function phaseText(phase: TransactionPhase): string {
     wrong_network: 'Sai mạng',
     awaiting_signature: 'Đang chờ ký trong ví',
     pending: 'Đã gửi, đang chờ xác nhận',
-    confirmation_unknown: 'Chưa xác định kết quả · kiểm tra explorer',
+    submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Simulation thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định kết quả · kiểm tra explorer',
     confirmed: 'Đã xác nhận on-chain',
     user_rejected: 'Người dùng đã từ chối ký',
     reverted: 'Giao dịch thất bại',
@@ -117,13 +117,13 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   useEffect(() => {
     let cancelled = false;
     setEnrollmentVerified(undefined);
-    if (needsEnrollment && gateway && config && snapshot && snapshotVerified) {
+    if (needsEnrollment && gateway && config && snapshot && snapshot.projectState === 0 && snapshotVerified) {
       void gateway.publicClient.readContract({address: REMEDIATED_STACK.coordinator, abi: coordinatorAbi,
         functionName: 'isEnrolledEscrow', args: [config.escrowAddress], blockNumber: snapshot.blockNumber})
         .then(enrolled => {if (!cancelled && enrolled) setEnrollmentVerified(enrollmentKey);}).catch(() => {});
     }
     return () => {cancelled = true;};
-  }, [needsEnrollment, gateway, config, snapshot?.blockNumber, snapshotVerified, enrollmentKey]);
+  }, [needsEnrollment, gateway, config, snapshot?.projectState, snapshot?.blockNumber, snapshotVerified, enrollmentKey]);
   useEffect(() => { snapshotRef.current = snapshot; }, [snapshot]);
   useEffect(() => {setPreviewAction(undefined); setGuidedForm(undefined);}, [account, chainId, snapshot?.blockNumber]);
 
@@ -452,7 +452,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const execute = (action: ContractAction) => {try {validateAmountAction(action); setPreviewAction(action);} catch (cause) {setError(readableError(cause));}};
   const executeConfirmed = async (action: ContractAction) => {
     setPreviewAction(undefined);
-    if (!gateway || !account || tx.phase === 'confirmation_unknown' || tx.phase === 'pending') return;
+    if (!gateway || !account || tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending') return;
     setBusy(true);
     setError('');
     setTx({phase: 'idle'});
@@ -469,7 +469,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
 
   if (!config || !gateway) {
     return (
-      <main className="tl-page-surface max-w-4xl mx-auto px-4 py-12">
+      <div className="tl-page-surface max-w-4xl mx-auto px-4 py-12">
         <ModeBanner />
         <div className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
           <h1 className="text-xl font-bold">Sepolia chưa được cấu hình</h1>
@@ -480,7 +480,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             {' '}trong <code>frontend/.env.local</code>.
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -492,13 +492,13 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const isCreator = Boolean(account && snapshot && account.toLowerCase() === snapshot.creator.toLowerCase());
   const isReviewer = Boolean(account && snapshot && account.toLowerCase() === snapshot.reviewer.toLowerCase());
   const milestoneActions = snapshot ? milestoneActionAvailability(snapshot, isCreator, isReviewer) : undefined;
-  const actionDisabled = tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
+  const actionDisabled = tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
     || snapshot.account?.toLowerCase() !== account.toLowerCase();
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
   const ContextHeading = projectConfig ? 'h2' : 'h1';
 
   return (
-    <main className="tl-page-surface escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="tl-page-surface escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {advanced && <ModeBanner chainId={config.chainId} />}
       {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
       <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
@@ -711,7 +711,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
           </Panel></details>
         </>
       )}
-    </main>
+    </div>
   );
 }
 
@@ -744,7 +744,7 @@ function Panel({title, children}: {title: string; children: React.ReactNode}) {
 }
 
 function ProjectSkeleton() {
-  return <div aria-label="Đang tải dữ liệu dự án" className="space-y-6 animate-pulse">
+  return <div role="status" aria-label="Đang tải dữ liệu dự án" className="space-y-6 animate-pulse">
     <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({length: 5}, (_, index) => <div key={index} className="h-28 rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />)}
     </section>

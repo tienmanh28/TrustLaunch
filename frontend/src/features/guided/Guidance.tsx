@@ -6,7 +6,7 @@ export const beginnerGlossary = {
   Escrow: 'Hợp đồng giữ tiền đóng góp và giải ngân hoặc hoàn lại theo các điều kiện của dự án.',
   Stake: 'Khoản bảo đảm của reviewer. Tổng stake gồm cả phần khả dụng, đang khóa và đang chờ rút.',
   Collateral: 'Phần stake bị khóa cho nhiệm vụ đã nhận. Phần này không thể dùng cho nhiệm vụ khác hoặc rút ngay.',
-  Reviewer: 'Người được Creator mời kiểm tra bằng chứng theo tiêu chí cột mốc. Lời mời chỉ thành nhiệm vụ khi reviewer nhận.',
+  Reviewer: 'Người đánh giá bằng chứng theo tiêu chí. Phase 3: Creator đề xuất, Reviewer nhận lời mời. Legacy: Creator chỉ định địa chỉ. Ví khác không bảo đảm danh tính độc lập.',
   Evidence: 'Tài liệu hoặc dữ liệu chứng minh kết quả cột mốc. Hợp đồng lưu dấu vân tay và đường dẫn, không lưu toàn bộ tệp.',
   'Evidence hash': 'Dấu vân tay của đúng byte bằng chứng. Nội dung thay đổi sẽ tạo dấu vân tay khác; hash không chứng minh chất lượng nội dung.',
   CID: 'Định danh nội dung trên IPFS. CID không tự bảo đảm tệp luôn có thể tải được.',

@@ -6,7 +6,7 @@ import {milestoneEscrowAbi} from './abi';
 import {ANVIL_CHAIN_ID, chainForId, type RegistryConfig} from './config';
 import {projectRegistryAbi} from './registry';
 import {fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata, type RegistryCreateInput} from './registry';
-import {runTransaction, readableError, TransactionFlowError} from './transactions';
+import {simulateBeforeSubmission, runTransaction, readableError, TransactionFlowError, isMinedReceiptForSubmission} from './transactions';
 import type {TransactionUpdate} from './types';
 
 export interface RegistryProject {
@@ -69,7 +69,7 @@ export class RegistryGateway {
       const receipt = await runTransaction({
         expectedChainId: this.config.chainId,
         getChainId: () => wallet.getChainId(),
-        requestSignature: async () => {
+        prepareSignature: async () => {
           verifySession();
           const [authorized] = await wallet.getAddresses();
           if (!authorized || authorized.toLowerCase() !== account.toLowerCase()) {
@@ -83,13 +83,13 @@ export class RegistryGateway {
           if (!code || code === '0x' || token.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) {
             throw new Error('Registry hoặc funding token không khớp cấu hình.');
           }
-          const simulation = await this.publicClient.simulateContract({
+          const simulation = await simulateBeforeSubmission(() => this.publicClient.simulateContract({
             account,
             address: this.config.registryAddress,
             abi: projectRegistryAbi,
             functionName: 'createProject',
             args: [input],
-          });
+          }));
           const [beforeWrite] = await wallet.getAddresses();
           if (!beforeWrite || beforeWrite.toLowerCase() !== account.toLowerCase()) {
             throw new Error('Ví đã đổi account trước khi gửi giao dịch.');
@@ -99,9 +99,17 @@ export class RegistryGateway {
             throw new Error(`Provider đã đổi sang chain ${chainBeforeWrite} trước khi gửi giao dịch; yêu cầu ${this.config.chainId}. Chưa gửi giao dịch.`);
           }
           verifySession();
-          return wallet.writeContract(simulation.request);
+          return () => wallet.writeContract(simulation.request);
         },
-        waitForReceipt: hash => this.publicClient.waitForTransactionReceipt({hash}),
+        waitForReceipt: async hash => {
+          const receipt = await this.publicClient.waitForTransactionReceipt({hash});
+          if (!isMinedReceiptForSubmission(receipt, hash))
+            throw new Error('Receipt chưa có block xác minh được.');
+          const block = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
+          if (!block.hash || block.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
+            throw new Error('Receipt chưa nằm trên chain canonical.');
+          return receipt;
+        },
         onUpdate,
       });
       try {

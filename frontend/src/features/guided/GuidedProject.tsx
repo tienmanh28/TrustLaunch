@@ -1,3 +1,4 @@
+import {ReviewerTrustNotice} from './ReviewerTrustNotice';
 import {AdvancedDetails, BeginnerTooltip} from './Guidance';
 import {ObservedProgress} from '../taskFlow/ProjectContextHeader';
 import {DeadlineDisplay} from './DeadlineDisplay';
@@ -16,6 +17,7 @@ export function GuidedProject({snapshot, wallet, correctNetwork, verified, onAct
     {next.type !== 'wait' && !actionOpen && <Button disabled={!verified && !['connect','network'].includes(next.type)} onClick={() => onAction(next.type)} className="tl-action tl-action--primary task-primary">{next.title}</Button>}
     {next.type === 'wait' && <a className="tl-action tl-action--primary tl-link task-primary" href="#project-progress">Theo dõi trạng thái dự án</a>}
     {!verified && wallet && <p role="status">Đang xác minh trạng thái và ví. Thao tác tài chính tạm khóa.</p>}
+    <ReviewerTrustNotice/>
     <BeginnerTooltip term="Milestone"/><AdvancedDetails><p className="break-all">Creator: {snapshot.creator} · Reviewer: {snapshot.reviewer} · Block {snapshot.blockNumber.toString()}</p><p>Project state: {snapshot.projectState} · Milestone ID: {snapshot.currentMilestoneId.toString()}</p></AdvancedDetails><details><summary className="tl-action tl-action--disclosure">Điều gì bảo vệ khoản đóng góp?</summary><p>Tiền được giữ trong escrow và giải ngân theo milestone. Dấu vân tay bằng chứng và quyết định được ghi trên chain để đối chiếu. Hoàn tiền chỉ khả dụng khi hợp đồng chuyển dự án sang trạng thái hoàn tiền; dự án vẫn có rủi ro thực hiện.</p></details>
   </section>;
 }

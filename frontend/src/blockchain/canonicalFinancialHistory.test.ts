@@ -6,10 +6,14 @@ import {readReviewerHistory} from './reviewerHistoryGateway';
 import {projectReviewerHistory, reviewerHistoryFor, reviewerHistoryTotals, type ReviewerHistorySnapshot} from './reviewerHistory';
 import type {ReviewerGateway} from './reviewerGateway';
 import captured from './financialHistory.fixture.json';
-import prefixSnapshot from '../../public/historical/reviewer-sepolia-v1.json';
 vi.mock('./reviewerHistoryGateway', () => ({readReviewerHistory: vi.fn()}));
 const snapshot = captured.snapshot as ReviewerHistorySnapshot;
-const prefix = prefixSnapshot as ReviewerHistorySnapshot;
+// Freeze a historical prefix from this captured fixture. The shipped pin may
+// advance beyond the fixture and must never redefine this tail-replay scenario.
+const prefixLogs = snapshot.logs.filter(l => BigInt(l.blockNumber) <= 11861021n);
+const prefix: ReviewerHistorySnapshot = {...snapshot, throughBlock: '11861021',
+ throughBlockHash: snapshot.blockHashes['11861021'], logs: prefixLogs,
+ blockHashes: Object.fromEntries(Object.entries(snapshot.blockHashes).filter(([n]) => BigInt(n) <= 11861021n))};
 const tail = snapshot.logs.filter(l => BigInt(l.blockNumber) > BigInt(prefix.throughBlock));
 const reviewer = '0x87Dd4D01056B295dEAe4396d8A7603175361A270';
 const creator = '0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce';

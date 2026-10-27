@@ -85,6 +85,9 @@ function noSideEffects() {
   expect(methods().every(method => ['eth_accounts', 'eth_chainId', 'eth_requestAccounts'].includes(method))).toBe(true);
 }
 beforeEach(() => {
+  // Each case represents a fresh browser tab. Runtime provider continuity is
+  // intentionally keyed by Window identity and survives component remounts.
+  vi.stubGlobal('window', new Proxy(window, {}));
   sessionStorage.clear();
   vi.clearAllMocks(); mocks.phase3Config = null; mocks.binding.mockResolvedValue({blockNumber: 100n}); mocks.periods.mockImplementation(async ({functionName}: {functionName: string}) => functionName === 'REWARD_PER_REVIEW' ? 10_000_000n : 172800n);
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
@@ -472,4 +475,13 @@ it('keeps manual metadata fields and download inside a closed, explicitly access
  expect(document.querySelector('.create-storage-note')?.textContent).not.toMatch(/metadata|URI|IPFS|pinning/);
  expect(document.body.textContent).toContain('TrustLaunch chưa thể tự động lưu thông tin dự án.');await click('Mở tùy chọn nâng cao');expect(storage.open).toBe(true);
  expect(button('Tạo dự án').disabled).toBe(true);expect(mocks.create).not.toHaveBeenCalled();expect(methods()).not.toContain('eth_requestAccounts');
+});
+
+it('keeps reviewer trust limits available in the creation review step without submitting', async()=>{
+  await render();
+  const notice=document.querySelector('[aria-label="Giới hạn tin cậy của Reviewer"]')!;
+  expect(notice).not.toBeNull();expect(notice.querySelector('details')!.open).toBe(false);
+  expect(notice.textContent).toContain('Creator (người tạo) đề xuất');expect(notice.textContent).toContain('nhiều ví hoặc thông đồng');
+  expect(document.body.textContent).not.toContain('Đánh giá độc lập với khoản bảo đảm');
+  noSideEffects();
 });

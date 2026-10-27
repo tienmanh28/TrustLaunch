@@ -17,7 +17,7 @@ vi.mock('../../blockchain/config', async original => ({...await original<typeof 
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {constructor() {return mocks.registry as object;}}}));
 vi.mock('../../blockchain/gateway', () => ({SepoliaGateway: class {constructor() {return mocks.escrow as object;}}}));
 vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {constructor() {return mocks.reviewer as object;}}}));
-vi.mock('../../blockchain/reviewGateway', () => ({readProjectReview: mocks.reviewRead}));
+vi.mock('../../blockchain/reviewGateway', () => ({readProjectReviewForPreflight: mocks.reviewRead, readProposalCloseHistory: async () => ({}), readProjectReview: mocks.reviewRead, readProjectReviewForDisplay: (gateway: unknown, id: unknown, account: unknown, _escrow: unknown, snapshot: {blockNumber: bigint}) => mocks.reviewRead(gateway, id, account, snapshot.blockNumber)}));
 vi.mock('../../features/reviewer/useReviewerAccount', () => ({useReviewerAccount: () => mocks.account}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: mocks.history}));
 vi.mock('../../blockchain/readModel', () => ({indexedActivity: vi.fn(async () => ({items: [], indexedBlock: 99n}))}));
