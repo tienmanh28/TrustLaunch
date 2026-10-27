@@ -1,0 +1,2 @@
+import {defineConfig} from 'vitest/config';
+export default defineConfig({test:{include:['src/blockchain/*.completion.test.ts','src/blockchain/transactions.test.ts','src/blockchain/reviewerGateway.test.ts','src/blockchain/reviewGateway.test.ts','src/blockchain/registryGateway.test.ts','src/blockchain/rpcClassification.release.test.ts','src/blockchain/rpcTransport.jsonRateLimit.test.ts','src/blockchain/rpcTransport.rateLimit.test.ts','src/blockchain/rpcBatch.test.ts','src/blockchain/rpcTransport.test.ts'],setupFiles:['./g2-no-network.setup.ts'],testTimeout:5000}});

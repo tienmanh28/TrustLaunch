@@ -13,7 +13,7 @@ const fixtureDisplay: Readonly<Record<string, {
   },
   '0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840': {
     displayTitle: 'Quỹ đổi mới cộng đồng',
-    displayDescription: 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với quy trình đánh giá độc lập theo từng cột mốc.',
+    displayDescription: 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với Reviewer đánh giá theo tiêu chí từng cột mốc; khác địa chỉ không bảo đảm độc lập danh tính.',
     technicalFixtureLabel: 'Phase 3 / D2-M',
   },
 });

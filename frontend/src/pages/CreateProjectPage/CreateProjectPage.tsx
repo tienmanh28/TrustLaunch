@@ -154,9 +154,9 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
     }
 
     if (step === 4) {
-      if (!wallet.isConnected) newErrors.wallet = 'Bạn cần kết nối ví để ký giao dịch triển khai hợp đồng.';
-      if (!wallet.isCorrectNetwork) newErrors.network = 'Hãy chuyển sang mạng Sepolia Testnet.';
-      if (!formData.agreedTerms) newErrors.terms = 'Bạn cần đồng ý với điều khoản ký quỹ testnet.';
+      if (!wallet.isConnected) newErrors.wallet = 'Bạn cần kết nối ví mô phỏng để tạo dự án demo; không triển khai hợp đồng thật.';
+      if (!wallet.isCorrectNetwork) newErrors.network = 'Hãy chọn nhãn mạng Sepolia trong ví mô phỏng.';
+      if (!formData.agreedTerms) newErrors.terms = 'Bạn cần đồng ý với điều khoản mô phỏng.';
     }
 
     setErrors(newErrors);
@@ -369,7 +369,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             </h2>
 
             <div className="p-3 bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 rounded-xl text-xs text-teal-900 dark:text-teal-200">
-              <strong>Token thử nghiệm:</strong> mUSDC trên Sepolia Testnet. Tiền được giữ và giải ngân theo từng cột mốc. Đây là dữ liệu mô phỏng trong trình duyệt.
+              <strong>Demo mô phỏng:</strong> Mock USDC là số liệu trong trình duyệt để thử gọi vốn theo cột mốc; không chuyển token hoặc triển khai hợp đồng Sepolia.
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -386,7 +386,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               <Input
                 label="Token thanh toán"
                 disabled
-                value="Mock USDC (Sepolia Testnet)"
+                value="Mock USDC (mô phỏng)"
               />
             </div>
 
@@ -613,7 +613,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   <span className="font-semibold">{formData.milestones.length} giai đoạn</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Mạng triển khai:</span>
+                  <span className="text-slate-400 block">Nhãn mạng mô phỏng:</span>
                   <span className="font-sans tabular-nums text-emerald-600 font-semibold">Sepolia Testnet</span>
                 </div>
               </div>
@@ -659,7 +659,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Mạng lưới Sepolia Testnet chuẩn xác ({wallet.network})</span>
+                  <span>Nhãn mạng ví mô phỏng ({wallet.network})</span>
                 </div>
               </div>
             </div>
@@ -674,7 +674,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   className="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
                 <span className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Tôi hiểu rằng chiến dịch này được triển khai trên <strong>Ethereum Sepolia Testnet</strong> với mục đích minh họa kiến trúc Smart Contract Escrow. Tôi cam kết nộp bằng chứng nghiệm thu đầy đủ để người góp vốn biểu quyết mở khóa vốn theo từng cột mốc.
+                  Tôi hiểu rằng chiến dịch này chỉ được tạo trong <strong>dữ liệu mô phỏng của trình duyệt</strong>, không triển khai hợp đồng hoặc chuyển token. Biểu quyết demo không thay thế quy trình Reviewer của protocol Sepolia.
                 </span>
               </label>
               {errors.terms && (

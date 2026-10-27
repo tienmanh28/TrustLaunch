@@ -13,7 +13,7 @@ import type {TransactionUpdate} from '../../blockchain/types';
 vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: vi.fn(async (_gateway, account) => ({cursor: {account, next: 101n, through: 100n, candidates: []}, cards: [], complete: true, total: 0, page: 0}))}));
 const mocks = vi.hoisted(() => ({read:vi.fn(), execute:vi.fn(), recheck:vi.fn(), change:undefined as (()=>void)|undefined, request:vi.fn(), configured:true}));
 vi.mock('../../components/layout/AppLayout', () => ({AppLayout: () => <Outlet/>}));
-vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway:class {config={chainId:11155111,registryDeploymentBlock:1n};read=mocks.read;execute=mocks.execute;recheck=mocks.recheck;}}));
+vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway:class {config={chainId:11155111,registryDeploymentBlock:1n};read=mocks.read;readForDisplay=mocks.read;execute=mocks.execute;recheck=mocks.recheck;}}));
 vi.mock('../../blockchain/walletProvider', async original => ({...await original<typeof import('../../blockchain/walletProvider')>(),selectWalletProvider:vi.fn(), inspectProvider:vi.fn(), walletRequestWithTimeout:(promise:Promise<unknown>)=>promise, watchProviderChanges: (_:unknown, callback:()=>void)=>{mocks.change=callback;return ()=>{};}}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(),readReviewerConfig:()=>mocks.configured ? {chainId:11155111,stakingAddress:`0x${'d'.repeat(40)}`,coordinatorAddress:`0x${'e'.repeat(40)}`} : null}));
 const first = reviewerFixture().account;
@@ -82,7 +82,7 @@ it.each(['approve','stake'])('shows failed %s without optimistic balances and pr
     update({phase:'reverted',hash});throw new TransactionFlowError('reverted',new Error('revert'),hash);
   });
   await mount();await input('stake-amount','100');await click(kind==='approve'?'Approve mUSDC':'Stake mUSDC');
-  expect(body()).toContain('Failed');expect(body()).toContain(hash);expect(body()).toContain('300 mUSDC');expect(document.querySelector('[role="alert"]')).not.toBeNull();
+  expect(body()).toContain('Receipt xác nhận giao dịch đã hoàn tác');expect(body()).toContain(hash);expect(body()).toContain('300 mUSDC');expect(document.querySelector('[role="alert"]')).not.toBeNull();
 });
 it('requests only available funds, shows reservation/maturity and refreshes reduced capacity then cancels',async()=>{
   await mount();await input('withdraw-amount','201');expect(button('Request withdrawal').disabled).toBe(true);

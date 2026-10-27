@@ -80,3 +80,66 @@ test('R4 equal IDs remain isolated by registry database and cannot share a datab
   expect(() => new IndexStore(newDb, 1, nextRegistry)).toThrow();
   oldDb.close(); newDb.close();
 });
+
+// Fix 02C: raw persisted JSON must be checked before any numeric conversion.
+const invalidBlocks: unknown[] = [[], [1], '', ' ', false, true, null, -1, '-1', 1.5, '1.5',
+  'NaN', 'Infinity', Number.MAX_SAFE_INTEGER + 1, '9007199254740992', {}, {valueOf: 0},
+  '+1', '0x1', '0b1', '0o1', ' 1', '1 ', '1e0'];
+const invalidCursors = ['{broken', '{"block":NaN}', '{"block":Infinity}', 'null', '[]', 'false', '1', '"1"',
+  '{}', JSON.stringify({hash}), JSON.stringify({block: '1'}), JSON.stringify({block: '1', hash: null}),
+  JSON.stringify({block: '1', hash: '0x12'}), JSON.stringify({block: '1', hash, extra: true}),
+  ...invalidBlocks.map(block => JSON.stringify({block, hash}))];
+
+for (const mode of ['DELETE', 'WAL']) {
+  test(`Fix02C ${mode}: corrupted cursor throws, rolls back reads and cannot reset/advance data`, async () => {
+    const {mkdtempSync} = await import('node:fs');
+    const {tmpdir} = await import('node:os');
+    const {join} = await import('node:path');
+    const {readIndexerResponse} = await import('./apiResponse');
+    const {syncIndex} = await import('./sync');
+    const path = join(mkdtempSync(join(tmpdir(), 'fix02c-cursor-')), 'db.sqlite');
+    const db = new Database(path, {create: true});
+    db.exec(`PRAGMA journal_mode=${mode}; PRAGMA busy_timeout=0`);
+    const store = new IndexStore(db, 31337, registry);
+    store.applyPage(logs, 6n, blockHash);
+    const rows = {projects: store.projects(), activity: store.activity()};
+    const writer = new Database(path);
+    const valid = JSON.stringify({block: '6', hash: blockHash});
+    try {
+      for (const raw of invalidCursors) {
+        writer.query("UPDATE index_meta SET value=? WHERE key='cursor'").run(raw);
+        expect(() => store.cursor()).toThrow();
+        for (const route of ['projects', `activity?projectId=${id}`, `reviewer-history?reviewer=${creator}`]) {
+          expect(() => readIndexerResponse(store, new URL(`http://localhost/api/indexer/${route}`))).toThrow();
+          expect((db as Database & {inTransaction: boolean}).inTransaction).toBe(false);
+        }
+        expect(() => store.applyPage([], 7n, blockHash)).toThrow();
+        let sourceCalls = 0;
+        await expect(syncIndex(store, {head: async () => {sourceCalls++; return 7n;},
+          blockHash: async () => {sourceCalls++; return blockHash;},
+          registryEvents: async () => {sourceCalls++; return [];}, escrowEvents: async () => []}, 0n)).rejects.toThrow();
+        expect(sourceCalls).toBe(0);
+        expect(db.query("SELECT value FROM index_meta WHERE key='cursor'").get()).toEqual({value: raw});
+        expect({projects: store.projects(), activity: store.activity()}).toEqual(rows);
+        // An independent writer can repair the fixture immediately after errors.
+        writer.query("UPDATE index_meta SET value=? WHERE key='cursor'").run(valid);
+        expect(readIndexerResponse(store, new URL('http://localhost/api/indexer/projects')).status).toBe(200);
+      }
+    } finally {writer.close(); db.close();}
+  });
+}
+
+test('Fix02C: missing cursor and valid historical decimal/numeric representations retain their meaning', () => {
+  const db = new Database(':memory:');
+  const store = new IndexStore(db, 31337, registry);
+  try {
+    expect(store.cursor()).toBeNull();
+    for (const block of ['0', 0, '1', 1, '0001', '0000', '12345678', 12345678,
+      Number.MAX_SAFE_INTEGER, '9007199254740991', '0009007199254740991']) {
+      db.query('INSERT OR REPLACE INTO index_meta VALUES (?, ?)').run('cursor', JSON.stringify({block, hash}));
+      expect(store.cursor()).toEqual({block: BigInt(block), hash});
+    }
+    store.applyPage([], BigInt(Number.MAX_SAFE_INTEGER), hash);
+    expect(store.cursor()?.block).toBe(BigInt(Number.MAX_SAFE_INTEGER));
+  } finally {db.close();}
+});

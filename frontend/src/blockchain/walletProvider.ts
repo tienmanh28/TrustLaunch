@@ -43,6 +43,27 @@ export type WalletDiagnostic = {
   candidateCount: number;
 };
 
+// One binding per document/tab, shared by the persistent header and newly
+// mounted routes. A provider object cannot be persisted across page reloads.
+type WalletBinding = {
+  selected?: SelectedWalletProvider;
+  available: boolean;
+  generation: number;
+  selecting?: Promise<SelectedWalletProvider>;
+};
+const tabBindings = new WeakMap<object, WalletBinding>();
+function tabBinding(): WalletBinding | undefined {
+  if (typeof window === 'undefined') return;
+  let binding = tabBindings.get(window);
+  if (!binding) {binding = {available: false, generation: 0}; tabBindings.set(window, binding);}
+  return binding;
+}
+function bindingValid(binding: WalletBinding | undefined, provider: EIP1193Provider, generation?: number) {
+  return !binding?.selected || binding.available && binding.selected.provider === provider
+    && (generation === undefined || binding.generation === generation);
+}
+function staleBindingError() {return new Error('Provider/phiên ví đã thay đổi hoặc không còn hiện diện; chưa xác minh ví. Đọc lại trước khi chuẩn bị thao tác.');}
+
 async function candidates(): Promise<SelectedWalletProvider[]> {
   const announced: Announcement[] = [];
   const receive = (event: Event) => {
@@ -75,25 +96,46 @@ async function candidates(): Promise<SelectedWalletProvider[]> {
 
 // Discover anew on every check. EIP-6963 announcements and legacy injected objects may change after HMR/network switches.
 export async function selectWalletProvider(expectedChainId?: number, previous?: SelectedWalletProvider): Promise<SelectedWalletProvider> {
-  const found = await candidates();
-  if (!found.length) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
-  // Keep the provider whose account was displayed, when it is still announced.
-  // A new first-in-list MetaMask instance may report the same chain but a different account.
-  const retained = previous && found.find(item => item.provider === previous.provider);
-  if (retained) return retained;
-  const metamask = found.filter(item => item.isMetaMask);
-  const preferred = metamask.length ? metamask : found;
-  if (expectedChainId !== undefined) {
-    for (const item of preferred) {
-      try {
-        const chainId: number = await walletRequestWithTimeout<number>(
-          createWalletClient({chain: chainForId(expectedChainId), transport: custom(item.provider)}).getChainId(), 'eth_chainId',
-        );
-        if (chainId === expectedChainId) return item;
-      } catch { /* Another injected provider may not answer; try the next candidate. */ }
+  const binding = tabBinding();
+  if (!binding) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
+  if (binding.selecting) return binding.selecting;
+  const selecting = (async () => {
+    const found = await candidates();
+    const retained = binding.selected ?? previous;
+    if (retained) {
+      const available = found.some(item => item.provider === retained.provider);
+      binding.selected = retained;
+      if (binding.available !== available) {
+        binding.available = available;
+        ++binding.generation;
+        // Invalidate every mounted consumer, including unsigned preparation.
+        publishProviderChange(retained.provider, {kind: available ? 'chainChanged' : 'disconnect'});
+      }
+      if (!available) throw staleBindingError();
+      return {...retained, candidateCount: found.length};
     }
-  }
-  return preferred[0];
+    if (!found.length) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
+    const metamask = found.filter(item => item.isMetaMask);
+    const preferred = metamask.length ? metamask : found;
+    let selected = preferred[0];
+    if (expectedChainId !== undefined) {
+      for (const item of preferred) {
+        try {
+          const chainId: number = await walletRequestWithTimeout<number>(
+            createWalletClient({chain: chainForId(expectedChainId), transport: custom(item.provider)}).getChainId(), 'eth_chainId',
+          );
+          if (chainId === expectedChainId) {selected = item; break;}
+        } catch { /* Initial discovery only; no switch of an established binding. */ }
+      }
+    }
+    binding.selected = selected;
+    binding.available = true;
+    ++binding.generation;
+    return selected;
+  })();
+  binding.selecting = selecting;
+  try {return await selecting;}
+  finally {if (binding.selecting === selecting) binding.selecting = undefined;}
 }
 
 export async function inspectSelectedWallet(expectedChainId: number): Promise<{selected: SelectedWalletProvider; diagnostic: WalletDiagnostic}> {
@@ -102,11 +144,19 @@ export async function inspectSelectedWallet(expectedChainId: number): Promise<{s
 }
 
 export async function inspectProvider(selected: SelectedWalletProvider, expectedChainId: number): Promise<WalletDiagnostic> {
+  const binding = tabBinding();
+  if (!bindingValid(binding, selected.provider)) throw staleBindingError();
+  const generation = binding?.generation;
+  // Lease the shared event listener during reads even for consumers without a
+  // mounted subscription. Late responses from an invalidated identity are rejected.
+  const unwatch = watchProviderChanges(selected.provider, () => {});
   const wallet = createWalletClient({chain: chainForId(expectedChainId), transport: custom(selected.provider)});
+  try {
   const [detectedChainId, accounts] = await Promise.all([
     walletRequestWithTimeout(wallet.getChainId(), 'eth_chainId'),
     walletRequestWithTimeout(wallet.getAddresses(), 'eth_accounts'),
   ]);
+  if (!bindingValid(binding, selected.provider, generation)) throw staleBindingError();
   const injected = selected.provider as Injected;
   const unauthorized = locallyDisconnected || disconnectedProviders.has(selected.provider);
   return {
@@ -115,39 +165,75 @@ export async function inspectProvider(selected: SelectedWalletProvider, expected
     providerLabel: selected.label, providerSource: selected.source,
     providerUuid: selected.uuid, candidateCount: selected.candidateCount,
   };
+  } finally {unwatch();}
 }
 
 // Viem may await additional wallet reads after preflight. Check the session
 // again at the exact dispatch boundary, before handing a signing call to the wallet.
 export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: () => boolean) {
+  const binding = tabBinding();
+  const generation = binding?.generation;
   const signing = new Set(['eth_sendTransaction', 'eth_sendRawTransaction', 'eth_signTransaction',
     'wallet_sendCalls', 'wallet_sendTransaction', 'eth_sign', 'personal_sign',
     'eth_signTypedData', 'eth_signTypedData_v3', 'eth_signTypedData_v4']);
+  let signingDispatched = false;
   return custom({request: async args => {
-    if (signing.has(args.method) && !sessionValid()) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
+    if (signing.has(args.method)) {
+      if (!sessionValid() || !bindingValid(binding, provider, generation)) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
+      // One operation gets one dispatch, including viem method-namespace
+      // fallback after ambiguous -32000/invalid-input responses. Never resend.
+      if (signingDispatched) throw new Error('Không gửi lại yêu cầu chưa rõ kết quả. Kiểm tra hoạt động trong ví.');
+      signingDispatched = true;
+    }
     return await provider.request(args) as never;
-  }});
+  }}, {retryCount: 0});
 }
 
 export type WalletProviderChange = {kind: 'accountsChanged' | 'chainChanged' | 'disconnect'; value?: unknown};
 
+type ProviderSubscription = {listeners: Set<(change: WalletProviderChange) => void>; stop: () => void};
+const providerSubscriptions = new WeakMap<object, ProviderSubscription>();
+function publishProviderChange(provider: EIP1193Provider, change: WalletProviderChange) {
+  for (const listener of [...providerSubscriptions.get(provider)?.listeners ?? []]) listener(change);
+}
+
 export function watchProviderChanges(provider: EIP1193Provider, refresh: (change: WalletProviderChange) => void): () => void {
-  const accountsChanged = (value: unknown) => {disconnectedProviders.delete(provider); refresh({kind: 'accountsChanged', value});};
-  const chainChanged = (value: unknown) => refresh({kind: 'chainChanged', value});
-  const disconnect = (value: unknown) => {disconnectedProviders.add(provider); refresh({kind: 'disconnect', value});};
-  const connected = () => {disconnectedProviders.delete(provider); refresh({kind: 'chainChanged'});};
-  const sessionChanged = () => refresh({kind: 'accountsChanged'});
-  if (typeof window !== 'undefined') window.addEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
-  provider.on?.('accountsChanged', accountsChanged);
-  provider.on?.('chainChanged', chainChanged);
-  provider.on?.('disconnect', disconnect);
-  provider.on?.('connect', connected);
+  let subscription = providerSubscriptions.get(provider);
+  if (!subscription) {
+    const binding = tabBinding();
+    const eventWindow = typeof window === 'undefined' ? undefined : window;
+    const changed = (change: WalletProviderChange) => {
+      if (binding?.selected?.provider === provider) ++binding.generation;
+      publishProviderChange(provider, change);
+    };
+    const accountsChanged = (value: unknown) => {disconnectedProviders.delete(provider); changed({kind: 'accountsChanged', value});};
+    const chainChanged = (value: unknown) => changed({kind: 'chainChanged', value});
+    const disconnect = (value: unknown) => {disconnectedProviders.add(provider); changed({kind: 'disconnect', value});};
+    const connected = () => {disconnectedProviders.delete(provider); changed({kind: 'chainChanged'});};
+    const sessionChanged = () => changed({kind: 'accountsChanged'});
+    subscription = {listeners: new Set(), stop: () => {
+      eventWindow?.removeEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
+      provider.removeListener?.('accountsChanged', accountsChanged);
+      provider.removeListener?.('chainChanged', chainChanged);
+      provider.removeListener?.('disconnect', disconnect);
+      provider.removeListener?.('connect', connected);
+    }};
+    providerSubscriptions.set(provider, subscription);
+    eventWindow?.addEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
+    provider.on?.('accountsChanged', accountsChanged);
+    provider.on?.('chainChanged', chainChanged);
+    provider.on?.('disconnect', disconnect);
+    provider.on?.('connect', connected);
+  }
+  // Wrap the callback so two leases with the same callback remain independent.
+  const listener = (change: WalletProviderChange) => refresh(change);
+  subscription.listeners.add(listener);
+  let stopped = false;
   return () => {
-    if (typeof window !== 'undefined') window.removeEventListener?.(WALLET_SESSION_EVENT, sessionChanged);
-    provider.removeListener?.('accountsChanged', accountsChanged);
-    provider.removeListener?.('chainChanged', chainChanged);
-    provider.removeListener?.('disconnect', disconnect);
-    provider.removeListener?.('connect', connected);
+    if (stopped) return;
+    stopped = true;
+    subscription.listeners.delete(listener);
+    if (!subscription.listeners.size) {subscription.stop(); providerSubscriptions.delete(provider);}
   };
 }
 

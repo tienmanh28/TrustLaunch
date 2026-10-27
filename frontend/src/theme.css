@@ -1,3 +1,6 @@
+:root { --tl-status-success:#006e48; --tl-status-warning:#984b00; --tl-progress-label:#526279; }
+.tl-status-success { color:var(--tl-status-success); }
+.tl-status-warning { color:var(--tl-status-warning); }
 /* Native themes extend the approved visual tokens. All existing light values remain authoritative. */
 html[data-theme="light"] { color-scheme: light; }
 .theme-toggle {
@@ -19,6 +22,9 @@ html[data-theme="light"] { color-scheme: light; }
 
 html[data-theme="dark"] {
   color-scheme:dark;
+  --tl-status-success:#8ae8c7;
+  --tl-status-warning:#ffdb8c;
+  --tl-progress-label:#b0c1dc;
   --tl-navy:#071226;
   --tl-ink:#edf4ff;
   --tl-muted:#b0c1dc;

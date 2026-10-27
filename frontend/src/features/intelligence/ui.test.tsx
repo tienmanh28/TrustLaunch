@@ -107,7 +107,7 @@ it("preserves existing detail controls, reads URL economics tab, then navigates 
     "/projects/opentrace?tab=economics",
   );
   expect(host.textContent).toContain("Nguồn doanh thu tiềm năng");
-  expect(host.textContent).toContain("Góp vốn (Mock USDC)");
+  expect(host.textContent).toContain("Góp vốn mô phỏng (Mock USDC)");
   const tab = Array.from(host.querySelectorAll('button[role="tab"]')).find(
     (b) => b.textContent?.startsWith("Milestones"),
   )!;

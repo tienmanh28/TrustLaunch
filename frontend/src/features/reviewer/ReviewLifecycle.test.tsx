@@ -14,12 +14,12 @@ import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {creator, projectId, proposalFixture, reviewConfig, reviewFixture, activeReviewFixture} from '../../blockchain/reviewFixtures.test-support';
 import type {ReviewerAction} from '../../blockchain/reviewerModel';
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
-import type {TransactionUpdate} from '../../blockchain/types';
-const mocks = vi.hoisted(() => ({metadata: vi.fn(), read: vi.fn(), readProject: vi.fn(), discover: vi.fn(), execute: vi.fn(), recheck: vi.fn(), account: undefined as string | undefined, chain: 11155111, change: undefined as (() => void) | undefined}));
+import type {OnchainSnapshot, TransactionUpdate} from '../../blockchain/types';
+const mocks = vi.hoisted(() => ({closeHistory: vi.fn(), metadata: vi.fn(), read: vi.fn(), readProject: vi.fn(), readDisplay: vi.fn(), discover: vi.fn(), execute: vi.fn(), recheck: vi.fn(), account: undefined as string | undefined, chain: 11155111, change: undefined as (() => void) | undefined}));
 vi.mock('../../blockchain/registry', async original => ({...await original<typeof import('../../blockchain/registry')>(), fetchVerifiedProjectMetadata: mocks.metadata}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(), readReviewerConfig: () => reviewConfig}));
-vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {config = reviewConfig; read = mocks.read; execute = mocks.execute; recheck = mocks.recheck;}}));
-vi.mock('../../blockchain/reviewGateway', () => ({readProjectReview: mocks.readProject}));
+vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {config = reviewConfig; read = mocks.read; readForDisplay = mocks.read; execute = mocks.execute; recheck = mocks.recheck;}}));
+vi.mock('../../blockchain/reviewGateway', () => ({readProjectReviewForPreflight: mocks.readProject, readProposalCloseHistory: mocks.closeHistory, readProjectReview: mocks.readProject, readProjectReviewForDisplay: mocks.readDisplay}));
 vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: mocks.discover}));
 vi.mock('../../blockchain/walletProvider', () => ({selectWalletProvider: vi.fn(async () => ({provider: {}, label: 'Test wallet'})), inspectProvider: vi.fn(async () => ({account: mocks.account, detectedChainId: mocks.chain})), watchProviderChanges: (_p: unknown, cb: () => void) => {mocks.change = cb; return () => {};}, walletRequestWithTimeout: (p: unknown) => p}));
 let root: Root, s: ProjectReviewSnapshot; const hash = `0x${'f'.repeat(64)}` as const;
@@ -31,10 +31,11 @@ const gateway = new ReviewerGateway(reviewConfig);
 function DashboardHarness() {const state = useReviewerAccount(gateway); return <><ReviewerInvitations gateway={gateway} state={state}/>{state.snapshot && <ReviewerStakeForm snapshot={state.snapshot} blocked={state.blocked} execute={state.execute}/>}</>;}
 const mount = async (dashboard = false) => {await act(async () => root.render(<MemoryRouter>{dashboard ? <DashboardHarness/> : <ProjectReviewerPanel projectId={projectId}/>}</MemoryRouter>));};
 beforeEach(() => {
-  vi.clearAllMocks(); s = reviewFixture(); mocks.account = s.account!.account; mocks.chain = 11155111;
+  vi.clearAllMocks(); mocks.closeHistory.mockResolvedValue({}); s = reviewFixture(); mocks.account = s.account!.account; mocks.chain = 11155111;
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true}); document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root')!);
   mocks.read.mockImplementation(async (account: Address) => ({...s.account!, account}));
   mocks.readProject.mockImplementation(async (_g: unknown, _id: unknown, account?: Address) => ({...s, account: account ? {...s.account!, account} : undefined}));
+  mocks.readDisplay.mockImplementation((...args: unknown[]) => mocks.readProject(...args));
   mocks.discover.mockImplementation(async (_g: unknown, account: Address) => ({cursor: {next: 101n, through: 100n, candidates: [s.projectId], account}, complete: true, total: 1, page: 0, cards: [{...s, account: {...s.account!, account}}]}));
   mocks.execute.mockImplementation(async (_p: unknown, _account: unknown, action: ReviewerAction, update: (u: TransactionUpdate) => void) => {
     update({phase: 'pending', hash});
@@ -45,6 +46,21 @@ beforeEach(() => {
   });
 });
 afterEach(async () => {await act(async () => root.unmount());});
+it('same-block account reads retain the project base; a newer receipt/head requests a refresh', async () => {
+  const snapshot = {blockNumber: 100n, projectState: s.projectState, currentMilestoneId: s.currentMilestone,
+    milestones: [s.milestone]} as unknown as OnchainSnapshot;
+  const refresh = vi.fn();
+  await act(async () => root.render(<MemoryRouter><ProjectReviewerPanel projectId={projectId} escrowAddress={s.escrow}
+    currentSnapshot={snapshot} currentStateVerified={true} onRefresh={refresh}/></MemoryRouter>));
+  expect(refresh).not.toHaveBeenCalled(); expect(mocks.readDisplay).toHaveBeenCalled();
+  mocks.account = creator; await act(async () => mocks.change?.());
+  expect(refresh).not.toHaveBeenCalled();
+  s.account!.blockNumber = 101n; await act(async () => mocks.change?.());
+  expect(refresh).toHaveBeenCalledTimes(1);
+  await act(async () => root.render(<MemoryRouter><ProjectReviewerPanel projectId={projectId} escrowAddress={s.escrow}
+    currentSnapshot={{...snapshot}} currentStateVerified={true} onRefresh={refresh}/></MemoryRouter>));
+  expect(refresh).toHaveBeenCalledTimes(1);
+});
 it('project public readback works without a wallet and never prompts', async () => {
   mocks.account = undefined; await mount(); expect(body()).toContain('Đang chờ reviewer'); expect(body()).toContain('Hạn chấp nhận'); expect(button('Nhận đánh giá')).toBeUndefined(); expect(mocks.readProject).toHaveBeenCalledWith(expect.anything(), projectId, undefined, undefined);
 });
@@ -366,4 +382,40 @@ it.each(['closed', 'wrongReviewer'] as const)('does not render an actionable inv
   await mount(true);
   expect(button('Nhận đánh giá')).toBeUndefined();
   expect(mocks.execute).not.toHaveBeenCalled();
+});
+
+it('hashless unknown submission blocks repeat actions across wallet changes and retains late original-sender hash', async () => {
+  const {TransactionFlowError} = await import('../../blockchain/transactions');
+  let updateLate!: (u: TransactionUpdate) => void;
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, _action: unknown, update: (u: TransactionUpdate) => void) => {
+    updateLate = update; update({phase: 'submission_unknown'}); throw new TransactionFlowError('submission_unknown', Error('transport lost'));
+  });
+  await mount(); const sender = mocks.account!; await click('Nhận đánh giá'); await click('Nhận đánh giá và khóa bảo đảm');
+  expect(button('Nhận đánh giá').disabled).toBe(true); expect(body()).toContain('Chưa rõ'); expect(body()).not.toContain('đã hoàn tác');
+  mocks.account = reviewConfig.registryAddress; await act(async () => mocks.change!());
+  expect(body()).toContain(`Ví gửi: ${sender}`); expect(body()).toContain('Chưa rõ');
+  await act(async () => updateLate({phase:'pending',hash})); expect(body()).toContain(hash); expect(body()).toContain(`Ví gửi: ${sender}`);
+  await act(async () => updateLate({phase:'confirmation_unknown',hash}));
+  expect(mocks.execute).toHaveBeenCalledTimes(1);
+});
+it('late confirmed receipt after unknown submission refreshes at its minimum block and unlocks only after receipt', async () => {
+  const {TransactionFlowError} = await import('../../blockchain/transactions');
+  let updateLate!: (u: TransactionUpdate) => void;
+  mocks.execute.mockImplementation(async (_p: unknown, _a: unknown, _action: unknown, update: (u: TransactionUpdate) => void) => {
+    updateLate = update; update({phase:'submission_unknown'}); throw new TransactionFlowError('submission_unknown',Error('timeout'));
+  });
+  await mount(); await click('Nhận đánh giá'); await click('Nhận đánh giá và khóa bảo đảm');
+  s.account!.blockNumber = 101n;
+  await act(async () => updateLate({phase:'confirmed',hash,receiptBlockNumber:101n}));
+  expect(mocks.read).toHaveBeenLastCalledWith(mocks.account,101n); expect(body()).toContain('Confirmed'); expect(body()).toContain(hash); expect(document.querySelector('[role="alert"]')).toBeNull();
+});
+
+it('closed-proposal background history can hang without delaying verified current project display', async () => {
+  s.proposal.open = false; s.review.state = 0; mocks.account = creator;
+  let resolve!: (history: unknown) => void;
+  mocks.closeHistory.mockImplementationOnce(() => new Promise(r=>{resolve=r;}));
+  await mount(); expect(mocks.closeHistory).toHaveBeenCalledTimes(1);
+  expect(body()).not.toContain('Đang đọc trạng thái đánh giá'); expect(button('Đọc lại từ chain').disabled).toBe(false);
+  await act(async()=>resolve({proposalHistoryError:'rate limited'}));
+  expect(body()).not.toContain('Chưa đọc được chain'); expect(button('Đọc lại từ chain').disabled).toBe(false);
 });

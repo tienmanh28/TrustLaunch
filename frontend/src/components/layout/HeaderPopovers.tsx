@@ -1,3 +1,4 @@
+import {useBoundedPopover} from './useBoundedPopover';
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 
 type PopoverName = 'testnet-tools' | 'wallet-status';
@@ -28,7 +29,10 @@ export function HeaderPopoverGroup({children, className, resetKey}: {children: R
 export function HeaderPopover({name, children, className}: {name: PopoverName; children: ReactNode; className?: string}) {
   const shared = useContext(Context);
   const [localOpen, setLocalOpen] = useState(false);
-  return <details className={className} data-header-popover={name} open={shared ? shared.active === name : localOpen} onClick={event => {
+  const root = useRef<HTMLDetailsElement>(null);
+  const open = shared ? shared.active === name : localOpen;
+  useBoundedPopover(root, open);
+  return <details ref={root} className={className} data-header-popover={name} open={open} onClick={event => {
     // Only intercept this disclosure's own summary; nested details and actions retain native behavior.
     const summary = (event.target as Element).closest('summary');
     if (summary !== event.currentTarget.firstElementChild) return;

@@ -7,7 +7,7 @@ export const displayCases = [
     description: 'Tài trợ theo từng cột mốc với bằng chứng có thể kiểm chứng, hỗ trợ các dự án nghiên cứu và phát triển ý tưởng mới.', fixture: 'Phase 3 / D2'},
   {id: '0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840',
     rawTitle: 'TrustLaunch D2-M isolated timeout acceptance', title: 'Quỹ đổi mới cộng đồng',
-    description: 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với quy trình đánh giá độc lập theo từng cột mốc.', fixture: 'Phase 3 / D2-M'},
+    description: 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với Reviewer đánh giá theo tiêu chí từng cột mốc; khác địa chỉ không bảo đảm độc lập danh tính.', fixture: 'Phase 3 / D2-M'},
 ] as const;
 
 it.each(displayCases)('aliases only stable identity $fixture without changing canonical metadata', item => {

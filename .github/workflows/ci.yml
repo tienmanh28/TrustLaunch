@@ -9,37 +9,64 @@ permissions:
 
 jobs:
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.19.0'
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+        with:
+          bun-version: '1.4.2'
+      - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1
         with:
           version: v1.8.4
       - run: bun install --frozen-lockfile
+      # The repository lint command runs TypeScript; ESLint is not configured.
       - run: bun run lint
       - run: bun run check:deployment-scripts
       - run: bun run check:phase2-scripts
       - run: bun run check:pinning-scripts
-      # Timeout-tool tests verify compiled artifacts, runtime bytecode, and source metadata.
+      - run: bun run check:reviewer-history-scripts
+      # Offline tests inspect compiled artifacts; no RPC or broadcast is required.
       - run: forge build
         working-directory: contracts
-      - run: bun run test
+      - run: bun run test --maxWorkers=2
       - run: bun run test:indexer
+      - run: bun run test:indexer-api
+      - run: bun run test:reviewer-backend
       - run: bun run build
       - run: bun run check:public-runtime
+      - run: bun run check:public-assets
+      - run: bunx --no-install playwright install --with-deps chromium
+      - run: bun run test:browser
+      - run: bunx --no-install playwright test --config final-ux.browser.config.ts
+      - name: Retain browser results on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: browser-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   contracts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: contracts
     steps:
-      - uses: actions/checkout@v4
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1
         with:
           version: v1.8.4
       - run: forge fmt --check

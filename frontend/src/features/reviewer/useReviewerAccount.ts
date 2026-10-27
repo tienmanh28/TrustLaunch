@@ -5,7 +5,7 @@ import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, walletRequestWithTimeout, type SelectedWalletProvider, type WalletDiagnostic} from '../../blockchain/walletProvider';
 import {reviewerError, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
-import {TransactionFlowError, readableError} from '../../blockchain/transactions';
+import {TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 export function useReviewerAccount(gateway?: ReviewerGateway) {
@@ -24,7 +24,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const inFlight = useRef<{generation: number; promise: Promise<void>} | undefined>(undefined);
   const unwatch = useRef<(() => void) | undefined>(undefined);
   const operation = useRef(false);
-  const unresolved = useRef<Hash | undefined>(undefined);
+  const unresolved = useRef<Hash | true | undefined>(undefined);
   const mounted = useRef(true);
   const fail = useCallback((cause: unknown, read = false, action?: ReviewerAction) => {
     setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause, action));
@@ -51,7 +51,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
           }
           const ownMinimum = minimumBlocks.current.get(diagnostic.account.toLowerCase()) ?? 0n;
           const chainMinimum = minimumBlocks.current.get(`chain:${gateway.config.chainId}`) ?? 0n;
-          const data = await gateway.read(diagnostic.account, ownMinimum > chainMinimum ? ownMinimum : chainMinimum);
+          const data = await gateway.readForDisplay(diagnostic.account, ownMinimum > chainMinimum ? ownMinimum : chainMinimum);
           if (generation.current === version) {setSnapshot(data); setStale(false);}
         })(), new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
@@ -74,7 +74,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     ++generation.current;
     setSnapshot(undefined); setWallet(undefined); setStale(true);
     // Unsigned/prepared actions are invalidated; submitted hashes retain original sender.
-    setTx(previous => previous.hash ? previous : {phase: 'idle'});
+    setTx(previous => previous.hash || previous.phase === 'submission_unknown' || previous.phase === 'awaiting_signature' ? previous : {phase: 'idle'});
     void refresh();
   }, [refresh]);
   useEffect(() => {
@@ -113,8 +113,22 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
       const receipt = await gateway.execute(selected.current, sender, action, update => {
         // Hash belongs to the original sender even if the wallet changes during polling.
         if (update.hash && mounted.current) setHistory(previous => previous.some(item => item.hash === update.hash) ? previous : [...previous, {hash: update.hash!, sender, action}]);
-        if (mounted.current && (generation.current === version || update.hash)) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
-        if (update.hash && update.phase === 'confirmation_unknown') unresolved.current = update.hash;
+        if (mounted.current && (generation.current === version || update.hash || update.phase === 'submission_unknown' || update.phase === 'user_rejected')) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
+        if (update.phase === 'submission_unknown' || update.phase === 'awaiting_signature') unresolved.current = true;
+        if (update.hash && (update.phase === 'pending' || update.phase === 'confirmation_unknown')) unresolved.current = update.hash;
+        if (update.phase === 'user_rejected' || update.phase === 'confirmed' || update.phase === 'reverted') {
+          unresolved.current = undefined;
+          if (mounted.current) setError(update.phase === 'confirmed' ? '' : update.phase === 'user_rejected'
+            ? 'Bạn đã từ chối yêu cầu trong ví' : 'Receipt xác nhận giao dịch đã bị hoàn tác.');
+        }
+        if (update.receiptBlockNumber !== undefined) {
+          minimumBlocks.current.set(sender.toLowerCase(), update.receiptBlockNumber);
+          const key = `chain:${gateway.config.chainId}`;
+          const prior = minimumBlocks.current.get(key) ?? 0n;
+          if (update.receiptBlockNumber > prior) minimumBlocks.current.set(key, update.receiptBlockNumber);
+          ++generation.current;
+          if (mounted.current) {setStale(true); void refresh(false);}
+        }
       }, () => mounted.current && generation.current === version);
       minimumBlocks.current.set(sender.toLowerCase(), receipt.blockNumber);
       const chainKey = `chain:${gateway.config.chainId}`;
@@ -125,7 +139,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     } catch (cause) {
       if (mounted.current) {
         fail(cause, false, action);
-        setTx(previous => generation.current !== version && !previous.hash ? {phase: 'idle'} : {...previous, phase: cause instanceof TransactionFlowError ? cause.phase : 'reverted'});
+        setTx(previous => generation.current !== version && !previous.hash && !unresolved.current ? {phase: 'idle'} : {...previous, phase: cause instanceof TransactionFlowError ? cause.phase : cause instanceof WrongNetworkError ? 'wrong_network' : 'preparation_failed'});
       }
     } finally {
       operation.current = false;
@@ -150,5 +164,5 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     finally {operation.current = false; setBusy(false);}
   };
   return {wallet, snapshot, loading, stale, busy, error, diagnostic, tx, refresh, connect, execute, recheck,
-    history, blocked: busy || loading || stale || tx.phase === 'confirmation_unknown'};
+    history, blocked: busy || loading || stale || tx.phase === 'confirmation_unknown' || tx.phase === 'submission_unknown' || tx.phase === 'pending' || tx.phase === 'awaiting_signature'};
 }

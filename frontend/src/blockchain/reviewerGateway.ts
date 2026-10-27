@@ -6,7 +6,7 @@ import {productionRpcTransport} from './rpcTransport';
 import {mockUSDCAbi} from './abi';
 import {reviewerStakingAbi} from './reviewerAbi';
 import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
-import {runTransaction, WrongNetworkError} from './transactions';
+import {simulateBeforeSubmission, runTransaction, receiptMatchesSubmission, TransactionFlowError, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
 
@@ -25,6 +25,15 @@ export class ReviewerGateway {
       batch: {multicall: true}, transport: productionRpcTransport(config)});
   }
   async read(account: Address, minimumBlock = 0n, pinnedBlock?: bigint): Promise<ReviewerSnapshot> {
+    return this.readAccount(account, minimumBlock, pinnedBlock, false);
+  }
+  // Display only. Fresh ABI-decoded token/Registry getters at the same block
+  // prove executable code; empty return data fails closed. Signing preflights
+  // always use read(), retaining all four explicit bytecode checks.
+  async readForDisplay(account: Address, minimumBlock = 0n, pinnedBlock?: bigint): Promise<ReviewerSnapshot> {
+    return this.readAccount(account, minimumBlock, pinnedBlock, true);
+  }
+  private async readAccount(account: Address, minimumBlock: bigint, pinnedBlock: bigint | undefined, displayOnly: boolean): Promise<ReviewerSnapshot> {
     if (await this.publicClient.getChainId() !== this.config.chainId) throw new Error('Cấu hình RPC không đúng chain.');
     const blockNumber = pinnedBlock ?? await this.publicClient.getBlockNumber();
     if (blockNumber < minimumBlock) throw new Error('Stake snapshot RPC chưa đến block xác nhận giao dịch.');
@@ -34,7 +43,7 @@ export class ReviewerGateway {
     const uint = (name: string, args: readonly unknown[] = []) => read<bigint>(staking, reviewerStakingAbi, name, args);
     const [block, codes, bindings, values, rewardAvailable, compensationAvailable] = await Promise.all([
       this.publicClient.getBlock({blockNumber}),
-      Promise.all([staking, coordinator, token, registry].map(address => this.publicClient.getCode({address, blockNumber}))),
+      Promise.all((displayOnly ? [staking, coordinator] : [staking, coordinator, token, registry]).map(address => this.publicClient.getCode({address, blockNumber}))),
       Promise.all([read<Address>(staking, reviewerStakingAbi, 'token'), read<Address>(staking, reviewerStakingAbi, 'coordinator'),
         read<Address>(coordinator, bindingAbi, 'registry'), read<Address>(coordinator, bindingAbi, 'token'),
         read<Address>(coordinator, bindingAbi, 'staking'), read<Address>(registry, bindingAbi, 'fundingToken'),
@@ -78,26 +87,35 @@ export class ReviewerGateway {
     await verify();
     const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
     return runTransaction({expectedChainId: this.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
-      requestSignature: async () => {
+      prepareSignature: async () => {
         const approval = action.kind === 'approve';
-        const simulation = await this.publicClient.simulateContract({account,
+        const simulation = await simulateBeforeSubmission(() => this.publicClient.simulateContract({account,
           address: approval ? this.config.mockUSDCAddress : this.config.stakingAddress,
           abi: approval ? tokenWriteAbi : stakeWriteAbi, functionName: action.kind,
           args: approval ? [this.config.stakingAddress, action.amount] : 'amount' in action ? [action.amount] : [],
           blockNumber: fresh.blockNumber,
-        } as never);
+        } as never));
         await verify();
-        return wallet.writeContract(simulation.request as never);
+        return () => wallet.writeContract(simulation.request as never);
       }, waitForReceipt: async hash => {
         const receipt = await this.publicClient.waitForTransactionReceipt({hash});
-        if ((await this.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash) throw new Error('Receipt chưa nằm trên chain canonical.');
+        if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
+        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
+        const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
+        if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error('Receipt chưa nằm trên chain canonical.');
         return receipt;
       },
     });
   }
   async recheck(hash: Hash) {
     const receipt = await this.publicClient.getTransactionReceipt({hash});
-    if ((await this.publicClient.getBlock({blockNumber: receipt.blockNumber})).hash !== receipt.blockHash)
+    if (!receiptMatchesSubmission(receipt, hash)) {
+      throw new TransactionFlowError('confirmation_unknown', new Error('Receipt does not prove the submitted transaction outcome'), hash);
+    }
+    if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
+        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
+    const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
+    if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
       throw new Error('Receipt chưa nằm trên chain canonical.');
     return receipt;
   }

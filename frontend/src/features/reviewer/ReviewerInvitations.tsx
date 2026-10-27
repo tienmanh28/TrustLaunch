@@ -63,7 +63,8 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     {validId && <Link className="tl-action tl-action--secondary tl-link tl-link--action block min-h-11" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}</details>
     {advanced && snapshot?.rewardAvailable !== undefined && <p>Phần thưởng có thể nhận: {musdc(snapshot.rewardAvailable)} · Tổng phần thưởng của ví trên các dự án · Chưa chuyển vào ví.</p>}
     {account && <><button className="tl-action tl-action--utility tl-action--refresh min-h-11" disabled={loading || state.stale} onClick={() => void state.refresh()}><ActionIcon kind="refresh"/>Đọc lại lời mời</button>
-      {(loading || state.loading) && <><p role="status">Đang tải lời mời reviewer...</p><button className="tl-action tl-action--secondary min-h-11" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
+      {state.loading && <p role="status">Đang đọc trạng thái reviewer...</p>}
+      {loading && <><p role="status">Đang tải lời mời reviewer...</p><button className="tl-action tl-action--secondary min-h-11" onClick={() => controller.current?.abort()}>Dừng tải</button></>}
       {error && <p role="alert">{error}</p>}
       {visible?.historyDegraded && <p role="status">Lịch sử lời mời chưa đầy đủ. Lời mời hiện tại được xác minh riêng từ chain.</p>}
       {visible && <><p hidden={!advanced}>Đã kiểm tra từ block {(gateway?.config.coordinatorDeploymentBlock ?? gateway?.config.registryDeploymentBlock)?.toString()} đến { (visible.cursor.next - 1n).toString()} · Snapshot block {visible.cursor.through.toString()}.</p>

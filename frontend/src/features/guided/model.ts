@@ -35,7 +35,7 @@ export function projectJourney(s: OnchainSnapshot) {
   const released = state === 5;
   const completed = [s.projectState !== 0, [2,3,4,5].includes(state), [3,5].includes(state), released, released && s.creatorWithdrawable === 0n];
   const labels = ['Huy động', 'Bằng chứng', 'Đánh giá', 'Hoàn tất', 'Rút tiền'];
-  const explanations = ['Contributor gửi tiền vào escrow.', 'Creator công bố bằng chứng theo tiêu chí.', 'Reviewer độc lập kiểm tra bằng chứng.', 'Milestone đã duyệt tạo khoản giải ngân.', 'Creator rút khoản đã giải ngân về ví.'];
+  const explanations = ['Contributor gửi tiền vào escrow.', 'Creator công bố bằng chứng theo tiêu chí.', 'Reviewer kiểm tra bằng chứng theo tiêu chí; khác địa chỉ không chứng minh độc lập danh tính.', 'Milestone đã duyệt tạo khoản giải ngân.', 'Creator rút khoản đã giải ngân về ví.'];
   const current = completed.findIndex(value => !value);
   return labels.map((label, index) => ({label, explanation: explanations[index], status: s.projectState === 2 || state === 6 || state === 4 && index === 1 ? 'attention' : completed[index] ? 'completed' : index === current ? 'current' : 'upcoming'}));
 }

@@ -1,5 +1,6 @@
 import {createTransport, http, type Transport} from 'viem';
 import {ANVIL_CHAIN_ID} from './config';
+import {makeReadOnlyBatchFetch} from './rpcBatch';
 
 export const SEPOLIA_RPC_ENDPOINTS = [
   'https://ethereum-sepolia-rpc.publicnode.com',
@@ -8,20 +9,25 @@ export const SEPOLIA_RPC_ENDPOINTS = [
 export const RPC_POLICY = {timeoutMs: 4_000, deadlineMs: 20_000, attemptsPerProvider: 2, cooldownMs: 30_000};
 type RpcRequest = {method: string; params?: unknown};
 class RpcResponseError extends Error {
-  constructor(message: string, readonly code: number, readonly data?: unknown,
+  constructor(readonly rpcMessage: string, readonly code: number, readonly data?: unknown,
     readonly endpoint?: string, readonly request?: RpcRequest) {
-    super(`${message}${endpoint && request ? `; endpoint=${endpoint}; request=${JSON.stringify(request)}` : ''}`);
+    super(`${rpcMessage}${endpoint && request ? `; endpoint=${endpoint}; request=${JSON.stringify(request)}` : ''}`);
   }
 }
 class RetryableRpcError extends Error {}
+class RateLimitedRpcError extends RetryableRpcError {}
+function rateLimitedRpcError(error: unknown): boolean {
+  return error instanceof RateLimitedRpcError || error instanceof RpcResponseError && error.code === -32005
+    && /\brate[\s_-]*limit|\btoo many requests|\bquota.*(?:exceed|exhaust)/i.test(error.rpcMessage);
+}
 export function retryableRpcError(error: unknown): boolean {
   if (error instanceof RpcResponseError) {
-    if (/revert|execution|invalid|insufficient funds/i.test(error.message)) return false;
+    if (/revert|execution|invalid|insufficient funds/i.test(error.rpcMessage)) return false;
     // A provider may advertise a head before every backend can serve its block/state.
     // Retry the identical pinned resource, never substitute latest or stale data.
     if (error.code === -32001 && error.request &&
       ['eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBlockByHash'].includes(error.request.method)) return true;
-    return [-32005, -32016, -32603].includes(error.code) && /limit|rate|busy|timeout|temporar|unavailable/i.test(error.message);
+    return [-32005, -32016, -32603].includes(error.code) && /limit|rate|busy|timeout|temporar|unavailable/i.test(error.rpcMessage);
   }
   return error instanceof RetryableRpcError || error instanceof TypeError
     || error instanceof DOMException && ['AbortError', 'TimeoutError'].includes(error.name);
@@ -41,15 +47,30 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
     const controller = new AbortController();
     let timer!: ReturnType<typeof setTimeout>;
     const operation = (async () => {
+      const id = ++requestId;
       const response = await fetcher(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'omit',
-        body: JSON.stringify({jsonrpc: '2.0', id: ++requestId, ...request}), signal: controller.signal});
+        body: JSON.stringify({jsonrpc: '2.0', id, ...request}), signal: controller.signal});
       if (!response.ok) {
+        if (response.status === 429) throw new RateLimitedRpcError('RPC HTTP 429');
         if ([408, 429, 500, 502, 503, 504].includes(response.status)) throw new RetryableRpcError(`RPC HTTP ${response.status}`);
         throw new Error(`RPC HTTP ${response.status}`);
       }
       const body = await response.json();
-      if (body.error) throw new RpcResponseError(body.error.message, body.error.code, body.error.data, url, request);
-      if (body.jsonrpc !== '2.0' || !Object.hasOwn(body, 'result')) throw new RetryableRpcError('Malformed RPC response');
+      // Single responses (including chain verification and direct simulation)
+      // need the same correlation/envelope guarantees as batched members.
+      if (!body || typeof body !== 'object' || Array.isArray(body)
+        || body.jsonrpc !== '2.0' || body.id !== id
+        || Object.hasOwn(body, 'result') === Object.hasOwn(body, 'error')) {
+        throw new RetryableRpcError('Malformed RPC response');
+      }
+      if (Object.hasOwn(body, 'error')) {
+        const error = body.error;
+        if (!error || typeof error !== 'object' || Array.isArray(error)
+          || !Number.isSafeInteger(error.code) || typeof error.message !== 'string') {
+          throw new RetryableRpcError('Malformed RPC response');
+        }
+        throw new RpcResponseError(error.message, error.code, error.data, url, request);
+      }
       return body.result;
     })();
     try {
@@ -85,7 +106,7 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
           provider.failures = 0;
           return result;
         } catch (error) {
-          if (error instanceof RpcResponseError && request.method === 'eth_getLogs' && /pruned.*history|history.*pruned/i.test(error.message)) {
+          if (error instanceof RpcResponseError && request.method === 'eth_getLogs' && /pruned.*history|history.*pruned/i.test(error.rpcMessage)) {
             // This backend explicitly lacks the resource. Try the existing next
             // provider once, without repeating or cooling unrelated live reads.
             lastError = error;
@@ -95,6 +116,10 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
           lastError = error;
           provider.failures++;
           provider.verifiedUntil = 0;
+          if (rateLimitedRpcError(error)) {
+            provider.cooldownUntil = Date.now() + policy.cooldownMs;
+            break; // A rate-limited provider needs its existing cooldown, not an immediate repeat.
+          }
           if (attempt + 1 === policy.attemptsPerProvider) provider.cooldownUntil = Date.now() + policy.cooldownMs;
         }
       }
@@ -116,10 +141,20 @@ export function makeRpcPool(endpoints: readonly string[], chainId: number, fetch
     },
   };
 }
-const pool = makeRpcPool(SEPOLIA_RPC_ENDPOINTS, 11155111);
+// Background history failures must not cool providers for verified live reads.
+// Both lanes retain chain verification, identical pinned requests, deduplication,
+// bounded retries and deadlines. Provider quotas can still affect both lanes.
+export function makeRpcLanes(endpoints: readonly string[], chainId: number, fetcher: typeof fetch = fetch, policy = RPC_POLICY) {
+  const live = makeRpcPool(endpoints, chainId, makeReadOnlyBatchFetch(fetcher), policy);
+  const history = makeRpcPool(endpoints, chainId, fetcher, policy);
+  return {live, history, request: (request: RpcRequest) =>
+    (request.method === 'eth_getLogs' ? history : live).request(request)};
+}
+const lanes = makeRpcLanes(SEPOLIA_RPC_ENDPOINTS, 11155111);
+const pool = lanes.live;
 export const rpcProviderHealth = pool.health;
 export function productionRpcTransport(config: {chainId: number; rpcUrl?: string}): Transport {
   if (config.chainId === ANVIL_CHAIN_ID && (import.meta.env?.DEV ?? true)) return http(config.rpcUrl, {timeout: 4_000, retryCount: 0});
   return () => createTransport({key: 'sepolia-public-pool', name: 'PublicNode / Tenderly Sepolia', type: 'custom',
-    retryCount: 0, request: async request => await pool.request(request) as never});
+    retryCount: 0, request: async request => await lanes.request(request) as never});
 }

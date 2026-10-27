@@ -72,3 +72,15 @@ main :where(table) { width: 100%; }
 .step-progress progress::-webkit-progress-bar { background: var(--tl-accent-soft); border-radius: 999px; }
 .step-progress progress::-webkit-progress-value { background: var(--tl-accent); border-radius: 999px; }
 .step-progress progress::-moz-progress-bar { background: var(--tl-accent); border-radius: 999px; }
+
+/* All header disclosures share measured viewport collision handling. */
+.bounded-header-panel, .testnet-tools-menu, .wallet-status-content {overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;box-sizing:border-box;}
+.bounded-header-panel svg, .testnet-tools-menu svg {flex-shrink:0;}
+
+.app-topbar {--popover-safe-left:env(safe-area-inset-left,0px);--popover-safe-right:env(safe-area-inset-right,0px);--popover-safe-bottom:env(safe-area-inset-bottom,0px);}
+
+/* Keep the wallet warning in a full-width header row without squeezing controls. */
+.app-topbar:has(.wallet-network-warning) {padding-bottom:72px;}
+.app-topbar .wallet-control:has(.wallet-network-warning) {position:static;}
+.app-topbar .wallet-network-warning {position:absolute;left:16px;right:16px;bottom:8px;margin:0;padding:8px 10px;border:1px solid var(--tl-border);border-radius:8px;background:var(--tl-surface);line-height:1.5;}
+@media(max-width:600px) {.app-topbar:has(.wallet-network-warning) {padding-bottom:96px;}}

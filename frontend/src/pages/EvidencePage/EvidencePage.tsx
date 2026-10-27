@@ -1,3 +1,4 @@
+import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {RawEvidenceLink} from '../../features/evidence/RawEvidenceLink';
 import {Breadcrumbs, ContextLink} from '../../features/taskFlow/TaskContext';
 import {taskOrigin, taskOrigins, withTaskOrigin} from '../../features/taskFlow/navigation';
@@ -47,13 +48,13 @@ export function EvidencePage() {
   const projectPath = projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
   return <section className="tl-page-surface evidence-viewer" aria-labelledby="evidence-title">
     <Breadcrumbs items={[{label: taskOrigins[origin].label, to: taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
-    <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={back}><ArrowLeft size={16} aria-hidden="true"/> Quay lại dự án</Link>
+    <ContextualBack fallback={back} label={back === '/sepolia/projects' ? 'Danh sách dự án' : 'Trang dự án'}/>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>
       <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'Bytes khớp hash tham chiếu' : matches === false ? 'Nội dung không khớp hash tham chiếu' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>
       <p>Hiển thị bởi TrustLaunch. {cid ? 'Dữ liệu gốc lưu trên IPFS.' : 'Dữ liệu gốc từ nguồn bên ngoài.'} Nội dung được hiển thị nguyên văn; TrustLaunch không chỉnh sửa hoặc lưu lại bằng chứng.</p>
       <p>Sau khi kiểm tra: quay lại ngữ cảnh dự án để xem thao tác hợp lệ. Xem bằng chứng không tự chấp nhận nhiệm vụ hoặc ghi nhận quyết định.</p>
       <p className="evidence-viewer-context">Ngữ cảnh từ liên kết mở trang; chưa đọc lại vai trò, milestone hoặc trạng thái từ chain tại đây.</p>
-      <ContextLink to={back} className="task-primary">← Trở về ngữ cảnh dự án</ContextLink>
+      <ContextLink to={back} className="task-primary">{back === '/sepolia/projects' ? 'Danh sách dự án' : 'Mở trang dự án'}</ContextLink>
     </header>
     <details className="evidence-viewer-card"><summary className="tl-action tl-action--disclosure">Thông tin bằng chứng · ngữ cảnh và nguồn gốc</summary><section aria-labelledby="evidence-metadata-title"><h2 id="evidence-metadata-title">Thông tin bằng chứng</h2><p className="evidence-viewer-context">Ngữ cảnh do trang mở bằng chứng cung cấp, không được đọc lại từ chain tại đây. Đối chiếu hash không xác nhận chất lượng nội dung hoặc quyết định của reviewer.</p>
       <dl className="evidence-viewer-metadata">

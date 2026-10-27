@@ -1,0 +1,33 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path');
+const origin=process.env.SMOKE_ORIGIN||'http://127.0.0.1:4312';
+const output=process.env.PERF_OUTPUT||'/tmp/trustlaunch-performance.json';
+const runs=Number(process.env.PERF_RUNS||3),windowMs=15000;
+(async()=>{const browser=await chromium.launch(),results=[];
+try{for(const returning of [false,true])for(let run=1;run<=runs;run++){
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ if(returning)await context.addInitScript(()=>localStorage.setItem('trustlaunch.onboarding','seen'));
+ const page=await context.newPage(),cdp=await context.newCDPSession(page);
+ await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750});
+ await page.addInitScript(()=>{
+  window.__perf={lcp:0,cls:0,shifts:[],largest:[]};
+  new PerformanceObserver(list=>{for(const e of list.getEntries()){window.__perf.lcp=e.startTime;window.__perf.largest.push({time:e.startTime,tag:e.element?.tagName,class:e.element?.className,text:e.element?.textContent?.slice(0,140)});}}).observe({type:'largest-contentful-paint',buffered:true});
+  new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput){window.__perf.cls+=e.value;window.__perf.shifts.push({time:e.startTime,value:e.value,nodes:e.sources.map(s=>({tag:s.node?.tagName,class:s.node?.className,previous:s.previousRect,current:s.currentRect}))});}}).observe({type:'layout-shift',buffered:true});
+ });
+ const requests=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{let methods=[];try{const p=JSON.parse(r.postData()||'{}');methods=(Array.isArray(p)?p:[p]).map(p=>p.method).filter(Boolean);}catch{}requests.push({url:r.url(),type:r.resourceType(),methods});});
+ const start=Date.now();await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForTimeout(Math.max(0,windowMs-(Date.now()-start)));
+ const metrics=await page.evaluate(()=>({...window.__perf,ready:!!document.querySelector('.home-workspace'),resources:performance.getEntriesByType('resource').map(e=>({name:e.name,encoded:e.encodedBodySize,transfer:e.transferSize,duration:e.duration,initiator:e.initiatorType})),navigation:performance.getEntriesByType('navigation').map(e=>({ttfb:e.responseStart,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd}))}));
+ const initialRequests=requests.length,rpcCalls=requests.reduce((n,r)=>n+r.methods.length,0);
+ const initialJsBytes=metrics.resources.filter(r=>r.name.split('?')[0].endsWith('.js')).reduce((n,r)=>n+r.encoded,0);
+ await page.locator('#how-it-works-details > summary').click();
+ await page.getByRole('link',{name:'Xem hoạt động demo',exact:true}).click();await page.locator('.journey-timeline').waitFor();
+ await page.goBack();await page.locator('.home-workspace').waitFor();
+ results.push({returning,run,windowMs,initialRequests,rpcCalls,initialJsBytes,errors,...metrics,navigationBack:true});
+ fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify({engine:await browser.version(),profile:{viewport:'390x844',cpu:4,rttMs:150,downloadBitsPerSecond:1600000,uploadBitsPerSecond:750000,cache:'disabled; new isolated context per run',server:'local Vite preview; gzip enabled; external requests blocked'},results},null,2));
+ console.log(JSON.stringify({returning,run,lcp:metrics.lcp,cls:metrics.cls,initialJsBytes,initialRequests,rpcCalls}));
+ await context.close();
+}}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

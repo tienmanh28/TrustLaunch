@@ -1,3 +1,4 @@
+import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {DemoResourceLink} from '../../components/ui/DemoResourceLink';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -88,8 +89,8 @@ export const FounderDashboardPage: React.FC = () => {
       );
       addToast({
         type: 'success',
-        title: 'Bằng chứng nghiệm thu đã lưu on-chain',
-        message: `Đã cập nhật proof of delivery cho cột mốc ${proofModalMilestone.order}.`,
+        title: 'Đã lưu bằng chứng mô phỏng',
+        message: `Đã cập nhật bằng chứng cột mốc ${proofModalMilestone.order} trong dữ liệu demo; không gửi lên blockchain.`,
         txHash: res.txHash
       });
       setProofModalMilestone(null);
@@ -108,8 +109,8 @@ export const FounderDashboardPage: React.FC = () => {
         const res = openMilestoneVoting(project.id, confirmAction.milestone.id);
         addToast({
           type: 'success',
-          title: 'Đã mở phiên biểu quyết cộng đồng',
-          message: `Cột mốc #${confirmAction.milestone.order} đã mở cổng thẩm định trong 7 ngày tới.`,
+          title: 'Đã mở biểu quyết mô phỏng',
+          message: `Cột mốc #${confirmAction.milestone.order} đã mở biểu quyết demo trong 7 ngày; không tạo giao dịch Sepolia.`,
           txHash: res.txHash
         });
       } else if (confirmAction.type === 'RELEASE_FUNDS' && confirmAction.milestone) {
@@ -117,16 +118,16 @@ export const FounderDashboardPage: React.FC = () => {
         addUSDC(confirmAction.milestone.amountUSDC);
         addToast({
           type: 'success',
-          title: 'Giải ngân thành công!',
-          message: `Smart contract đã chuyển ${formatUSDC(confirmAction.milestone.amountUSDC)} Mock USDC về ví Founder.`,
+          title: 'Đã ghi nhận giải ngân mô phỏng!',
+          message: `Số dư ví mô phỏng đã tăng ${formatUSDC(confirmAction.milestone.amountUSDC)} Mock USDC. Không chuyển token thật; protocol ghi khoản có thể rút rồi rút bằng thao tác riêng.`,
           txHash: res.txHash
         });
       } else if (confirmAction.type === 'TERMINATE') {
         const res = terminateProject(project.id, 'Founder chủ động chấm dứt do điều chỉnh chiến lược.');
         addToast({
           type: 'warning',
-          title: 'Chiến dịch đã chấm dứt',
-          message: 'Toàn bộ số Mock USDC còn lại trong Escrow đã mở cho người góp vốn rút hoàn tiền.',
+          title: 'Đã chấm dứt chiến dịch mô phỏng',
+          message: 'Demo đã tính khoản hoàn theo vốn còn lại. Người góp vốn nhận bằng thao tác riêng trong dashboard mô phỏng.',
           txHash: res.txHash
         });
       }
@@ -139,13 +140,7 @@ export const FounderDashboardPage: React.FC = () => {
     <div className="tl-page-surface founder-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back button */}
       <div>
-        <Link
-          to={`/projects/${project.id}`}
-          className="tl-action tl-action--inline tl-link tl-link--inline inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Xem giao diện người góp vốn của dự án này</span>
-        </Link>
+        <ContextualBack fallback={`/projects/${project.id}`} label="Dự án demo"/>
       </div>
 
       {/* Header Banner */}
@@ -162,7 +157,7 @@ export const FounderDashboardPage: React.FC = () => {
               {project.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Quản lý lộ trình cột mốc, nộp chứng cứ nghiệm thu, kích hoạt biểu quyết và yêu cầu giải ngân từ Smart Contract Escrow trên Sepolia.
+              Quản lý cột mốc và thử nộp bằng chứng, biểu quyết, giải ngân trong trình duyệt. Đây là mô phỏng legacy; không phản ánh trạng thái hiện tại của protocol Sepolia.
             </p>
           </div>
 
@@ -185,21 +180,21 @@ export const FounderDashboardPage: React.FC = () => {
           <div>
             <span className="text-xs text-slate-400 block">Tổng vốn đã huy động:</span>
             <span className="font-sans tabular-nums text-xl font-bold text-slate-900 dark:text-slate-100">
-              {formatUSDC(project.totalRaisedUSDC)} USDC
+              {formatUSDC(project.totalRaisedUSDC)} Mock USDC
             </span>
           </div>
 
           <div>
-            <span className="text-xs text-slate-400 block">Đã giải ngân về ví:</span>
+            <span className="text-xs text-slate-400 block">Đã giải ngân mô phỏng:</span>
             <span className="font-sans tabular-nums text-xl font-bold text-emerald-600">
-              {formatUSDC(project.totalReleasedUSDC)} USDC
+              {formatUSDC(project.totalReleasedUSDC)} Mock USDC
             </span>
           </div>
 
           <div>
             <span className="text-xs text-slate-400 block">Còn khóa trong Escrow:</span>
             <span className="font-sans tabular-nums text-xl font-bold text-teal-700 dark:text-teal-300">
-              {formatUSDC(project.escrowBalanceUSDC)} USDC
+              {formatUSDC(project.escrowBalanceUSDC)} Mock USDC
             </span>
           </div>
 
@@ -260,7 +255,7 @@ export const FounderDashboardPage: React.FC = () => {
                     <span>Hạn: {ms.deadline}</span>
                     <span>·</span>
                     <strong className="text-teal-700 dark:text-teal-400 text-sm">
-                      {formatUSDC(ms.amountUSDC)} USDC ({ms.releasePercentage}%)
+                      {formatUSDC(ms.amountUSDC)} Mock USDC ({ms.releasePercentage}%)
                     </strong>
                   </div>
                 </div>
@@ -307,15 +302,15 @@ export const FounderDashboardPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                   <div className="text-xs text-slate-500">
                     {isReleased && (
-                      <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                      <span className="tl-status-success font-semibold flex items-center gap-1">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Đã giải ngân {formatUSDC(ms.amountUSDC)} Mock USDC thành công vào ví Founder</span>
+                        <span>Đã ghi nhận giải ngân mô phỏng {formatUSDC(ms.amountUSDC)} Mock USDC</span>
                       </span>
                     )}
                     {ms.status === 'VOTING' && (
-                      <span className="text-amber-600 font-semibold flex items-center gap-1">
+                      <span className="tl-status-warning font-semibold flex items-center gap-1">
                         <Clock className="w-4 h-4" />
-                        <span>Đang trong thời gian cộng đồng bỏ phiếu thẩm định (7 ngày)</span>
+                        <span>Đang biểu quyết mô phỏng (7 ngày)</span>
                       </span>
                     )}
                   </div>
@@ -353,7 +348,7 @@ export const FounderDashboardPage: React.FC = () => {
                         onClick={() => setConfirmAction({ type: 'RELEASE_FUNDS', milestone: ms })}
                         leftIcon={<Coins className="w-3.5 h-3.5" />}
                        className="tl-action tl-action--primary">
-                        Yêu cầu giải ngân ({formatUSDC(ms.amountUSDC)} USDC)
+                        Yêu cầu giải ngân ({formatUSDC(ms.amountUSDC)} Mock USDC)
                       </Button>
                     )}
                   </div>
@@ -378,7 +373,7 @@ export const FounderDashboardPage: React.FC = () => {
                 Hủy
               </Button>
               <Button variant="primary" size="sm" onClick={handleSaveProof} isLoading={isProcessing} className="tl-action tl-action--primary">
-                Lưu & Ký bằng chứng
+                Lưu bằng chứng mô phỏng
               </Button>
             </>
           }
@@ -464,35 +459,35 @@ export const FounderDashboardPage: React.FC = () => {
           isDestructive={confirmAction.type === 'TERMINATE'}
           title={
             confirmAction.type === 'OPEN_VOTING'
-              ? `Mở phiên biểu quyết Cột mốc #${confirmAction.milestone?.order}`
+              ? `Mở biểu quyết mô phỏng Cột mốc #${confirmAction.milestone?.order}`
               : confirmAction.type === 'RELEASE_FUNDS'
-              ? `Yêu cầu giải ngân ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC`
-              : 'Chấm dứt chiến dịch gọi vốn (Emergency Terminate)'
+              ? `Giải ngân mô phỏng ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC`
+              : 'Chấm dứt chiến dịch mô phỏng'
           }
           consequences={
             confirmAction.type === 'OPEN_VOTING'
               ? [
-                  'Trạng thái cột mốc sẽ chuyển sang "Đang biểu quyết" (VOTING) trong 7 ngày tới.',
-                  'Tất cả các ví đã đóng góp sẽ nhận được quyền biểu quyết tương ứng với số Mock USDC đã góp.',
-                  'Trong thời gian này, bằng chứng nghiệm thu không thể bị sửa đổi trái phép on-chain.'
+                  'Cột mốc demo chuyển sang "Đang biểu quyết" (VOTING) trong 7 ngày.',
+                  'Trọng số biểu quyết demo dựa trên Mock USDC đã góp; đây không phải quyền Reviewer của protocol.',
+                  'Dữ liệu chỉ cập nhật trong trình duyệt; không có bằng chứng bất biến on-chain.'
                 ]
               : confirmAction.type === 'RELEASE_FUNDS'
               ? [
-                  `Hợp đồng ký quỹ Escrow sẽ chuyển chính xác ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC vào ví Founder (${truncateAddress(wallet.address, 6, 4)}).`,
-                  'Trạng thái cột mốc chuyển thành "Đã giải ngân" (RELEASED) vĩnh viễn.',
-                  'Khoản giải ngân này không thể bị thu hồi sau khi đã ký.'
+                  `Demo tăng số dư ví mô phỏng (${truncateAddress(wallet.address, 6, 4)}) thêm ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC; không chuyển token thật.`,
+                  'Cột mốc demo chuyển thành "Đã giải ngân" (RELEASED).',
+                  'Protocol Sepolia ghi khoản có thể rút; người tạo cần rút bằng giao dịch riêng. Demo không thực hiện quy trình đó.'
                 ]
               : [
-                  'Toàn bộ hoạt động gọi vốn và các cột mốc chưa hoàn thành sẽ bị dừng vĩnh viễn.',
-                  `Toàn bộ số tiền ${formatUSDC(project.escrowBalanceUSDC)} Mock USDC còn lại trong Escrow sẽ được phân bổ cho những người góp vốn rút hoàn tiền.`,
-                  'Hành động này KHÔNG THỂ đảo ngược sau khi ký xác nhận trên Sepolia Testnet.'
+                  'Trạng thái dự án demo chuyển sang "Đã chấm dứt"; không có giao dịch blockchain.',
+                  `Demo tính khoản hoàn từ ${formatUSDC(project.escrowBalanceUSDC)} Mock USDC còn lại theo đóng góp. Không bảo đảm hoàn đủ vốn; nhận hoàn bằng thao tác riêng.`,
+                  'Dashboard mô phỏng không có thao tác đảo ngược chấm dứt; không yêu cầu chữ ký ví thật.'
                 ]
           }
           confirmLabel={
             confirmAction.type === 'OPEN_VOTING'
-              ? 'Xác nhận mở biểu quyết'
+              ? 'Xác nhận mở biểu quyết mô phỏng'
               : confirmAction.type === 'RELEASE_FUNDS'
-              ? 'Xác nhận giải ngân về ví'
+              ? 'Xác nhận giải ngân mô phỏng'
               : 'Tôi hiểu và xác nhận chấm dứt dự án'
           }
         />
