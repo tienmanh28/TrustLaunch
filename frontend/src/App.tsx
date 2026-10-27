@@ -11,7 +11,8 @@ export default function App() {
     <AppErrorBoundary><ToastProvider>
       <WalletProvider>
         <ProjectProvider>
-          <RouterProvider router={router} />
+          {/* Keep route context synchronous with lazy pages and header interactions. */}
+          <RouterProvider router={router} useTransitions={false} />
         </ProjectProvider>
       </WalletProvider>
     </ToastProvider></AppErrorBoundary>
