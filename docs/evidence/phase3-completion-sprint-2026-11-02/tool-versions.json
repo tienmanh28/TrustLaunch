@@ -1,0 +1,8 @@
+{
+  "node": "v24.19.0",
+  "bun": "1.4.2",
+  "python": "Python 3.14.4",
+  "forge": "forge Version: 1.8.4\nCommit SHA: 50af4efe189dc64bad2b75ed6990b835de66c4ae\nBuild Timestamp: 2026-10-01T14:08:28.191932892Z (1790863708)\nBuild Profile: dist",
+  "solc": "solc, the solidity compiler commandline interface\nVersion: 0.8.30+commit.73712a01.Linux.g++",
+  "playwright": "Version 1.64.0"
+}

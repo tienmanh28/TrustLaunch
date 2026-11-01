@@ -1,0 +1,49 @@
+[
+  {
+    "name": "forge-1.8.4-version",
+    "argv": [
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-sprint-20261102/.verification/pinned-tools/forge",
+      "--version"
+    ],
+    "cwd": "contracts",
+    "exitCode": 0,
+    "seconds": 0.007,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-version.txt"
+  },
+  {
+    "name": "forge-1.8.4-fmt",
+    "argv": [
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-sprint-20261102/.verification/pinned-tools/forge",
+      "fmt",
+      "--check"
+    ],
+    "cwd": "contracts",
+    "exitCode": 0,
+    "seconds": 0.018,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-fmt.txt"
+  },
+  {
+    "name": "forge-1.8.4-build",
+    "argv": [
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-sprint-20261102/.verification/pinned-tools/forge",
+      "build"
+    ],
+    "cwd": "contracts",
+    "exitCode": 0,
+    "seconds": 4.567,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-build.txt"
+  },
+  {
+    "name": "forge-1.8.4-test",
+    "argv": [
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase3-completion-sprint-20261102/.verification/pinned-tools/forge",
+      "test",
+      "--fuzz-seed",
+      "0x20261102"
+    ],
+    "cwd": "contracts",
+    "exitCode": 0,
+    "seconds": 13.977,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-test.txt"
+  }
+]

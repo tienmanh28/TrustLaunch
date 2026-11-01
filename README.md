@@ -4,7 +4,9 @@ An educational EVM application for funding projects through reviewed milestones,
 
 [Hosted demo](https://trustlaunch.pages.dev) · [Engineering documentation](./docs/README.md) · [Tiếng Việt](./README.vi.md)
 
-**Status — 2026-10-11:** Phase 3 reviewer staking and coordination are implemented locally, with recorded Sepolia acceptance evidence. Final Phase 3 live acceptance remains **pending**. The documented D2-M checkpoint has attempt #2 accepted; its timeout has not been executed. The hosted frontend and latest local work may be different revisions. This is a testnet portfolio project, not audited financial software or a mainnet service.
+**Status — 2026-11-02:** Original Phase 3 acceptance remains **PARTIAL**: G1 independent execution provenance and original G7 are **BLOCKED**; G2–G6 retain their accepted PASS scopes. The exact V2 preview and disclosed exceptions have **Owner-approved revised-scope acceptance**, without turning original G1 into PASS. Current isolated contract/frontend/indexer/browser validation passes. See the [closure report](./docs/PHASE3_CLOSURE_2026-11-02.vi.md), [evidence index](./docs/PHASE3_EVIDENCE_INDEX.json) and [portfolio scope](./docs/PORTFOLIO_RELEASE_V1_0_READINESS.vi.md). Phase 4 remains separate and PARTIAL at seal 86. This is a testnet portfolio project, not audited financial software or a mainnet service.
+
+**Historical checkpoint — 2026-10-11:** Phase 3 reviewer staking and coordination were implemented locally, with recorded Sepolia evidence. That checkpoint described attempt #2 as accepted before its timeout execution. Later evidence and the current closure above supersede that pending status. Hosted and local revisions may differ.
 
 ## Why milestone funding?
 
@@ -20,7 +22,7 @@ Contributors can fund explicit delivery stages rather than rely only on an up-fr
 - **Wallet UX:** separate Demo and Sepolia modes, network checks, simulation, receipt tracking and fresh chain reads.
 - **Engineering checks:** Foundry unit/fuzz/invariant tests, frontend/indexer tests, browser acceptance evidence and GitHub Actions CI.
 
-These claims are supported by local source and dated evidence. Some current work is uncommitted and not yet available on GitHub; see the [latest preparation checkpoint](./docs/PHASE3_WAITING_WINDOW_PREPARATION_2026-10-11.md). Local tests and a successful CI run do not establish final live acceptance.
+These claims are supported by local source and dated evidence. Some current work is uncommitted and not yet available on GitHub; see the [current closure and reproducible checks](./docs/PHASE3_CLOSURE_2026-11-02.vi.md). Local tests and a successful CI run do not establish final original live acceptance or certify another hosted build.
 
 ## Architecture
 

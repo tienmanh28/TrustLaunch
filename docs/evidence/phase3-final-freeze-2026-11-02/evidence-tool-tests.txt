@@ -1,0 +1,14 @@
+test_absent_required_evidence_does_not_produce_a_partial_integrity_pass (test_phase3_evidence.Phase3EvidenceTests.test_absent_required_evidence_does_not_produce_a_partial_integrity_pass) ... ok
+test_archives_are_read_from_the_same_verified_snapshot_not_reopened_paths (test_phase3_evidence.Phase3EvidenceTests.test_archives_are_read_from_the_same_verified_snapshot_not_reopened_paths) ... ok
+test_index_cannot_read_outside_evidence_root (test_phase3_evidence.Phase3EvidenceTests.test_index_cannot_read_outside_evidence_root) ... ok
+test_later_scope_approval_does_not_become_original_acceptance_or_new_authority (test_phase3_evidence.Phase3EvidenceTests.test_later_scope_approval_does_not_become_original_acceptance_or_new_authority) ... ok
+test_modified_or_missing_receipt_bytes_fail_instead_of_reusing_a_pass (test_phase3_evidence.Phase3EvidenceTests.test_modified_or_missing_receipt_bytes_fail_instead_of_reusing_a_pass) ... ok
+test_parity_and_owner_approval_cannot_substitute_for_independent_provenance (test_phase3_evidence.Phase3EvidenceTests.test_parity_and_owner_approval_cannot_substitute_for_independent_provenance) ... ok
+test_preview_rejects_extra_files_even_when_approved_assets_match (test_phase3_evidence.Phase3EvidenceTests.test_preview_rejects_extra_files_even_when_approved_assets_match) ... ok
+test_source_archive_requires_its_exact_manifest_and_rejects_links (test_phase3_evidence.Phase3EvidenceTests.test_source_archive_requires_its_exact_manifest_and_rejects_links) ... ok
+test_truthy_approval_strings_and_unresolved_procedure_gaps_do_not_close_g7 (test_phase3_evidence.Phase3EvidenceTests.test_truthy_approval_strings_and_unresolved_procedure_gaps_do_not_close_g7) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.010s
+
+OK

@@ -1,5 +1,8 @@
 # Phase 3 v1 — frozen acceptance / test matrix
 
+> **Current assessment — 02/11/2026:** original Phase3 **PARTIAL**; original G1/G7 **BLOCKED**; G2–G6 **PASS** in their accepted scopes. Exact Owner-approved OptionB revised scope: **PASS WITH DOCUMENTED DEVIATION**, not original fullPASS. [Current closure and commands](PHASE3_CLOSURE_2026-11-02.vi.md), [machine-readable status](PHASE3_ACCEPTANCE_STATUS.json), [pinned evidence index](PHASE3_EVIDENCE_INDEX.json). Requirement rows below retain their frozen behavior and historical implementation statuses.
+
+
 Ngày 2026-10-05. Baseline Phase2 CLOSED/PASS, Project C PASS, commit `bbecdf2819d6aec0b6c4b5ee9311a34e0b08ee40`, tag `phase2-complete-2026-10-05`. [Normative design](./PHASE3_REVIEWER_SYSTEM_DESIGN.vi.md), [accepted ADR](./adr/ADR_PHASE3_REVIEWER_STAKING_COORDINATOR.vi.md).
 
 **ReviewerStaking U-S01..U-S12 và I01: IMPLEMENTED / TEST PASS (2026-10-05). ReviewCoordinator IMPLEMENTED / LOCAL TESTS PASS; actual tests và coverage limits được map trong [Step 2 report](./PHASE3_REVIEWCOORDINATOR_IMPLEMENTATION.vi.md). SEP acceptance vẫn PLANNED / NOT RUN.** Matrix gốc là frozen requirements; evidence implementation Step 1 nằm trong [report](./PHASE3_REVIEWERSTAKING_IMPLEMENTATION.vi.md). Không frontend/deploy/transactions. Fixture MockUSDC6 decimals, M=B100e6, R=P10e6, W48h, C4, review/retry48h, X/V24h; không cooldown. Creator propose -> named wallet accepts, không first-come.
@@ -222,3 +225,23 @@ INFO findings: test coverage/handler replay-oracle improvements and matrix trace
 **PHASE 3 SEPOLIA ACCEPTANCE = NOT STARTED**
 
 **PHASE 3 = IN PROGRESS**
+
+
+## Current closure — 02/11/2026
+
+|Gate|Original acceptance|Current evidence / outstanding requirement|
+|---|---|---|
+|G1|BLOCKED|Fallback5/5, FixtureB15/15, settled/current1 and actual indexer parity PASS retained. Missing authenticated acquisition-linked independent execution/backend/cache/index provenance for range11910840–11934089. No code/test PASS supplies it.|
+|G2|PASS|Actual accepted wallet/session/lifecycle scope and documented limitations retained.|
+|G3|PASS|Accepted accessibility/manual scope retained; local browser regressions PASS, no new global WCAG claim.|
+|G4|PASS|Accepted protocol/economics scope retained; full local contracts/security regression PASS, no immutable deployed code modified.|
+|G5|PASS|Canonical finalized mature-withdrawal/accounting evidence retained, no new withdrawal requested.|
+|G6|PASS|Actual accepted history/reload/isolation retained; indexer correctness tests PASS, no synthetic history relabeled canonical.|
+|G7|BLOCKED|Technical§8.1–§8.6 PASS for exact retained V2 artifact; original§8.7 cannot close while originalG1 remains incomplete.|
+|Original Phase3|PARTIAL|No original fullPASS or waiver inferred.|
+|OptionB revised Phase3/G7 scope|PASS WITH DOCUMENTED DEVIATION|Actual recorded Owner approval binds exact amendment/artifact and disclosed procedure gaps. Original G1 stays OPEN; historical FAIL/STOP/UNKNOWN remain.|
+|PortfolioReleasev1.0 overall|PARTIAL|Approved Phase3 amended slice and local sprint are reviewable; remaining Phase4 evidence/gates and any eventual publication are separate.|
+
+New safe local work: offline integrity/acceptance verifier,8negative/binding fixture tests,CI evidence-tools job,22record/package index verifying477source/79asset bytes. New local validation: checksum-pinnedFoundry1.8.4/solc0.8.30fmt+build+172tests;14fuzz entries×512/invariant256×64;1374frontend,198indexer,32browser+5finalUX; API/backend/static/public-runtime/public-assets/actionlintPASS. These do not replace independent provenance or certify a different hosted artifact.
+
+Later Owner approval is identified from the actual original Phase4 authorization/source, after the prior October27 pending-status records. It accepts revised scope and STOP242/STEP14gasdrift exceptions without retroactive procedural conformity. Reading it issues no authority/permit and makes no Phase4 mutation. Full source/proof bindings and limits are in the closure report/index above.

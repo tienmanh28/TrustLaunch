@@ -1,0 +1,1 @@
+$ tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node ../contracts/script/export-deployment.ts ../contracts/script/preflight-sepolia.ts ../contracts/script/smoke-anvil.ts

@@ -28,3 +28,39 @@ frontend/var/
 # Exact-revision CI outputs and local handoff evidence
 .ci-results/
 .verification/
+
+# Local Python evidence tools and fixture tests.
+__pycache__/
+
+# Curated Phase 3 sprint evidence only; raw diagnostics remain preserved locally.
+/docs/evidence/phase3-completion-sprint-2026-11-02/*
+!/docs/evidence/phase3-completion-sprint-2026-11-02/README.md
+!/docs/evidence/phase3-completion-sprint-2026-11-02/VALIDATION-SUMMARY.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/tool-versions.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/pinned-tool-provisioning.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/contracts-pinned.results.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-version.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-fmt.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-build.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-test.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/static.results.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/lint.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-deployment-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-phase2-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-pinning-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-reviewer-history-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step2-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step5-scripts.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/frontend.results.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/test.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/test-indexer.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/test-reviewer-backend.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/build.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-public-runtime.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/check-public-assets.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.results.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/browser-final-ux-resolved.txt
+!/docs/evidence/phase3-completion-sprint-2026-11-02/browser-dependency-resolution.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/retained-evidence-final-scoped.json
+!/docs/evidence/phase3-completion-sprint-2026-11-02/ISOLATION-RESULT.json

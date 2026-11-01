@@ -1,0 +1,35 @@
+[
+  {
+    "name": "browser-resolved",
+    "argv": [
+      "bun",
+      "run",
+      "test:browser"
+    ],
+    "cwd": "frontend",
+    "exitCode": 0,
+    "seconds": 272.661,
+    "startedUTC": "2026-11-01T17:29:49.388470+00:00",
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.txt",
+    "localLDLibraryPath": ".verification/browser-libs/usr/lib/x86_64-linux-gnu",
+    "externalRPC": "Blocked by browser fixtures"
+  },
+  {
+    "name": "browser-final-ux-resolved",
+    "argv": [
+      "bunx",
+      "--no-install",
+      "playwright",
+      "test",
+      "--config",
+      "final-ux.browser.config.ts"
+    ],
+    "cwd": "frontend",
+    "exitCode": 0,
+    "seconds": 6.131,
+    "startedUTC": "2026-11-01T17:34:22.049983+00:00",
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/browser-final-ux-resolved.txt",
+    "localLDLibraryPath": ".verification/browser-libs/usr/lib/x86_64-linux-gnu",
+    "externalRPC": "Blocked by browser fixtures"
+  }
+]

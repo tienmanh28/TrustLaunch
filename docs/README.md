@@ -5,8 +5,10 @@ This directory contains design documents and dated engineering/acceptance eviden
 ## Start here
 
 - [Project overview](../README.md): scope, architecture, status and local development.
+- [Phase 3 closure — 2026-11-02](./PHASE3_CLOSURE_2026-11-02.vi.md): current original/revised acceptance, validation commands and external blockers.
+- [Portfolio Release v1.0 scope](./PORTFOLIO_RELEASE_V1_0_READINESS.vi.md) and [pinned evidence index](./PHASE3_EVIDENCE_INDEX.json): exact approved artifact, disclosed deviations and integrity verification.
 - [Architecture decisions](./ARCHITECTURE_DECISIONS.vi.md) and [security model](./SECURITY_MODEL.vi.md): engineering rationale and trust boundaries.
-- [Phase 3 checkpoint — 2026-10-11](./PHASE3_WAITING_WINDOW_PREPARATION_2026-10-11.md): final live acceptance remains pending.
+- [Historical Phase 3 checkpoint — 2026-10-11](./PHASE3_WAITING_WINDOW_PREPARATION_2026-10-11.md): dated preparation evidence; use the current closure for later outcomes.
 - [Attempt #2 acceptance verification](./PHASE3_D2M_ATTEMPT2_ACCEPTREVIEW_2026-10-11.md): receipt and collateral/deadline evidence.
 - [Portfolio audit and claim sources](./portfolio/PORTFOLIO_AUDIT_2026-10-11.md): local presentation review, not a published profile update.
 

@@ -1,0 +1,93 @@
+[
+  {
+    "name": "lint",
+    "argv": [
+      "bun",
+      "run",
+      "lint"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:42.671864+00:00",
+    "seconds": 2.116,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/lint.txt"
+  },
+  {
+    "name": "check-deployment-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:deployment-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:44.788185+00:00",
+    "seconds": 0.43,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-deployment-scripts.txt"
+  },
+  {
+    "name": "check-phase2-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:phase2-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:45.218103+00:00",
+    "seconds": 1.53,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-phase2-scripts.txt"
+  },
+  {
+    "name": "check-pinning-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:pinning-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:46.748048+00:00",
+    "seconds": 1.279,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-pinning-scripts.txt"
+  },
+  {
+    "name": "check-reviewer-history-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:reviewer-history-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:48.027675+00:00",
+    "seconds": 1.614,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-reviewer-history-scripts.txt"
+  },
+  {
+    "name": "check-review-step2-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:review-step2-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:49.642885+00:00",
+    "seconds": 1.613,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step2-scripts.txt"
+  },
+  {
+    "name": "check-review-step5-scripts",
+    "argv": [
+      "bun",
+      "run",
+      "check:review-step5-scripts"
+    ],
+    "cwd": "frontend",
+    "startedUTC": "2026-11-01T17:22:51.256643+00:00",
+    "seconds": 1.257,
+    "exitCode": 0,
+    "log": "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step5-scripts.txt"
+  }
+]

@@ -1,0 +1,309 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/DeployProjectRegistry.t.sol:DeployProjectRegistryTest
+[PASS] testRejectsWrongSignerBeforeBroadcast() (gas: 3613572)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.17ms (693.61µs CPU time)
+
+Ran 1 test for test/D2OfflinePreparation.t.sol:D2OfflinePreparationTest
+[PASS] testD2CreationAndHigh1Guards() (gas: 2947469)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.90ms (1.67ms CPU time)
+
+Ran 6 tests for test/ReviewerStaking.security.t.sol:ReviewerStakingSecurityTest
+[PASS] testBindingsAndTimestampOverflow() (gas: 3852)
+[PASS] testMaximumAmountAndAtomicOverflow() (gas: 249203)
+[PASS] testPayoutFailureRollback() (gas: 2223105)
+[PASS] testReentrantTransferPaths() (gas: 813478)
+[PASS] testSafeCallAndExactDeltas() (gas: 620459)
+[PASS] testSuccessfulNoOpOrRevertingDepositCannotCreditPrincipal() (gas: 256342)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 2.51ms (2.82ms CPU time)
+
+Ran 22 tests for test/MilestoneEscrow.t.sol:MilestoneEscrowTest
+[PASS] testApproveFinalizeWithdrawAndRejectDoubleFinalize() (gas: 711388)
+[PASS] testCannotClaimRefundTwice() (gas: 355612)
+[PASS] testContributeActivateAndReadMilestones() (gas: 310086)
+[PASS] testContributionAccountsForActualTokensReceived() (gas: 2512114)
+[PASS] testContributionCannotExceedGoal() (gas: 172865)
+[PASS] testCreatorMissesRetryDeadlineCreatesRefundExit() (gas: 541681)
+[PASS] testCreatorSilenceCreatesRefundExit() (gas: 393376)
+[PASS] testDecisionAndFinalizationRequireSubmittedAndApprovedStates() (gas: 493415)
+[PASS] testEvidenceCannotTargetPendingOrAlreadySubmittedMilestone() (gas: 426024)
+[PASS] testEvidenceRequiresNonzeroCommitmentAndUri() (gas: 329718)
+[PASS] testFaucetHasCooldownAndLifetimeAccounting() (gas: 217049)
+[PASS] testFundingDeadlineBoundary() (gas: 302147)
+[PASS] testFundingFailureCreatesFullRefundExit() (gas: 348919)
+[PASS] testNonContributorCannotClaimRefund() (gas: 273541)
+[PASS] testOnlyCreatorCanSubmitEvidence() (gas: 294366)
+[PASS] testOnlyCreatorCanWithdrawReleasedFunds() (gas: 559473)
+[PASS] testOnlyReviewerCanDecide() (gas: 381220)
+[PASS] testReleasedAllocationCannotBeRefundedAgain() (gas: 899563)
+[PASS] testReviewerSilenceAllowsOneRetryThenRefunds() (gas: 662102)
+[PASS] testSecondExplicitRejectionIsTerminal() (gas: 576282)
+[PASS] testTokenCallbackCannotReenterContribution() (gas: 2715827)
+[PASS] testZeroContributionRevertsWithoutMovingTokens() (gas: 67256)
+Suite result: ok. 22 passed; 0 failed; 0 skipped; finished in 4.76ms (2.92ms CPU time)
+
+Ran 12 tests for test/ProjectRegistry.t.sol:ProjectRegistryTest
+[PASS] testCoordinatorWithWrongTokenRejected() (gas: 248745)
+[PASS] testCreatesDiscoverableIndependentProjects() (gas: 4576890)
+[PASS] testCreationEmitsCanonicalDiscoveryEvent() (gas: 2148917)
+[PASS] testDuplicateCreatorAndSlugRevertsWithoutChangingRegistry() (gas: 2189238)
+[PASS] testInvalidEscrowConfigurationRevertsAtomically() (gas: 147017)
+[PASS] testInvalidIdentityAndMetadataRevert() (gas: 364258)
+[PASS] testLegacyContractReviewerWithoutCoordinatorAPIRetainsActivation() (gas: 2498690)
+[PASS] testLegacyEOAActivationNeedsNoEnrollment() (gas: 2399075)
+[PASS] testOldCoordinatorWithoutProofFailsClosed() (gas: 2464126)
+[PASS] testRejectsZeroFundingToken() (gas: 3867)
+[PASS] testSameSlugBelongsToEachCreatorSeparately() (gas: 4255707)
+[PASS] testUnknownProjectAndOutOfBoundsIndexRevert() (gas: 33232)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 7.25ms (4.04ms CPU time)
+
+Ran 6 tests for test/ReviewCoordinator.reachability.t.sol:ReviewCoordinatorReachabilityTest
+[PASS] testChangedDeadlineRejectsDecisionAndTimeout() (gas: 336680)
+[PASS] testForeignReverseBindingRejected() (gas: 220243)
+[PASS] testForwardRevertRollsBackAllLedgers() (gas: 325841)
+[PASS] testFuzzUnreachableTimeoutState(uint8,uint8,uint8) (runs: 512, μ: 228712, ~: 241257)
+[PASS] testImpossibleForwardPostStateRollsBackCallAndLedgers() (gas: 331665)
+[PASS] testTimeoutForwardRevertRollsBackAllLedgers() (gas: 278444)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 252.85ms (251.63ms CPU time)
+
+Ran 16 tests for test/ReviewerStaking.t.sol:ReviewerStakingTest
+[PASS] testCapacityNoCollateralReuse() (gas: 779794)
+[PASS] testDecisionReleaseAtomic() (gas: 382809)
+[PASS] testDonationsAreSurplus() (gas: 79381)
+[PASS] testEligibilityAfterSlash() (gas: 502264)
+[PASS] testFixedPartialSlashAndRelease() (gas: 663644)
+[PASS] testFuzzCanonicalAttemptIdentity(bytes32,uint256,address) (runs: 512, μ: 583053, ~: 583060)
+[PASS] testFuzzDeposit(uint96) (runs: 512, μ: 154785, ~: 154674)
+[PASS] testFuzzLockReleaseAndSlash(uint96,uint8,bool) (runs: 512, μ: 462427, ~: 420899)
+[PASS] testFuzzWithdrawal(uint96,uint96) (runs: 512, μ: 459013, ~: 465738)
+[PASS] testIndexedSettlementEvents() (gas: 340979)
+[PASS] testSlashCreditPull() (gas: 482791)
+[PASS] testStakeExactAndTopUp() (gas: 270796)
+[PASS] testStakingAuthorityAndUniqueLock() (gas: 370196)
+[PASS] testWithdrawAvailableWithLocks() (gas: 499470)
+[PASS] testWithdrawalBoundary() (gas: 393946)
+[PASS] testWithdrawalReservationClock() (gas: 463393)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 435.00ms (646.89ms CPU time)
+
+Ran 44 tests for test/ReviewCoordinator.t.sol:ReviewCoordinatorTest
+[PASS] testAcceptBoundaryAndExpiryBoundary() (gas: 1184165)
+[PASS] testAcceptanceFirstPreventsWithdrawalOfBond() (gas: 1082845)
+[PASS] testApproveRewardReleaseAndRefund() (gas: 1714059)
+[PASS] testAtomicRegistrationFailureAndActivationRequiresEnrollment() (gas: 3010825)
+[PASS] testCancelReproposeStaleNonceAndWrongCaller() (gas: 954351)
+[PASS] testCanonicalProposalAcceptanceAndSettlementEvents() (gas: 1302358)
+[PASS] testCapacityIsOnlyCheckedAtAcceptance() (gas: 14588237)
+[PASS] testCoordinatorBoundToAnotherRegistryCannotCreate() (gas: 124876)
+[PASS] testCreatorAndForbiddenCandidatesFail() (gas: 188486)
+[PASS] testCrossProjectSlashPendingWithdrawalAndCapacityReuse() (gas: 5987825)
+[PASS] testDecisionAtDeadlineTimeoutAfterDeadline() (gas: 1315306)
+[PASS] testDirectTimeoutThenMissedRetryReconcilesTerminal() (gas: 1622657)
+[PASS] testDirectTimeoutThenRetryDoesNotMutateNewSubmission() (gas: 1519282)
+[PASS] testDuplicateRegistrationAndLiveCloseFail() (gas: 124867)
+[PASS] testEnrollmentAndFundingRemainSeparateFromActivation() (gas: 2646098)
+[PASS] testExpiryReturnsReservationWithoutSlash() (gas: 813399)
+[PASS] testExtremeTimestampFailsClosed() (gas: 52416)
+[PASS] testFundingFailureFullBudgetRefund() (gas: 2611223)
+[PASS] testFuzzAdmissionWindow(uint256) (runs: 512, μ: 1143128, ~: 1143216)
+[PASS] testFuzzDeadlineOrderingHasOneTerminalOutcome(uint8,bool) (runs: 512, μ: 1403700, ~: 1411636)
+[PASS] testInsufficientAvailableWithAnotherLockStillAllowsProposal() (gas: 4404099)
+[PASS] testInsufficientReviewWindow() (gas: 130670)
+[PASS] testInvalidConstructorAndUnknownProject() (gas: 3846)
+[PASS] testInvalidIndexAndUnacceptedAttemptIdsCannotMutateLedgers() (gas: 1381717)
+[PASS] testInvitationIneligibleThenTopUpAndAccept() (gas: 1510847)
+[PASS] testLateDecisionBeforeKeeperFails() (gas: 1310085)
+[PASS] testMinimumTimeEqualityAndSameTimestampAccept() (gas: 1106499)
+[PASS] testNoCancelOrCloseAccepted() (gas: 1117754)
+[PASS] testOldTimeoutReplayCannotMutateAcceptedRetry() (gas: 2420033)
+[PASS] testPolicyHashAndChildBinding() (gas: 26150)
+[PASS] testProposalRequiresCreatorAndEmptySlot() (gas: 548474)
+[PASS] testRawActivationCannotBorrowAnotherEscrowsAcknowledgement() (gas: 2282503)
+[PASS] testRejectRetrySameEvidenceDistinctIdAndSecondReject() (gas: 2360695)
+[PASS] testRejectThenApprovePreservesContributorAllocation() (gas: 2434289)
+[PASS] testSecondAttemptDirectTimeout() (gas: 2507488)
+[PASS] testStaleProposalExpiresAfterDirectTimeout() (gas: 730436)
+[PASS] testThirdPartyCannotAcknowledgeEnrollment() (gas: 2117063)
+[PASS] testTimeoutGatewayFirstExactlyOnce() (gas: 1425994)
+[PASS] testTwoMilestonesSequentialReviewAndExactFullBudget() (gas: 5412120)
+[PASS] testTwoTimeoutsContributorRefundAndSeparateSlashClaim() (gas: 2776631)
+[PASS] testUnsupportedPeriodsCannotEnroll() (gas: 2127966)
+[PASS] testWithdrawalAfterProposalRecheckedAtAcceptance() (gas: 1565261)
+[PASS] testWrongEscrowReviewerCannotEnroll() (gas: 2122580)
+[PASS] testWrongReviewerAndEmptyRationaleFail() (gas: 1112729)
+Suite result: ok. 44 passed; 0 failed; 0 skipped; finished in 436.15ms (446.58ms CPU time)
+
+Ran 3 tests for test/MilestoneEscrow.fuzz.t.sol:MilestoneEscrowFuzzTest
+[PASS] testFuzzFundingDeadlineBoundary(uint32) (runs: 512, μ: 115274, ~: 83981)
+[PASS] testFuzzMultipleContributorsAndAllocationConserveFunds(uint96,uint96,uint96,uint96) (runs: 512, μ: 1361852, ~: 1363530)
+[PASS] testFuzzReviewDeadlineBoundary(uint32) (runs: 512, μ: 388381, ~: 379267)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 436.29ms (1.00s CPU time)
+
+Ran 13 tests for test/ReviewCoordinator.security.t.sol:ReviewCoordinatorSecurityTest
+[PASS] testDonationDoesNotIncreaseBudget() (gas: 326518)
+[PASS] testFalseReturnRegistrationRollsBack() (gas: 287515)
+[PASS] testFuzzBadInboundDelta(uint8) (runs: 512, μ: 320529, ~: 320467)
+[PASS] testFuzzBadOutboundDelta(uint8) (runs: 512, μ: 1987511, ~: 1987488)
+[PASS] testMalformedReturnRegistrationRollsBack() (gas: 292106)
+[PASS] testNoReturnRegistrationSupported() (gas: 316804)
+[PASS] testRefundExactDeltaAndCrossFunctionCallbackProtection() (gas: 881364)
+[PASS] testRefundFailureRestoresProjectCredit() (gas: 581453)
+[PASS] testRegistrationCallbackBlocked() (gas: 442180)
+[PASS] testRevertingBalanceQueryRegistrationRollsBack() (gas: 270819)
+[PASS] testRewardClaimCallbackBlocked() (gas: 2039019)
+[PASS] testRewardPayoutFailureRestoresCredit() (gas: 2066969)
+[PASS] testSuccessfulNoOpAndRevertingTransfersCannotCreateOrConsumeLiabilities() (gas: 2723068)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 434.82ms (441.02ms CPU time)
+
+Ran 45 tests for test/D2MWaitingWindow.t.sol:D2MWaitingWindowTest
+[PASS] testAcceptBoundaryAndExpiryBoundary() (gas: 1184165)
+[PASS] testAcceptanceFirstPreventsWithdrawalOfBond() (gas: 1082845)
+[PASS] testApproveRewardReleaseAndRefund() (gas: 1714037)
+[PASS] testAtomicRegistrationFailureAndActivationRequiresEnrollment() (gas: 3010825)
+[PASS] testCancelReproposeStaleNonceAndWrongCaller() (gas: 954351)
+[PASS] testCanonicalProposalAcceptanceAndSettlementEvents() (gas: 1302358)
+[PASS] testCapacityIsOnlyCheckedAtAcceptance() (gas: 14588237)
+[PASS] testCoordinatorBoundToAnotherRegistryCannotCreate() (gas: 124854)
+[PASS] testCreatorAndForbiddenCandidatesFail() (gas: 188464)
+[PASS] testCrossProjectSlashPendingWithdrawalAndCapacityReuse() (gas: 5987825)
+[PASS] testDecisionAtDeadlineTimeoutAfterDeadline() (gas: 1315306)
+[PASS] testDirectTimeoutThenMissedRetryReconcilesTerminal() (gas: 1622635)
+[PASS] testDirectTimeoutThenRetryDoesNotMutateNewSubmission() (gas: 1519391)
+[PASS] testDuplicateRegistrationAndLiveCloseFail() (gas: 124867)
+[PASS] testEnrollmentAndFundingRemainSeparateFromActivation() (gas: 2646098)
+[PASS] testExpiryReturnsReservationWithoutSlash() (gas: 813377)
+[PASS] testExtremeTimestampFailsClosed() (gas: 52527)
+[PASS] testFundingFailureFullBudgetRefund() (gas: 2611223)
+[PASS] testFuzzAdmissionWindow(uint256) (runs: 512, μ: 1143105, ~: 1143194)
+[PASS] testFuzzDeadlineOrderingHasOneTerminalOutcome(uint8,bool) (runs: 512, μ: 1403761, ~: 1411614)
+[PASS] testInsufficientAvailableWithAnotherLockStillAllowsProposal() (gas: 4404077)
+[PASS] testInsufficientReviewWindow() (gas: 130780)
+[PASS] testInvalidConstructorAndUnknownProject() (gas: 3846)
+[PASS] testInvalidIndexAndUnacceptedAttemptIdsCannotMutateLedgers() (gas: 1381717)
+[PASS] testInvitationIneligibleThenTopUpAndAccept() (gas: 1510847)
+[PASS] testLateDecisionBeforeKeeperFails() (gas: 1310063)
+[PASS] testMinimumTimeEqualityAndSameTimestampAccept() (gas: 1106499)
+[PASS] testNoCancelOrCloseAccepted() (gas: 1117732)
+[PASS] testOldTimeoutReplayCannotMutateAcceptedRetry() (gas: 2420011)
+[PASS] testPolicyHashAndChildBinding() (gas: 26150)
+[PASS] testProposalRequiresCreatorAndEmptySlot() (gas: 548563)
+[PASS] testRawActivationCannotBorrowAnotherEscrowsAcknowledgement() (gas: 2282503)
+[PASS] testRejectRetrySameEvidenceDistinctIdAndSecondReject() (gas: 2360695)
+[PASS] testRejectThenApprovePreservesContributorAllocation() (gas: 2434296)
+[PASS] testSecondAttemptDirectTimeout() (gas: 2507517)
+[PASS] testStaleProposalExpiresAfterDirectTimeout() (gas: 730436)
+[PASS] testThirdPartyCannotAcknowledgeEnrollment() (gas: 2117041)
+[PASS] testTimeoutGatewayFirstExactlyOnce() (gas: 1425994)
+[PASS] testTwoMilestonesSequentialReviewAndExactFullBudget() (gas: 5412120)
+[PASS] testTwoTimeoutsContributorRefundAndSeparateSlashClaim() (gas: 2776660)
+[PASS] testTwoTimeoutsTopUpStrictBoundaryAndSingleSettlement() (gas: 2807006)
+[PASS] testUnsupportedPeriodsCannotEnroll() (gas: 2127966)
+[PASS] testWithdrawalAfterProposalRecheckedAtAcceptance() (gas: 1565261)
+[PASS] testWrongEscrowReviewerCannotEnroll() (gas: 2122558)
+[PASS] testWrongReviewerAndEmptyRationaleFail() (gas: 1112729)
+Suite result: ok. 45 passed; 0 failed; 0 skipped; finished in 437.06ms (768.10ms CPU time)
+
+Ran 1 test for test/invariant/MilestoneEscrow.invariant.t.sol:MilestoneEscrowInvariantTest
+[PASS]
+MilestoneEscrowInvariantTest invariants:
+[PASS] invariantConservationOfFundingAsset
+[PASS] invariantRefundRightsAreFullyBacked
+[PASS] invariantReleaseRightsAreFullyBacked
+[PASS] invariantReleasedAndRefundableNeverExceedContributions
+ MilestoneEscrowInvariantTest invariants (runs: 256, calls: 16384, reverts: 0)
+
+╭---------------+-----------------+-------+---------+----------╮
+| Contract      | Selector        | Calls | Reverts | Discards |
++==============================================================+
+| EscrowHandler | activate        | 1466  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | advanceTime     | 1510  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | approve         | 1471  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | claim           | 1434  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | contribute      | 1552  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | finalize        | 1479  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | fundingRefund   | 1488  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | processTimeout  | 1493  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | reject          | 1492  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | submit          | 1549  | 0       | 0        |
+|---------------+-----------------+-------+---------+----------|
+| EscrowHandler | withdrawCreator | 1450  | 0       | 0        |
+╰---------------+-----------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.26s (2.26s CPU time)
+
+Ran 1 test for test/invariant/ReviewCoordinator.invariant.t.sol:ReviewCoordinatorInvariantTest
+[PASS] invariantRewardConservationConsentAndLocks() (runs: 256, calls: 16384, reverts: 0)
+
+╭--------------------+-------------------+-------+---------+----------╮
+| Contract           | Selector          | Calls | Reverts | Discards |
++=====================================================================+
+| CoordinatorHandler | accept            | 1017  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | advance           | 983   | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | baseline          | 980   | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | cancel            | 1012  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | claimRefund       | 1021  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | claimReward       | 1037  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | claimSlash        | 1034  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | close             | 1010  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | decide            | 1001  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | deposit           | 980   | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | executeWithdrawal | 1020  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | expire            | 1090  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | propose           | 1092  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | replay            | 1046  | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | timeout           | 999   | 0       | 0        |
+|--------------------+-------------------+-------+---------+----------|
+| CoordinatorHandler | withdrawal        | 1062  | 0       | 0        |
+╰--------------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.39s (12.37s CPU time)
+
+Ran 1 test for test/invariant/ReviewerStaking.invariant.t.sol:ReviewerStakingInvariantTest
+[PASS] invariantStakeConservation() (runs: 256, calls: 16384, reverts: 0)
+
+╭----------------+----------+-------+---------+----------╮
+| Contract       | Selector | Calls | Reverts | Discards |
++========================================================+
+| StakingHandler | advance  | 2079  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | cancel   | 2091  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | claim    | 2010  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | deposit  | 2053  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | lock     | 2013  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | request  | 1979  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | settle   | 2064  | 0       | 0        |
+|----------------+----------+-------+---------+----------|
+| StakingHandler | withdraw | 2095  | 0       | 0        |
+╰----------------+----------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 13.90s (13.89s CPU time)
+
+Ran 14 test suites in 13.90s (31.00s CPU time): 172 tests passed, 0 failed, 0 skipped (172 total tests)
+2026-11-01T17:25:23.321397Z  WARN evm::traces: failed to flush signature cache err=failed to create file "/home/tienm/.foundry/cache/signatures": Read-only file system (os error 30)
