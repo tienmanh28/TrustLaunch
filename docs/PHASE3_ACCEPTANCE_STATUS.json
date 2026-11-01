@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "assessedUTC": "2026-11-01T17:42:00.979415+00:00",
+  "originalPhase3": "PARTIAL",
+  "originalGates": [
+    {
+      "id": "G1",
+      "status": "BLOCKED",
+      "reason": "Authenticated acquisition-bound independent execution/backend/fallback/cache/index provenance remains missing; observed performance/lifecycle/indexer PASS preserved."
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "reason": "Preserved actual previously accepted scope; not newly expanded by local tests."
+    },
+    {
+      "id": "G3",
+      "status": "PASS",
+      "reason": "Preserved actual previously accepted scope; not newly expanded by local tests."
+    },
+    {
+      "id": "G4",
+      "status": "PASS",
+      "reason": "Preserved actual previously accepted scope; not newly expanded by local tests."
+    },
+    {
+      "id": "G5",
+      "status": "PASS",
+      "reason": "Preserved actual previously accepted scope; not newly expanded by local tests."
+    },
+    {
+      "id": "G6",
+      "status": "PASS",
+      "reason": "Preserved actual previously accepted scope; not newly expanded by local tests."
+    },
+    {
+      "id": "G7",
+      "status": "BLOCKED",
+      "reason": "Original section8.7 dependency on full originalG1 remains unsatisfied; original full-scope acceptance not inferred from amended acceptance."
+    }
+  ],
+  "G7Technical_8_1_to_8_6": "PASS",
+  "revisedScopePhase3": "PASS WITH DOCUMENTED DEVIATION",
+  "revisedScopeBasis": {
+    "amendment": "P3-OPTION-B-20261027-v1",
+    "sha256": "a6579d798ead94075815f0452abeaee7a02ed9d8358fd2a8fbd74fed4eac62b3",
+    "actualApprovalSourceReferencedByIndex": true,
+    "approvalFirstRecordedUTC": "2026-10-27T21:16:29.000Z",
+    "exactPreviewManifestSHA256": "523b9dfeaeb43100adf5a80030aabdbfa4936817cfaacca4fca8650598a9b40a",
+    "exactPreviewZipSHA256": "944a57d3d661ffea24299ca273c2adcd4d78cdc825c4170ddf507557663df254",
+    "remainingOriginalG1Obligation": "OPEN_NOT_WAIVED",
+    "historicalProcedureGaps": "RETAINED_ACCEPTED_ONLY_AS_DISCLOSED_SCOPE_EXCEPTIONS",
+    "noRetroactiveConformanceOrFreshApproval": true
+  },
+  "sprintSourceLocalValidation": "PASS",
+  "sprintSourceHostedOrOwnerAccepted": "NOT_CLAIMED_SEPARATE_FROM_ARCHIVED_V2",
+  "portfolioReleaseV1Overall": "PARTIAL",
+  "portfolioReason": "Exact approved amended Phase3-only scope is reviewable now with explicit originalG1/G7 and historical procedure limitations. Overall/final publication is not claimed. Phase4 remains separate PARTIAL at seal86; no new Phase4 gate is imposed on a Phase3-only portfolio scope.",
+  "criticalSafetyAndAuthenticityWaived": false,
+  "newAuthorityPermitsOrBroadcast": false,
+  "portfolioPhase3OnlyCandidate": "READY_FOR_REVIEW_WITH_DOCUMENTED_DEVIATIONS"
+}

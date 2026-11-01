@@ -1,0 +1,23 @@
+{
+  "status": "PASS_PHASE4_SEAL86_AND_ALL_EXECUTION_FILES_UNCHANGED",
+  "checkedUTC": "2026-11-01T17:59:29.968106+00:00",
+  "phase4CanonicalSeal": 86,
+  "phase4ExecutionFilesVerifiedUnchanged": 3266,
+  "phase4HEADAndGitStatusUnchanged": true,
+  "rootTrackedDiffUnchanged": true,
+  "criticalHashes": {
+    ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/execution/CHECKPOINT.latest.json": "1ebd420b9d5e60a07cd7669b5f1b0586e968ec92d1166d90546bd3e27a42af00",
+    ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/execution/AUTHORIZATION.latest.json": "7dafafcf05ceced48269503d2e379441ae539e9f241d6a57ad57a9a8170c7bcf",
+    ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/execution/GATEWAY-AUTHORIZATION.latest.json": "053e9978e64ee3f2ed836a43499662cf2783a2d322647d8a1cc4e1054481e97c",
+    ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/execution/GAS-LEDGER.json": "e341252a961f8c4ed7a803d17b95e555b313a587ca72fbd52fbf4eefa560c461",
+    ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/execution/SIGNING-EVENTS.jsonl": "87a1ba166ab5f9e021d79af8bac220b094812d0084f9a4c7e980f6c2e0652e4e"
+  },
+  "writeScope": "Only phase3-completion-sprint-20261102 worktree",
+  "phase4FilesModified": 0,
+  "smartContractFilesModified": 0,
+  "applicationRuntimeFilesModified": 0,
+  "newChainRpc": 0,
+  "newSignatures": 0,
+  "newBroadcasts": 0,
+  "commitsPushesMerges": 0
+}

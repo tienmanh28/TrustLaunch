@@ -1,0 +1,1 @@
+$ tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts scripts/serve-pinning.ts scripts/audit-sepolia-portfolio-read.ts scripts/prepare-project-c-sepolia.ts scripts/finalize-project-c-preflight.ts scripts/verify-project-c-sepolia.ts

@@ -1,0 +1,291 @@
+{
+  "status": "FROZEN_UNCOMMITTED_OWNER_REVIEW_ONLY",
+  "createdUTC": "2026-11-01T18:02:40.133671+00:00",
+  "worktree": ".worktrees/phase3-completion-sprint-20261102",
+  "baseCommit": "1193d5c7962b307117cb49e211eac52fc8051755",
+  "recommendedCommitMessage": "[CF-Pages-Skip] chore(phase3): freeze revised-scope evidence and review checks",
+  "recommendedBranch": "review/phase3-revised-scope-freeze-20261102",
+  "commitPathCount": 54,
+  "commitPaths": [
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    "README.md",
+    "README.vi.md",
+    "docs/PHASE3_ACCEPTANCE_MATRIX.vi.md",
+    "docs/PHASE3_ACCEPTANCE_STATUS.json",
+    "docs/PHASE3_CLOSURE_2026-11-02.vi.md",
+    "docs/PHASE3_EVIDENCE_INDEX.json",
+    "docs/PORTFOLIO_RELEASE_V1_0_READINESS.vi.md",
+    "docs/README.md",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/ISOLATION-RESULT.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/README.md",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/VALIDATION-SUMMARY.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-dependency-resolution.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-final-ux-resolved.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.results.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/build.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-deployment-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-phase2-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-pinning-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-public-assets.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-public-runtime.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step2-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step5-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-reviewer-history-scripts.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/contracts-pinned.results.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-build.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-fmt.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-test.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-version.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/frontend.results.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/lint.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/pinned-tool-provisioning.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/retained-evidence-final-scoped.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/static.results.json",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test-indexer.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test-reviewer-backend.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test.txt",
+    "docs/evidence/phase3-completion-sprint-2026-11-02/tool-versions.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/CHECKS.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/COMMIT-PLAN.vi.md",
+    "docs/evidence/phase3-final-freeze-2026-11-02/FROZEN-FILES.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/ISOLATION.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/PR-SUMMARY.md",
+    "docs/evidence/phase3-final-freeze-2026-11-02/RETAINED-EVIDENCE.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/REVIEW.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/SECRET-SCAN.json",
+    "docs/evidence/phase3-final-freeze-2026-11-02/actionlint.txt",
+    "docs/evidence/phase3-final-freeze-2026-11-02/diff-check.txt",
+    "docs/evidence/phase3-final-freeze-2026-11-02/evidence-tool-tests.txt",
+    "docs/evidence/phase3-final-freeze-2026-11-02/retained-evidence.txt",
+    "scripts/tests/test_phase3_evidence.py",
+    "scripts/verify_phase3_evidence.py"
+  ],
+  "files": {
+    ".github/workflows/ci.yml": {
+      "bytes": 2872,
+      "sha256": "7b8997b46ce38b59033d08ee2f3e49d0226e5b9154844a6d9199d7ad96e6e9ad"
+    },
+    ".gitignore": {
+      "bytes": 3007,
+      "sha256": "aa32a2b446ef3ef4a7331100ab2745340bcaf0c5d520c5d7e8da9f4c5969524b"
+    },
+    "README.md": {
+      "bytes": 8004,
+      "sha256": "5a6f4e46f2fe0371bacfdd316311921066f4f9ba1ef38e4f640870b587587ed5"
+    },
+    "README.vi.md": {
+      "bytes": 17602,
+      "sha256": "f30f147ff4a000c9702cf6119468e9f28ced8c84e355461e3cf75c3b83e37961"
+    },
+    "docs/PHASE3_ACCEPTANCE_MATRIX.vi.md": {
+      "bytes": 40361,
+      "sha256": "7b33ba33c1957476f3649e3aa0b3aff84208f89828add980753bc2dded973abb"
+    },
+    "docs/PHASE3_ACCEPTANCE_STATUS.json": {
+      "bytes": 2740,
+      "sha256": "4c5c93a4c5bc327ce7b1a66e2bf9f7e17817dfce596aa48f11d2bcfd1044fb2e"
+    },
+    "docs/PHASE3_CLOSURE_2026-11-02.vi.md": {
+      "bytes": 17269,
+      "sha256": "af7485eea0fdb06b6b4351208e47cb47a49a9658cb2cef1be3535df2d2dac4ec"
+    },
+    "docs/PHASE3_EVIDENCE_INDEX.json": {
+      "bytes": 6118,
+      "sha256": "ca455d5fb3ca3b31bad7c53f15dc5a3f5f3c97f264da68e8e08be30bee5d8bda"
+    },
+    "docs/PORTFOLIO_RELEASE_V1_0_READINESS.vi.md": {
+      "bytes": 2744,
+      "sha256": "af0e9150fd0f3d63e972bd7bcd98cc0e89e0d8479380adce22385768b9a4a71c"
+    },
+    "docs/README.md": {
+      "bytes": 4997,
+      "sha256": "a3c97adeb700b766aa2c61b7a5bc586f778669f40af3dcbe6860b6f6516ccf89"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/ISOLATION-RESULT.json": {
+      "bytes": 693,
+      "sha256": "80fcd7bc296e30e141f7aecea933995d3495834bc4caef55ef40bcc81a3d6b1f"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/README.md": {
+      "bytes": 1554,
+      "sha256": "d30b48d278b90a74091be60a05f36f17117d45e5f24702cf0cd716567f76b786"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/VALIDATION-SUMMARY.json": {
+      "bytes": 11348,
+      "sha256": "3f140819d5d90fedab4722f81e63cdd48c3715430727d5ebd675ca457b044bde"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-dependency-resolution.json": {
+      "bytes": 780,
+      "sha256": "9ca3a1586279c87f0b81bc4e7af3078f7a1398cd9929aac33d04bb14ffb7c001"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-final-ux-resolved.txt": {
+      "bytes": 1200,
+      "sha256": "58615c48538b4617e5ed21a6990a1509b2f47d79665f1f3cfd412db35f340090"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.results.json": {
+      "bytes": 983,
+      "sha256": "aae0350fd0aaef1fd9a005e2471107367a667043650d48150f8e63a97ddfcc3b"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/browser-resolved.txt": {
+      "bytes": 4203,
+      "sha256": "c8c958c3393ce040063f843c53147ced103f222e9902c6facd84927904b05288"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/build.txt": {
+      "bytes": 7028,
+      "sha256": "06c1c75b156e56af9748e41d89a44b40dde27fec8f6fc22dbef72376fbd758cd"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-deployment-scripts.txt": {
+      "bytes": 219,
+      "sha256": "d4b4576e980b4cbc296d918c8b62e76213009f3fa162cd480bf2a737512c08c6"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-phase2-scripts.txt": {
+      "bytes": 964,
+      "sha256": "0f950f47516bc477bb6a8d42689fc131ddb2e36a9f726c1fc9d890b7445a2d14"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-pinning-scripts.txt": {
+      "bytes": 310,
+      "sha256": "2963d951f5d4c87bcb2a023824b3ca0e89c2ca6d786217f1e38d992fd3728f75"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-public-assets.txt": {
+      "bytes": 112,
+      "sha256": "2b6e15b308a260b85b0c0abc21b7c17b87047af8c80c50e7c9ecabffe44f6fb9"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-public-runtime.txt": {
+      "bytes": 300,
+      "sha256": "d1cd2cba15c210b677a640f6c1f2d088d1e85e6f345582c60157572ab3328de7"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step2-scripts.txt": {
+      "bytes": 138,
+      "sha256": "7de68bbdf6862824997288c8e8c54024432c08c8f4a1fe9fa30b6b43ae9d25f4"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-review-step5-scripts.txt": {
+      "bytes": 138,
+      "sha256": "78c6d7c4c8881e08bfb592efa0cea986e84abac81eafaa02e6c7bff63934f310"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/check-reviewer-history-scripts.txt": {
+      "bytes": 276,
+      "sha256": "540fbe9b7d059e244a82d4579da115f007b74d4e69553217458ecb98d70b8874"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/contracts-pinned.results.json": {
+      "bytes": 1457,
+      "sha256": "50f9a7e9268323e5ae2839290b77e6a59a82ca2150cd4556082211ad39be244b"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-build.txt": {
+      "bytes": 21155,
+      "sha256": "bd4d48079868e0be22155311cbb5cb6ca7b946be698bea466647f98b17c86d41"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-fmt.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-test.txt": {
+      "bytes": 19718,
+      "sha256": "c7311abb115d680216a22574de210ee08a7064e6752056254014fe69af66cd6d"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/forge-1.8.4-version.txt": {
+      "bytes": 155,
+      "sha256": "8241ab306541ac8339965f8e0f94f131a288f2a0f05c3587a8a84288459c7358"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/frontend.results.json": {
+      "bytes": 2189,
+      "sha256": "6842e79f680c07c45fb97dff422c4ec9477e32cd0d3d748975baaab51c57a3b4"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/lint.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/pinned-tool-provisioning.json": {
+      "bytes": 656,
+      "sha256": "0cf80f3658401c9becc679220f5a4f22f6b2315aa666ddbf9177490334dff018"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/retained-evidence-final-scoped.json": {
+      "bytes": 1333,
+      "sha256": "1377f1ce1d48a9e3f4aaf170969dd0153530c024905f9ab067cc982e662b541d"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/static.results.json": {
+      "bytes": 2323,
+      "sha256": "1e4d193bf47ae473407b3180508111b497a85c761126d9d931bc905e29e36e3c"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test-indexer.txt": {
+      "bytes": 14633,
+      "sha256": "802e9ff80daeb3cf2129bbff07371c3d12e888b7c28e20f09b28e52a54615359"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test-reviewer-backend.txt": {
+      "bytes": 247,
+      "sha256": "cac1a9b76980163732f388abb12818e8fdbf4e0949db25a0780396f4705f7c32"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/test.txt": {
+      "bytes": 1533,
+      "sha256": "46a66c8ffca1c1e88070f1f907769ac29b7f3aa9092bf9acb19c7fac6d163f65"
+    },
+    "docs/evidence/phase3-completion-sprint-2026-11-02/tool-versions.json": {
+      "bytes": 384,
+      "sha256": "5675ffd4a020bb976134271effdbf670880c8f1229b4858abdd840c5557846a5"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/CHECKS.json": {
+      "bytes": 1706,
+      "sha256": "8871348719fe02faa3ab725694206906ee95c9c7b6ffc89bd5f8ac5f1cd85cb6"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/COMMIT-PLAN.vi.md": {
+      "bytes": 3797,
+      "sha256": "9cc320f3c48bbcbf618f45ec0d9d09d8aef37168c7cf73e9acbb65607c9369de"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/ISOLATION.json": {
+      "bytes": 1516,
+      "sha256": "40de7b1c7ca50eb27fd7af144733e6a05ccc3ce4ffcb81ae84ef367a5d6475b1"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/PR-SUMMARY.md": {
+      "bytes": 1819,
+      "sha256": "aa3a456bbfe65fd2c31b6a7268b598297d6b75e96167a8654ed608f9c14254dd"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/RETAINED-EVIDENCE.json": {
+      "bytes": 1333,
+      "sha256": "1377f1ce1d48a9e3f4aaf170969dd0153530c024905f9ab067cc982e662b541d"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/REVIEW.json": {
+      "bytes": 2824,
+      "sha256": "12036ebd0b9e6ee62c691c33b9db4fd703f3fceff0043101f7338ad921e3ec64"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/SECRET-SCAN.json": {
+      "bytes": 1047,
+      "sha256": "62f33e30509af22d67ed42344dc8b28a407f0177ed9e938460fddb6441899a07"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/actionlint.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/diff-check.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/evidence-tool-tests.txt": {
+      "bytes": 1792,
+      "sha256": "76baadec82085edfd895a0d037c193577482e14703cc3635f75de74254a1c659"
+    },
+    "docs/evidence/phase3-final-freeze-2026-11-02/retained-evidence.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scripts/tests/test_phase3_evidence.py": {
+      "bytes": 9048,
+      "sha256": "d65d534f186db2e8f2f14bb89a1005937d2610f3d47c7084a6c61772ecc1a401"
+    },
+    "scripts/verify_phase3_evidence.py": {
+      "bytes": 9208,
+      "sha256": "ad6709da210cc2e187ab1fe646cf55b354e5ff643263ba60ec5d3d085497305d"
+    }
+  },
+  "selfPath": "docs/evidence/phase3-final-freeze-2026-11-02/FROZEN-FILES.json",
+  "selfHashExcludedToAvoidCycle": true,
+  "originalSprintFilesPreservedUnchanged": 130,
+  "originalLocalDiagnosticsExcludedFromCommit": 101,
+  "contentPolicy": "Only source/docs/CI, curated validation and final-review evidence. No runtime build/dependency binaries, browser traces, Phase4 execution artifacts, private mail bodies or temporary files.",
+  "originalG1": "BLOCKED",
+  "originalG7": "BLOCKED",
+  "originalPhase3": "PARTIAL",
+  "approvedRevisedScope": "PASS WITH DOCUMENTED DEVIATION",
+  "phase4CanonicalSealUnchanged": 86,
+  "stagedFiles": [],
+  "commitPushMergePerformed": false
+}

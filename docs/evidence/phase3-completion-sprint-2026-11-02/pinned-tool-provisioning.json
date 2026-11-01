@@ -1,0 +1,18 @@
+{
+  "checkedUTC": "2026-11-01T17:24:25.977260+00:00",
+  "tools": [
+    {
+      "name": "forge",
+      "status": "PASS_PINNED_CHECKSUM",
+      "sha256": "04a8d7a77bb789cf386f416450cd020a7db5826484ce3609610adb9b04d3d0a3",
+      "url": "https://github.com/foundry-rs/foundry/releases/download/v1.8.4/foundry_v1.8.4_linux_amd64.tar.gz"
+    },
+    {
+      "name": "actionlint",
+      "status": "PASS_PINNED_CHECKSUM",
+      "sha256": "c872d6db8c6bf83a8eaa704fc93999f027d55dffbc63b8a6abdccb47df5f4cd4",
+      "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
+    }
+  ],
+  "hostToolchainChanged": false
+}

@@ -1,0 +1,1 @@
+$ tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts src/indexer/bun-sqlite.d.ts scripts/reviewer-history.ts scripts/reindex-registry.ts scripts/serve-indexer.ts scripts/reviewer-backend-health.ts

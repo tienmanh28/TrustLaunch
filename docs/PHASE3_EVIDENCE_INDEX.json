@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "createdUTC": "2026-11-01T17:32:20.567903+00:00",
+  "status": "RETAINED_EVIDENCE_INDEX_NOT_FINAL_ACCEPTANCE",
+  "evidenceRoot": "Explicit --evidence-root; original workspace containing retained .phase3-final-acceptance records",
+  "files": {
+    "latest-status": {
+      "path": ".phase3-final-acceptance/20261027/FINAL-AUTONOMOUS-STATUS.json",
+      "sha256": "17d3ead6b841f5a4d7c270af57453c79ca327e5d0cd1c57ddf9d668a5c061c5c",
+      "bytes": 5348
+    },
+    "settled-status": {
+      "path": ".phase3-final-acceptance/20261027/settled-current1-closure/CURRENT-STATUS.json",
+      "sha256": "cdd48cf950f6603b54f8c57507bd4f4a381032aef9c84aea547b079d87cd9570",
+      "bytes": 6608
+    },
+    "live-coverage": {
+      "path": ".phase3-final-acceptance/20261027/settled-current1-closure/LIVE-COVERAGE-VERIFIED.json",
+      "sha256": "b0fa492c5e954b9eddf969a5ff25967b32bb7db171b7419125e0303acd5b148e",
+      "bytes": 598820
+    },
+    "indexer-parity": {
+      "path": ".phase3-final-acceptance/20261027/settled-current1-closure/INDEXER-PARITY.result.json",
+      "sha256": "11f54287083ff96bac902f7fa6c2e6a81663ffac8dd5c62432b785e365e5c230",
+      "bytes": 7429
+    },
+    "provenance-gap": {
+      "path": ".phase3-final-acceptance/20261027/settled-current1-closure/RPC-PROVENANCE-GAP.json",
+      "sha256": "524188284f3df568804a676256734f01afd2d6d83282b9c18acf9356bee04625",
+      "bytes": 5761
+    },
+    "provenance-criteria": {
+      "path": ".phase3-final-acceptance/20261025/g1-recovery/upstream-independence-review/acceptance-contract.json",
+      "sha256": "97e76d65e82cbdaf1dcf724685279e41fe16d4f0f749a1c501e26dde26b720f3",
+      "bytes": 4962
+    },
+    "procedure-gaps": {
+      "path": ".phase3-final-acceptance/20261027/autonomous-final-closure/PROCEDURE-GAPS.json",
+      "sha256": "965cce28fd100c1e91924ef2709821129bd88a60fd170be2ed10db119b82fa10",
+      "bytes": 17295
+    },
+    "g7-final-review": {
+      "path": ".phase3-final-acceptance/20261027/g7-owner-acceptance/OWNER-REVIEW.vi.md",
+      "sha256": "5d7e83829420b524cbb780571d3b7d4f8f39aa70d95315f537f8da30096b25ba",
+      "bytes": 5683
+    },
+    "g7-review-context": {
+      "path": ".phase3-final-acceptance/20261027/g7-owner-acceptance/REVIEW-CONTEXT.json",
+      "sha256": "81749d70ce60cf8393c7b0e9ec465027e549f56e9a3ecb7a9ecd22eba0003cd6",
+      "bytes": 4498
+    },
+    "g7-handoff": {
+      "path": ".phase3-final-acceptance/20261025/completion-prioritization/g7/offline-handoff-result.json",
+      "sha256": "caa6ad9d4ef53521629c09e21a5771e88bebd9dbd4e5ed01ac9692ffe4bf6c03",
+      "bytes": 7576
+    },
+    "g7-manifest": {
+      "path": ".phase3-final-acceptance/20261018/final-two-gates/g7/artifact/RELEASE-MANIFEST.json",
+      "sha256": "523b9dfeaeb43100adf5a80030aabdbfa4936817cfaacca4fca8650598a9b40a",
+      "bytes": 94318
+    },
+    "g7-preview": {
+      "path": ".phase3-final-acceptance/20261018/final-two-gates/g7/packages/trustlaunch-v2-preview.zip",
+      "sha256": "944a57d3d661ffea24299ca273c2adcd4d78cdc825c4170ddf507557663df254",
+      "bytes": 821125
+    },
+    "g7-source-package": {
+      "path": ".phase3-final-acceptance/20261018/final-two-gates/g7/packages/trustlaunch-v2-source-and-build.tar.gz",
+      "sha256": "0db46b5bec391d6914395d8accf00f29be6650a3bda84db29229c47849dce5a5",
+      "bytes": 1915586
+    },
+    "hosted-assets": {
+      "path": ".phase3-final-acceptance/20261018/g7-hosted-preview/hosted-byte-provenance.json",
+      "sha256": "10df77edad3e21e4932055fa058438652266b1d1d02c2c6e15ddaea9c765e884",
+      "bytes": 49438
+    },
+    "hosted-browser": {
+      "path": ".phase3-final-acceptance/20261018/g7-hosted-preview/browser/hosted-v2-browser-result.json",
+      "sha256": "55444bceb196b53563fb1b32153716b6771c2cbf3c8ff37f58a34e30b646e623",
+      "bytes": 306095
+    },
+    "fallback": {
+      "path": ".phase3-final-acceptance/20261018/g1-fallback-execution/result.json",
+      "sha256": "ffd90432c60bc791f6bebc7655fe7995932cfc4fffafd3a9940c8840844eff31",
+      "bytes": 1391
+    },
+    "fixture-finalized": {
+      "path": ".phase3-final-acceptance/20261026/fixture-b-step4-8-sprint/FIXTURE-B-15-STEP-FINALIZED.json",
+      "sha256": "a3e996c5106eeafbe400bef0b420954ffc202bd7f09804c7ca3d8d4b6ae43a50",
+      "bytes": 14439
+    },
+    "source-feasibility": {
+      "path": ".phase3-final-acceptance/20261027/g1-source-feasibility-addendum/RESULT.json",
+      "sha256": "a955262d820aa3ed9dfe4a9358bc1bb24449f9ad36b6775fdf25428b9699f11f",
+      "bytes": 7669
+    },
+    "revised-amendment": {
+      "path": ".phase3-final-acceptance/20261027/revised-scope-option-b/v1/AMENDMENT.json",
+      "sha256": "a6579d798ead94075815f0452abeaee7a02ed9d8358fd2a8fbd74fed4eac62b3",
+      "bytes": 4867
+    },
+    "revised-owner-source": {
+      "path": ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/execution/OWNER-APPROVAL.source.vi.md",
+      "sha256": "7faa7a155d7e6e979425b39ebfffb34c42714c7996467aab3146cbe61417aaca",
+      "bytes": 2776
+    },
+    "revised-parent-approval": {
+      "path": ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/execution/AUTHORIZATION.actual.json",
+      "sha256": "a74ce0b681eec39a62bd53f9069927dc35fb28ef5b13353abdcb40fff25f5683",
+      "bytes": 1390
+    },
+    "revised-decision-package": {
+      "path": ".worktrees/phase4-completion-20261027/phase4/sepolia-preparation/v2/owner-bound-20261028/DECISION-PACKAGE.json",
+      "sha256": "1219167cfaeb902fd471b5fa304e8bc9bbe2852227f8ec9d39ead3fb8b7ef68b",
+      "bytes": 15751
+    }
+  },
+  "originalRequirementsUnchanged": true,
+  "noOwnerApprovalInferred": true,
+  "noFreshHostedOrRpcClaim": true,
+  "sourceBuildSeparation": "Archived G7 source/preview verified from immutable packages. Sprint main1193d5c7 build is independently tested and not relabeled as that hosted artifact.",
+  "laterScopeApprovalNote": "Read-only reference to actual original Owner approval. Its later exact amendment acceptance supersedes the prior pending-scope report; original G1/G7 stay open. No Phase4 pointer/artifact is changed."
+}

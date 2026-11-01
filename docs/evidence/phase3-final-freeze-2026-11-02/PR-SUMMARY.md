@@ -1,0 +1,9 @@
+Title: Freeze Phase 3 revised-scope evidence and acceptance reporting
+
+The repository entry points still described older pending checkpoints and did not distinguish original Phase 3 acceptance from the exact revised scope already approved by the Owner. This change updates the documentation and adds an offline evidence verifier that checks 22 retained records/packages, 477 source files and 79 assets while keeping original G1/G7 BLOCKED.
+
+The verifier binds revised acceptance to the existing amendment, Owner source and exact artifact hashes. Archive parsing now uses the same bytes that passed file-hash verification; a regression reproduced the previous second-read behavior. Nine fixture tests run in an isolated CI job without RPC, credentials or external historical archives. Curated validation proofs are included; raw local diagnostics remain preserved and ignored.
+
+Validation: 9 evidence-tool tests, retained-byte/approval checks, actionlint and diff checks PASS. Reused unchanged-source sprint validation: Foundry 1.8.4/solc0.8.30 (172 tests, fuzz/invariants), 1374 frontend, 198 indexer, 32 browser + 5 final-UX, backend/API/typechecks/build/public-runtime/assets PASS. This is local validation; the new commit has not run remote CI.
+
+Scope limits: original Phase 3 remains PARTIAL; G1 still lacks authenticated acquisition-specific independent execution provenance and original G7 remains blocked by that dependency. The exact Owner-approved amended scope has documented exceptions, including retained historical FAIL/STOP records. Full historical verification requires the external retained evidence root; archived approval is not publication or execution authority. No contract/application behavior, Phase 4 files, ledger/reservations or on-chain state changes. Phase 4 canonical seal 86 is unchanged.

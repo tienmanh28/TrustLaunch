@@ -1,0 +1,219 @@
+$ bun test src/indexer/store.test.ts src/indexer/sync.test.ts src/indexer/reviewerStore.test.ts src/indexer/postWithdraw.autonomous.test.ts src/indexer/apiResponse.test.ts src/indexer/httpBoundary.test.ts src/indexer/storedCursor.test.ts
+bun test v1.4.2 (744846f84)
+
+src/indexer/httpBoundary.test.ts:
+(pass) boundary catches synchronous throw [1.54ms]
+(pass) boundary catches Promise rejection [0.12ms]
+(pass) JSON encoding failure precedes success headers: undefined [0.24ms]
+(pass) JSON encoding failure precedes success headers: bigint [0.07ms]
+(pass) JSON encoding failure precedes success headers: object [3.97ms]
+(pass) already-started response is aborted, no second headers (false) [0.19ms]
+(pass) already-started response is aborted, no second headers (true) [0.04ms]
+(pass) end failure after headers aborts instead of a second response [0.17ms]
+(pass) request and response error events are contained once [0.24ms]
+(pass) error-response transport failure cannot escape the boundary [0.13ms]
+(pass) logging failure cannot escape the boundary [0.12ms]
+(pass) valid synchronous and asynchronous responses keep their JSON/status [0.22ms]
+(pass) malformed stored cursor fails without a leaked transaction: {broken [2.96ms]
+(pass) malformed stored cursor fails without a leaked transaction: {"block": [0.49ms]
+(pass) malformed stored cursor fails without a leaked transaction: "unsupported" [0.55ms]
+(pass) malformed stored cursor fails without a leaked transaction: [] [0.53ms]
+(pass) malformed stored cursor fails without a leaked transaction: {} [0.46ms]
+(pass) malformed stored cursor fails without a leaked transaction: {"hash":"x"} [0.38ms]
+(pass) malformed stored cursor fails without a leaked transaction: {"block":"1"} [0.40ms]
+(pass) malformed stored cursor fails without a leaked transaction: {"block":"-1","hash":"0x2222222222222222222222222222222222222222222222222222222222222222"} [0.37ms]
+(pass) malformed stored cursor fails without a leaked transaction: {"block":"1","hash":"not-a-hash"} [0.39ms]
+
+src/indexer/apiResponse.test.ts:
+(pass) DELETE projects: writer at cursor cannot tear cursor/count/page [6.99ms]
+(pass) DELETE projects: writer at count cannot tear cursor/count/page [3.25ms]
+(pass) DELETE activity: writer at cursor cannot tear cursor/count/page [3.10ms]
+(pass) DELETE reviewer-history: writer at cursor cannot tear cursor/count/page [5.79ms]
+(pass) DELETE reviewer-history: writer at count cannot tear cursor/count/page [4.26ms]
+(pass) DELETE: COUNT, pagination, empty pages and cursor progression [16.46ms]
+(pass) DELETE: reviewer COUNT, ownership predicate and pagination [20.60ms]
+(pass) DELETE: busy response and recovery release the transaction [1.78ms]
+(pass) DELETE: unexpected SELECT failure propagates and releases locks [1.43ms]
+(pass) DELETE: overlapping API readers have independent snapshots [1.62ms]
+(pass) WAL projects: writer at cursor cannot tear cursor/count/page [1.43ms]
+(pass) WAL projects: writer at count cannot tear cursor/count/page [1.72ms]
+(pass) WAL activity: writer at cursor cannot tear cursor/count/page [1.54ms]
+(pass) WAL reviewer-history: writer at cursor cannot tear cursor/count/page [2.34ms]
+(pass) WAL reviewer-history: writer at count cannot tear cursor/count/page [2.24ms]
+(pass) WAL: COUNT, pagination, empty pages and cursor progression [5.04ms]
+(pass) WAL: reviewer COUNT, ownership predicate and pagination [16.06ms]
+(pass) WAL: busy response and recovery release the transaction [1.44ms]
+(pass) WAL: unexpected SELECT failure propagates and releases locks [1.17ms]
+(pass) WAL: overlapping API readers have independent snapshots [1.53ms]
+(pass) API validation and response keys retain existing semantics [1.14ms]
+
+src/indexer/postWithdraw.autonomous.test.ts:
+(pass) SYNTHETIC future withdrawal replays into two memory databases with exact cursor, pagination and wallet isolation [23.24ms]
+(pass) SYNTHETIC malformed withdrawal tail rolls back raw logs, entries and cursor rather than reporting partial success [19.47ms]
+
+src/indexer/reviewerStore.test.ts:
+(pass) single review joins pre-accept lock and represents earned reward once with provenance [2.27ms]
+(pass) same event and same page replay deduplicate with identical projection [3.09ms]
+(pass) multiple reviews/projects/milestones remain separated and ordered [3.32ms]
+(pass) global multi-project reward claim has no fabricated project/review allocation [6.63ms]
+(pass) timeout slash/release never double count settlement amounts [1.97ms]
+(pass) cancelled/reproposed invitation retains original candidate and reservation joins [1.37ms]
+(pass) identity isolation and deployment namespaces reject reuse [1.86ms]
+(pass) restart and corrupt materialization rebuild match independent reindex [4.43ms]
+(pass) conflicting fork/payload or missing join rolls back page and cursor [3.18ms]
+(pass) unknown topic safely ignored; malformed known topic and foreign emitter rejected [1.54ms]
+(pass) review ID and accepted reviewer conflict cannot leak attribution [2.28ms]
+(pass) reviewer source and mixed-fork logs preserve sync fail-closed safety [2.66ms]
+(pass) duplicate economic transition under a different transaction cannot double reward [3.53ms]
+(pass) corrupted raw input refuses rebuild without replacing valid materialized history [1.93ms]
+(pass) multiple milestones of one project preserve separate review IDs and shared project attribution [2.72ms]
+(pass) retry assignment to a different reviewer never moves the original reward/history [2.84ms]
+(pass) expired proposal unreserves for original candidate without creating a reward or slash [1.35ms]
+(pass) creator beneficiary does not leak another reviewer task history into own reviewer history [1.77ms]
+(pass) SQL count equals fully projected wallet ownership for reviewer, beneficiary, overlap and empty wallets [2.13ms]
+(pass) post-audit: empty history and wallet-global null attribution do not leak counts [0.65ms]
+(pass) post-audit: count and every boundary page equal old wallet filter across duplicates [4.14ms]
+
+src/indexer/sync.test.ts:
+(pass) polling catches a new project and its escrow event, then resumes without duplicate rows [1.21ms]
+(pass) RPC reorg or mixed-fork logs halt before advancing the SQLite cursor [0.94ms]
+(pass) audit: malformed source foreign registry cannot silently advance cursor [0.38ms]
+(pass) audit: malformed source removed cannot silently advance cursor [0.23ms]
+(pass) audit: malformed source before deployment cannot silently advance cursor [0.22ms]
+(pass) audit: malformed source foreign escrow cannot silently advance cursor [0.32ms]
+(pass) audit: cursor fork during page reads is rejected before committing appended rows [0.68ms]
+(pass) audit: a log block changing before page commit cannot form a mixed-fork page [0.47ms]
+(pass) post-audit: an empty old-fork response cannot skip new-fork events [0.73ms]
+(pass) post-audit: page two failure retains page one and resumes without skipping [0.55ms]
+(pass) post-audit: invalid empty-page anchor null never advances [0.34ms]
+(pass) post-audit: invalid empty-page anchor  never advances [0.22ms]
+(pass) post-audit: invalid empty-page anchor 0x never advances [0.24ms]
+(pass) post-audit: invalid empty-page anchor 0xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz never advances [0.26ms]
+(pass) post-audit: stable empty page pins metadata before logs and commits its exact range [0.47ms]
+(pass) post-audit: reorg before any page read indexes the already stable new fork [0.71ms]
+(pass) post-audit: missing or reverted RPC log query cannot be treated as empty success [0.33ms]
+(pass) post-audit: persisted cursor resumes after a failed page without duplicates [2.02ms]
+(pass) post-audit: forked persisted cursor requires a fresh replay, preserving old data [0.99ms]
+(pass) post-audit: malformed transaction identity 0x cannot enter history [0.36ms]
+(pass) post-audit: malformed transaction identity not-a-hash cannot enter history [0.29ms]
+(pass) post-audit: malformed transaction identity 0xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz cannot enter history [0.23ms]
+
+src/indexer/storedCursor.test.ts:
+(pass) lossless cursor: number 0 (1 chars) [0.07ms]
+(pass) lossless cursor: number -0 (2 chars) [0.02ms]
+(pass) lossless cursor: number -0.0 (4 chars)
+(pass) lossless cursor: number -0e4000 (7 chars)
+(pass) lossless cursor: number 0e9999999999999999999999999999999999999999999999999999999999 (3002 chars) [0.15ms]
+(pass) lossless cursor: number 1 (1 chars) [0.02ms]
+(pass) lossless cursor: number 1.0 (3 chars) [0.03ms]
+(pass) lossless cursor: number 1e0 (3 chars) [0.01ms]
+(pass) lossless cursor: number 1E+00000000000000000000 (23 chars)
+(pass) lossless cursor: number 10e-1 (5 chars)
+(pass) lossless cursor: number 0.1e1 (5 chars)
+(pass) lossless cursor: number 1000e-3 (7 chars)
+(pass) lossless cursor: number 1.0000000000000000000000000000000000000000000000000000000000 (3002 chars) [0.09ms]
+(pass) lossless cursor: number 0.0000000000000000000000000000000000000000000000000000000000 (3006 chars) [0.11ms]
+(pass) lossless cursor: number 9007199254740991 (16 chars) [0.02ms]
+(pass) lossless cursor: number 9007199254740991.000 (20 chars)
+(pass) lossless cursor: number 90071992547409910e-1 (20 chars)
+(pass) lossless cursor: number 1e-400 (6 chars) [0.09ms]
+(pass) lossless cursor: number -1e-400 (7 chars) [0.02ms]
+(pass) lossless cursor: number 1e-324 (6 chars)
+(pass) lossless cursor: number -1 (2 chars)
+(pass) lossless cursor: number 1.5 (3 chars)
+(pass) lossless cursor: number 1.0000000000000001 (18 chars)
+(pass) lossless cursor: number 0.99999999999999999 (19 chars)
+(pass) lossless cursor: number 9007199254740990.5 (18 chars)
+(pass) lossless cursor: number 9007199254740991.1 (18 chars)
+(pass) lossless cursor: number 9007199254740992 (16 chars)
+(pass) lossless cursor: number 9007199254740993 (16 chars)
+(pass) lossless cursor: number 100000000000000001 (18 chars)
+(pass) lossless cursor: number 1e400 (5 chars) [0.03ms]
+(pass) lossless cursor: number 1e9999999999999999999999999999999999999999999999999999999999 (3002 chars) [0.12ms]
+(pass) lossless cursor: number 1e-999999999999999999999999999999999999999999999999999999999 (3003 chars) [0.10ms]
+(pass) lossless cursor: number 0.0000000000000000000000000000000000000000000000000000000000 (3002 chars) [0.06ms]
+(pass) lossless cursor: number +1 (2 chars) [0.03ms]
+(pass) lossless cursor: number .1 (2 chars) [0.01ms]
+(pass) lossless cursor: number 01 (2 chars)
+(pass) lossless cursor: number 1. (2 chars)
+(pass) lossless cursor: number 1e (2 chars)
+(pass) lossless cursor: number 1e+ (3 chars)
+(pass) lossless cursor: number - (1 chars)
+(pass) lossless cursor: number 0x1 (3 chars) [0.03ms]
+(pass) lossless cursor: number NaN (3 chars) [0.01ms]
+(pass) lossless cursor: number Infinity (8 chars)
+(pass) lossless cursor: number [] (2 chars) [0.07ms]
+(pass) lossless cursor: number [1] (3 chars) [0.02ms]
+(pass) lossless cursor: number {} (2 chars)
+(pass) lossless cursor: number true (4 chars)
+(pass) lossless cursor: number false (5 chars)
+(pass) lossless cursor: number null (4 chars)
+(pass) lossless cursor: number  (0 chars)
+(pass) lossless cursor: string "0"
+(pass) lossless cursor: string "1"
+(pass) lossless cursor: string "0001"
+(pass) lossless cursor: string "0009007199254740991"
+(pass) lossless cursor: string "" [0.06ms]
+(pass) lossless cursor: string "1e0" [0.02ms]
+(pass) lossless cursor: string "1.0"
+(pass) lossless cursor: string "-0"
+(pass) lossless cursor: string "-1"
+(pass) lossless cursor: string " "
+(pass) lossless cursor: string "1\n" [0.03ms]
+(pass) lossless cursor: string "NaN"
+(pass) lossless cursor: string "Infinity"
+(pass) lossless cursor: string "9007199254740992"
+(pass) lossless cursor: string "\"block\":1e-400"
+(pass) lossless cursor: string "\\\", \"block\":1"
+(pass) lossless cursor: escaped digit string
+(pass) lossless cursor: reversed fields and JSON whitespace [0.02ms]
+(pass) lossless cursor: escaped keys and hash
+(pass) lossless cursor: duplicate identical block [0.02ms]
+(pass) lossless cursor: duplicate invalid then valid
+(pass) lossless cursor: duplicate valid then invalid
+(pass) lossless cursor: duplicate escaped key alias
+(pass) lossless cursor: duplicate hash
+(pass) lossless cursor: nested block only
+(pass) lossless cursor: block is nested object
+(pass) lossless cursor: nested extra field
+(pass) lossless cursor: key contains block-looking JSON
+(pass) lossless cursor: string contains block-looking JSON
+(pass) lossless cursor: malformed unicode escape [0.02ms]
+(pass) lossless cursor: unescaped control in string [0.01ms]
+(pass) lossless cursor: trailing comma
+(pass) lossless cursor: extra trailing JSON
+(pass) lossless cursor: missing block
+(pass) lossless cursor: missing hash
+(pass) lossless cursor: wrong hash type
+(pass) lossless cursor: wrong hash format [0.02ms]
+(pass) lossless cursor: invalid root "" [0.02ms]
+(pass) lossless cursor: invalid root "{" [0.01ms]
+(pass) lossless cursor: invalid root "null"
+(pass) lossless cursor: invalid root "[]"
+(pass) lossless cursor: invalid root "{}"
+(pass) lossless cursor: invalid root "false"
+(pass) lossless cursor: invalid root "\"block\""
+(pass) lossless cursor: exact byte bound [0.13ms]
+(pass) lossless cursor: over byte bound [0.01ms]
+(pass) lossless cursor: long string integer within bound [0.08ms]
+(pass) lossless cursor: multibyte byte bound [0.01ms]
+(pass) lossless cursor: over-limit numeric token
+(pass) lossless cursor rejects a literal BOM in parser input [0.05ms]
+(pass) lossless cursor rejects non-text persisted values before any object coercion [0.16ms]
+(pass) DELETE: all lossless failures preserve cursor/rows, rollback and permit repair [40.92ms]
+(pass) WAL: all lossless failures preserve cursor/rows, rollback and permit repair [17.59ms]
+
+src/indexer/store.test.ts:
+(pass) replaying identical events into a fresh database reconstructs the same projection [1.09ms]
+(pass) database rejects wrong chain and conflicting replay cursor [0.56ms]
+(pass) replay rejects changed Registry or escrow event payload at an existing log key [1.04ms]
+(pass) page rejects future logs and conflicting end-block hash without advancing cursor [0.61ms]
+(pass) R4 equal IDs remain isolated by registry database and cannot share a database [0.77ms]
+(pass) Fix02C DELETE: corrupted cursor throws, rolls back reads and cannot reset/advance data [16.32ms]
+(pass) Fix02C WAL: corrupted cursor throws, rolls back reads and cannot reset/advance data [7.36ms]
+(pass) Fix02C: missing cursor and valid historical decimal/numeric representations retain their meaning [0.46ms]
+
+ 198 pass
+ 0 fail
+ 1192 expect() calls
+Ran 198 tests across 7 files. [403.00ms]
