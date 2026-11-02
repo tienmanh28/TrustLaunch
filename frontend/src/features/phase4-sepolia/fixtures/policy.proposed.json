@@ -1,0 +1,131 @@
+{
+  "schema": "trustlaunch.phase4.sepolia-pilot-policy.v1",
+  "chainId": 11155111,
+  "genesisHash": "0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9",
+  "family": "trustlaunch-phase4-candidate-v2",
+  "scope": "sepolia-owner-pilot",
+  "economics": {
+    "initialSupply": "10000000000",
+    "challengeBond": "10000000",
+    "challengePeriod": "3600",
+    "primaryPeriod": "3600",
+    "backupPeriod": "3600",
+    "fallbackRule": 1,
+    "reviewPeriod": "90000",
+    "retryPeriod": "3600",
+    "goal": "100000000",
+    "allocations": [
+      "40000000",
+      "60000000"
+    ]
+  },
+  "roles": {
+    "deployer": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "creator": "0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "reviewer": "0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69",
+    "challenger": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "contributor": "0x87Dd4D01056B295dEAe4396d8A7603175361A270",
+    "finalizer": "0x87Dd4D01056B295dEAe4396d8A7603175361A270"
+  },
+  "resolvers": {
+    "primary": [
+      {
+        "slot": "P1",
+        "identity": "Đề xuất: Owner / Creator C2 / Account4 làm resolver testnet; chưa phê duyệt quyền Phase4",
+        "address": "0x719DA07750A75BF28575BD4c9E509Cb33A30554B",
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false,
+        "historicalRoleSource": ".phase3-final-acceptance/20261026/fixture-b-step4-8-sprint/STEP12-NATIVE-METHOD-NONCE-AMENDMENT.vi.md"
+      },
+      {
+        "slot": "P2",
+        "identity": "Đề xuất: Owner / Reviewer R2 / Account5 làm resolver testnet; chưa phê duyệt quyền Phase4",
+        "address": "0xD1Ad45E229b42738cf44C31b6c4Ed98195CbD355",
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false,
+        "historicalRoleSource": ".phase3-final-acceptance/20261026/fixture-b-step4-8-sprint/STEP13-NATIVE-METHOD-NONCE-AMENDMENT.vi.md"
+      },
+      {
+        "slot": "P3",
+        "identity": "Đề xuất: Owner vận hành slot P3 cho testnet; chưa xác minh quyền kiểm soát",
+        "address": null,
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false
+      }
+    ],
+    "backup": [
+      {
+        "slot": "B1",
+        "identity": "Đề xuất: Owner vận hành slot B1 cho testnet; chưa xác minh quyền kiểm soát",
+        "address": null,
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false
+      },
+      {
+        "slot": "B2",
+        "identity": "Đề xuất: Owner vận hành slot B2 cho testnet; chưa xác minh quyền kiểm soát",
+        "address": null,
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false
+      },
+      {
+        "slot": "B3",
+        "identity": "Đề xuất: Owner vận hành slot B3 cho testnet; chưa xác minh quyền kiểm soát",
+        "address": null,
+        "classification": "OWNER_CONTROLLED_TESTNET",
+        "attestation": null,
+        "controlVerified": false
+      }
+    ]
+  },
+  "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+  "evidenceBaseUrl": "https://ipfs.io/ipfs/",
+  "gas": {
+    "maxFeePerGas": "2000000000",
+    "maxPriorityFeePerGas": "1000000000",
+    "totalGas": "370000000",
+    "totalCostWei": "740000000000000000",
+    "tokenDeployGas": "5000000",
+    "coordinatorDeployGas": "70000000",
+    "projectGas": "22000000",
+    "actionGas": "3000000"
+  },
+  "formalTransition": {
+    "amendmentSHA256": "a6579d798ead94075815f0452abeaee7a02ed9d8358fd2a8fbd74fed4eac62b3",
+    "approvalGranted": false
+  },
+  "execution": {
+    "approvalGranted": false,
+    "broadcastGranted": false,
+    "productionAllowed": false,
+    "privateKeysAllowed": false
+  },
+  "accountExecution": {
+    "mode": "DIRECT_EIP1559",
+    "expectedCodeByAddress": {
+      "0x3ca48bd05892e03db071f3acd704ab1d578471ce": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "0xa52992d10d8e9a6bb0689109e953f0bab98cbf69": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "0x87dd4d01056b295deae4396d8a7603175361a270": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "0x719da07750a75bf28575bd4c9e509cb33a30554b": "0x",
+      "0xd1ad45e229b42738cf44c31b6c4ed98195cbd355": "0x"
+    },
+    "allowDelegationChange": false,
+    "allowWalletBatching": false
+  },
+  "resolverFunding": {
+    "perWalletTargetWei": "10000000000000000",
+    "totalTransferCapWei": "40000000000000000",
+    "campaignOutflowCapWei": "780000000000000000",
+    "transferGasCap": "500000"
+  },
+  "resolverModel": {
+    "quorumPerTier": 2,
+    "membersPerTier": 3,
+    "independenceClaim": false
+  }
+}
