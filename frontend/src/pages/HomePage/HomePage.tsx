@@ -1,3 +1,5 @@
+import {isPortfolioPublic} from '../../app/presentation';
+import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
 import {ReviewerTrustNotice} from '../../features/guided/ReviewerTrustNotice';
 import {useLayoutEffect, useRef} from 'react';
 import {HOME_ESCROW_ANCHOR, HomeActivityLink} from '../../features/taskFlow/HomeActivityLink';
@@ -33,6 +35,12 @@ const benefits = [
 ];
 
 export function HomePage() {
+  const portfolio = isPortfolioPublic();
+  const displayedRoles = portfolio ? [
+    {icon: Plus, title: 'Khám phá giao diện', body: 'Đọc thông tin dự án mô phỏng.', cta: 'Khám phá demo', to: '/explore'},
+    {icon: Users, title: 'Theo dõi vòng đời', body: 'Xem lịch sử Project B và receipt đã ghi nhận.', cta: 'Hành trình Project B', to: '/demo/journey'},
+    {icon: ShieldCheck, title: 'Đối chiếu dữ liệu', body: 'Đọc Registry và escrow legacy mà không dùng ví.', cta: 'Sepolia chỉ đọc', to: PORTFOLIO_LEGACY_PATH},
+  ] : roles;
   const {hash} = useLocation();
   const escrowHeading = useRef<HTMLHeadingElement>(null);
   const returningToEscrow = hash === `#${HOME_ESCROW_ANCHOR}`;
@@ -75,15 +83,15 @@ export function HomePage() {
 
 
     <section className="home-projects-section" aria-label="Khám phá dự án">
-      <HomeProjectDiscovery/>
-      <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link><Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link></div></details>
+      {portfolio ? <section className="home-panel p-6"><h2>Dữ liệu Sepolia chỉ đọc</h2><p>Project B thuộc Registry legacy; nguồn live và lịch sử được phân biệt rõ.</p><Link className="tl-action tl-action--secondary" to={PORTFOLIO_LEGACY_PATH}>Đọc Project B trên Sepolia</Link></section> : <HomeProjectDiscovery/>}
+      <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link>{!portfolio && <Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link>}</div></details>
     </section>
 
     <div className="home-onboarding-section"><div id="home-onboarding-slot"/></div>
 
     <section className="home-why-section" aria-labelledby="home-research-title"><div className="home-section-heading"><h2 id="home-research-title">Nghiên cứu kinh doanh</h2><p>Tìm hiểu sâu hơn qua mô hình kinh doanh, ví dụ gọi vốn, nghiên cứu tình huống và các nguồn tham chiếu.</p></div><Link to="/research" className="tl-action tl-action--secondary tl-link tl-link--action">Khám phá nghiên cứu <ArrowRight size={16}/></Link></section>
 
-    <section className="home-roles-section" aria-labelledby="home-roles-title"><div className="home-section-heading"><h2 id="home-roles-title">Bạn muốn làm gì?</h2><p>Bạn đã hiểu cách TrustLaunch kết nối vốn với tiến độ. Chọn nơi bắt đầu phù hợp với bạn.</p></div><div className="home-role-grid">{roles.map(({icon: Icon, title, body, cta, to}) => <article className="home-role-card" key={title}><Icon className="home-role-icon" size={22} aria-hidden="true"/><h3>{title}</h3><p>{body}</p><Link className="tl-action tl-action--secondary tl-link tl-link--action home-text-link" to={to}>{cta}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div><p className="home-role-intro"><strong>Bắt đầu với TrustLaunch.</strong> Khám phá và thử luồng dự án trên Sepolia testnet.</p></section>
+    <section className="home-roles-section" aria-labelledby="home-roles-title"><div className="home-section-heading"><h2 id="home-roles-title">Bạn muốn làm gì?</h2><p>Bạn đã hiểu cách TrustLaunch kết nối vốn với tiến độ. Chọn nơi bắt đầu phù hợp với bạn.</p></div><div className="home-role-grid">{displayedRoles.map(({icon: Icon, title, body, cta, to}) => <article className="home-role-card" key={title}><Icon className="home-role-icon" size={22} aria-hidden="true"/><h3>{title}</h3><p>{body}</p><Link className="tl-action tl-action--secondary tl-link tl-link--action home-text-link" to={to}>{cta}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div><p className="home-role-intro"><strong>Bắt đầu với TrustLaunch.</strong> {portfolio ? 'Khám phá Demo và lịch sử Sepolia mà không dùng ví.' : 'Khám phá và thử luồng dự án trên Sepolia testnet.'}</p></section>
 
   </div></div>;
 }

@@ -1,6 +1,8 @@
 import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
+import {isPortfolioPublic} from '../../app/presentation';
+import {PortfolioHeader} from '../../app/PortfolioPresentation';
 import {WalletAvatar} from '../ui/WalletAvatar';
 import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
 import React, { useState, useRef, useEffect } from 'react';
@@ -22,7 +24,9 @@ import {
   Check
 } from 'lucide-react';
 
-export const Header: React.FC = () => {
+export const Header: React.FC = () => isPortfolioPublic() ? <PortfolioHeader/> : <FullDappHeader/>;
+
+const FullDappHeader: React.FC = () => {
   const { wallet, connectWallet, disconnectWallet, claimFaucetUSDC, toggleNetworkDemo } = useWallet();
   const { addToast } = useToast();
   const [dropdownOpen, setDropdownOpen] = useState(false);

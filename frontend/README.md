@@ -1,6 +1,10 @@
 # TrustLaunch Frontend
 
-The frontend exposes two deliberately separate experiences:
+The default production artifact is now **Portfolio Public**. `bun run build` explicitly selects the checked-in `portfolio` target and writes `dist`; `bun run preview` serves it. Public routes expose Demo browsing, supporting project information and the approved Project B legacy/evidence views. Excluded direct URLs never mount transaction pages; header/navigation and provider discovery/dispatch are guarded. Missing or inconsistent presentation configuration fails closed. See [the recruiter guide](../DEMO_GUIDE.md).
+
+The existing **Full DApp** is preserved separately: `bun run dev` explicitly selects Full mode; `bun run build:full` / `bun run preview:full` use `dist-full` for local regression. Do not publish that directory. `wrangler.portfolio.json` selects only `./dist`; the build guard checks the public artifact and rejects Full page chunks. No deployment has been performed.
+
+In the preserved Full DApp, the frontend exposes two deliberately separate experiences:
 
 - **Demo Mode:** the existing catalog and dashboards use mock state and `localStorage`, require no wallet, and must remain labeled as demonstrations.
 - **Sepolia Mode (`/sepolia`):** uses viem, an injected EIP-1193 wallet, configured real contract addresses, transaction simulation, receipts, and direct RPC reads. Financial state is never restored from `localStorage`.

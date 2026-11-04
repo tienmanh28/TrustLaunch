@@ -1,3 +1,4 @@
+import {isPortfolioPublic} from '../../app/presentation';
 import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {EvidenceAction} from '../../features/evidence/EvidenceAction';
 import {journeyProject,journeyEvidence} from '../DemoJourneyPage/journey';
@@ -46,12 +47,12 @@ export function LegacyRegistryView({projectId}: {projectId?: string}) {
     return () => {cancelled = true;};
   }, [projectId]);
   return <section className="mx-auto max-w-4xl space-y-4 break-words px-4 py-8">
-    <ContextualBack fallback="/sepolia/projects" label="Danh sách dự án"/>
+    <ContextualBack fallback={isPortfolioPublic() ? '/demo/journey' : '/sepolia/projects'} label={isPortfolioPublic() ? 'Hành trình Project B' : 'Danh sách dự án'}/>
     {projectId ? <h1 className="text-xl font-bold">Dự án lịch sử · chỉ đọc</h1> : <h2 className="text-xl font-bold">Danh sách dự án lịch sử · chỉ đọc</h2>}
     <p className="section-eyebrow">Legacy Registry · Phase 2</p>
     <p className="break-all">{config?.registryAddress}</p><p role="status">{notice}</p>
     <p>A/B/C: legacy Phase 2. Old D: HISTORICAL / SUPERSEDED TESTNET PROJECT. Current Phase 3 projects belong to the separate canonical live Registry.</p>
-    <Link className="text-teal-700 underline" to="/sepolia/projects">REMEDIATED REGISTRY →</Link>
+    {!isPortfolioPublic() && <Link className="text-teal-700 underline" to="/sepolia/projects">REMEDIATED REGISTRY →</Link>}
     {projects.length === 0 ? loading ? <p role="status">Reading legacy projects…</p> : projectId ? <p>Không tìm thấy dự án trong Legacy Registry. Nếu live read không khả dụng, hãy thử lại sau.</p> : <RegistryEmptyState/> : <ul className="registry-card-grid">{projects.map(project => <li key={config ? projectIdentity(config, project.projectId) : project.projectId}>
       <RegistryProjectCard project={project} legacy historical={project.projectId.toLowerCase() === HISTORICAL_PROJECT_D} network={config?.chainId === 11155111 ? 'Sepolia' : undefined}/>
     </li>)}</ul>}

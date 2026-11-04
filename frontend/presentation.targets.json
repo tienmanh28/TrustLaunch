@@ -1,0 +1,4 @@
+{
+  "portfolio": {"presentation": "portfolio-public", "outDir": "dist"},
+  "full": {"presentation": "full-dapp", "outDir": "dist-full"}
+}

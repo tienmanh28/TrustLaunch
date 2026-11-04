@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "dev": "vite --mode full --port=3000 --host=0.0.0.0",
+    "build": "vite build --mode portfolio && bun scripts/check-portfolio-build.ts",
     "check:deployment-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node ../contracts/script/export-deployment.ts ../contracts/script/preflight-sepolia.ts ../contracts/script/smoke-anvil.ts",
     "check:sepolia-bytecode": "bun scripts/verify-sepolia-bytecode.ts",
     "check:phase2-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/preflight-registry-sepolia.ts scripts/preflight-project-a-sepolia.ts scripts/preflight-project-b-sepolia.ts scripts/preflight-phase2-financial-sepolia.ts scripts/preflight-project-b-evidence-sepolia.ts scripts/preflight-project-b-review0-sepolia.ts scripts/preflight-project-b-finalize0-sepolia.ts scripts/preflight-project-b-finalize1-sepolia.ts scripts/preflight-project-b-review1-sepolia.ts scripts/preflight-project-b-submit1-sepolia.ts scripts/verify-project-b-submit0-sepolia.ts scripts/verify-project-b-review0-sepolia.ts scripts/verify-project-b-review1-sepolia.ts scripts/verify-project-b-finalize0-sepolia.ts scripts/verify-project-b-finalize1-sepolia.ts scripts/verify-project-b-submit1-sepolia.ts scripts/verify-project-a-sepolia.ts scripts/verify-project-b-sepolia.ts scripts/verify-phase2-ipfs-metadata.ts scripts/verify-phase2-evidence.ts",
@@ -18,7 +18,7 @@
     "setup:browser-anvil": "bun scripts/setup-browser-anvil.ts",
     "create:one-project-anvil": "bun scripts/create-one-project-anvil.ts",
     "test": "vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts --exclude src/indexer/reviewerStore.test.ts --exclude src/indexer/postWithdraw.autonomous.test.ts --exclude src/indexer/apiResponse.test.ts --exclude src/indexer/httpBoundary.test.ts --exclude src/indexer/storedCursor.test.ts",
-    "preview": "vite preview",
+    "preview": "vite preview --mode portfolio",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "reindex:registry": "bun scripts/reindex-registry.ts",
@@ -50,7 +50,13 @@
     "watch:reviewer": "INDEX_REVIEWER_HISTORY=1 bun scripts/reindex-registry.ts --watch",
     "serve:reviewer": "INDEX_REVIEWER_HISTORY=1 bun scripts/serve-indexer.ts",
     "health:reviewer": "bun scripts/reviewer-backend-health.ts",
-    "test:reviewer-backend": "bun scripts/reviewer-backend.acceptance.cjs"
+    "test:reviewer-backend": "bun scripts/reviewer-backend.acceptance.cjs",
+    "dev:portfolio": "vite --mode portfolio --port=3000 --host=0.0.0.0",
+    "build:full": "vite build --mode full",
+    "preview:full": "vite preview --mode full",
+    "test:portfolio-browser": "playwright test --config playwright.portfolio.config.ts",
+    "check:portfolio-build": "bun scripts/check-portfolio-build.ts",
+    "check:full-runtime": "bun scripts/check-public-runtime.ts --full"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

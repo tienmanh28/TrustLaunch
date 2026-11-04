@@ -1,5 +1,6 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
+import {isPortfolioPublic} from '../../app/presentation';
 const Context = createContext({advanced: true, toggle: () => {}});
 export function GuidedModeProvider({children}: {children: ReactNode}) {
   const [advanced, setAdvanced] = useState(() => {try {return localStorage.getItem('trustlaunch.presentation') === 'advanced';} catch {return false;}});
@@ -29,7 +30,7 @@ export function Onboarding({portalTarget}: {portalTarget?: string} = {}) {
   const [reopened, setReopened] = useState(false);
   const [open, setOpen] = useState(() => {try {return !localStorage.getItem('trustlaunch.onboarding');} catch {return false;}});
   const content = !open && !reopened ? <button className="tl-action tl-action--secondary onboarding-reopen min-h-11" onClick={() => setReopened(true)}>Xem hướng dẫn</button>
-    : <aside className="guided-card" aria-label="Chào mừng"><h2>Chào mừng đến TrustLaunch</h2><p>Huy động → Nộp bằng chứng → Reviewer đánh giá → Hoàn tất → Rút tiền</p><p>Khám phá dự án và bằng chứng mà không cần kết nối ví. Kết nối khi bạn muốn đóng góp hoặc quản lý dự án.</p><button className="tl-action tl-action--secondary min-h-11" onClick={() => {setOpen(false); setReopened(false); try {localStorage.setItem('trustlaunch.onboarding', 'seen');} catch {}}}>Tiếp tục khám phá</button></aside>;
+    : <aside className="guided-card" aria-label="Chào mừng"><h2>Chào mừng đến TrustLaunch</h2><p>Huy động → Nộp bằng chứng → Reviewer đánh giá → Hoàn tất → Rút tiền</p><p>{isPortfolioPublic() ? 'Khám phá Demo và lịch sử Sepolia chỉ đọc. Portfolio Public không kết nối ví hoặc gửi giao dịch.' : 'Khám phá dự án và bằng chứng mà không cần kết nối ví. Kết nối khi bạn muốn đóng góp hoặc quản lý dự án.'}</p><button className="tl-action tl-action--secondary min-h-11" onClick={() => {setOpen(false); setReopened(false); try {localStorage.setItem('trustlaunch.onboarding', 'seen');} catch {}}}>Tiếp tục khám phá</button></aside>;
   // Wait for the intended slot instead of painting here and moving the page later.
   if (portalTarget && !target) return null;
   return target ? createPortal(content, target) : content;

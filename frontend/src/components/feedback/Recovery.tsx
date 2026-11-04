@@ -1,5 +1,7 @@
 import {Component, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
+import {isPortfolioPublic} from '../../app/presentation';
+import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
 
 const destinations = [['/', 'Trang chủ'], ['/research', 'Nghiên cứu'],
   ['/sepolia/projects', 'Dự án Sepolia']] as const;
@@ -9,7 +11,7 @@ function RecoveryContent({routed = false}: {routed?: boolean}) {
     <h1 className="text-2xl font-bold">Không thể mở nội dung này</h1>
     <p className="mt-3">Kết nối có thể đang gián đoạn hoặc trang gặp lỗi. Bạn có thể chuyển sang trang khác hoặc tải lại khi sẵn sàng.</p>
     <nav aria-label="Đường phục hồi" className="mt-4 flex flex-wrap gap-3">
-      {destinations.map(([to, label]) => routed
+      {(isPortfolioPublic() ? [['/', 'Trang chủ'], ['/research', 'Nghiên cứu'], [PORTFOLIO_LEGACY_PATH, 'Sepolia chỉ đọc']] : destinations).map(([to, label]) => routed
         ? <Link key={to} to={to} className="tl-action tl-action--secondary">{label}</Link>
         : <a key={to} href={to} className="tl-action tl-action--secondary">{label}</a>)}
     </nav>
