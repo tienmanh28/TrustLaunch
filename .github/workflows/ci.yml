@@ -54,7 +54,12 @@ jobs:
       - run: bun run build
       - run: bun run check:public-runtime
       - run: bun run check:public-assets
+      - run: bun run check:portfolio-build
       - run: bunx --no-install playwright install --with-deps chromium
+      - run: bun run test:portfolio-browser
+      # Full DApp is a separate regression artifact, never the Pages output.
+      - run: bun run build:full
+      - run: bun run check:full-runtime
       - run: bun run test:browser
       - run: bunx --no-install playwright test --config final-ux.browser.config.ts
       - name: Retain browser results on failure

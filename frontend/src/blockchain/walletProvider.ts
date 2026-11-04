@@ -1,3 +1,4 @@
+import {requireFullDapp} from '../app/presentation';
 import {locallyDisconnected, WALLET_SESSION_EVENT} from './walletConnectionState';
 import {createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider} from 'viem';
 import {chainForId, SEPOLIA_CHAIN_ID} from './config';
@@ -96,6 +97,7 @@ async function candidates(): Promise<SelectedWalletProvider[]> {
 
 // Discover anew on every check. EIP-6963 announcements and legacy injected objects may change after HMR/network switches.
 export async function selectWalletProvider(expectedChainId?: number, previous?: SelectedWalletProvider): Promise<SelectedWalletProvider> {
+  requireFullDapp();
   const binding = tabBinding();
   if (!binding) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
   if (binding.selecting) return binding.selecting;
@@ -171,6 +173,7 @@ export async function inspectProvider(selected: SelectedWalletProvider, expected
 // Viem may await additional wallet reads after preflight. Check the session
 // again at the exact dispatch boundary, before handing a signing call to the wallet.
 export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: () => boolean) {
+  requireFullDapp();
   const binding = tabBinding();
   const generation = binding?.generation;
   const signing = new Set(['eth_sendTransaction', 'eth_sendRawTransaction', 'eth_signTransaction',
@@ -178,6 +181,7 @@ export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: 
     'eth_signTypedData', 'eth_signTypedData_v3', 'eth_signTypedData_v4']);
   let signingDispatched = false;
   return custom({request: async args => {
+    requireFullDapp();
     if (signing.has(args.method)) {
       if (!sessionValid() || !bindingValid(binding, provider, generation)) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
       // One operation gets one dispatch, including viem method-namespace

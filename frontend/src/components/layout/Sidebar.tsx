@@ -1,4 +1,6 @@
 import './sidebar-glass.css';
+import {isPortfolioPublic} from '../../app/presentation';
+import {portfolioNavigation} from '../../app/portfolioPolicy';
 import {useEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {Home, Compass, FolderKanban, ShieldCheck, Plus, BookOpen, ArrowUpRight, Menu, X, Activity, Radio} from 'lucide-react';
@@ -24,7 +26,8 @@ export function Sidebar() {
   useEffect(() => setOpen(false), [pathname]);
   const registry = readRegistryConfig();
   const chain = configuredChainId();
-  const links = [
+  const portfolio = isPortfolioPublic();
+  const links = portfolio ? portfolioNavigation.map(x => ({...x, icon: BookOpen})) : [
     {to: '/', label: 'Trang chủ', icon: Home},
     {to: registry ? '/sepolia/projects' : '/sepolia', label: 'Khám phá dự án', icon: Compass},
     {to: registry ? '/sepolia/create' : '/sepolia', label: 'Tạo dự án', icon: Plus},
@@ -39,7 +42,7 @@ export function Sidebar() {
       <Link to="/" className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-brand" onClick={() => setOpen(false)}><img src="/assets/trustlaunch-logo.png" alt=""/><span>TrustLaunch<small>VERIFIABLE FUNDING</small></span></Link>
       <p className="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p>
       <nav aria-label="Không gian làm việc">{links.map(({to, label, icon: Icon}) => <Link key={to} to={to} onClick={() => setOpen(false)} aria-current={pathname === to || (to === '/research' && pathname.startsWith('/research/')) || (to === '/sepolia/projects' && pathname.startsWith('/sepolia/projects/')) ? 'page' : undefined} className={`tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link ${pathname === to || (to === '/research' && pathname.startsWith('/research/')) || (to === '/sepolia/projects' && pathname.startsWith('/sepolia/projects/')) ? 'is-active' : ''}`}><Icon size={18}/>{label}{pathname === to && <span className="nav-dot"/>}</Link>)}<a className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" href="/#how-it-works" onClick={() => setOpen(false)}><BookOpen size={18}/>Cách hoạt động<ArrowUpRight size={14}/></a></nav>
-      <details className="sidebar-demo"><summary className="tl-action tl-action--navigation">Demo / Testnet</summary><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/explore" onClick={() => setOpen(false)}><Compass size={18}/>Khám phá demo</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/dashboard" onClick={() => setOpen(false)}><FolderKanban size={18}/>Dự án demo của tôi</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/create" onClick={() => setOpen(false)}><Plus size={18}/>Tạo dự án demo</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/activity" onClick={() => setOpen(false)}><Activity size={18}/>Hoạt động demo</Link></details>
+      {!portfolio && <details className="sidebar-demo"><summary className="tl-action tl-action--navigation">Demo / Testnet</summary><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/explore" onClick={() => setOpen(false)}><Compass size={18}/>Khám phá demo</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/dashboard" onClick={() => setOpen(false)}><FolderKanban size={18}/>Dự án demo của tôi</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/create" onClick={() => setOpen(false)}><Plus size={18}/>Tạo dự án demo</Link><Link className="tl-action tl-action--navigation tl-link tl-link--navigation sidebar-link" to="/activity" onClick={() => setOpen(false)}><Activity size={18}/>Hoạt động demo</Link></details>}
       <div className="sidebar-bottom">
         <div className="sidebar-network"><div><Radio size={16}/><strong>{chain ? chainLabel(chain) : 'Chưa cấu hình mạng'}</strong></div><small>Token và giao dịch chỉ dùng cho thử nghiệm.</small>{chain === 11155111 && <a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Xem trên Etherscan <ArrowUpRight size={13}/></a>}</div>
       </div>

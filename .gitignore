@@ -64,3 +64,6 @@ __pycache__/
 !/docs/evidence/phase3-completion-sprint-2026-11-02/browser-dependency-resolution.json
 !/docs/evidence/phase3-completion-sprint-2026-11-02/retained-evidence-final-scoped.json
 !/docs/evidence/phase3-completion-sprint-2026-11-02/ISOLATION-RESULT.json
+
+# Full DApp regression artifact; public deployment uses frontend/dist only.
+frontend/dist-full/

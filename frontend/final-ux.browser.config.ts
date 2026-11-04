@@ -10,7 +10,7 @@ export default defineConfig({
   reporter: [['list'], ['json', {outputFile: 'test-results/final-ux.json'}]],
   use: {...base.use, baseURL: 'http://127.0.0.1:4319'},
   webServer: {
-    command: 'bun run preview -- --host 127.0.0.1 --port 4319 --strictPort',
+    command: 'bun run preview:full -- --host 127.0.0.1 --port 4319 --strictPort',
     url: 'http://127.0.0.1:4319',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

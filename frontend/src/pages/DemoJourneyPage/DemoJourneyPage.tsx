@@ -1,3 +1,4 @@
+import {isPortfolioPublic} from '../../app/presentation';
 import {Link} from 'react-router-dom';
 import {journeyProject as project, journeySteps} from './journey';
 import './journey.css';
@@ -109,9 +110,9 @@ export function DemoJourneyPage() {
         >
           Xem dự án Sepolia · chỉ đọc
         </Link>
-        <Link className="tl-action tl-action--secondary tl-link" to="/activity">
+        {!isPortfolioPublic() && <Link className="tl-action tl-action--secondary tl-link" to="/activity">
           Nhật ký hoạt động mô phỏng
-        </Link>
+        </Link>}
         <details>
           <summary>Hợp đồng và nguồn kiểm chứng</summary>
           <p>

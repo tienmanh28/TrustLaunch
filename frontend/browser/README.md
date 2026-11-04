@@ -1,6 +1,10 @@
 # Built-app browser gates
 
-From `frontend`: `bun install --frozen-lockfile`, `bunx playwright install --with-deps chromium`, `bun run build`, `bun run test:browser`.
+From `frontend`: `bun install --frozen-lockfile`, `bunx playwright install --with-deps chromium`.
+
+Portfolio Public gates: `bun run build`, `bun run test:portfolio-browser`. These cover the entire public shell, approved/deep-linked routes, excluded direct URLs, mobile navigation, and absent/already-authorized mock providers with no provider calls or transaction writes.
+
+Preserved Full DApp regressions: `bun run build:full`, `bun run test:browser`, then `bunx --no-install playwright test --config final-ux.browser.config.ts`. These configs explicitly serve **dist-full**, not the public artifact. Full DApp output is not a publication target.
 
 Pinned Playwright and axe are dev-only. Config launches the production build on loopback; CI refuses to reuse an existing server. Tests use isolated contexts, external requests blocked, and a test-only JSON-RPC responder. Pagination fixtures exercise the compiled Registry gateway (chain/code/token/count/IDs and multicall ABI), with totals 0/1/20/21/41. Project metadata/detail reads intentionally fail and are not presented as verified chain snapshots. No source module replacements, real provider, signing, upload or live transactions.
 
@@ -8,7 +12,7 @@ Native history/scroll/disclosures, 3 editorial cases, 21 storage/recovery scenar
 
 This is Chromium lab coverage, not Safari, VoiceOver, field performance or wallet signing acceptance. R10 records other engines/devices separately.
 
-Keep `dist` unchanged while browsers run. Rebuilding concurrently can temporarily remove imported chunks and is not a valid regression run. CI builds once before the browser job.
+Keep each tested artifact unchanged while its browsers run. Rebuilding the same directory concurrently can remove imported chunks and invalidate the run. Public and Full builds use separate directories, and CI builds each before its corresponding browser gate.
 
 R10 device coverage: `QA_ENGINE=webkit bunx playwright test --config playwright.device.config.ts` after installing Playwright WebKit and host libraries. This config selects only tests using the requested browser fixture; legacy CJS wrappers always use Chromium and are excluded. `QA_WEBKIT_EXECUTABLE` optionally supplies a local launcher when libraries are extracted into an isolated directory; record the actual engine version and launcher arrangement in evidence. Default CI runs all release and device tests in Chromium. No tests sign or send transactions.
 

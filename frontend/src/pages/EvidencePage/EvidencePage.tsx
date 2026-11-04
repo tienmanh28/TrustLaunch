@@ -1,3 +1,5 @@
+import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
+import {journeyProject} from '../DemoJourneyPage/journey';
 import {ContextualBack} from '../../features/taskFlow/ContextualBack';
 import {RawEvidenceLink} from '../../features/evidence/RawEvidenceLink';
 import {Breadcrumbs, ContextLink} from '../../features/taskFlow/TaskContext';
@@ -18,10 +20,10 @@ function CopyMetadata({label, value}: {label: string; value?: string}) {
   useEffect(() => setMessage(''), [value]);
   return <div className="evidence-viewer-value"><span title={value}>{value ? value.length > 34 ? `${value.slice(0, 18)}…${value.slice(-12)}` : value : 'Chưa có dữ liệu'}</span>{value && <><button type="button" aria-label={`Sao chép ${label}`} onClick={() => void writeClipboard(value).then(() => setMessage(`Đã sao chép ${label}`)).catch(() => setMessage('Chưa sao chép được. Mở giá trị đầy đủ để sao chép.'))} className="tl-action tl-action--utility tl-action--copy"><ActionIcon kind="copy"/>Sao chép</button><details><summary className="tl-action tl-action--disclosure">Giá trị đầy đủ</summary><span>{value}</span></details></>}<span role="status">{message}</span></div>;
 }
-export function EvidencePage() {
+export function EvidencePage({portfolio = false}: {portfolio?: boolean} = {}) {
   const [params] = useSearchParams(), [retry, setRetry] = useState(0);
   const uri = params.get('uri') ?? '', expectedHash = params.get('hash') ?? '';
-  const defaultHref = resourceLink(uri), cid = evidenceCid(uri), back = evidenceBackPath(params.get('back'));
+  const defaultHref = resourceLink(uri), cid = evidenceCid(uri), back = portfolio ? PORTFOLIO_LEGACY_PATH : evidenceBackPath(params.get('back'));
   const [result, setResult] = useState<{key: string; preview?: EvidencePreview; error?: string; attempts?: GatewayAttempt[]; gatewayUrl?: string}>();
   const heading = useRef<HTMLHeadingElement>(null), key = `${uri}:${expectedHash}`;
   const current = result?.key === key ? result : undefined;
@@ -44,15 +46,15 @@ export function EvidencePage() {
   const escrow = params.get('escrow');
   const explorer = chain === '11155111' && escrow && isAddress(escrow) ? explorerAddress(escrow) : undefined;
   const origin = taskOrigin(params.get('origin')) ?? taskOrigin(new URLSearchParams(back.split('?')[1]?.split('#')[0]).get('from')) ?? 'projects';
-  const projectId = params.get('projectId');
-  const projectPath = projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
+  const projectId = params.get('projectId') ?? (portfolio ? journeyProject.id : null);
+  const projectPath = portfolio ? PORTFOLIO_LEGACY_PATH : projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
   return <section className="tl-page-surface evidence-viewer" aria-labelledby="evidence-title">
-    <Breadcrumbs items={[{label: taskOrigins[origin].label, to: taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
+    <Breadcrumbs items={[{label: portfolio ? 'Hành trình Project B' : taskOrigins[origin].label, to: portfolio ? '/demo/journey' : taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
     <ContextualBack fallback={back} label={back === '/sepolia/projects' ? 'Danh sách dự án' : 'Trang dự án'}/>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>
       <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'Bytes khớp hash tham chiếu' : matches === false ? 'Nội dung không khớp hash tham chiếu' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>
       <p>Hiển thị bởi TrustLaunch. {cid ? 'Dữ liệu gốc lưu trên IPFS.' : 'Dữ liệu gốc từ nguồn bên ngoài.'} Nội dung được hiển thị nguyên văn; TrustLaunch không chỉnh sửa hoặc lưu lại bằng chứng.</p>
-      <p>Sau khi kiểm tra: quay lại ngữ cảnh dự án để xem thao tác hợp lệ. Xem bằng chứng không tự chấp nhận nhiệm vụ hoặc ghi nhận quyết định.</p>
+      <p>{portfolio ? 'Portfolio Public chỉ hiển thị bằng chứng; không kết nối ví hoặc ghi nhận quyết định.' : 'Sau khi kiểm tra: quay lại ngữ cảnh dự án để xem thao tác hợp lệ. Xem bằng chứng không tự chấp nhận nhiệm vụ hoặc ghi nhận quyết định.'}</p>
       <p className="evidence-viewer-context">Ngữ cảnh từ liên kết mở trang; chưa đọc lại vai trò, milestone hoặc trạng thái từ chain tại đây.</p>
       <ContextLink to={back} className="task-primary">{back === '/sepolia/projects' ? 'Danh sách dự án' : 'Mở trang dự án'}</ContextLink>
     </header>

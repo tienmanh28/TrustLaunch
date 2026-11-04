@@ -4,7 +4,10 @@ import {snapshotDigest} from '../src/blockchain/historicalSnapshot';
 import pin from '../src/blockchain/snapshotPin.json';
 import canonical from '../src/blockchain/phase3Deployment.json';
 let bundles = '';
-const dist = resolve(import.meta.dirname, '../dist');
+const full = process.argv.includes('--full');
+const dist = resolve(import.meta.dirname, full ? '../dist-full' : '../dist');
+const presentation = JSON.parse(readFileSync(resolve(dist, 'presentation.json'), 'utf8'));
+if (presentation.presentation !== (full ? 'full-dapp' : 'portfolio-public')) throw new Error('Wrong presentation artifact');
 for (const name of readdirSync(resolve(dist, 'assets'))) {
   if (!name.endsWith('.js')) continue;
   const text = readFileSync(resolve(dist, 'assets', name), 'utf8');
@@ -18,14 +21,15 @@ if (snapshotDigest(bytes) !== pin.digest) throw new Error('Built snapshot does n
 if (existsSync(resolve(dist, '_worker.js'))) throw new Error('Unexpected server runtime worker');
 console.log('PASS: no local API/Anvil RPC in production assets; pinned static snapshot shipped; no server worker.');
 
-for (const address of [canonical.registry.address, canonical.reviewCoordinator.address, canonical.reviewerStaking.address, canonical.fundingToken]) {
+const required = full ? [canonical.registry.address, canonical.reviewCoordinator.address, canonical.reviewerStaking.address, canonical.fundingToken] : ['0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e', canonical.fundingToken];
+for (const address of required) {
   if (!bundles.toLowerCase().includes(address.toLowerCase())) throw new Error(`Canonical deployment missing from production bundle: ${address}`);
 }
-console.log('PASS: canonical Phase 3 stack present in production assets; historical snapshot preserved.');
+console.log(full ? 'PASS: Full DApp canonical Phase 3 stack retained.' : 'PASS: Portfolio Public legacy Registry/token identities retained.');
 
 // D3 ships indexed event history with a separate immutable integrity pin.
 const reviewerPin = JSON.parse(readFileSync(resolve(import.meta.dirname, '../src/blockchain/reviewerHistoryPin.json'), 'utf8'));
 const reviewerBytes = readFileSync(resolve(dist, 'historical/reviewer-sepolia-v1.json'), 'utf8');
 if (snapshotDigest(reviewerBytes) !== reviewerPin.digest) throw new Error('Built reviewer history does not match integrity pin');
-if (!bundles.includes(reviewerPin.digest)) throw new Error('Reviewer history pin missing from built consumer');
+if (full && !bundles.includes(reviewerPin.digest)) throw new Error('Reviewer history pin missing from built consumer');
 console.log('PASS: D3 indexed reviewer history and consumer integrity pin shipped.');
