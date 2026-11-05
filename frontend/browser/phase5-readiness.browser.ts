@@ -15,8 +15,14 @@ test('Owner account selection stays explicit; profile/ledger/session guards rema
  await page.locator('#ownership').check();await page.locator('#testOnly').check();await page.getByRole('button',{name:'Confirm public roles'}).click();await expect(page.locator('#report')).toContainText('OWNER_ATTESTED_NOT_CRYPTOGRAPHICALLY_PROVEN');await expect(page.locator('#report')).toContainText('"fixtureSession": true');
  await page.locator('#t0').fill('2030-01-01T00:00:00Z');await page.getByRole('button',{name:'Generate proposed window'}).click();await expect(page.locator('#report')).toContainText('PROPOSED_REQUIRES_OWNER_WINDOW_APPROVAL');await expect(page.locator('#report')).toContainText('2030-01-01T07:00:00+07:00');
  await page.getByRole('button',{name:'Prepare unsigned preview'}).click();await expect(page.locator('#report')).toContainText('BLOCKED'); // fixture denies upstream; no real address is queried
- await page.getByRole('button',{name:'Record unknown submission'}).click();await expect(page.locator('#report')).toContainText('BLOCKED');
- const count=await page.evaluate(()=>(window as any).calls.length);await page.evaluate(()=>(window as any).events.chainChanged?.('0x1'));await expect(page.locator('#report')).toContainText('SESSION_INVALIDATED');expect(await page.evaluate(()=>(window as any).calls.length)).toBe(count);
+ let releaseUnknown!:()=>void,unknownCaptured!:()=>void;
+ const held=new Promise<void>(resolve=>releaseUnknown=resolve),captured=new Promise<void>(resolve=>unknownCaptured=resolve);
+ await page.route('**/api/phase5/unknown',async route=>{const response=await route.fetch();unknownCaptured();await held;await route.fulfill({response});});
+ await page.getByRole('button',{name:'Record unknown submission'}).click();await captured;
+ const count=await page.evaluate(()=>(window as any).calls.length);await page.evaluate(()=>(window as any).events.chainChanged?.('0x1'));await expect(page.locator('#report')).toContainText('SESSION_INVALIDATED');
+ const lateResponse=page.waitForResponse(r=>r.url().endsWith('/api/phase5/unknown')&&r.request().method()==='POST');releaseUnknown();const response=await lateResponse;await response.finished();expect((await response.json()).status).toBe('BLOCKED');
+ await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ await expect(page.locator('#report')).toContainText('SESSION_INVALIDATED');expect(await page.evaluate(()=>(window as any).calls.length)).toBe(count);
  for(const method of await page.evaluate(()=>(window as any).calls))expect(['eth_requestAccounts','eth_accounts','eth_chainId']).toContain(method);
  await page.reload();expect(await page.evaluate(()=>(window as any).calls)).toEqual([]);await expect(page.getByRole('button',{name:'Connect account for D',exact:true})).toBeVisible();
  for(const route of ['/api/phase5/send','/api/phase5/sign','/api/phase5/fund','/fund','/.env'])expect((await request.get(route)).status()).toBe(403);
