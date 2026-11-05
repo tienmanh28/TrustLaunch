@@ -137,19 +137,21 @@ export class VestingGateway {
   private async verifyReceiptIdentity(receipt: TransactionReceipt, hash: Hash, sender: Address) {
     if (!isMinedReceiptForSubmission(receipt, hash)) throw new Error('Receipt chưa chứng minh giao dịch đã mined.');
     const [block, tx] = await Promise.all([this.publicClient.getBlock({blockNumber: receipt.blockNumber}), this.publicClient.getTransaction({hash})]);
-    if (block.hash !== receipt.blockHash || tx.hash !== hash || tx.blockHash !== receipt.blockHash || !tx.to
+    if (block.hash !== receipt.blockHash || tx.hash !== hash || tx.blockHash !== receipt.blockHash || tx.blockNumber !== receipt.blockNumber || !tx.to
       || !same(tx.to, this.config.vault) || !same(tx.from, sender) || tx.input !== CLAIM_DATA || tx.value !== 0n
-      || tx.chainId !== undefined && tx.chainId !== 31337) throw new Error('Receipt/transaction không khớp claim đã gửi.');
+      || tx.chainId !== 31337) throw new Error('Receipt/transaction không khớp claim đã gửi.');
   }
   private async verifyClaim(receipt: TransactionReceipt, hash: Hash, sender: Address): Promise<VerifiedClaim> {
     await this.verifyReceiptIdentity(receipt, hash, sender);
+    if (receipt.logs.some(log => log.removed || log.transactionHash !== hash || log.blockHash !== receipt.blockHash
+      || log.blockNumber !== receipt.blockNumber)) throw new Error('Receipt log scope không khớp canonical claim.');
     const events = receipt.logs.filter(log => same(log.address, this.config.vault)).flatMap(log => {
       try {
         const event = decodeEventLog({abi: vestingVaultAbi, data: log.data, topics: log.topics});
         return event.eventName === 'Claimed' ? [event.args] : [];
       } catch {return [];}
     });
-    const snapshot = await this.read(receipt.blockNumber);
+    const snapshot = await this.read(receipt.blockNumber, receipt.blockNumber);
     const event = events[0];
     if (events.length !== 1 || !same(event.caller, sender) || !same(event.beneficiary, snapshot.beneficiary)
       || event.amount <= 0n || event.totalReleased < event.amount || event.totalReleased > snapshot.allocation
@@ -163,7 +165,7 @@ export class VestingGateway {
     const receipt = await this.publicClient.getTransactionReceipt({hash});
     if (receipt.status !== 'success') {
       await this.verifyReceiptIdentity(receipt, hash, sender); this.unresolved = false;
-      return {receipt, snapshot: await this.read(receipt.blockNumber), amount: 0n, totalReleased: 0n};
+      return {receipt, snapshot: await this.read(receipt.blockNumber, receipt.blockNumber), amount: 0n, totalReleased: 0n};
     }
     const result = await this.verifyClaim(receipt, hash, sender); this.unresolved = false; return result;
   }

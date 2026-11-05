@@ -18,12 +18,14 @@ const apiTarget=`http://127.0.0.1:${(api.address() as {port:number}).port}/`;
 const out=resolve(import.meta.dirname,'../../.verification/p5-08');mkdirSync(out,{recursive:true});
 const p=f.payload(30n),selectors={
   [f.asset.toLowerCase()]:[encodeFunctionData({abi:f.artifact('GovernanceVotesFixture').abi,functionName:'delegate',args:[f.data.deployer]}).slice(0,10)],
+  [f.data.vault.toLowerCase()]:[encodeFunctionData({abi:f.vaultAbi,functionName:'claim'}).slice(0,10)],
   ...Object.fromEntries([f.voting,f.timed].map(g=>[g.toLowerCase(),['propose','castVote','queue','execute'].map(name=>encodeFunctionData({abi:f.artifact('TimelockedProtocolGovernor').abi,functionName:name,
     args:name==='castVote'?[0n,1]:name==='propose'?[p.targets,p.values,p.data,'fixture']:[p.targets,p.values,p.data,'0x'+'0'.repeat(64)]}).slice(0,10))]))};
 writeFileSync(resolve(out,'browser-fixture.json'),JSON.stringify({rpcUrl:f.data.rpcUrl,manifest:f.manifest,deployer:f.data.deployer,caller:f.data.caller,asset:f.asset,
-  voting:f.voting,timed:f.timed,timelock:f.timelock,config:f.config,selectors},null,2)+'\n');
+  voting:f.voting,timed:f.timed,timelock:f.timelock,config:f.config,bootstrap:f.bootstrap,vesting:f.data,selectors},null,2)+'\n');
 const vite=spawn('bun',['run','dev','--host','127.0.0.1','--port','4336','--strictPort'],{cwd:resolve(import.meta.dirname,'..'),stdio:['ignore','pipe','pipe'],env:{...process.env,
-  VITE_ONCHAIN_CHAIN_ID:'31337',VITE_GOVERNANCE_MANIFEST:JSON.stringify(f.manifest),VITE_GOVERNANCE_RPC_URL:f.data.rpcUrl,GOVERNANCE_API_TARGET:apiTarget}});
+  VITE_ONCHAIN_CHAIN_ID:'31337',VITE_GOVERNANCE_MANIFEST:JSON.stringify(f.manifest),VITE_GOVERNANCE_RPC_URL:f.data.rpcUrl,GOVERNANCE_API_TARGET:apiTarget,
+  VITE_VESTING_RPC_URL:f.data.rpcUrl,VITE_VESTING_VAULT_ADDRESS:f.data.vault}});
 vite.stdout.pipe(process.stdout);vite.stderr.pipe(process.stderr);let stopping=false;
 async function stop(){if(stopping)return;stopping=true;vite.kill('SIGTERM');await new Promise<void>(r=>api.close(()=>r()));db.close();await f.stop();}
 for(const s of ['SIGINT','SIGTERM'] as const)process.on(s,()=>{void stop().then(()=>process.exit(0));});

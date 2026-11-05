@@ -45,3 +45,27 @@ it('rejects foreign receipt hash without accepting events or invoking any write'
   await expect(g.verify({transactionHash:`0x${'2'.repeat(64)}`,blockNumber:1n,blockHash:h,status:'success',logs:[]} as never,h,
     {input,sender:addr(5),to:plan.target,data:plan.data,blockNumber:'1',blockHash:h})).rejects.toThrow(/Receipt identity/);
 });
+
+function reconciliationFixture(){
+  const h=`0x${'3'.repeat(64)}` as const,data=encodeFunctionData({abi:governanceContracts.SandboxGovernanceConfig.abi,functionName:'setDisplayPageSize',args:[30n]});
+  const row={kind:'TimelockedProtocolGovernor',governor:addr(2),proposalId:'1',state:'Executed',votes:{for:'0'},proposal:{targets:[addr(4)],values:['0'],calldatas:[data],description:'local stale labels',proposer:addr(5),voteStart:'2',voteEnd:'22'}};
+  const g=gateway(async()=>Response.json({schemaVersion:1,chainId:31337,status:'canonical-as-of',finalized:false,asOf:{number:'4',hash:h,parentHash:h,timestamp:'100'},data:[row]}));
+  vi.spyOn(g,'rpcBlock').mockImplementation(async n=>({number:n??10n,hash:h,parentHash:h,timestamp:100n}));
+  // Runtime/role checks have real-Anvil coverage. Isolate canonical field selection here.
+  vi.spyOn(g as any,'identities').mockResolvedValue(undefined);
+  const values:Record<string,unknown>={getProposalId:1n,state:1,proposalSnapshot:2n,proposalDeadline:22n,proposalVotes:[0n,42n,0n],proposalEta:0n,proposalProposer:addr(5),
+    hashOperationBatch:h,isOperationReady:false,isOperationDone:false,quorum:5n,hasVoted:false,getPastVotes:42n,displayPageSize:20n,getMinDelay:3600n,decimals:18,symbol:'FIX',proposalThreshold:0n,balanceOf:42n,getVotes:42n,delegates:addr(5)};
+  vi.spyOn(g,'call').mockImplementation(async(_target,_kind,fn)=>{if(!(fn in values))throw Error('Unexpected getter '+fn);return values[fn];});
+  return {g,row,h};
+}
+it('canonical RPC getters override stale indexed state and vote labels',async()=>{
+  const {g}=reconciliationFixture(),s=await g.read(addr(5),addr(2));expect(s.apiBlock).toBe(4n);expect(s.block.number).toBe(10n);
+  expect(s.proposals[0].state).toBe('Active');expect(s.proposals[0].votes[1]).toBe(42n);expect(s.proposals[0].snapshotPower).toBe(42n);
+});
+it('orphaned API snapshot is unavailable rather than a stale current view',async()=>{
+  const {g,h}=reconciliationFixture();vi.mocked(g.rpcBlock).mockResolvedValue({number:4n,hash:`0x${'4'.repeat(64)}`,parentHash:h,timestamp:100n});
+  await expect(g.read(addr(5),addr(2))).rejects.toThrow(/snapshot không canonical/);
+});
+it('forged proposal snapshot metadata fails instead of enabling canonical writes',async()=>{
+  const {g,row}=reconciliationFixture();row.proposal.voteStart='3';await expect(g.read(addr(5),addr(2))).rejects.toThrow(/Canonical proposal mismatch/);
+});

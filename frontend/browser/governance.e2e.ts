@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';import {resolve} from 'node:path';
-import {createTestClient,getAddress,http,type Address,type Hash,type Hex} from 'viem';import {foundry} from 'viem/chains';
+import {createTestClient,createPublicClient,createWalletClient,encodeFunctionData,getAddress,http,keccak256,toHex,zeroAddress,type Abi,type Address,type Hash,type Hex} from 'viem';import {foundry} from 'viem/chains';
 import {test,expect,type Page} from '@playwright/test';
-type Fixture={rpcUrl:string;deployer:Address;caller:Address;asset:Address;timed:Address;voting:Address;config:Address;selectors:Record<string,string[]>};
+type Fixture={rpcUrl:string;deployer:Address;caller:Address;asset:Address;timed:Address;voting:Address;config:Address;timelock:Address;bootstrap:Address;vesting:{token:Address;vault:Address;beneficiary:Address;allocation:string;end:string};selectors:Record<string,string[]>};
 type Control={methods:string[];writes:number;connected:boolean;account:string;chain:string;reject:boolean;emit:(name:string,value:unknown)=>void};
 declare global{interface Window{governanceTest:Control;__injected?:number}}
 let f:Fixture,client:ReturnType<typeof createTestClient>,checkpoint:Hash;
@@ -105,4 +105,89 @@ test('development routes refresh and mobile navigation remain read-only until ex
   await page.getByRole('link',{name:'Governance · local',exact:true}).click();await expect(page).toHaveURL(/\/governance$/);await expect(toggle).toHaveAttribute('aria-expanded','false');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);expect(await page.evaluate(()=>window.governanceTest.methods.includes('eth_requestAccounts'))).toBe(false);
+});
+
+test('P5-09 consolidated token/vesting + governance + custody boundaries + API/frontend on ONE Anvil',async({page,request},info)=>{
+  const rpc=createPublicClient({chain:foundry,transport:http(f.rpcUrl)}),wallet=createWalletClient({chain:foundry,transport:http(f.rpcUrl)});
+  const artifact=(name:string)=>JSON.parse(readFileSync(resolve(import.meta.dirname,`../../contracts/out/${name}.sol/${name}.json`),'utf8')) as {abi:Abi;bytecode:{object:Hex}};
+  const read=(to:Address,name:string,fn:string,args:readonly unknown[]=[])=>rpc.readContract({address:to,abi:artifact(name).abi,functionName:fn,args});
+  const proof:Record<string,unknown>={chainId:31337,ownedFixture:true,localOnly:true};
+  await provider(page);
+  await test.step('exact-funded immutable vesting: UI claim, beneficiary accounting and double-claim denial',async()=>{
+    expect(await read(f.vesting.vault,'ProjectVestingVault','funded')).toBe(true);
+    expect(await read(f.vesting.vault,'ProjectVestingVault','fundedAllocation')).toBe(BigInt(f.vesting.allocation));
+    expect(await read(f.vesting.token,'ProjectToken','allowance',[f.deployer,f.vesting.vault])).toBe(0n);
+    await client.setNextBlockTimestamp({timestamp:BigInt(f.vesting.end)});await client.mine({blocks:1});
+    expect(await read(f.vesting.vault,'ProjectVestingVault','vestedAmount',[BigInt(f.vesting.end)])).toBe(BigInt(f.vesting.allocation));
+    await page.goto('/sepolia/vesting');await expect(page.getByTestId('total-allocation')).toContainText('1000 CLM');
+    await page.getByRole('button',{name:'Chuẩn bị claim',exact:true}).click();await expect(page.getByRole('region',{name:'Claim preview'})).toBeVisible();
+    await page.getByRole('button',{name:'Xác nhận gửi claim',exact:true}).click();await expect(page.getByText('Receipt, Claimed event và state đã xác minh',{exact:true})).toBeVisible();
+    await expect(page.getByTestId('released')).toHaveText('1000 CLM');await expect(page.getByTestId('beneficiary-balance')).toHaveText('1000 CLM');
+    expect(await read(f.vesting.vault,'ProjectVestingVault','released')).toBe(BigInt(f.vesting.allocation));
+    expect(await read(f.vesting.token,'ProjectToken','balanceOf',[f.vesting.beneficiary])).toBe(BigInt(f.vesting.allocation));
+    await expect(rpc.simulateContract({address:f.vesting.vault,abi:artifact('ProjectVestingVault').abi,functionName:'claim',account:f.deployer})).rejects.toThrow(/NothingToRelease/);
+    proof.vesting={allocation:f.vesting.allocation,released:f.vesting.allocation,beneficiaryBalance:f.vesting.allocation,remainingVaultBalance:'0',doubleClaim:'reverted NothingToRelease',walletWrites:await page.evaluate(()=>window.governanceTest.writes)};
+  });
+  await test.step('bootstrap final roles and no remaining deployer/admin/open-role authority',async()=>{
+    for(const name of ['PROPOSER_ROLE','EXECUTOR_ROLE','CANCELLER_ROLE']){
+      const role=await read(f.timelock,'TimelockController',name);
+      expect(await read(f.timelock,'TimelockController','hasRole',[role,f.timed])).toBe(true);
+      for(const a of [f.deployer,f.bootstrap,zeroAddress])expect(await read(f.timelock,'TimelockController','hasRole',[role,a])).toBe(false);
+    }
+    const admin=await read(f.timelock,'TimelockController','DEFAULT_ADMIN_ROLE');
+    expect(await read(f.timelock,'TimelockController','hasRole',[admin,f.timelock])).toBe(true);
+    for(const a of [f.deployer,f.bootstrap,f.timed])expect(await read(f.timelock,'TimelockController','hasRole',[admin,a])).toBe(false);
+    proof.roles='Governor-only proposer/executor/canceller; self-admin Timelock; no deployer/bootstrap/open roles';
+  });
+  let escrow:Address,funding:Address;
+  await test.step('cross-module attacks fail at propose/queue/execute and direct Timelock surfaces',async()=>{
+    const deploy=async(name:string,args:readonly unknown[])=>{const a=artifact(name),h=await wallet.deployContract({abi:a.abi,bytecode:a.bytecode.object,args,account:f.deployer}),r=await rpc.waitForTransactionReceipt({hash:h});expect(r.status).toBe('success');return r.contractAddress!;};
+    funding=await deploy('MockUSDC',[1000_000_000n]);const now=(await rpc.getBlock()).timestamp;
+    escrow=await deploy('MilestoneEscrow',[funding,f.caller,f.vesting.beneficiary,1000_000_000n,now+86400n,86400n,86400n,[[1000_000_000n,now+30n*86400n,keccak256(toHex('unchanged milestone'))]]]);
+    for(const [to,name,fn,args]of [[funding,'MockUSDC','approve',[escrow,1000_000_000n]],[escrow,'MilestoneEscrow','contribute',[1000_000_000n]]] as const){const hash=await wallet.writeContract({address:to,abi:artifact(name).abi,functionName:fn,args,account:f.deployer});expect((await rpc.waitForTransactionReceipt({hash})).status).toBe('success');}
+    const attacks=[{target:f.vesting.token,data:encodeFunctionData({abi:artifact('ProjectToken').abi,functionName:'approve',args:[f.timed,1n]})},
+      {target:f.vesting.vault,data:encodeFunctionData({abi:artifact('ProjectVestingVault').abi,functionName:'claim'})},
+      {target:escrow,data:encodeFunctionData({abi:artifact('MilestoneEscrow').abi,functionName:'withdrawReleasedFunds'})},
+      {target:f.timelock,data:encodeFunctionData({abi:artifact('TimelockController').abi,functionName:'updateDelay',args:[0n]})}];
+    for(const attack of attacks)for(const fn of ['propose','queue','execute'])await expect(rpc.simulateContract({address:f.timed,abi:artifact('TimelockedProtocolGovernor').abi,functionName:fn,
+      args:[[attack.target],[0n],[attack.data],fn==='propose'?'P509 denied target':keccak256(toHex('P509 denied target'))],account:f.deployer})).rejects.toThrow(/InvalidSandboxOperation/);
+    for(const fn of ['schedule','scheduleBatch','execute','executeBatch'])await expect(rpc.simulateContract({address:f.timelock,abi:artifact('TimelockController').abi,functionName:fn,
+      args:fn.includes('Batch')?[[f.config],[0n],[attacks[0].data],`0x${'0'.repeat(64)}`,`0x${'0'.repeat(64)}`,...(fn==='scheduleBatch'?[3600n]:[])]:[f.config,0n,attacks[0].data,`0x${'0'.repeat(64)}`,`0x${'0'.repeat(64)}`,...(fn==='schedule'?[3600n]:[])],account:f.deployer})).rejects.toThrow(/AccessControlUnauthorizedAccount/);
+    proof.deniedAttacks={GovernorPaths:12,directTimelockPaths:4,all:'reverted in simulation; no attack transaction broadcast'};
+  });
+  let id:string;
+  await test.step('wallet UI delegate/propose/snapshot-vote/queue/ETA/execute20->30',async()=>{
+    await open(page);await page.getByRole('button',{name:'Preview self-delegation',exact:true}).click();await confirmed(page);
+    await page.getByLabel('Proposal description',{exact:true}).fill('P509 consolidated sandbox20 to30');await page.getByRole('button',{name:'Preview proposal',exact:true}).click();await confirmed(page);
+    await page.getByRole('link',{name:/^Proposal [0-9]+$/}).first().click();id=new URL(page.url()).pathname.split('/').at(-1)!;
+    await client.mine({blocks:2});await refresh(page);await page.getByRole('button',{name:'Vote For',exact:true}).click();await confirmed(page);
+    await client.mine({blocks:25});await refresh(page);await page.getByRole('button',{name:'Queue proposal',exact:true}).click();await confirmed(page);
+    await expect(page.getByRole('button',{name:'Execute proposal',exact:true})).toBeDisabled();
+    let api=await(await request.get(`/api/governance/proposals/${f.timed}/${id}`)).json();expect(api.data.state).toBe('Queued');expect(BigInt(api.data.votes.for)).toBeGreaterThanOrEqual(BigInt(api.data.quorum));
+    const payload=[f.config],values=[0n],data=[encodeFunctionData({abi:artifact('SandboxGovernanceConfig').abi,functionName:'setDisplayPageSize',args:[30n]})],descriptionHash=keccak256(toHex('P509 consolidated sandbox20 to30'));
+    await expect(rpc.simulateContract({address:f.timed,abi:artifact('TimelockedProtocolGovernor').abi,functionName:'execute',args:[payload,values,data,descriptionHash],account:f.deployer})).rejects.toThrow();
+    expect(await read(f.config,'SandboxGovernanceConfig','displayPageSize')).toBe(20n);
+    await client.setNextBlockTimestamp({timestamp:BigInt(api.data.eta)});await client.mine({blocks:1});await refresh(page);
+    await page.getByRole('button',{name:'Execute proposal',exact:true}).click();await confirmed(page);
+    await expect(page.getByTestId('config-value')).toContainText('30');await expect(page.getByRole('button',{name:'Execute proposal',exact:true})).toBeDisabled();
+    api=await(await request.get(`/api/governance/proposals/${f.timed}/${id}`)).json();expect(api.data.state).toBe('Executed');expect(api.data.operation.done).toBe(true);
+    expect(await read(f.timed,'TimelockedProtocolGovernor','state',[BigInt(id)])).toBe(7);expect(await read(f.timelock,'TimelockController','isOperationDone',[api.data.operation.id])).toBe(true);
+    expect(await read(f.config,'SandboxGovernanceConfig','displayPageSize')).toBe(30n);
+    await expect(rpc.simulateContract({address:f.timed,abi:artifact('TimelockedProtocolGovernor').abi,functionName:'execute',args:[payload,values,data,descriptionHash],account:f.deployer})).rejects.toThrow(/GovernorUnexpectedProposalState/);
+    proof.governance={proposalId:id,operationId:api.data.operation.id,config:'20 -> 30',state:'Executed',done:true,forVotes:api.data.votes.for,quorum:api.data.quorum,duplicateExecute:'reverted',APIAndFrontendAndGettersAgree:true};
+  });
+  await test.step('financial custody and allowances remain unchanged; evidence',async()=>{
+    expect(await read(funding!,'MockUSDC','balanceOf',[escrow!])).toBe(1000_000_000n);
+    for(const fn of ['totalCreatorWithdrawn','totalRefunded','totalReleaseCredited','refundPool'])expect(await read(escrow!,'MilestoneEscrow',fn)).toBe(0n);
+    expect(await read(escrow!,'MilestoneEscrow','currentMilestoneId')).toBe(0n);
+    expect(await read(f.vesting.token,'ProjectToken','totalSupply')).toBe(10n*BigInt(f.vesting.allocation));
+    expect(await read(f.vesting.vault,'ProjectVestingVault','allocation')).toBe(BigInt(f.vesting.allocation));
+    expect(getAddress(await read(f.vesting.vault,'ProjectVestingVault','beneficiary') as Address)).toBe(getAddress(f.vesting.beneficiary));
+    expect(await read(f.vesting.token,'ProjectToken','allowance',[f.vesting.vault,f.timed])).toBe(0n);
+    const governanceWrites=await page.evaluate(()=>window.governanceTest.writes);expect(governanceWrites).toBe(5);
+    expect((proof.vesting as {walletWrites:number}).walletWrites).toBe(1);expect((proof.vesting as {walletWrites:number}).walletWrites+governanceWrites).toBe(6);proof.totalUIWrites=6;
+    expect(await page.evaluate(()=>window.governanceTest.methods.includes('eth_requestAccounts'))).toBe(false);
+    proof.custody='escrow1000 USDC unchanged, no release/refund; token supply/allocation/beneficiary/allowances unchanged';
+    await info.attach('P509-consolidated-canonical-proof',{body:JSON.stringify(proof,null,2),contentType:'application/json'});
+  });
 });
