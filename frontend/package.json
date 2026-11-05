@@ -17,7 +17,7 @@
     "smoke:registry-anvil": "bun scripts/smoke-registry-anvil.ts",
     "setup:browser-anvil": "bun scripts/setup-browser-anvil.ts",
     "create:one-project-anvil": "bun scripts/create-one-project-anvil.ts",
-    "test": "vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts --exclude src/indexer/reviewerStore.test.ts --exclude src/indexer/postWithdraw.autonomous.test.ts --exclude src/indexer/apiResponse.test.ts --exclude src/indexer/httpBoundary.test.ts --exclude src/indexer/storedCursor.test.ts",
+    "test": "vitest run --exclude src/indexer/store.test.ts --exclude src/indexer/sync.test.ts --exclude src/indexer/reviewerStore.test.ts --exclude src/indexer/postWithdraw.autonomous.test.ts --exclude src/indexer/apiResponse.test.ts --exclude src/indexer/httpBoundary.test.ts --exclude src/indexer/storedCursor.test.ts --exclude 'src/indexer/governance/**'",
     "preview": "vite preview --mode portfolio",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -58,7 +58,10 @@
     "check:portfolio-build": "bun scripts/check-portfolio-build.ts",
     "check:full-runtime": "bun scripts/check-public-runtime.ts --full",
     "check:vesting-bindings": "bun scripts/export-vesting-bindings.ts --check",
-    "test:vesting-browser": "playwright test --config playwright.vesting.config.ts"
+    "test:vesting-browser": "playwright test --config playwright.vesting.config.ts",
+    "check:governance-bindings": "bun scripts/export-governance-bindings.ts --check",
+    "test:governance-indexer": "bun test src/indexer/governance/*.test.ts --timeout 120000",
+    "serve:governance-indexer": "bun scripts/serve-governance-indexer.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

@@ -48,6 +48,8 @@ jobs:
       - run: forge build
         working-directory: contracts
       - run: bun run check:vesting-bindings
+      - run: bun run check:governance-bindings
+      - run: bun run test:governance-indexer
       - run: bun run test --maxWorkers=2
       - run: bun run test:indexer
       - run: bun run test:indexer-api
