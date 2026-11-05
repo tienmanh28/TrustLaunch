@@ -9,6 +9,7 @@ const make=(text=raw)=>configure(text,{optIn:true,profile:PROFILE,chainId:CHAIN,
 const h=`0x${'1'.repeat(64)}` as Hex,b={number:'0xa',hash:h,parentHash:h,timestamp:toHex(BigInt(Math.floor(Date.now()/1000))),baseFeePerGas:'0x64'};
 function pair(patch:Record<string,unknown>={}):Rpc[]{return ['publicnode','tenderly'].map(id=>({id,read:vi.fn(async(m:string,p:readonly any[])=>{
   if(m==='eth_chainId')return '0xaa36a7';if(m==='eth_blockNumber')return '0xa';if(m==='eth_getBlockByNumber')return b;
+  if(m==='eth_feeHistory')return {oldestBlock:'0xa',baseFeePerGas:['0x64','0x65'],gasUsedRatio:[0.5]};
   if(m==='eth_maxPriorityFeePerGas')return id==='publicnode'?'0x2':'0x3';if(m==='eth_getCode')return patch.badCode?'0x01':'0x00';
   if(m==='eth_getLogs')return patch.logs??[];throw Error('Unexpected method');
 })}));}

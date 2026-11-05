@@ -511,32 +511,109 @@
   "reviewStatus": "PROPOSED: measured Anvil / estimated lifecycle / live fees PENDING / Owner ceilings PENDING",
   "feeQuoteStatus": "LIVE_READ_ONLY_SAMPLE_AVAILABLE; EXACT_PAYLOAD_ESTIMATES_AND_APPROVED_CAPS_PENDING",
   "liveFeeSnapshot": {
-    "status": "OBSERVED_READ_ONLY_NOT_APPROVED_NOT_FINAL_QUOTE",
-    "observedUTC": "2026-11-05T16:38:54.600Z",
+    "status": "READ_ONLY_OBSERVATION_NOT_APPROVED_CEILING",
+    "observedUTC": "2026-11-05T17:37:59.920Z",
     "block": {
-      "number": "12070717",
-      "hash": "0xf7360b79bbadcd185bfe1174707d41a7d834eb471b1a21aef0f07df6558ebd69",
-      "parentHash": "0xba7cc5a81e108cfff5ea5980b37704fa03857462002d35da41833d408c0ef5db",
-      "timestamp": "1793896728"
+      "number": "12071010",
+      "hash": "0xcd2eabd1831de778adcce9fbe5107b4168b975e38cc7fef5adeadab3f332a3e2",
+      "parentHash": "0xcd555c1fd723227eecc832a46bfd141c4b4e54f7a62d86e1490397ad8e173d80",
+      "timestamp": "1793900280"
     },
     "providers": [
       {
         "provider": "publicnode",
-        "baseFeeWei": "18",
+        "baseFeeWei": "23",
         "prioritySuggestionWei": "3"
       },
       {
         "provider": "tenderly",
-        "baseFeeWei": "18",
+        "baseFeeWei": "23",
         "prioritySuggestionWei": "3"
       }
     ],
+    "feeHistory": [
+      {
+        "oldestBlock": "0xb83062",
+        "reward": [
+          [
+            "0x3b9ac9e9"
+          ]
+        ],
+        "baseFeePerGas": [
+          "0x17",
+          "0x18"
+        ],
+        "gasUsedRatio": [
+          0.589500735754113
+        ],
+        "baseFeePerBlobGas": [
+          "0x2",
+          "0x1"
+        ],
+        "blobGasUsedRatio": [
+          0.47619047619047616
+        ]
+      },
+      {
+        "oldestBlock": "0xb83062",
+        "reward": [
+          [
+            "0x3b9ac9e9"
+          ]
+        ],
+        "baseFeePerGas": [
+          "0x17",
+          "0x18"
+        ],
+        "gasUsedRatio": [
+          0.589500735754113
+        ],
+        "baseFeePerBlobGas": [
+          "0x2",
+          "0x1"
+        ],
+        "blobGasUsedRatio": [
+          0.47619047619047616
+        ]
+      }
+    ],
     "planningFormula": "2*commonBaseFee + max(providerPrioritySuggestion)",
-    "planningMaxFeePerGasWei": "39",
-    "planningCostBeforeReserveWei": "769544529",
-    "planningCostWithProposedReserveWei": "846498982",
-    "basedOn": "Estimated planning gas limits, NOT exact Sepolia payload estimates",
-    "expiresForSigning": "Always refresh and obtain Owner-approved ceilings before signing",
+    "planningMaxFeePerGasWei": "49",
+    "planningCostBeforeReserveWei": "966863639",
+    "planningCostWithProposedReserveWei": "1063550003",
+    "basedOn": "Historical Anvil references plus engineering envelopes; NOT exact18 Sepolia payload estimates",
+    "expiresForSigning": "Refresh exact payload/nonce/state/fees and obtain Owner ceilings before any live signing",
     "ownerApproved": false
-  }
+  },
+  "historicalFeeSnapshots": [
+    {
+      "status": "OBSERVED_READ_ONLY_NOT_APPROVED_NOT_FINAL_QUOTE",
+      "observedUTC": "2026-11-05T16:38:54.600Z",
+      "block": {
+        "number": "12070717",
+        "hash": "0xf7360b79bbadcd185bfe1174707d41a7d834eb471b1a21aef0f07df6558ebd69",
+        "parentHash": "0xba7cc5a81e108cfff5ea5980b37704fa03857462002d35da41833d408c0ef5db",
+        "timestamp": "1793896728"
+      },
+      "providers": [
+        {
+          "provider": "publicnode",
+          "baseFeeWei": "18",
+          "prioritySuggestionWei": "3"
+        },
+        {
+          "provider": "tenderly",
+          "baseFeeWei": "18",
+          "prioritySuggestionWei": "3"
+        }
+      ],
+      "planningFormula": "2*commonBaseFee + max(providerPrioritySuggestion)",
+      "planningMaxFeePerGasWei": "39",
+      "planningCostBeforeReserveWei": "769544529",
+      "planningCostWithProposedReserveWei": "846498982",
+      "basedOn": "Estimated planning gas limits, NOT exact Sepolia payload estimates",
+      "expiresForSigning": "Always refresh and obtain Owner-approved ceilings before signing",
+      "ownerApproved": false
+    }
+  ]
 }

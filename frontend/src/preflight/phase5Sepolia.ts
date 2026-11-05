@@ -60,7 +60,7 @@ export function walletChecklist(assignments:Record<string,string|null|undefined>
   return {status:entries.slice(0,3).some(e=>e.address===null)?'PENDING':'ADDRESS_FORMAT_AND_SEPARATION_VERIFIED',roles:entries,
     optionalKeeper:'K may remain unassigned; V is the proposed permissionless keeper',chainId:CHAIN,walletSessionChain:'PENDING',testETHBudget:'PENDING',noRealFinancialAssetsAttestation:'PENDING_OWNER_ATTESTATION',signingAllowed:false as const};
 }
-export const READ_METHODS:readonly string[]=Object.freeze(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getCode','eth_getBalance','eth_getTransactionCount','eth_getTransactionByHash','eth_getTransactionReceipt','eth_getLogs','eth_call','eth_feeHistory','eth_maxPriorityFeePerGas']);
+export const READ_METHODS:readonly string[]=Object.freeze(['eth_chainId','eth_blockNumber','eth_getBlockByNumber','eth_getCode','eth_getBalance','eth_getTransactionCount','eth_getTransactionByHash','eth_getTransactionReceipt','eth_getLogs','eth_call','eth_feeHistory','eth_maxPriorityFeePerGas','eth_estimateGas']);
 export type Rpc={id:string;read:(method:string,params:readonly unknown[])=>Promise<any>};
 export type RpcObservation={provider:string;method:string;httpStatus?:number;rpcErrorCode?:number;classification:string;latencyMs:number;observedUTC:string};
 export class RpcReadError extends Error {

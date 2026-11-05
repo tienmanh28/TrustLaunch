@@ -10,7 +10,7 @@ Source contracts: `39781ebcc048ac84c2a64f0494ed6f9a993406d6`. Approval source: O
 | 4 | Relative schedule | APPROVED_TEST_CONFIGURATION_ONLY | Fund cutoffT0+3h,start+4h,cliff+5h,end+8h,reconciliation+9h. T0 only after wallets/RPC/final manifest/budget/window approval. Exact UTC/ICT PENDING. |
 | 5 | Wallet assignments | PENDING | D deployer/funder/proposer; B distinct immutable beneficiary; V distinct voter/keeper; K optional distinct keeper. Public addresses only; no keys/seed/export; no reuse of historical financial actors. |
 | 6 | RPC candidates | APPROVED_READ_ONLY_CANDIDATES | PublicNode/Allnodes + Tenderly only; independent operators, no automatic substitution. Historical and fresh probes kept separate; no claim of cryptographic independence or permanent Alchemy outage. |
-| 7 | Local origin candidate | APPROVED_DEV_TEST_CANDIDATE | http://127.0.0.1:4337 only; separate read-only frontend/API. No automatic wallet connect; wallet writes remain gated. PROD-REPUTATION-001 OPEN. |
+| 7 | Local origin candidate | APPROVED_DEV_TEST_CANDIDATE | http://127.0.0.1:4337 only; separate account-selection/unsigned-preview/read-only frontend/API; explicit MetaMask connect only, no signer. No automatic wallet connect; wallet writes remain gated. PROD-REPUTATION-001 OPEN. |
 | 8 | Gas and signing budget | PENDING |18tx plan; Anvil measurements/engineering envelopes/live fee snapshot distinguished. Exact unsigned payload estimates, per-tx/per-wallet/total caps and reserve require approval. No funding/spend authority. |
 | 9 | Transaction procedure | PENDING_TRANSACTION_AUTHORIZATION | Final source/CI/manifest/roles/nonce/balance/fees→simulation→preview→individual Owner approval→wallet confirmation→receipt/log/state reconciliation. Unknown outcome STOP; no automatic retry. |
 
@@ -27,3 +27,10 @@ Source contracts: `39781ebcc048ac84c2a64f0494ed6f9a993406d6`. Approval source: O
 Address formatting proves neither ownership nor absence of real financial assets. No address generated or borrowed. No nonce is reserved/consumed.
 
 Still requires explicit Owner approval: actual wallets/ownership; final deployment manifest and immutable witnesses; exact UTC/ICT window; live gas ceilings and signing budget; Sepolia wallet-write enablement; every individual deployment/funding/lifecycle transaction. P509-03 LOW cross-tab/process coordination risk remains; review before wallet-write enablement. Sandbox scope approval does not silently approve this residual risk. No live transaction is authorized by this document or by a local/remote test PASS.
+
+
+## Single pending Owner checkpoint
+
+Open the development-only `http://127.0.0.1:4337` on the same trusted machine. Select D/B/V public accounts through explicit MetaMask buttons, or provide their public addresses. D receives600TESTVOTE; V400; B is the distinct immutable beneficiary. Confirm ownership/control and test-only/no-real-assets custody. No seed/private key/export or signature is requested by this account-selection step.
+
+T0 remains null. The generator can prepare a candidate future window only after an Owner-proposed UTC anchor; generating timestamps never approves the window. Final manifest, actual deployed bindings, schedule, transaction/wallet/cumulative gas ceilings and per-transaction signing approvals remain separate gates. The UI currently cannot send/sign/fund; a prepared preview is not authority. After addresses are selected, independent nonce/pending/balance/fee reads and an exact step1 unsigned quote can be prepared before asking for any irreversible action.

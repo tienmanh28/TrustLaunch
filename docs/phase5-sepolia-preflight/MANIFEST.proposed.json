@@ -104,7 +104,7 @@
     "noFullDappPublication": true,
     "acceptanceUIImplemented": true,
     "preflightOnly": true,
-    "scope": "loopback read-only readiness dashboard; wallet-write Full DApp integration remains gated"
+    "scope": "loopback development MetaMask public-account selection, read-only state/API, unsigned simulation/preview and receipt recovery; signing disabled"
   },
   "wallets": {
     "D": {
@@ -977,7 +977,7 @@
     }
   },
   "readinessProfile": "phase5-sepolia-readiness",
-  "preflightCodeCandidate": "Separate readiness checkpoint; contract source pinned to39781ebc; final artifact/manifest review required",
+  "preflightCodeCandidate": "Separate reviewed readiness branch; contracts pinned39781ebc; exact code HEAD/manifest digest in CI and local evidence",
   "sandboxConfigurationApproval": {
     "status": "APPROVED_TEST_CONFIGURATION_ONLY",
     "source": "Owner P5-10 master task",
@@ -1004,5 +1004,6 @@
     "Atomic bootstrap-created addresses match getter/event/receipt; no guessed child addresses",
     "Governor-only proposer/executor/canceller; Timelock self-admin; no deployer/bootstrap/zero roles",
     "Only config.setDisplayPageSize30 with one action,value0; deny all financial targets"
-  ]
+  ],
+  "transactionLedger": "TRANSACTION_LEDGER.proposed.json"
 }

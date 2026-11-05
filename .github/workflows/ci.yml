@@ -42,7 +42,7 @@ jobs:
       - run: bun run lint
       - run: bun run check:deployment-scripts
       # Separate Sepolia readiness tools stay read-only and are typechecked without live RPC.
-      - run: bunx --no-install tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/preflight-phase5-sepolia.ts scripts/serve-phase5-sepolia.ts scripts/verify-phase5-package.ts
+      - run: bunx --no-install tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/preflight-phase5-sepolia.ts scripts/serve-phase5-sepolia.ts scripts/verify-phase5-package.ts scripts/generate-phase5-window.ts scripts/serve-phase5-sepolia-fixture.ts
       - run: bun run check:phase2-scripts
       - run: bun run check:pinning-scripts
       - run: bun run check:reviewer-history-scripts
@@ -63,6 +63,7 @@ jobs:
       - run: bun run check:portfolio-build
       - run: bunx --no-install playwright install --with-deps chromium
       - run: bun run test:portfolio-browser
+      - run: bunx --no-install playwright test --config playwright.phase5-readiness.config.ts
       # Full DApp is a separate regression artifact, never the Pages output.
       - run: bun run build:full
       - run: bun run check:full-runtime

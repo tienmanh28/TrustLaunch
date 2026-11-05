@@ -20,8 +20,11 @@ export async function observeFees(c:Config,pair:readonly Rpc[]){
   const fees=await Promise.all(pair.map(async r=>{const b=await r.read('eth_getBlockByNumber',[toHex(point.block.number),false]);const tip=await r.read('eth_maxPriorityFeePerGas',[]);
     if(b?.hash?.toLowerCase()!==point.block.hash||!/^0x[0-9a-f]+$/i.test(b.baseFeePerGas)||!/^0x[0-9a-f]+$/i.test(tip))throw Error('Unverified live fee observation');return {provider:r.id,baseFeeWei:BigInt(b.baseFeePerGas),prioritySuggestionWei:BigInt(tip)};}));
   if(fees[0].baseFeeWei!==fees[1].baseFeeWei)throw Error('Fee base disagreement');
+  const history=await Promise.all(pair.map(r=>r.read('eth_feeHistory',['0x1',toHex(point.block.number),[50]])));
+  for(const h of history)if(!h||BigInt(h.oldestBlock)!==point.block.number||!Array.isArray(h.baseFeePerGas)||h.baseFeePerGas.length!==2||BigInt(h.baseFeePerGas[0])!==fees[0].baseFeeWei||!Array.isArray(h.gasUsedRatio)||h.gasUsedRatio.length!==1||!Number.isFinite(h.gasUsedRatio[0])||h.gasUsedRatio[0]<0||h.gasUsedRatio[0]>1)throw Error('Fee history mismatch');
+
   await historicalAgreement(pair,point.block.number,point.block.hash);
-  return {point,fees,planningMaxFeeWei:2n*fees[0].baseFeeWei+fees.reduce((a,b)=>a>b.prioritySuggestionWei?a:b.prioritySuggestionWei,0n),ownerApproved:false,exactPayloadEstimates:'PENDING',signingAllowed:false as const};
+  return {point,fees,feeHistory:history,planningMaxFeeWei:2n*fees[0].baseFeeWei+fees.reduce((a,b)=>a>b.prioritySuggestionWei?a:b.prioritySuggestionWei,0n),ownerApproved:false,exactPayloadEstimates:'PENDING',signingAllowed:false as const};
 }
 export async function indexSepoliaEvents(c:Config,pair:readonly Rpc[],abis:Record<string,Abi>,from:bigint){
   const contracts=c.manifest.contracts as readonly (Config['manifest']['contracts'][number]&{expectedImmutableWords?:Hex[]|null;deploymentBlock?:string|null})[];
@@ -49,7 +52,7 @@ export async function verifySandboxRoles(c:Config,pair:readonly Rpc[],abis:Recor
   const draft=c.manifest as Config['manifest']&{wallets:Record<string,{address:string|null}>};
   const byName=(name:string)=>{const x=draft.contracts.find(x=>x.name===name);if(!x?.address)throw Error('Deployment assignments PENDING');return x.address;};
   const timed=byName('TimelockedProtocolGovernor'),timelock=byName('TimelockController'),sandbox=byName('SandboxGovernanceConfig'),boot=byName('SandboxGovernanceBootstrap');
-  const actors=['D','B','V'].map(k=>draft.wallets?.[k]?.address);if(actors.some(a=>!a||!isAddress(a)||a===zeroAddress))throw Error('Wallet roles PENDING');
+  const actors=['D','B','V'].map(k=>draft.wallets?.[k]?.address);if(draft.wallets?.K?.address)actors.push(draft.wallets.K.address);if(actors.some(a=>!a||!isAddress(a)||a===zeroAddress))throw Error('Wallet roles PENDING');
   const point=await observeCommonBlock(c,pair);
   const call=async(name:string,fn:string,args:readonly unknown[]=[])=>{const abi=abis[name];if(!Array.isArray(abi)||digest(JSON.stringify(abi))!==draft.contracts.find(x=>x.name===name)?.abiSHA256)throw Error('ABI mismatch');
     const data=encodeFunctionData({abi,functionName:fn,args}),result=await Promise.all(pair.map(r=>r.read('eth_call',[{to:byName(name),data},toHex(point.block.number)])));
