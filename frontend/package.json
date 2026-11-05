@@ -61,7 +61,9 @@
     "test:vesting-browser": "playwright test --config playwright.vesting.config.ts",
     "check:governance-bindings": "bun scripts/export-governance-bindings.ts --check",
     "test:governance-indexer": "bun test src/indexer/governance/*.test.ts --timeout 120000",
-    "serve:governance-indexer": "bun scripts/serve-governance-indexer.ts"
+    "serve:governance-indexer": "bun scripts/serve-governance-indexer.ts",
+    "check:governance-wallet-bindings": "bun scripts/export-governance-wallet-bindings.ts --check",
+    "test:governance-browser": "playwright test --config playwright.governance.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

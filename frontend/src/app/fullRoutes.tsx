@@ -35,6 +35,10 @@ const localVestingRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
   const VestingPage = lazy(() => import('../features/vesting/VestingPage').then(module => ({default: module.VestingPage})));
   return [{path: 'sepolia/vesting', element: withPageLoader(<VestingPage/>)}];
 })() : [];
+const localGovernanceRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
+  const GovernancePage = lazy(() => import('../features/governance/GovernancePage').then(module => ({default: module.GovernancePage})));
+  return ['governance', 'governance/proposals', 'governance/proposals/:governor/:proposalId'].map(path => ({path, element: withPageLoader(<GovernancePage/>)}));
+})() : [];
 
 export const presentationRoutes: RouteObject[] = [
       { index: true, element: withPageLoader(<HomePage />) },
@@ -49,6 +53,7 @@ export const presentationRoutes: RouteObject[] = [
       { path: 'activity', element: withPageLoader(<ActivityPage />) },
       { path: 'sepolia', element: withPageLoader(<SepoliaEscrowPage />) },
       ...localVestingRoutes,
+      ...localGovernanceRoutes,
       { path: 'sepolia/projects/:projectId', element: withPageLoader(<SepoliaProjectPage />) },
       { path: 'sepolia/projects', element: withPageLoader(<SepoliaProjectsPage />) },
       { path: 'sepolia/reviewer', element: withPageLoader(<SepoliaReviewerPage />) },

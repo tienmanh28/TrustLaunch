@@ -10,11 +10,18 @@ export default defineConfig(({mode, command}) => {
   const target = resolvePresentationTarget(command, mode, targets, env.VITE_APP_PRESENTATION);
   const sepoliaProxyTarget = env.SEPOLIA_RPC_PROXY_TARGET?.trim();
   const indexerApiTarget = env.INDEXER_API_TARGET?.trim();
+  let governanceApiTarget: string | undefined;
+  if (command === 'serve' && target.presentation === 'full-dapp' && env.GOVERNANCE_API_TARGET) {
+    const u = new URL(env.GOVERNANCE_API_TARGET);
+    if (u.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(u.hostname) || u.username || u.password || u.search || u.hash || u.pathname !== '/') throw new Error('Governance proxy must be credential-free local HTTP');
+    governanceApiTarget = u.href;
+  }
   return {
     plugins: [react(), tailwindcss(), {name: 'presentation-target', generateBundle() {
       this.emitFile({type: 'asset', fileName: 'presentation.json', source: JSON.stringify({presentation: target.presentation, outDir: target.outDir})});
     }}],
-    define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation)},
+    define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation),
+      'import.meta.env.VITE_GOVERNANCE_API_AVAILABLE': JSON.stringify(governanceApiTarget ? '1' : '0')},
     build: {outDir: target.outDir},
     resolve: {
       alias: {
@@ -31,6 +38,7 @@ export default defineConfig(({mode, command}) => {
       // Optional local-only same-origin bridge for browsers that cannot reach a
       // public RPC directly. The target stays server-side (no VITE_ prefix).
       proxy: {
+        ...(governanceApiTarget ? {'/api/governance': {target: governanceApiTarget, changeOrigin: true}} : {}),
         ...(indexerApiTarget ? {'/api/indexer': {target: indexerApiTarget, changeOrigin: true},
           '/api/metadata': {target: indexerApiTarget, changeOrigin: true}} : {}),
         ...(sepoliaProxyTarget ? {'/api/sepolia-rpc': {

@@ -34,6 +34,7 @@ export function Sidebar() {
     {to: '/sepolia/dashboard', label: 'Dự án của tôi', icon: FolderKanban},
     {to: '/sepolia/reviewer', label: 'Reviewer', icon: ShieldCheck},
     ...(import.meta.env.DEV ? [{to: '/sepolia/vesting', label: 'Token Vesting · local', icon: FolderKanban}] : []),
+    ...(import.meta.env.DEV ? [{to: '/governance', label: 'Governance · local', icon: FolderKanban}] : []),
     {to: '/research', label: 'Nghiên cứu kinh doanh', icon: BookOpen},
   ];
   return <>
