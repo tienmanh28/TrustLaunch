@@ -75,4 +75,4 @@ it('recognizes an actually mined reverted repeated claim without reporting payou
   expect((await f.client.waitForTransactionReceipt({hash})).status).toBe('reverted');
   const checked=await g.recheck(hash,f.data.caller);expect(checked.receipt.status).toBe('reverted');expect(checked.amount).toBe(0n);
   expect(checked.snapshot.released).toBe(BigInt(f.data.allocation));
-});
+}, 25_000); // Two real transactions/receipt reconciliation can exceed Vitest's 5s unit-test default on CI.
