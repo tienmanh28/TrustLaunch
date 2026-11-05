@@ -66,7 +66,7 @@ for (const authorized of [false, true]) {
     expect(errors).toEqual([]); expect(observation.writes).toEqual([]);
   });
 }
-const excluded = ['/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard',
+const excluded = ['/sepolia/vesting', '/sepolia/vesting?presentation=full-dapp', '/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard',
   PORTFOLIO_LEGACY_PATH.split('?')[0], PORTFOLIO_LEGACY_PATH + '&registry=active', PORTFOLIO_LEGACY_PATH.replace('legacy', 'active'),
   '/sepolia/projects/0x' + '1'.repeat(64) + '?registry=legacy', '/sepolia/evidence?uri=https://unapproved.invalid&hash=0x00'];
 test('direct excluded URLs never mount wallet pages, even with an authorized provider', async ({context, page}) => {

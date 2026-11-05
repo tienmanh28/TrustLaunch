@@ -38,10 +38,10 @@ it('rejects server Worker or environment artifacts in Pages output', () => {
   expect(scanAssets(root).findings.filter(f => f.rule === 'server-artifact')).toHaveLength(2);
 });
 it('allows declared public env keys and rejects unknown/dynamic access without inspecting values', () => {
-  const root = fixture();writeFileSync(join(root, 'config.ts'), 'import.meta.env.VITE_IPFS_PRIMARY_GATEWAY');
-  expect(scanPublicEnvironment(root, ['VITE_IPFS_PRIMARY_GATEWAY'])).toEqual([]);
+  const root = fixture();writeFileSync(join(root, 'config.ts'), 'import.meta.env.VITE_IPFS_PRIMARY_GATEWAY; import.meta.env.VITE_VESTING_RPC_URL; import.meta.env.VITE_VESTING_VAULT_ADDRESS');
+  expect(scanPublicEnvironment(root, ['VITE_IPFS_PRIMARY_GATEWAY', 'VITE_VESTING_RPC_URL', 'VITE_VESTING_VAULT_ADDRESS'])).toEqual([]);
   writeFileSync(join(root, 'bad.ts'), 'import.meta.env["VITE_PRIVATE_SECRET"]; import.meta.env[name]');
-  expect(scanPublicEnvironment(root, ['VITE_AUTH_TOKEN']).map(f => f.rule)).toEqual(expect.arrayContaining(['unknown-public-env:VITE_AUTH_TOKEN', 'unknown-public-env:VITE_PRIVATE_SECRET', 'dynamic-public-env-access']));
+  expect(scanPublicEnvironment(root, ['VITE_AUTH_TOKEN', 'VITE_VESTING_PRIVATE_KEY']).map(f => f.rule)).toEqual(expect.arrayContaining(['unknown-public-env:VITE_AUTH_TOKEN', 'unknown-public-env:VITE_VESTING_PRIVATE_KEY', 'unknown-public-env:VITE_PRIVATE_SECRET', 'dynamic-public-env-access']));
 });
 it('refuses an empty distribution instead of reporting a false PASS', () => {
   expect(() => scanAssets(fixture())).toThrow('empty');

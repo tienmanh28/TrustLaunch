@@ -9,6 +9,8 @@ declare global {
 }
 
 interface ImportMetaEnv {
+  readonly VITE_VESTING_RPC_URL?: string;
+  readonly VITE_VESTING_VAULT_ADDRESS?: string;
   readonly VITE_APP_PRESENTATION?: string;
   readonly VITE_SEPOLIA_RPC_URL?: string;
   readonly VITE_SEPOLIA_MOCK_USDC_ADDRESS?: string;

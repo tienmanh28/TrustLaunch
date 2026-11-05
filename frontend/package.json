@@ -56,7 +56,9 @@
     "preview:full": "vite preview --mode full",
     "test:portfolio-browser": "playwright test --config playwright.portfolio.config.ts",
     "check:portfolio-build": "bun scripts/check-portfolio-build.ts",
-    "check:full-runtime": "bun scripts/check-public-runtime.ts --full"
+    "check:full-runtime": "bun scripts/check-public-runtime.ts --full",
+    "check:vesting-bindings": "bun scripts/export-vesting-bindings.ts --check",
+    "test:vesting-browser": "playwright test --config playwright.vesting.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

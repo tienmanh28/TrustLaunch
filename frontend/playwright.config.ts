@@ -3,7 +3,7 @@ import {defineConfig} from '@playwright/test';
 export default defineConfig({
   testDir: './browser',
   testMatch: '**/*.e2e.ts',
-  testIgnore: ['**/final-ux.e2e.ts', '**/portfolio-public.e2e.ts'],
+  testIgnore: ['**/final-ux.e2e.ts', '**/portfolio-public.e2e.ts', '**/vesting.e2e.ts'],
   timeout: 240_000,
   expect: {timeout: 10_000},
   retries: 0,
