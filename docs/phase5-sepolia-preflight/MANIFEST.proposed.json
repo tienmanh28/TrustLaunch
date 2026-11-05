@@ -1,0 +1,1008 @@
+{
+  "schema": "trustlaunch.phase5.sepolia-acceptance.proposed.v1",
+  "status": "PROPOSED_NOT_EXECUTABLE",
+  "executionAllowed": false,
+  "ownerApproval": null,
+  "sourceSHA": "39781ebcc048ac84c2a64f0494ed6f9a993406d6",
+  "consolidatedPR": "https://github.com/tienmanh28/TrustLaunch/pull/7",
+  "CI": {
+    "requiredSHA": "39781ebcc048ac84c2a64f0494ed6f9a993406d6",
+    "finalResults": {
+      "status": "PASS",
+      "testedSHA": "39781ebcc048ac84c2a64f0494ed6f9a993406d6",
+      "runs": [
+        {
+          "event": "pull_request",
+          "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/42027884220",
+          "runID": 42027884220,
+          "conclusion": "success"
+        },
+        {
+          "event": "push",
+          "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/42027875651",
+          "runID": 42027875651,
+          "conclusion": "success"
+        }
+      ],
+      "checks": [
+        {
+          "event": "push",
+          "name": "contracts",
+          "id": 127246537227,
+          "result": "success"
+        },
+        {
+          "event": "push",
+          "name": "evidence-tools",
+          "id": 127246537614,
+          "result": "success"
+        },
+        {
+          "event": "push",
+          "name": "frontend",
+          "id": 127246537674,
+          "result": "success"
+        },
+        {
+          "event": "pr",
+          "name": "evidence-tools",
+          "id": 127246564875,
+          "result": "success"
+        },
+        {
+          "event": "pr",
+          "name": "contracts",
+          "id": 127246565267,
+          "result": "success"
+        },
+        {
+          "event": "pr",
+          "name": "frontend",
+          "id": 127246565319,
+          "result": "success"
+        }
+      ]
+    }
+  },
+  "network": {
+    "name": "Sepolia",
+    "chainId": 11155111,
+    "rpcA": {
+      "id": "publicnode",
+      "operator": "Allnodes / PublicNode",
+      "url": "https://ethereum-sepolia-rpc.publicnode.com/",
+      "approved": true,
+      "reference": "https://publicnode.com/"
+    },
+    "rpcB": {
+      "id": "tenderly",
+      "operator": "Tenderly",
+      "url": "https://sepolia.gateway.tenderly.co/",
+      "approved": true,
+      "reference": "https://tenderly.co/blog/how-to-run-safe-simulations-on-tenderly/"
+    },
+    "independentProvidersRequired": true,
+    "noAnvilMethods": true,
+    "providersHaveDistinctOperators": true,
+    "failurePolicy": "STOP on either failure/disagreement; no retry or implicit fallback",
+    "selectionStatus": "OWNER_APPROVED_READ_ONLY_CANDIDATES_NO_SUBSTITUTION",
+    "retiredProvider": {
+      "id": "alchemy",
+      "endpointKind": "public demo",
+      "observedHTTPStatus": 429,
+      "classification": "RATE_LIMITING",
+      "observedUTC": "2026-11-05T15:54:06.748923+00:00",
+      "credentialsSupplied": false,
+      "providerDownClaim": false
+    }
+  },
+  "testOrigin": {
+    "proposed": "http://127.0.0.1:4337",
+    "approved": "http://127.0.0.1:4337",
+    "productionOriginForbidden": "https://trustlaunch.pages.dev",
+    "profile": "phase5-sepolia-readiness",
+    "noFullDappPublication": true,
+    "acceptanceUIImplemented": true,
+    "preflightOnly": true,
+    "scope": "loopback read-only readiness dashboard; wallet-write Full DApp integration remains gated"
+  },
+  "wallets": {
+    "D": {
+      "role": "deployer/project-token holder/600 TESTVOTE proposer-voter",
+      "address": null
+    },
+    "B": {
+      "role": "immutable vesting beneficiary",
+      "address": null
+    },
+    "V": {
+      "role": "400 TESTVOTE voter/permissionless claim/queue/execute keeper",
+      "address": null
+    }
+  },
+  "window": {
+    "status": "PENDING_OWNER_WINDOW",
+    "requiresReadinessApprovalFirst": true,
+    "chosenWindowStartUTC": null,
+    "chosenWindowStartICT": null,
+    "sessionStartUTC": null,
+    "sessionStartICT": null,
+    "fundCutoffUTC": null,
+    "fundCutoffICT": null,
+    "startUTC": null,
+    "startICT": null,
+    "cliffUTC": null,
+    "cliffICT": null,
+    "endUTC": null,
+    "endICT": null,
+    "sessionEndUTC": null,
+    "sessionEndICT": null,
+    "offsetsSecondsAfterChosenWindow": {
+      "fundCutoff": 10800,
+      "start": 14400,
+      "cliff": 18000,
+      "end": 28800,
+      "sessionEnd": 32400
+    },
+    "minimumFundingBufferSeconds": 3600,
+    "ownerAttendance": "Separate explicit signing checkpoints; no assumed continuous availability",
+    "materializationPolicy": "Choose future deployment window only after readiness approval; then compute exact UTC/ICT and uint64 timestamps, review manifest SHA again before any signing",
+    "previousNovember6Draft": "NOT APPROVED; retired from active schedule; original bytes retained locally",
+    "ifMissed": "STOP; no silent retiming or reuse of an unapproved/expired window",
+    "relativePolicyStatus": "OWNER_APPROVED_TEST_ONLY_EXACT_WINDOW_PENDING"
+  },
+  "fixtures": {
+    "projectToken": {
+      "name": "P510 Test Project",
+      "symbol": "CLM",
+      "decimals": 18,
+      "initialSupplyRaw": "10000000000000000000000",
+      "initialHolder": "wallets.D",
+      "notProductionTokenomics": true
+    },
+    "vesting": {
+      "asset": "ProjectToken",
+      "beneficiary": "wallets.B",
+      "allocationRaw": "1000000000000000000000",
+      "start": null,
+      "cliff": null,
+      "end": null,
+      "fundingAllowanceExact": true,
+      "scheduleStatus": "PENDING_OWNER_WINDOW; no encodable deployment parameters yet"
+    },
+    "voting": {
+      "contract": "GovernanceVotesFixture",
+      "name": "Protocol vote fixture",
+      "symbol": "TESTVOTE",
+      "holders": [
+        "wallets.D",
+        "wallets.V"
+      ],
+      "balancesRaw": [
+        "600000000000000000000",
+        "400000000000000000000"
+      ],
+      "totalSupplyRaw": "1000000000000000000000",
+      "notProjectToken": true,
+      "notApprovedProtocolVotingDistribution": true
+    },
+    "governors": {
+      "votingDelayBlocks": "1",
+      "votingPeriodBlocks": "20",
+      "proposalThresholdRaw": "1000000000000000000",
+      "quorumNumerator": "4",
+      "quorumDenominator": "100",
+      "counting": "For+Abstain reaches snapshot quorum; For>Against",
+      "policyStatus": "OWNER_APPROVED_SANDBOX_TEST_ONLY"
+    },
+    "timelock": {
+      "minDelaySeconds": "3600",
+      "rolePolicy": "Governor-only PROPOSER/EXECUTOR/CANCELLER; Timelock self-admin; no deployer/bootstrap/zero roles"
+    },
+    "sandbox": {
+      "initialValue": "20",
+      "proposedValue": "30",
+      "target": "SandboxGovernanceConfig immutable",
+      "function": "setDisplayPageSize(uint256)",
+      "selector": "0x9d86e609",
+      "calldataBytes": 36,
+      "actions": 1,
+      "valueWei": "0",
+      "range": [
+        "1",
+        "100"
+      ]
+    }
+  },
+  "contracts": [
+    {
+      "name": "ProjectToken",
+      "source": "contracts/src/ProjectToken.sol",
+      "sourceSHA256": "3842eba317a2bff0f532f592db6efd89b04bf8f3e9c65eb3c6616c1d92f9ba3d",
+      "abiSHA256": "e6eb05d885d7962d1239e6b173edd615216b2b9c3923925390b1c84391fa9f23",
+      "creationBytecodeKeccak256": "0x327309a212943a502508d50d6598c734a1dfb05aeed32ea6b7f4f6c206c19e5a",
+      "normalizedRuntime": {
+        "bytes": 6658,
+        "immutableGroups": [
+          [
+            {
+              "start": 2314,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 2357,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4101,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4143,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4185,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4266,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4306,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0x992e9dc8de877a0635d9c3ec3bddc90a5c83db5129d7a3d386065398de19dcd4"
+      },
+      "deployment": {
+        "separateTransaction": true
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "Transfer"
+      ]
+    },
+    {
+      "name": "ProjectVestingVault",
+      "source": "contracts/src/ProjectVestingVault.sol",
+      "sourceSHA256": "06ddb45543f665d6a2cc05e0c21a6f8828b2a39505047c3486f1f022640078ea",
+      "abiSHA256": "e2334ad06c38070c9266ea30634dbdb783e1ef583c107068a45c176ca1afae25",
+      "creationBytecodeKeccak256": "0xa712e6c9c774a09126ddf09865307f204313cac657f364057edacea8b1034ab2",
+      "normalizedRuntime": {
+        "bytes": 3841,
+        "immutableGroups": [
+          [
+            {
+              "start": 238,
+              "length": 32
+            },
+            {
+              "start": 672,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 321,
+              "length": 32
+            },
+            {
+              "start": 1277,
+              "length": 32
+            },
+            {
+              "start": 1499,
+              "length": 32
+            },
+            {
+              "start": 1695,
+              "length": 32
+            },
+            {
+              "start": 1958,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 384,
+              "length": 32
+            },
+            {
+              "start": 1141,
+              "length": 32
+            },
+            {
+              "start": 1322,
+              "length": 32
+            },
+            {
+              "start": 1465,
+              "length": 32
+            },
+            {
+              "start": 1559,
+              "length": 32
+            },
+            {
+              "start": 1740,
+              "length": 32
+            },
+            {
+              "start": 2218,
+              "length": 32
+            },
+            {
+              "start": 2365,
+              "length": 32
+            },
+            {
+              "start": 2485,
+              "length": 32
+            },
+            {
+              "start": 2580,
+              "length": 32
+            },
+            {
+              "start": 2727,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 433,
+              "length": 32
+            },
+            {
+              "start": 618,
+              "length": 32
+            },
+            {
+              "start": 780,
+              "length": 32
+            },
+            {
+              "start": 821,
+              "length": 32
+            },
+            {
+              "start": 2521,
+              "length": 32
+            },
+            {
+              "start": 2845,
+              "length": 32
+            },
+            {
+              "start": 2907,
+              "length": 32
+            },
+            {
+              "start": 2998,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 489,
+              "length": 32
+            },
+            {
+              "start": 866,
+              "length": 32
+            },
+            {
+              "start": 918,
+              "length": 32
+            },
+            {
+              "start": 2123,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 528,
+              "length": 32
+            },
+            {
+              "start": 730,
+              "length": 32
+            },
+            {
+              "start": 954,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0x58825f706714ae4a8dfeacd34ef3de76cd1c45e6ffee07adbf5428059870e259"
+      },
+      "deployment": {
+        "separateTransaction": true
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "Funded",
+        "Claimed"
+      ]
+    },
+    {
+      "name": "GovernanceVotesFixture",
+      "source": "contracts/test/fixtures/GovernanceVotesFixture.sol",
+      "sourceSHA256": "19ebefde4ec5322768ab778bcb2fedca990ba2f2e21210ef5608040fa8fff995",
+      "abiSHA256": "942428a68ccbf78a81a074b22c7cdbd62199905edffeb6bdb2f72b7cd4e183a2",
+      "creationBytecodeKeccak256": "0x439040fdad4899d56d6419e2a0318b10c154d7302b09b082f27fa67d70557389",
+      "normalizedRuntime": {
+        "bytes": 6658,
+        "immutableGroups": [
+          [
+            {
+              "start": 2314,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 2357,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4101,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4143,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4185,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4266,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 4306,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0x0cdb643fbf0e8c2e6d672a99001d834ee9e8b41933dbfd4f0ba8505ec9be072b"
+      },
+      "deployment": {
+        "separateTransaction": true
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "Transfer",
+        "DelegateChanged",
+        "DelegateVotesChanged"
+      ]
+    },
+    {
+      "name": "ProtocolGovernor",
+      "source": "contracts/src/ProtocolGovernor.sol",
+      "sourceSHA256": "ecf17057cb44409b6829b3ba93084f78812294a24f9af51885273b2c48e038ec",
+      "abiSHA256": "a9db58ba4f2c4460b8d74b33da74da46c7a5d14a3bb6f3b1a31404cbf582e255",
+      "creationBytecodeKeccak256": "0xa6156d632d20e3d3e4101c83ee20e6ff91ec2e68296c8fd49e842da14c39fc57",
+      "normalizedRuntime": {
+        "bytes": 14242,
+        "immutableGroups": [
+          [
+            {
+              "start": 2362,
+              "length": 32
+            },
+            {
+              "start": 3188,
+              "length": 32
+            },
+            {
+              "start": 4116,
+              "length": 32
+            },
+            {
+              "start": 6577,
+              "length": 32
+            },
+            {
+              "start": 7046,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 6348,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 6391,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 8967,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 9009,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 9051,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 9132,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 9172,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0xbd7b1a9c188be4a2071a5bef9e9c29f37e835e3075bcc8e7073e7086f8badcfc"
+      },
+      "deployment": {
+        "separateTransaction": true
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "ProposalCreated",
+        "VoteCast"
+      ]
+    },
+    {
+      "name": "SandboxGovernanceBootstrap",
+      "source": "contracts/src/SandboxGovernanceBootstrap.sol",
+      "sourceSHA256": "7bda720801d8d81537a65788e517f5577d51a46d6c7f345383b39a3f65bea71c",
+      "abiSHA256": "dfbbc696c5c83d003984b0130d9321e29880fffbc5a502a929f510329f2b59a2",
+      "creationBytecodeKeccak256": "0x4e02b2bf53ed98bd1d70c1e70acbd361fb82667900fe224fc206d8f9ec7a6685",
+      "normalizedRuntime": {
+        "bytes": 258,
+        "immutableGroups": [
+          [
+            {
+              "start": 66,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 132,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 170,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0x588510da58b9abb7b5d064f7240b6b654cf09bf22bd37cba80e596b6241f89f4"
+      },
+      "deployment": {
+        "separateTransaction": true
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "SandboxGovernanceReady"
+      ]
+    },
+    {
+      "name": "TimelockController",
+      "source": "contracts/lib/openzeppelin-contracts/contracts/governance/TimelockController.sol",
+      "sourceSHA256": "50265193f9ded275033a7b87cd4f6d883f77154b000bf1c5ca7b805052b855c4",
+      "abiSHA256": "c77a58372f17bc25ec5eae09676e5f5349b5cc429708cb6a9361f35e1ff494aa",
+      "creationBytecodeKeccak256": "0x9f584422cc3cfd84ee273da98febdcfcc03f0d2f99adfafc6c8456f79f9e41f5",
+      "normalizedRuntime": {
+        "bytes": 6550,
+        "immutableGroups": [],
+        "keccak256": "0xd1028e80801b2dc3f558ef36aae5dc2682adddbfdadb11ffcdf228be61f73a68"
+      },
+      "deployment": {
+        "createdInside": "SandboxGovernanceBootstrap.constructor",
+        "separateTransaction": false
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "RoleGranted",
+        "RoleRevoked",
+        "CallScheduled",
+        "CallExecuted"
+      ]
+    },
+    {
+      "name": "SandboxGovernanceConfig",
+      "source": "contracts/src/SandboxGovernanceConfig.sol",
+      "sourceSHA256": "46d28586bcca12627018559995808636d6c4452d66e1d7bea71dbad0ad1b0db8",
+      "abiSHA256": "8b49a05b9f1603bfce51404a22897fb01061145f7740abf6f5e71455bbb104c7",
+      "creationBytecodeKeccak256": "0xa201a1f726502984578d4a477ba98f5755392e1b4280bea421c7fb41029b36ec",
+      "normalizedRuntime": {
+        "bytes": 489,
+        "immutableGroups": [
+          [
+            {
+              "start": 150,
+              "length": 32
+            },
+            {
+              "start": 227,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0xd3e5cf6f9711c948e501dd013f393fdcba70568085f3c1372872a88614425fb7"
+      },
+      "deployment": {
+        "createdInside": "SandboxGovernanceBootstrap.constructor",
+        "separateTransaction": false
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "DisplayPageSizeChanged"
+      ]
+    },
+    {
+      "name": "TimelockedProtocolGovernor",
+      "source": "contracts/src/TimelockedProtocolGovernor.sol",
+      "sourceSHA256": "1f0b124bf5a4c4f3f23d946d52937296983365a1a54b7fadbc53d882d9fb1221",
+      "abiSHA256": "5a5bbf59848395f872e8494d122f711b83a8f043080cd3caa945bc58987a59cb",
+      "creationBytecodeKeccak256": "0x9e07e960bc6acc193d7a8c5073e86b2a266370813a574eadf2d13da9b7d39467",
+      "normalizedRuntime": {
+        "bytes": 17725,
+        "immutableGroups": [
+          [
+            {
+              "start": 1104,
+              "length": 32
+            },
+            {
+              "start": 4970,
+              "length": 32
+            },
+            {
+              "start": 5172,
+              "length": 32
+            },
+            {
+              "start": 5308,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 2574,
+              "length": 32
+            },
+            {
+              "start": 3226,
+              "length": 32
+            },
+            {
+              "start": 4145,
+              "length": 32
+            },
+            {
+              "start": 7552,
+              "length": 32
+            },
+            {
+              "start": 8126,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 7323,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 7366,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 12131,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 12173,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 12215,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 12296,
+              "length": 32
+            }
+          ],
+          [
+            {
+              "start": 12336,
+              "length": 32
+            }
+          ]
+        ],
+        "keccak256": "0x32ecd12044ce1f4066fd54baa7914a3b763d7ffc982dd73a845f1c5e1f1cc23c"
+      },
+      "deployment": {
+        "createdInside": "SandboxGovernanceBootstrap.constructor",
+        "separateTransaction": false
+      },
+      "address": null,
+      "deploymentBlock": null,
+      "creationTransactionHash": null,
+      "testOnly": true,
+      "expectedImmutableWords": null,
+      "expectedEvents": [
+        "ProposalCreated",
+        "VoteCast",
+        "ProposalQueued",
+        "ProposalExecuted"
+      ]
+    }
+  ],
+  "constructorArgumentBindings": {
+    "ProjectToken": [
+      "fixtures.projectToken.name",
+      "fixtures.projectToken.symbol",
+      "fixtures.projectToken.initialSupplyRaw",
+      "wallets.D"
+    ],
+    "ProjectVestingVault": [
+      "ProjectToken.address",
+      "wallets.B",
+      "fixtures.vesting.allocationRaw",
+      "fixtures.vesting.start",
+      "fixtures.vesting.cliff",
+      "fixtures.vesting.end"
+    ],
+    "GovernanceVotesFixture": [
+      "fixtures.voting.holders",
+      "fixtures.voting.balancesRaw"
+    ],
+    "ProtocolGovernor": [
+      "GovernanceVotesFixture.address",
+      "fixtures.governors.votingDelayBlocks",
+      "fixtures.governors.votingPeriodBlocks",
+      "fixtures.governors.proposalThresholdRaw",
+      "fixtures.governors.quorumNumerator"
+    ],
+    "SandboxGovernanceBootstrap": [
+      "GovernanceVotesFixture.address",
+      "fixtures.governors.votingDelayBlocks",
+      "fixtures.governors.votingPeriodBlocks",
+      "fixtures.governors.proposalThresholdRaw",
+      "fixtures.governors.quorumNumerator",
+      "fixtures.timelock.minDelaySeconds"
+    ]
+  },
+  "deployOrder": [
+    "ProjectToken",
+    "ProjectVestingVault",
+    "exact approve allocation",
+    "fund before cutoff/start",
+    "GovernanceVotesFixture",
+    "ProtocolGovernor",
+    "SandboxGovernanceBootstrap (atomic Timelock -> config -> timed Governor -> roles -> renounce -> verify)",
+    "export actual addresses/blocks and verify all8 bindings/roles",
+    "delegate D/V -> wait past checkpoint"
+  ],
+  "denyTargets": [
+    "legacy escrow/registry/staking/review contracts",
+    "ProjectToken",
+    "ProjectVestingVault",
+    "Governor self",
+    "Timelock self/admin",
+    "any unknown external target"
+  ],
+  "roleChecks": {
+    "PROPOSER_ROLE": {
+      "mustHave": [
+        "TimelockedProtocolGovernor"
+      ],
+      "mustNotHave": [
+        "wallets.D",
+        "wallets.B",
+        "wallets.V",
+        "SandboxGovernanceBootstrap",
+        "zeroAddress"
+      ]
+    },
+    "EXECUTOR_ROLE": {
+      "mustHave": [
+        "TimelockedProtocolGovernor"
+      ],
+      "mustNotHave": [
+        "wallets.D",
+        "wallets.B",
+        "wallets.V",
+        "SandboxGovernanceBootstrap",
+        "zeroAddress"
+      ]
+    },
+    "CANCELLER_ROLE": {
+      "mustHave": [
+        "TimelockedProtocolGovernor"
+      ],
+      "mustNotHave": [
+        "wallets.D",
+        "wallets.B",
+        "wallets.V",
+        "SandboxGovernanceBootstrap",
+        "zeroAddress"
+      ]
+    },
+    "DEFAULT_ADMIN_ROLE": {
+      "mustHave": [
+        "TimelockController"
+      ],
+      "mustNotHave": [
+        "wallets.D",
+        "wallets.B",
+        "wallets.V",
+        "SandboxGovernanceBootstrap",
+        "TimelockedProtocolGovernor",
+        "zeroAddress"
+      ]
+    }
+  },
+  "namespace": {
+    "database": "separate sepolia/11155111/<reviewed-manifest-SHA256>.sqlite",
+    "identity": [
+      "chainId",
+      "all deployment addresses/kinds",
+      "deployment block",
+      "manifest SHA256"
+    ],
+    "noReuseOfAnvilDB": true
+  },
+  "readPolicy": {
+    "pinSameBlockNumberAndHashOnIndependentProviders": true,
+    "receiptLogScopeAndReadbackAtReceiptBlock": true,
+    "confirmationsProposed": 2,
+    "confirmationsOwnerApproved": null,
+    "finalizedClaimOnlyAfterBothProvidersFinalizedCoverage": true,
+    "HTTP503IsUnavailable": true
+  },
+  "stopIf": [
+    "unapproved/missing origin/manifest/parameters/CI/budget",
+    "wrong chain/runtime/ABI/address/roles/nonce",
+    "missed funding/session cutoff",
+    "RPC disagreement/fork/stale/503",
+    "revert/pending/unknown/no-hash",
+    "wallet warning/account or chain change",
+    "unexpected destination/calldata/value/fee budget breach"
+  ],
+  "budgetModel": "BUDGET.model.json",
+  "noTransactionsGenerated": true,
+  "compiler": {
+    "version": "0.8.30+commit.73712a01",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "prague",
+    "metadata": {
+      "bytecodeHash": "ipfs"
+    },
+    "remappings": [
+      "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+      "openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/"
+    ],
+    "foundry": "1.8.4",
+    "openzeppelin": {
+      "release": "v5.7.0",
+      "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+    }
+  },
+  "readinessProfile": "phase5-sepolia-readiness",
+  "preflightCodeCandidate": "Separate readiness checkpoint; contract source pinned to39781ebc; final artifact/manifest review required",
+  "sandboxConfigurationApproval": {
+    "status": "APPROVED_TEST_CONFIGURATION_ONLY",
+    "source": "Owner P5-10 master task",
+    "scope": [
+      "optional token",
+      "fixed non-revocable vesting",
+      "beneficiary claim",
+      "dedicated voting asset",
+      "delegation/voting",
+      "restricted Timelock/config",
+      "read-only governance API",
+      "development-only UI"
+    ],
+    "transactionAuthority": false,
+    "productionPolicyApproved": false,
+    "finalManifestApproved": false,
+    "approvedRelativeSchedule": true,
+    "exactWindowApproved": false
+  },
+  "postDeploymentInvariants": [
+    "All8 code/ABI/immutable binding witnesses verified on both RPCs at common block",
+    "Exact token supply10000CLM; fixed vault1000CLM; immutable B; one-time funding",
+    "TESTVOTE600D/400V; governors delay1/period20/threshold1/quorum4%",
+    "Atomic bootstrap-created addresses match getter/event/receipt; no guessed child addresses",
+    "Governor-only proposer/executor/canceller; Timelock self-admin; no deployer/bootstrap/zero roles",
+    "Only config.setDisplayPageSize30 with one action,value0; deny all financial targets"
+  ]
+}

@@ -1,0 +1,29 @@
+# P5-10 — Consolidated Owner decision record
+
+Source contracts: `39781ebcc048ac84c2a64f0494ed6f9a993406d6`. Approval source: Owner **P5-10 Sepolia Acceptance Readiness master task**. Approval below covers **sandbox test configuration only**, never funding/signing/deployment, mainnet or production financial policy. Final manifest `ownerApproval` remains null; execution/signing remain false.
+
+| # | Decision | Recorded status | Exact scope / remaining gate |
+| --- | --- | --- | --- |
+| 1 | Sandbox acceptance scope | APPROVED_TEST_CONFIGURATION_ONLY | Optional token/vesting/claim, dedicated voting asset/delegation, restricted Timelock/config, read-only API, dev-only UI. No escrow/treasury custody or production wallet site. P5-01 FULL PARTIAL persists. |
+| 2 | Test allocations | APPROVED_TEST_CONFIGURATION_ONLY | P510 Test Project/CLM supply10000, fixed vesting1000 to immutable B; separate TESTVOTE1000 split D600/V400. D/B/V actual addresses and ownership PENDING. |
+| 3 | Governance policy | APPROVED_TEST_CONFIGURATION_ONLY | Delay1 block,period20,threshold1TESTVOTE,quorum4%; minDelay3600s; one config.setDisplayPageSize20→30 action,value0,bounds1–100. No production policy approval. |
+| 4 | Relative schedule | APPROVED_TEST_CONFIGURATION_ONLY | Fund cutoffT0+3h,start+4h,cliff+5h,end+8h,reconciliation+9h. T0 only after wallets/RPC/final manifest/budget/window approval. Exact UTC/ICT PENDING. |
+| 5 | Wallet assignments | PENDING | D deployer/funder/proposer; B distinct immutable beneficiary; V distinct voter/keeper; K optional distinct keeper. Public addresses only; no keys/seed/export; no reuse of historical financial actors. |
+| 6 | RPC candidates | APPROVED_READ_ONLY_CANDIDATES | PublicNode/Allnodes + Tenderly only; independent operators, no automatic substitution. Historical and fresh probes kept separate; no claim of cryptographic independence or permanent Alchemy outage. |
+| 7 | Local origin candidate | APPROVED_DEV_TEST_CANDIDATE | http://127.0.0.1:4337 only; separate read-only frontend/API. No automatic wallet connect; wallet writes remain gated. PROD-REPUTATION-001 OPEN. |
+| 8 | Gas and signing budget | PENDING |18tx plan; Anvil measurements/engineering envelopes/live fee snapshot distinguished. Exact unsigned payload estimates, per-tx/per-wallet/total caps and reserve require approval. No funding/spend authority. |
+| 9 | Transaction procedure | PENDING_TRANSACTION_AUTHORIZATION | Final source/CI/manifest/roles/nonce/balance/fees→simulation→preview→individual Owner approval→wallet confirmation→receipt/log/state reconciliation. Unknown outcome STOP; no automatic retry. |
+
+## Final address-only checklist
+
+| Role | Address / uniqueness | Chain/session | Nonce / pending / balance | Ownership / test-only assets | Gas requirement |
+| --- | --- | --- | --- | --- | --- |
+| D deployer/funding source | PENDING, nonzero valid checksum, distinct B/V/K | PENDING11155111 | PENDING dual RPC latest/pending/pinned balance | PENDING Owner confirmation | Approved D gas ceiling + reserve |
+| B immutable beneficiary | PENDING, distinct D/V/K | PENDING11155111 | PENDING | PENDING Owner confirmation |0ETH to receive permissionless claim; needs approved budget only if signing |
+| V voter/default claim keeper | PENDING, distinct D/B/K | PENDING11155111 | PENDING | PENDING Owner confirmation | Approved V gas ceiling + reserve |
+| K optional claim keeper | PENDING/unassigned | PENDING if assigned | PENDING if assigned | PENDING if assigned | Reassign keeper budget only after approval |
+| Observer | No address/key needed | Dual RPC11155111 | N/A | No custody |0 on-chain gas |
+
+Address formatting proves neither ownership nor absence of real financial assets. No address generated or borrowed. No nonce is reserved/consumed.
+
+Still requires explicit Owner approval: actual wallets/ownership; final deployment manifest and immutable witnesses; exact UTC/ICT window; live gas ceilings and signing budget; Sepolia wallet-write enablement; every individual deployment/funding/lifecycle transaction. P509-03 LOW cross-tab/process coordination risk remains; review before wallet-write enablement. Sandbox scope approval does not silently approve this residual risk. No live transaction is authorized by this document or by a local/remote test PASS.
