@@ -2,6 +2,8 @@
 import {observeCommonBlock,type Config,type Rpc} from './phase5Sepolia';
 import {historicalAgreement} from './phase5Readiness';
 import {verifiedRead,type Artifacts,type WindowDraft} from './phase5Execution';
+import {assertApprovalStep,type OwnerApproval} from './phase5Signing';
+import {toHex} from 'viem';
 export async function recheckVerifiedHistory(pair:readonly Rpc[],records:Record<string,any>,requiredConfirmations=0){
  const maximum=Math.max(requiredConfirmations,...Object.values(records).map(x=>x.requiredConfirmations??0));
  const heads=maximum>0?await Promise.all(pair.map(r=>r.read('eth_blockNumber',[]))):[];
@@ -13,10 +15,18 @@ export async function recheckVerifiedHistory(pair:readonly Rpc[],records:Record<
   const need=Math.max(requiredConfirmations,record.requiredConfirmations??0);if(need>0&&heads.some(h=>BigInt(h)-BigInt(r.block)+1n<BigInt(need)))throw Error('Earlier receipt no longer has approved confirmations');
  }
 }
-export async function transactionTimeGate(c:Config,pair:readonly Rpc[],a:Artifacts,step:number,window:WindowDraft|undefined,ids:{timed?:bigint;voting?:bigint}){
+export async function transactionTimeGate(c:Config,pair:readonly Rpc[],a:Artifacts,step:number,window:WindowDraft|undefined,ids:{timed?:bigint;voting?:bigint},approval?:OwnerApproval){
+ if(approval)assertApprovalStep(approval,step);
  const point=await observeCommonBlock(c,pair),now=point.block.timestamp;
  if(!window?.points)throw Error('Exact approved execution window missing');
- if(now<BigInt(window.points.anchor.unix))throw Error(`Waiting until approved T0 ${window.points.anchor.unix}`);
+ const token=approval?.projectTokenOnly;
+ if(token){
+  if(now<BigInt(Date.parse(token.notBeforeUTC)/1000)||now>=BigInt(Date.parse(token.expiresUTC)/1000)||Date.parse(token.expiresUTC)/1000!==window.points.anchor.unix)throw Error('Outside approved ProjectToken-only pre-T0 window');
+  const targets=await Promise.all(pair.map(async r=>({code:await r.read('eth_getCode',[token.expectedCREATE,toHex(point.block.number)]),nonce:await r.read('eth_getTransactionCount',[token.expectedCREATE,toHex(point.block.number)]),balance:await r.read('eth_getBalance',[token.expectedCREATE,toHex(point.block.number)])})));
+  if(targets.some(t=>t.code!=='0x'||BigInt(t.nonce)!==0n||BigInt(t.balance)!==0n))throw Error('ProjectToken predicted address already used/funded');
+  await historicalAgreement(pair,point.block.number,point.block.hash);
+ }
+ else if(now<BigInt(window.points.anchor.unix))throw Error(`Waiting until approved T0 ${window.points.anchor.unix}`);
  if(now>=BigInt(window.points.reconciliation.unix))throw Error('Approved execution window ended; STOP and review a new plan');
  if(step<=4){if(!window?.points)throw Error('Exact Owner-reviewed window required');if(now>=BigInt(window.points.fundCutoff.unix))throw Error('Funding cutoff passed; STOP this deployment window');if(step<=2&&now+900n>=BigInt(window.points.fundCutoff.unix))throw Error('Less than15min deployment/funding verification buffer; STOP');}
  if(step===10||step===18){

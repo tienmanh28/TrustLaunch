@@ -11,7 +11,7 @@ import {CANDIDATE,CHAIN,PROFILE,configure,observeCommonBlock,observeWallet,rpcPa
 import {boundedRead,ReadDeadlineError,NETWORK_READ_TIMEOUT_MS} from '../src/preflight/phase5Request';
 import {historicalAgreement,indexSepoliaEvents,observeFees,verifySandboxRoles} from '../src/preflight/phase5Readiness';
 import {ledger,schedule,requireRoles,unsignedIntent,simulateIntent,stateSnapshot,prepareOnce,registerHash,invalidate,reconcile,verifyPostconditions,type Roles,type Entry,type Preview,type Artifacts,type WindowDraft} from '../src/preflight/phase5Execution';
-import {reviewOwnerApproval,approvePreview,claimPreview,expectedNonce,receiptConfirmations,type ApprovedPreview} from '../src/preflight/phase5Signing';
+import {reviewOwnerApproval,approvePreview,claimPreview,expectedNonce,receiptConfirmations,assertApprovalStep,type ApprovedPreview} from '../src/preflight/phase5Signing';
 import {boundConfig,receiptBindings,recheckBindingHistory,type Bindings} from '../src/preflight/phase5Bindings';
 import {recheckVerifiedHistory,transactionTimeGate} from '../src/preflight/phase5Gates';
 import {acceptanceSnapshot} from '../src/preflight/phase5Acceptance';
@@ -98,9 +98,10 @@ export async function startAcceptanceServer(){
         if(!Number.isSafeInteger(body.step)||body.step<1||body.step>18)throw Error('Step1–18 required');const step=body.step;
         if(req.url==='/api/phase5/unknown'){if(Object.keys(body).some(k=>k!=='step'))throw Error('Step only');const e=journal.entries[step];if(!e||e.status!=='PREPARED')throw Error('Prepared step required');journal.entries[step]={...e,status:'SUBMISSION_UNKNOWN'};save();send(200,{status:'SUBMISSION_UNKNOWN',autoRetry:false,signingAllowed:false});return;}
         if(req.url==='/api/phase5/preview'){
+          if(approval)assertApprovalStep(approval,step);
           if(Object.keys(body).some(k=>k!=='step'))throw Error('Step only');if(step>1&&journal.entries[step-1]?.status!=='VERIFIED')throw Error('Prior transaction/postconditions not verified');
           await recheckVerifiedHistory(activePair,journal.receipts??{},approval?.confirmations??0);await recheckBindingHistory(activePair,journal.bindings??{});
-          if(approval)await transactionTimeGate(activeConfig,activePair,artifacts,step,journal.window,journal.proposalIDs??{});
+          if(approval)await transactionTimeGate(activeConfig,activePair,artifacts,step,journal.window,journal.proposalIDs??{},approval);
           const intent=unsignedIntent(activeConfig,artifacts,journal.roles,step,revision,journal.window,journal.proposalIDs);prepareOnce(journal.entries,step,intent.digest);
           let preview:Preview=await simulateIntent(activeConfig,activePair,artifacts,intent);unchanged();
           if(approval){preview=approvePreview(preview,approval,approvalSHA!,journal.roles,journal.window,journal.entries,journal.previews);const wallet=await observeWallet(activeConfig,activePair,preview.asOf,intent.actor,(preview as ApprovedPreview).execution.remainingWalletFundingRequiredWei);if(!('latest'in wallet)||wallet.latest!==preview.nonce)throw Error('Changed wallet nonce');}
@@ -108,9 +109,10 @@ export async function startAcceptanceServer(){
         }
         if(req.url==='/api/phase5/claim'){
           if(!approval||!approvalSHA||Object.keys(body).some(k=>!['step','digest'].includes(k)))throw Error('Owner workflow activation not approved');
+          assertApprovalStep(approval,step);
           const preview=journal.previews[step] as ApprovedPreview;if(!preview?.execution)throw Error('Approved unsigned preview missing');
           claimPreview(preview,approvalSHA,journal.entries,revision,body.digest);
-          await recheckVerifiedHistory(activePair,journal.receipts??{},approval?.confirmations??0);await recheckBindingHistory(activePair,journal.bindings??{});await transactionTimeGate(activeConfig,activePair,artifacts,step,journal.window,journal.proposalIDs??{});const fresh=await simulateIntent(activeConfig,activePair,artifacts,preview.intent);unchanged();
+          await recheckVerifiedHistory(activePair,journal.receipts??{},approval?.confirmations??0);await recheckBindingHistory(activePair,journal.bindings??{});await transactionTimeGate(activeConfig,activePair,artifacts,step,journal.window,journal.proposalIDs??{},approval);const fresh=await simulateIntent(activeConfig,activePair,artifacts,preview.intent);unchanged();
           if(fresh.nonce!==preview.nonce||fresh.nonce!==expectedNonce(approval,step,journal.entries)||fresh.proposedGasLimit>preview.proposedGasLimit||fresh.fees.fees.some(f=>f.baseFeeWei+preview.execution.priorityFeeWei>preview.fees.planningMaxFeeWei))throw Error('Stale nonce/gas/fee quote; new preview review required');
           await observeWallet(activeConfig,activePair,fresh.asOf,preview.intent.actor,preview.execution.remainingWalletFundingRequiredWei);unchanged();
           journal.entries=claimPreview(preview,approvalSHA,journal.entries,revision,body.digest);save();send(200,{status:'OWNER_WALLET_HANDOFF_ONCE',step,digest:preview.execution.digest,transaction:preview.execution.transaction,signingPayloadHash:preview.execution.signingPayloadHash,expiresMS:preview.execution.expiresMS,signingAllowed:true,executionAllowed:true});return;

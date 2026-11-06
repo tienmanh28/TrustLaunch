@@ -2,7 +2,7 @@
 import {decodeEventLog,decodeFunctionResult,encodeDeployData,encodeFunctionData,isAddress,keccak256,toHex,zeroAddress,type Abi,type Address,type Hex} from 'viem';
 import {digest,observeCommonBlock,observeWallet,verifyContractEvidence,walletChecklist,type Config,type Rpc} from './phase5Sepolia';
 import {historicalAgreement,observeFees,verifySandboxRoles} from './phase5Readiness';
-import {assertActualEnvelope} from './phase5Signing';
+import {assertActualEnvelope,assertExecutionTime} from './phase5Signing';
 export const UNIT=10n**18n;
 export type Artifacts=Record<string,{abi:Abi;bytecode:{object:Hex}}>;
 export type Roles=Record<'D'|'B'|'V',Address>&{K?:Address};
@@ -139,7 +139,7 @@ export async function verifyPostconditions(c:Config,pair:readonly Rpc[],a:Artifa
   const address=(name:string)=>{const x=descriptors.find(x=>x.name===name)?.address;if(!x)throw Error('Reviewed dependency binding PENDING');return x;};
   let proposalID:bigint|undefined;
   try{
-    if('execution'in preview&&window?.points&&(at.block.timestamp<BigInt(window.points.anchor.unix)||at.block.timestamp>=BigInt(window.points.reconciliation.unix)||i.step<=4&&at.block.timestamp>=BigInt(window.points.fundCutoff.unix)))throw Error('Receipt outside the approved execution/funding window');
+    assertExecutionTime(preview,window,at.block.timestamp);
     if(i.id==='deploy-project-token'){const mint=receipt.logs.find(x=>x.eventName==='Transfer')?.args as any;if(!mint||!same(mint.from,zeroAddress)||!same(mint.to,roles.D)||mint.value!==10000n*UNIT)throw Error('Exact scoped initial mint missing');await must('ProjectToken','name',[],'P510 Test Project');await must('ProjectToken','symbol',[],'CLM');await must('ProjectToken','decimals',[],18);await must('ProjectToken','totalSupply',[],10000n*UNIT);await must('ProjectToken','balanceOf',[roles.D],10000n*UNIT);}
     else if(i.id==='deploy-votes'){await must('GovernanceVotesFixture','totalSupply',[],1000n*UNIT);await must('GovernanceVotesFixture','balanceOf',[roles.D],600n*UNIT);await must('GovernanceVotesFixture','balanceOf',[roles.V],400n*UNIT);}
     else if(i.id==='deploy-vesting'){if(!window?.points)throw Error('Exact window PENDING');for(const [fn,v]of [['asset',address('ProjectToken')],['beneficiary',roles.B],['allocation',1000n*UNIT],['start',BigInt(window.points.start.unix)],['cliff',BigInt(window.points.cliff.unix)],['end',BigInt(window.points.end.unix)]])await must('ProjectVestingVault',fn as string,[],v);}

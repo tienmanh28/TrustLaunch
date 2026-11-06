@@ -2,19 +2,29 @@
 
 Code chuẩn bị cho local origin `http://127.0.0.1:4337`; mặc định `signingAllowed=false`, `executionAllowed=false`. Không có deployment hay Sepolia acceptance từ việc kiểm thử code này. Portfolio Public và Full DApp không import giao diện local này.
 
-## Một checkpoint phê duyệt chung
+## Năm mục phê duyệt riêng
 
-Codex chuẩn bị packet ignored gồm candidate SHA có CI PASS, exact manifest SHA, D/B/V đã xác nhận, lịch UTC/ICT, initial nonces và đủ 18 gas/fee ceilings cùng tổng theo ví. Owner review và phê duyệt chung:
+Codex chuẩn bị packet ignored gồm candidate SHA có CI PASS, exact manifest SHA, D/B/V đã xác nhận, lịch UTC/ICT, initial nonces và đủ 18 gas/fee ceilings cùng tổng theo ví. Owner phê duyệt riêng manifest, lịch, caps/confirmations, activation procedure và exact transaction; chấp thuận một mục không suy ra những mục còn lại. Chỉ tổng hợp activation record sau khi đủ approvals:
 
 - Candidate/manifest và sandbox parameters; không phải production tokenomics.
 - T0, funding cutoff, vesting start/cliff/end, thời gian tham gia ký D/V.
-- Per-transaction gas/max fee/priority fee, D/V/total spending ceilings.
-- Confirmation policy (ít nhất hai canonical confirmations; không đồng nghĩa finalized).
+- Per-transaction gas/max fee/priority fee, D/V/total spending ceilings và confirmation policy (ít nhất hai canonical confirmations; không đồng nghĩa finalized).
 - Quy trình ký này, fixed-cap fee policy và việc kích hoạt trên local origin.
+- Exact transaction: from/chain/nonce/constructor/calldata/gas/fees/hash/CREATE address; không cấp quyền cho giao dịch khác.
 
 Mẫu `OWNER-APPROVAL.example.json` luôn không hợp lệ để kích hoạt. Codex chỉ hoàn thiện approval thực tế **sau Owner approval riêng**, không để Owner phải sửa JSON hoặc chạy CLI. Approval file chứa public metadata, không private key/seed/signature; đây là consent record trên trusted local machine, không phải chứng minh chữ ký Owner.
 
 Kích hoạt tương lai đòi đồng thời `P510_OWNER_SIGNING=1`, `P510_OWNER_APPROVAL`, `P510_OWNER_APPROVAL_SHA256`; hash phải khớp file đã review, approval phải đúng current clean Git HEAD, manifest, roles, timestamps, expiry, confirmation policy và đủ 18 caps. Missing/inconsistent/expired configuration chặn startup. Không có endpoint bật signing. Fixture browser không cho kích hoạt thật. Phiên read-only hiện tại không được thay các biến này.
+
+## Ngoại lệ chỉ ProjectToken trước T0
+
+Không đổi smart contract, T0 hoặc các vesting timestamps. Manifest dành riêng cho ngoại lệ có `preT0ProjectToken`, bind cửa sổ trước T0, fromD/nonce, calldata hash, unsigned signing-payload hash và expected CREATE. Vì thêm policy và thay candidate, SHA của manifest mới phải được Owner duyệt lại; không dùng approval của manifest cũ.
+
+Approval bắt buộc có `projectTokenOnly` khớp policy cùng năm references riêng, không rỗng/không trùng, trong `approvals.manifest/schedule/caps/activation/transaction`. Approval thiếu scope hoặc bất kỳ reference nào bị từ chối. Đây là consent record trên trusted local machine, không phải chữ ký mật mã chứng minh Owner. Mặc định vẫn OFF; không tạo approval thực tế từ test hoặc từ yêu cầu chuẩn bị.
+
+Permit chỉ mở step1 `deploy-project-token`: contract creation/value0, đúng calldata/nonce/from/chain/gas/fee hash. Preview và handoff recheck hai RPC, predicted address chưa dùng/chưa funding, account/nonces, budget, expiry, canonical prefix và simulation. Các steps2–18 bị khóa bằng scope này kể cả sau T0; không tự mở tiếp sau receipt1. Một authority rộng hơn sau này cần review/approval riêng và bảo toàn canonical receipt/journal evidence, không suy ra từ approvaltx1.
+
+Scope hết hạn **đúng T0**. Receipt chỉ được chấp nhận nếu inclusion nằm trong cửa sổ pre-T0 đã duyệt; saved scope và confirmations đi cùng preview để vẫn reconcile chỉ đọc sau restart/expiry. Mọi mint event/runtime/immutable/supply/balance assertions giữ nguyên. Các manifest không dùng ngoại lệ giữ timing/dependency behavior cũ. Không dùng read-only path hoặc fake clock để tránh guard.
 
 ## Mỗi giao dịch
 

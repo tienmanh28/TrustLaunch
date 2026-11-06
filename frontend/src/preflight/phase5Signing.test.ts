@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {expect,it} from 'vitest';
-import {parseTransaction,serializeTransaction,type Hex} from 'viem';
+import {parseTransaction,serializeTransaction,keccak256,getContractAddress,type Hex} from 'viem';
 import {configure,CANDIDATE,PROFILE,CHAIN,digest} from './phase5Sepolia';
 import {STEPS,schedule,prepareOnce,invalidate,registerHash,type Preview,type Roles} from './phase5Execution';
-import {reviewOwnerApproval,approvePreview,claimPreview,expectedNonce,unsignedSigningHash,assertActualEnvelope,receiptConfirmations,type OwnerApproval} from './phase5Signing';
+import {reviewOwnerApproval,approvePreview,claimPreview,expectedNonce,unsignedSigningHash,assertActualEnvelope,receiptConfirmations,assertApprovalStep,assertExecutionTime,walletTransaction,type OwnerApproval} from './phase5Signing';
+import {transactionTimeGate} from './phase5Gates';
 const roles:Roles={D:'0x1111111111111111111111111111111111111111',B:'0x2222222222222222222222222222222222222222',V:'0x3333333333333333333333333333333333333333'};
 export function signingFixture(){
  const now=Math.floor(Date.now()/1000)*1000,t0=new Date(now+7200000).toISOString().replace('.000Z','Z'),w=schedule(t0,0);
@@ -29,3 +30,46 @@ it('unsigned serialization has no signature and hash binds exact gas, fees, call
 it.each(['type','gas','maxFeePerGas','maxPriorityFeePerGas'])('wallet cannot edit the reviewed %s envelope unnoticed',field=>{const f=signingFixture(),p=approvePreview(f.preview,f.review(),f.sha,roles,f.w,{}, {},f.now);expect(()=>assertActualEnvelope(p,p.execution.transaction)).not.toThrow();expect(()=>assertActualEnvelope(p,{...p.execution.transaction,[field]:'0x1'})).toThrow();});
 
 it('confirmation policy persists without an activated signer after restart/expiry',()=>{const f=signingFixture(),p=approvePreview(f.preview,f.review(),f.sha,roles,f.w,{}, {},f.now);expect(receiptConfirmations(p)).toBe(2);expect(()=>receiptConfirmations({...p,execution:{...p.execution,confirmations:undefined}} as any)).toThrow();});
+
+function tokenFixture(){
+ const f=signingFixture(),policy={notBeforeUTC:f.approval.validFromUTC,expiresUTC:f.approval.t0UTC,from:roles.D,nonce:'2',calldataKeccak256:keccak256(f.preview.intent.data),signingPayloadHash:unsignedSigningHash(walletTransaction(f.preview,2000000000n,1000000000n)),expectedCREATE:getContractAddress({from:roles.D,nonce:2n})};
+ const m={...f.config.manifest,preT0ProjectToken:policy},raw=JSON.stringify(m),config=configure(raw,{optIn:true,profile:PROFILE,chainId:CHAIN,candidateSHA:CANDIDATE,manifestSHA256:digest(raw),origin:'http://127.0.0.1:4337',maxBlockAgeSeconds:120});
+ const approval:OwnerApproval={...f.approval,manifestSHA256:config.manifestSHA256,expiresUTC:policy.expiresUTC,projectTokenOnly:{...policy,approvals:{manifest:'test:item1',schedule:'test:item2',caps:'test:item3',activation:'test:item4',transaction:'test:item5'}}};
+ const text=JSON.stringify(approval),sha=digest(text),review=()=>reviewOwnerApproval(text,config,{candidateSHA:approval.candidateSHA,approvalSHA256:sha},f.now),preview={...f.preview,intent:{...f.preview.intent,manifestSHA256:config.manifestSHA256}};
+ const pair=['publicnode','tenderly'].map(id=>({id,read:async(method:string):Promise<any>=>{if(method==='eth_chainId')return '0xaa36a7';if(method==='eth_blockNumber')return '0xa';if(method==='eth_getBlockByNumber')return {number:'0xa',hash:'0x'+'a'.repeat(64),parentHash:'0x'+'b'.repeat(64),timestamp:'0x'+Math.floor(f.now/1000).toString(16)};if(method==='eth_getCode')return '0x';if(['eth_getTransactionCount','eth_getBalance'].includes(method))return '0x0';throw Error('Unexpected RPC');}}));
+ return {...f,config,approval,sha,review,preview,pair};
+}
+it('pre-T0 ProjectToken approval preserves the original T0 and all vesting timestamps',async()=>{
+ const f=tokenFixture(),a=f.review(),p=approvePreview(f.preview,a,f.sha,roles,f.w,{}, {},f.now);
+ expect(a.t0UTC).toBe(f.approval.t0UTC);expect(p.execution.projectTokenOnly?.signingPayloadHash).toBe(a.projectTokenOnly?.signingPayloadHash);
+ await expect(transactionTimeGate(f.config,f.pair as any,{},1,f.w,{},a)).resolves.toHaveProperty('chainId',11155111);
+ await expect(transactionTimeGate(f.config,f.pair as any,{},1,f.w,{})).rejects.toThrow(/Waiting until approved T0/);
+ expect(()=>assertExecutionTime(p,f.w,BigInt(f.now/1000))).not.toThrow();
+});
+it.each(['manifest','schedule','caps','activation','transaction'])('pre-T0 activation requires separate explicit %s approval',item=>{
+ const f=tokenFixture(),a=structuredClone(f.approval);delete (a.projectTokenOnly!.approvals as any)[item];const raw=JSON.stringify(a);expect(()=>reviewOwnerApproval(raw,f.config,{candidateSHA:a.candidateSHA,approvalSHA256:digest(raw)},f.now)).toThrow();
+});
+it.each(['eth_getCode','eth_getTransactionCount','eth_getBalance'])('pre-T0 refuses a used/funded predicted CREATE target (%s)',async method=>{
+ const f=tokenFixture(),read=f.pair[1].read;f.pair[1].read=async m=>m===method?(method==='eth_getCode'?'0x00':'0x1'):read(m);await expect(transactionTimeGate(f.config,f.pair as any,{},1,f.w,{},f.review())).rejects.toThrow(/used\/funded/);
+});
+it.each(['missingScope','reusedReferences','changedManifest','changedExpiry','changedCREATE','changedNonce','blankReference'])('pre-T0 record rejects %s',kind=>{
+ const f=tokenFixture(),a=structuredClone(f.approval);if(kind==='missingScope')delete a.projectTokenOnly;if(kind==='reusedReferences')a.projectTokenOnly!.approvals.transaction=a.projectTokenOnly!.approvals.manifest;if(kind==='changedManifest')a.projectTokenOnly!.calldataKeccak256='0x'+'0'.repeat(64) as Hex;if(kind==='changedExpiry')a.expiresUTC=new Date(Date.parse(a.t0UTC)+1000).toISOString().replace('.000Z','Z');if(kind==='changedCREATE')a.projectTokenOnly!.expectedCREATE=roles.V;if(kind==='changedNonce')a.initialNonces.D='3';if(kind==='blankReference')a.projectTokenOnly!.approvals.activation=' ';const raw=JSON.stringify(a);expect(()=>reviewOwnerApproval(raw,f.config,{candidateSHA:a.candidateSHA,approvalSHA256:digest(raw)},f.now)).toThrow();
+});
+it.each(Array.from({length:17},(_,i)=>i+2))('ProjectToken-only permission keeps step %i locked even after T0',async step=>{
+ const f=tokenFixture(),a=f.review();expect(()=>assertApprovalStep(a,step)).toThrow(/other17/);expect(()=>approvePreview({...f.preview,intent:{...f.preview.intent,step}},a,f.sha,roles,f.w,{}, {},f.now)).toThrow(/other17/);
+ await expect(transactionTimeGate(f.config,f.pair as any,{},step,f.w,{},a)).rejects.toThrow(/other17/);
+ expect(()=>approvePreview({...f.preview,intent:{...f.preview.intent,step}},a,f.sha,roles,f.w,{}, {},Date.parse(a.t0UTC)+1)).toThrow();
+});
+it.each(['data','contract','id','chain','to','value','gas','fee','nonce'])('pre-T0 preview cannot change exact transaction %s',kind=>{
+ const f=tokenFixture(),p=structuredClone(f.preview);if(kind==='data')p.intent.data='0x1235';if(kind==='contract')p.intent.contract='ProjectVestingVault';if(kind==='id')p.intent.id='deploy-vesting';if(kind==='chain')p.intent.chainId=1 as any;if(kind==='to')p.intent.to=roles.V;if(kind==='value')p.intent.value=1n as any;if(kind==='gas')p.proposedGasLimit--;if(kind==='fee')f.approval.transactions[0].maxFeePerGasWei='1999999999';if(kind==='nonce')p.nonce=3n;
+ expect(()=>approvePreview(p,f.approval,f.sha,roles,f.w,{}, {},f.now)).toThrow();
+});
+it('pre-T0 handoff retains UNKNOWN/duplicate, nonce, budget, expiry and saved inclusion-time checks',()=>{
+ const f=tokenFixture(),a=f.review(),p=approvePreview(f.preview,a,f.sha,roles,f.w,{}, {},f.now),entries=prepareOnce({},1,p.intent.digest),claimed=claimPreview(p,f.sha,entries,3,p.execution.digest,f.now);
+ expect(()=>claimPreview(p,f.sha,claimed,3,p.execution.digest,f.now)).toThrow();expect(()=>approvePreview(f.preview,a,f.sha,roles,f.w,claimed,{1:p},f.now)).toThrow(/Unknown/);
+ const saved=JSON.parse(JSON.stringify(p,(_,v)=>typeof v==='bigint'?{$bigint:String(v)}:v),(_,v)=>v&&typeof v==='object'&&'$bigint'in v?BigInt(v.$bigint):v);
+ expect(receiptConfirmations(saved)).toBe(2);expect(()=>assertExecutionTime(saved,f.w,BigInt(f.now/1000))).not.toThrow();
+ expect(()=>assertExecutionTime(saved,f.w,BigInt(Date.parse(a.t0UTC)/1000))).toThrow(/pre-T0/);expect(()=>assertExecutionTime(saved,f.w,BigInt(Date.parse(a.projectTokenOnly!.notBeforeUTC)/1000)-1n)).toThrow();
+ expect(()=>approvePreview(f.preview,a,f.sha,roles,f.w,{}, {},Date.parse(a.t0UTC))).toThrow();expect(()=>claimPreview(p,f.sha,entries,3,p.execution.digest,Date.parse(a.t0UTC))).toThrow();
+ const full={...a};delete full.projectTokenOnly;const legacy=approvePreview(f.preview,full,f.sha,roles,f.w,{}, {},f.now);expect(()=>assertExecutionTime(legacy,f.w,BigInt(f.now/1000))).toThrow(/execution/);
+});
