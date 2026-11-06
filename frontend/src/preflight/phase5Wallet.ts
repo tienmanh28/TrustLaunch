@@ -1,6 +1,16 @@
 /** Explicit Owner account disclosure only. No transaction signing methods are implemented. */
 import {getAddress,isAddress,type Address} from 'viem';
 export type DevelopmentProvider={isMetaMask?:boolean;request:(input:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,listener:(value:unknown)=>void)=>void;removeListener?:(event:string,listener:(value:unknown)=>void)=>void};
+export type WalletChoice={provider:DevelopmentProvider;label:string};
+/** Discovery events disclose no accounts and request no wallet permission. Never load provider icons. */
+export function discoverMetaMask(target:EventTarget&{ethereum?:unknown},changed:()=>void){
+  const choices:WalletChoice[]=[];
+  const add=(provider:DevelopmentProvider,label:string)=>{if(provider?.isMetaMask!==true||typeof provider.request!=='function'||choices.some(c=>c.provider===provider)||choices.length>=10)return;choices.push({provider,label});changed();};
+  const announced=(event:Event)=>{const detail=(event as CustomEvent).detail;if(detail?.info?.rdns==='io.metamask')add(detail.provider,'MetaMask (EIP-6963)');};
+  target.addEventListener('eip6963:announceProvider',announced);
+  const refresh=()=>{target.dispatchEvent(new Event('eip6963:requestProvider'));const injected=target.ethereum as (DevelopmentProvider&{providers?:DevelopmentProvider[]})|undefined;if(Array.isArray(injected?.providers))injected.providers.forEach(p=>add(p,'MetaMask (injected)'));else if(injected)add(injected,'MetaMask (injected)');};
+  return {choices,refresh,dispose:()=>target.removeEventListener('eip6963:announceProvider',announced)};
+}
 export class OwnerWalletSession {
   revision=0;active:Address|undefined;valid=false;private cleanup:(()=>void)|undefined;private connecting=false;
   constructor(private readonly provider:DevelopmentProvider,private readonly changed:()=>void=()=>{}){}

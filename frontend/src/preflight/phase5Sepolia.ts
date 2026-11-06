@@ -1,4 +1,5 @@
 import {isAddress,keccak256,sha256,toHex,zeroAddress,type Address,type Hex} from 'viem';
+import {boundedRead,ReadDeadlineError,RPC_READ_TIMEOUT_MS} from './phase5Request';
 
 export const CANDIDATE='39781ebcc048ac84c2a64f0494ed6f9a993406d6';
 export const CHAIN=11155111;
@@ -69,7 +70,7 @@ export class RpcReadError extends Error {
 function selectedPair(c:Config,rpcs:readonly {id:string}[]){
   if(rpcs.length!==2||rpcs.some((r,i)=>r.id!==[c.manifest.network.rpcA,c.manifest.network.rpcB][i].id))throw Error('RPC pair differs from pinned manifest');
 }
-export function rpcPair(c:Config,sources:readonly RpcSource[],fetcher:typeof fetch=(...args)=>globalThis.fetch(...args),observations:RpcObservation[]=[]):readonly Rpc[]{
+export function rpcPair(c:Config,sources:readonly RpcSource[],fetcher:typeof fetch=(...args)=>globalThis.fetch(...args),observations:RpcObservation[]=[],parentSignal?:AbortSignal):readonly Rpc[]{
   if(c.profile!==PROFILE||c.chainId!==CHAIN||c.signingAllowed!==false||sources.length!==2||new Set(sources.map(s=>s.id)).size!==2)throw Error('Two explicit distinct RPC providers required');
   selectedPair(c,sources);
   let requestId=0;
@@ -79,11 +80,12 @@ export function rpcPair(c:Config,sources:readonly RpcSource[],fetcher:typeof fet
       if(!READ_METHODS.includes(method))throw Error('Read-only RPC method denied');
       const id=++requestId,start=performance.now();let httpStatus:number|undefined,rpcErrorCode:number|undefined,classification='NETWORK_CONNECTIVITY';
       const observe=()=>({provider:s.id,method,httpStatus,rpcErrorCode,classification,latencyMs:Math.round((performance.now()-start)*10)/10,observedUTC:new Date().toISOString()});
-      try{const r=await fetcher(approved.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
+      try{const result=await boundedRead(async signal=>{const r=await fetcher(approved.url,{method:'POST',redirect:'error',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
         httpStatus=r.status;if(!r.ok){classification=r.status===429?'RATE_LIMITING':[401,403].includes(r.status)?'CREDENTIAL_OR_ACCESS_POLICY_REJECTED':[400,404].includes(r.status)?'UNSUPPORTED_REQUEST_OR_ENDPOINT':r.status>=500?'PROVIDER_ERROR_RESPONSE':'HTTP_FAILURE';throw Error();}
         classification='MALFORMED_RPC_RESPONSE';const b=await r.json();if(b.jsonrpc!=='2.0'||b.id!==id||!Object.hasOwn(b,'result')||b.error){rpcErrorCode=typeof b.error?.code==='number'?b.error.code:undefined;if(rpcErrorCode!==undefined)classification=rpcErrorCode===-32601?'UNSUPPORTED_METHOD':'RPC_ERROR_RESPONSE';throw Error();}
-        classification='SUCCESS';observations.push(observe());return b.result;
-      }catch{const detail=observe();observations.push(detail);throw new RpcReadError(detail);}
+        return b.result;},RPC_READ_TIMEOUT_MS,parentSignal);
+        classification='SUCCESS';observations.push(observe());return result;
+      }catch(error){if(error instanceof ReadDeadlineError)classification='TIMEOUT';else if(parentSignal?.aborted)classification='CANCELLED';const detail=observe();observations.push(detail);throw new RpcReadError(detail);}
     }});
   }));
 }

@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';import {resolve} from 'node:path';
-import {beforeEach,expect,it,vi} from 'vitest';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {keccak256,type Address,type Hex} from 'viem';
 import {CANDIDATE,CHAIN,PROFILE,PROPOSED_RPC,READ_METHODS,configure,digest,observeCommonBlock,observeWallet,rpcPair,verifyContractEvidence,verifyWalletContext,walletChecklist,type Config,type Rpc,type ContractDraft} from './phase5Sepolia';
 const raw=readFileSync(resolve(import.meta.dirname,'../../../docs/phase5-sepolia-preflight/MANIFEST.proposed.json'),'utf8');
@@ -7,6 +7,7 @@ const input={optIn:true,profile:PROFILE,chainId:CHAIN,candidateSHA:CANDIDATE,man
 const address=`0x${'1'.repeat(40)}` as Address,h=`0x${'1'.repeat(64)}` as Hex,other=`0x${'2'.repeat(64)}` as Hex;
 let config:Config;
 beforeEach(()=>{config=configure(raw,input);});
+afterEach(()=>vi.useRealTimers());
 it('binds exact bytes/candidate/profile and freezes the proposed manifest; never enables signing',()=>{
   expect(config.manifest.contracts).toHaveLength(8);expect(config.signingAllowed).toBe(false);expect(Object.isFrozen(config.manifest.contracts)).toBe(true);expect(Object.isFrozen(READ_METHODS)).toBe(true);expect(Object.isFrozen(PROPOSED_RPC[0])).toBe(true);
   expect(()=>{(config.manifest as any).sourceSHA='bad';}).toThrow();
@@ -27,6 +28,13 @@ it.each(['eth_sendTransaction','eth_sendRawTransaction','eth_requestAccounts','w
 });
 it('RPC failure causes one request, no retry or fallback to the other provider',async()=>{
   const fetcher=vi.fn().mockRejectedValue(new Error('secret backend URL details'));const pair=rpcPair(config,PROPOSED_RPC,fetcher);await expect(pair[0].read('eth_chainId',[])).rejects.toThrow('RPC publicnode unavailable; no retry/fallback');expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it.each(['headers','body'])('bounds a stalled RPC %s response, aborts transport and never retries',async phase=>{
+ vi.useFakeTimers();const observations:any[]=[];let signal!:AbortSignal,finish!:(v:any)=>void;
+ const hung=new Promise<any>(r=>finish=r),fetcher=vi.fn(async(_url,init)=>{signal=init.signal;return phase==='headers'?hung:{ok:true,status:200,json:()=>hung};});
+ const task=rpcPair(config,PROPOSED_RPC,fetcher as typeof fetch,observations)[0].read('eth_chainId',[]),rejected=expect(task).rejects.toMatchObject({observation:{provider:'publicnode',classification:'TIMEOUT'}});
+ await vi.advanceTimersByTimeAsync(10000);await rejected;expect(signal.aborted).toBe(true);expect(fetcher).toHaveBeenCalledTimes(1);expect(observations).toHaveLength(1);
+ finish(phase==='headers'?Response.json({jsonrpc:'2.0',id:1,result:'0xaa36a7'}):{jsonrpc:'2.0',id:1,result:'0xaa36a7'});await vi.advanceTimersByTimeAsync(1000);expect(observations).toHaveLength(1);expect(observations[0].classification).toBe('TIMEOUT');
 });
 it.each([{sources:[PROPOSED_RPC[0]]},{sources:[PROPOSED_RPC[0],PROPOSED_RPC[0]]},{sources:[{id:'publicnode',url:'http://127.0.0.1/'},PROPOSED_RPC[1]]}])('requires two explicit reviewed providers, no unverified URL',({sources})=>expect(()=>rpcPair(config,sources)).toThrow(/providers|URL/));
 it('rejects mismatched JSON-RPC response identity',async()=>{
