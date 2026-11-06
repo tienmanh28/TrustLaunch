@@ -127,7 +127,7 @@ export async function reconcile(c:Config,pair:readonly Rpc[],a:Artifacts,preview
 /** Post-state verification is distinct from receipt success; incomplete bindings never promote the ledger. */
 export async function verifyPostconditions(c:Config,pair:readonly Rpc[],a:Artifacts,preview:Preview,receipt:Awaited<ReturnType<typeof reconcile>>,roles:Roles,window?:WindowDraft,ids:{timed?:bigint;voting?:bigint}={}){
   if(receipt.status!=='RECEIPT_VERIFIED_POSTSTATE_PENDING'||!('block' in receipt))throw Error('Canonical successful receipt proof required');
-  const point=await observeCommonBlock(c,pair),headers=await Promise.all(pair.map(r=>r.read('eth_getBlockByNumber',[toHex(receipt.block),false])));if(headers.some(b=>b.hash?.toLowerCase()!==receipt.blockHash.toLowerCase()))throw Error('Post-state receipt fork');
+  const point=await observeCommonBlock(c,pair),headers=await Promise.all(pair.map(r=>r.read('eth_getBlockByNumber',[toHex(receipt.block),false])));if(headers.some(b=>b.hash?.toLowerCase()!==receipt.blockHash.toLowerCase()||b.timestamp!==headers[0].timestamp))throw Error('Post-state receipt fork/timestamp disagreement');
   const at={...point,block:{number:receipt.block,hash:receipt.blockHash as Hex,parentHash:headers[0].parentHash as Hex,timestamp:BigInt(headers[0].timestamp)}};
   const i=preview.intent,descriptors=c.manifest.contracts.map(x=>!i.to&&x.name===i.contract?{...x,address:receipt.address,expectedImmutableWords:preview.immutableWords}:x);
   if(c.manifest.contracts.find(x=>x.name===i.contract)?.address&&c.manifest.contracts.find(x=>x.name===i.contract)!.address!.toLowerCase()!==receipt.address.toLowerCase())throw Error('Unexpected deployed binding');
