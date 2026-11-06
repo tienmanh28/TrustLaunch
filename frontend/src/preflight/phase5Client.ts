@@ -1,6 +1,7 @@
 import {discoverMetaMask,OwnerWalletSession,type DevelopmentProvider} from './phase5Wallet';
-import {isAddress,zeroAddress} from 'viem';
+import {isAddress,zeroAddress,formatEther} from 'viem';
 import {boundedRead,ReadDeadlineError,NETWORK_UI_TIMEOUT_MS} from './phase5Request';
+import {OwnerTransactionSigner,type SigningCard} from './phase5SignerClient';
 const $=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>$(id) as HTMLInputElement;
 const select=(id:string)=>$(id) as HTMLSelectElement;
@@ -9,7 +10,17 @@ let session:OwnerWalletSession|undefined;let viewRevision=0;let invalidation:Pro
 let provider:DevelopmentProvider|undefined;let connectedAccounts:string[]=[];let ownerProviderSelected=false;
 let roleViewRevision=0;
 let rpcPending=false;
-const rpcPaths=new Set(['/api/phase5/network','/api/phase5/state','/api/phase5/events','/api/phase5/preview','/api/phase5/reconcile','/api/phase5/unknown']);
+let signingCard:SigningCard|undefined;let expiryTimer:ReturnType<typeof setTimeout>|undefined;const signer=new OwnerTransactionSigner();
+function clearSigning(){signingCard=undefined;clearTimeout(expiryTimer);$('owner-signing-controls').hidden=true;input('confirm-transaction').checked=false;($('sign-transaction') as HTMLButtonElement).disabled=true;}
+function showPreview(result:any,ok:boolean){
+ clearSigning();if(!ok||!result.intent){$('signing-status').textContent=`Preview blocked: ${result.reason??'Missing verified inputs'}. No wallet action available.`;return;}
+ const role=result.intent.actor,active=session?.valid?session.active:undefined;
+ $('transaction-preview').textContent=JSON.stringify({step:result.intent.step,action:result.intent.id,contract:result.intent.contract,chainId:result.intent.chainId,from:role,connectedAccount:active??'CONNECT_REQUIRED',to:result.intent.to,nonce:result.nonce,calldata:result.intent.data,valueWei:'0',simulation:result.status,gasEstimates:result.gasEstimates,gasLimit:result.proposedGasLimit,maxFeePerGasWei:result.fees?.planningMaxFeeWei,priorityFeeWei:result.execution?.priorityFeeWei,maximumETHExposureWei:result.maxCostWei,maximumETHExposureETH:result.maxCostWei!==undefined?formatEther(BigInt(result.maxCostWei)):null,expectedReceipt:result.expectedReceipt,expectedStateTransition:result.expectedStateTransition,asOf:result.asOf,manifestSHA256:result.intent.manifestSHA256,signingPayloadHash:result.execution?.signingPayloadHash,expiresMS:result.execution?.expiresMS},null,2);
+ if(result.signingAllowed!==true||result.executionAllowed!==true||!result.execution||!active||active.toLowerCase()!==role.toLowerCase()||result.execution.expiresMS<=Date.now()){$('signing-status').textContent='Unsigned preview only. Exact Owner activation, current wallet/chain and fresh checkpoint are required. Signing disabled.';return;}
+ signingCard={step:result.intent.step,manifestSHA256:result.intent.manifestSHA256,signingAllowed:true,executionAllowed:true,execution:result.execution};$('owner-signing-controls').hidden=false;$('signing-status').textContent='Owner-approved local workflow. Review this exact transaction, tick confirmation, then open MetaMask yourself. Never bypass a wallet warning.';
+ expiryTimer=setTimeout(()=>{clearSigning();$('signing-status').textContent='Checkpoint expired. Prepare and review a fresh preview. No wallet request was made.';},Math.max(0,result.execution.expiresMS-Date.now()));
+}
+const rpcPaths=new Set(['/api/phase5/network','/api/phase5/state','/api/phase5/events','/api/phase5/preview','/api/phase5/reconcile','/api/phase5/unknown','/api/phase5/claim','/api/phase5/acceptance']);
 function networkStatus(message:string,state:'pending'|'error'|'success'='pending'){$('network-status').textContent=message;$('network-status').dataset.state=state;}
 function showNetwork(result:any,ok:boolean){
  if(!ok||result.status==='BUSY'||result.status==='BLOCKED'){networkStatus(result.status==='BUSY'?'Another server read is running. Wait for it to finish, then click Read nonce / balances manually. No automatic retry.':`${result.code??'RPC_READ_FAILED'}: ${result.reason??'Independent verification failed.'} ${result.diagnostic?`Provider ${result.diagnostic.provider}, ${result.diagnostic.method}: ${result.diagnostic.classification}.`:''} Retry manually only.`,'error');$('network-result').textContent='No verified wallet sample accepted.';return;}
@@ -22,6 +33,7 @@ function roleStatus(message:string,state:'pending'|'error'|'success'='pending',f
 function clearConfirmations(){roleViewRevision++;for(const role of roles)input(`confirm-${role}`).checked=false;input('ownership').checked=false;input('testOnly').checked=false;roleStatus('Confirmations cleared by reconnect/account/chain/provider change. Public addresses retained. After selecting all three accounts, confirm D, B, V, ownership and test-only again.');}
 function clearConnection(){connectedAccounts=[];select('wallet-account').replaceChildren(new Option('Not connected',''));select('wallet-account').disabled=true;for(const role of roles)($( `assign-${role}`) as HTMLButtonElement).disabled=true;clearConfirmations();}
 function sessionChanged(){
+ clearSigning();
  clearConnection();walletStatus('Session invalidated: account, chain or provider changed, or a new connection started. Click Connect MetaMask to verify Sepolia again.');
  networkStatus('Session changed; previous wallet sample is no longer current. Review roles and request a new read manually.');$('network-result').textContent='No current verified wallet sample.';
  viewRevision++;invalidation=invalidation.then(async()=>{const r=await fetch('/api/phase5/invalidate',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Server invalidation unavailable');});void invalidation.catch(()=>display({status:'BLOCKED',signingAllowed:false}));display({status:'SESSION_INVALIDATED',signingAllowed:false});
@@ -38,15 +50,15 @@ select('wallet-provider').onchange=()=>{ownerProviderSelected=true;if(session)se
 async function api(path:string,body?:unknown,onCurrentResult?:(result:any,ok:boolean)=>void){
  const rpc=rpcPaths.has(path),network=path==='/api/phase5/network';if(rpc&&rpcPending)return;
  const revision=++viewRevision;let displayed=false;
- if(rpc){rpcPending=true;for(const id of ['network','states','events','preview','receipt','unknown'])($(id) as HTMLButtonElement).disabled=true;}
+ if(rpc){rpcPending=true;for(const id of ['network','states','events','preview','receipt','unknown','acceptance'])($(id) as HTMLButtonElement).disabled=true;}
  if(network){networkStatus('Reading both independent RPCs… up to 45 seconds on the server. No automatic retry.');$('network-result').textContent='Read pending; no current sample accepted.';}
  try{
   await invalidation;if(revision!==viewRevision)return;
   const read=async(signal?:AbortSignal)=>{const r=await fetch(path,{...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),...(signal?{signal}:{})});return {r,result:await r.json()};};
-  const {r,result}=network?await boundedRead(signal=>read(signal),NETWORK_UI_TIMEOUT_MS):await read();
+  const {r,result}=rpc?await boundedRead(signal=>read(signal),NETWORK_UI_TIMEOUT_MS):await read();
   if(revision===viewRevision){displayed=true;display(result);if(network)showNetwork(result,r.ok);onCurrentResult?.(result,r.ok);}return result;
  }catch(error){if(network){if(revision===viewRevision){displayed=true;const result={status:'BLOCKED',code:error instanceof ReadDeadlineError?'UI_READ_TIMEOUT':'LOCAL_READ_FAILED',reason:'Read did not complete. No result was accepted. Check server readiness, then retry manually only.',autoRetry:false,signingAllowed:false,executionAllowed:false};display(result);showNetwork(result,false);}return;}throw error;}
- finally{if(network&&!displayed)networkStatus('Read result superseded by a session or view change. Review roles, then request a fresh read manually.');if(rpc){rpcPending=false;for(const id of ['network','states','events','preview','receipt','unknown'])($(id) as HTMLButtonElement).disabled=false;}}
+ finally{if(network&&!displayed)networkStatus('Read result superseded by a session or view change. Review roles, then request a fresh read manually.');if(rpc){rpcPending=false;for(const id of ['network','states','events','preview','receipt','unknown','acceptance'])($(id) as HTMLButtonElement).disabled=false;}}
 }
 function run(fn:()=>Promise<unknown>){void fn().catch(()=>display({status:'BLOCKED',reason:'Readiness unavailable or wallet interaction rejected. Review wallet warnings; no retry/signing was attempted.',signingAllowed:false}));}
 $('connect-wallet').onclick=()=>run(async()=>{
@@ -78,13 +90,25 @@ $('roles').onclick=()=>run(async()=>{
  catch(error){if(roleRevision===roleViewRevision)roleStatus('Could not verify that the local server saved these roles. Check the server, then use Read readiness before trying again. Signing and execution remain disabled.','error',true);throw error;}
  finally{button.disabled=false;}
 });
-$('load').onclick=()=>run(()=>{const revision=roleViewRevision;return api('/api/phase5/health',undefined,(result,ok)=>{if(!ok||revision!==roleViewRevision)return;if(result.roles&&typeof result.roles==='object'&&roles.every(r=>isAddress(result.roles[r])&&result.roles[r].toLowerCase()!==zeroAddress)&&new Set(roles.map(r=>result.roles[r].toLowerCase())).size===3){for(const role of roles){input(`role-${role}`).value=result.roles[role];input(`confirm-${role}`).disabled=false;}clearConfirmations();roleStatus('Saved public roles loaded from the local server. Review D/B/V, tick all five confirmations, then Confirm public roles. Wallet access and signing were not requested.','pending',true);}});});
+$('load').onclick=()=>run(()=>{const revision=roleViewRevision;return api('/api/phase5/health',undefined,(result,ok)=>{if(!ok||revision!==roleViewRevision)return;if(result.preparedCheckpoint)showPreview(result.preparedCheckpoint,true);if(result.roles&&typeof result.roles==='object'&&roles.every(r=>isAddress(result.roles[r])&&result.roles[r].toLowerCase()!==zeroAddress)&&new Set(roles.map(r=>result.roles[r].toLowerCase())).size===3){for(const role of roles){input(`role-${role}`).value=result.roles[role];input(`confirm-${role}`).disabled=false;}clearConfirmations();roleStatus('Saved public roles loaded from the local server. Review D/B/V, tick all five confirmations, then Confirm public roles. Wallet access and signing were not requested.','pending',true);}});});
 $('network').onclick=()=>run(()=>api('/api/phase5/network'));
 $('states').onclick=()=>run(()=>api('/api/phase5/state'));
 $('events').onclick=()=>run(()=>api('/api/phase5/events'));
+$('acceptance').onclick=()=>run(()=>api('/api/phase5/acceptance'));
 $('window').onclick=()=>run(()=>api('/api/phase5/window',{t0UTC:($('t0') as HTMLInputElement).value||undefined}));
-$('preview').onclick=()=>run(async()=>{const step=Number(($('step') as HTMLInputElement).value);if(session?.valid){const r=await fetch('/api/phase5/health');const health=await r.json(),role=health.ledger?.[step-1]?.actor,account=health.roles?.[role];if(account)await session.check(account,session.revision);}return api('/api/phase5/preview',{step});});
+$('preview').onclick=()=>run(async()=>{clearSigning();const step=Number(($('step') as HTMLInputElement).value);if(session?.valid){const r=await fetch('/api/phase5/health');const health=await r.json(),role=health.ledger?.[step-1]?.actor,account=health.roles?.[role];if(account)await session.check(account,session.revision);}return api('/api/phase5/preview',{step},showPreview);});
 $('receipt').onclick=()=>run(()=>api('/api/phase5/reconcile',{step:Number(($('step') as HTMLInputElement).value),hash:($('hash') as HTMLInputElement).value}));
-// Passive discovery only on page load: no account enumeration, upstream RPC or wallet prompt; no send/sign/switch API.
+// Passive discovery only on load; a separately activated, trusted Owner click is required for the dormant wallet handoff.
 
 $('unknown').onclick=()=>run(()=>api('/api/phase5/unknown',{step:Number(($('step') as HTMLInputElement).value)}));
+input('confirm-transaction').onchange=()=>{($('sign-transaction') as HTMLButtonElement).disabled=!signingCard||!input('confirm-transaction').checked;};
+$('sign-transaction').onclick=event=>run(async()=>{
+ if(!signingCard||!input('confirm-transaction').checked)throw Error('Exact Owner transaction confirmation required');
+ const card=signingCard;clearSigning();$('transaction-result').textContent='Requesting one durable checkpoint handoff. MetaMask requires your approval. No automatic retry.';
+ try{const hash=await signer.request(event,card,session,provider,{
+  claim:(step,digest)=>api('/api/phase5/claim',{step,digest}),
+  rememberHash:(step,hash)=>{input('hash').value=hash;$('transaction-result').textContent=`Wallet returned ${hash}. Reconciliation required; never resend.`;try{sessionStorage.setItem('P510-returned-hash',JSON.stringify({step,hash,manifestSHA256:card.manifestSHA256??null}));}catch{/* Visible hash remains; server registration must still run. */}},
+  recordHash:async(step,hash)=>{const r=await api('/api/phase5/reconcile',{step,hash});$('transaction-result').textContent=`${hash} — ${r?.status??'SERVER_ACK_UNKNOWN'}. ${r?.status==='VERIFIED'?'Receipt and post-state verified; Codex may prepare the next checkpoint.':'STOP for read-only reconciliation; never resend.'}`;return r;},
+ },location.origin);input('hash').value=hash;}
+ catch{ $('transaction-result').textContent='STOP: rejected, interrupted, expired or unknown wallet handoff. Check MetaMask activity and the local journal; use the known hash for read-only reconciliation. Never retry or replace automatically.'; }
+});

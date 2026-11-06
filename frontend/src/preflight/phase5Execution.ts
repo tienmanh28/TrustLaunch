@@ -2,6 +2,7 @@
 import {decodeEventLog,decodeFunctionResult,encodeDeployData,encodeFunctionData,isAddress,keccak256,toHex,zeroAddress,type Abi,type Address,type Hex} from 'viem';
 import {digest,observeCommonBlock,observeWallet,verifyContractEvidence,walletChecklist,type Config,type Rpc} from './phase5Sepolia';
 import {historicalAgreement,observeFees,verifySandboxRoles} from './phase5Readiness';
+import {assertActualEnvelope} from './phase5Signing';
 export const UNIT=10n**18n;
 export type Artifacts=Record<string,{abi:Abi;bytecode:{object:Hex}}>;
 export type Roles=Record<'D'|'B'|'V',Address>&{K?:Address};
@@ -111,6 +112,7 @@ export async function reconcile(c:Config,pair:readonly Rpc[],a:Artifacts,preview
   const same=(x:any[])=>digest(JSON.stringify(x[0]))===digest(JSON.stringify(x[1]));if(!same(txs)||!same(receipts))throw Error('Transaction/receipt disagreement');
   const t=txs[0],r=receipts[0],i=preview.intent,eq=(x:any,y:any)=>typeof x==='string'&&typeof y==='string'&&x.toLowerCase()===y.toLowerCase();
   if(!eq(t.hash,hash)||!eq(r.transactionHash,hash)||!eq(t.from,i.actor)||!eq(r.from,i.actor)||!eq(t.input,i.data)||BigInt(t.nonce)!==preview.nonce||BigInt(t.value)!==0n||BigInt(t.chainId)!==11155111n||(i.to?!eq(t.to,i.to)||!eq(r.to,i.to):t.to!==null||r.to!==null)||!eq(t.blockHash,r.blockHash)||t.blockNumber!==r.blockNumber)throw Error('Receipt transaction identity mismatch');
+  assertActualEnvelope(preview,t);
   const block=BigInt(r.blockNumber);if(block>point.block.number||!/^0x[0-9a-f]{64}$/i.test(r.blockHash))throw Error('Unmined/unverified receipt');await historicalAgreement(pair,block,r.blockHash);
   if(r.status==='0x0')return {status:'REVERTED' as const,hash,autoRetry:false,signingAllowed:false};if(r.status!=='0x1')throw Error('Unknown receipt status');
   if(BigInt(r.gasUsed)>preview.proposedGasLimit||BigInt(r.effectiveGasPrice)>preview.fees.planningMaxFeeWei||BigInt(r.gasUsed)*BigInt(r.effectiveGasPrice)>preview.maxCostWei)throw Error('Receipt fee bound exceeded');
@@ -137,7 +139,8 @@ export async function verifyPostconditions(c:Config,pair:readonly Rpc[],a:Artifa
   const address=(name:string)=>{const x=descriptors.find(x=>x.name===name)?.address;if(!x)throw Error('Reviewed dependency binding PENDING');return x;};
   let proposalID:bigint|undefined;
   try{
-    if(i.id==='deploy-project-token'){await must('ProjectToken','name',[],'P510 Test Project');await must('ProjectToken','symbol',[],'CLM');await must('ProjectToken','totalSupply',[],10000n*UNIT);await must('ProjectToken','balanceOf',[roles.D],10000n*UNIT);}
+    if('execution'in preview&&window?.points&&(at.block.timestamp<BigInt(window.points.anchor.unix)||at.block.timestamp>=BigInt(window.points.reconciliation.unix)||i.step<=4&&at.block.timestamp>=BigInt(window.points.fundCutoff.unix)))throw Error('Receipt outside the approved execution/funding window');
+    if(i.id==='deploy-project-token'){const mint=receipt.logs.find(x=>x.eventName==='Transfer')?.args as any;if(!mint||!same(mint.from,zeroAddress)||!same(mint.to,roles.D)||mint.value!==10000n*UNIT)throw Error('Exact scoped initial mint missing');await must('ProjectToken','name',[],'P510 Test Project');await must('ProjectToken','symbol',[],'CLM');await must('ProjectToken','decimals',[],18);await must('ProjectToken','totalSupply',[],10000n*UNIT);await must('ProjectToken','balanceOf',[roles.D],10000n*UNIT);}
     else if(i.id==='deploy-votes'){await must('GovernanceVotesFixture','totalSupply',[],1000n*UNIT);await must('GovernanceVotesFixture','balanceOf',[roles.D],600n*UNIT);await must('GovernanceVotesFixture','balanceOf',[roles.V],400n*UNIT);}
     else if(i.id==='deploy-vesting'){if(!window?.points)throw Error('Exact window PENDING');for(const [fn,v]of [['asset',address('ProjectToken')],['beneficiary',roles.B],['allocation',1000n*UNIT],['start',BigInt(window.points.start.unix)],['cliff',BigInt(window.points.cliff.unix)],['end',BigInt(window.points.end.unix)]])await must('ProjectVestingVault',fn as string,[],v);}
     else if(i.id==='approve-allocation')await must('ProjectToken','allowance',[roles.D,address('ProjectVestingVault')],1000n*UNIT);
@@ -147,8 +150,8 @@ export async function verifyPostconditions(c:Config,pair:readonly Rpc[],a:Artifa
     else if(i.id==='delegate-D'||i.id==='delegate-V'){await must('GovernanceVotesFixture','delegates',[i.actor],i.actor);await must('GovernanceVotesFixture','getVotes',[i.actor],i.id==='delegate-D'?600n*UNIT:400n*UNIT);}
     else if(i.id==='claim-partial'||i.id==='claim-final'){
       if(!window?.points)throw Error('Exact window PENDING');const event=receipt.logs.find(x=>x.eventName==='Claimed'),args=event?.args as any;if(!args||!same(args.beneficiary,roles.B)||args.amount<=0n)throw Error('Claim beneficiary/amount mismatch');
-      const t=at.block.timestamp,s=BigInt(window.points.start.unix),cliff=BigInt(window.points.cliff.unix),end=BigInt(window.points.end.unix);if(t<cliff||i.id==='claim-final'&&t<end)throw Error('Claim timing mismatch');const vested=t>=end?1000n*UNIT:1000n*UNIT*(t-s)/(end-s);
-      if(args.totalReleased!==vested)throw Error('Claim accounting mismatch');await must('ProjectVestingVault','released',[],vested);await must('ProjectVestingVault','beneficiary',[],roles.B);await must('ProjectToken','balanceOf',[address('ProjectVestingVault')],1000n*UNIT-vested);if(BigInt(await read('ProjectToken','balanceOf',[roles.B]) as bigint)<vested)throw Error('Beneficiary balance mismatch');
+      const t=at.block.timestamp,s=BigInt(window.points.start.unix),cliff=BigInt(window.points.cliff.unix),end=BigInt(window.points.end.unix);if(t<cliff||i.id==='claim-final'&&t<end||i.id==='claim-partial'&&t>=end)throw Error('Claim timing mismatch');const vested=t>=end?1000n*UNIT:1000n*UNIT*(t-s)/(end-s);
+      if(args.totalReleased!==vested||!same(args.caller,i.actor))throw Error('Claim accounting/caller mismatch');await must('ProjectVestingVault','released',[],vested);await must('ProjectVestingVault','beneficiary',[],roles.B);await must('ProjectToken','balanceOf',[address('ProjectVestingVault')],1000n*UNIT-vested);await must('ProjectToken','balanceOf',[roles.B],vested);
     }else if(i.id.startsWith('propose-')){
       const event=receipt.logs.find(x=>x.eventName==='ProposalCreated'),args=event?.args as any;if(!args||typeof args.proposalId!=='bigint'||!same(args.proposer,roles.D)||args.targets?.length!==1||!same(args.targets[0],address('SandboxGovernanceConfig'))||args.values?.length!==1||args.values[0]!==0n||args.calldatas?.length!==1||!same(args.calldatas[0],encodeFunctionData({abi:a.SandboxGovernanceConfig.abi,functionName:'setDisplayPageSize',args:[30n]}))||args.description!==`P510 sandbox ${i.contract} ${c.manifestSHA256}`)throw Error('Proposal payload/identity mismatch');
       proposalID=args.proposalId;const snapshot=await read(i.contract,'proposalSnapshot',[proposalID]),deadline=await read(i.contract,'proposalDeadline',[proposalID]);if(snapshot!==receipt.block+1n||deadline!==(snapshot as bigint)+20n)throw Error('Proposal snapshot/deadline mismatch');

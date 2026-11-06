@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "PENDING_OWNER_REVIEW_NOT_EXECUTABLE",
+  "approvalReference": null,
+  "candidateSHA": null,
+  "manifestSHA256": null,
+  "validFromUTC": null,
+  "expiresUTC": null,
+  "t0UTC": null,
+  "roles": {"D": null, "B": null, "V": null},
+  "initialNonces": {"D": null, "V": null},
+  "confirmations": null,
+  "feePolicy": "FIXED_CAP_CANONICAL_BASE_FEE",
+  "feeHistoryRewards": "ADVISORY_NOT_SIGNING_AUTHORITY",
+  "walletWarnings": "STOP_NO_BYPASS",
+  "walletCeilingsWei": {"D": null, "V": null, "B": "0"},
+  "totalCeilingWei": null,
+  "transactions": []
+}

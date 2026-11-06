@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {unsignedSigningHash,type WalletTransaction} from '../src/preflight/phase5Signing';
 test('duplicate RPC clicks never hide the completed read behind BUSY',async({page})=>{
  let release!:()=>void,captured!:()=>void,count=0;const held=new Promise<void>(r=>release=r),first=new Promise<void>(r=>captured=r);
  await page.route('**/api/phase5/network',async route=>{count++;if(count===1){captured();await held;await route.fulfill({contentType:'application/json',body:JSON.stringify({status:'READ_ONLY_OBSERVED',network:{chainId:11155111,block:{number:'10',hash:'0x'+'1'.repeat(64)}},wallets:{D:{latest:'0',pending:'0',balance:'0',status:'UNKNOWN',reason:'Owner budget ceiling missing'}},signingAllowed:false,executionAllowed:false})});}else await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({status:'BUSY',signingAllowed:false,executionAllowed:false})});});
@@ -91,4 +92,29 @@ test('Role confirmation explains account-switch resets and visibly confirms thre
  await page.route('**/api/phase5/roles',route=>route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({status:'DENIED',signingAllowed:false})}));await page.getByRole('button',{name:'Confirm public roles',exact:true}).click();await expect(page.locator('#roles-status')).toContainText('Role confirmation rejected by the local server');await expect(page.locator('#roles')).toBeEnabled();await page.unroute('**/api/phase5/roles');
  await page.getByRole('button',{name:'Confirm public roles',exact:true}).click();await expect(page.locator('#roles-status')).toContainText('Public roles confirmed');expect(await page.evaluate(()=>(window as any).calls)).toEqual([]);
  for(const method of await page.evaluate(()=>(window as any).calls))expect(['eth_requestAccounts','eth_accounts','eth_chainId']).toContain(method);
+});
+
+test('prepared signing UI stays hidden without separate activation; no wallet request on load',async({page,request})=>{
+ await page.addInitScript(()=>{const w=window as any;w.calls=[];w.ethereum={isMetaMask:true,request:async({method}:any)=>{w.calls.push(method);throw Error('Unexpected wallet request');}};});
+ await page.goto('/');await expect(page.locator('#signing-status')).toContainText('signing and execution disabled');await expect(page.locator('#owner-signing-controls')).toBeHidden();expect(await page.evaluate(()=>(window as any).calls)).toEqual([]);
+ const claim=await request.post('/api/phase5/claim',{headers:{Origin:'http://127.0.0.1:4337'},data:{step:1,digest:'a'.repeat(64)}});expect(claim.status()).toBe(503);expect((await claim.json()).signingAllowed).toBe(false);
+ const health=await(await request.get('/api/phase5/health')).json();expect(health.signingAllowed).toBe(false);expect(health.executionAllowed).toBe(false);
+ const acceptance=await(await request.get('/api/phase5/acceptance')).json();expect(acceptance.phase5PASS).toBe(false);expect(acceptance.status).toBe('LIVE_ACCEPTANCE_INCOMPLETE');
+});
+
+test('mocked approved checkpoint needs a separate trusted confirmation, sends exactly once and retains hash',async({page})=>{
+ const D='0x1111111111111111111111111111111111111111',B='0x2222222222222222222222222222222222222222',V='0x3333333333333333333333333333333333333333',hash=`0x${'a'.repeat(64)}`;
+ const transaction:WalletTransaction={type:'0x2',chainId:'0xaa36a7',from:D,nonce:'0x2',gas:'0x186a0',maxFeePerGas:'0x77359400',maxPriorityFeePerGas:'0x3b9aca00',value:'0x0',data:'0x1234'};
+ const execution={digest:'b'.repeat(64),expiresMS:Date.now()+60000,transaction,signingPayloadHash:unsignedSigningHash(transaction),priorityFeeWei:'1000000000'};
+ const preview={intent:{step:1,id:'deploy-project-token',contract:'ProjectToken',actor:D,chainId:11155111,to:null,data:transaction.data},nonce:'2',gasEstimates:['100000','100000'],proposedGasLimit:'100000',maxCostWei:'200000000000000',fees:{planningMaxFeeWei:'2000000000'},status:'SIMULATED_UNSIGNED_NOT_APPROVED',execution,signingAllowed:true,executionAllowed:true};
+ await page.addInitScript(({D,hash})=>{const w=window as any;w.calls=[];w.events={};w.ethereum={isMetaMask:true,request:async(args:any)=>{w.calls.push(args);return args.method==='eth_chainId'?'0xaa36a7':args.method==='eth_sendTransaction'?hash:[D];},on:(e:string,fn:any)=>w.events[e]=fn};},{D,hash});
+ await page.route('**/api/phase5/health',route=>route.fulfill({json:{roles:{D,B,V},ledger:[{actor:'D'}],signingAllowed:true,executionAllowed:true}}));
+ await page.route('**/api/phase5/preview',route=>route.fulfill({json:preview}));
+ let claims=0;await page.route('**/api/phase5/claim',route=>{claims++;expect(route.request().postDataJSON()).toEqual({step:1,digest:execution.digest});return route.fulfill({json:{status:'OWNER_WALLET_HANDOFF_ONCE',step:1,digest:execution.digest,transaction,signingPayloadHash:execution.signingPayloadHash,expiresMS:execution.expiresMS,signingAllowed:true,executionAllowed:true}});});
+ await page.route('**/api/phase5/reconcile',route=>route.fulfill({json:{status:'VERIFIED',signingAllowed:false}}));
+ await page.goto('/');expect(await page.evaluate(()=>(window as any).calls)).toEqual([]);await page.locator('#connect-wallet').click();await expect(page.locator('#wallet-status')).toContainText('Sepolia verified');
+ await page.getByText('Existing unsigned planning and reconciliation tools',{exact:true}).click();await page.locator('#preview').click();await expect(page.locator('#owner-signing-controls')).toBeVisible();await expect(page.locator('#transaction-preview')).toContainText('0.0002');await expect(page.locator('#sign-transaction')).toBeDisabled();
+ expect(claims).toBe(0);await page.locator('#confirm-transaction').check();await page.locator('#sign-transaction').click();await expect(page.locator('#transaction-result')).toContainText('VERIFIED');expect(claims).toBe(1);await expect(page.locator('#owner-signing-controls')).toBeHidden();
+ const requests=await page.evaluate(()=>(window as any).calls);expect(requests.filter((x:any)=>x.method==='eth_sendTransaction')).toEqual([{method:'eth_sendTransaction',params:[transaction]}]);expect(await page.evaluate(()=>sessionStorage.getItem('P510-returned-hash'))).toContain(hash);
+ await page.reload();expect(await page.evaluate(()=>(window as any).calls)).toEqual([]);await expect(page.locator('#owner-signing-controls')).toBeHidden();
 });
