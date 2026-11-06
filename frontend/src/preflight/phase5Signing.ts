@@ -90,6 +90,7 @@ export function assertActualEnvelope(p:Preview,transaction:any){
  const envelope=(p as ApprovedPreview).execution;if(!envelope)return;
  const t=envelope.transaction;
  for(const [key,want]of [['type','0x2'],['gas',t.gas],['maxFeePerGas',t.maxFeePerGas],['maxPriorityFeePerGas',t.maxPriorityFeePerGas]])if(typeof transaction[key]!=='string'||BigInt(transaction[key])!==BigInt(want!))throw Error('Wallet changed reviewed gas/fee/type envelope');
+ if(envelope.projectTokenOnly&&(!Array.isArray(transaction.accessList)||transaction.accessList.length!==0))throw Error('ProjectToken transaction access list differs from approved unsigned payload');
 }
 
 /** Read-only reconciliation cannot lose an approved confirmation policy after restart/expiry. */

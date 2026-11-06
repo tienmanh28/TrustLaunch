@@ -73,3 +73,6 @@ it('pre-T0 handoff retains UNKNOWN/duplicate, nonce, budget, expiry and saved in
  expect(()=>approvePreview(f.preview,a,f.sha,roles,f.w,{}, {},Date.parse(a.t0UTC))).toThrow();expect(()=>claimPreview(p,f.sha,entries,3,p.execution.digest,Date.parse(a.t0UTC))).toThrow();
  const full={...a};delete full.projectTokenOnly;const legacy=approvePreview(f.preview,full,f.sha,roles,f.w,{}, {},f.now);expect(()=>assertExecutionTime(legacy,f.w,BigInt(f.now/1000))).toThrow(/execution/);
 });
+it.each([undefined,[{address:roles.V,storageKeys:[]}]])('pre-T0 receipt cannot silently omit/change the approved empty access list (%j)',accessList=>{
+ const f=tokenFixture(),p=approvePreview(f.preview,f.review(),f.sha,roles,f.w,{}, {},f.now);expect(()=>assertActualEnvelope(p,{...p.execution.transaction,accessList:[]})).not.toThrow();expect(()=>assertActualEnvelope(p,{...p.execution.transaction,accessList})).toThrow(/access list/);
+});
