@@ -2,7 +2,7 @@
 
 > **Tóm tắt (Tiếng Việt)**
 >
-> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án cũng không kiểm tra khoảng cách này. Đây là giới hạn đã biết của phiên bản đã deploy; dự kiến sửa ở v2.
+> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án cũng không kiểm tra khoảng cách này. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). Đã sửa trên branch `v2/m1-deadline-regression` (commit `10b68a2c`) nhưng **chưa deploy**; các contract Sepolia đã deploy vẫn còn lỗ hổng này.
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
@@ -11,7 +11,7 @@ This document records limitations that are known, accepted for the current deplo
 
 ## 1. Milestone deadline spacing (M1)
 
-**Status:** known limitation in the deployed version; fix planned for v2.
+**Status:** fixed on branch `v2/m1-deadline-regression` (commit `10b68a2c`; it replaced the subject-only predecessor `f945d467`, same tree), **NOT deployed**. All deployed Sepolia `MilestoneEscrow` contracts still have this gap, and the Phase 5 Sepolia run stays on contract base `39781ebc`.
 
 ### Where
 
@@ -23,15 +23,22 @@ This document records limitations that are known, accepted for the current deplo
 
 ### Scenario
 
-For milestone N with deadline `D_N`, the latest time it can be approved is approximately:
+For milestone N with deadline `D_N`, review period `R` and retry period `Y`, the latest legitimate finalization `F` follows the reviewer-timeout path:
 
 ```
-D_N + reviewPeriod (first review / reviewer timeout)
-    + retryPeriod  (creator resubmits at the end of the retry window)
-    + reviewPeriod (second review)
+submit at D_N                          (line 264: allowed while timestamp <= submissionDeadline)
+reviewDeadline = D_N + R               (line 273)
+reviewer timeout at D_N + R + 1        (lines 315-316: reverts while timestamp <= reviewDeadline)
+retryDeadline  = D_N + R + 1 + Y       (line 389)
+resubmit at retryDeadline              (line 266: allowed while timestamp <= retryDeadline)
+second reviewDeadline = D_N + 2R + Y + 1, approve at it (lines 273, 287)
+finalize in the same second            (lines 330-344: no deadline on finalizeMilestone)
+=> F = D_N + 2R + Y + 1
 ```
 
-For Phase 3 Coordinator projects (`REVIEW_PERIOD = RETRY_PERIOD = 48 hours`), this is `D_N + 144 hours`.
+The `+ 1` exists because a reviewer timeout can only fire at `reviewDeadline + 1` (strict inequality at line 315; lines 324-325 on the v2 branch). An explicit reject at the review deadline gives one second less (`D_N + 2R + Y`).
+
+For Phase 3 Coordinator projects (`REVIEW_PERIOD = RETRY_PERIOD = 48 hours`), this is `D_N + 144 hours + 1 second`.
 
 If milestone N+1's deadline `D_{N+1}` falls inside that window and milestone N is finalized after `D_{N+1}`:
 
@@ -48,11 +55,17 @@ If `D_{N+1}` is only slightly after the finalization time, the creator still has
 
 ### Mitigation in the current version
 
-Creators should leave at least `reviewPeriod + retryPeriod + reviewPeriod` (plus working time) between consecutive milestone deadlines.
+For the deployed contracts, creators must choose deadlines satisfying:
 
-### Planned v2 direction (not implemented)
+```
+D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1
+```
 
-Enforce `submissionDeadline[i] >= submissionDeadline[i-1] + 2 * reviewPeriod + retryPeriod` in the constructor and in the create UI, or make deadlines relative to the previous milestone's finalization. A regression test is planned on a separate branch; contract sources here are unchanged.
+plus real working time for milestone N+1. At equality, milestone N+1 is still submittable in the finalization second (line 264) and cannot yet be timed out (line 308), but the creator has no working time left.
+
+### v2 fix (branch only, not deployed)
+
+Branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode; contract sources on this documentation branch are unchanged, and the create UI here still does not validate spacing.
 
 ## 2. Reviewer trust model
 
