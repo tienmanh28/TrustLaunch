@@ -12,3 +12,7 @@ it('retains stage-specific wallet and transaction meaning',()=>{
  expect(createTransactionMessage('pending')).toContain('Đang chờ mạng xác nhận');
  expect(createTransactionMessage('confirmation_unknown')).toContain('Kiểm tra giao dịch trước khi thử lại');
 });
+it('keeps the precise deadline-spacing message in beginner mode', () => {
+ const raw = 'Cột mốc 2 có hạn nộp quá sát cột mốc 1: cần ít nhất 341 (Unix giây), hiện là 340, thiếu 1 giây. Khoảng cách phải đủ cho 2 lần đánh giá, 1 lần nộp lại và thêm 1 giây. Chưa gửi giao dịch.';
+ expect(humanCreateError(raw)).toBe(raw);
+});
