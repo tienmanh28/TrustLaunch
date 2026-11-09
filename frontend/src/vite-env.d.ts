@@ -21,6 +21,8 @@ interface ImportMetaEnv {
   readonly VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?: string;
   readonly VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?: string;
   readonly VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?: string;
+  /** Development-only CredentialNFT address; no public deployment exists yet. */
+  readonly VITE_CREDENTIAL_NFT_ADDRESS?: string;
 }
 
 interface ImportMeta {
