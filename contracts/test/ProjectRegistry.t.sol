@@ -48,11 +48,17 @@ contract ProjectRegistryTest is TestBase {
     }
 
     function testRejectsZeroFundingToken() public {
-        vm.expectRevert(ProjectRegistry.ZeroAddress.selector);
-        new ProjectRegistry(IERC20(address(0)));
+        try new ProjectRegistry(IERC20(address(0))) {
+            revert("registry accepted zero funding token");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectRegistry.ZeroAddress.selector));
+        }
 
-        vm.expectRevert(ProjectRegistry.InvalidFundingToken.selector);
-        new ProjectRegistry(IERC20(address(0x1234)));
+        try new ProjectRegistry(IERC20(address(0x1234))) {
+            revert("registry accepted codeless funding token");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectRegistry.InvalidFundingToken.selector));
+        }
     }
 
     function testCreatesDiscoverableIndependentProjects() public {

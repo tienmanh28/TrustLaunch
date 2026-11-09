@@ -665,10 +665,16 @@ contract ReviewCoordinatorTest is TestBase {
     }
 
     function testInvalidConstructorAndUnknownProject() public {
-        vm.expectRevert(ReviewCoordinator.InvalidBinding.selector);
-        new ReviewCoordinator(ProjectRegistry(address(0)));
-        vm.expectRevert(ReviewCoordinator.InvalidBinding.selector);
-        new ReviewCoordinator(ProjectRegistry(address(0x123)));
+        try new ReviewCoordinator(ProjectRegistry(address(0))) {
+            revert("coordinator accepted zero registry");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ReviewCoordinator.InvalidBinding.selector));
+        }
+        try new ReviewCoordinator(ProjectRegistry(address(0x123))) {
+            revert("coordinator accepted codeless registry");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ReviewCoordinator.InvalidBinding.selector));
+        }
         bytes32 unknown = keccak256("unknown");
         vm.expectRevert(abi.encodeWithSelector(ProjectRegistry.UnknownProject.selector, unknown));
         coordinator.registerProject(unknown);

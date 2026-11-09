@@ -61,15 +61,28 @@ contract ProjectVestingVaultTest is TestBase {
     }
 
     function testInvalidAssetAndBeneficiary() public {
-        vm.expectRevert(ProjectVestingVault.InvalidAsset.selector);
-        _deploy(IERC20(address(0)), A, START, CLIFF, END);
-        vm.expectRevert(ProjectVestingVault.InvalidAsset.selector);
-        _deploy(IERC20(OTHER), A, START, CLIFF, END);
-        vm.expectRevert(ProjectVestingVault.InvalidBeneficiary.selector);
-        new ProjectVestingVault(IERC20(address(token)), address(0), A, START, CLIFF, END);
+        // Same arguments as _deploy (BENEFICIARY); `try` needs the `new` expression itself, not the helper.
+        try new ProjectVestingVault(IERC20(address(0)), BENEFICIARY, A, START, CLIFF, END) {
+            revert("vault accepted zero asset");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectVestingVault.InvalidAsset.selector));
+        }
+        try new ProjectVestingVault(IERC20(OTHER), BENEFICIARY, A, START, CLIFF, END) {
+            revert("vault accepted codeless asset");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectVestingVault.InvalidAsset.selector));
+        }
+        try new ProjectVestingVault(IERC20(address(token)), address(0), A, START, CLIFF, END) {
+            revert("vault accepted zero beneficiary");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectVestingVault.InvalidBeneficiary.selector));
+        }
         address predicted = vaultVm.computeCreateAddress(address(this), vaultVm.getNonce(address(this)));
-        vm.expectRevert(ProjectVestingVault.InvalidBeneficiary.selector);
-        new ProjectVestingVault(IERC20(address(token)), predicted, A, START, CLIFF, END);
+        try new ProjectVestingVault(IERC20(address(token)), predicted, A, START, CLIFF, END) {
+            revert("vault accepted itself as beneficiary");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProjectVestingVault.InvalidBeneficiary.selector));
+        }
     }
 
     function testZeroAllocationReverts() public {

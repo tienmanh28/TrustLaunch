@@ -112,10 +112,16 @@ contract TimelockedProtocolGovernorTest is TimelockTestBase {
     event log_named_bytes32(string key, bytes32 value);
 
     function testConfigRejectsZeroAndNoCodeAuthority() public {
-        vm.expectRevert(SandboxGovernanceConfig.InvalidTimelock.selector);
-        new SandboxGovernanceConfig(address(0));
-        vm.expectRevert(SandboxGovernanceConfig.InvalidTimelock.selector);
-        new SandboxGovernanceConfig(STRANGER);
+        try new SandboxGovernanceConfig(address(0)) {
+            revert("config accepted zero timelock");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(SandboxGovernanceConfig.InvalidTimelock.selector));
+        }
+        try new SandboxGovernanceConfig(STRANGER) {
+            revert("config accepted codeless timelock");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(SandboxGovernanceConfig.InvalidTimelock.selector));
+        }
     }
 
     function testLocalEndToEndQueueDelayExecuteAndEvents() public {
