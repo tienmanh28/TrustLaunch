@@ -49,6 +49,7 @@ jobs:
       - run: bun run check:phase2-scripts
       - run: bun run check:pinning-scripts
       - run: bun run check:reviewer-history-scripts
+      - run: bun run check:credential-scripts
       # Offline tests inspect compiled artifacts; no RPC or broadcast is required.
       - run: forge build
         working-directory: contracts
