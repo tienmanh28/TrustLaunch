@@ -2,7 +2,7 @@
 
 > **Tóm tắt (Tiếng Việt)**
 >
-> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án cũng không kiểm tra khoảng cách này. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). Đã sửa trên branch `v2/m1-deadline-regression` (commit `10b68a2c`) nhưng **chưa deploy**; các contract Sepolia đã deploy vẫn còn lỗ hổng này.
+> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án cũng không kiểm tra khoảng cách này. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). Đã sửa trên branch `v2/m1-deadline-regression` (commit `10b68a2c`) nhưng **chưa deploy**; các contract Sepolia đã deploy vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4` trên `feature/phase5-sepolia-preflight`).
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
@@ -54,6 +54,12 @@ If `D_{N+1}` is only slightly after the finalization time, the creator still has
 - Contributor funds are not lost: allocations already released remain creator credits, and the remaining pool is refundable pro rata.
 - The creator can be forced into failure by normal use of the review and retry periods, not by their own inaction.
 
+### UI-side guard (merged 2026-11-09)
+
+The UI-side deadline-spacing guard was merged on 2026-11-09 as commit `df37edd4` on `feature/phase5-sepolia-preflight` (cherry-picked from `eb1b6b13` without the contract change). The create form and `buildRegistryCreateInput` now reject a milestone deadline below `D[N] + 2*reviewPeriod + retryPeriod + 1` before any wallet or RPC call.
+
+The contract-side fix exists on `v2/m1-deadline-regression` but is **NOT deployed**. Deploying it would require a new deployment with changed bytecode. By Owner decision there is no redeploy, so this documented limitation still stands for already-deployed contracts. A transaction built outside this UI can still create a project with too-tight deadlines.
+
 ### Mitigation in the current version
 
 For the deployed contracts, creators must choose deadlines satisfying:
@@ -66,7 +72,7 @@ plus real working time for milestone N+1. At equality, milestone N+1 is still su
 
 ### v2 fix (branch only, not deployed)
 
-Branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode; contract sources on this documentation branch are unchanged, and the create UI here still does not validate spacing.
+Branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode; contract sources on this documentation branch are unchanged. The create UI on this documentation branch does not include the guard; it lives on `feature/phase5-sepolia-preflight` (see above).
 
 ## 2. Reviewer trust model
 
