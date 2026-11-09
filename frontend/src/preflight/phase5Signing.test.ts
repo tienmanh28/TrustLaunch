@@ -84,3 +84,18 @@ it('pre-T0 handoff retains UNKNOWN/duplicate, nonce, budget, expiry and saved in
 it.each([undefined,[{address:roles.V,storageKeys:[]}]])('pre-T0 receipt cannot silently omit/change the approved empty access list (%j)',accessList=>{
  const f=tokenFixture(),p=approvePreview(f.preview,f.review(),f.sha,roles,f.w,{}, {},f.now);expect(()=>assertActualEnvelope(p,{...p.execution.transaction,accessList:[]})).not.toThrow();expect(()=>assertActualEnvelope(p,{...p.execution.transaction,accessList})).toThrow(/access list/);
 });
+
+// Owner decision P5-10B: step13 (V Against) may be skipped, and ONLY step13.
+const verified=(steps:number[])=>Object.fromEntries(steps.map(n=>[n,{status:'VERIFIED',intentDigest:'b'.repeat(64),hash:`0x${'a'.repeat(64)}`}])) as any;
+const range=(a:number,b:number)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function skipFixture(skippedSteps:unknown=[13]){const f=signingFixture(),approval={...f.approval,skippedSteps} as any,text=JSON.stringify(approval),sha=digest(text);return {...f,text,sha,review:()=>reviewOwnerApproval(text,f.config,{candidateSHA:approval.candidateSHA,approvalSHA256:sha},f.now)};}
+it('approval with skippedSteps exactly [13] is accepted; absent field keeps the original schema',()=>{expect(skipFixture().review().skippedSteps).toEqual([13]);expect(signingFixture().review().skippedSteps).toBeUndefined();});
+it.each<[unknown]>([[[12]],[[13,14]],[[14]],[[]],[['13']],[[13,13]],[[18]],[13],[null],[{13:true}]])('no step other than exactly [13] can ever be skipped (%j rejected at review)',list=>{expect(()=>skipFixture(list).review()).toThrow(/exactly step13/);});
+it('old approval without skippedSteps still blocks step14 when step13 is not verified (regression)',()=>{const f=signingFixture();expect(()=>expectedNonce(f.review(),14,verified(range(1,12)))).toThrow(/Every prior/);expect(()=>assertApprovalStep(f.review(),13)).not.toThrow();});
+it('a skipped step13 can never be previewed or approved for signing',()=>{const f=skipFixture(),a=f.review();expect(()=>assertApprovalStep(a,13)).toThrow(/skipped by Owner approval/);expect(()=>approvePreview({...f.preview,intent:{...f.preview.intent,step:13,id:STEPS[12][0],actor:roles.V}},a,f.sha,roles,f.w,verified(range(1,12)),{},f.now)).toThrow(/skipped by Owner approval/);for(const s of [12,14])expect(()=>assertApprovalStep(a,s)).not.toThrow();});
+it('nonce accounting excludes the skipped step: V 14->2, 15->3, 18->4; D unaffected',()=>{const a=skipFixture().review(),base=range(1,12);
+ expect(a.initialNonces.V).toBe('0');expect(expectedNonce(a,14,verified(base))).toBe(2n);expect(expectedNonce(a,15,verified([...base,14]))).toBe(3n);expect(expectedNonce(a,18,verified([...base,...range(14,17)]))).toBe(4n);
+ expect(expectedNonce(a,16,verified([...base,14,15]))).toBe(12n);expect(expectedNonce(a,17,verified([...base,14,15,16]))).toBe(13n);});
+it('skip only covers a step13 with no journal trace; any other missing step still blocks',()=>{const a=skipFixture().review(),e=verified(range(1,12));
+ expect(()=>expectedNonce(a,14,{...e,13:{status:'INVALIDATED',intentDigest:'b'.repeat(64),hash:null}})).toThrow(/Every prior/);
+ const missing12={...e};delete missing12[12];expect(()=>expectedNonce(a,14,missing12)).toThrow(/Every prior/);expect(()=>expectedNonce(a,15,e)).toThrow(/Every prior/);});

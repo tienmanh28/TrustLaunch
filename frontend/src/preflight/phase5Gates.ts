@@ -2,7 +2,7 @@
 import {observeCommonBlock,type Config,type Rpc} from './phase5Sepolia';
 import {historicalAgreement} from './phase5Readiness';
 import {verifiedRead,type Artifacts,type WindowDraft} from './phase5Execution';
-import {assertApprovalStep,type OwnerApproval} from './phase5Signing';
+import {assertApprovalStep,isSkipped,type OwnerApproval} from './phase5Signing';
 import {toHex} from 'viem';
 export async function recheckVerifiedHistory(pair:readonly Rpc[],records:Record<string,any>,requiredConfirmations=0){
  const maximum=Math.max(requiredConfirmations,...Object.values(records).map(x=>x.requiredConfirmations??0));
@@ -33,6 +33,12 @@ export async function transactionTimeGate(c:Config,pair:readonly Rpc[],a:Artifac
   if(!window?.points)throw Error('Vesting window missing');const cliff=BigInt(window.points.cliff.unix),end=BigInt(window.points.end.unix);
   if(step===10&&(now<cliff||now>=end))throw Error(`Partial claim requires actual chain time in [${cliff},${end}); no live timewarp`);
   if(step===18&&now<end)throw Error(`Final claim waits until actual chain timestamp ${end}`);
+ }
+ if(approval&&isSkipped(approval,13)&&step>13){
+  // Live, not file-trusted: the skip is valid only after timed voting ended with a passing outcome and V never voted.
+  if(ids.timed===undefined)throw Error('Verified proposal ID missing');
+  const state=Number((await verifiedRead(c,pair,a,'TimelockedProtocolGovernor','state',[ids.timed],point)).value),voted=(await verifiedRead(c,pair,a,'TimelockedProtocolGovernor','hasVoted',[ids.timed,approval.roles.V],point)).value;
+  if(![4,5,7].includes(state)||voted!==false)throw Error('Step13 skip requires ended timed voting (Succeeded/Queued/Executed) and no V vote on chain');
  }
  if([12,13,14,15,17].includes(step)){
   const name=step===17?'ProtocolGovernor':'TimelockedProtocolGovernor',id=step===17?ids.voting:ids.timed;if(id===undefined)throw Error('Verified proposal ID missing');

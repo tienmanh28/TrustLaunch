@@ -6,18 +6,23 @@ import {STEPS,requireRoles,schedule,type Roles,type Preview,type Entry,type Wind
 export type TxCap={step:number;id:string;actor:'D'|'V';gasLimit:string;maxFeePerGasWei:string;priorityFeePerGasWei:string};
 export type ProjectTokenPolicy={notBeforeUTC:string;expiresUTC:string;from:Address;nonce:string;calldataKeccak256:Hex;signingPayloadHash:Hex;expectedCREATE:Address};
 export type ProjectTokenOnly=ProjectTokenPolicy&{approvals:{manifest:string;schedule:string;caps:string;activation:string;transaction:string}};
-export type OwnerApproval={schema:1;status:'OWNER_APPROVED';approvalReference:string;candidateSHA:string;manifestSHA256:string;validFromUTC:string;expiresUTC:string;t0UTC:string;roles:Roles;initialNonces:{D:string;V:string};confirmations:number;feePolicy:'FIXED_CAP_CANONICAL_BASE_FEE';feeHistoryRewards:'ADVISORY_NOT_SIGNING_AUTHORITY';walletWarnings:'STOP_NO_BYPASS';walletCeilingsWei:{D:string;V:string;B:'0'};totalCeilingWei:string;transactions:TxCap[];projectTokenOnly?:ProjectTokenOnly};
+export type OwnerApproval={schema:1;status:'OWNER_APPROVED';approvalReference:string;candidateSHA:string;manifestSHA256:string;validFromUTC:string;expiresUTC:string;t0UTC:string;roles:Roles;initialNonces:{D:string;V:string};confirmations:number;feePolicy:'FIXED_CAP_CANONICAL_BASE_FEE';feeHistoryRewards:'ADVISORY_NOT_SIGNING_AUTHORITY';walletWarnings:'STOP_NO_BYPASS';walletCeilingsWei:{D:string;V:string;B:'0'};totalCeilingWei:string;transactions:TxCap[];projectTokenOnly?:ProjectTokenOnly;skippedSteps?:readonly number[]};
 export type ApprovedPreview=Preview&{execution:{approvalSHA256:string;expiresMS:number;transaction:WalletTransaction;signingPayloadHash:Hex;from:Address;digest:string;priorityFeeWei:bigint;confirmations:number;remainingWalletFundingRequiredWei:bigint;projectTokenOnly?:ProjectTokenOnly}};
 export type WalletTransaction={type:'0x2';chainId:'0xaa36a7';from:Address;to?:Address;nonce:Hex;gas:Hex;maxFeePerGas:Hex;maxPriorityFeePerGas:Hex;value:'0x0';data:Hex};
 export const decimal=(x:unknown)=>{if(typeof x!=='string'||!/^(0|[1-9][0-9]{0,77})$/.test(x))throw Error('Exact nonnegative decimal string required');return BigInt(x);};
 const utc=(x:unknown)=>{if(typeof x!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x))throw Error('Exact UTC seconds required');const n=Date.parse(x);if(!Number.isSafeInteger(n)||new Date(n).toISOString().replace('.000Z','Z')!==x)throw Error('Invalid UTC timestamp');return n;};
+/** Owner decision P5-10B: only step13 (V's Against vote) may ever be skipped. Absent = original strict 18-step sequence. */
+export const SKIPPABLE_STEP=13;
+export function skippedSteps(x:unknown):readonly number[]{if(x===undefined)return [];if(!Array.isArray(x)||x.length!==1||x[0]!==SKIPPABLE_STEP)throw Error('Only an Owner-approved skip of exactly step13 is permitted');return [SKIPPABLE_STEP];}
+export const isSkipped=(a:{skippedSteps?:readonly number[]}|undefined,step:number)=>step===SKIPPABLE_STEP&&skippedSteps(a?.skippedSteps).includes(step);
 const keys=(v:object,allowed:string[])=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!allowed.includes(k))||allowed.some(k=>!Object.hasOwn(v,k)))throw Error('Approval fields incomplete or unexpected');};
 
 /** Explicit second startup gate, used only after separate Owner approval. No environment shortcut suffices. */
 export function reviewOwnerApproval(raw:string,c:Config,expected:{candidateSHA:string;approvalSHA256:string},now=Date.now()):OwnerApproval{
  if(raw.length>20000||digest(raw)!==expected.approvalSHA256||!/^[a-f0-9]{40}$/.test(expected.candidateSHA))throw Error('Reviewed approval digest/candidate required');
  const a=JSON.parse(raw) as OwnerApproval;
- keys(a,['schema','status','approvalReference','candidateSHA','manifestSHA256','validFromUTC','expiresUTC','t0UTC','roles','initialNonces','confirmations','feePolicy','feeHistoryRewards','walletWarnings','walletCeilingsWei','totalCeilingWei','transactions',...(Object.hasOwn(a,'projectTokenOnly')?['projectTokenOnly']:[])]);
+ keys(a,['schema','status','approvalReference','candidateSHA','manifestSHA256','validFromUTC','expiresUTC','t0UTC','roles','initialNonces','confirmations','feePolicy','feeHistoryRewards','walletWarnings','walletCeilingsWei','totalCeilingWei','transactions',...(Object.hasOwn(a,'projectTokenOnly')?['projectTokenOnly']:[]),...(Object.hasOwn(a,'skippedSteps')?['skippedSteps']:[])]);
+ if(Object.hasOwn(a,'skippedSteps')&&(skippedSteps(a.skippedSteps).length!==1||Object.hasOwn(a,'projectTokenOnly')))throw Error('Only an Owner-approved skip of exactly step13 is permitted');
  if(a.schema!==1||a.status!=='OWNER_APPROVED'||typeof a.approvalReference!=='string'||!a.approvalReference.trim()||a.approvalReference.length>300||a.candidateSHA!==expected.candidateSHA||a.manifestSHA256!==c.manifestSHA256)throw Error('Explicit Owner approval of exact candidate/manifest required');
  const from=utc(a.validFromUTC),until=utc(a.expiresUTC);if(now<from||now>=until||until<=from||until-from>3*86400000)throw Error('Owner approval expired/not active');
  keys(a.roles,['D','B','V']);requireRoles(a.roles,{ownership:true,testOnly:true});keys(a.initialNonces,['D','V']);decimal(a.initialNonces.D);decimal(a.initialNonces.V);
@@ -44,7 +49,7 @@ export function walletTransaction(p:Preview,fee:bigint,priority:bigint):WalletTr
 export function unsignedSigningHash(t:WalletTransaction){return keccak256(serializeTransaction({type:'eip1559',chainId:11155111,nonce:Number(BigInt(t.nonce)),gas:BigInt(t.gas),maxFeePerGas:BigInt(t.maxFeePerGas),maxPriorityFeePerGas:BigInt(t.maxPriorityFeePerGas),to:t.to,value:0n,data:t.data,accessList:[]}));}
 
 /** A narrow record never authorizes the other17 steps, including after T0. */
-export function assertApprovalStep(a:OwnerApproval,step:number){if(a.projectTokenOnly&&step!==1)throw Error('ProjectToken-only approval locks all other17 transactions');}
+export function assertApprovalStep(a:OwnerApproval,step:number){if(a.projectTokenOnly&&step!==1)throw Error('ProjectToken-only approval locks all other17 transactions');if(isSkipped(a,step))throw Error('Step13 is skipped by Owner approval; it can never be previewed or signed');}
 function assertTokenPayload(p:Preview,s:ProjectTokenOnly,t:WalletTransaction){
  if(p.intent.step!==1||p.intent.id!=='deploy-project-token'||p.intent.contract!=='ProjectToken'||p.intent.chainId!==11155111||p.intent.to!==null||p.intent.value!==0n||p.intent.actor!==s.from||p.nonce!==decimal(s.nonce)||t.type!=='0x2'||t.chainId!=='0xaa36a7'||t.from!==s.from||t.to!==undefined||t.value!=='0x0'||t.data!==p.intent.data||BigInt(t.nonce)!==p.nonce||keccak256(p.intent.data)!==s.calldataKeccak256||unsignedSigningHash(t)!==s.signingPayloadHash||getContractAddress({from:s.from,nonce:p.nonce})!==s.expectedCREATE)throw Error('Exact approved ProjectToken transaction changed');
 }
@@ -56,9 +61,9 @@ export function assertExecutionTime(p:Preview,window:WindowDraft|undefined,times
 }
 
 export function expectedNonce(a:OwnerApproval,step:number,entries:Record<string,Entry>){
- const role=STEPS[step-1][1];for(let n=1;n<step;n++)if(entries[n]?.status!=='VERIFIED')throw Error('Every prior receipt/post-state must be verified');
+ const role=STEPS[step-1][1];for(let n=1;n<step;n++)if(entries[n]?.status!=='VERIFIED'&&!(isSkipped(a,n)&&entries[n]===undefined))throw Error('Every prior receipt/post-state must be verified');
  if(Object.values(entries).some(e=>!['PREPARED','INVALIDATED','VERIFIED'].includes(e.status)))throw Error('Unknown/pending/reverted transaction requires reconciliation');
- const used=STEPS.slice(0,step-1).filter(s=>s[1]===role).length;return decimal(a.initialNonces[role])+BigInt(used);
+ const used=STEPS.slice(0,step-1).filter((s,i)=>s[1]===role&&!isSkipped(a,i+1)).length;return decimal(a.initialNonces[role])+BigInt(used);
 }
 
 /** Quotes remain unsigned. Caps never come from client input or historical Anvil measurements. */
