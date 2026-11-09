@@ -3,7 +3,7 @@ import {expect,it,vi,beforeEach} from 'vitest';
 import {encodeAbiParameters,encodeEventTopics,toHex} from 'viem';
 const state=vi.hoisted(()=>({patch:''}));
 vi.mock('./phase5Gates',()=>({recheckVerifiedHistory:vi.fn(async()=>{if(state.patch==='reorg')throw Error('Earlier receipt reorg');})}));
-vi.mock('./phase5Readiness',()=>({historicalAgreement:vi.fn(async()=>{}),verifySandboxRoles:vi.fn(async()=>{if(state.patch==='roles')throw Error('Role mismatch');return {verified:true};})}));
+vi.mock('./phase5Readiness',async original=>({...await original<any>(),historicalAgreement:vi.fn(async()=>{}),verifySandboxRoles:vi.fn(async()=>{if(state.patch==='roles')throw Error('Role mismatch');return {verified:true};})}));
 vi.mock('./phase5Execution',()=>({verifyRoleHistory:vi.fn(async()=>({verified:true})),verifiedRead:vi.fn(async(c:any,_p:any,_a:any,name:string,fn:string,args:any[])=>{
  const addr=(n:string)=>c.manifest.contracts.find((x:any)=>x.name===n).address,U=10n**18n;let value:any;
  if(fn==='totalSupply')value=(name==='ProjectToken'?10000n:1000n)*U;
@@ -33,3 +33,8 @@ beforeEach(()=>{state.patch='';});
 it('all canonical postconditions and event projections still require Owner acceptance review',async()=>{const f=fixture(),r=await acceptanceSnapshot(f.c,f.pair,f.a,{D,B,V},f.window,f.entries,f.receipts,{timed:1n,voting:2n});expect(r.status).toBe('CANONICAL_CHECKS_COMPLETE_OWNER_ACCEPTANCE_REVIEW_REQUIRED');expect(r.phase5PASS).toBe(false);expect((r as any).timelockOperation).toBe(operation);expect((r as any).namespace).toContain('sepolia/11155111/');});
 it.each(['totalSupply','released','balanceOf','quorum','proposalVotes','state','displayPageSize','isOperationDone','roles','reorg','operation'])('incorrect final %s never becomes acceptance evidence',async patch=>{state.patch=patch;const f=fixture();await expect(acceptanceSnapshot(f.c,f.pair,f.a,{D,B,V},f.window,f.entries,f.receipts,{timed:1n,voting:2n})).rejects.toThrow();});
 it('18 labels without the18 actual receipt/post-state records cannot fabricate LIVE acceptance',async()=>{const f=fixture(),r=await acceptanceSnapshot(f.c,f.pair,f.a,{D,B,V},f.window,f.entries,{}, {timed:1n,voting:2n});expect(r.status).toBe('LIVE_ACCEPTANCE_INCOMPLETE');expect(f.pair[0].read).not.toHaveBeenCalled();});
+const reshape=(x:any):any=>Array.isArray(x)?x.map(reshape):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).reverse().map(([k,v])=>[k,reshape(v)])):x;
+it('provider receipt key order and benign blobGasUsed no longer cause final receipt disagreement',async()=>{const f=fixture(),td=f.pair[1].read;(f.pair[1] as any).read=async(m:string,p:readonly any[])=>({...reshape(await td(m,p)),blobGasUsed:'0x0'});
+ const r=await acceptanceSnapshot(f.c,f.pair,f.a,{D,B,V},f.window,f.entries,f.receipts,{timed:1n,voting:2n});expect(r.status).toBe('CANONICAL_CHECKS_COMPLETE_OWNER_ACCEPTANCE_REVIEW_REQUIRED');});
+it.each([{status:'0x0'},{blockHash:`0x${'c'.repeat(64)}`},{logs:[{removed:false}]}])('a real provider receipt difference %j still fails closed',async patch=>{const f=fixture(),td=f.pair[1].read;(f.pair[1] as any).read=async(m:string,p:readonly any[])=>reshape({...await td(m,p),...patch});
+ await expect(acceptanceSnapshot(f.c,f.pair,f.a,{D,B,V},f.window,f.entries,f.receipts,{timed:1n,voting:2n})).rejects.toThrow(/Final receipt\/event disagreement/);});

@@ -65,3 +65,16 @@ it('full atomic role history replays exactly to Governor-only roles and self-adm
 it.each([{extra:true},{removed:true},{fork:true}])('incomplete/foreign role mutation cannot pass history replay %j',async patch=>{const f=historyFixture(patch);await expect(verifyRoleHistory(f.config,f.p,a)).rejects.toThrow();});
 
 it('late receipt after refresh can bind an invalidated preview without authorizing replay',()=>{const e=invalidate(prepareOnce({},1,'a'.repeat(64)));const known=registerHash(e,1,txHash);expect(known[1].status).toBe('SUBMISSION_UNKNOWN');expect(()=>prepareOnce(known,1,'b'.repeat(64))).toThrow();});
+// Real providers differ in key order and add benign fields (PublicNode: blockTimestamp, Tenderly: blobGasUsed); semantics must still be compared.
+const reshape=(x:any):any=>Array.isArray(x)?x.map(reshape):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).reverse().map(([k,v])=>[k,reshape(v)])):x;
+function providerShapes(p:Rpc[]){const [pn,td]=[p[0].read,p[1].read];
+ p[0].read=async(m,q)=>{const v=await pn(m,q);return m==='eth_getTransactionByHash'?{...v,blockTimestamp:'0x6553f100'}:m==='eth_getTransactionReceipt'?{...v,logs:v.logs.map((l:any)=>({...l,blockTimestamp:'0x6553f100'}))}:v;};
+ p[1].read=async(m,q)=>{const v=await td(m,q);return m==='eth_getTransactionByHash'?{...reshape(v),hash:'0x'+v.hash.slice(2).toUpperCase()}:m==='eth_getTransactionReceipt'?{...reshape(v),blobGasUsed:'0x0'}:v;};return p;}
+it('provider key order, hex case and benign extra fields no longer break tx/receipt agreement',async()=>{const f=await receiptFixture(),p=providerShapes(pair(f));
+ const [t0,t1,r0,r1]=[await p[0].read('eth_getTransactionByHash',[txHash]),await p[1].read('eth_getTransactionByHash',[txHash]),await p[0].read('eth_getTransactionReceipt',[txHash]),await p[1].read('eth_getTransactionReceipt',[txHash])];
+ expect(JSON.stringify(t0)).not.toBe(JSON.stringify(t1));expect(JSON.stringify(r0)).not.toBe(JSON.stringify(r1));
+ expect((await reconcile(c,p,a,f.preview,txHash)).status).toBe('RECEIPT_VERIFIED_POSTSTATE_PENDING');});
+it.each([['eth_getTransactionReceipt',{status:'0x0'}],['eth_getTransactionReceipt',{gasUsed:'0x101'}],['eth_getTransactionByHash',{nonce:'0x1'}],['eth_getTransactionByHash',{input:'0x00'}],['eth_getTransactionReceipt',{logs:[]}]] as const)('real provider %s difference %j still fails closed',async(method,patch)=>{const f=await receiptFixture(),p=providerShapes(pair(f));const td=p[1].read;p[1].read=async(m,q)=>m===method?{...await td(m,q),...patch}:td(m,q);await expect(reconcile(c,p,a,f.preview,txHash)).rejects.toThrow(/Transaction\/receipt disagreement/);});
+it('role history tolerates provider log key order/extras but not a changed log',async()=>{const ok=historyFixture(),[pn,td]=[ok.p[0].read,ok.p[1].read];ok.p[0].read=async(m,q)=>m==='eth_getLogs'?(await pn(m,q)).map((l:any)=>({...l,blockTimestamp:'0x6553f100'})):pn(m,q);ok.p[1].read=async(m,q)=>m==='eth_getLogs'?reshape(await td(m,q)):td(m,q);
+ expect((await verifyRoleHistory(ok.config,ok.p,a)).status).toBe('VERIFIED_FULL_ROLE_EVENT_HISTORY');
+ const bad=historyFixture(),bt=bad.p[1].read;bad.p[1].read=async(m,q)=>m==='eth_getLogs'?reshape((await bt(m,q)).map((l:any,i:number)=>i===1?{...l,data:'0x01'}:l)):bt(m,q);await expect(verifyRoleHistory(bad.config,bad.p,a)).rejects.toThrow(/Role history disagreement/);});

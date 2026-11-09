@@ -33,6 +33,16 @@ it('decodes canonical scoped events instead of fabricating proposal state',async
 it.each([-1n,11n])('rejects invalid event range %s',async from=>{const {c,abis}=deployed();await expect(indexSepoliaEvents(c,pair(),abis,from)).rejects.toThrow(/window/);});
 it('rejects runtime/ABI mismatch and logs from foreign addresses',async()=>{const {c,abis}=deployed();await expect(indexSepoliaEvents(c,pair({badCode:true}),abis,0n)).rejects.toThrow(/template/);await expect(indexSepoliaEvents(c,pair(),{},0n)).rejects.toThrow(/ABI/);await expect(indexSepoliaEvents(c,pair({logs:[{address:'0xdead',removed:false}]}),abis,0n)).rejects.toThrow(/Foreign/);});
 it('rejects provider event disagreement',async()=>{const {c,abis}=deployed(),r=pair();const read=r[1].read;r[1].read=async(m,p)=>m==='eth_getLogs'?[{removed:true}]:read(m,p);await expect(indexSepoliaEvents(c,r,abis,0n)).rejects.toThrow(/disagreement/);});
+const pingLog=(address:string,n:bigint,extra:Record<string,unknown>={})=>({address,blockNumber:'0xa',blockHash:h,transactionHash:h,logIndex:'0x0',removed:false,topics:[keccak256(toHex('Ping(uint256)'))],data:encodeAbiParameters([{type:'uint256'}],[n]),...extra});
+const reversed=(x:object)=>Object.fromEntries(Object.entries(x).reverse());
+it('provider log key order and benign blockTimestamp no longer cause event disagreement',async()=>{const {c,abis}=deployed(),r=pair();
+ r[0].read=async(m,p)=>m==='eth_getLogs'?[pingLog((p[0] as any).address,30n,{blockTimestamp:'0x6553f100'})]:pair()[0].read(m,p);
+ r[1].read=async(m,p)=>m==='eth_getLogs'?[reversed(pingLog(((p[0] as any).address as string).toUpperCase().replace('0X','0x'),30n))]:pair()[1].read(m,p);
+ const result=await indexSepoliaEvents(c,r,abis,0n);expect(result.events).toHaveLength(8);expect((result.events[0] as any).args.n).toBe(30n);});
+it('a real provider event value difference still fails closed',async()=>{const {c,abis}=deployed(),r=pair();
+ r[0].read=async(m,p)=>m==='eth_getLogs'?[pingLog((p[0] as any).address,30n)]:pair()[0].read(m,p);
+ r[1].read=async(m,p)=>m==='eth_getLogs'?[reversed(pingLog((p[0] as any).address,31n))]:pair()[1].read(m,p);
+ await expect(indexSepoliaEvents(c,r,abis,0n)).rejects.toThrow(/Event disagreement/);});
 const roleABI=parseAbi(['function governor() view returns (address)','function timelock() view returns (address)','function config() view returns (address)','function sandbox() view returns (address)','function getMinDelay() view returns (uint256)','function PROPOSER_ROLE() view returns (bytes32)','function EXECUTOR_ROLE() view returns (bytes32)','function CANCELLER_ROLE() view returns (bytes32)','function DEFAULT_ADMIN_ROLE() view returns (bytes32)','function hasRole(bytes32,address) view returns (bool)']);
 function roleFixture(patch:{badRole?:boolean;badBinding?:boolean;badDelay?:boolean}={}){
   const m=JSON.parse(raw);for(const [i,c]of m.contracts.entries()){c.address=`0x${String(i+1).padStart(40,'0')}`;c.abiSHA256=digest(JSON.stringify(roleABI));}

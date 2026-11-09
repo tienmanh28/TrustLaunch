@@ -1,6 +1,14 @@
 /** Separate Sepolia observation adapter. Never imports local-only indexer, wallet clients or write gateways. */
 import {decodeEventLog,decodeFunctionResult,encodeFunctionData,isAddress,toHex,zeroAddress,type Abi,type Hex} from 'viem';
 import {digest,observeCommonBlock,verifyContractEvidence,type Config,type Rpc} from './phase5Sepolia';
+/** Cross-provider agreement over explicit consensus fields only: provider key order and extras (e.g. blockTimestamp, blobGasUsed) are ignored; hex is compared case-insensitively. */
+const TX_FIELDS=['hash','from','to','input','nonce','value','gas','type','chainId','maxFeePerGas','maxPriorityFeePerGas','blockHash','blockNumber','transactionIndex','r','s','v','yParity'],RECEIPT_FIELDS=['transactionHash','status','blockHash','blockNumber','transactionIndex','gasUsed','cumulativeGasUsed','effectiveGasPrice','contractAddress','logsBloom','from','to','type'],LOG_FIELDS=['address','topics','data','logIndex','blockHash','blockNumber','transactionHash','transactionIndex','removed'];
+const field=(x:unknown):unknown=>x===undefined||x===null?null:typeof x==='string'?x.toLowerCase():Array.isArray(x)?x.map(field):x;
+const pick=(x:any,keys:readonly string[]):any=>x&&typeof x==='object'&&!Array.isArray(x)?keys.map(k=>[k,field(x[k])]):x;
+export const canonicalLogs=(x:any)=>Array.isArray(x)?x.map(l=>pick(l,LOG_FIELDS)):x;
+export const canonicalTransaction=(t:any)=>pick(t,['0x0','0x1'].includes(String(t?.type).toLowerCase())?[...TX_FIELDS,'gasPrice']:TX_FIELDS);
+export const canonicalReceipt=(r:any)=>r&&typeof r==='object'&&!Array.isArray(r)?[...pick(r,RECEIPT_FIELDS),['logs',canonicalLogs(r.logs)]]:r;
+export function sameAcrossProviders(both:readonly unknown[],canonical:(x:any)=>unknown){return both.length===2&&digest(JSON.stringify(canonical(both[0])))===digest(JSON.stringify(canonical(both[1])));}
 export function assertLoopbackRequest(method:string,host:string|undefined,origin:string|undefined,path:string){
   if(host!=='127.0.0.1:4337'||origin!==undefined&&origin!=='http://127.0.0.1:4337')throw Error('Loopback origin/host required');
   if(method!=='GET'||!['/','/api/phase5/health','/api/phase5/events'].includes(path))throw Error('Read-only known route required');
@@ -36,7 +44,7 @@ export async function indexSepoliaEvents(c:Config,pair:readonly Rpc[],abis:Recor
     const code=await Promise.all(pair.map(r=>r.read('eth_getCode',[contract.address,toHex(point.block.number)])));
     if(code[0]!==code[1])throw Error('Code disagreement');verifyContractEvidence(abis[contract.name],code[0],contract,contract.expectedImmutableWords!);
     const logs=await Promise.all(pair.map(r=>r.read('eth_getLogs',[{address:contract.address,fromBlock:toHex(effectiveFrom),toBlock:toHex(point.block.number)}])));
-    if(!Array.isArray(logs[0])||logs[0].length>1000||digest(JSON.stringify(logs[0]))!==digest(JSON.stringify(logs[1])))throw Error('Event disagreement/limit');
+    if(!Array.isArray(logs[0])||logs[0].length>1000||!sameAcrossProviders(logs,canonicalLogs))throw Error('Event disagreement/limit');
     const identities=new Set<string>();
     for(const log of logs[0]){if(log.removed||log.address?.toLowerCase()!==contract.address!.toLowerCase()||!/^0x[0-9a-f]{64}$/i.test(log.transactionHash)||!/^0x[0-9a-f]{64}$/i.test(log.blockHash)||!/^0x[0-9a-f]+$/i.test(log.logIndex)||!/^0x[0-9a-f]+$/i.test(log.blockNumber))throw Error('Foreign/unmined event');
       const n=BigInt(log.blockNumber);if(n<effectiveFrom||n>point.block.number)throw Error('Event outside window');await historicalAgreement(pair,n,log.blockHash);

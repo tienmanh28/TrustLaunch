@@ -1,7 +1,7 @@
 /** Unsigned Sepolia preparation and reconciliation only. No signer/broadcast transport exists. */
 import {decodeEventLog,decodeFunctionResult,encodeDeployData,encodeFunctionData,isAddress,keccak256,toHex,zeroAddress,type Abi,type Address,type Hex} from 'viem';
 import {digest,observeCommonBlock,observeWallet,verifyContractEvidence,walletChecklist,type Config,type Rpc} from './phase5Sepolia';
-import {historicalAgreement,observeFees,verifySandboxRoles} from './phase5Readiness';
+import {canonicalLogs,canonicalReceipt,canonicalTransaction,historicalAgreement,observeFees,sameAcrossProviders,verifySandboxRoles} from './phase5Readiness';
 import {assertActualEnvelope,assertExecutionTime} from './phase5Signing';
 export const UNIT=10n**18n;
 export type Artifacts=Record<string,{abi:Abi;bytecode:{object:Hex}}>;
@@ -109,7 +109,7 @@ export async function reconcile(c:Config,pair:readonly Rpc[],a:Artifacts,preview
   if(!/^0x[0-9a-f]{64}$/i.test(hash)||preview.intent.manifestSHA256!==c.manifestSHA256)throw Error('Wrong hash/manifest');const point=await observeCommonBlock(c,pair);
   const txs=await Promise.all(pair.map(r=>r.read('eth_getTransactionByHash',[hash]))),receipts=await Promise.all(pair.map(r=>r.read('eth_getTransactionReceipt',[hash])));
   if(txs.some(x=>x===null)||receipts.some(x=>x===null))return {status:'SUBMISSION_UNKNOWN' as const,hash,autoRetry:false,signingAllowed:false};
-  const same=(x:any[])=>digest(JSON.stringify(x[0]))===digest(JSON.stringify(x[1]));if(!same(txs)||!same(receipts))throw Error('Transaction/receipt disagreement');
+  if(!sameAcrossProviders(txs,canonicalTransaction)||!sameAcrossProviders(receipts,canonicalReceipt))throw Error('Transaction/receipt disagreement');
   const t=txs[0],r=receipts[0],i=preview.intent,eq=(x:any,y:any)=>typeof x==='string'&&typeof y==='string'&&x.toLowerCase()===y.toLowerCase();
   if(!eq(t.hash,hash)||!eq(r.transactionHash,hash)||!eq(t.from,i.actor)||!eq(r.from,i.actor)||!eq(t.input,i.data)||BigInt(t.nonce)!==preview.nonce||BigInt(t.value)!==0n||BigInt(t.chainId)!==11155111n||(i.to?!eq(t.to,i.to)||!eq(r.to,i.to):t.to!==null||r.to!==null)||!eq(t.blockHash,r.blockHash)||t.blockNumber!==r.blockNumber)throw Error('Receipt transaction identity mismatch');
   assertActualEnvelope(preview,t);
@@ -175,7 +175,7 @@ export async function verifyRoleHistory(c:Config,pair:readonly Rpc[],a:Artifacts
   const abi=a.TimelockController.abi,granted=keccak256(toHex('RoleGranted(bytes32,address,address)')),revoked=keccak256(toHex('RoleRevoked(bytes32,address,address)')),sets=new Map<string,Set<string>>();let count=0;
   for(let start=from;start<=point.block.number;start+=2000n){const end=start+1999n>point.block.number?point.block.number:start+1999n;
     const both=await Promise.all(pair.map(r=>r.read('eth_getLogs',[{address:descriptor.address,fromBlock:toHex(start),toBlock:toHex(end),topics:[[granted,revoked]]}])));
-    if(!Array.isArray(both[0])||both[0].length>1000||digest(JSON.stringify(both[0]))!==digest(JSON.stringify(both[1])))throw Error('Role history disagreement/limit');
+    if(!Array.isArray(both[0])||both[0].length>1000||!sameAcrossProviders(both,canonicalLogs))throw Error('Role history disagreement/limit');
     let previous=-1n;for(const log of both[0]){const n=BigInt(log.blockNumber),order=n*2n**64n+BigInt(log.transactionIndex)*2n**32n+BigInt(log.logIndex);
       if(log.removed||log.address?.toLowerCase()!==descriptor.address.toLowerCase()||n<start||n>end||order<=previous||log.transactionHash?.toLowerCase()!==descriptor.creationTransactionHash.toLowerCase())throw Error('Unexpected/foreign/post-bootstrap role mutation');previous=order;
       await historicalAgreement(pair,n,log.blockHash);const decoded=decodeEventLog({abi,topics:log.topics,data:log.data,strict:true}),args=decoded.args as any;if(!args||!isAddress(args.account))throw Error('Invalid role event');const role=String(args.role).toLowerCase(),members=sets.get(role)??new Set<string>();

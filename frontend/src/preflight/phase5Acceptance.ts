@@ -1,8 +1,8 @@
 /** Final actual-chain evidence, never inferred from simulation/local tests. No phase promotion or chain writes. */
 import {decodeEventLog,type Hex} from 'viem';
-import {digest,observeCommonBlock,type Config,type Rpc} from './phase5Sepolia';
+import {observeCommonBlock,type Config,type Rpc} from './phase5Sepolia';
 import {verifiedRead,verifyRoleHistory,type Artifacts,type Entry,type Roles,type WindowDraft} from './phase5Execution';
-import {verifySandboxRoles,historicalAgreement} from './phase5Readiness';
+import {verifySandboxRoles,historicalAgreement,canonicalReceipt,sameAcrossProviders} from './phase5Readiness';
 import {recheckVerifiedHistory} from './phase5Gates';
 export async function acceptanceSnapshot(c:Config,pair:readonly Rpc[],a:Artifacts,roles:Roles|undefined,window:WindowDraft|undefined,entries:Record<string,Entry>,receipts:Record<string,any>,ids:{timed?:bigint;voting?:bigint}){
  const complete=Array.from({length:18},(_,i)=>entries[i+1]?.status==='VERIFIED'&&!!entries[i+1].hash&&receipts[i+1]?.postconditions?.status==='VERIFIED'&&receipts[i+1]?.receipt?.hash===entries[i+1].hash);
@@ -22,7 +22,7 @@ export async function acceptanceSnapshot(c:Config,pair:readonly Rpc[],a:Artifact
  const rolesProof=await verifySandboxRoles(c,pair,Object.fromEntries(Object.entries(a).map(([k,v])=>[k,v.abi]))),history=await verifyRoleHistory(c,pair,a),events:any[]=[];
  for(let step=1;step<=18;step++){
   const hash=entries[step].hash;const both=await Promise.all(pair.map(r=>r.read('eth_getTransactionReceipt',[hash])));
-  if(!both[0]||digest(JSON.stringify(both[0]))!==digest(JSON.stringify(both[1]))||both[0].status!=='0x1')throw Error('Final receipt/event disagreement');
+  if(!both[0]||!sameAcrossProviders(both,canonicalReceipt)||both[0].status!=='0x1')throw Error('Final receipt/event disagreement');
   await historicalAgreement(pair,BigInt(both[0].blockNumber),both[0].blockHash);
   for(const log of both[0].logs){const contract=c.manifest.contracts.find(x=>x.address?.toLowerCase()===log.address.toLowerCase());if(!contract)continue;if(log.removed||log.transactionHash.toLowerCase()!==hash?.toLowerCase()||log.blockHash!==both[0].blockHash)throw Error('Foreign/removed acceptance log');const event=decodeEventLog({abi:a[contract.name].abi,data:log.data,topics:log.topics,strict:true});events.push({step,hash,contract:contract.name,blockNumber:log.blockNumber,logIndex:log.logIndex,...event});}
  }
