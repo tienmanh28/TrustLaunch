@@ -1,6 +1,6 @@
 import {discoverMetaMask,OwnerWalletSession,type DevelopmentProvider} from './phase5Wallet';
 import {isAddress,zeroAddress,formatEther} from 'viem';
-import {boundedRead,ReadDeadlineError,NETWORK_UI_TIMEOUT_MS} from './phase5Request';
+import {boundedRead,ReadDeadlineError,uiReadDeadline} from './phase5Request';
 import {OwnerTransactionSigner,type SigningCard} from './phase5SignerClient';
 const $=(id:string)=>document.getElementById(id)!;
 const input=(id:string)=>$(id) as HTMLInputElement;
@@ -55,7 +55,7 @@ async function api(path:string,body?:unknown,onCurrentResult?:(result:any,ok:boo
  try{
   await invalidation;if(revision!==viewRevision)return;
   const read=async(signal?:AbortSignal)=>{const r=await fetch(path,{...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),...(signal?{signal}:{})});return {r,result:await r.json()};};
-  const {r,result}=rpc?await boundedRead(signal=>read(signal),NETWORK_UI_TIMEOUT_MS):await read();
+  const {r,result}=rpc?await boundedRead(signal=>read(signal),uiReadDeadline(path)):await read();
   if(revision===viewRevision){displayed=true;display(result);if(network)showNetwork(result,r.ok);onCurrentResult?.(result,r.ok);}return result;
  }catch(error){if(network){if(revision===viewRevision){displayed=true;const result={status:'BLOCKED',code:error instanceof ReadDeadlineError?'UI_READ_TIMEOUT':'LOCAL_READ_FAILED',reason:'Read did not complete. No result was accepted. Check server readiness, then retry manually only.',autoRetry:false,signingAllowed:false,executionAllowed:false};display(result);showNetwork(result,false);}return;}throw error;}
  finally{if(network&&!displayed)networkStatus('Read result superseded by a session or view change. Review roles, then request a fresh read manually.');if(rpc){rpcPending=false;for(const id of ['network','states','events','preview','receipt','unknown','acceptance'])($(id) as HTMLButtonElement).disabled=false;}}

@@ -8,7 +8,7 @@ import {readFileSync,writeFileSync,mkdirSync,existsSync,renameSync,openSync,clos
 import {resolve} from 'node:path';
 import {buildSync} from 'esbuild';
 import {CANDIDATE,CHAIN,PROFILE,configure,observeCommonBlock,observeWallet,rpcPair,RpcReadError,type RpcObservation} from '../src/preflight/phase5Sepolia';
-import {boundedRead,ReadDeadlineError,NETWORK_READ_TIMEOUT_MS} from '../src/preflight/phase5Request';
+import {boundedRead,ReadDeadlineError,NETWORK_READ_TIMEOUT_MS,serverReadDeadline} from '../src/preflight/phase5Request';
 import {historicalAgreement,indexSepoliaEvents,observeFees,verifySandboxRoles} from '../src/preflight/phase5Readiness';
 import {ledger,schedule,requireRoles,unsignedIntent,simulateIntent,stateSnapshot,prepareOnce,registerHash,invalidate,reconcile,verifyPostconditions,type Roles,type Entry,type Preview,type Artifacts,type WindowDraft} from '../src/preflight/phase5Execution';
 import {reviewOwnerApproval,approvePreview,claimPreview,expectedNonce,receiptConfirmations,assertApprovalStep,isSkipped,skippedSteps,type ApprovedPreview} from '../src/preflight/phase5Signing';
@@ -72,7 +72,7 @@ export async function startAcceptanceServer(){
       if(req.url==='/api/phase5/roles'){if(approval||Object.values(journal.entries).some(e=>e.hash!==null||!['PREPARED','INVALIDATED'].includes(e.status)))throw Error('Roles pinned by approval or actual/unknown submission');if(Object.keys(body).some(k=>!['roles','ownership','testOnly'].includes(k))||!body.roles||Object.keys(body.roles).some(k=>!['D','B','V','K'].includes(k)))throw Error('Public role fields only');journal.roles=requireRoles(body.roles,{ownership:body.ownership===true,testOnly:body.testOnly===true});invalid();send(200,{...status(),ownership:'OWNER_ATTESTED_NOT_CRYPTOGRAPHICALLY_PROVEN'});return;}
       if(req.url==='/api/phase5/window'){if(approval||Object.values(journal.entries).some(e=>e.hash!==null||!['PREPARED','INVALIDATED'].includes(e.status)))throw Error('Window pinned by approval or actual/unknown submission');if(Object.keys(body).some(k=>k!=='t0UTC'))throw Error('Window fields only');const window=schedule(body.t0UTC);journal.window=window;invalid();send(200,window);return;}
       if(busy){send(503,{status:'BUSY',reason:'Another read-only operation is running. Wait for it to finish; retry manually only.',active:activeRead,autoRetry:false,signingAllowed:false,executionAllowed:false});return;}busy=true;activeRead={path:req.url!,startedUTC:new Date().toISOString()};const revision=journal.revision;
-      const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),NETWORK_READ_TIMEOUT_MS);const activeConfig=boundConfig(config,journal.bindings??{},journal.roles),activePair=rpcPair(activeConfig,[activeConfig.manifest.network.rpcA,activeConfig.manifest.network.rpcB],undefined,[],controller.signal);
+      const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),serverReadDeadline(req.url??''));const activeConfig=boundConfig(config,journal.bindings??{},journal.roles),activePair=rpcPair(activeConfig,[activeConfig.manifest.network.rpcA,activeConfig.manifest.network.rpcB],undefined,[],controller.signal);
       const unchanged=()=>{if(controller.signal.aborted||revision!==journal.revision)throw Error('Request expired/session changed; result discarded');};
       try{
         if(req.url==='/api/phase5/network'){
