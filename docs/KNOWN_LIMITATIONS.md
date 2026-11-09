@@ -6,6 +6,7 @@
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
+> 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -84,3 +85,28 @@ Implication: an approval proves only that the assigned reviewer signed a decisio
 ## 4. PROD-REPUTATION-001 — hosted domain warning
 
 As stated in `README.md:97`, a MetaMask unsafe/malicious-site warning was reported for the hosted domain, and its source and resolution have not been established. The hosted site is a testnet learning portfolio using mock tokens and is **not for real-funds use**. Do not bypass wallet protections or invite external users to connect a wallet until this item is resolved.
+
+## 5. P5-10B governance voting window
+
+**Status:** occurred during the Phase 5 Sepolia sandbox run (P5-10B, Option B, 2026-11-09); accepted by the Owner as a residual. No contract change; this is an operational lesson for future demos.
+
+### What happened
+
+- The sandbox governors were deployed with a 20-block voting period (about 4 minutes on Sepolia), per the reviewed step plan (`deploy-voting-governor`: delay 1 / period 20 / threshold 1 / quorum 4%).
+- That window proved too tight for manual signing across two wallets (D votes For, V votes Against) plus the dual-RPC reconciliation required between steps, under real Sepolia latency.
+- The timed proposal's voting window closed at block 12097467 before step 13 (`vote-timed-against`, signed by V) could be submitted. The proposal therefore passed 0 Against / 600 For / 0 Abstain, uncontested, instead of the planned 400 / 600 / 0.
+
+### How it was handled
+
+- The Owner approved skipping step 13 via a new, narrow `skippedSteps` mechanism (commit `387b5ff0` on `feature/phase5-sepolia-preflight`):
+  - only exactly `[13]` can be skipped; an approval without `skippedSteps` keeps the original strict 18-step sequence;
+  - the skipped step can never be previewed, approved or claimed, and is journaled as `SKIPPED_BY_OWNER_APPROVAL`;
+  - every later step re-checks live that the timed proposal has ended Succeeded/Queued/Executed and that V never voted;
+  - final acceptance requires the exact tally `[0, 600e18, 0]` and reports 17 verified transactions plus 1 skipped step.
+- The Owner's decision is recorded in `OWNER_ACCEPTANCE_DECISION.md` under the Phase 5 worktree's local verification folder `.verification/p5-10-readiness-20261108/`. Note that `.verification/` is git-ignored, so that file is a local record, not a committed one; the committed record is the `387b5ff0` commit message and the Phase 5 status in `README.md` on that branch.
+
+### Recommendation for future governance demos
+
+- Use a longer voting period (for example 100+ blocks, about 20+ minutes on Sepolia) when steps are signed manually, or
+- pre-stage and script the signing (prepared, reviewed transactions submitted back to back) if a tight window is required to keep the demo short.
+- In either case, budget for the reconciliation step between transactions, not only for wallet confirmation time.
