@@ -1,6 +1,6 @@
 # Phase 6 — CredentialNFT v1: đặc tả thiết kế
 
-**Ngày:** 10/11/2026. **Trạng thái:** DESIGN SPEC — chưa có contract code, chưa deploy, chưa ký giao dịch.
+**Ngày:** 10/11/2026. **Trạng thái:** v1 đã được triển khai và test trên nhánh `feature/phase6-credential-nft` (commit `1ca09d1c`; vendor ERC721 ở `f357b9aa`). **Chưa deploy, chưa ký giao dịch.** Tài liệu này mô tả đúng code đã viết; các điểm khác với bản nháp ban đầu nằm ở §13.
 
 Owner đã chốt các quyết định sau (10/11/2026):
 
@@ -59,7 +59,7 @@ Escrow có quan sát được "thành công một phần": một dự án `Refun
 | 4 | `MilestoneEscrow(escrow).creator() == creator` (creator trong Registry khớp creator trong escrow) | `MilestoneEscrow.sol:64` |
 | 5 | **`MilestoneEscrow(escrow).reviewer() == coordinator`**: dự án được review qua ReviewCoordinator Phase 3 (reviewer có đặt cọc 100 mUSDC mỗi lần review), không phải một ví EOA do creator tự chọn | `MilestoneEscrow.sol:65`; `ProjectRegistry.sol:95` nhận mọi địa chỉ reviewer nên phải kiểm ở đây |
 | 6 | `MilestoneEscrow(escrow).projectState() == Completed` | `MilestoneEscrow.sol:73` |
-| 7 | Credential cho dự án này chưa được cấp | `CredentialNFT` |
+| 7 | Credential cho dự án này chưa được cấp | Do `ERC721._mint` kiểm: cấp lần hai revert `ERC721InvalidSender(address(0))`, không cần kiểm tra riêng |
 
 Vì sao cần điều kiện 5: Registry Phase 3 nhận **bất kỳ** địa chỉ reviewer nào, kể cả ví EOA. Thiếu điều kiện này, một creator có thể tạo dự án trong Registry hợp lệ với reviewer là ví của chính mình mà không cần đặt cọc. Điều kiện 5 không xóa được giới hạn ở §8: creator vẫn có thể mời một reviewer mà mình kiểm soát, nhưng reviewer đó phải đặt cọc thật qua `ReviewerStaking`. Khi reviewer là Coordinator, constructor của escrow ghi `enrollmentRegistry = coordinator.registry()` và bắt buộc giá trị đó bằng Registry đã tạo escrow (`MilestoneEscrow.sol:151-165`); `activateProject` còn yêu cầu `isEnrolledEscrow(escrow)` (dòng 230-237). Không cần kiểm lại hai điều này, nhưng test nên xác nhận chúng.
 
@@ -76,25 +76,36 @@ Mọi lời gọi ra ngoài đều là hàm `view` khai báo qua interface. Soli
 ### 4.1 Hàm
 
 ```solidity
-constructor(ReviewCoordinator coordinator_)     // require code.length > 0; coordinator và registry = coordinator_.registry() đều immutable
+contract CredentialNFT is ERC721, IERC5192   // ERC721("TrustLaunch Project Completion", "TLPC")
+
+constructor(ReviewCoordinator coordinator_)     // revert InvalidCoordinator nếu coordinator hoặc coordinator_.registry() không có code;
+                                                // coordinator và registry đều immutable
 
 function issue(bytes32 projectId) external returns (uint256 tokenId); // permissionless
-function tokenIdFor(bytes32 projectId) external view returns (uint256);
+function tokenIdFor(bytes32 projectId) public view returns (uint256);
 function isIssued(bytes32 projectId) external view returns (bool);
-function locked(uint256 tokenId) external view returns (bool);         // ERC-5192: luôn true cho token tồn tại
-function credentialOf(uint256 tokenId) external view returns (Credential memory);
-// cộng các hàm ERC-721 / ERC-721 Metadata / ERC-165 chuẩn
+function credentialOf(uint256 tokenId) external view returns (Credential memory); // revert nếu token không tồn tại
+function locked(uint256 tokenId) external view returns (bool);         // ERC-5192: true cho token tồn tại, revert nếu không
+function supportsInterface(bytes4 interfaceId) public view returns (bool); // thêm IERC5192 (0xb45a3c0e)
+function tokenURI(uint256 tokenId) public view returns (string memory);   // JSON utf8 từ snapshot đã lưu
+// cộng các hàm đọc ERC-721 chuẩn; các hàm chuyển nhượng/ủy quyền luôn revert (§4.2)
 ```
+
+`projectId` là `bytes32` vì `ProjectRegistry` thật dùng `bytes32` (`ProjectRegistry.sol:35-36, 75`).
+
+**Name và symbol:** `"TrustLaunch Project Completion"` / `"TLPC"`. ERC721 đặt chúng trong constructor và không có setter, nên **không đổi được sau khi deploy**. Owner cần chốt trước khi deploy.
 
 **Không có:** owner, admin, `AccessControl`, pause, upgrade/proxy, setter, `revoke`, `burn`, hay `withdraw`. Contract không giữ và không nhận ETH hay token.
 
 ### 4.2 Khóa chuyển nhượng (dựa trên ERC721 v5.7.0)
 
-- Override `_update(to, tokenId, auth)`: revert `Soulbound()` khi `from != address(0)`. Cách này chặn mọi `transferFrom` và `safeTransferFrom` (cả hai đều đi qua `_update`), đồng thời chặn burn.
-- Override `approve` và `setApprovalForAll`: luôn revert `Soulbound()`.
+- Override trực tiếp `transferFrom`, `safeTransferFrom(address,address,uint256,bytes)`, `approve` và `setApprovalForAll` thành `pure`, luôn revert `CredentialNonTransferable()`, bất kể người gọi hay token có tồn tại hay không.
+- `safeTransferFrom(address,address,uint256)` trong OpenZeppelin 5.7.0 **không phải `virtual`** nên không override được. Nó gọi sang bản 4 tham số ở trên và revert ở đó.
+- **Không override `_update`.** Override `_update` sẽ chặn luôn đường mint vào token đã tồn tại, làm lỗi cấp trùng đổi từ `ERC721InvalidSender(address(0))` thành lỗi chuyển nhượng, gây hiểu nhầm. Contract không gọi `_transfer`, `_safeTransfer` hay `_burn` ở đâu, nên mọi đường di chuyển token đều là 4 hàm public đã chặn. Test kiểm cả 5 đường (kể cả bản 3 tham số), và kiểm tra đột biến xác nhận test fail nếu bỏ chặn `transferFrom`.
 - `locked(tokenId)`: trả về `true`; revert `ERC721NonexistentToken` nếu token không tồn tại (ERC-5192 yêu cầu revert với token không tồn tại).
 - Emit `Locked(tokenId)` ngay khi mint. `supportsInterface` trả về true cho IERC721, IERC721Metadata, IERC165 và IERC5192 (`0xb45a3c0e`; test phải so sánh với `type(IERC5192).interfaceId`).
-- Mint bằng `_mint`, **không** dùng `_safeMint`. Như vậy không có callback `onERC721Received`: không có reentrancy, và creator là contract cũng không làm mint thất bại.
+- Mint bằng `_mint`, **không** dùng `_safeMint`, để không có bề mặt reentrancy qua `onERC721Received`: không có callback nào chạy trong lúc cấp, nên creator là contract không thể re-enter, và cũng không thể làm việc cấp thất bại bằng cách từ chối nhận. Forge lint nhắc nên dùng `_safeMint`; đây là lựa chọn có chủ đích.
+- Mọi lời gọi ra ngoài trong `issue` là hàm `view`, chạy bằng STATICCALL. Test bảo mật xác nhận một escrow giả cố re-enter `issue` từ getter sẽ bị chặn đúng ở bước mint (`StateChangeDuringStaticCall`).
 
 ### 4.3 Việc mint cần một giao dịch
 
@@ -103,14 +114,28 @@ Mint ERC-721 ghi vào storage (`_owners`, `_balances`) và phát `Transfer`. Hà
 ### 4.4 Event và lỗi
 
 ```solidity
-event Locked(uint256 tokenId);   // ERC-5192
-event ProjectCredentialIssued(uint256 indexed tokenId, bytes32 indexed projectId, address indexed creator, address escrow);
-error ProjectNotCompleted(bytes32 projectId, uint8 state);
+event Locked(uint256 tokenId);   // ERC-5192 (contracts/src/interfaces/IERC5192.sol)
+event CredentialIssued(
+    uint256 indexed tokenId,
+    bytes32 indexed projectId,
+    address indexed creator,
+    address escrow,
+    uint256 fundingGoal,
+    uint256 milestoneCount,
+    uint256 issuedAtBlock
+);
+
+error InvalidCoordinator();
 error RegistryBindingMismatch(bytes32 projectId);
 error ReviewerNotCoordinator(bytes32 projectId, address reviewer);
-error AlreadyIssued(uint256 tokenId);
-error Soulbound();
+error ProjectNotCompleted(bytes32 projectId, MilestoneEscrow.ProjectState state);
+error CreatorMismatch(bytes32 projectId, address registryCreator, address escrowCreator);
+error CredentialNonTransferable();
 ```
+
+Lỗi đến từ contract khác: `UnknownProject(projectId)` từ Registry khi projectId không tồn tại; `ERC721InvalidSender(address(0))` khi cấp trùng; `ERC721NonexistentToken(tokenId)` từ các view khi token không tồn tại; `SafeCastOverflowedUintDowncast` nếu một escrow (chỉ có thể là giả) trả `fundingGoal` vượt `uint128`.
+
+Thứ tự event trong một lần cấp: `Transfer(0, creator, tokenId)` → `Locked(tokenId)` → `CredentialIssued(...)`.
 
 ## 5. tokenId
 
@@ -209,10 +234,12 @@ Câu hỏi mở trước đây về reviewer đã được Owner chốt (quyết
 
 Mỗi bước là một commit nhỏ, có test riêng, và review độc lập được. Thứ tự: đọc trước khi viết; viết test trước khi có thể.
 
+**Tiến độ (10/11/2026):** bước 1 xong (`f357b9aa`), bước 2 và 3 xong (`1ca09d1c`; 24 test, 9 đột biến đều bị bắt), các bước 4-6 chưa làm. Chưa push.
+
 1. **Vendor và kiểm hash đã ghim.** Thêm 4 file OpenZeppelin và cập nhật `SOURCE.json`. Thêm `scripts/verify_vendor_pins.py` cùng `scripts/tests/test_vendor_pins.py` (Python stdlib, cùng kiểu với job `evidence-tools` trong CI). Script tính lại SHA-256 của mọi file trong `filesSHA256`, báo lỗi khi thiếu, thừa hoặc lệch hash, và kiểm cây import của mọi file vendor đều nằm trong bộ đã vendor. Thêm bước chạy script vào job `evidence-tools`. Kiểm tra: `forge build` vẫn sạch, và 307 test hiện có không đổi.
 2. **`contracts/src/CredentialNFT.sol`.** Constructor nhận Registry immutable; có `issue`, các view, ERC-5192 và khóa chuyển nhượng như §4. Không có hàm admin. Đi kèm `contracts/src/interfaces/IERC5192.sol` (tự viết, rất nhỏ).
 3. **`contracts/test/CredentialNFT.t.sol` (+ `CredentialNFT.security.t.sol`).**
-   - `issue` thành công với dự án Completed thật: tái dùng helper `_create`, `_activate` và luồng của `ReviewCoordinator.t.sol:640-660` (trích ra một base test dùng chung, không copy).
+   - `issue` thành công với dự án Completed thật. Đã làm: helper nằm trong `contracts/test/fixtures/Phase3ProjectFixture.sol`, theo đúng mẫu `_create`/`_activate`/`_stake`/propose/accept của `ReviewCoordinator.t.sol` và có tham số stack để dùng được hai Registry. `ReviewCoordinator.t.sol` không bị sửa, vì kế thừa test contract đó sẽ chạy lại 44 test của nó.
    - Revert với `Funding`, `Active` và `Refundable` (cả `FundingFailed` lẫn sau khi đã có milestone `Released`).
    - Revert khi `issue` hai lần, và khi projectId không có trong Registry đã ghim (kể cả dự án thật trong một Registry thứ hai).
    - Revert `ReviewerNotCoordinator` cho một dự án **Completed thật trong chính Registry đã ghim** nhưng dùng reviewer là ví EOA.
@@ -229,3 +256,20 @@ Mỗi bước là một commit nhỏ, có test riêng, và review độc lập �
    - Test Vitest cho model và component.
    - Badge chỉ-đọc cho Portfolio Public để sau.
 6. **Deploy:** không thuộc kế hoạch này. Chỉ quyết định sau khi contract được review, và cần Owner duyệt riêng (manifest, địa chỉ Registry, ký giao dịch).
+
+## 13. Khác biệt so với bản nháp ban đầu
+
+Ghi lại những gì đã đổi giữa bản nháp đầu của spec (và các prompt triển khai) với code thật, kèm lý do.
+
+| Bản nháp | Code thật | Lý do |
+|---|---|---|
+| Constructor nhận `ProjectRegistry` | Constructor nhận `ReviewCoordinator`, rồi đọc `registry = coordinator.registry()` | Owner thêm điều kiện `escrow.reviewer() == coordinator` (quyết định e). Lấy Registry từ chính Coordinator thì chỉ còn một gốc tin cậy, và Registry không thể lệch với Coordinator. Đã xác nhận trên Sepolia: `coordinator.registry()` của Coordinator Phase 3 trả về đúng Registry Phase 3. |
+| `issue(uint256 projectId)` (theo prompt triển khai) | `issue(bytes32 projectId)` | `ProjectRegistry` thật dùng `bytes32` cho projectId. |
+| Override `_update` để chặn chuyển nhượng và burn | Override trực tiếp `transferFrom`, `safeTransferFrom` (4 tham số), `approve`, `setApprovalForAll` | Override `_update` sẽ làm lỗi cấp trùng hiện ra dưới dạng lỗi chuyển nhượng. Contract không có đường nội bộ nào khác để di chuyển token. |
+| Override cả hai bản `safeTransferFrom` | Chỉ override bản 4 tham số | Bản 3 tham số không phải `virtual` trong OpenZeppelin 5.7.0; nó gọi sang bản 4 tham số nên vẫn revert. |
+| Lỗi `Soulbound()` | `CredentialNonTransferable()` | Tên rõ nghĩa hơn, theo prompt triển khai. |
+| Event `ProjectCredentialIssued(tokenId, projectId, creator, escrow)` | `CredentialIssued(tokenId, projectId, creator, escrow, fundingGoal, milestoneCount, issuedAtBlock)` | Đưa đủ dữ liệu metadata vào event để indexer không phải gọi thêm. |
+| Lỗi `AlreadyIssued(tokenId)` | Không có; dùng `ERC721InvalidSender(address(0))` từ `_mint` | Tránh kiểm tra trùng lặp với logic sẵn có của ERC721. |
+| `ProjectNotCompleted(bytes32, uint8)` | `ProjectNotCompleted(bytes32, MilestoneEscrow.ProjectState)` | Dùng đúng kiểu enum; ABI vẫn mã hóa như `uint8`. |
+| Không có kiểm tra creator riêng | Thêm `CreatorMismatch` và `InvalidCoordinator` | Phòng thủ nhiều lớp; có test bằng contract giả, vì Registry thật không thể tạo ra các trường hợp này. |
+| Chưa có name/symbol | `"TrustLaunch Project Completion"` / `"TLPC"` | Bất biến sau khi deploy; cần Owner chốt trước khi deploy. |
