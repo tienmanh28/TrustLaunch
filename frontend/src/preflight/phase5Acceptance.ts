@@ -1,13 +1,15 @@
 /** Final actual-chain evidence, never inferred from simulation/local tests. No phase promotion or chain writes. */
 import {decodeEventLog,type Hex} from 'viem';
 import {observeCommonBlock,type Config,type Rpc} from './phase5Sepolia';
-import {verifiedRead,verifyRoleHistory,type Artifacts,type Entry,type Roles,type WindowDraft} from './phase5Execution';
+import {STEPS,verifiedRead,verifyRoleHistory,type Artifacts,type Entry,type Roles,type WindowDraft} from './phase5Execution';
 import {verifySandboxRoles,historicalAgreement,canonicalReceipt,sameAcrossProviders} from './phase5Readiness';
 import {recheckVerifiedHistory} from './phase5Gates';
 import {skippedSteps} from './phase5Signing';
+/** Intent count derived from STEPS and the Owner-approved skip list, never a fixed literal. */
+export function financialIsolation(skipped:readonly number[]){return skipped.length?`${STEPS.length-skipped.length} executed + ${skipped.length} Owner-approved skip (step ${skipped.join(',')}) of ${STEPS.length} exact reviewed intents`:`${STEPS.length} exact reviewed intents`;}
 export async function acceptanceSnapshot(c:Config,pair:readonly Rpc[],a:Artifacts,roles:Roles|undefined,window:WindowDraft|undefined,entries:Record<string,Entry>,receipts:Record<string,any>,ids:{timed?:bigint;voting?:bigint},skippedInput?:readonly number[]){
  // Owner-skipped step13 must be explicitly recorded AND have no journal/receipt trace; it is never silently ignored.
- const skipped=skippedSteps(skippedInput?.length?skippedInput:undefined),skip13=skipped.includes(13),required=18-skipped.length;
+ const skipped=skippedSteps(skippedInput?.length?skippedInput:undefined),skip13=skipped.includes(13),required=STEPS.length-skipped.length;
  const complete=Array.from({length:18},(_,i)=>skipped.includes(i+1)?entries[i+1]===undefined&&receipts[i+1]===undefined:entries[i+1]?.status==='VERIFIED'&&!!entries[i+1].hash&&receipts[i+1]?.postconditions?.status==='VERIFIED'&&receipts[i+1]?.receipt?.hash===entries[i+1].hash);
  if(!complete.every(Boolean)||!roles||!window?.points||ids.timed===undefined||ids.voting===undefined)return {status:'LIVE_ACCEPTANCE_INCOMPLETE',verifiedTransactions:complete.filter((x,i)=>x&&!skipped.includes(i+1)).length,requiredTransactions:required,skippedSteps:skipped,phase5PASS:false,signingAllowed:false,executionAllowed:false};
  await recheckVerifiedHistory(pair,receipts);const point=await observeCommonBlock(c,pair),state:Record<string,unknown>={};
@@ -33,5 +35,5 @@ export async function acceptanceSnapshot(c:Config,pair:readonly Rpc[],a:Artifact
  if(scheduled.length!==1||executed.length!==1||scheduled[0].args.id!==executed[0].args.id)throw Error('Timelock operation/event mismatch');
  await check('TimelockController','isOperationDone',[scheduled[0].args.id as Hex],true);
  await historicalAgreement(pair,point.block.number,point.block.hash);
- return {status:'CANONICAL_CHECKS_COMPLETE_OWNER_ACCEPTANCE_REVIEW_REQUIRED',asOf:point.block,namespace:`sepolia/11155111/${c.manifestSHA256}`,contracts:c.manifest.contracts.map(x=>({name:x.name,address:x.address})),verifiedTransactions:required,skippedSteps:skipped,state,roles:rolesProof,roleHistory:history,timelockOperation:scheduled[0].args.id,events,consistency:'Frontend renders this same canonical read-only API projection; candidate receipt hashes/events aligned',financialIsolation:'18 exact reviewed intents, value0; dedicated TESTVOTE/immutable beneficiary/restricted config; no escrow/treasury actions',finalized:false,phase5PASS:false,residuals:['Owner acceptance review pending',...(skip13?['Step13 vote-timed-against skipped by Owner decision: timed proposal passed 0/600/0 uncontested']:[]),'PROD-REPUTATION-001 OPEN','Phase3/4 FULL PARTIAL','P5-01 production policies deferred','P509-03 legacy wallet coordination residual'],signingAllowed:false,executionAllowed:false};
+ return {status:'CANONICAL_CHECKS_COMPLETE_OWNER_ACCEPTANCE_REVIEW_REQUIRED',asOf:point.block,namespace:`sepolia/11155111/${c.manifestSHA256}`,contracts:c.manifest.contracts.map(x=>({name:x.name,address:x.address})),verifiedTransactions:required,skippedSteps:skipped,state,roles:rolesProof,roleHistory:history,timelockOperation:scheduled[0].args.id,events,consistency:'Frontend renders this same canonical read-only API projection; candidate receipt hashes/events aligned',financialIsolation:financialIsolation(skipped)+', value0; dedicated TESTVOTE/immutable beneficiary/restricted config; no escrow/treasury actions',finalized:false,phase5PASS:false,residuals:['Owner acceptance review pending',...(skip13?['Step13 vote-timed-against skipped by Owner decision: timed proposal passed 0/600/0 uncontested']:[]),'PROD-REPUTATION-001 OPEN','Phase3/4 FULL PARTIAL','P5-01 production policies deferred','P509-03 legacy wallet coordination residual'],signingAllowed:false,executionAllowed:false};
 }
