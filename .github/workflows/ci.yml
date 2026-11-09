@@ -17,6 +17,9 @@ jobs:
           persist-credentials: false
       # These fixtures need no RPC, credentials or external retained evidence.
       - run: python3 -m unittest discover -s scripts/tests -p 'test_phase3_evidence.py' -v
+      # Vendored OpenZeppelin bytes must match SOURCE.json (whole set, unlisted files and import closure).
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_vendor_pins.py' -v
+      - run: python3 scripts/verify_vendor_pins.py
 
   frontend:
     runs-on: ubuntu-24.04
