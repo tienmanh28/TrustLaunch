@@ -189,7 +189,7 @@ export function SepoliaCreateProjectPage() {
       if (phase3) {
         const verified = await new ReviewerGateway(reviewerConfig!).read(account);
         const periods = await Promise.all(['REVIEW_PERIOD', 'RETRY_PERIOD', 'REWARD_PER_REVIEW'].map(functionName => gateway.publicClient.readContract({address: reviewerConfig!.coordinatorAddress, abi: coordinatorAbi, functionName, blockNumber: verified.blockNumber} as never)));
-        if (periods[2] !== REVIEW_REWARD) throw new Error('Reward Coordinator không khớp policy 10 mUSDC.');
+        if (periods[2] !== REVIEW_REWARD) throw new Error('Mức thưởng reviewer không đúng mức 10 mUSDC quy định.');
         if (periods.slice(0, 2).some(value => value !== 172800n)) throw new Error('Review/retry Coordinator không khớp policy 48 giờ.');
       }
       const chosenReviewer = phase3 ? reviewerConfig!.coordinatorAddress : reviewer;
@@ -203,7 +203,7 @@ export function SepoliaCreateProjectPage() {
       const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, config.chainId === ANVIL_CHAIN_ID);
       if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error('Metadata không khớp milestone.');
       const expectedId = projectIdFor(account, input.slug);
-      const technicalDetails = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nProject ID dự kiến: ${expectedId}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nReview period: ${input.reviewPeriod} giây\nRetry period: ${input.retryPeriod} giây\nMilestones:\n${input.milestones.map((item, index) => `  ${index + 1}. ${item.allocation} raw @ ${item.submissionDeadline}\n     Criteria: ${fetched.metadata.milestones[index].criteria}\n     Criteria hash: ${item.criteriaHash}`).join('\n')}\nMetadata: ${input.metadataURI}\nHash: ${input.metadataHash}\nTransaction value: 0 ETH\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
+      const technicalDetails = `Chain: ${chainLabel(config.chainId)} (${config.chainId})\nCreator: ${account}\nRegistry: ${config.registryAddress}\nToken: ${config.mockUSDCAddress}\nProject ID dự kiến: ${expectedId}\nReviewer: ${input.reviewer}\nGoal: ${goal} mUSDC\nFunding deadline: ${input.fundingDeadline}\nReview period: ${input.reviewPeriod} giây\nRetry period: ${input.retryPeriod} giây\nMilestones:\n${input.milestones.map((item, index) => `  ${index + 1}. ${item.allocation} raw @ ${item.submissionDeadline}\n     Criteria: ${fetched.metadata.milestones[index].criteria}\n     Criteria hash: ${item.criteriaHash}`).join('\n')}\nThông tin dự án (metadata): ${input.metadataURI}\nHash metadata: ${input.metadataHash}\nGiao dịch không gửi ETH (value: 0 ETH)\n\nXác nhận các điều khoản trước khi ví yêu cầu ký?`;
       const details = advanced ? technicalDetails : `Tạo dự án: ${title}
 Mạng: ${chainLabel(config.chainId)} (môi trường thử nghiệm)
 Ví của bạn: ${account}
@@ -408,7 +408,7 @@ function WalletDiagnostics({expectedChainId, rpcUrl, onIdentity}: {expectedChain
     <p>Detected account: {diagnostic?.account ?? 'Chưa cấp quyền / chưa đọc được'}</p>
     <p>Provider: {diagnostic ? `${diagnostic.providerLabel} (${diagnostic.providerSource})` : 'Chưa xác định'}</p>
     <p>Provider candidates: {diagnostic?.candidateCount ?? 'Chưa đọc được'}{diagnostic?.providerUuid ? ` · EIP-6963 UUID: ${diagnostic.providerUuid}` : ''}</p>
-    {connectionDiagnostic && <p>{connectionDiagnostic}</p>}<p>Provider connection: {diagnostic?.connected === undefined ? 'Không có tín hiệu isConnected()' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p></details>
+    {connectionDiagnostic && <p>{connectionDiagnostic}</p>}<p>Provider connection: {diagnostic?.connected === undefined ? 'Chưa phát hiện ví đã kết nối' : diagnostic.connected ? 'Đã kết nối' : 'Chưa kết nối'}</p></details>
     {!matched && expectedChainId === ANVIL_CHAIN_ID && rpcUrl && <button type="button" className="tl-action tl-action--wallet mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking || connecting} onClick={() => void switchAnvil()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu MetaMask chuyển sang Anvil local'}</button>}
     {!matched && (advanced || diagnostic) && expectedChainId === SEPOLIA_CHAIN_ID && <button type="button" className="tl-action tl-action--wallet mt-2 rounded-lg border border-teal-600 px-3 py-2 text-teal-700 disabled:opacity-50" disabled={switching || checking || connecting} onClick={() => void switchSepolia()}>{switching ? 'Đang yêu cầu ví…' : 'Yêu cầu provider chuyển sang Sepolia'}</button>}
     {diagnostic && <p className={matched ? 'text-emerald-700' : 'text-rose-700'}>{matched ? 'Ví đang dùng đúng mạng. Chưa có giao dịch nào được gửi.' : 'Ví đang dùng mạng khác. Hãy chuyển sang mạng của dự án trước khi tạo.'}</p>}
