@@ -36,6 +36,7 @@ export function Sidebar() {
     ...(import.meta.env.DEV ? [{to: '/sepolia/vesting', label: 'Token Vesting · local', icon: FolderKanban}] : []),
     ...(import.meta.env.DEV ? [{to: '/governance', label: 'Governance · local', icon: FolderKanban}] : []),
     {to: '/research', label: 'Nghiên cứu kinh doanh', icon: BookOpen},
+    {to: '/lab', label: 'Phòng thí nghiệm hash', icon: BookOpen},
   ];
   return <>
     <button ref={toggleRef} className="tl-action tl-action--secondary sidebar-toggle" aria-label={open ? 'Đóng thanh điều hướng' : 'Mở thanh điều hướng'} aria-expanded={open} aria-controls="app-sidebar" onClick={() => setOpen(!open)}>{open ? <X size={20}/> : <Menu size={20}/>}</button>

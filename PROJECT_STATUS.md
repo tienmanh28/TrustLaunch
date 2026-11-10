@@ -13,16 +13,17 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
 | 3. Reviewer staking and reviews | Done with a known limitation: independent RPC proof is out of scope |
 | 4. Challenges and reputation | Partial: 1 of 6 live scenarios done; the other five are deferred because they need scheduled signing windows |
 | 5. Token vesting and governance | Done on Sepolia sandbox, Owner-accepted |
-| 6. Credentials and research tools | Partly done: completion credential live on Sepolia; research tools not started |
+| 6. Credentials and research tools | In progress: credential live on Sepolia; 1 of 6 learning tools built, the rest not built |
 
 ## What you can verify yourself
 
 - **Live on Sepolia:** the Phase 5 run is [18 steps with public transaction hashes and contract addresses](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). Each one opens on Etherscan.
 - **Phase 6 credential:** non-transferable [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5); the first credential was [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
+- **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. Not yet on the public demo ([scope](docs/STATUS_REGISTER.md)).
 - **Public demo:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) is release v1.0.0. It needs no wallet; see the [demo guide](DEMO_GUIDE.md).
 - **Tests (2026-11-10), all passing:**
   - 329 Solidity tests (unit, fuzz, invariant)
-  - 2,056 frontend unit tests
+  - 2,072 frontend unit tests
   - 218 indexer tests
 - **CI:** GitHub Actions runs contracts, frontend and evidence-tool jobs on every push. The repository is private, so CI links need access.
 - **Earlier live evidence:** [Phase 1 acceptance](docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md), [Phase 2 summary](docs/PHASE2_FINAL_SUMMARY_2026-10-05.vi.md), [Phase 3 payouts and refund](docs/PHASE3_D2L_FINANCIAL_ACCEPTANCE_2026-10-09.md).
