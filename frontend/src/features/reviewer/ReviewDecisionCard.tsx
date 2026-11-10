@@ -14,6 +14,7 @@ import {decisionReasons, rationale, reviewStatus, sameAddress, sameAttempt, type
 import {musdc, reviewerTime} from '../../blockchain/reviewerModel';
 import {ReviewAddress} from './ReviewCards';
 import {ReviewConfirmation} from './ReviewConfirmation';
+import {Term} from '../../components/ui/Term';
 export {resourceLink as evidenceLink} from '../../utils/resourceLink';
 function CopyValue({value, label}: {value: string; label: string}) {
   const [status, setStatus] = useState('');
@@ -72,7 +73,7 @@ export function ReviewDecisionCard({snapshot: s, account, blocked, execute, chai
       <label className="flex items-start gap-3"><input type="checkbox" className="mt-2" checked={ack} disabled={blocked} onChange={e => {setAck(e.target.checked); setPrepared(undefined);}}/>Tôi đã kiểm tra tiêu chí và tài liệu đúng hash bằng nguồn khác. Frontend chưa xác minh nội dung.</label>
       <h3 className="font-semibold">3. Nhập lý do · 4. Xem lại quyết định · 5. Tiếp tục đến ví</h3>
       <label className="block">Lý do quyết định (off-chain)<textarea className="mt-2 w-full rounded-lg border p-3" rows={4} value={text} disabled={blocked} onChange={e => {setText(e.target.value); setPrepared(undefined);}}/></label>
-      <details open={advanced}><summary className="tl-action tl-action--disclosure">Cách lưu và đối chiếu lý do quyết định</summary><p>Chỉ Keccak-256 của văn bản UTF-8 được gửi on-chain. CRLF/CR chuyển thành LF; giữ nguyên khoảng trắng. Văn bản chỉ ở bộ nhớ, không tự lưu hoặc pin IPFS.</p>
+      <details open={advanced}><summary className="tl-action tl-action--disclosure">Cách lưu và đối chiếu lý do quyết định</summary><p>Chỉ <Term termKey="hash"/> của lý do được ghi lên blockchain, không lưu nội dung. Hãy tự giữ bản văn bản.</p><p className="text-xs">Chi tiết kỹ thuật: hash là Keccak-256 của văn bản UTF-8; CRLF/CR chuyển thành LF, giữ nguyên khoảng trắng. Văn bản chỉ ở bộ nhớ, không tự lưu hoặc pin IPFS.</p>
       {!payload && <p>Nhập lý do quyết định không rỗng.</p>}{payload && <><CopyValue label="Rationale hash" value={payload.hash}/><pre className="whitespace-pre-wrap break-words">{payload.text}</pre><button className="tl-action tl-action--secondary min-h-11" onClick={download}>Tải lý do .txt trước khi ký</button></>}</details>
       <div className="review-decision-actions flex flex-col gap-4">{[true, false].map(approved => <button key={String(approved)} className={`tl-action tl-action--primary ${button} ${approved ? 'bg-emerald-700' : 'bg-rose-700'}`} disabled={disabled} aria-describedby={`decision-reasons-${s.reviewId}`} onClick={() => {setChanged(false); setPrepared({kind: 'recordDecision', projectId: s.projectId, reviewId: s.reviewId, snapshot: {...context}, approved, rationaleHash: payload!.hash});}}>{advanced ? approved ? 'Approve milestone' : 'Reject milestone' : approved ? 'Chấp thuận bằng chứng' : 'Yêu cầu sửa bằng chứng'}</button>)}</div>
     </> : <p>Chỉ đọc — thao tác dành cho reviewer hiện tại của đánh giá đang hoạt động.</p>}

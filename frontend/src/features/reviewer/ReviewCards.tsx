@@ -10,6 +10,7 @@ import {cleanupReasons, acceptanceReasons, invitationLabels, invitationStatus, p
 import {musdc, reviewerTime} from '../../blockchain/reviewerModel';
 import {ReviewConfirmation} from './ReviewConfirmation';
 import {fetchVerifiedProjectMetadata} from '../../blockchain/registry';
+import {Term} from '../../components/ui/Term';
 export function ReviewAddress({address, label}: {address: Address; label: string}) {
   const [copy, setCopy] = useState('');
   const display = getAddress(address);
@@ -55,7 +56,7 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute, ch
       {cleanupReasons(s, account, 'expireProposal').length === 0 && <button className={`tl-action tl-action--primary ${buttonClass}`} disabled={blocked} onClick={() => setCleanup('expireProposal')}>Dọn lời mời hết hạn</button>}
     </div>}
     <ReviewConfirmation wallet={account} intent={cleanup ? {kind:cleanup,projectId:s.projectId,proposalId:p.id} : undefined} isOpen={!!cleanup} onClose={() => setCleanup(undefined)} title={cleanup === 'cancelProposal' ? 'Hủy lời mời reviewer' : 'Dọn lời mời hết hạn'} footer={<button className={`tl-action tl-action--primary ${buttonClass}`} disabled={blocked || !cleanup || !!cleanupReasons(s, account, cleanup).length} onClick={() => {if (cleanup) {const kind = cleanup; setCleanup(undefined); void execute({kind, projectId: s.projectId, proposalId: p.id});}}}>Xác nhận dọn lời mời</button>}>
-      <div className="space-y-3 break-all"><p>Dự án {s.projectId}</p><p>Milestone ID {context.milestoneId.toString()} · Lần {context.attempt} · Reviewer {p.proposedReviewer}</p><p>Thao tác: {cleanup === 'cancelProposal' ? 'Hủy lời mời reviewer' : 'Dọn lời mời hết hạn'}</p><p>Không slash reviewer chưa nhận. Hoàn lại phần ngân sách dành trước; chỉ mời thay thế sau readback chain. Trạng thái được đọc lại trước ký.</p></div>
+      <div className="space-y-3 break-all"><p>Dự án {s.projectId}</p><p>Milestone ID {context.milestoneId.toString()} · Lần {context.attempt} · Reviewer {p.proposedReviewer}</p><p>Thao tác: {cleanup === 'cancelProposal' ? 'Hủy lời mời reviewer' : 'Dọn lời mời hết hạn'}</p><p>Reviewer chưa nhận lời mời thì không bị phạt (<Term termKey="slash">slash</Term>). Khoản giữ chỗ được trả lại. Chỉ mời người khác sau khi hệ thống đọc lại trạng thái mới trên blockchain; trạng thái cũng được đọc lại ngay trước khi bạn ký.</p></div>
     </ReviewConfirmation>
     <ReviewConfirmation wallet={account} intent={{kind:'acceptReview',projectId:s.projectId,proposalId:p.id}} isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận nhận đánh giá" footer={<button className={`tl-action tl-action--primary ${buttonClass}`} disabled={blocked || reasons.length > 0} onClick={() => {setConfirm(false); void execute({kind: 'acceptReview', projectId: s.projectId, proposalId: p.id});}}>Nhận đánh giá và khóa bảo đảm</button>}>
       <div className="space-y-3 break-words"><p className="break-all">Dự án {s.projectId} · Creator {s.creator}</p><p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần {context.attempt}</p>
