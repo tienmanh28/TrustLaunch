@@ -212,3 +212,17 @@ User provided tx `0x4023687e…62ad832`. [Receipt verification](./PHASE2_PROJECT
 ## Phase 2 continuation — 2026-10-04
 
 [Checkpoint](./PHASE2_CONTINUATION_2026-10-04.vi.md): `/sepolia/dashboard` đọc provider account + live Registry/escrow cùng block, historical activity 20/trang, Pinata backend giữ JWT và UI public readback retry. Frontend 131/indexer 6 tests, typechecks/build/public-runtime/browser regression PASS; Creator live read-only 2 projects/1.900 mUSDC/credit 0. Browser dashboard dùng provider giả, không ví thật. User chọn Pinata rồi xác nhận chưa có backend/key; giữ live pinning gate mở. Không sửa contracts/B signing gates, không deploy hoặc transaction; Phase 2 còn mở.
+
+## Portfolio v1.0 scope closure / Phase 5 NEXT — 2026-11-05
+
+Owner đóng Phase3/4 chỉ trong Portfolio v1.0 scope. Trạng thái hiện hành: Phase1 **PASS**, Phase2 **PASS**, Phase3/4 **PORTFOLIO SCOPE PASS / FULL PARTIAL**, Portfolio v1.0 **RELEASED**, Phase5 **NEXT**. Các checkpoint có ngày phía trên giữ nguyên theo thời điểm, không được coi là current status. Xem [PROJECT_STATUS.json](./PROJECT_STATUS.json) và [closure/backlog](./PORTFOLIO_V1_CLOSURE_AND_PHASE5.vi.md).
+
+Release đã có: tag `v1.0.0`, source `4f451b64569ed055a878a10e2124e6a27ae70d0c`, [production](https://trustlaunch.pages.dev), deployment `71f47af5-e415-4e9f-b462-6e9cc30e59d3`; main/tag CI 3/3 PASS và hosted acceptance 92 PASS theo [evidence index](../EVIDENCE_INDEX.md). Lần cập nhật roadmap này chỉ sửa tài liệu, tái dùng kết quả exact-commit đã có; không chạy lại suites, tạo LIVE acceptance mới, thay tag/release hoặc deploy.
+
+Original G1/G7 vẫn BLOCKED, FULL Phase4/recovery chưa hoàn tất/STOPPED và `PROD-REPUTATION-001` OPEN. Giữ seal94, 33 finalized records, A/B/C-r2 cùng recovery evidence. Phase5 kế tiếp vẫn là Project Token Vesting and Limited Protocol Governance: chuẩn bị scope, dependency/threat review và acceptance/test plan để Owner duyệt; chưa triển khai hoặc cấp quyền giao dịch. [ADR-008](./ARCHITECTURE_DECISIONS.vi.md#adr-008--tách-portfolio-scope-closure-khỏi-full-protocol-acceptance) ghi quyết định tách scoped acceptance khỏi FULL PASS.
+
+## Phase5 P5-01 architecture draft — 2026-11-05
+
+Theo chuỗi P5-01–P5-10 Owner cung cấp, chuẩn bị [system architecture draft](./PHASE5_ARCHITECTURE.vi.md): contract/data/role boundaries, fixed token distribution, cliff/linear vesting, beneficiary-only settlement, checkpoint voting, bounded treasury và timelock, indexer/frontend separation cùng threat/test matrix. Đối chiếu existing source và primary ERC/OpenZeppelin docs; chưa thêm thư viện hay sửa code. [ADR-009](./ARCHITECTURE_DECISIONS.vi.md#adr-009--phase5-tách-token-distribution-và-limited-governance-khỏi-escrow) vẫn PROPOSED.
+
+P5-01 hiện DESIGN DRAFT ready for review; Phase5 NEXT, implementation NOT_STARTED và Sepolia acceptance NOT_AUTHORIZED/NOT_RUN. Không có Phase5 test counts/PASS mới. Tokenomics/allocation, vesting timings, treasury policy, governance parameters, dependency pin và live acceptance environment cần được chốt trước bước tương ứng. Giữ nguyên candidate tài liệu Portfolio, release tag, public artifact, original G1/G7 và sealed recovery evidence; không commit/push/merge/deploy/sign/broadcast.
