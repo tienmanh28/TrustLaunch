@@ -37,6 +37,7 @@ export function routeTask(pathname: string): {crumbs: Crumb[]; objective: string
     '/demo/journey': {label: 'Hành trình tài trợ', objective: 'Theo dõi một dự án thử nghiệm Sepolia từ góp vốn đến rút khoản đã giải ngân.'},
     '/activity': {label: 'Nhật ký hoạt động mô phỏng', objective: 'Xem lịch sử mô phỏng; mở dự án để xem ngữ cảnh hiện tại.'},
     '/research': {label: 'Nghiên cứu kinh doanh', objective: 'Đọc nghiên cứu và nguồn tham chiếu trước khi khám phá ví dụ.'},
+    '/lab': {label: 'Phòng thí nghiệm hash', objective: 'Tính hash và đối chiếu cam kết thật trên Sepolia; không cần ví.'},
     '/404': {label: 'Không tìm thấy trang', objective: 'Trở về Trang chủ hoặc danh sách dự án để tiếp tục.'},
   };
   if (routes[pathname]) return {crumbs: [home, {label: routes[pathname].label}], objective: routes[pathname].objective};

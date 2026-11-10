@@ -33,10 +33,10 @@ describe('explicit presentation build policy', () => {
   });
 });
 describe('public route allowlist', () => {
-  it.each(['/', '/explore?status=FUNDING', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', PORTFOLIO_LEGACY_PATH])('allows %s', path => {
+  it.each(['/', '/explore?status=FUNDING', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH])('allows %s', path => {
     const u = new URL(path, 'https://portfolio.invalid'); expect(isPortfolioLocation(u.pathname, u.search)).toBe(true);
   });
-  it.each(['/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard', PORTFOLIO_LEGACY_PATH.split('?')[0], PORTFOLIO_LEGACY_PATH + '&registry=active', '/sepolia/projects/0x' + '1'.repeat(64) + '?registry=legacy', '/sepolia/evidence?uri=https://arbitrary.invalid&hash=0x00'])('blocks %s', path => {
+  it.each(['/lab/extra', '/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard', PORTFOLIO_LEGACY_PATH.split('?')[0], PORTFOLIO_LEGACY_PATH + '&registry=active', '/sepolia/projects/0x' + '1'.repeat(64) + '?registry=legacy', '/sepolia/evidence?uri=https://arbitrary.invalid&hash=0x00'])('blocks %s', path => {
     const u = new URL(path, 'https://portfolio.invalid'); expect(isPortfolioLocation(u.pathname, u.search)).toBe(false);
   });
   it('binds the evidence viewer to the approved URI/hash', () => {
