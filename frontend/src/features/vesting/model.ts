@@ -14,7 +14,7 @@ export function formatVestingAmount(amount: bigint, decimals: number): string {
 export function vestingState(s: VestingSnapshot): string {
   if (!s.funded) return s.timestamp >= s.start ? 'Chưa fund · đã hết cửa sổ funding' : 'Chưa fund';
   if (s.released === s.allocation) return 'Đã claim toàn bộ allocation';
-  if (s.timestamp < s.cliff) return 'Trước cliff · chưa thể claim';
+  if (s.timestamp < s.cliff) return 'Chưa tới mốc cliff, chưa nhận được token';
   if (s.releasable === 0n) return 'Chưa có token có thể claim';
   return s.timestamp >= s.end ? 'Đã vested toàn bộ' : 'Đang vesting một phần';
 }
