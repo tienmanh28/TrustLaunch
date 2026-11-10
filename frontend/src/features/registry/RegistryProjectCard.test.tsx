@@ -43,7 +43,7 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     await act(async () => (host.querySelector('[aria-label="Copy project ID"]') as HTMLButtonElement).click());
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Copy unavailable');
     await act(async () => root.render(<RegistryEmptyState/>));
-    expect(host.textContent).toContain('No registry projects found.');
+    expect(host.textContent).toContain('Chưa có dự án nào.');
   } finally {await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();}
 });
 
