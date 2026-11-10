@@ -50,7 +50,7 @@ async function shellIsPublic(page: Page) {
   expect(await page.evaluate(() => (window as unknown as {portfolioWalletRequests: string[]}).portfolioWalletRequests)).toEqual([]);
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
-const allowed = ['/', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', PORTFOLIO_LEGACY_PATH, evidencePath];
+const allowed = ['/', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath];
 
 for (const authorized of [false, true]) {
   test(`all public routes and refresh with ${authorized ? 'authorized' : 'absent'} provider`, async ({context, page}) => {

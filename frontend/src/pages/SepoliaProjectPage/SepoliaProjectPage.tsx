@@ -22,6 +22,8 @@ import {HistoricalActivity} from './HistoricalActivity';
 import {readCachedProject, writeCachedProject} from '../../blockchain/readCache';
 import {readableError} from '../../blockchain/transactions';
 import {SepoliaEscrowPage} from '../SepoliaEscrowPage/SepoliaEscrowPage';
+import {readCredentialConfig} from '../../blockchain/credential';
+import {CredentialPanel} from '../../features/credential/CredentialPanel';
 import type {OnchainSnapshot} from '../../blockchain/types';
 
 export function SepoliaProjectPage() {
@@ -39,6 +41,7 @@ function ActiveSepoliaProjectPage() {
   const {projectId} = useParams<{projectId: string}>();
   const config = useMemo(() => readRegistryConfig(), []);
   const reviewerConfig = useMemo(() => readReviewerConfig(), []);
+  const credentialConfig = useMemo(() => readCredentialConfig(), []);
   const reviewerGateway = useMemo(() => reviewerConfig ? new ReviewerGateway(reviewerConfig) : undefined, [reviewerConfig]);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [project, setProject] = useState<RegistryProject | undefined>(() => readCachedProject(config, projectId));
@@ -160,6 +163,9 @@ function ActiveSepoliaProjectPage() {
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
+
+      {projectVerified && project && gateway && <CredentialPanel key={`credential:${project.projectId}`} config={credentialConfig} client={gateway.publicClient}
+        projectId={project.projectId} escrow={project.escrow} creator={project.creator} refreshVersion={refreshVersion}/>}
 
       {!project && loading && <section aria-label="Đang tải bố cục dự án" className="space-y-6 animate-pulse">
         <div className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
