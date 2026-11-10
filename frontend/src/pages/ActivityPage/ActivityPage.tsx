@@ -114,7 +114,7 @@ export const ActivityPage: React.FC = () => {
               label="Tìm hoạt động"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo ví 0x..., tx hash hoặc tên sự kiện..."
+              placeholder="Tìm theo địa chỉ ví (0x…), mã giao dịch (tx hash) hoặc tên sự kiện"
               leftAddon={<Search className="w-4 h-4" />}
             />
           </div>
