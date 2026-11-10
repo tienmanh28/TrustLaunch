@@ -87,3 +87,22 @@ Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gat
 - **Chọn:** `ProjectCreated` thuộc Registry/indexed activity; escrow history chỉ truy vấn event do escrow phát. Public UI tiếp tục đọc discovery/identity/state/tiền/permissions hiện tại từ live Registry/escrow RPC. Static historical feed ghi rõ finalized cutoff; events mới hơn có thể partial tới lần regenerate + re-verify, nhưng fresh project vẫn discover qua Registry. Local watch có thể dùng cho tooling; hosted continuous indexer không còn là Phase 2 checkpoint.
 - **Bằng chứng:** RPC tại đúng snapshot block trả 0 escrow log, state Funding/0, 2 milestone Pending. Record-level discovery so ID/creator/escrow/hash/URI với Registry và trả `source=indexer` sau catch-up; count bằng nhau riêng lẻ không đủ.
 - **Trade-off:** static history không có freshness SLA; local watch và browser Reload không chứng minh event completeness sau cutoff. Đây là giới hạn được công khai, không phải claim hosted availability. Xem `PHASE2_PROJECT_A_BROWSER_RELOAD_2026-09-27.vi.md` và reconciliation 2026-10-04.
+
+## ADR-008 — Tách Portfolio scope closure khỏi FULL protocol acceptance
+
+**Status 2026-11-05: accepted theo quyết định Owner, chỉ cập nhật tài liệu.**
+
+- **Vấn đề:** Portfolio Public đã release nhưng các snapshot Phase3/4 còn PARTIAL; ghi một trạng thái PASS chung sẽ che G1/G7, recovery và security limits.
+- **Chọn:** Phase1/2 PASS; Phase3/4 **PORTFOLIO SCOPE PASS / FULL PARTIAL**; Portfolio v1.0 **RELEASED**; Phase5 **NEXT**, planning/chưa triển khai. [PROJECT_STATUS.json](./PROJECT_STATUS.json) ghi trạng thái hiện hành; acceptance/evidence có ngày giữ nguyên, không rewrite thành FULL PASS.
+- **Ranh giới:** Public no-wallet Demo, approved legacy Sepolia read-only và technical evidence tách khỏi Full DApp. G1/G7 giữ BLOCKED; advanced recovery chưa hoàn tất/STOPPED; `PROD-REPUTATION-001` OPEN. Giữ seal94, 33 finalized records, A/B/C-r2 và tag v1.0.0 tại `4f451b64569ed055a878a10e2124e6a27ae70d0c`.
+- **Hệ quả:** backlog FULL vẫn mở; Phase5 cần scope, dependency/threat review và acceptance/test plan để Owner review. Scoped closure không tạo LIVE evidence, waive original criteria, cấp execution authority hoặc cho phép merge/deploy/sign.
+- **Nguồn:** [Closure và backlog](./PORTFOLIO_V1_CLOSURE_AND_PHASE5.vi.md), [roadmap](./ROADMAP.md), [release evidence](../EVIDENCE_INDEX.md).
+
+## ADR-009 — Phase5 tách token distribution và limited governance khỏi escrow
+
+**Status 2026-11-05: PROPOSED — chờ review P5-01, chưa phê duyệt implementation.**
+
+- **Đầu vào:** Owner đưa chuỗi P5-01 architecture → token → vesting → claim → governance → timelock → backend/indexer → frontend → testing → Sepolia acceptance.
+- **Đề xuất:** optional fixed-supply ProjectToken, immutable funded vaults và isolated opt-in research treasury được quản trị bằng checkpoint votes + timelock. Legacy escrow/Registry/staking/review contracts không có quyền governance mới; indexer chỉ đọc, UI giao dịch chỉ ở Full DApp development, Portfolio Public v1.0 giữ nguyên.
+- **Trade-off cần review:** cliff catch-up; unclaimed vesting tokens không có beneficiary voting power; total-supply quorum phải có distribution liveness proof; no-rescue vault có thể giữ unsolicited surplus. Treasury use case/caps, tokenomics, numeric governance timings và exact dependency pin chưa được chốt.
+- **Acceptance:** [P5-01 draft](./PHASE5_ARCHITECTURE.vi.md) ghi interfaces, invariants, threats và từng gate; chưa có Phase5 contract/test/LIVE PASS. Security requirements áp dụng từ đầu, không đợi P5-09. P5-10 cần deployment/signing/origin approval riêng; không dùng recovery authority.

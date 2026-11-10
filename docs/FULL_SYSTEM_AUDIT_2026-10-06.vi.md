@@ -544,3 +544,17 @@ Frontend426/indexer7/contracts130 PASS; typecheck/lint/build/Forge format/diff c
 **D2 METADATA PUBLICATION = BLOCKED; D2 creation = NOT YET EXECUTED; READY FOR FRESH SEPOLIA PREFLIGHT = NO.** Exact prepared payload giữ nguyên 685 bytes; SHA-256 `ff423fa1551de7591888ed662f087cccb1c9855402c7ff777713d21099bb97da`, Keccak256 `0x9adf8ef9317143de5a73a2ee5e8ed8bfa0a39921d1c0718d6008ebe9971c6dac`. UTF-8 JSON.stringify insertion order, no BOM/no newline và hash verification PASS. Payload có D2/remediated generation, ba địa chỉ mới, một milestone, old D historical/superseded; nhưng **không chứa slug `phase3-sepolia-d2`, goal 1 mUSDC hoặc reviewer budget 20 mUSDC** theo yêu cầu publication. Các giá trị này nằm trong form state riêng. Không tự sửa authoritative bytes đã hash, không upload payload chưa đạt content check. Cần xác nhận publish nguyên bytes hay chuẩn bị version mới có các nội dung còn thiếu trước publication.
 
 Đính chính blocker tooling trước: có evidence deployed pinning endpoint `https://trustlaunch-pinning.tienmanh1728.workers.dev/v1/pins`, origin `https://trustlaunch.pages.dev` và local upload access token present; thiếu local PINATA_JWT/UPLOAD_ALLOWED_ORIGIN không chứng minh remote worker unavailable. Remote availability chưa kiểm tra vì content gate BLOCKED. Không in secret values. CID/canonical URI/public readback/canonical ProjectInput/canonical unsigned calldata vẫn PENDING; local-only artifacts giữ nguyên. Không fresh Sepolia simulation/read, signatures, blockchain writes hoặc push. Evidence: `docs/evidence/phase3-secure-redeployment/d2/00-preparation/d2-metadata-publication-check.json`.
+
+## Disposition — 09/11/2026
+
+Nội dung phía trên giữ nguyên như snapshot 06/10. Trạng thái hiện hành của từng finding nằm ở [STATUS_REGISTER.md](./STATUS_REGISTER.md#audit-findings-closed-on-2026-11-09). Chưa chạy lại full re-audit.
+
+| Finding | Trạng thái 09/11 | Bằng chứng |
+|---|---|---|
+| FSA-H02 | **CLOSED (superseded)**: Portfolio Public v1.0 cố ý không có wallet routes; reviewer page thuộc Full DApp build riêng | `frontend/src/app/fullRoutes.tsx:59`; build check "no Full DApp route chunks" |
+| FSA-M01 | **CLOSED (superseded)**: production là release v1.0.0 (tag `4f451b64`, 04/11), không có create form | GitHub release v1.0.0 |
+| FSA-M02 | **CLOSED (fixed)**: từ chối input >6 chữ số thập phân trước khi chuyển đổi | `frontend/src/blockchain/tokenAmount.ts:7`, `tokenAmount.test.ts` |
+| FSA-L01 | **CLOSED (fixed)**: `forge fmt --check` PASS trong CI | `.github/workflows/ci.yml:96`; run 42649686126 |
+| FSA-L02 | **CLOSED (re-checked PASS)**: Modal chung giữ Tab/Shift+Tab trong dialog, nền `inert` với portal; 7 dialog đều dùng | `Modal.tsx:37-44`; `ReviewCards.test.tsx:53`, `ReviewLifecycle.test.tsx:269` |
+| FSA-L03 | **CLOSED (re-checked PASS)**: đo Chromium 360/768/1440px, light/dark, cả Portfolio Public và Full DApp build: `/explore` và `/` có scrollWidth = viewport | Đo Playwright thủ công 09/11 |
+| FSA-M03 | **OPEN**: gateways Phase 1–3 chưa có `onReplaced` | Xem status register |

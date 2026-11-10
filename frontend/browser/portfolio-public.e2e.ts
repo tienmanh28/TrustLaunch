@@ -50,7 +50,7 @@ async function shellIsPublic(page: Page) {
   expect(await page.evaluate(() => (window as unknown as {portfolioWalletRequests: string[]}).portfolioWalletRequests)).toEqual([]);
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
-const allowed = ['/', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', PORTFOLIO_LEGACY_PATH, evidencePath];
+const allowed = ['/', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath];
 
 for (const authorized of [false, true]) {
   test(`all public routes and refresh with ${authorized ? 'authorized' : 'absent'} provider`, async ({context, page}) => {
@@ -66,7 +66,7 @@ for (const authorized of [false, true]) {
     expect(errors).toEqual([]); expect(observation.writes).toEqual([]);
   });
 }
-const excluded = ['/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard',
+const excluded = ['/governance', '/governance/proposals', '/governance/proposals/0x1111111111111111111111111111111111111111/1', '/governance?presentation=full-dapp', '/sepolia/vesting', '/sepolia/vesting?presentation=full-dapp', '/create', '/dashboard', '/activity', '/founder/projects/opentrace', '/sepolia', '/sepolia/projects', '/sepolia/create', '/sepolia/reviewer', '/sepolia/dashboard',
   PORTFOLIO_LEGACY_PATH.split('?')[0], PORTFOLIO_LEGACY_PATH + '&registry=active', PORTFOLIO_LEGACY_PATH.replace('legacy', 'active'),
   '/sepolia/projects/0x' + '1'.repeat(64) + '?registry=legacy', '/sepolia/evidence?uri=https://unapproved.invalid&hash=0x00'];
 test('direct excluded URLs never mount wallet pages, even with an authorized provider', async ({context, page}) => {

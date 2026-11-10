@@ -6,11 +6,12 @@ export const portfolioNavigation = [
   {to: '/demo/journey', label: 'Hành trình Project B'},
   {to: PORTFOLIO_LEGACY_PATH, label: 'Sepolia chỉ đọc'},
   {to: '/research', label: 'Nghiên cứu kinh doanh'},
+  {to: '/lab', label: 'Phòng thí nghiệm hash'},
 ] as const;
 
 /** Independent of router matching: reject active/ambiguous Registry and evidence identities. */
 export function isPortfolioLocation(pathname: string, search = ''): boolean {
-  if (['/', '/explore', '/demo/journey', '/research', '/404'].includes(pathname)) return true;
+  if (['/', '/explore', '/demo/journey', '/research', '/lab', '/404'].includes(pathname)) return true;
   if (/^\/(projects|research)\/[a-zA-Z0-9-]+$/.test(pathname)) return true;
   const p = new URLSearchParams(search);
   if (pathname === `/sepolia/projects/${journeyProject.id}`)

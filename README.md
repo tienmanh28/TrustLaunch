@@ -1,10 +1,10 @@
-# TrustLaunch — Portfolio v1.0 candidate
+# TrustLaunch
 
 TrustLaunch is an educational EVM DApp for funding projects through reviewed milestones. It makes escrow custody, evidence commitments, decisions, payouts and refunds inspectable. It does not establish project quality or reviewer competence.
 
-**Scope:** explicit **Portfolio Public** presentation: no-wallet Demo, approved Sepolia read-only inspection and technical evidence. **Status: unreleased preparation candidate; not deployed.** Phase 1–2 retain their dated acceptance; original Phase 3 and Phase 4 remain **PARTIAL**.
+**Scope:** explicit **Portfolio Public** presentation: no-wallet Demo, approved Sepolia read-only inspection and technical evidence. **Status:** Portfolio Public released as v1.0.0 (2026-11-04) at [trustlaunch.pages.dev](https://trustlaunch.pages.dev). Phase 1–2 retain their dated acceptance; Phase 3 passed its Owner-approved revised scope; Phase 4 remains **PARTIAL**; the Phase 5 Sepolia sandbox was Owner-accepted on 2026-11-09. **Start with [PROJECT_STATUS.md](./PROJECT_STATUS.md).**
 
-[Recruiter demo guide](./DEMO_GUIDE.md) · [Release notes](./RELEASE_NOTES.md) · [Evidence index](./EVIDENCE_INDEX.md) · [Engineering docs](./docs/README.md) · [Historical Vietnamese overview](./README.vi.md)
+[Project status](./PROJECT_STATUS.md) · [Status register](./docs/STATUS_REGISTER.md) · [Recruiter demo guide](./DEMO_GUIDE.md) · [Release notes](./RELEASE_NOTES.md) · [Evidence index](./EVIDENCE_INDEX.md) · [Engineering docs](./docs/README.md) · [Historical Vietnamese overview](./README.vi.md)
 
 ## Try the portfolio
 
@@ -25,6 +25,7 @@ The [hosted site](https://trustlaunch.pages.dev) may be an older revision. Its a
 | Milestones | Creator evidence, review/timeout rules, bounded retry and settlement |
 | Payouts/refunds | Separate Creator credits, contributor refunds and reviewer reward/budget accounting |
 | Wallet integration | viem, EIP-1193/EIP-6963, network/account checks, simulation and receipt tracking; outside this walkthrough |
+| Token, vesting and governance (Phase 5 sandbox) | `ProjectToken`, `ProjectVestingVault` (immutable beneficiary, cliff/linear schedule), voting-only `ProtocolGovernor`, and `TimelockedProtocolGovernor` + `TimelockController` deployed atomically by `SandboxGovernanceBootstrap`, controlling only `SandboxGovernanceConfig`; test-only voting token, no treasury or escrow authority |
 | Presentation | Simulated catalog/dashboards and a receipt-backed historical journey |
 | Engineering | Foundry unit/fuzz/invariant tests, frontend/indexer tests, Playwright and GitHub Actions |
 
@@ -89,14 +90,20 @@ forge build
 forge test
 ```
 
+Current local counts (2026-11-09, branch `feature/phase5-sepolia-preflight`): **2,001 frontend unit tests in 134 files** (`bun run test --maxWorkers=2`) and **307 Foundry tests in 23 suites** (`forge test`), all passing. Counts recorded in older dated evidence describe their own candidates.
+
 The complete candidate check list and evidence boundaries are in [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md). Browser fixtures are not actual Owner-wallet acceptance.
 
 ## Security and acceptance limits
 
 - Sepolia uses mock tokens. No mainnet readiness or external security audit is claimed.
-- **PROD-REPUTATION-001 remains OPEN:** a MetaMask unsafe/malicious-site warning was reported for the hosted domain. Its source and resolution have not been established. Do not bypass wallet protections or invite external wallet connections before resolution.
-- Original Phase 3 G1/G7 remain blocked. Previously approved revised-scope acceptance applies only to its exact archived V2 artifact and disclosed deviations, not automatically to this candidate.
-- Phase 4 remains PARTIAL. Recovery is stopped; operational seal 94 and its evidence are preserved separately.
+- **PROD-REPUTATION-001:** a MetaMask unsafe-site warning was reported for the hosted domain. On 2026-11-09 the domain was confirmed **not** on MetaMask's public phishing list; any remaining warning depends on third-party heuristics outside project control. Do not bypass wallet protections or invite external wallet connections.
+- Original Phase 3 G1/G7 remain blocked and are labelled out of portfolio scope: they need a third-party-operated independent RPC source, not code changes. Previously approved revised-scope acceptance applies only to its exact archived V2 artifact and disclosed deviations, not automatically to this candidate.
+- Phase 4 remains PARTIAL. The five remaining live scenarios are deferred by Owner decision; recovery is stopped and operational seal 94 and its evidence are preserved separately.
+- **Phase 5 Sepolia sandbox acceptance (P5-10B, Option B)** was completed on 2026-11-09. All 18 steps are evidenced: 17 Owner-signed transactions verified on two independent RPCs, plus step 13 (the Against vote) skipped under explicit Owner approval after its 20-block voting window closed. The timed proposal therefore passed uncontested (0/600/0).
+  - The canonical acceptance checks are complete for candidate `387b5ff0` and manifest `7ef8f78d…`, and the Owner's acceptance is recorded. Contract addresses and all transaction hashes: [public evidence](./docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md).
+  - The code never self-declares a Phase 5 PASS, and this is not a mainnet or production claim.
+  - CI passes (frontend, contracts, evidence-tools) on `07aa8c3e`, which includes that candidate. The work lives on Draft PR #8 and is not merged or deployed.
 - Hashes prove byte integrity, not truth, permanent availability or reviewer independence. Historical snapshots have cutoffs.
 - Private keys, seed phrases and privileged tokens must never enter browser configuration. Raw Owner/operator recovery records are not exported into these docs.
 

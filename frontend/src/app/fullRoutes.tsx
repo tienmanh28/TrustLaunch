@@ -4,6 +4,7 @@ import {Navigate, type RouteObject} from 'react-router-dom';
 const EvidencePage = lazy(() => import('../pages/EvidencePage/EvidencePage').then(module => ({default: module.EvidencePage})));
 
 const ResearchPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchPage })));
+const HashLabPage = lazy(() => import('../features/lab/HashLabPage').then(module => ({ default: module.HashLabPage })));
 const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchDetailPage })));
 
 // The entry route starts in the initial module graph, avoiding a second cold-load waterfall.
@@ -31,9 +32,19 @@ const withPageLoader = (page: React.ReactNode) => (
   </Suspense>
 );
 
+const localVestingRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
+  const VestingPage = lazy(() => import('../features/vesting/VestingPage').then(module => ({default: module.VestingPage})));
+  return [{path: 'sepolia/vesting', element: withPageLoader(<VestingPage/>)}];
+})() : [];
+const localGovernanceRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
+  const GovernancePage = lazy(() => import('../features/governance/GovernancePage').then(module => ({default: module.GovernancePage})));
+  return ['governance', 'governance/proposals', 'governance/proposals/:governor/:proposalId'].map(path => ({path, element: withPageLoader(<GovernancePage/>)}));
+})() : [];
+
 export const presentationRoutes: RouteObject[] = [
       { index: true, element: withPageLoader(<HomePage />) },
       { path: 'research', element: withPageLoader(<ResearchPage />) },
+      { path: 'lab', element: withPageLoader(<HashLabPage />) },
       { path: 'research/:caseId', element: withPageLoader(<ResearchDetailPage />) },
       { path: 'explore', element: withPageLoader(<ExplorePage />) },
       { path: 'projects/:projectId', element: withPageLoader(<ProjectDetailPage />) },
@@ -43,6 +54,8 @@ export const presentationRoutes: RouteObject[] = [
       { path: 'demo/journey', element: withPageLoader(<DemoJourneyPage />) },
       { path: 'activity', element: withPageLoader(<ActivityPage />) },
       { path: 'sepolia', element: withPageLoader(<SepoliaEscrowPage />) },
+      ...localVestingRoutes,
+      ...localGovernanceRoutes,
       { path: 'sepolia/projects/:projectId', element: withPageLoader(<SepoliaProjectPage />) },
       { path: 'sepolia/projects', element: withPageLoader(<SepoliaProjectsPage />) },
       { path: 'sepolia/reviewer', element: withPageLoader(<SepoliaReviewerPage />) },

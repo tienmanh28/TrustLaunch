@@ -90,10 +90,16 @@ contract ReviewerStakingSecurityTest is TestBase {
     }
 
     function testBindingsAndTimestampOverflow() public {
-        vm.expectRevert(ReviewerStaking.InvalidBinding.selector);
-        new ReviewerStaking(IERC20(address(0)), address(this));
-        vm.expectRevert(ReviewerStaking.InvalidBinding.selector);
-        new ReviewerStaking(IERC20(address(token)), address(0));
+        try new ReviewerStaking(IERC20(address(0)), address(this)) {
+            revert("staking accepted zero token");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ReviewerStaking.InvalidBinding.selector));
+        }
+        try new ReviewerStaking(IERC20(address(token)), address(0)) {
+            revert("staking accepted zero coordinator");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ReviewerStaking.InvalidBinding.selector));
+        }
         staking.stake(100e6);
         vm.warp(type(uint256).max - 47 hours);
         vm.expectRevert(ReviewerStaking.TimestampOverflow.selector);

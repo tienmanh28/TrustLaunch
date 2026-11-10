@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
-import {decodeEventLog, encodeAbiParameters, encodeEventTopics, toBytes} from 'viem';
+import {ContractFunctionRevertedError, decodeEventLog, encodeAbiParameters, encodeErrorResult, encodeEventTopics, toBytes} from 'viem';
 import {describe, expect, it, vi} from 'vitest';
-import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, projectRegistryAbi, verifyProjectMetadata} from './registry';
+import {buildRegistryCreateInput, DeadlineSpacingError, deadlineSpacingMessage, decodeDeadlineSpacingError, fetchVerifiedProjectMetadata, findDeadlineSpacingIssue, minimumNextMilestoneDeadline, prepareProjectMetadata, projectIdFor, projectRegistryAbi, verifyProjectMetadata} from './registry';
+import {TransactionFlowError} from './transactions';
 
 describe('Phase 2 registry identity and metadata', () => {
   const creator = `0x${'1'.repeat(40)}` as const;
@@ -141,5 +142,48 @@ describe('Phase 2 registry identity and metadata', () => {
     expect(decodeEventLog({abi: projectRegistryAbi, topics: topics as [`0x${string}`, ...`0x${string}`[]], data})).toMatchObject({
       eventName: 'ProjectCreated', args: {projectId, creator, escrow, metadataHash, metadataURI: 'ipfs://metadata'},
     });
+  });
+});
+
+describe('Milestone deadline spacing (mirrors MilestoneEscrow constructor)', () => {
+  const creator = `0x${'1'.repeat(40)}` as const;
+  const metadata = {version: 1 as const, title: 'Research', description: 'A test', milestones: [{criteria: 'Deliver report'}, {criteria: 'Publish data'}]};
+  // Periods come from the terms, not from a fixed 144h policy: 2*10 + 20 + 1 = 41 seconds.
+  const terms = {
+    slug: 'research-alpha', reviewer: `0x${'2'.repeat(40)}` as const,
+    fundingGoal: 1_000_000_000n, fundingDeadline: 200n, reviewPeriod: 10n, retryPeriod: 20n,
+    milestones: [{allocation: 400_000_000n, submissionDeadline: 300n}, {allocation: 600_000_000n, submissionDeadline: 341n}],
+  };
+  const withSecondDeadline = (submissionDeadline: bigint) => ({...terms, milestones: [terms.milestones[0], {...terms.milestones[1], submissionDeadline}]});
+
+  it('accepts a schedule exactly at the minimum spacing', () => {
+    expect(minimumNextMilestoneDeadline(300n, 10n, 20n)).toBe(341n);
+    expect(findDeadlineSpacingIssue([300n, 341n], 10n, 20n)).toBeUndefined();
+    expect(buildRegistryCreateInput(creator, withSecondDeadline(341n), metadata, 'ipfs://metadata', 100n).milestones[1].submissionDeadline).toBe(341n);
+    // Phase 3 Coordinator policy: 48h review and retry give 144h + 1s.
+    expect(minimumNextMilestoneDeadline(0n, 172_800n, 172_800n)).toBe(518_401n);
+  });
+
+  it('rejects one second below the minimum before any transaction, with required and actual values', () => {
+    expect(findDeadlineSpacingIssue([300n, 340n], 10n, 20n)).toEqual({index: 1, required: 341n, actual: 340n});
+    let thrown: unknown;
+    try { buildRegistryCreateInput(creator, withSecondDeadline(340n), metadata, 'ipfs://metadata', 100n); } catch (cause) { thrown = cause; }
+    expect(thrown).toBeInstanceOf(DeadlineSpacingError);
+    expect((thrown as DeadlineSpacingError).issue).toEqual({index: 1, required: 341n, actual: 340n});
+    expect((thrown as Error).message).toBe(deadlineSpacingMessage({index: 1, required: 341n, actual: 340n}));
+    expect((thrown as Error).message).toMatch(/Cột mốc 2 có hạn nộp quá sát cột mốc 1: cần ít nhất 341 .*hiện là 340, thiếu 1 giây.*Chưa gửi giao dịch/);
+    // Periods are read from the terms: a longer retry period moves the minimum.
+    expect(() => buildRegistryCreateInput(creator, {...withSecondDeadline(341n), retryPeriod: 21n}, metadata, 'ipfs://metadata', 100n)).toThrow(/cần ít nhất 342/);
+  });
+
+  it('decodes DeadlineSpacingTooShort from a simulation revert chain and from raw revert data', () => {
+    const data = encodeErrorResult({abi: projectRegistryAbi, errorName: 'DeadlineSpacingTooShort', args: [1n, 341n, 340n]});
+    const reverted = new ContractFunctionRevertedError({abi: projectRegistryAbi, data, functionName: 'createProject'});
+    expect(decodeDeadlineSpacingError(new TransactionFlowError('simulation_failed', reverted))).toEqual({index: 1, required: 341n, actual: 340n});
+    expect(decodeDeadlineSpacingError(new Error('RPC error', {cause: {data}}))).toEqual({index: 1, required: 341n, actual: 340n});
+    expect(decodeDeadlineSpacingError(new DeadlineSpacingError({index: 2, required: 9n, actual: 8n}))).toEqual({index: 2, required: 9n, actual: 8n});
+    const other = encodeErrorResult({abi: projectRegistryAbi, errorName: 'DuplicateProject', args: [`0x${'a'.repeat(64)}`]});
+    expect(decodeDeadlineSpacingError(new Error('RPC error', {cause: {data: other}}))).toBeUndefined();
+    expect(decodeDeadlineSpacingError(new Error('plain'))).toBeUndefined();
   });
 });

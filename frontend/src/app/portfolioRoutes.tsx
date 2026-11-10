@@ -10,6 +10,7 @@ const Project = lazy(() => import('./PortfolioProjectPage').then(m => ({default:
 const Legacy = lazy(() => import('../pages/SepoliaProjectPage/LegacyRegistryView').then(m => ({default: m.LegacyRegistryView})));
 const Research = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchPage})));
 const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
+const HashLab = lazy(() => import('../features/lab/HashLabPage').then(m => ({default: m.HashLabPage})));
 const Evidence = lazy(() => import('../pages/EvidencePage/EvidencePage').then(m => ({default: m.EvidencePage})));
 function page(children: ReactNode) {
   return <PortfolioRoute allowed={isPortfolioLocation}><Suspense fallback={<p role="status">Đang tải…</p>}>{children}</Suspense></PortfolioRoute>;
@@ -19,6 +20,7 @@ export const presentationRoutes: RouteObject[] = [
   {index: true, element: page(<HomePage/>)}, {path: 'explore', element: page(<Explore/>)},
   {path: 'demo/journey', element: page(<Journey/>)}, {path: 'projects/:projectId', element: page(<Project/>)},
   {path: 'research', element: page(<Research/>)}, {path: 'research/:caseId', element: page(<ResearchDetail/>)},
+  {path: 'lab', element: page(<HashLab/>)},
   {path: 'sepolia/projects/:projectId', element: page(<PortfolioLegacy/>)},
   {path: 'sepolia/evidence', element: page(<Evidence portfolio/>)},
   {path: '*', element: <PortfolioBlockedPage/>},

@@ -1,11 +1,15 @@
 # TrustLaunch Contracts
 
+**P5-02 local candidate:** optional fixed-supply [ProjectToken](./src/ProjectToken.sol), using pinned OpenZeppelin ERC20/ERC20Votes. [P5-01 review and P5-02 integration notes](../docs/PHASE5_P501_REVIEW_AND_P502.vi.md) cover constructor bounds, security, fixture deployment and P5-03 handoff. No Phase5 deployment or LIVE acceptance is claimed; the older Phase1/2 description below retains its original checkpoint scope.
+
+**P5-03 local candidate:** [ProjectVestingVault](./src/ProjectVestingVault.sol) adds a fixed allocation, immutable beneficiary, one-time exact funding before start, and permissionless claims only to that beneficiary. [Vesting notes](../docs/PHASE5_P503_VESTING.vi.md) define cliff catch-up, token assumptions, locked accidental surplus and P5-04 integration. No deployment, public wallet exposure or governance permission is added.
+
 This workspace contains the locally tested Phase 1 escrow core, reproducible deployment tooling, and a locally tested Phase 2 registry/factory. The Phase 1 deployment and complete success path have been exercised on Anvil. A sample MockUSDC and MilestoneEscrow are deployed on Sepolia; Phase 1 acceptance passed with receipt, bytecode, test, and browser Reload evidence (see [the acceptance report](../docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md)). Phase 2 is not deployed on Sepolia.
 
 ## Requirements
 
 - Foundry with Solidity 0.8.30 support.
-- No external Solidity library dependencies are required.
+- Legacy contracts are self-contained. ProjectToken uses the vendored, unmodified OpenZeppelin5.7.0 import closure; exact commit, MIT license and file hashes are in [SOURCE.json](./lib/openzeppelin-contracts/SOURCE.json). No download or submodule initialization is required to build this candidate.
 
 Install Foundry when needed:
 

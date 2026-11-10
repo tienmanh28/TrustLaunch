@@ -1,5 +1,7 @@
 # TrustLaunch — MASTER CONTEXT
 
+> **Ghi chú 09/11/2026:** đây là index lịch sử tới 06/10/2026; các dòng "HIGH-2 OPEN", "FULL SYSTEM AUDIT BLOCKED" bên dưới là trạng thái lúc đó. Trạng thái hiện hành: [STATUS_REGISTER.md](./STATUS_REGISTER.md) và [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+
 **Last updated:** 2026-10-06, Asia/Saigon. **Last audited HEAD:** `f1827f9787bda60a2731604ac13f5d201af0f5ad` + existing dirty worktree (see audit). **Current gate: AUDIT HOLD — DO NOT CONTINUE GATE 4C.** Không nhớ chat cũ để suy diễn permission. Đây là index context, không thay source/receipt/live read mới.
 
 ## 1. Identity / architecture / repo

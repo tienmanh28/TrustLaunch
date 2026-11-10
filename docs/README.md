@@ -4,6 +4,7 @@ This directory contains design documents and dated engineering/acceptance eviden
 
 ## Start here
 
+- [Project status](../PROJECT_STATUS.md) and [status register](./STATUS_REGISTER.md): current label of every phase and open item.
 - [Project overview](../README.md): scope, architecture, status and local development.
 - [Phase 3 closure — 2026-11-02](./PHASE3_CLOSURE_2026-11-02.vi.md): current original/revised acceptance, validation commands and external blockers.
 - [Portfolio Release v1.0 scope](./PORTFOLIO_RELEASE_V1_0_READINESS.vi.md) and [pinned evidence index](./PHASE3_EVIDENCE_INDEX.json): exact approved artifact, disclosed deviations and integrity verification.
