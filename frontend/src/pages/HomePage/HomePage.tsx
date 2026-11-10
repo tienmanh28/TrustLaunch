@@ -5,6 +5,7 @@ import {useLayoutEffect, useRef} from 'react';
 import {HOME_ESCROW_ANCHOR, HomeActivityLink} from '../../features/taskFlow/HomeActivityLink';
 import {HomeProblemCases} from './HomeProblemCases';
 import {ProtocolFlow} from '../../components/ui/ProtocolFlow';
+import {Term} from '../../components/ui/Term';
 import {HomeProjectDiscovery} from './HomeProjectDiscovery';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {Link, useLocation} from 'react-router-dom';
@@ -39,7 +40,7 @@ export function HomePage() {
   const displayedRoles = portfolio ? [
     {icon: Plus, title: 'Khám phá giao diện', body: 'Đọc thông tin dự án mô phỏng.', cta: 'Khám phá demo', to: '/explore'},
     {icon: Users, title: 'Theo dõi vòng đời', body: 'Xem lịch sử Project B và receipt đã ghi nhận.', cta: 'Hành trình Project B', to: '/demo/journey'},
-    {icon: ShieldCheck, title: 'Đối chiếu dữ liệu', body: 'Đọc Registry và escrow legacy mà không dùng ví.', cta: 'Sepolia chỉ đọc', to: PORTFOLIO_LEGACY_PATH},
+    {icon: ShieldCheck, title: 'Đối chiếu dữ liệu', body: <>Xem dữ liệu thật của các dự án đời đầu (<Term termKey="registry"/> legacy). Chỉ xem, không cần ví.</>, cta: 'Sepolia chỉ đọc', to: PORTFOLIO_LEGACY_PATH},
   ] : roles;
   const {hash} = useLocation();
   const escrowHeading = useRef<HTMLHeadingElement>(null);
@@ -75,7 +76,7 @@ export function HomePage() {
       <ReviewerTrustNotice/>
       <ol className="home-steps home-story-steps">{steps.map(({icon: Icon, title, body}, index) => <li key={title}><div className="home-step-icon"><Icon size={21} aria-hidden="true"/><span>0{index + 1}</span></div><h3>{title}</h3><p>{body}</p></li>)}</ol>
       <details id="how-it-works-details" className="home-technical-education" open={advanced || returningToEscrow}><summary className="tl-action tl-action--disclosure">Xem cách hoạt động chi tiết →</summary><div className="home-education-content"><ProtocolFlow/>
-        <h3>Ai làm gì và hợp đồng kiểm chứng gì?</h3><p>Contributor góp vào escrow. Creator công bố bằng chứng theo tiêu chí milestone. Reviewer nhận nhiệm vụ với tài sản bảo đảm, kiểm tra và đưa ra quyết định trong hạn.</p><p>Hợp đồng ghi nhận dấu vân tay bằng chứng, quyền thao tác, thời hạn và khoản tiền theo quy tắc milestone. Khi milestone được duyệt và hoàn tất, Creator có khoản giải ngân để rút bằng thao tác riêng.</p><p>Hợp đồng không tự xác minh chất lượng nội dung bằng chứng. Hoàn tiền chỉ mở theo trạng thái và điều kiện của dự án; khoản hoàn phụ thuộc quỹ còn lại.</p>
+        <h3>Ai làm gì và hợp đồng kiểm chứng gì?</h3><p>Người ủng hộ góp tiền vào <Term termKey="escrow">escrow</Term>. <Term termKey="creator"/> nộp bằng chứng cho từng <Term termKey="milestone">milestone</Term>. <Term termKey="reviewer"/> kiểm tra và quyết định trong thời hạn.</p><p><Term termKey="smart-contract"/> lưu <Term termKey="hash"/> của bằng chứng, hạn chót và số tiền của từng milestone. Milestone được duyệt thì Creator mới rút được phần tiền đó, bằng một thao tác riêng.</p><p>Hợp đồng không tự xác minh chất lượng nội dung bằng chứng. Hoàn tiền chỉ mở theo trạng thái và điều kiện của dự án; khoản hoàn phụ thuộc quỹ còn lại.</p>
         <h3 id={HOME_ESCROW_ANCHOR} ref={escrowHeading} tabIndex={-1}>Smart Contract Escrow là gì?</h3><p>Ký quỹ (Escrow) là thỏa thuận tài chính trong đó bên thứ ba độc lập — ở đây là hợp đồng thông minh trên Ethereum — nắm giữ và kiểm soát thanh toán. Mỗi cột mốc (Milestone) đại diện cho một bước công việc. Khi cột mốc đáp ứng điều kiện hợp đồng và được hoàn tất, khoản giải ngân tương ứng được ghi nhận để người tạo dự án rút.</p>
         <div className="home-detail-links"><a href="https://sepolia.etherscan.io" target="_blank" rel="noopener noreferrer" className="tl-action tl-action--external tl-link tl-link--action tl-link--external">Mở trình khám phá Sepolia Etherscan <ExternalLink size={14}/></a><HomeActivityLink/></div>
       </div></details>
@@ -83,7 +84,7 @@ export function HomePage() {
 
 
     <section className="home-projects-section" aria-label="Khám phá dự án">
-      {portfolio ? <section className="home-panel p-6"><h2>Dữ liệu Sepolia chỉ đọc</h2><p>Project B thuộc Registry legacy; nguồn live và lịch sử được phân biệt rõ.</p><Link className="tl-action tl-action--secondary" to={PORTFOLIO_LEGACY_PATH}>Đọc Project B trên Sepolia</Link></section> : <HomeProjectDiscovery/>}
+      {portfolio ? <section className="home-panel p-6"><h2>Dữ liệu Sepolia chỉ đọc</h2><p>Project B là dự án thử nghiệm đời đầu. Trang ghi rõ phần nào đọc trực tiếp từ blockchain, phần nào là bản lưu.</p><Link className="tl-action tl-action--secondary" to={PORTFOLIO_LEGACY_PATH}>Đọc Project B trên Sepolia</Link></section> : <HomeProjectDiscovery/>}
       <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link>{!portfolio && <Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link>}</div></details>
     </section>
 

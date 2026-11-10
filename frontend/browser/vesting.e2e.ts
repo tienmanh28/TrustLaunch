@@ -46,7 +46,7 @@ async function prepare(page:Page){await page.getByRole('button',{name:'Chuẩn b
 const confirm=(page:Page)=>page.getByRole('button',{name:'Xác nhận gửi claim',exact:true}).click();
 test('before-cliff snapshot, reload and mobile layout have no automatic wallet prompt or write',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await provider(page);await open(page);
-  await expect(page.getByText('Trước cliff',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Chuẩn bị claim',exact:true})).toBeDisabled();
+  await expect(page.getByText('Chưa tới mốc cliff',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Chuẩn bị claim',exact:true})).toBeDisabled();
   await page.reload();await expect(page.getByTestId('total-allocation')).toContainText('1000 CLM');
   expect(await page.evaluate(()=>window.vestingTest.methods.filter(x=>x==='eth_requestAccounts'||x==='eth_sendTransaction'))).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(errors).toEqual([]);

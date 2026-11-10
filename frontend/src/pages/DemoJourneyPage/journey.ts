@@ -12,7 +12,8 @@ export const journeySteps = [
   },
   {
     "title": "Kích hoạt dự án",
-    "actor": "Người gọi activateProject",
+    "actor": "Người bấm kích hoạt dự án",
+    "call": "activateProject",
     "body": "Sau khi đủ mục tiêu, escrow chuyển sang Active; cột mốc đầu bắt đầu.",
     "tx": "0xd91e4ac9ee6bc6aee67c9889ed571e4b39018ba739f1b3ca219741fdb4b06be6",
     "block": 11795771,
@@ -39,7 +40,8 @@ export const journeySteps = [
   },
   {
     "title": "Finalize cột mốc 1",
-    "actor": "Người gọi finalizeMilestone",
+    "actor": "Người chốt milestone",
+    "call": "finalizeMilestone",
     "body": "300 Mock USDC được ghi nhận cho Creator rút; cột mốc 2 bắt đầu.",
     "tx": "0xdd5d9aba14de07fd42fcbb4e5ed155e9453866cbfe09a2d916eaa0df8cfc0bcc",
     "block": 11802053,
@@ -67,7 +69,7 @@ export const journeySteps = [
   {
     "title": "Hoàn tất cột mốc 2",
     "actor": "Creator, Reviewer và người finalize",
-    "body": "Bằng chứng thứ hai được nộp, duyệt rồi finalize: thêm 700 Mock USDC được rút. Dự án Completed; token vẫn chưa rời escrow.",
+    "body": "Bằng chứng thứ hai được nộp, duyệt rồi finalize: thêm 700 Mock USDC được rút. Dự án đã hoàn thành (Completed). Tiền vẫn nằm trong escrow tới khi Creator rút.",
     "tx": "0x4023687e45c86300daf7dc306bb519876d81739ec75d0e9c7636091ca62ad832",
     "block": 11802504,
     "event": "MilestoneFinalized",
@@ -76,7 +78,8 @@ export const journeySteps = [
   {
     "title": "Creator rút khoản đã giải ngân",
     "actor": "Creator",
-    "body": "Creator gọi withdrawReleasedFunds và nhận tổng 1.000 Mock USDC. Escrow còn 0; dự án này không có hoàn tiền.",
+    "body": "Creator rút tiền đã giải ngân về ví: tổng 1.000 Mock USDC. Escrow còn 0; dự án này không có hoàn tiền.",
+    "call": "withdrawReleasedFunds",
     "tx": "0xbf22e0b2d3db4f1b386b23fb17a674eff44b4dd34245fe53304f6f1416bb53fa",
     "block": 11832649,
     "event": "CreatorWithdrawal",

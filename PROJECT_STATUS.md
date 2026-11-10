@@ -1,6 +1,6 @@
 # TrustLaunch — project status
 
-*Updated 2026-11-10*
+*Updated 2026-11-11*
 
 TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Backers fund a project in milestones, and an escrow contract releases each payment only after a staked reviewer approves the evidence. If milestones fail, backers can claim refunds. Later phases add reviewer staking, challenges, token vesting and limited on-chain governance. It uses test tokens only. It is not audited and is not meant for real funds.
 
@@ -19,11 +19,11 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
 
 - **Live on Sepolia:** the Phase 5 run is [18 steps with public transaction hashes and contract addresses](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). Each one opens on Etherscan.
 - **Phase 6 credential:** non-transferable [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5); the first credential was [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
-- **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. Merged to `main`; the Cloudflare deploy is pending the Owner's manual trigger, so the public demo does not show it yet ([scope](docs/STATUS_REGISTER.md)).
-- **Public demo:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) is release v1.0.0. It needs no wallet; see the [demo guide](DEMO_GUIDE.md).
-- **Tests (2026-11-10), all passing:**
+- **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. On the public demo since the 2026-11-11 deploy from `main` ([scope](docs/STATUS_REGISTER.md)).
+- **Public demo:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) is deployed from `main` (2026-11-11: release v1.0.0 plus the Phase 5/6 work and plain-language copy with term tooltips). It needs no wallet; see the [demo guide](DEMO_GUIDE.md).
+- **Tests (2026-11-11), all passing:**
   - 329 Solidity tests (unit, fuzz, invariant)
-  - 2,072 frontend unit tests
+  - 2,082 frontend unit tests
   - 218 indexer tests
 - **CI:** GitHub Actions runs contracts, frontend and evidence-tool jobs on every push. The repository is private, so CI links need access.
 - **Earlier live evidence:** [Phase 1 acceptance](docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md), [Phase 2 summary](docs/PHASE2_FINAL_SUMMARY_2026-10-05.vi.md), [Phase 3 payouts and refund](docs/PHASE3_D2L_FINANCIAL_ACCEPTANCE_2026-10-09.md).

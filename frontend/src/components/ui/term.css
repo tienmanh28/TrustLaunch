@@ -1,0 +1,8 @@
+/* Inline term trigger: reads as part of the sentence, marked only by a dotted underline. */
+.term {position:relative;display:inline-block;}
+.term > .term-trigger {display:inline;margin:0;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:inherit;text-transform:inherit;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1px;text-decoration-color:var(--tl-accent,#2463eb);text-underline-offset:.2em;}
+.term > .term-trigger:focus-visible {outline:2px solid var(--tl-accent,#2463eb);outline-offset:2px;}
+/* Position is refined at runtime by useBoundedPopover (panel must stay the last child). */
+.term > .term-popover {position:absolute;z-index:60;top:calc(100% + 8px);right:0;display:block;width:max-content;padding:8px 12px;border:1px solid var(--tl-border,#deedfc);border-radius:10px;background:var(--tl-card-fill,#fff);color:var(--tl-ink,#102c54);box-shadow:var(--tl-panel-shadow,0 4px 16px #0000001f);font-size:13px;font-weight:400;font-style:normal;letter-spacing:normal;line-height:1.6;text-align:left;text-transform:none;white-space:normal;overflow-wrap:anywhere;overflow:auto;}
+.term > .term-popover[hidden] {display:none;}
+.term-popover-text {display:block;max-width:18rem;}

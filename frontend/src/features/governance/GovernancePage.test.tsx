@@ -29,7 +29,7 @@ beforeEach(()=>{
 afterEach(async()=>{if(root)await act(async()=>root.unmount());host?.remove();vi.clearAllMocks();vi.unstubAllEnvs();});
 
 it('shows overview, canonical counts, voting power and proposal list',async()=>{await mount();expect(host.textContent).toContain('Indexed proposals loaded: 1');expect(host.textContent).toContain('Current delegated voting power: 600 TESTVOTE');expect(host.textContent).toContain('Threshold past votes: 600 TESTVOTE');expect(host.querySelector('a[href*="/governance/proposals/0x"]')).not.toBeNull();});
-it('details render descriptions as escaped text, diff/quorum/snapshot and vote controls',async()=>{await mount(true);expect(host.querySelector('script')).toBeNull();expect(host.textContent).toContain('<script>injection</script>');expect(host.textContent).toContain('displayPageSize: 20 → 30');expect(host.textContent).toContain('Quorum: 40 TESTVOTE');expect(button('Vote For').disabled).toBe(false);expect(button('Execute proposal').disabled).toBe(true);});
+it('details render descriptions as escaped text, diff/quorum/snapshot and vote controls',async()=>{await mount(true);expect(host.querySelector('script')).toBeNull();expect(host.textContent).toContain('<script>injection</script>');expect(host.textContent).toContain('displayPageSize: 20 → 30');expect(host.textContent).toContain(': 40 TESTVOTE · ');expect(button('Vote For').disabled).toBe(false);expect(button('Thực thi đề xuất (execute)').disabled).toBe(true);});
 it.each([{state:'Pending',power:600n,voted:false},{state:'Active',power:0n,voted:false},{state:'Active',power:600n,voted:true},{state:'Defeated',power:600n,voted:false}])('disables voting for $state / power$voted',async c=>{
   g.read.mockResolvedValue({...snapshot,proposals:[{...proposal,state:c.state,snapshotPower:c.power,hasVoted:c.voted}]});await mount(true);expect(button('Vote For').disabled).toBe(true);
 });
@@ -46,10 +46,10 @@ it('propose preview passes bounded form input; gateway error remains visible',as
 it('vote preview shows intended support without sending',async()=>{await mount(true);await click('Vote For');expect(g.prepare.mock.calls[0][0]).toEqual({kind:'vote',governor:gov,proposalId:'1',support:1});expect(host.textContent).toContain('Vote: For');expect(g.send).not.toHaveBeenCalled();});
 it('queue and execute use canonical state/ready, not browser time',async()=>{
   g.read.mockResolvedValue({...snapshot,block:{...snapshot.block,timestamp:100n},proposals:[{...proposal,state:'Queued',eta:200n,ready:false}]});await mount(true);
-  expect(host.textContent).toContain('còn 100 seconds');expect(button('Execute proposal').disabled).toBe(true);
-  g.read.mockResolvedValue({...snapshot,proposals:[{...proposal,state:'Queued',eta:100n,ready:true}]});await click('Refresh Governance');expect(button('Execute proposal').disabled).toBe(false);
+  expect(host.textContent).toContain('còn 100 giây');expect(button('Thực thi đề xuất (execute)').disabled).toBe(true);
+  g.read.mockResolvedValue({...snapshot,proposals:[{...proposal,state:'Queued',eta:100n,ready:true}]});await click('Refresh Governance');expect(button('Thực thi đề xuất (execute)').disabled).toBe(false);
 });
-it('voting-only details have no queue or execute controls',async()=>{g.read.mockResolvedValue({...snapshot,proposals:[{...proposal,mode:'ProtocolGovernor'}]});await mount(true);expect(button('Queue proposal')).toBeUndefined();expect(button('Execute proposal')).toBeUndefined();});
+it('voting-only details have no queue or execute controls',async()=>{g.read.mockResolvedValue({...snapshot,proposals:[{...proposal,mode:'ProtocolGovernor'}]});await mount(true);expect(button('Xếp hàng đề xuất (queue)')).toBeUndefined();expect(button('Thực thi đề xuất (execute)')).toBeUndefined();});
 it.each(['user_rejected','reverted','confirmed'] as const)('transaction UI respects %s outcome and refreshes only observed state',async phase=>{
   g.send.mockImplementation(async(_p:unknown,_s:unknown,update:(u:unknown)=>void)=>{update({phase:'awaiting_signature'});update({phase,hash});if(phase!=='confirmed')throw new Error(phase);return{status:'success'};});
   await mount();await click('Preview self-delegation');await click('Confirm Governance transaction');expect(g.send).toHaveBeenCalledTimes(1);

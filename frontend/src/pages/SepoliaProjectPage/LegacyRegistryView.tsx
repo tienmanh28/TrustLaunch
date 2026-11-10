@@ -11,6 +11,7 @@ import {SepoliaGateway} from '../../blockchain/gateway';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import {loadHistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 import {readableError} from '../../blockchain/transactions';
+import {Term} from '../../components/ui/Term';
 
 // Separate display-only tree: no wallet, transaction controls or reviewer panel.
 export function LegacyRegistryView({projectId}: {projectId?: string}) {
@@ -29,7 +30,7 @@ export function LegacyRegistryView({projectId}: {projectId?: string}) {
     void loadHistoricalSnapshot(config).then(snapshot => {
       if (!cancelled && !live) {
         setProjects(snapshot.projects.map(p => p.record).filter(p => !projectId || p.projectId.toLowerCase() === projectId.toLowerCase()));
-        setNotice(`Historical snapshot · block ${snapshot.throughBlock} · checking live`);
+        setNotice(`Bản lưu tại block ${snapshot.throughBlock} · đang kiểm tra dữ liệu mới`);
       }
     }).catch(() => {});
     void (async () => {
@@ -51,7 +52,7 @@ export function LegacyRegistryView({projectId}: {projectId?: string}) {
     {projectId ? <h1 className="text-xl font-bold">Dự án lịch sử · chỉ đọc</h1> : <h2 className="text-xl font-bold">Danh sách dự án lịch sử · chỉ đọc</h2>}
     <p className="section-eyebrow">Legacy Registry · Phase 2</p>
     <p className="break-all">{config?.registryAddress}</p><p role="status">{notice}</p>
-    <p>A/B/C: legacy Phase 2. Old D: HISTORICAL / SUPERSEDED TESTNET PROJECT. Current Phase 3 projects belong to the separate canonical live Registry.</p>
+    <p>A/B/C là dự án Phase 2 đời đầu. D cũ là dự án thử nghiệm đã được thay thế. Dự án Phase 3 hiện tại nằm ở một <Term termKey="registry"/> khác.</p>
     {!isPortfolioPublic() && <Link className="text-teal-700 underline" to="/sepolia/projects">REMEDIATED REGISTRY →</Link>}
     {projects.length === 0 ? loading ? <p role="status">Reading legacy projects…</p> : projectId ? <p>Không tìm thấy dự án trong Legacy Registry. Nếu live read không khả dụng, hãy thử lại sau.</p> : <RegistryEmptyState/> : <ul className="registry-card-grid">{projects.map(project => <li key={config ? projectIdentity(config, project.projectId) : project.projectId}>
       <RegistryProjectCard project={project} legacy historical={project.projectId.toLowerCase() === HISTORICAL_PROJECT_D} network={config?.chainId === 11155111 ? 'Sepolia' : undefined}/>

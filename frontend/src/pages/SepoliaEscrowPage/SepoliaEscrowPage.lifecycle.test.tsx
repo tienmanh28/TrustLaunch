@@ -186,7 +186,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.readEvents).not.toHaveBeenCalled();
     await act(async () => { button('Load recent Sepolia events').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
     expect(view.gateway.readEvents).toHaveBeenCalledTimes(1);
-    expect(document.body.textContent).toContain('Recent events may be partial');
+    expect(document.body.textContent).toContain('có thể chưa đủ. Lịch sử chỉ tải khi bạn yêu cầu.');
   });
 
   it('updates Reviewer/Creator account metrics on accountsChanged without a full project read', async () => {
@@ -268,7 +268,7 @@ describe('Sepolia project escrow lifecycle', () => {
     view.gateway.read.mockRejectedValueOnce(new Error('RPC unavailable'));
     await click('Đọc lại từ chain');
     expect(value('Snapshot block')).toBe('11800190');
-    expect(document.body.textContent).toContain('Live Sepolia unavailable · cached read through block 11800190 · actions disabled');
+    expect(document.body.textContent).toContain('Tạm không đọc được Sepolia. Đang hiện dữ liệu đã lưu tới block 11800190; các thao tác tạm khóa.');
     expect(button('Thử lại')).toBeTruthy();
     expect(button('Finalize').hasAttribute('disabled')).toBe(true);
     view.setBlock(11800230n);
@@ -281,7 +281,7 @@ describe('Sepolia project escrow lifecycle', () => {
     view.setBlock(11800180n);
     await click('Đọc lại từ chain');
     expect(value('Snapshot block')).toBe('11800190');
-    expect(document.body.textContent).toContain('RPC trả block 11800180 cũ hơn snapshot 11800190');
+    expect(document.body.textContent).toContain('Dữ liệu nhận về (block 11800180) cũ hơn bản đang hiển thị (block 11800190)');
     expect(button('Finalize').hasAttribute('disabled')).toBe(true);
   });
 

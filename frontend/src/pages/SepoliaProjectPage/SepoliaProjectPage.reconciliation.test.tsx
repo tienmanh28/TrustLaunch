@@ -146,7 +146,7 @@ it('hides stale budget eligibility and fails closed when the shared escrow refre
   const read = (mocks.escrow as {read: ReturnType<typeof vi.fn>}).read;
   read.mockRejectedValueOnce(new Error('RPC unavailable'));
   await click('Đọc lại từ chain', true);
-  expect(text()).toContain('Live Sepolia unavailable');
+  expect(text()).toContain('Tạm không đọc được Sepolia');
   expect(document.querySelector('[aria-label="Project reviewer budget"]')).toBeNull();
   expect(button('Finalize').disabled).toBe(true);
   completed();

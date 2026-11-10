@@ -16,7 +16,7 @@ const text = () => document.body.textContent ?? '';
 
 it('renders the educational scope, both digests and two exact matches against real Sepolia records, with no wallet access', async () => {
   await act(async () => root.render(<HashLabPage/>));
-  expect(document.querySelector('h1')?.textContent).toBe('Phòng thí nghiệm hash làm cam kết');
+  expect(document.querySelector('h1')?.textContent).toBe('Hash Lab: dùng hash để “niêm phong” một nội dung');
   expect(text()).toContain('không cần ví');
   expect(text()).toContain('Các mô phỏng PoW/PoS chưa được xây');
   expect(text()).toContain('Keccak-256');
@@ -41,7 +41,7 @@ it('updates the digests as the text changes and shows the avalanche comparison o
   expect(text()).toContain('0xba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   const toggle = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('Đổi 1 bit'))!;
   await act(async () => toggle.click());
-  expect(text()).toMatch(/\d+\/256 bit đầu ra thay đổi/);
+  expect(text()).toMatch(/\d+\/256 bit của hash đã đổi/);
   expect(text()).toContain('`bc'); // 'a' (0x61) xor 1 = '`' (0x60)
   expect(request).not.toHaveBeenCalled();
 });

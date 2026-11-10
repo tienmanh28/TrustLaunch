@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getSource, sources } from "./sources";
 import { knowledge } from "./knowledge";
 import { Decimal } from "./decimal";
+import { Term } from "../../components/ui/Term";
 import {
   classificationLabels,
   scopeLabels,
@@ -75,7 +76,7 @@ export function SourceViewer({ ids }: { ids: string[] }) {
               <dd>{s.verifiedAt}</dd>
               {s.documentSha256 && (
                 <>
-                  <dt>SHA-256 của PDF đã đọc</dt>
+                  <dt><Term explain="Dấu vân tay số (hash) của file PDF: file bị sửa thì giá trị này đổi khác.">SHA-256</Term> của PDF đã đọc</dt>
                   <dd className="bi-hash">{s.documentSha256}</dd>
                 </>
               )}

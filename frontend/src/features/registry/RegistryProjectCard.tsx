@@ -93,5 +93,5 @@ export function RegistryProjectCard({project, legacy = false, historical = false
 }
 
 export function RegistryEmptyState() {
-  return <div className="registry-empty"><h3>No registry projects found.</h3><p>Existing projects will appear here when discovered from the current registry/indexer.</p></div>;
+  return <div className="registry-empty"><h3>Chưa có dự án nào.</h3><p>Dự án sẽ hiện ở đây khi hệ thống tìm thấy.</p></div>;
 }

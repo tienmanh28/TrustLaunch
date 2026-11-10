@@ -7,6 +7,7 @@ import {musdc} from '../../blockchain/reviewerModel';
 import {readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 import type {SelectedWalletProvider} from '../../blockchain/walletProvider';
+import {Term} from '../../components/ui/Term';
 
 type Wallet = {selected: SelectedWalletProvider; account: Address};
 type IssueRunner = (wallet: Wallet, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean) => Promise<unknown>;
@@ -67,7 +68,7 @@ export function CredentialPanel({config, client, projectId, escrow, creator, ref
         <div><dt className="text-slate-500">Số milestone</dt><dd>{c.milestoneCount}</dd></div>
         <div><dt className="text-slate-500">Cấp tại block</dt><dd>{c.issuedAtBlock.toString()}</dd></div>
       </dl>
-      <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">Credential chứng minh dự án đã đi hết vòng đời on-chain qua ReviewCoordinator; nó không chứng minh chất lượng. Hãy xem funding goal và số milestone để tự đánh giá quy mô.</p>
+      <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">Credential là huy hiệu <Term termKey="nft">NFT</Term>, xác nhận dự án đã đi hết các bước trên blockchain qua ReviewCoordinator. Nó không chứng minh chất lượng dự án. Hãy xem funding goal và số milestone để tự đánh giá quy mô.</p>
       <details className="mt-3 break-all text-xs"><summary className="tl-action tl-action--disclosure">Token · thông tin kỹ thuật</summary>
         <p>Token ID: {status.tokenId.toString()}</p>
         <p>Người nhận (Creator): {c.creator}</p>
@@ -106,7 +107,7 @@ export function CredentialPanel({config, client, projectId, escrow, creator, ref
   return <section aria-label="Credential hoàn tất dự án" className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
     <h2 className="text-lg font-semibold">Credential hoàn tất dự án</h2>
     <p className="mt-2 text-sm">Dự án đã Completed qua ReviewCoordinator. Credential chưa được mint.</p>
-    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Bất kỳ ví nào cũng có thể mint và trả phí gas; credential luôn được gửi tới Creator của dự án, không chuyển nhượng được.</p>
+    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Ai cũng có thể bấm <Term termKey="mint">mint</Term> và trả phí gas, nhưng huy hiệu luôn về ví Creator của dự án và không chuyển được cho người khác (<Term termKey="soulbound">soulbound</Term>).</p>
     <button className="tl-action tl-action--primary mt-3 min-h-11 rounded-lg bg-teal-700 px-4 text-white disabled:opacity-50" disabled={busy || unresolved} onClick={() => void start()}>Mint credential</button>
     {tx.phase !== 'idle' && phaseText[tx.phase] && <p role="status" className="mt-3 text-sm">{phaseText[tx.phase]}</p>}
     {tx.hash && <p className="mt-1 break-all text-xs">Giao dịch: {onSepolia

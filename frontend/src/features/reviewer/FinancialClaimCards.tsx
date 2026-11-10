@@ -4,6 +4,7 @@ import {budgetCloseReasons, budgetRefundReasons, financialLabels, type Financial
 import {sameAddress, type ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {musdc, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import {ReviewConfirmation} from './ReviewConfirmation';
+import {Term} from '../../components/ui/Term';
 const card = 'space-y-3 rounded-2xl border p-5 min-w-0';
 const button = 'min-h-11 w-full rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50';
 type Controls = {blocked: boolean; execute: (action: ReviewerAction) => Promise<void>};
@@ -32,7 +33,7 @@ export function ReviewerRewardCard({snapshot: s, ...controls}: Controls & {snaps
     <p>Tổng phần thưởng của ví trên các dự án. Khoản này tách biệt với tài sản bảo đảm.</p>
     <p className="break-words text-2xl font-semibold">{s?.rewardAvailable === undefined ? 'Chưa đọc được' : musdc(s.rewardAvailable)}</p>
     {s && <p>Số dư token ví (snapshot chain): {musdc(s.balance)}</p>}
-    <p>Reward chỉ được ghi nhận sau quyết định review hợp lệ thành công (approve hoặc reject). Reviewer timeout không nhận success reward.</p>
+    <p>Reviewer chỉ được thưởng (<Term termKey="reward">reward</Term>) khi kịp đưa ra quyết định hợp lệ (duyệt hoặc từ chối). Quá hạn (<Term termKey="timeout">timeout</Term>) thì không có thưởng.</p>
     {s && <ClaimControl {...controls} account={s.account} action={{kind:'claimRewards', amount:s.rewardAvailable ?? 0n}} reason={s.rewardAvailable === undefined ? 'Chưa đọc được reward.' : s.rewardAvailable === 0n ? 'Chưa có reviewer reward để nhận.' : ''}/>}
     <p className="text-sm">Credit hiện tại không cho biết tổng đã nhận trong quá khứ. Trạng thái claim và hash phiên này hiển thị ở giao dịch; chưa tải lịch sử payout đầy đủ.</p>
   </section>;

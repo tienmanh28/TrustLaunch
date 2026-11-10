@@ -2,7 +2,8 @@
 import React, {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {beforeEach, afterEach, expect, it} from 'vitest';
-import {ActionExplanation, AdvancedDetails, BeginnerGlossary, DataStateGuide, StepProgress, recoveryMessage} from './Guidance';
+import {ActionExplanation, AdvancedDetails, BeginnerGlossary, BeginnerTooltip, DataStateGuide, StepProgress, beginnerGlossary, recoveryMessage} from './Guidance';
+import {glossary} from '../../components/ui/glossary';
 import {reviewerActionGuide} from './reviewerGuidance';
 import {GuidedModeProvider, ModeToggle} from './GuidedMode';
 import type {ReviewerAction} from '../../blockchain/reviewerModel';
@@ -21,6 +22,14 @@ it('advanced disclosure preserves child state and money facts',async()=>{
 it('announces current progress semantically',async()=>{await act(async()=>root.render(<StepProgress current={2} total={5} label="Cột mốc"/>));expect(host.textContent).toContain('Bước 2 / 5');expect(host.querySelector('progress')!.value).toBe(2)});
 it.each(['loading','empty','error','stale'] as const)('distinguishes %s from empty success',async state=>{await act(async()=>root.render(<DataStateGuide state={state}/>));expect(host.querySelector('section')!.getAttribute('role')).toBe(state==='error'?'alert':'status');expect(host.textContent).toContain({loading:'Đang đọc',empty:'Hiện chưa',error:'Chưa đọc được',stale:'Dữ liệu trước'}[state]);if(state!=='empty')expect(host.textContent).not.toContain('Hiện chưa có dữ liệu phù hợp')});
 it('provides all 19 glossary definitions with accessible disclosure',async()=>{await act(async()=>root.render(<BeginnerGlossary/>));expect(host.querySelectorAll('.beginner-tooltip')).toHaveLength(19);expect(host.textContent).toContain('không lưu toàn bộ tệp');expect(host.textContent).toContain('CID không tự bảo đảm')});
+it('reads the beginner terms from the shared glossary without showing the newer terms',async()=>{
+ const original=['Approve','Escrow','Stake','Collateral','Reviewer','Evidence','Evidence hash','CID','IPFS','Slash','Timeout','Refundable','Milestone','Reward','Wallet','Network','Gas','Transaction hash','Smart contract'];
+ expect(Object.keys(beginnerGlossary)).toEqual(original);
+ for(const term of original)expect(beginnerGlossary[term as keyof typeof beginnerGlossary]).toBe(glossary.find(entry=>entry.term===term)!.explain);
+ await act(async()=>root.render(<><BeginnerGlossary/><BeginnerTooltip term="Stake"/></>));
+ expect([...host.querySelectorAll('.beginner-tooltip summary')].map(s=>s.textContent)).toEqual([...original,'Stake'].map(t=>`${t} · Giải thích`));
+ expect(host.textContent).not.toContain('Keccak-256');expect(host.textContent).not.toContain('quorum');
+});
 it.each([
  [{kind:'approve',amount:20_000_000n},'Không.','chưa nạp tiền'],
  [{kind:'stake',amount:10_000_000n},'Có.','10 mUSDC'],

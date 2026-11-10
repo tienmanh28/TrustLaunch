@@ -48,7 +48,7 @@ export function DemoJourneyPage() {
                 {index + 1}
               </span>
               <div>
-                <small>{step.actor}</small>
+                <small>{step.actor}{'call' in step && <> · <code className="journey-call">{step.call}</code></>}</small>
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>
                 <details>

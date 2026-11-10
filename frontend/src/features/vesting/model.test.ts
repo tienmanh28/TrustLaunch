@@ -20,7 +20,7 @@ describe('vesting metadata, arithmetic and public boundary', () => {
   });
   const s = {funded: true, allocation: 10n, released: 0n, vested: 3n, releasable: 3n, timestamp: 30n, start: 10n, cliff: 20n, end: 100n} as VestingSnapshot;
   it('labels before cliff, partial/full/claimed and expired-unfunded distinctly', () => {
-    expect(vestingState({...s, timestamp: 19n})).toMatch(/Trước cliff/);
+    expect(vestingState({...s, timestamp: 19n})).toMatch(/Chưa tới mốc cliff/);
     expect(vestingState(s)).toMatch(/một phần/); expect(vestingState({...s, timestamp: 100n})).toMatch(/vested toàn bộ/);
     expect(vestingState({...s, released: 10n, releasable: 0n})).toMatch(/claim toàn bộ/);
     expect(vestingState({...s, funded: false, timestamp: 100n})).toMatch(/hết cửa sổ/);

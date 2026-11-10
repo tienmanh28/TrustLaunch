@@ -4,6 +4,7 @@ import type {EvidenceContext} from '../../features/evidence/evidenceViewer';
 import {milestoneEscrowAbi} from '../../blockchain/abi';
 import {ContributorGuide} from '../../features/guided/ContributorGuide';
 import {BeginnerTooltip, DataStateGuide, recoveryMessage} from '../../features/guided/Guidance';
+import {Term} from '../../components/ui/Term';
 import {parseTokenAmount, tokenAmountError} from '../../blockchain/tokenAmount';
 import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {resourceLink} from '../../utils/resourceLink';
@@ -175,7 +176,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         const providerBeforeRead = gateway.selectedProvider();
         const next = await gateway.read(wallet.account);
         if (snapshotRef.current && next.blockNumber < snapshotRef.current.blockNumber) {
-          throw new Error(`RPC trả block ${next.blockNumber} cũ hơn snapshot ${snapshotRef.current.blockNumber}. Hãy thử lại.`);
+          throw new Error(`Dữ liệu nhận về (block ${next.blockNumber}) cũ hơn bản đang hiển thị (block ${snapshotRef.current.blockNumber}). Hãy thử lại.`);
         }
         const afterRead = await gateway.authorizedAccount();
         if (afterRead.account?.toLowerCase() !== wallet.account?.toLowerCase()
@@ -538,7 +539,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         {advanced && walletDiagnostic && <p className="mt-2 break-all text-xs text-slate-500">Provider: {walletDiagnostic.providerLabel} ({walletDiagnostic.providerSource}){walletDiagnostic.providerUuid ? ` · ${walletDiagnostic.providerUuid}` : ''} · {walletDiagnostic.candidateCount} candidate(s)</p>}
         <p hidden={!advanced} role="status" className="mt-2 text-xs text-slate-500">{loading
           ? 'Đang đồng bộ với Sepolia…'
-          : error && snapshot ? `Live Sepolia unavailable · cached read through block ${snapshot.blockNumber} · actions disabled`
+          : error && snapshot ? `Tạm không đọc được Sepolia. Đang hiện dữ liệu đã lưu tới block ${snapshot.blockNumber}; các thao tác tạm khóa.`
             : snapshotVerified && snapshot ? `Live from Sepolia · block ${snapshot.blockNumber}`
               : snapshot ? `Dữ liệu đã lưu · block ${snapshot.blockNumber} · đang xác minh` : 'Đang chờ snapshot từ chain'}</p>
         {accountReading && <p role="status" className="mt-2 text-xs text-slate-500">Đang kiểm tra account và chain của ví…</p>}
@@ -673,7 +674,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
           </Panel>
 
           <details open={advanced}><summary>Lịch sử on-chain · thông tin kỹ thuật</summary><Panel title="Lịch sử on-chain">
-            <p className="mb-3 text-xs text-amber-700">Recent events may be partial · RPC history loads only on request, in bounded block ranges.</p>
+            <p className="mb-3 text-xs text-amber-700">Danh sách sự kiện (<Term termKey="event"/>) có thể chưa đủ. Lịch sử chỉ tải khi bạn yêu cầu.</p>
             {!history && !historyLoading && !historyError && <Button variant="outline" disabled={!snapshotVerified} onClick={() => setHistoryRetry(v => v + 1)} className="tl-action tl-action--secondary">Load recent Sepolia events</Button>}
             {history?.snapshotBlock === snapshot.blockNumber && (
               <p className="mb-3 text-xs text-slate-500">Đã đọc block {history.fromBlock.toString()}–{history.toBlock.toString()}.</p>
@@ -722,7 +723,7 @@ function eventTitle(event: OnchainEvent): string {
     case 'ProjectActivated': return `Project activated · ${amount('fundedAmount')}`;
     case 'EvidenceSubmitted': return `Milestone ${String(event.args.milestoneId)} · evidence attempt ${String(event.args.attempt)}`;
     case 'MilestoneDecisionRecorded': return `Milestone ${String(event.args.milestoneId)} · ${event.args.approved ? 'approved' : 'rejected'}`;
-    case 'MilestoneFinalized': return `Milestone ${String(event.args.milestoneId)} finalized · ${amount('releaseCredit')}`;
+    case 'MilestoneFinalized': return `Milestone ${String(event.args.milestoneId)} đã chốt (finalized) · ${amount('releaseCredit')}`;
     case 'ProjectMadeRefundable': return `Project refundable · pool ${amount('refundPool')}`;
     case 'CreatorWithdrawal': return `Creator withdrew ${amount('amount')}`;
     case 'RefundClaimed': return `Refund claimed ${amount('amount')}`;

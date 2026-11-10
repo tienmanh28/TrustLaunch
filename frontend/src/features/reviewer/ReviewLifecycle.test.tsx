@@ -302,7 +302,7 @@ function setupNewAction(kind: typeof newCases[number][0]) {
 it.each(newCases)('unknown %s retains sender/context/hash, blocks duplicate, receipt-only recheck', async (kind,label) => {
  setupNewAction(kind); const sender=mocks.account; const {TransactionFlowError}=await import('../../blockchain/transactions');
  mocks.execute.mockImplementation(async(_p:unknown,_a:unknown,action:ReviewerAction,update:(u:TransactionUpdate)=>void)=>{expect(action.kind).toBe(kind);update({phase:'confirmation_unknown',hash});throw new TransactionFlowError('confirmation_unknown',new Error('timeout'),hash);});
- await mount(); await click(label); await act(async () => (document.querySelector('[role=dialog]')!.querySelectorAll('button').item(1) as HTMLButtonElement).click());
+ await mount(); await click(label); await act(async () => (document.querySelector('[role=dialog]')!.querySelectorAll('button:not(.term-trigger)').item(1) as HTMLButtonElement).click());
  expect(body()).toContain(hash);expect(body()).toContain(sender!);expect(body()).toContain('Chưa xác định được trạng thái xác nhận');expect(button(label).disabled).toBe(true);
  mocks.recheck.mockImplementation(async()=>{if(kind==='registerProject')s.project.exists=true;if(kind==='approveReviewBudget')s.coordinatorAllowance=20_000_000n;if(kind==='cancelProposal'||kind==='expireProposal'){s.proposal.open=false;s.project.openProposal=zeroHash;s.project.reserved=0n;s.project.available+=s.reward;}return {status:'success',blockNumber:100n};});
  await click('Kiểm tra lại giao dịch');expect(mocks.execute).toHaveBeenCalledTimes(1);expect(mocks.recheck).toHaveBeenCalledWith(hash);expect(body()).toContain('Confirmed');

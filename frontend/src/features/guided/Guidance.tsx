@@ -1,27 +1,15 @@
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useId, type ReactNode} from 'react';
 import {useGuidedMode} from './GuidedMode';
-export const beginnerGlossary = {
-  Approve: 'Cấp quyền cho một hợp đồng dùng tối đa số token bạn chọn. Đây chưa phải là chuyển tiền.',
-  Escrow: 'Hợp đồng giữ tiền đóng góp và giải ngân hoặc hoàn lại theo các điều kiện của dự án.',
-  Stake: 'Khoản bảo đảm của reviewer. Tổng stake gồm cả phần khả dụng, đang khóa và đang chờ rút.',
-  Collateral: 'Phần stake bị khóa cho nhiệm vụ đã nhận. Phần này không thể dùng cho nhiệm vụ khác hoặc rút ngay.',
-  Reviewer: 'Người đánh giá bằng chứng theo tiêu chí. Phase 3: Creator đề xuất, Reviewer nhận lời mời. Legacy: Creator chỉ định địa chỉ. Ví khác không bảo đảm danh tính độc lập.',
-  Evidence: 'Tài liệu hoặc dữ liệu chứng minh kết quả cột mốc. Hợp đồng lưu dấu vân tay và đường dẫn, không lưu toàn bộ tệp.',
-  'Evidence hash': 'Dấu vân tay của đúng byte bằng chứng. Nội dung thay đổi sẽ tạo dấu vân tay khác; hash không chứng minh chất lượng nội dung.',
-  CID: 'Định danh nội dung trên IPFS. CID không tự bảo đảm tệp luôn có thể tải được.',
-  IPFS: 'Mạng lưu trữ nội dung theo định danh. Cần giữ tệp được lưu và kiểm tra lại đúng byte.',
-  Slash: 'Phần bảo đảm bị phạt khi reviewer đã nhận nhưng không quyết định đúng hạn. Phase 3 phạt 10 mUSDC mỗi lần quá hạn được xử lý.',
-  Timeout: 'Xử lý nghĩa vụ quá hạn theo thời gian và trạng thái hợp đồng. Không tự xảy ra chỉ vì đồng hồ đã hết hạn.',
-  Refundable: 'Dự án đã cho phép hoàn tiền. Khoản thực nhận phụ thuộc đóng góp của bạn và quỹ hoàn còn lại.',
-  Milestone: 'Cột mốc có tiêu chí, phần vốn phân bổ và hạn nộp bằng chứng. Tiền chỉ được giải ngân theo quy tắc hợp đồng.',
-  Reward: 'Phần thưởng được ghi có sau quyết định review hợp lệ. Ghi có và nhận token về ví là hai thao tác riêng.',
-  Wallet: 'Ví xác nhận danh tính và ký giao dịch. Không cung cấp khóa bí mật hoặc cụm từ khôi phục cho TrustLaunch.',
-  Network: 'Mạng blockchain đang dùng. Các giao dịch thử nghiệm này phải dùng đúng mạng được hiển thị.',
-  Gas: 'Phí xử lý giao dịch của mạng, trả bằng token gốc của mạng. Phí này tách biệt số mUSDC của thao tác.',
-  'Transaction hash': 'Mã giao dịch để kiểm tra receipt và trạng thái. Có mã chưa có nghĩa giao dịch đã thành công.',
-  'Smart contract': 'Chương trình thực thi quy tắc trên blockchain. Một giao dịch đã xác nhận không có nút hoàn tác trong ứng dụng.',
-} as const;
+import {glossary, glossaryEntry, type GlossaryKey} from '../../components/ui/glossary';
+// Beginner panels show the original 19 terms in their original order; text comes from the shared glossary.
+const BEGINNER_KEYS = ['approve', 'escrow', 'stake', 'collateral', 'reviewer', 'evidence', 'evidence-hash', 'cid', 'ipfs', 'slash',
+  'timeout', 'refundable', 'milestone', 'reward', 'wallet', 'network', 'gas', 'transaction-hash', 'smart-contract'] as const satisfies readonly GlossaryKey[];
+type BeginnerTerm = Extract<(typeof glossary)[number], {key: (typeof BEGINNER_KEYS)[number]}>['term'];
+export const beginnerGlossary = Object.fromEntries(BEGINNER_KEYS.map(key => {
+  const entry = glossaryEntry(key);
+  return [entry.term, entry.explain];
+})) as Record<BeginnerTerm, string>;
 export function BeginnerTooltip({term}: {term: keyof typeof beginnerGlossary}) {
   const id = useId();
   return <details className="beginner-tooltip"><summary aria-controls={id} className="tl-action tl-action--disclosure">{term} · Giải thích</summary><p id={id}>{beginnerGlossary[term]}</p></details>;

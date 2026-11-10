@@ -1,10 +1,11 @@
-import {useMemo} from 'react';
+import {useMemo, type ReactNode} from 'react';
 import {Button} from '../../components/ui/Button';
 import {isPortfolioPublic} from '../../app/presentation';
 import {readVestingConfig} from './config';
 import {VestingGateway} from './gateway';
 import {formatVestingAmount, progressPercent, vestingState, vestingTime} from './model';
 import {useVesting} from './useVesting';
+import {Term} from '../../components/ui/Term';
 
 export function VestingPage() {
   const gateway = useMemo(() => {const config = readVestingConfig(); return config ? new VestingGateway(config) : undefined;}, []);
@@ -36,18 +37,18 @@ export function VestingDashboard({gateway}: {gateway: VestingGateway}) {
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900" aria-label="Vesting state">
         <h2 className="text-xl font-semibold">{s.name} ({s.symbol})</h2>
         <p className="break-all">Asset: {s.asset} · Decimals đã đọc: {s.decimals}</p>
-        <p className="break-all">Beneficiary bất biến: <strong>{s.beneficiary}</strong></p>
+        <p className="break-all"><Term termKey="beneficiary">Beneficiary</Term> bất biến: <strong>{s.beneficiary}</strong></p>
         <p>Funding: {s.funded ? 'Đã fund đúng allocation' : 'Chưa fund'} · {vestingState(s)}</p>
         <dl className="grid gap-3 sm:grid-cols-2">
-          {[['Total allocation', s.allocation], ['Vested', s.vested], ['Released', s.released], ['Releasable', s.releasable], ['Beneficiary balance', s.beneficiaryBalance]].map(([label, value]) =>
-            <div key={String(label)} className="min-w-0"><dt>{String(label)}</dt><dd className="break-all font-mono" data-testid={String(label).toLowerCase().replaceAll(' ', '-')}>{amount(value as bigint)}</dd></div>)}
+          {([['total-allocation', 'Tổng phân bổ', s.allocation], ['vested', <>Đã mở khóa (<Term termKey="vesting">vested</Term>)</>, s.vested], ['released', 'Đã nhận (released)', s.released], ['releasable', 'Có thể nhận (releasable)', s.releasable], ['beneficiary-balance', 'Số dư của beneficiary', s.beneficiaryBalance]] satisfies [string, ReactNode, bigint][]).map(([id, label, value]) =>
+            <div key={id} className="min-w-0"><dt>{label}</dt><dd className="break-all font-mono" data-testid={id}>{amount(value)}</dd></div>)}
         </dl>
         <div role="progressbar" aria-label="Vesting progress" aria-valuetext={`${progressPercent(s)}%`} className="h-3 overflow-hidden rounded bg-slate-200"><div className="h-full bg-teal-600" style={{width: `${progressPercent(s)}%`}}/></div>
         <p>Vesting progress: {progressPercent(s)}%</p>
-        <dl>{([['Start', s.start], ['Cliff', s.cliff], ['End', s.end]] as const).map(([label, t]) => <div key={label}><dt>{label}</dt><dd>{vestingTime(t)} · Unix {t.toString()}</dd></div>)}</dl>
+        <dl>{([['Start', s.start], ['Cliff', s.cliff], ['End', s.end]] as const).map(([label, t]) => <div key={label}><dt>{label === 'Cliff' ? <Term termKey="cliff">Cliff</Term> : label}</dt><dd>{vestingTime(t)} · Unix {t.toString()}</dd></div>)}</dl>
         <p className="break-all">Snapshot block {s.blockNumber.toString()} · {s.blockHash}</p>
       </section>
-      <p>Bất kỳ ví nào trên Anvil đều có thể trigger claim. Token luôn về beneficiary bất biến, không về người bấm nếu họ là người khác. Người gửi trả gas local.</p>
+      <p>Ai cũng bấm claim được trên Anvil, nhưng token luôn về đúng ví người thụ hưởng (beneficiary), không về người bấm nếu họ là người khác. Người bấm trả phí gas local.</p>
       <p>Claim không cần approve. Funding approval là thao tác riêng; dashboard này không fund hoặc cấp allowance.</p>
       <Button onClick={() => void state.prepare()} disabled={state.busy || !!state.reason}>Chuẩn bị claim</Button>
       {state.reason && <p>{state.reason}</p>}
