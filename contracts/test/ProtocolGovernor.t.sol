@@ -135,21 +135,33 @@ contract ProtocolGovernorTest is GovernanceTestBase {
     }
 
     function testConstructorRejectsMissingAssetAndEOA() public {
-        vm.expectRevert(ProtocolGovernor.InvalidVotingAsset.selector);
-        new ProtocolGovernor(IVotes(address(0)), 1, 20, 0, 4);
-        vm.expectRevert(ProtocolGovernor.InvalidVotingAsset.selector);
-        new ProtocolGovernor(IVotes(ALICE), 1, 20, 0, 4);
+        try new ProtocolGovernor(IVotes(address(0)), 1, 20, 0, 4) {
+            revert("governor accepted zero voting asset");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProtocolGovernor.InvalidVotingAsset.selector));
+        }
+        try new ProtocolGovernor(IVotes(ALICE), 1, 20, 0, 4) {
+            revert("governor accepted EOA voting asset");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProtocolGovernor.InvalidVotingAsset.selector));
+        }
     }
 
     function testConstructorRejectsTimestampAndLegacyClockFallback() public {
         address[] memory holders = new address[](0);
         uint256[] memory balances = new uint256[](0);
         TimestampVotesFixture timestampAsset = new TimestampVotesFixture(holders, balances);
-        vm.expectRevert(ProtocolGovernor.UnsupportedVotingClock.selector);
-        new ProtocolGovernor(IVotes(address(timestampAsset)), 1, 20, 0, 4);
+        try new ProtocolGovernor(IVotes(address(timestampAsset)), 1, 20, 0, 4) {
+            revert("governor accepted timestamp clock");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProtocolGovernor.UnsupportedVotingClock.selector));
+        }
         MissingClockVotesFixture legacy = new MissingClockVotesFixture();
-        vm.expectRevert(ProtocolGovernor.UnsupportedVotingClock.selector);
-        new ProtocolGovernor(IVotes(address(legacy)), 1, 20, 0, 4);
+        try new ProtocolGovernor(IVotes(address(legacy)), 1, 20, 0, 4) {
+            revert("governor accepted legacy clock fallback");
+        } catch (bytes memory reason) {
+            assertRevertReason(reason, abi.encodeWithSelector(ProtocolGovernor.UnsupportedVotingClock.selector));
+        }
     }
 
     function testConstructorRejectsZeroDelayPeriodAndInvalidQuorum() public {

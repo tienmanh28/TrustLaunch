@@ -31,6 +31,12 @@ abstract contract TestBase {
         require(value, "assertTrue failed");
     }
 
+    /// @dev Use with try/catch for constructor reverts. With forge 1.8.x, vm.expectRevert before `new` ends the
+    /// test function at the first expected revert, so any later statement in that test silently never runs.
+    function assertRevertReason(bytes memory reason, bytes memory expected) internal pure {
+        require(keccak256(reason) == keccak256(expected), "unexpected revert reason");
+    }
+
     function bound(uint256 value, uint256 minimum, uint256 maximum) internal pure returns (uint256) {
         require(minimum <= maximum, "invalid bounds");
         if (value >= minimum && value <= maximum) return value;
