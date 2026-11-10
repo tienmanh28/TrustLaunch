@@ -19,7 +19,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
 
 - **Live on Sepolia:** the Phase 5 run is [18 steps with public transaction hashes and contract addresses](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). Each one opens on Etherscan.
 - **Phase 6 credential:** non-transferable [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5); the first credential was [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
-- **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. Not yet on the public demo ([scope](docs/STATUS_REGISTER.md)).
+- **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. Merged to `main`; the Cloudflare deploy is pending the Owner's manual trigger, so the public demo does not show it yet ([scope](docs/STATUS_REGISTER.md)).
 - **Public demo:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) is release v1.0.0. It needs no wallet; see the [demo guide](DEMO_GUIDE.md).
 - **Tests (2026-11-10), all passing:**
   - 329 Solidity tests (unit, fuzz, invariant)

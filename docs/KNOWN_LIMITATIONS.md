@@ -7,6 +7,7 @@
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
 > 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
+> 6. **Tái tạo bytecode Phase 3 từ `main`:** từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -116,3 +117,19 @@ As stated in `README.md:97`, a MetaMask unsafe/malicious-site warning was report
 - Use a longer voting period (for example 100+ blocks, about 20+ minutes on Sepolia) when steps are signed manually, or
 - pre-stage and script the signing (prepared, reviewed transactions submitted back to back) if a tight window is required to keep the demo short.
 - In either case, budget for the reconciliation step between transactions, not only for wallet confirmation time.
+
+## 6. Reproducing Phase 3 bytecode from `main`
+
+**Status:** recorded 2026-11-10 when PR #8 was merged to `main` (merge commit `df53b298`). No source change and no on-chain impact.
+
+- PR #8 adds the vendored OpenZeppelin tree and `contracts/remappings.txt` (`@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/`), which Phase 5 and Phase 6 need. solc records remappings in each contract's metadata, so the metadata hash changes for **every** contract, including ones that do not import OpenZeppelin.
+- With the default build on `main`, CredentialNFT reproduces its Sepolia deploy input exactly (initcode keccak `0x37dade22…3e73`). The Phase 3 contracts ProjectRegistry (`0x2cfd0c58…3547`) and ReviewCoordinator (`0x7526bdd1…3555`) match the live runtime code **only in the executable part**. The two CBOR metadata hashes differ.
+- `contracts/src/MilestoneEscrow.sol`, `ProjectRegistry.sol`, `ReviewCoordinator.sol`, `ReviewerStaking.sol` and `foundry.toml` are unchanged by PR #8. Building them without remappings reproduces the live Phase 3 runtime byte for byte, immutables aside (checked 2026-11-10 against two public Sepolia RPCs):
+
+```bash
+# from a scratch copy of contracts/ (do not edit the working tree)
+rm remappings.txt
+FOUNDRY_AUTO_DETECT_REMAPPINGS=false forge build src/ProjectRegistry.sol src/ReviewCoordinator.sol src/ReviewerStaking.sol
+```
+
+The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) has already been stale on `main` since the Phase 3 contract change `a5e7f7c0`. That is unrelated to this item.
