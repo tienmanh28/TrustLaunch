@@ -1,6 +1,6 @@
 # Status register
 
-**Last updated:** 2026-11-09. This is the single place for the current label of every open, deferred, accepted or recently closed item. Older dated checkpoints in `docs/` keep their original wording as history. Where they disagree with this page, this page is current.
+**Last updated:** 2026-11-10. This is the single place for the current label of every open, deferred, accepted or recently closed item. Older dated checkpoints in `docs/` keep their original wording as history. Where they disagree with this page, this page is current.
 
 The short, reader-friendly summary is [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 
@@ -13,7 +13,7 @@ The short, reader-friendly summary is [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 | 3 — Reviewer staking and reviews | Done for the Owner-approved revised scope (Option B, "pass with documented deviation"). The original G1/G7 gates are out of portfolio scope, see below. [Closure](./PHASE3_CLOSURE_2026-11-02.vi.md) |
 | 4 — Challenges and reputation | Partial. One live scenario is complete; five are deferred by Owner decision, see below. |
 | 5 — Token vesting and limited governance | Sepolia sandbox accepted by the Owner on 2026-11-09 (17 verified transactions + 1 approved skip). [Public evidence](./PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md) |
-| 6 — Credentials, advanced UX, research lab | Planned, not started. [Roadmap](./ROADMAP.md) |
+| 6 — Credentials, advanced UX, research lab | Partly done. CredentialNFT (non-transferable ERC-721 / ERC-5192) deployed to Sepolia on 2026-11-10 at [`0xF4AC81A27e1112130D11d332b80D065742deC9a5`](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5) ([deploy tx](https://sepolia.etherscan.io/tx/0x297906ba55287eb4256f76b93cd5da36a33859591141679f13a1515bb6f767fa), block 12103401, finalized). First credential minted for project D2 to its creator `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce` ([mint tx](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6), block 12103562, finalized). No admin, no revocation; it proves a completed on-chain lifecycle, not project quality. The second Phase 6 piece (educational tools) is not started. [Roadmap](./ROADMAP.md) |
 
 ## Out of portfolio scope or deferred
 
