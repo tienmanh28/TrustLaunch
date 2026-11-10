@@ -6,6 +6,7 @@ import {GovernanceGateway} from './gateway';
 import {useGovernance} from './useGovernance';
 import {equal,remaining,tokenAmount,type Proposal} from './model';
 import {getAddress,type Address} from 'viem';
+import {Term} from '../../components/ui/Term';
 
 const labels:Record<string,string>={awaiting_signature:'Đang chờ wallet confirmation',pending:'Transaction pending',confirmed:'Receipt/event/canonical state verified',
   reverted:'Receipt reverted; chưa thành công',user_rejected:'Wallet rejected transaction',confirmation_unknown:'Receipt/state chưa rõ; không gửi lại',submission_unknown:'Kết quả gửi chưa rõ; không gửi lại',preparation_failed:'Preflight failed; chưa gửi',simulation_failed:'Simulation failed; chưa gửi',wrong_network:'Wrong chain'};
@@ -34,16 +35,16 @@ export function GovernanceDashboard({gateway,routeGovernor,proposalId}:{gateway:
       <p>{p.mode==='ProtocolGovernor'?'Voting-only · không thực thi':'Timelock-enabled'}</p><p data-testid={`state-${p.id}`}>State: {p.state}</p>
       <p>Snapshot block {p.snapshot.toString()} · Deadline block {p.deadline.toString()}</p>
       <p>For {amount(p.votes[1])} · Against {amount(p.votes[0])} · Abstain {amount(p.votes[2])}</p>
-      <p>Quorum: {p.quorum===null?'Snapshot chưa thuộc quá khứ':`${amount(p.quorum)} · ${p.votes[1]+p.votes[2]>=p.quorum?'reached':'not reached'}`}</p>
+      <p><Term termKey="quorum">Quorum</Term>: {p.quorum===null?<>Chưa tới thời điểm chốt số phiếu (<Term termKey="vote-snapshot">snapshot</Term>)</>:`${amount(p.quorum)} · ${p.votes[1]+p.votes[2]>=p.quorum?'đã đạt':'chưa đạt'}`}</p>
       {details&&<><p className="break-all">Target: {p.targets.join(', ')}</p><p>Function: {p.size!==null?'setDisplayPageSize(uint256)':'Unsupported payload · read-only UI'}</p>
         <p>displayPageSize: {s!.pageSize.toString()} → {p.size?.toString()??'unsupported'} · {p.state==='Executed'?'canonical Executed':'chưa xác minh thực thi'}</p>
         <p>Snapshot voting power: {p.snapshotPower===null?'not available yet':amount(p.snapshotPower)} · {p.hasVoted?'Already voted':'Not voted'}</p></>}
-      {p.mode==='TimelockedProtocolGovernor'&&<><p className="break-all">Operation ID: {p.operationId}</p><p>Minimum delay {s!.minDelay.toString()} seconds · ETA {p.eta.toString()} · còn {remaining(p,s!.block)} seconds tại chain block</p>
+      {p.mode==='TimelockedProtocolGovernor'&&<><p className="break-all">Operation ID: {p.operationId}</p><p>Thời gian chờ <Term termKey="timelock">timelock</Term>: {s!.minDelay.toString()} giây · dự kiến thực thi lúc (ETA) {p.eta.toString()} · còn {remaining(p,s!.block)} giây tại chain block</p>
         <p>Ready: {String(p.ready)} · Done: {String(p.done)}. Browser time không quyết định eligibility.</p></>}
       {details&&<div className="flex flex-wrap gap-2">
         {([['Against',0],['For',1],['Abstain',2]] as const).map(([name,support])=><Button key={name} disabled={disabled||p.size===null||p.state!=='Active'||p.hasVoted||!p.snapshotPower} onClick={()=>proposalAction(p,'vote',support)}>Vote {name}</Button>)}
-        {p.mode==='TimelockedProtocolGovernor'&&<><Button disabled={disabled||p.state!=='Succeeded'||p.size===null} onClick={()=>proposalAction(p,'queue')}>Queue proposal</Button>
-          <Button disabled={disabled||p.state!=='Queued'||!p.ready||p.done||p.size===null} onClick={()=>proposalAction(p,'execute')}>Execute proposal</Button></>}
+        {p.mode==='TimelockedProtocolGovernor'&&<><Button disabled={disabled||p.state!=='Succeeded'||p.size===null} onClick={()=>proposalAction(p,'queue')}>Xếp hàng đề xuất (queue)</Button>
+          <Button disabled={disabled||p.state!=='Queued'||!p.ready||p.done||p.size===null} onClick={()=>proposalAction(p,'execute')}>Thực thi đề xuất (execute)</Button></>}
       </div>}
     </article>;
   }
@@ -62,7 +63,7 @@ export function GovernanceDashboard({gateway,routeGovernor,proposalId}:{gateway:
       <p>Chain snapshot block {s.block.number.toString()} · API as-of {s.apiBlock.toString()} · chưa là finalized acceptance.</p>
       <p data-testid="config-value">Current sandbox displayPageSize: {s.pageSize.toString()}</p>
       <p>Indexed proposals loaded: {s.proposals.length} · Active {s.proposals.filter(p=>p.state==='Active').length} · Queued {s.proposals.filter(p=>p.state==='Queued').length} · Executed {s.proposals.filter(p=>p.state==='Executed').length}</p>
-      <section aria-label="Voting power" className="space-y-2 rounded-xl border p-4"><h2>Voting power & delegation</h2>
+      <section aria-label="Voting power" className="space-y-2 rounded-xl border p-4"><h2>Quyền biểu quyết (voting power) & ủy quyền (<Term termKey="delegate">delegate</Term>)</h2>
         <p>Token balance: {amount(s.balance)}</p><p>Current delegated voting power: {amount(s.power)}</p><p className="break-all">Delegate: {s.delegate}</p>
         <p>Balance không tự thành voting power. Vote eligibility dùng delegated power tại proposal snapshot. Threshold past votes: {amount(s.thresholdPower)} / {amount(s.threshold)}</p>
         <label>Delegate address<input aria-label="Delegate address" disabled={state.busy||!!state.journal} value={delegate} onChange={e=>{state.clearPreview();setDelegate(e.target.value);}}/></label>
