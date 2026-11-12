@@ -4,7 +4,7 @@ import {Navigate, type RouteObject} from 'react-router-dom';
 const EvidencePage = lazy(() => import('../pages/EvidencePage/EvidencePage').then(module => ({default: module.EvidencePage})));
 
 const ResearchPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchPage })));
-const HashLabPage = lazy(() => import('../features/lab/HashLabPage').then(module => ({ default: module.HashLabPage })));
+const LabPage = lazy(() => import('../features/lab/LabPage').then(module => ({ default: module.LabPage })));
 const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchDetailPage })));
 
 // The entry route starts in the initial module graph, avoiding a second cold-load waterfall.
@@ -44,7 +44,7 @@ const localGovernanceRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
 export const presentationRoutes: RouteObject[] = [
       { index: true, element: withPageLoader(<HomePage />) },
       { path: 'research', element: withPageLoader(<ResearchPage />) },
-      { path: 'lab', element: withPageLoader(<HashLabPage />) },
+      { path: 'lab', element: withPageLoader(<LabPage />) },
       { path: 'research/:caseId', element: withPageLoader(<ResearchDetailPage />) },
       { path: 'explore', element: withPageLoader(<ExplorePage />) },
       { path: 'projects/:projectId', element: withPageLoader(<ProjectDetailPage />) },

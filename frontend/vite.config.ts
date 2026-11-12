@@ -23,6 +23,8 @@ export default defineConfig(({mode, command}) => {
     define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation),
       'import.meta.env.VITE_GOVERNANCE_API_AVAILABLE': JSON.stringify(governanceApiTarget ? '1' : '0')},
     build: {outDir: target.outDir},
+    // Merkle computation runs in a module Worker; its dependency graph may split into chunks.
+    worker: {format: 'es'},
     resolve: {
       alias: {
         '@presentation/routes': resolve(import.meta.dirname, target.presentation === 'portfolio-public' ? 'src/app/portfolioRoutes.tsx' : 'src/app/fullRoutes.tsx'),

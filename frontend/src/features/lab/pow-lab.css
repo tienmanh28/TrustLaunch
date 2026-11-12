@@ -1,0 +1,31 @@
+.pow-lab { max-width:1180px; }
+.pow-lab :is(p,dd,code) { overflow-wrap:anywhere; }
+.pow-lab .pow-help { display:block; margin-bottom:0; font-weight:400; }
+.pow-lab .pow-presets { margin-bottom:20px; }
+.pow-lab .pow-presets p,.pow-lab .pow-learning p { color:var(--sig-muted); font-size:12px; line-height:1.9; }
+.pow-lab .pow-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:center; }
+.pow-lab .pow-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+.pow-lab .pow-workspace > section { min-width:0; }
+.pow-lab .pow-data-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:18px; }
+.pow-lab .pow-data-grid > div { padding:14px; border:1px solid var(--sig-line); border-radius:11px; min-width:0; }
+.pow-lab dt { font-size:11px; font-weight:650; margin-bottom:8px; }
+.pow-lab dd { font:12px/1.9 var(--font-mono,monospace); }
+.pow-lab details { margin-top:18px; min-width:0; }
+.pow-lab summary { min-height:32px; cursor:pointer; font-size:12px; font-weight:650; }
+.pow-lab pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-all; max-height:240px; overflow:auto; padding:14px; border:1px solid var(--sig-line); border-radius:10px; background:var(--sig-soft); color:var(--sig-ink); font:11px/1.9 var(--font-mono,monospace); }
+.pow-lab :is(button,summary,select):focus-visible { outline:2px solid var(--tl-accent); outline-offset:3px; }
+.pow-lab .pow-state { margin-top:20px; }
+.pow-lab .pow-neutral { border-color:var(--sig-line); background:var(--sig-soft); color:var(--sig-ink); }
+.pow-lab .pow-progress-label { display:block; font-size:12px; margin-top:20px; }
+.pow-lab progress { display:block; width:100%; height:14px; accent-color:var(--tl-accent); margin-top:12px; }
+.pow-lab .pow-tamper { margin-top:20px; }
+.pow-lab .pow-tamper .sig-fields { margin-top:16px; }
+.pow-lab .pow-learning { margin-top:32px; }
+.pow-lab .pow-learning > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.pow-lab .pow-learning article { padding:20px; border:1px solid var(--sig-line); border-radius:13px; background:var(--sig-surface); min-width:0; }
+.pow-lab .pow-learning h3 { margin-top:0; }
+.pow-lab .pow-learning aside { margin-top:16px; }
+.pow-lab .pow-learning a { display:inline-block; color:var(--tl-accent-hover); text-decoration:underline; min-height:36px; margin-top:12px; font-size:12px; }
+.pow-lab .sig-state > code { display:block; font:11px/1.8 var(--font-mono,monospace); overflow-wrap:anywhere; }
+@media(max-width:1100px) { .pow-lab .pow-workspace { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:640px) { .pow-lab .pow-data-grid,.pow-lab .pow-learning > div { grid-template-columns:minmax(0,1fr); } }

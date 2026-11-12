@@ -2,6 +2,8 @@
 
 **Ngày:** 10/11/2026. **Trạng thái:** v1 đã được triển khai và test trên nhánh `feature/phase6-credential-nft` (commit `1ca09d1c`; vendor ERC721 ở `f357b9aa`). **Chưa deploy, chưa ký giao dịch.** Tài liệu này mô tả đúng code đã viết; các điểm khác với bản nháp ban đầu nằm ở §13.
 
+> Dòng trạng thái trên là snapshot thiết kế ngày 10/11, trước khi deploy. Trạng thái hiện hành: contract đã deploy/mint D2 theo hồ sơ finalized trong status register; dashboard badge và coverage mới ở `feature/phase6-labs`. Xem [gói nghiệm thu cuối 13/11](./phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md). Không có giao dịch Sepolia mới trong nhiệm vụ Final Completion.
+
 Owner đã chốt các quyết định sau (10/11/2026):
 
 | # | Quyết định |
@@ -235,6 +237,18 @@ Câu hỏi mở trước đây về reviewer đã được Owner chốt (quyết
 Mỗi bước là một commit nhỏ, có test riêng, và review độc lập được. Thứ tự: đọc trước khi viết; viết test trước khi có thể.
 
 **Tiến độ (10/11/2026):** bước 1 xong (`f357b9aa`), bước 2 và 3 xong (`1ca09d1c`; 24 test, 9 đột biến đều bị bắt), các bước 4-6 chưa làm. Chưa push.
+
+**Tiến độ (13/11/2026, nhánh `feature/phase6-labs`, chưa merge):**
+
+- Bước 4 (fixture Anvil `setup-credential-anvil.ts`) đã có trên `main`. Ngày 13/11 bổ sung biên gas 25% vì Anvil 1.8.4 ước lượng thiếu gas cho `proposeReview`.
+- Bước 5:
+  - Panel trên trang dự án (badge, Mint) đã có từ `f3dc05cb`. Commit `aa251f48` bổ sung trạng thái "Không đủ điều kiện" kèm lý do, và trỏ tới block hoàn tất lấy từ event trong "Lịch sử tài chính dự án" trên cùng trang. Không quét event riêng, vì RPC công khai giới hạn 2.000 block mỗi lần.
+  - Badge dashboard cho creator (`CreatorCredentialBadge`) đã triển khai: chỉ đọc, ghim theo block của portfolio và theo creator trong Registry.
+  - Test Vitest cho model, component và dashboard ở commit `443edbcc`, cùng một suite Playwright (`playwright.credential.config.ts`) trên fixture Anvil. Commit `4971d1b1` bổ sung 5 regression cases về đổi nguồn credential và đưa browser suite vào CI.
+- Bước 6: deploy và mint D2 đã thực hiện ngày 10/11 theo hồ sơ `FINALIZED_VERIFIED`.
+- **Giới hạn giữ nguyên:**
+  - Giao diện credential chỉ bật ở **development build** có `VITE_CREDENTIAL_NFT_ADDRESS`. Không build production nào gắn địa chỉ Sepolia; đây là quyết định chờ Owner.
+  - Badge cho Portfolio Public vẫn "để sau".
 
 1. **Vendor và kiểm hash đã ghim.** Thêm 4 file OpenZeppelin và cập nhật `SOURCE.json`. Thêm `scripts/verify_vendor_pins.py` cùng `scripts/tests/test_vendor_pins.py` (Python stdlib, cùng kiểu với job `evidence-tools` trong CI). Script tính lại SHA-256 của mọi file trong `filesSHA256`, báo lỗi khi thiếu, thừa hoặc lệch hash, và kiểm cây import của mọi file vendor đều nằm trong bộ đã vendor. Thêm bước chạy script vào job `evidence-tools`. Kiểm tra: `forge build` vẫn sạch, và 307 test hiện có không đổi.
 2. **`contracts/src/CredentialNFT.sol`.** Constructor nhận Registry immutable; có `issue`, các view, ERC-5192 và khóa chuyển nhượng như §4. Không có hàm admin. Đi kèm `contracts/src/interfaces/IERC5192.sol` (tự viết, rất nhỏ).

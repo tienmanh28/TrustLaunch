@@ -74,13 +74,39 @@ it('eligible: a failed connect shows an error and never opens the confirmation',
   expect(issue).not.toHaveBeenCalled();
 });
 
-it.each<[string, CredentialStatus]>([
-  ['ineligible (Funding/Active/Refundable or non-Coordinator reviewer)', {kind: 'ineligible', blockNumber: 1n}],
-  ['unbound (address is not a CredentialNFT for this Registry/Coordinator)', {kind: 'unbound'}],
-])('%s: renders nothing', async (_label, value) => {
-  await render({read: vi.fn().mockResolvedValue(value)});
+it('unbound (address is not a CredentialNFT for this Registry/Coordinator): renders nothing', async () => {
+  await render({read: vi.fn().mockResolvedValue({kind: 'unbound'} satisfies CredentialStatus)});
   expect(document.getElementById('root')!.innerHTML).toBe('');
 });
+
+it.each<[string, CredentialStatus, string]>([
+  ['Funding', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 0}, 'Funding · đang huy động'],
+  ['Active', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 1}, 'Active · đang thực hiện milestone'],
+  ['Refundable', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 2}, 'không bao giờ đủ điều kiện'],
+  ['non-Coordinator reviewer', {kind: 'ineligible', blockNumber: 1n, reason: 'reviewer-not-coordinator', projectState: 3}, 'không phải ReviewCoordinator'],
+])('ineligible (%s): states "Không đủ điều kiện" with the reason (spec §12 step 5); no Mint, no badge', async (_label, value, reason) => {
+  await render({read: vi.fn().mockResolvedValue(value)});
+  const note = document.querySelector('[data-testid="credential-ineligible"]')!;
+  expect(note.textContent).toContain('Không đủ điều kiện.');
+  expect(note.textContent).toContain(reason);
+  expect(button('Mint credential')).toBeUndefined();
+  expect(text()).not.toContain('Credential Issued');
+});
+
+it('reads with the Registry creator so an issued snapshot for anyone else is never shown', async () => {
+  const read = vi.fn().mockResolvedValue(issued);
+  await render({read});
+  expect(read).toHaveBeenCalledWith(client, config, PROJECT, ESCROW, {creator: CREATOR});
+});
+
+it.each<[string, CredentialStatus]>([['issued', issued], ['eligible', eligible]])(
+  '%s: points to the event-derived completion block and labels issuedAtBlock as an upper bound', async (_label, value) => {
+    await render({read: vi.fn().mockResolvedValue(value)});
+    const note = document.querySelector('[data-testid="credential-completion-note"]')!;
+    expect(note.textContent).toContain('MilestoneFinalized');
+    expect(note.textContent).toContain('chậm nhất');
+    expect(note.querySelector('a')?.getAttribute('href')).toBe('#project-history');
+  });
 
 it('not configured (no deployment): renders nothing and never reads the chain', async () => {
   const read = vi.fn();

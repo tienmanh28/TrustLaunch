@@ -8,7 +8,7 @@ import {foundry} from 'viem/chains';
 import {buildRegistryCreateInput, projectIdFor, projectRegistryAbi} from '../src/blockchain/registry';
 
 const rpc = process.env.ANVIL_RPC_URL || 'http://127.0.0.1:18549';
-const client = createPublicClient({chain: foundry, cacheTime: 0, transport: http(rpc)});
+const client = createPublicClient({chain: foundry, cacheTime: 0, pollingInterval: 100, transport: http(rpc)}); // automining Anvil: poll receipts fast
 const wallet = createWalletClient({chain: foundry, transport: http(rpc)});
 const testClient = createTestClient({chain: foundry, mode: 'anvil', transport: http(rpc)});
 assert.equal(await client.getChainId(), 31337);
@@ -29,8 +29,14 @@ async function deploy(name: string, args: unknown[]) {
   deploymentBlocks.set(r.contractAddress, r.blockNumber);
   return r.contractAddress;
 }
+// Anvil 1.8.4's eth_estimateGas can return less than some calls need (observed 2026-11-13: ReviewCoordinator.proposeReview
+// ran out of gas at exactly the estimate). Local fixture only: send with 25% headroom over the node's own estimate.
+async function withHeadroom(request: {account: Address; address: Address; abi: Abi; functionName: string; args: readonly unknown[]}) {
+  const gas = await client.estimateContractGas(request as never);
+  return receipt(await wallet.writeContract({...request, gas: gas * 5n / 4n} as never));
+}
 async function write(account: Address, address: Address, name: string, fn: string, args: unknown[] = []) {
-  return receipt(await wallet.writeContract({account, address, abi: artifact(name).abi, functionName: fn, args} as never));
+  return withHeadroom({account, address, abi: artifact(name).abi, functionName: fn, args});
 }
 async function read<T>(address: Address, name: string, fn: string, args: unknown[] = []) {
   return client.readContract({address, abi: artifact(name).abi, functionName: fn, args} as never) as Promise<T>;
@@ -58,7 +64,7 @@ async function createProject(slug: string) {
     milestones: [{allocation: ALLOCATION, submissionDeadline: timestamp + 864_000n}, {allocation: ALLOCATION, submissionDeadline: timestamp + 1_728_000n}]},
   {version: 1, title: slug, description: 'Local CredentialNFT fixture', milestones: [{criteria: 'First deliverable'}, {criteria: 'Second deliverable'}]},
   'https://example.test/credential.json', timestamp);
-  await receipt(await wallet.writeContract({account: creator, address: registry, abi: projectRegistryAbi, functionName: 'createProject', args: [input]}));
+  await withHeadroom({account: creator, address: registry, abi: projectRegistryAbi as Abi, functionName: 'createProject', args: [input]});
   const projectId = projectIdFor(creator, slug);
   const {escrow} = await client.readContract({address: registry, abi: projectRegistryAbi, functionName: 'getProject', args: [projectId]});
   await write(creator, coordinator, 'ReviewCoordinator', 'registerProject', [projectId]);

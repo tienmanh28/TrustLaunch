@@ -44,18 +44,20 @@ it('ABI follows CredentialNFT.sol: every custom error and the issue/view signatu
   expect(tuple && 'outputs' in tuple && tuple.outputs[0].type).toBe('tuple');
 });
 
-type Chain = {code?: string; registry?: Address; coordinator?: Address; issued?: boolean; state?: number; reviewer?: Address; credentialEscrow?: Address};
+type Chain = {code?: string; registry?: Address; coordinator?: Address; issued?: boolean; state?: number; reviewer?: Address; credentialEscrow?: Address;
+  credentialCreator?: Address; blocks?: (bigint | undefined)[]; latestCalls?: {count: number}};
 function fakeClient(chain: Chain): CredentialReadClient {
   return {
-    getBlockNumber: async () => 38n,
-    getCode: async () => (chain.code ?? '0x6080') as `0x${string}`,
-    readContract: (async ({address, functionName}: {address: Address; functionName: string}) => {
+    getBlockNumber: async () => {if (chain.latestCalls) chain.latestCalls.count++; return 38n;},
+    getCode: (async ({blockNumber}: {blockNumber?: bigint}) => {chain.blocks?.push(blockNumber); return (chain.code ?? '0x6080') as `0x${string}`;}) as unknown as CredentialReadClient['getCode'],
+    readContract: (async ({address, functionName, blockNumber}: {address: Address; functionName: string; blockNumber?: bigint}) => {
+      chain.blocks?.push(blockNumber);
       if (address === NFT) switch (functionName) {
         case 'registry': return chain.registry ?? REGISTRY;
         case 'coordinator': return chain.coordinator ?? COORDINATOR;
         case 'isIssued': return chain.issued ?? false;
         case 'tokenIdFor': return 99n;
-        case 'credentialOf': return {projectId: PROJECT, escrow: chain.credentialEscrow ?? ESCROW, creator: CREATOR, fundingGoal: 100_000_000n, milestoneCount: 2, issuedAtBlock: 38n};
+        case 'credentialOf': return {projectId: PROJECT, escrow: chain.credentialEscrow ?? ESCROW, creator: chain.credentialCreator ?? CREATOR, fundingGoal: 100_000_000n, milestoneCount: 2, issuedAtBlock: 38n};
       }
       if (address === ESCROW) switch (functionName) {
         case 'projectState': return chain.state ?? 3;
@@ -74,15 +76,35 @@ describe('readCredentialStatus', () => {
   });
   it('eligible only when Completed and reviewed by the configured Coordinator', async () => {
     expect(await status({state: 3})).toEqual({kind: 'eligible', tokenId: 99n, blockNumber: 38n});
-    expect(await status({state: 3, reviewer: CREATOR})).toEqual({kind: 'ineligible', blockNumber: 38n});
+    expect(await status({state: 3, reviewer: CREATOR})).toEqual({kind: 'ineligible', blockNumber: 38n, reason: 'reviewer-not-coordinator', projectState: 3});
   });
   it.each([[0, 'Funding'], [1, 'Active'], [2, 'Refundable']])('state %i (%s) is ineligible', async state => {
-    expect(await status({state})).toEqual({kind: 'ineligible', blockNumber: 38n});
+    expect(await status({state})).toEqual({kind: 'ineligible', blockNumber: 38n, reason: 'not-completed', projectState: state});
+  });
+  it('a non-Completed state is reported before the reviewer check (issue() reverts on either)', async () => {
+    expect(await status({state: 1, reviewer: CREATOR})).toEqual({kind: 'ineligible', blockNumber: 38n, reason: 'not-completed', projectState: 1});
   });
   it('unbound when the address has no code, points at another Registry/Coordinator, or the snapshot is for another escrow', async () => {
     expect(await status({code: '0x'})).toEqual({kind: 'unbound'});
     expect(await status({registry: CREATOR})).toEqual({kind: 'unbound'});
     expect(await status({coordinator: CREATOR})).toEqual({kind: 'unbound'});
     expect(await status({issued: true, credentialEscrow: CREATOR})).toEqual({kind: 'unbound'});
+  });
+});
+
+describe('readCredentialStatus options (dashboard snapshot and creator binding)', () => {
+  it('pins every read to the caller block and never asks for the latest block', async () => {
+    const chain: Chain = {issued: true, blocks: [], latestCalls: {count: 0}};
+    expect(await readCredentialStatus(fakeClient(chain), config, PROJECT, ESCROW, {blockNumber: 7n})).toMatchObject({kind: 'issued', blockNumber: 7n});
+    expect(chain.latestCalls!.count).toBe(0);
+    expect(chain.blocks!.length).toBeGreaterThan(0);
+    expect(chain.blocks!.every(block => block === 7n)).toBe(true);
+    const eligible: Chain = {state: 3, blocks: [], latestCalls: {count: 0}};
+    expect(await readCredentialStatus(fakeClient(eligible), config, PROJECT, ESCROW, {blockNumber: 9n})).toEqual({kind: 'eligible', tokenId: 99n, blockNumber: 9n});
+    expect(eligible.blocks!.every(block => block === 9n)).toBe(true);
+  });
+  it('accepts an issued snapshot only for the expected creator (case-insensitive) and treats another creator as unbound', async () => {
+    expect(await readCredentialStatus(fakeClient({issued: true}), config, PROJECT, ESCROW, {creator: CREATOR.toLowerCase() as Address})).toMatchObject({kind: 'issued'});
+    expect(await readCredentialStatus(fakeClient({issued: true, credentialCreator: ESCROW}), config, PROJECT, ESCROW, {creator: CREATOR})).toEqual({kind: 'unbound'});
   });
 });

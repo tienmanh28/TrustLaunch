@@ -1,0 +1,57 @@
+ M DEMO_GUIDE.md
+ M PROJECT_STATUS.md
+ M README.vi.md
+ M docs/README.md
+ M docs/ROADMAP.md
+ M docs/STATUS_REGISTER.md
+ M frontend/playwright.portfolio.config.ts
+ M frontend/src/app/fullRoutes.tsx
+ M frontend/src/app/portfolioRoutes.tsx
+ M frontend/vite.config.ts
+?? docs/PHASE6_ACCEPTANCE_MATRIX.vi.md
+?? docs/PHASE6_SIG02_REPORT_2026-11-12.vi.md
+?? docs/STATUS_RECONCILIATION_2026-11-12.vi.md
+?? docs/evidence/phase6-signature-ui-2026-11-12/before.diff
+?? docs/evidence/phase6-signature-ui-2026-11-12/before.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/browser-environment.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/browser-full.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/browser-full.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/browser-public.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/browser.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/build-full.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/build-public.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/diff-check.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/full-browser.config.mts
+?? docs/evidence/phase6-signature-ui-2026-11-12/full-runtime.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/git-status-after.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/integrity-after.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/lab-tests-before.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/lab-tests.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/preflight.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/public-assets.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/public-runtime.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/signature-public-1440.png
+?? docs/evidence/phase6-signature-ui-2026-11-12/signature-public-390.png
+?? docs/evidence/phase6-signature-ui-2026-11-12/source-and-artifact-sha256.json
+?? docs/evidence/phase6-signature-ui-2026-11-12/typecheck-before.txt
+?? docs/evidence/phase6-signature-ui-2026-11-12/typecheck.txt
+?? frontend/browser/merkle-lab.browser.ts
+?? frontend/browser/signature-lab.browser.ts
+?? frontend/src/features/lab/LabPage.tsx
+?? frontend/src/features/lab/MerkleLabPage.test.tsx
+?? frontend/src/features/lab/MerkleLabPage.tsx
+?? frontend/src/features/lab/SignatureLabPage.test.tsx
+?? frontend/src/features/lab/SignatureLabPage.tsx
+?? frontend/src/features/lab/merkle-lab.css
+?? frontend/src/features/lab/merkleLab.test.ts
+?? frontend/src/features/lab/merkleLab.ts
+?? frontend/src/features/lab/merkleLab.worker.ts
+?? frontend/src/features/lab/merkleLabUi.test.ts
+?? frontend/src/features/lab/merkleLabUi.ts
+?? frontend/src/features/lab/signature-lab.css
+?? frontend/src/features/lab/signatureFixtures.ts
+?? frontend/src/features/lab/signatureLab.test.ts
+?? frontend/src/features/lab/signatureLab.ts
+?? frontend/src/features/lab/signatureLab.worker.ts
+?? frontend/src/features/lab/signatureLabUi.test.ts
+?? frontend/src/features/lab/signatureLabUi.ts

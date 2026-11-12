@@ -226,3 +226,17 @@ Original G1/G7 vẫn BLOCKED, FULL Phase4/recovery chưa hoàn tất/STOPPED và
 Theo chuỗi P5-01–P5-10 Owner cung cấp, chuẩn bị [system architecture draft](./PHASE5_ARCHITECTURE.vi.md): contract/data/role boundaries, fixed token distribution, cliff/linear vesting, beneficiary-only settlement, checkpoint voting, bounded treasury và timelock, indexer/frontend separation cùng threat/test matrix. Đối chiếu existing source và primary ERC/OpenZeppelin docs; chưa thêm thư viện hay sửa code. [ADR-009](./ARCHITECTURE_DECISIONS.vi.md#adr-009--phase5-tách-token-distribution-và-limited-governance-khỏi-escrow) vẫn PROPOSED.
 
 P5-01 hiện DESIGN DRAFT ready for review; Phase5 NEXT, implementation NOT_STARTED và Sepolia acceptance NOT_AUTHORIZED/NOT_RUN. Không có Phase5 test counts/PASS mới. Tokenomics/allocation, vesting timings, treasury policy, governance parameters, dependency pin và live acceptance environment cần được chốt trước bước tương ứng. Giữ nguyên candidate tài liệu Portfolio, release tag, public artifact, original G1/G7 và sealed recovery evidence; không commit/push/merge/deploy/sign/broadcast.
+
+## Phase 6 learning labs — local readiness — 2026-11-12/13
+
+Năm lab Merkle, Signature/EIP-712, EVM Transaction, PoW và PoS được xây qua các nhiệm vụ riêng, mỗi lab tách model + golden vector độc lập khỏi UI/Worker. Chín local commits trên `feature/phase6-labs` (`6c120a67`…`51f311fa`). Bài học chính: tách "kiểm chứng mật mã" khỏi "chính sách ứng dụng" (EIP-712 nonce/deadline), phân biệt fee cap với phí thực trả (EIP-1559), và với PoS thì phân biệt xác suất lý thuyết (phân số exact) với tần suất quan sát hữu hạn; rejection sampling tránh modulo bias. Worker cần ownership theo job ID và hard-cancel có nhãn "báo cáo gần nhất" vì terminate không trả về số liệu cuối.
+
+Kiểm chứng local và hồ sơ cho Owner: [Owner review package](./phase6-owner-review-2026-11-13/P6_DOC_OWNER_REVIEW.vi.md). Chưa có GitHub CI, merge, publish hay Owner acceptance cho năm lab.
+
+## Phase 6 Final Completion — Codex takeover — 2026-11-13
+
+Tiếp quản local HEAD `443edbcc` và 14 file tài liệu đang sửa, giữ nguyên hai commit Claude và toàn bộ checkpoint. Review phát hiện một lỗi nhỏ nhưng liên quan tính xác thực: badge đã cấp được ghim theo project/creator/block, nhưng có thể còn hiện khi đổi issuer hoặc RPC client. Năm regression cases tái hiện FAIL trước sửa; commit `4971d1b1` ràng buộc đủ chain/contract/Registry/Coordinator/client và thêm browser CredentialNFT vào CI.
+
+Bài học: async cancellation bảo vệ phản hồi đến muộn; render gating còn phải nhận diện đầy đủ nguồn của một kết quả đã có. Một số block trùng nhau giữa hai chain hoặc hai client không đủ chứng minh cùng snapshot. Khi bàn giao, phải lưu diff đang dở và đọc evidence trước khi chạy tiếp; báo cáo PASS cũ không thay thế verification trên source mới.
+
+[Gói nghiệm thu cuối](./phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md) là trạng thái hiện hành cho local pipeline, CI, Draft PR và Cloudflare. Các đoạn local-readiness phía trên giữ snapshot lịch sử. Hosted acceptance và Owner approval giữ PENDING; không có merge, production deploy hay giao dịch trên Sepolia trong nhiệm vụ này.
