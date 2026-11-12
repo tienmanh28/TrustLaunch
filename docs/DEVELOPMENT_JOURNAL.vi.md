@@ -232,3 +232,11 @@ P5-01 hiện DESIGN DRAFT ready for review; Phase5 NEXT, implementation NOT_STAR
 Năm lab Merkle, Signature/EIP-712, EVM Transaction, PoW và PoS được xây qua các nhiệm vụ riêng, mỗi lab tách model + golden vector độc lập khỏi UI/Worker. Chín local commits trên `feature/phase6-labs` (`6c120a67`…`51f311fa`). Bài học chính: tách "kiểm chứng mật mã" khỏi "chính sách ứng dụng" (EIP-712 nonce/deadline), phân biệt fee cap với phí thực trả (EIP-1559), và với PoS thì phân biệt xác suất lý thuyết (phân số exact) với tần suất quan sát hữu hạn; rejection sampling tránh modulo bias. Worker cần ownership theo job ID và hard-cancel có nhãn "báo cáo gần nhất" vì terminate không trả về số liệu cuối.
 
 Kiểm chứng local và hồ sơ cho Owner: [Owner review package](./phase6-owner-review-2026-11-13/P6_DOC_OWNER_REVIEW.vi.md). Chưa có GitHub CI, merge, publish hay Owner acceptance cho năm lab.
+
+## Phase 6 Final Completion — Codex takeover — 2026-11-13
+
+Tiếp quản local HEAD `443edbcc` và 14 file tài liệu đang sửa, giữ nguyên hai commit Claude và toàn bộ checkpoint. Review phát hiện một lỗi nhỏ nhưng liên quan tính xác thực: badge đã cấp được ghim theo project/creator/block, nhưng có thể còn hiện khi đổi issuer hoặc RPC client. Năm regression cases tái hiện FAIL trước sửa; commit `4971d1b1` ràng buộc đủ chain/contract/Registry/Coordinator/client và thêm browser CredentialNFT vào CI.
+
+Bài học: async cancellation bảo vệ phản hồi đến muộn; render gating còn phải nhận diện đầy đủ nguồn của một kết quả đã có. Một số block trùng nhau giữa hai chain hoặc hai client không đủ chứng minh cùng snapshot. Khi bàn giao, phải lưu diff đang dở và đọc evidence trước khi chạy tiếp; báo cáo PASS cũ không thay thế verification trên source mới.
+
+[Gói nghiệm thu cuối](./phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md) là trạng thái hiện hành cho local pipeline, CI, Draft PR và Cloudflare. Các đoạn local-readiness phía trên giữ snapshot lịch sử. Hosted acceptance và Owner approval giữ PENDING; không có merge, production deploy hay giao dịch trên Sepolia trong nhiệm vụ này.

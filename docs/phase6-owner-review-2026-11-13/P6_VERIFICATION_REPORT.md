@@ -1,5 +1,7 @@
 # P6 — Verification report
 
+> **Snapshot 2026-11-13 00:40, trước lần push đầu.** Trạng thái hiện hành (GitHub CI, CredentialNFT badge, Draft PR): xem [P6_FINAL_ACCEPTANCE_PACKAGE.vi.md](./P6_FINAL_ACCEPTANCE_PACKAGE.vi.md).
+
 Ngày chạy: 2026-11-13, 00:11:39 → 00:29:22 (+07). Một lượt chạy liên tục, theo thứ tự các job trong `.github/workflows/ci.yml`, rồi thêm các bước chỉ có ở local.
 
 | Mục | Giá trị |

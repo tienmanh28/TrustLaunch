@@ -1,5 +1,7 @@
 # P6 — Baseline audit
 
+> **Snapshot 2026-11-13 00:40, trước lần push đầu.** Trạng thái hiện hành (GitHub CI, CredentialNFT badge, Draft PR): xem [P6_FINAL_ACCEPTANCE_PACKAGE.vi.md](./P6_FINAL_ACCEPTANCE_PACKAGE.vi.md).
+
 Ngày kiểm tra: 2026-11-13, 00:05 (+07). Chỉ đọc; không fetch, pull hay đổi remote-tracking ref.
 
 ## Vị trí làm việc

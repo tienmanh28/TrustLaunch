@@ -1,5 +1,7 @@
 # Phase 6 — Hồ sơ Owner review (2026-11-13)
 
+> **Snapshot 2026-11-13 00:40, trước lần push đầu.** Trạng thái hiện hành (GitHub CI, CredentialNFT badge, Draft PR): xem [P6_FINAL_ACCEPTANCE_PACKAGE.vi.md](./P6_FINAL_ACCEPTANCE_PACKAGE.vi.md).
+
 Viết cho: Project Owner. Nhãn bằng chứng: **VERIFIED** (đã chạy hoặc đọc trực tiếp trong lượt này), **REPORTED** (theo báo cáo trước, chưa kiểm lại), **NOT VERIFIED**, **BLOCKED**.
 
 Hồ sơ chi tiết trong thư mục này:

@@ -1,5 +1,7 @@
 # P6 — Evidence preservation report
 
+> **Snapshot 2026-11-13 00:40, trước lần push đầu.** Trạng thái hiện hành (GitHub CI, CredentialNFT badge, Draft PR): xem [P6_FINAL_ACCEPTANCE_PACKAGE.vi.md](./P6_FINAL_ACCEPTANCE_PACKAGE.vi.md).
+
 Ngày: 2026-11-13, 00:06–00:08 (+07). Không xoá hay sửa evidence gốc.
 
 ## Kết quả

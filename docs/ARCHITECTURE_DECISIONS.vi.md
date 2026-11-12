@@ -109,7 +109,7 @@ Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gat
 
 ## ADR-010 — Phase 6 learning labs: tính toán local trong module Worker, dưới route `/lab` hiện có
 
-**Status 2026-11-13: IMPLEMENTED_LOCAL / LOCAL_VERIFIED trên `feature/phase6-labs`; CI_PENDING; chờ Owner review. Chưa merge, chưa publish.**
+**Status 2026-11-13: đã triển khai, LOCAL_VERIFIED và CI_VERIFIED trên `feature/phase6-labs`; chờ Owner review. Chưa merge, chưa publish.**
 
 - **Vấn đề:** roadmap Phase 6 cần các công cụ học Merkle, Signature/EIP-712, EVM Transaction, PoW và PoS mà không mở ranh giới ví/RPC của Portfolio Public và không cần contract hay backend mới.
 - **Chọn:** một route `/lab` duy nhất với tab chọn bằng `?tool=`; Hash Lab vẫn là mặc định và là fallback cho giá trị lạ. Mỗi lab có model TypeScript thuần (bigint, không I/O, không clock/RNG), golden vector độc lập sinh bằng Python/stdlib, và chạy tính toán trong module Worker (`vite.config.ts`: `worker.format = 'es'`). Lab chạy dài (PoW, PoS) có Pause/Resume/Cancel, ACK, hard-cancel sau 500 ms và chặn kết quả cũ bằng job ID. Không có fallback chạy trên main thread.

@@ -6,8 +6,8 @@ This directory contains design documents and dated engineering/acceptance eviden
 
 - [Project status](../PROJECT_STATUS.md) and [status register](./STATUS_REGISTER.md): current label of every phase and open item.
 - [Status reconciliation — 2026-11-12](./STATUS_RECONCILIATION_2026-11-12.vi.md): corrected Phase 4 submission status, preserved policy deviations, Phase 5 closure and historical-link/checkpoint map.
-- [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): delivered technical scope and **PROPOSED** MVP criteria for five labs. The five labs are implemented and locally verified on an unmerged branch; not yet CI-verified, merged or published.
-- [Phase 6 Owner review package, 2026-11-13](./phase6-owner-review-2026-11-13/P6_DOC_OWNER_REVIEW.vi.md): baseline audit, evidence preservation, verification, acceptance traceability and release-safety reports.
+- [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): delivered technical scope and **PROPOSED** MVP criteria for five labs. The labs and CredentialNFT dashboard badge are implemented and locally verified on an unmerged branch; baseline branch CI passed on `928f0334`, and the final package records CI for the new badge revision. Not merged or published.
+- [Phase 6 final acceptance package, 2026-11-13](./phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md), with the baseline audit, evidence preservation, verification, traceability and release-safety reports in the same folder.
 - [Project overview](../README.md): scope, architecture, status and local development.
 - [Phase 3 closure — 2026-11-02](./PHASE3_CLOSURE_2026-11-02.vi.md): current original/revised acceptance, validation commands and external blockers.
 - [Portfolio Release v1.0 scope](./PORTFOLIO_RELEASE_V1_0_READINESS.vi.md) and [pinned evidence index](./PHASE3_EVIDENCE_INDEX.json): exact approved artifact, disclosed deviations and integrity verification.

@@ -1,0 +1,432 @@
+{
+  "head": "4971d1b1bcdec33ebea95d1a52b149076af4e65d",
+  "tree": "b90b0e88e9d6b264cfd06722cfdd6ba628942cbf",
+  "started_at": "2026-11-12T19:03:34.610203+00:00",
+  "ended_at": "2026-11-12T19:21:01.984423+00:00",
+  "versions": {
+    "node": "v24.19.0",
+    "bun": "1.4.2",
+    "forge": "forge Version: 1.8.4\nCommit SHA: 50af4efe189dc64bad2b75ed6990b835de66c4ae\nBuild Timestamp: 2026-10-01T14:08:28.191932892Z (1790863708)\nBuild Profile: dist",
+    "anvil": "anvil Version: 1.8.4\nCommit SHA: 50af4efe189dc64bad2b75ed6990b835de66c4ae\nBuild Timestamp: 2026-10-01T14:08:28.191932892Z (1790863708)\nBuild Profile: dist",
+    "python3": "Python 3.14.4"
+  },
+  "complete": true,
+  "source_unchanged": true,
+  "all_exit_zero": true,
+  "source_files": 764,
+  "source_manifest_sha256": "a46cb72675b7c42b38219e9937fc7c7dcadac1007c5895db613d91812a6700e2",
+  "raw_evidence": ".verification/p6-codex-takeover-20261113/regression/",
+  "steps": [
+    {
+      "name": "evidence-phase3",
+      "command": "python3 -m unittest discover -s scripts/tests -p test_phase3_evidence.py -v",
+      "cwd": ".",
+      "exit": 0,
+      "seconds": 0.16,
+      "log": "evidence-phase3.log",
+      "log_sha256": "6222a28143158927babe94f2b191a34570f97a3e58d53b9dbbc2d948c4fe68f4",
+      "counts": {
+        "passed": 9
+      }
+    },
+    {
+      "name": "evidence-vendor-tests",
+      "command": "python3 -m unittest discover -s scripts/tests -p test_vendor_pins.py -v",
+      "cwd": ".",
+      "exit": 0,
+      "seconds": 0.09,
+      "log": "evidence-vendor-tests.log",
+      "log_sha256": "8d747c90a35a754da2be4c74063b1ca0fd819e6a7bc059cd7acf660ae358db4d",
+      "counts": {
+        "passed": 12
+      }
+    },
+    {
+      "name": "vendor-pins",
+      "command": "python3 scripts/verify_vendor_pins.py",
+      "cwd": ".",
+      "exit": 0,
+      "seconds": 0.06,
+      "log": "vendor-pins.log",
+      "log_sha256": "f68c9aa7b5229a29734348ae076af6bd559862164d1f17e17c8481c80542f07f"
+    },
+    {
+      "name": "forge-fmt",
+      "command": "forge fmt --check",
+      "cwd": "contracts",
+      "exit": 0,
+      "seconds": 0.03,
+      "log": "forge-fmt.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "forge-build",
+      "command": "forge build",
+      "cwd": "contracts",
+      "exit": 0,
+      "seconds": 0.24,
+      "log": "forge-build.log",
+      "log_sha256": "d1d8ea0179202ec447123e517e85f4885a81d21b0908231dd5cd0cbf10a124fb"
+    },
+    {
+      "name": "forge-test",
+      "command": "forge test",
+      "cwd": "contracts",
+      "exit": 0,
+      "seconds": 15.56,
+      "log": "forge-test.log",
+      "log_sha256": "8238ccee01d391536a93e2b1c938c0e4b16e4f46bb2631f8b0b44829848f13ee",
+      "counts": {
+        "suites": 26,
+        "passed": 329,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "bun-install-frozen",
+      "command": "bun install --frozen-lockfile",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.15,
+      "log": "bun-install-frozen.log",
+      "log_sha256": "96c35c0db41e329554cb56b4c5a202a34232bfd18878bde188287638b6ee621d"
+    },
+    {
+      "name": "lint",
+      "command": "bun run lint",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 4.67,
+      "log": "lint.log",
+      "log_sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    {
+      "name": "check-deployment-scripts",
+      "command": "bun run check:deployment-scripts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.46,
+      "log": "check-deployment-scripts.log",
+      "log_sha256": "d4b4576e980b4cbc296d918c8b62e76213009f3fa162cd480bf2a737512c08c6"
+    },
+    {
+      "name": "check-phase5-scripts",
+      "command": "bunx --no-install tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/preflight-phase5-sepolia.ts scripts/serve-phase5-sepolia.ts scripts/verify-phase5-package.ts scripts/generate-phase5-window.ts scripts/serve-phase5-sepolia-fixture.ts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.97,
+      "log": "check-phase5-scripts.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "check-phase2-scripts",
+      "command": "bun run check:phase2-scripts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.61,
+      "log": "check-phase2-scripts.log",
+      "log_sha256": "0f950f47516bc477bb6a8d42689fc131ddb2e36a9f726c1fc9d890b7445a2d14"
+    },
+    {
+      "name": "check-pinning-scripts",
+      "command": "bun run check:pinning-scripts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.39,
+      "log": "check-pinning-scripts.log",
+      "log_sha256": "2963d951f5d4c87bcb2a023824b3ca0e89c2ca6d786217f1e38d992fd3728f75"
+    },
+    {
+      "name": "check-reviewer-history-scripts",
+      "command": "bun run check:reviewer-history-scripts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.19,
+      "log": "check-reviewer-history-scripts.log",
+      "log_sha256": "540fbe9b7d059e244a82d4579da115f007b74d4e69553217458ecb98d70b8874"
+    },
+    {
+      "name": "check-credential-scripts",
+      "command": "bun run check:credential-scripts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.42,
+      "log": "check-credential-scripts.log",
+      "log_sha256": "b9bab04b9e79b7e833f309ced8c0261f1fc55959e87413a7ed9167af99fee9a7"
+    },
+    {
+      "name": "check-vesting-bindings",
+      "command": "bun run check:vesting-bindings",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.12,
+      "log": "check-vesting-bindings.log",
+      "log_sha256": "3a15321a0e0439fa2c8ebcaff9daf5c785b96d3f9179a1e68a868152610663a8"
+    },
+    {
+      "name": "check-governance-bindings",
+      "command": "bun run check:governance-bindings",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.08,
+      "log": "check-governance-bindings.log",
+      "log_sha256": "11d0b45d2db056621fdc9b63e97cca6898781b004429beb65a188128e836af9a"
+    },
+    {
+      "name": "check-governance-wallet-bindings",
+      "command": "bun run check:governance-wallet-bindings",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.08,
+      "log": "check-governance-wallet-bindings.log",
+      "log_sha256": "35123b1feea8c850b48dc19c1c015493e83864266c4a944deeee3b634c7f4758"
+    },
+    {
+      "name": "test-governance-indexer",
+      "command": "bun run test:governance-indexer",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 149.08,
+      "log": "test-governance-indexer.log",
+      "log_sha256": "e24d6cb1bb8e21c7d153afd763010e13fc389e1bad43cd300913377529a210f2",
+      "counts": {
+        "passed": 20,
+        "failed": 0
+      }
+    },
+    {
+      "name": "vitest",
+      "command": "bun run test --maxWorkers=2 --reporter=default --reporter=json --outputFile=$EVIDENCE/vitest.json",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 74.69,
+      "log": "vitest.log",
+      "log_sha256": "67085dc93dbdcc4dadfcf4095cdc2abebafc2a4bfd416e8b3e136245ff481f3c",
+      "counts": {
+        "passed": 3317,
+        "failed": 0,
+        "skipped": 0,
+        "files": 160
+      }
+    },
+    {
+      "name": "test-indexer",
+      "command": "bun run test:indexer",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.43,
+      "log": "test-indexer.log",
+      "log_sha256": "2c0cf255a9b7cd97ec5a3e0ba32690db4e3498730af5fad84f0a257560968307",
+      "counts": {
+        "passed": 198,
+        "failed": 0
+      }
+    },
+    {
+      "name": "test-indexer-api",
+      "command": "bun run test:indexer-api",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 6.82,
+      "log": "test-indexer-api.log",
+      "log_sha256": "cf398e018f34c2487ffa1116d3f940da97fb017e95c23afaae7fde39e1f04973"
+    },
+    {
+      "name": "test-reviewer-backend",
+      "command": "bun run test:reviewer-backend",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 11.59,
+      "log": "test-reviewer-backend.log",
+      "log_sha256": "afe1b12e2abb6dfede99e45550051683ea822a1d80fb9b85059a001cd9e34c75"
+    },
+    {
+      "name": "build",
+      "command": "bun run build",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.43,
+      "log": "build.log",
+      "log_sha256": "9a28ad4c383c46369d720464a9139b0cde8e8d156aff3d6fedc3ce2586a248ce"
+    },
+    {
+      "name": "check-public-runtime",
+      "command": "bun run check:public-runtime",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.1,
+      "log": "check-public-runtime.log",
+      "log_sha256": "7135448a6909c6c5d3edc8c90f25339fcdc13377a8a82d09ac153e8b4ea3598e"
+    },
+    {
+      "name": "check-public-assets",
+      "command": "bun run check:public-assets",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.05,
+      "log": "check-public-assets.log",
+      "log_sha256": "19d5b68c2d60c352fe840e7815a84da630e4dde1ecc63fbabf17679190153fee"
+    },
+    {
+      "name": "check-portfolio-build",
+      "command": "bun run check:portfolio-build",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.02,
+      "log": "check-portfolio-build.log",
+      "log_sha256": "8619561c659b9357348ea274663598c3895c60b23da9330b13b1593fb80d4ffe"
+    },
+    {
+      "name": "browser-portfolio",
+      "command": "bun run test:portfolio-browser",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 166.09,
+      "log": "browser-portfolio.log",
+      "log_sha256": "06507a47c0cb2dc65c4336254773bed711434bd81b9780400e026018ad14d4f7",
+      "counts": {
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-phase5-readiness",
+      "command": "bunx --no-install playwright test --config playwright.phase5-readiness.config.ts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 7.14,
+      "log": "browser-phase5-readiness.log",
+      "log_sha256": "4f67fe21b4b8be2c81fdb9d068850f7da65c47b29e70a6db904b2f35a5235eb1",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "build-full",
+      "command": "bun run build:full",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 1.49,
+      "log": "build-full.log",
+      "log_sha256": "a53d460e7111804f114deb8a08bcb5e700ec824653b4217120f95e910f5230aa"
+    },
+    {
+      "name": "check-full-runtime",
+      "command": "bun run check:full-runtime",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 0.12,
+      "log": "check-full-runtime.log",
+      "log_sha256": "f6e76e2452b5301d98a2dcc6d5f9a4bd277a9a302bc962708dd2826431b24c2b"
+    },
+    {
+      "name": "browser-full-dapp",
+      "command": "bun run test:browser",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 289.32,
+      "log": "browser-full-dapp.log",
+      "log_sha256": "09188941c9dfa64c207f5848b390dc95da1bae4157f7acd44737656b50408338",
+      "counts": {
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-final-ux",
+      "command": "bunx --no-install playwright test --config final-ux.browser.config.ts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 6.98,
+      "log": "browser-final-ux.log",
+      "log_sha256": "6006489cd36dfebdf45b59fde6f1438475de74356ce41ad5b15cb8be02c4a936",
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-vesting",
+      "command": "bun run test:vesting-browser",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 34.29,
+      "log": "browser-vesting.log",
+      "log_sha256": "5fedc2c8ae7f559bbe5d691ff6683006c1a05ae293cfd36c459e146d99b200f3",
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-governance",
+      "command": "bun run test:governance-browser",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 82.25,
+      "log": "browser-governance.log",
+      "log_sha256": "e0a47d1e0c10860a0a2d43a51963f047af1e31afea9803eebe729dc7570bd79d",
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-credential",
+      "command": "bunx --no-install playwright test --config playwright.credential.config.ts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 15.22,
+      "log": "browser-credential.log",
+      "log_sha256": "be17fe065449c407afacda629241bc8e0e0b5bbfef39d941bd50e98e8808d1b5",
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "browser-full-labs",
+      "command": "$FRONTEND/node_modules/.bin/playwright test --config $EVIDENCE/full-lab-browser.config.mts",
+      "cwd": "frontend",
+      "exit": 0,
+      "seconds": 171.52,
+      "log": "browser-full-labs.log",
+      "log_sha256": "5d0d037628e46ab3d164cf83a28185bd3daacf503d74dc4e2ad51a9a43009d46",
+      "counts": {
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "golden-vectors-pos",
+      "command": "python3 -I docs/evidence/phase6-pos-vectors-2026-11-12/independent_pos_check.py frontend/src/features/lab/posModel.fixtures.ts",
+      "cwd": ".",
+      "exit": 0,
+      "seconds": 0.15,
+      "log": "golden-vectors-pos.log",
+      "log_sha256": "38882c3fd790a18e63c424f5f3dc4a9878eb218a4848900486ebbb527028fb02",
+      "counts": {
+        "checks": 736,
+        "failures": 0
+      }
+    }
+  ]
+}
