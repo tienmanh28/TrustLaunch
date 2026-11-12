@@ -1,0 +1,37 @@
+.evm-lab { max-width:1180px; }
+.evm-lab .evm-source { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:16px; }
+.evm-source > div { flex:1; min-width:200px; }
+.evm-source > details { flex-basis:100%; }
+.evm-lab p { overflow-wrap:anywhere; }
+.evm-source p,.evm-learning p { font-size:12px; line-height:1.9; color:var(--sig-muted); }
+.evm-lab details { margin-top:16px; min-width:0; }
+.evm-lab summary { font-size:12px; font-weight:650; cursor:pointer; min-height:32px; }
+.evm-lab :is(button,summary,select):focus-visible { outline:2px solid var(--tl-accent); outline-offset:3px; }
+.evm-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+.evm-workspace > section { min-width:0; }
+.evm-lab textarea { margin-bottom:16px; max-height:260px; }
+.evm-lab pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-all; max-height:260px; overflow:auto; padding:14px; border:1px solid var(--sig-line); border-radius:10px; background:var(--sig-soft); color:var(--sig-ink); font:11px/1.9 var(--font-mono,monospace); }
+.evm-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.evm-lab .evm-actions .ui-button { min-height:40px; }
+.evm-lab .sig-tamper { margin-top:12px; }
+.evm-calldata-label { margin-top:18px; }
+.evm-data-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:16px; }
+.evm-data-grid > div { min-width:0; padding:12px; border:1px solid var(--sig-line); border-radius:11px; }
+.evm-data-grid dt,.evm-money dt { font-size:11px; font-weight:650; margin-bottom:8px; }
+.evm-data-grid dd { font:12px/1.9 var(--font-mono,monospace); overflow-wrap:anywhere; }
+.evm-data-grid p { color:var(--sig-muted); font:11px/1.8 var(--font-sans,sans-serif); margin-top:6px; }
+.evm-money-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:18px; }
+.evm-money { min-width:0; padding:14px; border:1px solid var(--sig-line); border-radius:11px; background:var(--sig-soft); }
+.evm-money dd { font:12px/1.8 var(--font-mono,monospace); overflow-wrap:anywhere; }
+.evm-money small { display:block; font-size:10px; margin-top:6px; color:var(--sig-muted); }
+.evm-field-help { display:block; margin-bottom:0; font-weight:400; }
+.evm-warning { border:1px dashed var(--sig-line); padding:14px; font-size:12px; line-height:1.8; margin-top:16px; }
+.evm-lab .sig-state > code { display:block; overflow-wrap:anywhere; font:11px/1.8 var(--font-mono,monospace); }
+.evm-learning { margin-top:32px; }
+.evm-learning > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.evm-learning article { padding:20px; border:1px solid var(--sig-line); background:var(--sig-surface); border-radius:13px; min-width:0; }
+.evm-learning h3 { margin-top:0; }
+.evm-learning aside { margin-top:16px; }
+.evm-learning a { display:inline-block; min-height:36px; margin-top:12px; color:var(--tl-accent-hover); text-decoration:underline; font-size:12px; }
+@media(max-width:1100px) { .evm-workspace { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:640px) { .evm-data-grid,.evm-money-grid,.evm-learning > div { grid-template-columns:minmax(0,1fr); } .evm-source > .ui-button { width:100%; } }
