@@ -1,0 +1,76 @@
+{
+  "source_head": "4971d1b1bcdec33ebea95d1a52b149076af4e65d",
+  "ci_head": "3c241eeb93d4f67de5672c6fe4c13b1b6c8cc424",
+  "ci_run": {
+    "id": 43289612103,
+    "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103",
+    "event": "push",
+    "conclusion": "success"
+  },
+  "ci_jobs": [
+    {
+      "name": "frontend",
+      "id": 131432043291,
+      "conclusion": "success",
+      "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103/job/131432043291"
+    },
+    {
+      "name": "contracts",
+      "id": 131432043766,
+      "conclusion": "success",
+      "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103/job/131432043766"
+    },
+    {
+      "name": "evidence-tools",
+      "id": 131432044250,
+      "conclusion": "success",
+      "url": "https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103/job/131432044250"
+    }
+  ],
+  "draft_pr": {
+    "number": 16,
+    "url": "https://github.com/tienmanh28/TrustLaunch/pull/16",
+    "head_at_creation": "3c241eeb93d4f67de5672c6fe4c13b1b6c8cc424"
+  },
+  "cloudflare_checked_at": "2026-11-12T19:40:49.191983+00:00",
+  "production_deployment": "b9b12227-0ce2-49e7-9cdc-7f170c0df17b",
+  "phase6_deployments": [
+    {
+      "id": "770c1f25-38b9-44c2-8245-57c89ed09e21",
+      "is_skipped": true,
+      "stages": [
+        {
+          "name": "queued",
+          "started_on": null,
+          "ended_on": null,
+          "status": "idle"
+        },
+        {
+          "name": "initialize",
+          "started_on": null,
+          "ended_on": null,
+          "status": "idle"
+        },
+        {
+          "name": "clone_repo",
+          "started_on": null,
+          "ended_on": null,
+          "status": "idle"
+        },
+        {
+          "name": "build",
+          "started_on": null,
+          "ended_on": null,
+          "status": "idle"
+        },
+        {
+          "name": "deploy",
+          "started_on": null,
+          "ended_on": null,
+          "status": "idle"
+        }
+      ]
+    }
+  ],
+  "note": "This immutable observation binds the verified implementation to its CI head. Later documentation-only head checks are recorded in the Draft PR body and final Owner report."
+}

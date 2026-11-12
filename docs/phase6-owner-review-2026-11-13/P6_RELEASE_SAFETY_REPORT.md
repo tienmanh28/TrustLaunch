@@ -88,5 +88,12 @@ Kết quả CI cho các lần push sau được ghi trong gói nghiệm thu cu�
 - **HIGH** — Merge với tiêu đề mặc định sẽ deploy production ngay.
 - **HIGH** — `main` không được bảo vệ; GitHub không chặn merge khi CI đỏ.
 - **MEDIUM** — Mọi push sau này mà head không có tag sẽ tạo preview công khai.
-- **MEDIUM** — Job `frontend` mất 19,4 phút ở baseline run #126, giới hạn 25 phút; suite CredentialNFT thêm khoảng 14 giây local. Thời gian final CI ghi trong gói nghiệm thu.
+- **MEDIUM** — Job `frontend` mất 19,4 phút ở baseline run #126, giới hạn 25 phút; suite CredentialNFT thêm khoảng 14 giây local. Final CI `43289612103`: frontend 16 phút 32 giây / 25 phút, PASS; xem head cuối tại PR checks.
 - **LOW** — Suite năm lab trên Full build chạy local; cùng workflow lab có chạy trong CI trên Portfolio Public. E2E CredentialNFT đã được thêm vào CI ở `4971d1b1`.
+
+
+## 7. Controlled push và Draft PR — Codex Final Completion
+
+Push fast-forward từ `928f0334` lên `3c241eeb93d4f67de5672c6fe4c13b1b6c8cc424`; remote history đúng bốn commit mới, 4 ahead / 0 behind baseline, mọi checkpoint được giữ. CI [run 43289612103](https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103) PASS cả ba job. Preview record `770c1f25-38b9-44c2-8245-57c89ed09e21` skipped, mọi stage idle, không alias; URL deployment và branch alias trả 404 với browser user agent (Python default bị Browser Integrity Check 1010, không dùng phản hồi đó để suy ra publish).
+
+Draft PR [#16](https://github.com/tienmanh28/TrustLaunch/pull/16) được tạo sau CI và release gate. GET API sau PR xác nhận production vẫn `b9b12227`, các record tại head này vẫn skipped/idle. Cấu hình không đổi. Head chốt tài liệu tiếp theo vẫn bắt đầu `[CF-Pages-Skip]`; quan sát sau push cuối và CI đúng head được giữ trong body PR/báo cáo Owner, không tự coi snapshot này là chứng minh một head chưa chạy.

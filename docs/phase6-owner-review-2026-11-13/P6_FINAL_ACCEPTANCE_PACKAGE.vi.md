@@ -1,6 +1,6 @@
 # Phase 6 — Gói nghiệm thu kỹ thuật cuối (13/11/2026)
 
-**LOCAL VERIFICATION PASS — GITHUB FINAL HEAD PENDING.** Chỉ kết luận TECHNICAL ACCEPTANCE READY sau khi local pipeline, review, controlled push và GitHub CI trên head tương ứng đã PASS. **HOSTED ACCEPTANCE PENDING · OWNER APPROVAL PENDING. Phase 6 vẫn IN PROGRESS.**
+**TECHNICAL ACCEPTANCE READY** cho source đã kiểm tại `4971d1b1`, GitHub CI tại `3c241eeb`. Local pipeline 37/37, technical/security review và CI 3/3 PASS. Commit chốt hồ sơ sau đó chỉ sửa tài liệu/evidence; checks trên head cuối được ghi trong Draft PR và báo cáo Owner. **HOSTED ACCEPTANCE PENDING · OWNER APPROVAL PENDING. Phase 6 vẫn IN PROGRESS.**
 
 ## A. Bàn giao và phạm vi
 
@@ -70,13 +70,13 @@ Rủi ro release còn giữ: `main` không được bảo vệ; merge title mặ
 
 | Deliverable | Requirement IDs | Implementation revision | Evidence / verdict kỹ thuật |
 |---|---|---|---|
-| CredentialNFT v1 | P6-CRED-01…04 | `1ca09d1c`, `f3dc05cb`, `aa251f48`, `443edbcc`, `4971d1b1` | Forge credential + frontend model/component/dashboard + Anvil browser; finalized deploy/mint lưu từ 10/11. LOCAL PASS; CI final head pending |
-| Hash Commitment Lab | P6-HASH-01 | `bed96c6f` (đã trên main) | Hash model/component; browser workflow giữ nguyên. LOCAL PASS; CI final head pending |
-| Merkle Tree Lab | P6-MERKLE-01…03 | `093ef38101ff6dc1796a6e08d5b2e8e7761b02ee` | Golden root/proof, tamper/index/odd/duplicate cases; browser Public + Full. LOCAL PASS; CI final head pending |
-| Signature/EIP-712 | P6-SIG-01…03 | `4f0a14a7d961120d30be4e2c6409a91162787d57` | Published vector, signer/domain tamper, separate policy; browser Public + Full. LOCAL PASS; CI final head pending |
-| EVM Transaction | P6-TX-01…03 | `adebe63b7c21405656e693a51f619d7e6ec65465`, `c7f9ca490b10ffe5ecca9fa1b6c42625cc1011ae` | ABI/bigint/receipt identity/fees; browser Public + Full. LOCAL PASS; CI final head pending |
-| PoW Simulation | P6-POW-01…03 | `9a15e0f564696f3449e56f8efd9e7c0028207bab`, `ac474c691c39809bb274c084f46b2dfb7ff02ff2` | Independent SHA-256/header/target vectors; Worker lifecycle + browser. LOCAL PASS; CI final head pending |
-| PoS Simulation | P6-POS-01…03 | `2a400c2fd0d6999f4d389e4f0031ea579ecf2024`, `51f311fa60bc328314495eac11bfcabff7003585` | Independent 736 checks + interval/determinism/bigint/Worker/browser. LOCAL PASS; CI final head pending |
+| CredentialNFT v1 | P6-CRED-01…04 | `1ca09d1c`, `f3dc05cb`, `aa251f48`, `443edbcc`, `4971d1b1` | Forge credential + frontend model/component/dashboard + Anvil browser; finalized deploy/mint lưu từ 10/11. TECHNICAL PASS; hosted/Owner pending |
+| Hash Commitment Lab | P6-HASH-01 | `bed96c6f` (đã trên main) | Hash model/component; browser workflow giữ nguyên. TECHNICAL PASS; hosted/Owner pending |
+| Merkle Tree Lab | P6-MERKLE-01…03 | `093ef38101ff6dc1796a6e08d5b2e8e7761b02ee` | Golden root/proof, tamper/index/odd/duplicate cases; browser Public + Full. TECHNICAL PASS; hosted/Owner pending |
+| Signature/EIP-712 | P6-SIG-01…03 | `4f0a14a7d961120d30be4e2c6409a91162787d57` | Published vector, signer/domain tamper, separate policy; browser Public + Full. TECHNICAL PASS; hosted/Owner pending |
+| EVM Transaction | P6-TX-01…03 | `adebe63b7c21405656e693a51f619d7e6ec65465`, `c7f9ca490b10ffe5ecca9fa1b6c42625cc1011ae` | ABI/bigint/receipt identity/fees; browser Public + Full. TECHNICAL PASS; hosted/Owner pending |
+| PoW Simulation | P6-POW-01…03 | `9a15e0f564696f3449e56f8efd9e7c0028207bab`, `ac474c691c39809bb274c084f46b2dfb7ff02ff2` | Independent SHA-256/header/target vectors; Worker lifecycle + browser. TECHNICAL PASS; hosted/Owner pending |
+| PoS Simulation | P6-POS-01…03 | `2a400c2fd0d6999f4d389e4f0031ea579ecf2024`, `51f311fa60bc328314495eac11bfcabff7003585` | Independent 736 checks + interval/determinism/bigint/Worker/browser. TECHNICAL PASS; hosted/Owner pending |
 
 P6-COMMON-01…06 áp dụng cho năm lab mới: offline boundaries, reproducibility, bounded inputs/work, educational scope, Public/Full routing và tách technical/hosted/Owner status. [Preservation audit](../evidence/phase6-final-2026-11-13/preservation-audit.json) xác nhận bảy checkpoint và hai commit PoS còn nguyên; lab sources không đổi từ `51f311fa`, contracts/deployment records không đổi so với main.
 
@@ -86,8 +86,8 @@ Tài liệu cập nhật: acceptance matrix, status register, roadmap, `PROJECT_
 
 - Branch duy nhất được phép push: `feature/phase6-labs` → `origin/feature/phase6-labs`.
 - Baseline remote: `928f033498185d1289b79784aef82b551855f16e`; CI [run 43272914131](https://github.com/tienmanh28/TrustLaunch/actions/runs/43272914131) đã PASS 3/3, chưa chứng minh badge mới.
-- Source mới: `4971d1b1bcdec33ebea95d1a52b149076af4e65d`. Local verification final và GitHub final CI được ghi sau khi có kết quả.
-- Draft PR: chưa tạo tại thời điểm lập hồ sơ. Không có PR cũ cho branch này.
+- Source mới: `4971d1b1bcdec33ebea95d1a52b149076af4e65d`. GitHub CI trên **`3c241eeb93d4f67de5672c6fe4c13b1b6c8cc424`**: [run 43289612103](https://github.com/tienmanh28/TrustLaunch/actions/runs/43289612103), `contracts`, `evidence-tools`, `frontend` đều **success**, gồm credential browser 4/4. Full CI logs được giữ ngoài Git; [remote observation](../evidence/phase6-final-2026-11-13/REMOTE-OBSERVATION.json) giữ run/job/commit identities.
+- Draft PR: **[#16](https://github.com/tienmanh28/TrustLaunch/pull/16)**, `feature/phase6-labs` → `main`. Không merge. Commit chốt tài liệu tiếp theo giữ source nguyên vẹn; head và CI push/pull_request hiện hành được ghi tại [PR checks](https://github.com/tienmanh28/TrustLaunch/pull/16/checks) và body PR sau khi hoàn tất. Đây là ledger bên ngoài Git để tránh vòng tự tham chiếu commit chứa chính trạng thái CI của nó.
 - Head của mỗi push phải có message bắt đầu bằng `[CF-Pages-Skip]`, local/security/doc/release gates PASS, remote không đổi ngoài dự kiến. Không force push, tag, merge hay amend commit Claude.
 
 ## G. Cloudflare
@@ -108,4 +108,7 @@ Hosted checklist sau release: ghi deployment ID/commit/build; chạy sáu lab tr
 
 ## I. Khuyến nghị cuối
 
-Local pipeline **37/37 PASS**, source unchanged (764 tracked source files ghim SHA-256). GitHub final head còn chờ push/CI. Chỉ chuyển thành **TECHNICAL ACCEPTANCE READY** khi có đủ local PASS, review PASS, GitHub CI PASS trên revision phù hợp và release gate an toàn. Hosted và Owner approval giữ PENDING; không dùng technical readiness để tự đánh dấu Phase 6 COMPLETE.
+**TECHNICAL ACCEPTANCE READY.** Local pipeline **37/37 PASS**, source unchanged (764 tracked source files ghim SHA-256), CI trên `3c241eeb93d4f67de5672c6fe4c13b1b6c8cc424` **3/3 PASS**, security review không còn Critical/High/Medium code finding. Draft PR [#16](https://github.com/tienmanh28/TrustLaunch/pull/16) sẵn sàng cho Owner review; checks của commit chốt tài liệu được theo dõi trên đúng head qua PR. Hosted và Owner approval giữ PENDING; không dùng technical readiness để tự đánh dấu Phase 6 COMPLETE.
+
+
+Kiểm tra cuối: bảy deliverable có implementation/test/evidence; badge hoàn thành trong build gate đã ghi; không thiếu requirement kỹ thuật trong scope; không có regression ở các suite đã chạy; local và CI source PASS; tài liệu nhất quán; Cloudflare skip/production unchanged; Draft PR giữ Draft. Hosted và Owner acceptance vẫn PENDING.

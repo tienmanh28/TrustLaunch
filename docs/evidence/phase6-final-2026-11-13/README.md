@@ -6,6 +6,7 @@ This directory contains small, non-sensitive summaries from the Codex takeover. 
 - `secret-scan.json`: targeted pattern scan of the new commit history, reviewed together with the diff. It is not an exhaustive detector.
 - `preservation-audit.json`: ancestry of the required checkpoints and absence of contract/deployment/lab-source changes outside the authorized completion.
 - `run_regression.py`: the runner used for this verification. It follows CI, then adds the Full-build lab suites, local credential browser suite and independent PoS checker. Existing Chromium/dependencies are prerequisites; it does not provision the browser.
+- `REMOTE-OBSERVATION.json`: verified CI revision, run/jobs, Draft PR and skipped deployment identities; final documentation-head CI is recorded in the PR body.
 - `SHA256SUMS`: integrity of the retained files in this directory, excluding this checksum file itself.
 
 Raw evidence is retained, gitignored, in the Phase 6 worktree at `.verification/p6-codex-takeover-20261113/`. It includes the inherited diff, failing-before/passing-after regression, source manifest, full logs, browser machine results and a mobile dashboard screenshot. Cloudflare snapshots omit OAuth credentials and deployment environment variables. No raw credentials or private keys are committed.
