@@ -1,0 +1,47 @@
+.pos-lab { max-width:1180px; }
+.pos-lab :is(p,dd,code,strong,td,figcaption) { overflow-wrap:anywhere; }
+.pos-lab .pos-presets { margin-bottom:20px; }
+.pos-lab .pos-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.pos-lab .pos-actions > .sig-help { margin:0; }
+.pos-lab .pos-workspace { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px; align-items:start; }
+.pos-lab .pos-help { display:block; margin-bottom:0; font-weight:400; }
+.pos-lab .pos-validator-list { max-height:560px; overflow-y:auto; padding:2px 5px 4px 2px; }
+.pos-lab .pos-validator { min-width:0; border:1px solid var(--sig-line); border-radius:12px; padding:12px; margin:12px 0; }
+.pos-lab legend { padding:0 6px; font-size:11px; font-weight:700; }
+.pos-lab .pos-row-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:12px; }
+.pos-lab .pos-row-fields > .sig-field { margin:0; }
+.pos-lab .pos-row-controls { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:12px; }
+.pos-lab .pos-checkbox { display:flex; align-items:center; gap:9px; font-size:11px; min-height:40px; }
+.pos-lab .pos-checkbox input { display:inline-block; width:18px; height:18px; padding:0; margin:0; accent-color:var(--tl-accent); flex:none; }
+.pos-lab .pos-round-fields { margin-top:22px; }
+.pos-lab .pos-section { margin-top:20px; }
+.pos-lab .pos-data-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.pos-lab .pos-data-grid > div { padding:14px; min-width:0; border:1px solid var(--sig-line); border-radius:10px; }
+.pos-lab dt { font-size:11px; font-weight:650; margin-bottom:8px; }
+.pos-lab dd { font:12px/1.9 var(--font-mono,monospace); }
+.pos-lab details { margin-top:18px; min-width:0; }
+.pos-lab summary { min-height:36px; cursor:pointer; font-size:12px; font-weight:650; }
+.pos-lab pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-all; max-height:220px; overflow:auto; padding:14px; border:1px solid var(--sig-line); border-radius:10px; background:var(--sig-soft); color:var(--sig-ink); font:11px/1.8 var(--font-mono,monospace); }
+.pos-lab :is(button,summary):focus-visible { outline:2px solid var(--tl-accent); outline-offset:3px; }
+.pos-lab figure { margin:0; }
+.pos-lab figcaption { font-size:12px; font-weight:650; margin-bottom:16px; }
+.pos-lab .pos-weight-list,.pos-lab .pos-frequency-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.pos-lab .pos-weight { min-width:0; border:1px solid var(--sig-line); border-radius:12px; padding:14px; }
+.pos-lab .pos-weight-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+.pos-lab .pos-weight p { margin-top:10px; font-size:11px; line-height:1.8; }
+.pos-lab .pos-track { height:9px; background:var(--sig-soft); border:1px solid var(--sig-line); overflow:hidden; border-radius:99px; margin-top:10px; }
+.pos-lab .pos-track > span { display:block; height:100%; background:var(--tl-accent); }
+.pos-lab .pos-observed > span { background:var(--tl-success-ink,#17654b); }
+.pos-lab .pos-neutral { border-color:var(--sig-line); color:var(--sig-ink); background:var(--sig-soft); }
+.pos-lab .pos-progress-label { display:block; font-size:12px; margin-top:20px; }
+.pos-lab progress { width:100%; height:14px; accent-color:var(--tl-accent); margin-top:10px; }
+.pos-lab .pos-current,.pos-lab .pos-frequency,.pos-lab .pos-history { margin-top:24px; }
+.pos-lab .pos-table-wrap { overflow-x:auto; }
+.pos-lab table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; }
+.pos-lab caption { text-align:left; color:var(--sig-muted); margin:8px 0 12px; line-height:1.8; }
+.pos-lab th,.pos-lab td { padding:12px 8px; text-align:left; vertical-align:top; border-bottom:1px solid var(--sig-line); line-height:1.8; }
+.pos-lab th:first-child { width:19%; }.pos-lab th:nth-child(2) { width:30%; }.pos-lab th:nth-child(3) { width:14%; }
+.pos-lab .pos-learning > div { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pos-lab .sig-state > code { display:block; font-size:11px; margin-top:8px; }
+@media(max-width:1100px) { .pos-lab .pos-workspace { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:640px) { .pos-lab .pos-data-grid,.pos-lab .pos-weight-list,.pos-lab .pos-frequency-list,.pos-lab .pos-learning > div { grid-template-columns:minmax(0,1fr); } .pos-lab .pos-row-fields { grid-template-columns:minmax(0,1fr); } .pos-lab th,.pos-lab td { padding:10px 4px; } }
