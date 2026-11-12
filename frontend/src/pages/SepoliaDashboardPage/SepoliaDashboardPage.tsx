@@ -12,11 +12,18 @@ import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readPortfolio, type PortfolioEntry} from '../../blockchain/portfolio';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, type SelectedWalletProvider} from '../../blockchain/walletProvider';
 import {readableError} from '../../blockchain/transactions';
+import {readCredentialConfig, type CredentialConfig, type CredentialReadClient} from '../../blockchain/credential';
+import {CreatorCredentialBadge} from '../../features/credential/CreatorCredentialBadge';
 
 export function SepoliaDashboardPage() {
   const {advanced} = useGuidedMode();
   const config = useMemo(() => readRegistryConfig(), []);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : undefined, [config]);
+  // CredentialNFT reads only when this build has a credential bound to the same chain and Registry as the portfolio.
+  const credentialConfig = useMemo(() => {
+    const value = readCredentialConfig();
+    return value && config && value.chainId === config.chainId && value.registryAddress.toLowerCase() === config.registryAddress.toLowerCase() ? value : null;
+  }, [config]);
   const [revision, setRevision] = useState(0);
   const [portfolio, setPortfolio] = useState<Awaited<ReturnType<typeof readPortfolio>>>();
   const [error, setError] = useState('');
@@ -64,13 +71,16 @@ export function SepoliaDashboardPage() {
           'Đã góp (lũy kế)': formatUnits(portfolio.contributedTotal, 6), 'Creator có thể rút': formatUnits(portfolio.creatorWithdrawable, 6),
           'Refund có thể claim': formatUnits(portfolio.refundClaimable, 6)}).map(([label, value]) => <div key={label} className="rounded-xl border p-4"><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      <Projects title="Dự án của bạn" entries={portfolio.created} />
+      <Projects title="Dự án của bạn" entries={portfolio.created}
+        credential={credentialConfig && gateway ? {config: credentialConfig, client: gateway.publicClient, blockNumber: portfolio.block} : undefined} />
       <Projects title={advanced ? "Dự án đã góp" : "Dự án khác đã góp"} entries={advanced ? portfolio.contributed : portfolio.contributed.filter(entry => !portfolio.created.some(created => created.project.projectId.toLowerCase() === entry.project.projectId.toLowerCase()))} />
     </>}
     {advanced && import.meta.env.DEV && config?.chainId === 11155111 && <details><summary>Registry lịch sử · chỉ đọc</summary><LegacyRegistryView/></details>}
   </div>;
 }
-function Projects({title, entries}: {title: string; entries: PortfolioEntry[]}) {
+/** credential: only for the creator's own list; each badge is pinned to the portfolio block. */
+function Projects({title, entries, credential}: {title: string; entries: PortfolioEntry[];
+  credential?: {config: CredentialConfig; client: CredentialReadClient; blockNumber: bigint}}) {
   const {advanced} = useGuidedMode();
   const ordered = advanced ? entries : [...entries].sort((a, b) => {
     const priority = (entry: PortfolioEntry) => !['wait', 'connect', 'network'].includes(getProjectNextAction(entry.state, entry.state.account).type) ? 0 : entry.state.projectState >= 2 ? 2 : 1;
@@ -84,6 +94,8 @@ function Projects({title, entries}: {title: string; entries: PortfolioEntry[]}) 
       <p>Creator có thể rút: {formatUnits(state.creatorWithdrawable, 6)} mUSDC{(advanced || state.projectState === 2) && <> · Hoàn tiền {state.accountRefundClaimed ? 'đã nhận' : 'chưa nhận'}</>}</p>
       {!advanced && <p className="font-semibold">{!['wait', 'connect', 'network'].includes(getProjectNextAction(state, state.account).type) ? 'Cần xử lý' : state.projectState >= 2 ? 'Đã kết thúc' : 'Đang chờ'}</p>}
       {!advanced && <p>Vai trò: {getProjectNextAction(state, state.account).role} · {getProjectNextAction(state, state.account).title}</p>}
+      {credential && <CreatorCredentialBadge config={credential.config} client={credential.client} projectId={project.projectId}
+        escrow={project.escrow} creator={project.creator} blockNumber={credential.blockNumber}/>}
     </li>)}</ul>
   </section>;
 }
