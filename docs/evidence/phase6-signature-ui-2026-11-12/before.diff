@@ -1,0 +1,271 @@
+diff --git a/DEMO_GUIDE.md b/DEMO_GUIDE.md
+index 9dadb9d0..24921a2b 100644
+--- a/DEMO_GUIDE.md
++++ b/DEMO_GUIDE.md
+@@ -1,6 +1,6 @@
+ # Recruiter demo guide
+ 
+-Allow about five minutes. Use the local production preview in [README.md](./README.md#local-setup) to inspect this candidate; hosting may serve an older revision. No wallet, ETH, token or transaction is required.
++Allow about five minutes. Use the [public Portfolio demo](https://trustlaunch.pages.dev) or the local production preview in [README.md](./README.md#local-setup). The recorded public deployment is from `main` on 2026-11-11; see [current status](./PROJECT_STATUS.md). This documentation preparation does not perform a new hosted verification. No wallet, ETH, token or transaction is required.
+ 
+ ## 1. Overview — `/`
+ 
+@@ -10,6 +10,10 @@ Read the milestone-funding explanation, use navigation and switch themes. Demo M
+ 
+ Open a simulated project and inspect its read-only description, illustrative amounts and milestones. Public Demo detail has no funding/voting/wallet controls. Catalog data and localStorage are simulations, not blockchain execution.
+ 
++## Hash Commitment Lab — `/lab`
++
++Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs are not built yet. Their new MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
++
+ ## 3. Historical walkthrough — `/demo/journey`
+ 
+ Follow Project B through funding, evidence, review, finalization and Creator withdrawal. Expand receipt details and inspect explorer links. Approval, finalization and withdrawal are separate transitions.
+@@ -37,16 +41,16 @@ If RPC fails, the view may show an integrity-pinned **historical snapshot** or a
+ 
+ Portfolio Public has no wallet connection controls or transaction navigation. Header, Sidebar, Footer, breadcrumbs and error recovery stay within its allowlist. Direct URLs to create/reviewer/dashboard/funding/claim pages render a blocked-page message without mounting the Full DApp page. The legacy view is limited to the exact Project B identity and `registry=legacy`; missing, active or duplicate Registry selectors are blocked.
+ 
+-Allowed routes: `/`, `/explore`, `/demo/journey`, read-only Demo information at `/projects/:projectId`, `/research`, `/research/:caseId`, the exact legacy Project B link above, and the Project B evidence viewer with its approved URI/hash. Other routes are blocked. Changing URL parameters or localStorage cannot activate Full DApp mode.
++Allowed routes: `/`, `/explore`, `/demo/journey`, `/lab`, read-only Demo information at `/projects/:projectId`, `/research`, `/research/:caseId`, the exact legacy Project B link above, and the Project B evidence viewer with its approved URI/hash. Other routes are blocked. Changing URL parameters or localStorage cannot activate Full DApp mode.
+ 
+ An already-authorized wallet does not change the presentation or trigger provider reads/prompts. The separate Full DApp artifact retains the original workflows for local regression, not this public walkthrough.
+ 
+ ## 4. Technical review
+ 
+-Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for CI, Foundry/frontend/browser checks, manifests and dated receipts. Fixture tests are not actual Owner-wallet acceptance; one receipt does not establish all scenarios. Phase 1–2 have historical acceptance; original Phase 3 and Phase 4 remain PARTIAL. Recovery is stopped and excluded.
++Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for the retained release evidence and [current reconciliation](./docs/STATUS_RECONCILIATION_2026-11-12.vi.md) for later outcomes. Fixture tests are not actual Owner-wallet acceptance; one receipt does not establish all scenarios. Phase 1–2 have historical acceptance. Phase 3 revised scope is DONE with documented deviation; original scope is PARTIAL with G1/G7 BLOCKED. Phase 4 remains PARTIAL and its LIVE/recovery work is Owner-deferred. Phase 5 sandbox has 17 verified transactions and one Owner-approved skip. CredentialNFT is already deployed/minted; its mint UI belongs to the separate Full DApp/local workflow, not this public walkthrough.
+ 
+ ## Safety
+ 
+ Do not connect a wallet, approve allowances, sign or broadcast during this demo. **PROD-REPUTATION-001 remains OPEN:** the reported MetaMask domain warning has no verified resolution. Do not disable wallet protection; this no-wallet walkthrough does not resolve it.
+ 
+-The candidate is not published or hosted-accepted. Source access follows existing repository permissions; visibility is unchanged.
++The recorded published scope is Portfolio Public. Full DApp remains a separate local regression artifact. Source access follows existing repository permissions; visibility is unchanged. A successful prior deployment does not establish current hosted availability or a fresh live-chain observation.
+diff --git a/PROJECT_STATUS.md b/PROJECT_STATUS.md
+index 6d31bd4b..f3d84670 100644
+--- a/PROJECT_STATUS.md
++++ b/PROJECT_STATUS.md
+@@ -1,6 +1,6 @@
+ # TrustLaunch — project status
+ 
+-*Updated 2026-11-11*
++*Updated 2026-11-12 — status reconciliation and Phase 6 preparation only*
+ 
+ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Backers fund a project in milestones, and an escrow contract releases each payment only after a staked reviewer approves the evidence. If milestones fail, backers can claim refunds. Later phases add reviewer staking, challenges, token vesting and limited on-chain governance. It uses test tokens only. It is not audited and is not meant for real funds.
+ 
+@@ -10,14 +10,16 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
+ |---|---|
+ | 1. Milestone escrow | Done |
+ | 2. Multi-project registry | Done |
+-| 3. Reviewer staking and reviews | Done with a known limitation: independent RPC proof is out of scope |
+-| 4. Challenges and reputation | Partial: 1 of 6 live scenarios done; the other five are deferred because they need scheduled signing windows |
+-| 5. Token vesting and governance | Done on Sepolia sandbox, Owner-accepted |
+-| 6. Credentials and research tools | In progress: credential live on Sepolia; 1 of 6 learning tools built, the rest not built |
++| 3. Reviewer staking and reviews | Revised scope DONE / PASS WITH DOCUMENTED DEVIATION. Original scope PARTIAL; G1/G7 remain BLOCKED and outside portfolio scope |
++| 4. Challenges and reputation | PARTIAL: 1 of 6 live scenarios done; five Owner-deferred. Primary-overturn has a successful SubmitEvidence, but the scenario is incomplete. Four historical policy deviations remain recorded |
++| 5. Token vesting and governance | DONE for the Owner-accepted Sepolia sandbox: 17 VERIFIED transactions + 1 OWNER-APPROVED SKIP |
++| 6. Credentials and research tools | IN PROGRESS: CredentialNFT v1 contract/deploy/mint and Hash Lab engineering/merge are technically delivered. Five other labs are NOT STARTED; their detailed MVP criteria remain PROPOSED |
++
++The [reconciliation record](docs/STATUS_RECONCILIATION_2026-11-12.vi.md) identifies the retained evidence and superseded checkpoints. The [Phase 6 acceptance matrix](docs/PHASE6_ACCEPTANCE_MATRIX.vi.md) separates existing technical deliverables from proposed criteria. Owner approval covers this preparation; implementation of the five labs still requires a new task.
+ 
+ ## What you can verify yourself
+ 
+-- **Live on Sepolia:** the Phase 5 run is [18 steps with public transaction hashes and contract addresses](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). Each one opens on Etherscan.
++- **Live on Sepolia:** the Phase 5 run has [17 verified transaction hashes and 1 Owner-approved skipped step out of 18 reviewed steps](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). The 17 transaction links open on Etherscan; skipped step 13 has no transaction hash.
+ - **Phase 6 credential:** non-transferable [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5); the first credential was [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
+ - **Phase 6 hash lab:** `/lab` recomputes two real on-chain IDs in the browser, without a wallet. On the public demo since the 2026-11-11 deploy from `main` ([scope](docs/STATUS_REGISTER.md)).
+ - **Public demo:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) is deployed from `main` (2026-11-11: release v1.0.0 plus the Phase 5/6 work and plain-language copy with term tooltips). It needs no wallet; see the [demo guide](DEMO_GUIDE.md).
+@@ -37,3 +39,5 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
+ - Production token economics and treasury policy are intentionally out of scope.
+ 
+ Every open item and its exact label is in the [status register](docs/STATUS_REGISTER.md).
++
++This preparation reuses the dated chain, CI and deployment evidence. It does not record a new blockchain observation, test run, hosted acceptance or release.
+diff --git a/README.vi.md b/README.vi.md
+index 37aa413a..1aa75623 100644
+--- a/README.vi.md
++++ b/README.vi.md
+@@ -6,6 +6,8 @@
+ 
+ TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
+ 
++> **Trạng thái hiện hành 12/11/2026:** Phase 3 revised scope **DONE / PASS WITH DOCUMENTED DEVIATION**; original scope **PARTIAL**, G1/G7 vẫn **BLOCKED** và ngoài portfolio scope. Phase 4 **PARTIAL**, seal 94/33 finalized records, Primary-overturn đã SubmitEvidence thành công nhưng scenario chưa hoàn tất; bốn policy deviations giữ nguyên. Phase 5 sandbox được Owner nhận với **17 VERIFIED transactions + 1 OWNER-APPROVED SKIP**. Phase 6 **IN PROGRESS**: CredentialNFT v1 contract/deploy/mint và Hash Lab engineering/merge đã hoàn thành phần kỹ thuật; năm lab còn lại **NOT STARTED**. Xem [trạng thái](./PROJECT_STATUS.md), [đối chiếu evidence](./docs/STATUS_RECONCILIATION_2026-11-12.vi.md) và [ma trận Phase 6](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md), với tiêu chí MVP mới vẫn **PROPOSED**. Các đoạn có ngày và mô tả kế hoạch bên dưới được giữ nguyên như bối cảnh lịch sử; không dùng chúng thay cho trạng thái hiện hành.
++
+ > **Trạng thái 02/11/2026:** Phase 3 gốc **PARTIAL**; G1 provenance độc lập và G7 gốc **BLOCKED**; G2–G6 **PASS trong scope đã nhận**. Exact Preview V2 và các ngoại lệ được bind đã có **approval Owner cho phạm vi điều chỉnh**, không phải original full PASS. Xem [closure](./docs/PHASE3_CLOSURE_2026-11-02.vi.md), [evidence index](./docs/PHASE3_EVIDENCE_INDEX.json) và [portfolio scope](./docs/PORTFOLIO_RELEASE_V1_0_READINESS.vi.md). Phase 4 vẫn **PARTIAL**, checkpoint vận hành seal 90 có 32 giao dịch finalized; Primary-overturn SubmitEvidence còn chờ ở lần kiểm tra ghi nhận. [Candidate verifier offline](./docs/PHASE4_OFFLINE_RELEASE_CANDIDATE_2026-11-02.vi.md) đã qua kiểm tra cô lập; không kích hoạt luồng ví Phase 4 hoặc thay LIVE acceptance. Không có production hoặc original full-acceptance claim.
+ 
+ > **Checkpoint lịch sử (2026-09-28):** Phase 1 **PASS / đã nghiệm thu** theo [báo cáo 11 tiêu chí](./docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md). Phase 2 **đang triển khai, chưa nghiệm thu**: Registry Sepolia và hai Project [A](./docs/PHASE2_PROJECT_A_SEPOLIA_RECEIPT_2026-09-27.vi.md)/[B](./docs/PHASE2_PROJECT_B_SEPOLIA_RECEIPT_2026-09-27.vi.md) có receipt/state PASS; browser Reload A/B functional PASS, hai metadata và hai report B public exact bytes/hash PASS. [Account mismatch](./docs/PHASE2_WALLET_ACCOUNT_MISMATCH_2026-09-28.vi.md) đã sửa/browser recheck PASS. [Faucet receipt](./docs/PHASE2_PROJECT_B_FAUCET_RECEIPT_2026-09-28.vi.md) on-chain/indexer PASS: reviewer nhận 1.000 mUSDC, escrow/allowance không đổi; browser Reload A/B sau faucet và [read-only Approve gate](./docs/PHASE2_PROJECT_B_APPROVE_SIGNING_GATE_2026-09-28.vi.md) nay PASS. [Approve receipt](./docs/PHASE2_PROJECT_B_APPROVE_RECEIPT_2026-09-28.vi.md) nay PASS cho đúng escrow B/1.000 mUSDC, token và accounting chưa chuyển. [Contribution B](./docs/PHASE2_PROJECT_B_CONTRIBUTE_UNPLANNED_RECEIPT_2026-09-28.vi.md) đã mined trước checkpoint ký dự kiến: escrow B nhận đúng 1.000 mUSDC, vẫn Funding; A on-chain không đổi, B browser và local indexer khớp. A browser Reload sau contribution đã khớp RPC; user đã xác nhận tự ký Contribute; [Activate read-only preflight](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS nhưng [Creator browser/final RPC gate](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS, một Activate do user ký là bước kế; receipt/post-state còn chờ; financial E2E chưa hoàn tất. Hosted indexer và public financial E2E còn thiếu. Demo Mode vẫn xem được không cần ví. Phase 3–6 chưa triển khai.
+diff --git a/docs/README.md b/docs/README.md
+index 96f7b231..2bd68412 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -5,6 +5,8 @@ This directory contains design documents and dated engineering/acceptance eviden
+ ## Start here
+ 
+ - [Project status](../PROJECT_STATUS.md) and [status register](./STATUS_REGISTER.md): current label of every phase and open item.
++- [Status reconciliation — 2026-11-12](./STATUS_RECONCILIATION_2026-11-12.vi.md): corrected Phase 4 submission status, preserved policy deviations, Phase 5 closure and historical-link/checkpoint map.
++- [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): delivered technical scope and **PROPOSED** MVP criteria for five labs; preparation is approved, implementation has not started.
+ - [Project overview](../README.md): scope, architecture, status and local development.
+ - [Phase 3 closure — 2026-11-02](./PHASE3_CLOSURE_2026-11-02.vi.md): current original/revised acceptance, validation commands and external blockers.
+ - [Portfolio Release v1.0 scope](./PORTFOLIO_RELEASE_V1_0_READINESS.vi.md) and [pinned evidence index](./PHASE3_EVIDENCE_INDEX.json): exact approved artifact, disclosed deviations and integrity verification.
+@@ -13,6 +15,8 @@ This directory contains design documents and dated engineering/acceptance eviden
+ - [Attempt #2 acceptance verification](./PHASE3_D2M_ATTEMPT2_ACCEPTREVIEW_2026-10-11.md): receipt and collateral/deadline evidence.
+ - [Portfolio audit and claim sources](./portfolio/PORTFOLIO_AUDIT_2026-10-11.md): local presentation review, not a published profile update.
+ 
++The 2026-11-05 closure's `PROJECT_STATUS.json` target is absent from this baseline. Use [PROJECT_STATUS.md](../PROJECT_STATUS.md) and the [status register](./STATUS_REGISTER.md); the dated closure and its original link are preserved. Likewise, the older CredentialNFT spec's "not deployed" header is a pre-deployment snapshot; current deploy/mint evidence is linked from the reconciliation and status register.
++
+ ## Design and historical documentation
+ 
+ The documents below retain their original dated scope. A planned feature or older checkpoint is not an evergreen statement of current release status.
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index d3abe366..2fa3da00 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -3,6 +3,22 @@
+ **Status:** Proposed sequencing for one developer
+ **Rule:** A phase is complete only when its acceptance criteria and tests pass. Planned features must remain labeled as planned in the UI.
+ 
++## Current scope reconciliation — 2026-11-12
++
++Use [PROJECT_STATUS.md](../PROJECT_STATUS.md), the [status register](./STATUS_REGISTER.md) and the [reconciliation record](./STATUS_RECONCILIATION_2026-11-12.vi.md) for current delivery labels. The dated checkpoints, original criteria and the older "Baseline: Current Repository" description below retain their historical wording; they are not current phase-status claims.
++
++| Item | Current scope / delivery |
++|---|---|
++| Phase 3 | Revised scope DONE / PASS WITH DOCUMENTED DEVIATION. Original scope PARTIAL; G1/G7 remain BLOCKED and outside portfolio scope. |
++| Phase 4 | PARTIAL; five LIVE scenarios and advanced recovery Owner-deferred. Primary-overturn has submitted evidence successfully. Four historical policy deviations are retained. |
++| Phase 5 | Owner-accepted Sepolia sandbox: 17 VERIFIED transactions + 1 OWNER-APPROVED SKIP. Production economics/treasury remain deferred. |
++| Phase 6 | IN PROGRESS. CredentialNFT v1 contract/deploy/mint and Hash Lab engineering/merge are technically delivered. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs are NOT STARTED. |
++| Phase 6 decisions | CredentialNFT v1 has no revocation. ERC-4337/paymaster/gas sponsorship is outside scope by Owner decision. Other optional items are not added to the lab plan. |
++| Detailed lab criteria | [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): new MVP criteria remain **PROPOSED**. Owner has approved preparation and the lab direction in principle; a new task is required before implementation. |
++| Final learning PDF | Partial and not required under the Owner decision of 2026-11-09; the original deliverable specification below remains historical requirements context. |
++
++The five labs are proposed as local frontend educational tools, without wallet requests, private keys, backend services, new smart contracts or blockchain transactions. PoW uses a browser worker for expensive work; PoS is a documented educational model. No current acceptance, contract interface, public route or runtime behavior is changed by this documentation preparation.
++
+ **Whole-project Definition of Done:** After all phases are accepted, audit the final repository, evidence, deployments and history; then deliver the Vietnamese editable Markdown learning guide and checked PDF specified in [the final learning deliverable specification](./FINAL_LEARNING_DELIVERABLE_SPEC.vi.md). During development, update the [learning/development journal](./DEVELOPMENT_JOURNAL.vi.md) and [decision log](./ARCHITECTURE_DECISIONS.vi.md) at meaningful milestones. This final deliverable is not a shortcut for any phase gate and is not yet complete.
+ 
+ **Acceptance checkpoint 2026-09-27:** Phase 1 PASS under the eleven criteria below; see the [criterion-by-criterion evidence report](./PHASE1_ACCEPTANCE_2026-09-27.vi.md). The [2026-09-26 audit](./PHASE_AUDIT_2026-09-26.vi.md) is retained as historical context. Phase 2 is now the active, unaccepted phase.
+diff --git a/docs/STATUS_REGISTER.md b/docs/STATUS_REGISTER.md
+index cde2b858..68984820 100644
+--- a/docs/STATUS_REGISTER.md
++++ b/docs/STATUS_REGISTER.md
+@@ -1,31 +1,46 @@
+ # Status register
+ 
+-**Last updated:** 2026-11-11. This is the single place for the current label of every open, deferred, accepted or recently closed item. Older dated checkpoints in `docs/` keep their original wording as history. Where they disagree with this page, this page is current.
++**Last updated:** 2026-11-12. This is the single place for the current label of every open, deferred, accepted or recently closed item. Older dated checkpoints in `docs/` keep their original wording as history. Where they disagree with this page, this page is current.
+ 
+ The short, reader-friendly summary is [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+ 
++The [2026-11-12 reconciliation](./STATUS_RECONCILIATION_2026-11-12.vi.md) records the evidence behind the corrections below. The [Phase 6 matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md) is a preparation document: new MVP criteria remain **PROPOSED**, and the five new labs have not been started. This update adds no new chain, CI or hosted acceptance observation.
++
+ ## Phases
+ 
+ | Phase | Current label |
+ |---|---|
+ | 1 — Milestone escrow | Done. [Acceptance 2026-09-27](./PHASE1_ACCEPTANCE_2026-09-27.vi.md) |
+ | 2 — Multi-project registry | Done. [Summary 2026-10-05](./PHASE2_FINAL_SUMMARY_2026-10-05.vi.md) |
+-| 3 — Reviewer staking and reviews | Done for the Owner-approved revised scope (Option B, "pass with documented deviation"). The original G1/G7 gates are out of portfolio scope, see below. [Closure](./PHASE3_CLOSURE_2026-11-02.vi.md) |
+-| 4 — Challenges and reputation | Partial. One live scenario is complete; five are deferred by Owner decision, see below. |
+-| 5 — Token vesting and limited governance | Sepolia sandbox accepted by the Owner on 2026-11-09 (17 verified transactions + 1 approved skip). [Public evidence](./PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md) |
++| 3 — Reviewer staking and reviews | **Revised scope DONE / PASS WITH DOCUMENTED DEVIATION** for the Owner-approved Option B. **Original scope PARTIAL; original G1/G7 BLOCKED**, outside portfolio scope but not converted to PASS. Revised acceptance remains bound to its approved artifact and exceptions. [Closure](./PHASE3_CLOSURE_2026-11-02.vi.md) |
++| 4 — Challenges and reputation | **PARTIAL**. One live scenario is complete; five are Owner-deferred. Primary-overturn SubmitEvidence succeeded, but that scenario is incomplete. The four policy deviations below retain their original labels. |
++| 5 — Token vesting and limited governance | **DONE for the Sepolia sandbox accepted by the Owner on 2026-11-09: 17 VERIFIED transactions + 1 OWNER-APPROVED SKIP** (step 13). Production token/treasury policy remains deferred. [Public evidence](./PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md) |
+ | 6 — Credentials, advanced UX, research lab | Meaningfully progressed, **not complete**. Two real, verifiable deliverables; the rest is documented and intentionally not claimed as done.<br>**1. CredentialNFT live on Sepolia** (non-transferable ERC-721 / ERC-5192) at [`0xF4AC81A27e1112130D11d332b80D065742deC9a5`](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5), deployed 2026-11-10 ([deploy tx](https://sepolia.etherscan.io/tx/0x297906ba55287eb4256f76b93cd5da36a33859591141679f13a1515bb6f767fa), block 12103401, finalized). First credential minted for project D2 to its creator `0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce` ([mint tx](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6), block 12103562, finalized). No admin, no revocation; it proves a completed on-chain lifecycle, not project quality.<br>**2. Hash Commitment Lab** at `/lab` in the Portfolio Public build (no wallet, no transactions, no RPC). It recomputes D2's real projectId and credential tokenId from public inputs and matches both exactly. It is built and tested, and **merged to `main`** (PR #8, merge commit `df53b298`, 2026-11-10). It is **on the public demo** since the 2026-11-11 deploy from `main`.<br>**Educational tools scope: 1 of 6 sub-topics done** (hashing / commitments). Merkle trees, PoW/PoS simulations, signature (EIP-712) tools and EVM transaction tools are documented in the [Roadmap](./ROADMAP.md) but **not built**. ERC-4337 / paymaster gas sponsorship is **out of scope by Owner decision** (decided, not deferred). |
+ 
++CredentialNFT v1 contract/deploy/mint and Hash Lab engineering/merge are technical deliverables with retained evidence. Their delivery does not close all of Phase 6 or pre-accept the new matrix. A component test is not browser E2E evidence, and a recorded Pages deployment is not a fresh hosted check by this preparation.
++
+ ## Out of portfolio scope or deferred
+ 
+ | Item | Label |
+ |---|---|
+ | **Phase 3 G1** (RPC / data completeness) and **G7** (release, depends on G1) | Blocked. It needs a third-party-operated independent RPC source or paid infrastructure outside this project's scope, and code changes cannot resolve it. Everything else in G1 passed: fallback 5/5, Fixture B 15/15 finalized, and the indexer joined 28/28 logs. The missing piece is authenticated provenance from an operator independent of Infura for blocks 11910840–11934089. G7's technical checks §8.1–§8.6 passed; only §8.7 waits on G1. Owner decision 2026-11-09: labelled out of portfolio scope. |
+-| **P4-FULL-LIVE** (5 remaining live scenarios) | Deferred by Owner decision (2026-11-09). These scenarios need live Sepolia signing in scheduled windows. Done: the Objective-timeout scenario reached FINAL PASS (chain read 2026-11-02, see [Phase 4 offline candidate](./PHASE4_OFFLINE_RELEASE_CANDIDATE_2026-11-02.vi.md)). Not done: Unchallenged (waiting for Finalize), Primary-overturn (activated, no evidence submitted), Primary-uphold, Backup and Fallback-reject. Raw operational records stay outside the repository. For a complete live worked example in this repo, see the [Phase 5 evidence](./PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md) or [Phase 3 D2-L financial acceptance](./PHASE3_D2L_FINANCIAL_ACCEPTANCE_2026-10-09.md). |
++| **P4-FULL-LIVE** (5 remaining live scenarios) | Deferred by Owner decision (2026-11-09). Done: Objective-timeout reached FINAL PASS. Incomplete: Unchallenged (last checkpoint awaited Finalize), Primary-overturn (**SubmitEvidence succeeded** in [tx `0x4b9e3169…b5816e`](https://sepolia.etherscan.io/tx/0x4b9e3169ed58e63b2b2913996159cc8a42fb20589a8c77accd677ac0d6b5816e), block 12048442; scenario/recovery incomplete), Primary-uphold, Backup and Fallback-reject. These are retained checkpoint outcomes, not a fresh chain scan. See the [reconciliation](./STATUS_RECONCILIATION_2026-11-12.vi.md) for source paths and limits. Raw operational records stay outside the published repository. |
+ | **P4-ADVANCED-RECOVERY** | Stopped at seal 94 (33 finalized transactions). Deferred together with P4-FULL-LIVE. |
+ | **PROD-REPUTATION-001** | A MetaMask unsafe-site warning was reported for `trustlaunch.pages.dev`. This is about the domain's reputation with wallet security providers. Checked on 2026-11-09: the domain is **not** on MetaMask's public phishing list ([eth-phishing-detect](https://github.com/MetaMask/eth-phishing-detect), 118,447 blocked entries; no match in the blocklist, fuzzy list or allowlist). Any remaining warning depends on third-party heuristics outside project control. The site still does not invite wallet connections. |
+ | **P5-01 / P509-04** (production token, treasury and governance policy) | Deferred. These are mainnet/production economic and treasury decisions, out of scope for a portfolio sandbox deployment. |
+ | **Final learning PDF** | Partial and not required (Owner decision 2026-11-09). |
+ 
++## Phase 4 policy deviations — retained
++
++The retained 33-entry ledger contains 29 `FINALIZED_SUCCESS` entries and four `FINALIZED_SUCCESS_POLICY_MISMATCH_STOP` entries. Finalized execution success does not establish strict policy conformity. These labels are preserved; this preparation establishes no new Owner disposition and grants no recovery authority.
++
++| Entry | Transaction | Retained disposition / acceptance label |
++|---|---|---|
++| Transfer, nonce 72 | [`0xbf4f1ff9…60c7a`](https://sepolia.etherscan.io/tx/0xbf4f1ff9c86927c663632be7a66b7a37ff3107e79dff03db6851fc812ed60c7a) | `policyConformant=false`; `BLOCKED_OWNER_DISPOSITION_AND_DIRECT_WALLET_PATH_REQUIRED` |
++| Transfer, nonce 73 | [`0x6cb61db9…83067`](https://sepolia.etherscan.io/tx/0x6cb61db9fb7a00facc6f01f73c263ecd57ad16c4215c00ab76ad22f35c283067) | `policyConformant=false`; `BLOCKED_EXACT_GAS_LIMIT_DEVIATION_OWNER_DISPOSITION_REQUIRED` |
++| Stake, nonce 13 | [`0x646cd906…bb87`](https://sepolia.etherscan.io/tx/0x646cd906624ad85cb6cd6118503a19ec921717da2662f5f2b98abc8ade48bb87) | `policyConformant=false`; `BLOCKED_EXACT_GAS_LIMIT_DEVIATION_OWNER_DISPOSITION_REQUIRED` |
++| FundBudget, nonce 76 | [`0xd601e73f…9df03`](https://sepolia.etherscan.io/tx/0xd601e73fec4ed3cc7fd6aef7178e059b2c84f4ab4aaaefe28354d4ce6989df03) | `policyConformant=false`; `FUNDBUDGET40_LEARNING_FINAL_PASS_STRICT_DEVIATION` |
++
+ ## Accepted residuals
+ 
+ | Item | Label |
+diff --git a/frontend/playwright.portfolio.config.ts b/frontend/playwright.portfolio.config.ts
+index e98624e1..853d8f0a 100644
+--- a/frontend/playwright.portfolio.config.ts
++++ b/frontend/playwright.portfolio.config.ts
+@@ -1,7 +1,7 @@
+ import {defineConfig} from '@playwright/test';
+ 
+ export default defineConfig({
+-  testDir: './browser', testMatch: 'portfolio-public.e2e.ts', timeout: 45_000, workers: 1, retries: 0,
++  testDir: './browser', testMatch: ['portfolio-public.e2e.ts', 'merkle-lab.browser.ts', 'signature-lab.browser.ts'], timeout: 45_000, workers: 1, retries: 0,
+   outputDir: 'test-results/portfolio', reporter: [['list'], ['json', {outputFile: 'test-results/portfolio.json'}]],
+   use: {baseURL: 'http://127.0.0.1:4322', viewport: {width: 390, height: 844}, trace: 'retain-on-failure'},
+   webServer: {command: 'bun run preview -- --host 127.0.0.1 --port 4322 --strictPort', url: 'http://127.0.0.1:4322', reuseExistingServer: false, timeout: 30_000},
+diff --git a/frontend/src/app/fullRoutes.tsx b/frontend/src/app/fullRoutes.tsx
+index 7a636935..498cc649 100644
+--- a/frontend/src/app/fullRoutes.tsx
++++ b/frontend/src/app/fullRoutes.tsx
+@@ -4,7 +4,7 @@ import {Navigate, type RouteObject} from 'react-router-dom';
+ const EvidencePage = lazy(() => import('../pages/EvidencePage/EvidencePage').then(module => ({default: module.EvidencePage})));
+ 
+ const ResearchPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchPage })));
+-const HashLabPage = lazy(() => import('../features/lab/HashLabPage').then(module => ({ default: module.HashLabPage })));
++const LabPage = lazy(() => import('../features/lab/LabPage').then(module => ({ default: module.LabPage })));
+ const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchPages').then(module => ({ default: module.ResearchDetailPage })));
+ 
+ // The entry route starts in the initial module graph, avoiding a second cold-load waterfall.
+@@ -44,7 +44,7 @@ const localGovernanceRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
+ export const presentationRoutes: RouteObject[] = [
+       { index: true, element: withPageLoader(<HomePage />) },
+       { path: 'research', element: withPageLoader(<ResearchPage />) },
+-      { path: 'lab', element: withPageLoader(<HashLabPage />) },
++      { path: 'lab', element: withPageLoader(<LabPage />) },
+       { path: 'research/:caseId', element: withPageLoader(<ResearchDetailPage />) },
+       { path: 'explore', element: withPageLoader(<ExplorePage />) },
+       { path: 'projects/:projectId', element: withPageLoader(<ProjectDetailPage />) },
+diff --git a/frontend/src/app/portfolioRoutes.tsx b/frontend/src/app/portfolioRoutes.tsx
+index 77b8af51..d18f2c86 100644
+--- a/frontend/src/app/portfolioRoutes.tsx
++++ b/frontend/src/app/portfolioRoutes.tsx
+@@ -10,7 +10,7 @@ const Project = lazy(() => import('./PortfolioProjectPage').then(m => ({default:
+ const Legacy = lazy(() => import('../pages/SepoliaProjectPage/LegacyRegistryView').then(m => ({default: m.LegacyRegistryView})));
+ const Research = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchPage})));
+ const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
+-const HashLab = lazy(() => import('../features/lab/HashLabPage').then(m => ({default: m.HashLabPage})));
++const Lab = lazy(() => import('../features/lab/LabPage').then(m => ({default: m.LabPage})));
+ const Evidence = lazy(() => import('../pages/EvidencePage/EvidencePage').then(m => ({default: m.EvidencePage})));
+ function page(children: ReactNode) {
+   return <PortfolioRoute allowed={isPortfolioLocation}><Suspense fallback={<p role="status">Đang tải…</p>}>{children}</Suspense></PortfolioRoute>;
+@@ -20,7 +20,7 @@ export const presentationRoutes: RouteObject[] = [
+   {index: true, element: page(<HomePage/>)}, {path: 'explore', element: page(<Explore/>)},
+   {path: 'demo/journey', element: page(<Journey/>)}, {path: 'projects/:projectId', element: page(<Project/>)},
+   {path: 'research', element: page(<Research/>)}, {path: 'research/:caseId', element: page(<ResearchDetail/>)},
+-  {path: 'lab', element: page(<HashLab/>)},
++  {path: 'lab', element: page(<Lab/>)},
+   {path: 'sepolia/projects/:projectId', element: page(<PortfolioLegacy/>)},
+   {path: 'sepolia/evidence', element: page(<Evidence portfolio/>)},
+   {path: '*', element: <PortfolioBlockedPage/>},
+diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
+index c39ab21d..1e914d0a 100644
+--- a/frontend/vite.config.ts
++++ b/frontend/vite.config.ts
+@@ -23,6 +23,8 @@ export default defineConfig(({mode, command}) => {
+     define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation),
+       'import.meta.env.VITE_GOVERNANCE_API_AVAILABLE': JSON.stringify(governanceApiTarget ? '1' : '0')},
+     build: {outDir: target.outDir},
++    // Merkle computation runs in a module Worker; its dependency graph may split into chunks.
++    worker: {format: 'es'},
+     resolve: {
+       alias: {
+         '@presentation/routes': resolve(import.meta.dirname, target.presentation === 'portfolio-public' ? 'src/app/portfolioRoutes.tsx' : 'src/app/fullRoutes.tsx'),

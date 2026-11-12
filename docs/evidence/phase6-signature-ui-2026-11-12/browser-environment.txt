@@ -1,0 +1,4 @@
+Initial sandbox preview: listen EPERM 127.0.0.1:4322; resolved by scoped escalation for local Playwright.
+Initial Chromium launch: missing libnspr4.so/libnss3.so/libnssutil3.so/libasound.so.2; no application assertions executed.
+Resolved without installs/network: copied existing browser libraries from .worktrees/sitewide-authoritative-visual-system-2026-10-11/.sitewide-qa/browser-libs/root/usr/lib/x86_64-linux-gnu to /tmp/trustlaunch-p6-sig02/browser-libs.
+Successful browser runs use LD_LIBRARY_PATH=/tmp/trustlaunch-p6-sig02/browser-libs. No system, package.json or lockfile edits.

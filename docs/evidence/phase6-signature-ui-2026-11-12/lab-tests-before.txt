@@ -1,0 +1,12 @@
+
+ RUN  v5.0.1 /home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend
+
+
+ Test Files  8 passed (8)
+      Tests  305 passed (305)
+   Start at  15:41:33
+   Duration  6.31s (tests 45%, import 30%, environment 14%, transform 11%, worker 1%)
+
+    Isolate  8 workers spawned · ~346ms startup each (spawn + environment, per file)
+             at least ~1.04s faster with isolate: false — reuses workers across files instead of one per file
+

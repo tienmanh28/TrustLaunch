@@ -2,6 +2,8 @@
 
 **Ngày:** 12/11/2026. **Baseline:** `d09e0d12a01162882c2a7b87ab881fd4c5ffdb39` (remote `main` khi tạo worktree chuẩn bị).
 
+**Cập nhật riêng P6-SIG-02:** Owner đã giao Interactive Signature/EIP-712 Lab sau Technical PASS của P6-SIG-01. Nhiệm vụ UI đạt **Technical PASS / DONE trong phạm vi kỹ thuật local**, chờ Owner review; xem [báo cáo P6-SIG-02](./PHASE6_SIG02_REPORT_2026-11-12.vi.md). Các bảng PROPOSED/NOT STARTED bên dưới giữ bản ghi preparation ban đầu, không mô tả trạng thái hiện tại của Signature UI. Không nghiệm thu toàn bộ matrix hoặc đánh dấu Phase 6 DONE.
+
 **Trạng thái tiêu chí MVP mới: PROPOSED — chưa được Owner nghiệm thu.** Owner đã đồng ý về nguyên tắc với năm lab và cho phép chuẩn bị tài liệu/workspace. Đây không phải nhiệm vụ bắt đầu implementation. Trạng thái này không tự chuyển thành APPROVED hoặc DONE khi có code/tests.
 
 Nguồn phạm vi: [roadmap Phase 6](./ROADMAP.md), [quyết định CredentialNFT v1](./PHASE6_CREDENTIAL_NFT_SPEC.vi.md), [status register](./STATUS_REGISTER.md) và [reconciliation](./STATUS_RECONCILIATION_2026-11-12.vi.md). Matrix không sửa các original criteria, historical acceptance hoặc sealed evidence.

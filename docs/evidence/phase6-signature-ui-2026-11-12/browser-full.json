@@ -1,0 +1,431 @@
+{
+  "config": {
+    "argv": [
+      "/home/tienm/.nvm/versions/node/v24.19.0/bin/node",
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "/tmp/trustlaunch-p6-sig02/full-browser.config.mts"
+    ],
+    "configFile": "/tmp/trustlaunch-p6-sig02/full-browser.config.mts",
+    "rootDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/trustlaunch-p6-sig02/full-browser-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "portfolio-chromium",
+        "name": "portfolio-chromium",
+        "testDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "signature-lab.browser.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/trustlaunch-p6-sig02/full-browser-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "portfolio-chromium",
+        "testDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "snapshotDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "signature-lab.browser.ts"
+        ],
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4322",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "trace": "retain-on-failure",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "portfolio-chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/tmp/trustlaunch-p6-sig02/full-browser.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": {
+      "command": "bun run preview:full -- --host 127.0.0.1 --port 4322 --strictPort",
+      "cwd": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend",
+      "url": "http://127.0.0.1:4322",
+      "reuseExistingServer": false,
+      "timeout": 30000
+    }
+  },
+  "suites": [
+    {
+      "title": "signature-lab.browser.ts",
+      "file": "signature-lab.browser.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "published fixture hashes/recovery/copy and signature error classifications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1783,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:55.432Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-6ba142883dbbdc7252c0",
+          "file": "signature-lab.browser.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "message/domain/chain/contract/signer tampering never creates a matching new signature",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11122,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:57.318Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-6cd6b376c3502af21ee1",
+          "file": "signature-lab.browser.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "signed-message validity and nonce/deadline acceptance remain independent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6426,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:08.462Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-24af9eee26ce351778e7",
+          "file": "signature-lab.browser.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "large uint256, malformed JSON, rapid edits/reset and reload discard obsolete results",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6277,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:14.902Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-2df424591c211864137f",
+          "file": "signature-lab.browser.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "Hash/Merkle/Signature navigation, back and deep-link refresh remain functional",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2978,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:21.192Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-5edde983434ef39b650e",
+          "file": "signature-lab.browser.ts",
+          "line": 107,
+          "column": 1
+        },
+        {
+          "title": "responsive keyboard and accessibility at 360px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 869,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:24.183Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-b94fae33c314e78d42e3",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 390px / dark",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1711,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:25.065Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-714e1ea95df8bb2f3ba3",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 768px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1018,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:26.789Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-f7e60c9533fa94a2509b",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 1440px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1776,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:48:27.820Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-f60296c8cd1dfbcb050d",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-12T08:47:54.561Z",
+    "duration": 35184.259999999995,
+    "expected": 9,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

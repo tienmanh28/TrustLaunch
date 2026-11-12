@@ -1,0 +1,892 @@
+{
+  "config": {
+    "argv": [
+      "/home/tienm/.nvm/versions/node/v24.19.0/bin/node",
+      "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.portfolio.config.ts"
+    ],
+    "configFile": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/playwright.portfolio.config.ts",
+    "rootDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/test-results/portfolio",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "portfolio-chromium",
+        "name": "portfolio-chromium",
+        "testDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "portfolio-public.e2e.ts",
+          "merkle-lab.browser.ts",
+          "signature-lab.browser.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/test-results/portfolio",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "portfolio-chromium",
+        "testDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "snapshotDir": "/home/tienm/blockchain/TrustLaunch/.worktrees/phase6-labs-20261112/frontend/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "portfolio-public.e2e.ts",
+          "merkle-lab.browser.ts",
+          "signature-lab.browser.ts"
+        ],
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4322",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "trace": "retain-on-failure",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "portfolio-chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/portfolio.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": {
+      "command": "bun run preview -- --host 127.0.0.1 --port 4322 --strictPort",
+      "url": "http://127.0.0.1:4322",
+      "reuseExistingServer": false,
+      "timeout": 30000
+    }
+  },
+  "suites": [
+    {
+      "title": "merkle-lab.browser.ts",
+      "file": "merkle-lab.browser.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "build, copy, verify, all four tamper controls and malformed input",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13018,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:24.907Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-89c9691d7b5c596f73ea",
+          "file": "merkle-lab.browser.ts",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "empty list, singleton empty text, Unicode, odd leaves and duplicate indexes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3372,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:38.233Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-fcc4cbe70cac20071a4e",
+          "file": "merkle-lab.browser.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "byte validation, source changes, repeated edits and reset reject stale results",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2246,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:41.613Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-b5f161535f746ee12ce1",
+          "file": "merkle-lab.browser.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "Hash Lab stays the default and navigation/back/refresh remain local",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1374,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:43.868Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-9b2c65e42873b86ed542",
+          "file": "merkle-lab.browser.ts",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "responsive keyboard workflow at 360px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 788,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:45.253Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-b760a53bc34413422b98",
+          "file": "merkle-lab.browser.ts",
+          "line": 118,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard workflow at 390px / dark",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1329,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:46.049Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-21ecb1108263ed8794e7",
+          "file": "merkle-lab.browser.ts",
+          "line": 118,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard workflow at 768px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 858,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:47.388Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-b87cb12097b959ee3ec7",
+          "file": "merkle-lab.browser.ts",
+          "line": 118,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard workflow at 1440px / dark",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1468,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:48.258Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2e84ea60955414424879-06c4ba018f19b5e99b97",
+          "file": "merkle-lab.browser.ts",
+          "line": 118,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "portfolio-public.e2e.ts",
+      "file": "portfolio-public.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all public routes and refresh with absent provider",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5191,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:49.745Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "847d20a9d3fdbd517031-d9c39dc645527dae1899",
+          "file": "portfolio-public.e2e.ts",
+          "line": 56,
+          "column": 3
+        },
+        {
+          "title": "all public routes and refresh with authorized provider",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5047,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:46:54.947Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "847d20a9d3fdbd517031-9c2003fddcec9905cfc3",
+          "file": "portfolio-public.e2e.ts",
+          "line": 56,
+          "column": 3
+        },
+        {
+          "title": "direct excluded URLs never mount wallet pages, even with an authorized provider",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3732,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:00.002Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "847d20a9d3fdbd517031-f12e585a87edc9b9e626",
+          "file": "portfolio-public.e2e.ts",
+          "line": 72,
+          "column": 1
+        },
+        {
+          "title": "navigation and deep links remain public at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1694,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:03.742Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "847d20a9d3fdbd517031-676e9c678c8eca4219a7",
+          "file": "portfolio-public.e2e.ts",
+          "line": 81,
+          "column": 34
+        },
+        {
+          "title": "navigation and deep links remain public at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1478,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:05.444Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "847d20a9d3fdbd517031-7578efdf9bef85211c9b",
+          "file": "portfolio-public.e2e.ts",
+          "line": 81,
+          "column": 34
+        }
+      ]
+    },
+    {
+      "title": "signature-lab.browser.ts",
+      "file": "signature-lab.browser.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "published fixture hashes/recovery/copy and signature error classifications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2004,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:06.940Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-6ba142883dbbdc7252c0",
+          "file": "signature-lab.browser.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "message/domain/chain/contract/signer tampering never creates a matching new signature",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11223,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:08.954Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-6cd6b376c3502af21ee1",
+          "file": "signature-lab.browser.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "signed-message validity and nonce/deadline acceptance remain independent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:20.188Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-24af9eee26ce351778e7",
+          "file": "signature-lab.browser.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "large uint256, malformed JSON, rapid edits/reset and reload discard obsolete results",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6529,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:27.383Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-2df424591c211864137f",
+          "file": "signature-lab.browser.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "Hash/Merkle/Signature navigation, back and deep-link refresh remain functional",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1765,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:33.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-5edde983434ef39b650e",
+          "file": "signature-lab.browser.ts",
+          "line": 107,
+          "column": 1
+        },
+        {
+          "title": "responsive keyboard and accessibility at 360px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 729,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:35.696Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-b94fae33c314e78d42e3",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 390px / dark",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1290,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:36.433Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-714e1ea95df8bb2f3ba3",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 768px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 737,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:37.731Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-f7e60c9533fa94a2509b",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        },
+        {
+          "title": "responsive keyboard and accessibility at 1440px / light",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "portfolio-chromium",
+              "projectName": "portfolio-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1699,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-12T08:47:38.478Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1a701152f0d9873c9a4-f60296c8cd1dfbcb050d",
+          "file": "signature-lab.browser.ts",
+          "line": 126,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-12T08:46:24.024Z",
+    "duration": 76307.294,
+    "expected": 22,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

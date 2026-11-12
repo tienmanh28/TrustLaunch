@@ -1,0 +1,6 @@
+# Preserve the exact raw patch and tool output retained by P6-SIG-02.
+# Patch context lines and reporter spacing are evidence, not source formatting.
+before.diff -whitespace
+build-public.txt -whitespace
+lab-tests-before.txt -whitespace
+lab-tests.txt -whitespace
