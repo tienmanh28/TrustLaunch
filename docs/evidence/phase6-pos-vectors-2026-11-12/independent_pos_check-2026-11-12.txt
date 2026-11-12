@@ -1,0 +1,5 @@
+python 3.14.4 | openssl OpenSSL 3.5.5 27 Jan 2026
+checks by group: {'domains': 3, 'snapshot': 28, 'interval': 78, 'round': 476, 'sim1024': 3, 'draw': 10, 'trace': 25, 'maxCount': 11, 'mapping': 102} | total: 736
+unhandled fixture keys (not verified here): {'main.alternativeSeed': 'str'}
+FAILURES: 0
+exit=0

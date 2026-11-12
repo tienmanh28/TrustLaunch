@@ -106,3 +106,13 @@ Budget whole-flow và hai report exact bytes đã được chuẩn bị ở [gat
 - **Đề xuất:** optional fixed-supply ProjectToken, immutable funded vaults và isolated opt-in research treasury được quản trị bằng checkpoint votes + timelock. Legacy escrow/Registry/staking/review contracts không có quyền governance mới; indexer chỉ đọc, UI giao dịch chỉ ở Full DApp development, Portfolio Public v1.0 giữ nguyên.
 - **Trade-off cần review:** cliff catch-up; unclaimed vesting tokens không có beneficiary voting power; total-supply quorum phải có distribution liveness proof; no-rescue vault có thể giữ unsolicited surplus. Treasury use case/caps, tokenomics, numeric governance timings và exact dependency pin chưa được chốt.
 - **Acceptance:** [P5-01 draft](./PHASE5_ARCHITECTURE.vi.md) ghi interfaces, invariants, threats và từng gate; chưa có Phase5 contract/test/LIVE PASS. Security requirements áp dụng từ đầu, không đợi P5-09. P5-10 cần deployment/signing/origin approval riêng; không dùng recovery authority.
+
+## ADR-010 — Phase 6 learning labs: tính toán local trong module Worker, dưới route `/lab` hiện có
+
+**Status 2026-11-13: IMPLEMENTED_LOCAL / LOCAL_VERIFIED trên `feature/phase6-labs`; CI_PENDING; chờ Owner review. Chưa merge, chưa publish.**
+
+- **Vấn đề:** roadmap Phase 6 cần các công cụ học Merkle, Signature/EIP-712, EVM Transaction, PoW và PoS mà không mở ranh giới ví/RPC của Portfolio Public và không cần contract hay backend mới.
+- **Chọn:** một route `/lab` duy nhất với tab chọn bằng `?tool=`; Hash Lab vẫn là mặc định và là fallback cho giá trị lạ. Mỗi lab có model TypeScript thuần (bigint, không I/O, không clock/RNG), golden vector độc lập sinh bằng Python/stdlib, và chạy tính toán trong module Worker (`vite.config.ts`: `worker.format = 'es'`). Lab chạy dài (PoW, PoS) có Pause/Resume/Cancel, ACK, hard-cancel sau 500 ms và chặn kết quả cũ bằng job ID. Không có fallback chạy trên main thread.
+- **Ranh giới:** không thêm route public, không đổi allowlist `isPortfolioLocation`, không gọi ví/RPC/fetch; contract, backend và indexer không đổi. PoW/PoS là mô hình giáo dục, không phải Bitcoin/Ethash hay Ethereum Beacon consensus; seed PoS công khai, dự đoán được.
+- **Hệ quả:** public bundle có thêm năm Worker chunk và `/lab` đổi giao diện khi merge, nên cần hosted acceptance mới. Bộ test browser `test:portfolio-browser` tăng từ 5 lên 61 case trong CI.
+- **Nguồn:** [acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md), [traceability](./phase6-owner-review-2026-11-13/P6_ACCEPTANCE_TRACEABILITY.md), [release safety](./phase6-owner-review-2026-11-13/P6_RELEASE_SAFETY_REPORT.md).

@@ -12,7 +12,7 @@ Open a simulated project and inspect its read-only description, illustrative amo
 
 ## Hash Commitment Lab — `/lab`
 
-Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs are not built yet. Their new MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
+Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. The public demo shows only this Hash Lab. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs exist on the unmerged local branch `feature/phase6-labs` (tabs inside `/lab`); they are not on the public demo until a reviewed merge and deploy. Their MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
 
 ## 3. Historical walkthrough — `/demo/journey`
 

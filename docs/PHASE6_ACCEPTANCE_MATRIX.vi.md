@@ -4,6 +4,8 @@
 
 **Cập nhật riêng P6-SIG-02:** Owner đã giao Interactive Signature/EIP-712 Lab sau Technical PASS của P6-SIG-01. Nhiệm vụ UI đạt **Technical PASS / DONE trong phạm vi kỹ thuật local**, chờ Owner review; xem [báo cáo P6-SIG-02](./PHASE6_SIG02_REPORT_2026-11-12.vi.md). Các bảng PROPOSED/NOT STARTED bên dưới giữ bản ghi preparation ban đầu, không mô tả trạng thái hiện tại của Signature UI. Không nghiệm thu toàn bộ matrix hoặc đánh dấu Phase 6 DONE.
 
+**Cập nhật trạng thái 13/11/2026 (local readiness):** năm lab mới đã được triển khai qua các nhiệm vụ riêng (P6-MERKLE, P6-SIG, P6-EVM, P6-POW, P6-POS) và nằm trong chín local commits trên `feature/phase6-labs` (`6c120a67`…`51f311fa`, 9 ahead / 0 behind `main` `d09e0d12`). Trạng thái từng lab: **IMPLEMENTED_LOCAL → LOCAL_VERIFIED → CI_PENDING → OWNER_ACCEPTANCE_PENDING**; chưa merge, chưa publish, chưa hosted acceptance. Bảng mục 1 đã cập nhật cột "Trạng thái kỹ thuật hiện tại"; các tiêu chí ở mục 3–4 giữ nguyên văn và vẫn **PROPOSED**. Bằng chứng theo từng tiêu chí: [P6_ACCEPTANCE_TRACEABILITY.md](./phase6-owner-review-2026-11-13/P6_ACCEPTANCE_TRACEABILITY.md); tổng hợp cho Owner: [P6_DOC_OWNER_REVIEW.vi.md](./phase6-owner-review-2026-11-13/P6_DOC_OWNER_REVIEW.vi.md).
+
 **Trạng thái tiêu chí MVP mới: PROPOSED — chưa được Owner nghiệm thu.** Owner đã đồng ý về nguyên tắc với năm lab và cho phép chuẩn bị tài liệu/workspace. Đây không phải nhiệm vụ bắt đầu implementation. Trạng thái này không tự chuyển thành APPROVED hoặc DONE khi có code/tests.
 
 Nguồn phạm vi: [roadmap Phase 6](./ROADMAP.md), [quyết định CredentialNFT v1](./PHASE6_CREDENTIAL_NFT_SPEC.vi.md), [status register](./STATUS_REGISTER.md) và [reconciliation](./STATUS_RECONCILIATION_2026-11-12.vi.md). Matrix không sửa các original criteria, historical acceptance hoặc sealed evidence.
@@ -14,16 +16,16 @@ Nguồn phạm vi: [roadmap Phase 6](./ROADMAP.md), [quyết định CredentialN
 |---|---|---|---|
 | CredentialNFT v1 | Deliverable đã được Owner chọn cho Phase 6 | Contract/tests/merge và deploy/mint D2 đã giao; no-revocation giữ nguyên | Map bằng chứng v1; không tự nghiệm thu cả Phase 6 hoặc coi mọi UI/browser case đã PASS |
 | Hash Commitment Lab | Chủ đề lab bắt buộc theo roadmap | Engineering/tests/merge đã giao; có recorded public deployment | Giữ acceptance/evidence hiện có; không mở lại hoặc rewrite lịch sử bằng tiêu chí mới |
-| Merkle Tree Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | NOT STARTED | MVP **PROPOSED** |
-| Signature / EIP-712 Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | NOT STARTED | MVP **PROPOSED** |
-| EVM Transaction Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | NOT STARTED | MVP **PROPOSED** |
-| PoW Simulation | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | NOT STARTED | MVP **PROPOSED** |
-| PoS Simulation | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | NOT STARTED | MVP **PROPOSED** |
+| Merkle Tree Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | IMPLEMENTED_LOCAL / LOCAL_VERIFIED (`093ef381`); CI_PENDING; chưa merge/publish | MVP **PROPOSED**; OWNER_ACCEPTANCE_PENDING |
+| Signature / EIP-712 Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | IMPLEMENTED_LOCAL / LOCAL_VERIFIED (`4f0a14a7`); CI_PENDING; chưa merge/publish | MVP **PROPOSED**; OWNER_ACCEPTANCE_PENDING |
+| EVM Transaction Lab | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | IMPLEMENTED_LOCAL / LOCAL_VERIFIED (`adebe63b`, `c7f9ca49`); CI_PENDING; chưa merge/publish | MVP **PROPOSED**; OWNER_ACCEPTANCE_PENDING |
+| PoW Simulation | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | IMPLEMENTED_LOCAL / LOCAL_VERIFIED (`9a15e0f5`, `ac474c69`); CI_PENDING; chưa merge/publish | MVP **PROPOSED**; OWNER_ACCEPTANCE_PENDING |
+| PoS Simulation | Chủ đề lab trong roadmap, Owner đồng ý về nguyên tắc | IMPLEMENTED_LOCAL / LOCAL_VERIFIED (`2a400c2f`, `51f311fa`); CI_PENDING; chưa merge/publish | MVP **PROPOSED**; OWNER_ACCEPTANCE_PENDING |
 | Marketplace / advanced UX ngoài phần cần cho lab | Tùy chọn, không thuộc kế hoạch chuẩn bị này | Không có acceptance được xác lập ở đây | Không tự bổ sung |
 | ERC-4337 / paymaster / gas sponsorship | Đã loại khỏi phạm vi theo quyết định Owner | Không cần triển khai cho Phase 6 hiện hành | Giữ OUT OF SCOPE |
 | Revocation/admin/reviewer-score credential trong NFT v1 | Ngoài v1 đã duyệt | Không có trong contract đã deploy | Không bổ sung hoặc redeploy |
 
-Phase 6 tổng thể vẫn **IN PROGRESS**. Hai deliverables kỹ thuật không thay thế năm chủ đề lab chưa xây. FSA-M03, original Phase 3 G1/G7 và Phase 4 recovery giữ backlog/scope riêng; các lab không dùng ví không tự phụ thuộc việc mở lại chúng.
+Phase 6 tổng thể vẫn **IN PROGRESS**. Hai deliverables đã merge không thay thế năm lab; năm lab đã có code và local tests nhưng chưa qua CI, merge, publish hay Owner acceptance. FSA-M03, original Phase 3 G1/G7 và Phase 4 recovery giữ backlog/scope riêng; các lab không dùng ví không tự phụ thuộc việc mở lại chúng.
 
 ## 2. Chức năng, kiến thức và kiến trúc
 
@@ -147,7 +149,7 @@ Không refactor/reimplement Hash Lab chỉ để bắt đầu các lab mới.
 
 ## 5. Trình tự và vị trí dự kiến
 
-Các file mới dưới đây chưa tồn tại và không được tạo trong preparation:
+Bảng dưới là kế hoạch lúc preparation (12/11/2026), giữ nguyên làm lịch sử; tên module thực tế có thể khác (ví dụ `powLab.worker.ts`, `posLab.worker.ts`). Vị trí thực tế xem traceability matrix 13/11/2026.
 
 | Thứ tự | Nhiệm vụ | Module dự kiến | Dependency và rủi ro chính |
 |---|---|---|---|

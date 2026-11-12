@@ -1,0 +1,62 @@
+{
+  "mode": "post",
+  "checks": {
+    "expected_hash_set_is_the_15_files": true,
+    "working_files_match_verified_sha256": true,
+    "branch": true,
+    "grandparent_is_baseline": true,
+    "model_commit_files_exact": true,
+    "ui_commit_files_exact": true,
+    "subjects_exact": true,
+    "committed_blobs_match_verified_sha256": true,
+    "model_commit_is_self_contained": true,
+    "seven_prior_checkpoints_unchanged_in_order": true,
+    "seven_are_ancestors_of_head": true,
+    "linear_history_since_main": true,
+    "working_tree_clean": true,
+    "index_matches_head": true,
+    "only_15_paths_changed_since_baseline": true,
+    "no_local_remote_tracking_for_branch": true,
+    "origin_main_ref_unchanged": true
+  },
+  "commits": [
+    {
+      "sha": "2a400c2fd0d6999f4d389e4f0031ea579ecf2024",
+      "subject": "feat(phase6): add educational proof-of-stake model",
+      "parents": [
+        "ac474c691c39809bb274c084f46b2dfb7ff02ff2"
+      ],
+      "files": [
+        "A\tfrontend/src/features/lab/posModel.fixtures.ts",
+        "A\tfrontend/src/features/lab/posModel.test.ts",
+        "A\tfrontend/src/features/lab/posModel.ts"
+      ]
+    },
+    {
+      "sha": "51f311fa60bc328314495eac11bfcabff7003585",
+      "subject": "feat(phase6): add interactive PoS simulation",
+      "parents": [
+        "2a400c2fd0d6999f4d389e4f0031ea579ecf2024"
+      ],
+      "files": [
+        "A\tfrontend/browser/pos-lab.browser.ts",
+        "A\tfrontend/src/features/lab/PosLabPage.test.tsx",
+        "A\tfrontend/src/features/lab/PosLabPage.tsx",
+        "A\tfrontend/src/features/lab/pos-lab.css",
+        "A\tfrontend/src/features/lab/posLab.worker.ts",
+        "A\tfrontend/src/features/lab/posLabUi.test.ts",
+        "A\tfrontend/src/features/lab/posLabUi.ts",
+        "A\tfrontend/src/features/lab/posLabWorkerRuntime.test.ts",
+        "A\tfrontend/src/features/lab/posLabWorkerRuntime.ts",
+        "A\tfrontend/src/features/lab/usePosSimulation.ts",
+        "M\tfrontend/playwright.portfolio.config.ts",
+        "M\tfrontend/src/features/lab/LabPage.tsx"
+      ]
+    }
+  ],
+  "ahead_behind_origin_main": [
+    "0",
+    "9"
+  ],
+  "result": "PASS"
+}
