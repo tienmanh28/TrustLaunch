@@ -5,6 +5,8 @@ This directory contains design documents and dated engineering/acceptance eviden
 ## Start here
 
 - [Project status](../PROJECT_STATUS.md) and [status register](./STATUS_REGISTER.md): current label of every phase and open item.
+- [Status reconciliation — 2026-11-12](./STATUS_RECONCILIATION_2026-11-12.vi.md): corrected Phase 4 submission status, preserved policy deviations, Phase 5 closure and historical-link/checkpoint map.
+- [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): delivered technical scope and **PROPOSED** MVP criteria for five labs; preparation is approved, implementation has not started.
 - [Project overview](../README.md): scope, architecture, status and local development.
 - [Phase 3 closure — 2026-11-02](./PHASE3_CLOSURE_2026-11-02.vi.md): current original/revised acceptance, validation commands and external blockers.
 - [Portfolio Release v1.0 scope](./PORTFOLIO_RELEASE_V1_0_READINESS.vi.md) and [pinned evidence index](./PHASE3_EVIDENCE_INDEX.json): exact approved artifact, disclosed deviations and integrity verification.
@@ -12,6 +14,8 @@ This directory contains design documents and dated engineering/acceptance eviden
 - [Historical Phase 3 checkpoint — 2026-10-11](./PHASE3_WAITING_WINDOW_PREPARATION_2026-10-11.md): dated preparation evidence; use the current closure for later outcomes.
 - [Attempt #2 acceptance verification](./PHASE3_D2M_ATTEMPT2_ACCEPTREVIEW_2026-10-11.md): receipt and collateral/deadline evidence.
 - [Portfolio audit and claim sources](./portfolio/PORTFOLIO_AUDIT_2026-10-11.md): local presentation review, not a published profile update.
+
+The 2026-11-05 closure's `PROJECT_STATUS.json` target is absent from this baseline. Use [PROJECT_STATUS.md](../PROJECT_STATUS.md) and the [status register](./STATUS_REGISTER.md); the dated closure and its original link are preserved. Likewise, the older CredentialNFT spec's "not deployed" header is a pre-deployment snapshot; current deploy/mint evidence is linked from the reconciliation and status register.
 
 ## Design and historical documentation
 

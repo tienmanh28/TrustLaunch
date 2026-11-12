@@ -1,6 +1,6 @@
 # Recruiter demo guide
 
-Allow about five minutes. Use the local production preview in [README.md](./README.md#local-setup) to inspect this candidate; hosting may serve an older revision. No wallet, ETH, token or transaction is required.
+Allow about five minutes. Use the [public Portfolio demo](https://trustlaunch.pages.dev) or the local production preview in [README.md](./README.md#local-setup). The recorded public deployment is from `main` on 2026-11-11; see [current status](./PROJECT_STATUS.md). This documentation preparation does not perform a new hosted verification. No wallet, ETH, token or transaction is required.
 
 ## 1. Overview — `/`
 
@@ -9,6 +9,10 @@ Read the milestone-funding explanation, use navigation and switch themes. Demo M
 ## 2. Browse — `/explore`
 
 Open a simulated project and inspect its read-only description, illustrative amounts and milestones. Public Demo detail has no funding/voting/wallet controls. Catalog data and localStorage are simulations, not blockchain execution.
+
+## Hash Commitment Lab — `/lab`
+
+Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs are not built yet. Their new MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
 
 ## 3. Historical walkthrough — `/demo/journey`
 
@@ -37,16 +41,16 @@ If RPC fails, the view may show an integrity-pinned **historical snapshot** or a
 
 Portfolio Public has no wallet connection controls or transaction navigation. Header, Sidebar, Footer, breadcrumbs and error recovery stay within its allowlist. Direct URLs to create/reviewer/dashboard/funding/claim pages render a blocked-page message without mounting the Full DApp page. The legacy view is limited to the exact Project B identity and `registry=legacy`; missing, active or duplicate Registry selectors are blocked.
 
-Allowed routes: `/`, `/explore`, `/demo/journey`, read-only Demo information at `/projects/:projectId`, `/research`, `/research/:caseId`, the exact legacy Project B link above, and the Project B evidence viewer with its approved URI/hash. Other routes are blocked. Changing URL parameters or localStorage cannot activate Full DApp mode.
+Allowed routes: `/`, `/explore`, `/demo/journey`, `/lab`, read-only Demo information at `/projects/:projectId`, `/research`, `/research/:caseId`, the exact legacy Project B link above, and the Project B evidence viewer with its approved URI/hash. Other routes are blocked. Changing URL parameters or localStorage cannot activate Full DApp mode.
 
 An already-authorized wallet does not change the presentation or trigger provider reads/prompts. The separate Full DApp artifact retains the original workflows for local regression, not this public walkthrough.
 
 ## 4. Technical review
 
-Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for CI, Foundry/frontend/browser checks, manifests and dated receipts. Fixture tests are not actual Owner-wallet acceptance; one receipt does not establish all scenarios. Phase 1–2 have historical acceptance; original Phase 3 and Phase 4 remain PARTIAL. Recovery is stopped and excluded.
+Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for the retained release evidence and [current reconciliation](./docs/STATUS_RECONCILIATION_2026-11-12.vi.md) for later outcomes. Fixture tests are not actual Owner-wallet acceptance; one receipt does not establish all scenarios. Phase 1–2 have historical acceptance. Phase 3 revised scope is DONE with documented deviation; original scope is PARTIAL with G1/G7 BLOCKED. Phase 4 remains PARTIAL and its LIVE/recovery work is Owner-deferred. Phase 5 sandbox has 17 verified transactions and one Owner-approved skip. CredentialNFT is already deployed/minted; its mint UI belongs to the separate Full DApp/local workflow, not this public walkthrough.
 
 ## Safety
 
 Do not connect a wallet, approve allowances, sign or broadcast during this demo. **PROD-REPUTATION-001 remains OPEN:** the reported MetaMask domain warning has no verified resolution. Do not disable wallet protection; this no-wallet walkthrough does not resolve it.
 
-The candidate is not published or hosted-accepted. Source access follows existing repository permissions; visibility is unchanged.
+The recorded published scope is Portfolio Public. Full DApp remains a separate local regression artifact. Source access follows existing repository permissions; visibility is unchanged. A successful prior deployment does not establish current hosted availability or a fresh live-chain observation.

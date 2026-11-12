@@ -3,6 +3,22 @@
 **Status:** Proposed sequencing for one developer
 **Rule:** A phase is complete only when its acceptance criteria and tests pass. Planned features must remain labeled as planned in the UI.
 
+## Current scope reconciliation — 2026-11-12
+
+Use [PROJECT_STATUS.md](../PROJECT_STATUS.md), the [status register](./STATUS_REGISTER.md) and the [reconciliation record](./STATUS_RECONCILIATION_2026-11-12.vi.md) for current delivery labels. The dated checkpoints, original criteria and the older "Baseline: Current Repository" description below retain their historical wording; they are not current phase-status claims.
+
+| Item | Current scope / delivery |
+|---|---|
+| Phase 3 | Revised scope DONE / PASS WITH DOCUMENTED DEVIATION. Original scope PARTIAL; G1/G7 remain BLOCKED and outside portfolio scope. |
+| Phase 4 | PARTIAL; five LIVE scenarios and advanced recovery Owner-deferred. Primary-overturn has submitted evidence successfully. Four historical policy deviations are retained. |
+| Phase 5 | Owner-accepted Sepolia sandbox: 17 VERIFIED transactions + 1 OWNER-APPROVED SKIP. Production economics/treasury remain deferred. |
+| Phase 6 | IN PROGRESS. CredentialNFT v1 contract/deploy/mint and Hash Lab engineering/merge are technically delivered. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs are NOT STARTED. |
+| Phase 6 decisions | CredentialNFT v1 has no revocation. ERC-4337/paymaster/gas sponsorship is outside scope by Owner decision. Other optional items are not added to the lab plan. |
+| Detailed lab criteria | [Phase 6 acceptance matrix](./PHASE6_ACCEPTANCE_MATRIX.vi.md): new MVP criteria remain **PROPOSED**. Owner has approved preparation and the lab direction in principle; a new task is required before implementation. |
+| Final learning PDF | Partial and not required under the Owner decision of 2026-11-09; the original deliverable specification below remains historical requirements context. |
+
+The five labs are proposed as local frontend educational tools, without wallet requests, private keys, backend services, new smart contracts or blockchain transactions. PoW uses a browser worker for expensive work; PoS is a documented educational model. No current acceptance, contract interface, public route or runtime behavior is changed by this documentation preparation.
+
 **Whole-project Definition of Done:** After all phases are accepted, audit the final repository, evidence, deployments and history; then deliver the Vietnamese editable Markdown learning guide and checked PDF specified in [the final learning deliverable specification](./FINAL_LEARNING_DELIVERABLE_SPEC.vi.md). During development, update the [learning/development journal](./DEVELOPMENT_JOURNAL.vi.md) and [decision log](./ARCHITECTURE_DECISIONS.vi.md) at meaningful milestones. This final deliverable is not a shortcut for any phase gate and is not yet complete.
 
 **Acceptance checkpoint 2026-09-27:** Phase 1 PASS under the eleven criteria below; see the [criterion-by-criterion evidence report](./PHASE1_ACCEPTANCE_2026-09-27.vi.md). The [2026-09-26 audit](./PHASE_AUDIT_2026-09-26.vi.md) is retained as historical context. Phase 2 is now the active, unaccepted phase.
