@@ -4,7 +4,7 @@ Curated, non-sensitive summaries of the 2026-11-13 final regression and evidence
 
 | File | Content |
 |---|---|
-| `REGRESSION-SUMMARY.json` | 37 steps, exit codes, durations and test counts |
+| `REGRESSION-SUMMARY.json` | 36 steps, exit codes, durations and test counts |
 | `regression-summary.tsv`, `regression-environment.txt` | Raw step list; HEAD/tree and tool versions |
 | `run_final_regression.sh`, `full-lab-browser.config.mts` | Exact commands used (CI order plus Full-build lab suites) |
 | `build-artifacts-sha256.txt` | SHA-256 of the 130 rebuilt `dist`/`dist-full` files (identical to the P6-POS-02 record) |

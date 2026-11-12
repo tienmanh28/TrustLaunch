@@ -15,7 +15,7 @@ Hồ sơ chi tiết trong thư mục này:
 **Đề xuất trạng thái: LOCAL READY FOR OWNER REVIEW.**
 
 - Bảy deliverable của Phase 6 đều có code. Hai deliverable (CredentialNFT v1, Hash Lab) đã trên `main`. Năm lab mới (Merkle, Signature/EIP-712, EVM Transaction, PoW, PoS) nằm trên branch local `feature/phase6-labs`.
-- Final regression kiểu CI chạy đủ 37 bước: **tất cả PASS**, gồm cả hai suite vesting/governance trước đây NOT RUN. VERIFIED.
+- Final regression kiểu CI chạy đủ 36 bước: **tất cả PASS**, gồm cả hai suite vesting/governance trước đây NOT RUN. VERIFIED.
 - Evidence Phase 6 đã ra khỏi `/tmp`, thành hai bản sao có kiểm SHA-256. VERIFIED.
 - Tài liệu trạng thái đã đồng bộ: năm lab mang nhãn IMPLEMENTED_LOCAL / LOCAL_VERIFIED / CI_PENDING / OWNER_ACCEPTANCE_PENDING.
 - **Phase 6 chưa COMPLETE.** Còn thiếu GitHub CI, merge, publish, hosted acceptance và Owner acceptance. Tất cả đều cần Owner duyệt.
@@ -60,7 +60,7 @@ Cả năm lab dùng chung route `/lab` (tab `?tool=`), tính toán trong module 
 
 ## E. Test verification
 
-Final regression 2026-11-13 trên source `51f311fa` (tree `7770b7ca`), công cụ khớp CI. **37/37 bước exit 0.**
+Final regression 2026-11-13 trên source `51f311fa` (tree `7770b7ca`), công cụ khớp CI. **36/36 bước exit 0.** (Bản 13/11 lúc 00:40 ghi nhầm 37; tóm tắt máy có 36 bước — đã sửa.)
 
 | Bộ | PASS / tổng |
 |---|---|

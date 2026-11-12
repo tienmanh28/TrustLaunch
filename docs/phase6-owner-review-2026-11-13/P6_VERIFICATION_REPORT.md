@@ -14,7 +14,7 @@ Ngày chạy: 2026-11-13, 00:11:39 → 00:29:22 (+07). Một lượt chạy liê
 
 ## 1. Kết quả
 
-**37/37 bước exit 0. Không có FAIL, SKIPPED, FLAKY hay BLOCKED.**
+**36/36 bước exit 0. Không có FAIL, SKIPPED, FLAKY hay BLOCKED.** (Phiên bản đầu ghi nhầm "37/37"; `REGRESSION-SUMMARY.json` có 36 bước.)
 
 | Nhóm | Bước | Kết quả |
 |---|---|---|
