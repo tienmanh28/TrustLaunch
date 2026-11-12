@@ -111,6 +111,21 @@ it('a late result for a previous project or block is never shown for the current
   expect(byTest('creator-credential-ineligible')!.textContent).toContain('Funding');
 });
 
+it.each(['credentialAddress', 'registryAddress', 'coordinatorAddress', 'chainId', 'client'] as const)(
+  'invalidates an issued badge immediately when the %s changes at the same project and block', async field => {
+    let resolve!: (value: CredentialStatus) => void;
+    const read = vi.fn().mockResolvedValueOnce(issued).mockImplementationOnce(() => new Promise<CredentialStatus>(done => {resolve = done;}));
+    await render({read});
+    expect(byTest('creator-credential-issued')).not.toBeNull();
+    const changed = field === 'client' ? {client: {} as CredentialReadClient}
+      : {config: {...config, [field]: field === 'chainId' ? 11155111 : OTHER}};
+    await render({read, ...changed});
+    expect(byTest('creator-credential-issued')).toBeNull();
+    expect(text()).toContain('Đang đọc credential');
+    await act(async () => resolve({kind: 'unbound'}));
+    expect(html()).toBe('');
+  });
+
 // Integration: the real readCredentialStatus against a deterministic fake chain (no network).
 type Chain = {issued?: boolean; state?: number; credentialCreator?: Address; blocks: (bigint | undefined)[]};
 function chainClient(chain: Chain): CredentialReadClient {

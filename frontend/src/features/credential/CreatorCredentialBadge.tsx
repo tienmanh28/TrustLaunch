@@ -5,7 +5,7 @@ import {readCredentialStatus, type CredentialConfig, type CredentialReadClient, 
 import {musdc} from '../../blockchain/reviewerModel';
 import {credentialIneligibleText, CREDENTIAL_SCOPE_NOTE} from './credentialText';
 
-type Result = {key: string; status?: CredentialStatus; failed?: true};
+type Result = {key: string; client: CredentialReadClient; status?: CredentialStatus; failed?: true};
 
 /**
  * Read-only CredentialNFT badge for a project the connected account created (spec §12 step 5, dashboard bullet).
@@ -17,20 +17,20 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   config: CredentialConfig | null; client?: CredentialReadClient; projectId: Hash; escrow: Address; creator: Address; blockNumber: bigint;
   read?: typeof readCredentialStatus;
 }) {
-  const key = `${projectId}:${escrow}:${creator}:${blockNumber}`.toLowerCase();
+  const key = `${config?.chainId}:${config?.credentialAddress}:${config?.registryAddress}:${config?.coordinatorAddress}:${projectId}:${escrow}:${creator}:${blockNumber}`.toLowerCase();
   const [result, setResult] = useState<Result>();
   useEffect(() => {
     if (!config || !client) return;
     let cancelled = false;
     read(client, config, projectId, escrow, {blockNumber, creator})
-      .then(status => {if (!cancelled) setResult({key, status});})
-      .catch(() => {if (!cancelled) setResult({key, failed: true});});
+      .then(status => {if (!cancelled) setResult({key, client, status});})
+      .catch(() => {if (!cancelled) setResult({key, client, failed: true});});
     return () => {cancelled = true;};
   }, [config, client, projectId, escrow, creator, blockNumber, read, key]);
 
   if (!config || !client) return null;
-  // Render gating: a result for another project, creator or block is never shown, even for one frame.
-  const current = result?.key === key ? result : undefined;
+  // A result for another chain, issuer, RPC client or portfolio snapshot is never shown, even for one frame.
+  const current = result?.key === key && result.client === client ? result : undefined;
   // break-normal: the dashboard list item uses break-all for long hex IDs, which would split Vietnamese words.
   const box = 'mt-3 rounded-lg border p-3 text-sm break-normal';
   if (!current) return <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-400">Đang đọc credential hoàn tất…</p>;
