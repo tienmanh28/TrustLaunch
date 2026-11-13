@@ -72,7 +72,8 @@
     "check:owner-runtime": "bun scripts/check-public-runtime.ts --owner",
     "build:publication": "bun run build && bun run build:owner && bun scripts/package-publication.ts && bun run check:publication",
     "check:publication": "bun scripts/check-publication.ts",
-    "test:publication-browser": "playwright test --config playwright.publication.config.ts"
+    "test:publication-browser": "playwright test --config playwright.publication.config.ts",
+    "verify:deeplinks-live": "bun scripts/verify-deeplinks-live.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

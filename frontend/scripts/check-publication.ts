@@ -8,7 +8,7 @@ if (JSON.parse(readFileSync(resolve(dist, 'presentation.json'), 'utf8')).present
 const result = scanAssets(dist);
 if (result.findings.length) throw new Error(JSON.stringify(result.findings));
 const redirects = readFileSync(resolve(dist, '_redirects'), 'utf8');
-if (redirects !== paths.map(path => `${path} /owner/index.html 200`).join('\n') + '\n' || redirects.includes('*')) throw new Error('Unsafe Pages rewrite rules');
+if (redirects !== paths.map(path => `${path} /owner/ 200`).join('\n') + '\n' || redirects.includes('*')) throw new Error('Unsafe Pages rewrite rules');
 const html = readFileSync(resolve(dist, 'owner/index.html'), 'utf8');
 if (!html.includes('/owner/assets/') || /["']\/assets\//.test(html)) throw new Error('Owner HTML has incorrect asset base');
 const assets = readdirSync(resolve(dist, 'owner/assets')).filter(x => x.endsWith('.js'));
