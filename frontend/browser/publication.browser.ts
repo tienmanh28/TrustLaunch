@@ -1,6 +1,8 @@
 import {test, expect, type BrowserContext} from '@playwright/test';
 import {discoveryFeatures} from '../src/features/publication/featureCatalog';
 const PROJECT = '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38';
+// Hosted runs load each lazy route chunk from Cloudflare through request interception; allow for network latency there only.
+const HOSTED = !!process.env.TRUSTLAUNCH_PUBLICATION_URL, LOAD = {timeout: HOSTED ? 20_000 : 5_000};
 const GOV = '0x8888888888888888888888888888888888888888';
 const ROUTES = ['/', '/features', '/about', '/docs', '/explore', '/projects/opentrace', '/create', '/dashboard', '/founder/projects/opentrace', '/activity', '/demo/journey',
   '/sepolia', '/sepolia/projects', `/sepolia/projects/${PROJECT}`, '/sepolia/dashboard', '/sepolia/reviewer', '/sepolia/create',
@@ -47,11 +49,11 @@ async function fixture(context: BrowserContext, origin: string, wallet = false) 
   return {rpc, writes, forbidden};
 }
 for (const width of [390, 1440]) test(`all published routes and their legacy /owner links support direct navigation and refresh at ${width}px`, async ({page, context, baseURL}) => {
-  test.setTimeout(120_000);
+  test.setTimeout(HOSTED ? 400_000 : 120_000);
   const observed = await fixture(context, baseURL!, true), errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({width, height: 900});
   for (const path of [...ROUTES, ...ROUTES.map(p => '/owner' + p)]) {
-    await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible();
+    await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(LOAD);
     await expect(page, path).toHaveURL(baseURL + (path.startsWith('/owner') ? path.slice(6) : path));
     await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path).toBe(true);
