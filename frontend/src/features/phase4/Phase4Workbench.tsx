@@ -10,12 +10,12 @@ export function Phase4Workbench() {
   const [input,setInput]=useState(''),[error,setError]=useState('');
   const [reviewId,setReviewId]=useState<string>(initial.reviews[0]?.id??''),[hash,setHash]=useState(''),[uri,setUri]=useState('');
   const [calldata,setCalldata]=useState(''),[formError,setFormError]=useState('');
-  const load=()=>{try{const p=projectReputation(JSON.parse(input));setProjection(p);setError('');setCalldata('');}
+  const load=()=>{try{if(input.length>1_000_000)throw new Error('Bundle vượt giới hạn 1 MB.');const p=projectReputation(JSON.parse(input));setProjection(p);setError('');setCalldata('');}
     catch(e){setProjection(undefined);setError(e instanceof Error?e.message:String(e));setCalldata('');}};
-  return <main className="p4">
+  return <div className="p4">
     <header><span className="p4-tag">TRUSTLAUNCH · PHASE 4</span><h1>Challenge và kết quả review</h1>
-      <p>Implementation local · pre-acceptance</p></header>
-    <aside className="p4-notice" role="note">Chưa deploy hoặc nghiệm thu Phase 4. G1 Phase 3 vẫn OPEN.
+      <p>DEMO · challenge/reputation từ event fixture</p></header>
+    <aside className="p4-notice" role="note">Phase 4: PARTIAL, 1/6 LIVE đã được chấp nhận; năm kịch bản LIVE và advanced recovery được Owner deferred. Trang này là Demo, không mở các mục deferred.
       Dữ liệu mẫu dưới đây là events xuất từ kiểm thử Foundry EVM local, không phải giao dịch Sepolia.
       Trang này không kết nối ví hoặc gửi giao dịch.</aside>
     <section aria-labelledby="workflow"><h2 id="workflow">Từ quyết định tạm thời đến settlement</h2>
@@ -25,7 +25,7 @@ export function Phase4Workbench() {
         <li>Dù quorum resolve sớm, settlement chỉ sau challenge deadline và đúng một lần. Winning challenge hoàn bond; losing bond credit cho reviewer.
           Overturn chủ quan không slash; inactivity đúng predicate mới slash 10/100.</li></ol>
       <p>Điều kiện thời gian lấy từ chain snapshot: challenge đến hết deadline; finalize sau deadline.
-        Đồng hồ máy không cấp quyền thao tác. Resolver, bond và các periods thực tế chưa được duyệt để deploy.</p>
+        Đồng hồ máy không cấp quyền thao tác. Fixture này không xác minh cấu hình deployment hiện tại; giữ nguyên các giới hạn nghiệm thu lịch sử.</p>
     </section>
     <section aria-labelledby="evidence"><h2 id="evidence">Nguồn và evidence</h2>
       <details><summary>Đối chiếu event bundle khác</summary><label htmlFor="p4-bundle">Event bundle JSON</label>
@@ -68,5 +68,5 @@ export function Phase4Workbench() {
       </form>
       {formError&&<p role="alert">{formError}</p>}{calldata&&<output aria-label="Unsigned challenge calldata">{calldata}</output>}
     </section>
-  </main>;
+  </div>;
 }

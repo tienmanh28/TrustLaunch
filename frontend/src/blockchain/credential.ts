@@ -1,4 +1,4 @@
-import {createWalletClient, getAddress, isAddress, parseAbi, zeroAddress, type Address, type Hash, type PublicClient} from 'viem';
+import {createWalletClient, getAddress, isAddress, keccak256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient} from 'viem';
 import {isPortfolioPublic} from '../app/presentation';
 import {chainForId, readReviewerConfig, type ReviewerConfig} from './config';
 import {sameAddress} from './reviewModel';
@@ -29,12 +29,13 @@ const escrowCredentialAbi = parseAbi([
 ]);
 const COMPLETED = 3;
 
-export type CredentialConfig = Readonly<{chainId: number; credentialAddress: Address; registryAddress: Address; coordinatorAddress: Address}>;
+export type CredentialConfig = Readonly<{chainId: number; credentialAddress: Address; registryAddress: Address; coordinatorAddress: Address;
+  readOnly?: true; runtimeHashes?: readonly {address: Address; hash: Hash}[]}>;
 
 /**
  * CredentialNFT v1 is deployed on Sepolia (0xF4AC81A27e1112130D11d332b80D065742deC9a5, see .env.example), but no
- * production build wires that address yet (an Owner decision): outside a development build with an explicit
- * VITE_CREDENTIAL_NFT_ADDRESS the feature is absent (null), and every credential UI renders nothing.
+ * mint-enabled production build wires this configuration. Outside development with an explicit
+ * VITE_CREDENTIAL_NFT_ADDRESS it stays null. Owner review reads use a separately verified read-only profile.
  */
 export function credentialConfigFrom(env: {dev: boolean; portfolio: boolean; address?: string}, reviewer: ReviewerConfig | null): CredentialConfig | null {
   if (!env.dev || env.portfolio || !reviewer) return null;
@@ -57,7 +58,7 @@ export type CredentialStatus =
   | {kind: 'unbound'};
 
 export type CredentialIneligibleReason = 'not-completed' | 'reviewer-not-coordinator';
-export type CredentialReadClient = Pick<PublicClient, 'getBlockNumber' | 'getCode' | 'readContract'>;
+export type CredentialReadClient = Pick<PublicClient, 'getBlockNumber' | 'getCode' | 'readContract'> & Partial<Pick<PublicClient, 'getChainId'>>;
 /**
  * blockNumber: read at a caller's snapshot block (the dashboard pins its whole portfolio to one block).
  * creator: the Registry creator; an issued snapshot naming anyone else is treated as unbound (never shown as verified).
@@ -68,6 +69,15 @@ export type CredentialReadOptions = {blockNumber?: bigint; creator?: Address};
 export async function readCredentialStatus(client: CredentialReadClient, config: CredentialConfig, projectId: Hash, escrow: Address,
   options: CredentialReadOptions = {}): Promise<CredentialStatus> {
   const blockNumber = options.blockNumber ?? await client.getBlockNumber();
+  if (config.readOnly) {
+    if (!client.getChainId || await client.getChainId() !== config.chainId || config.runtimeHashes?.length !== 4)
+      throw new Error('Không xác minh được chain hoặc hồ sơ bytecode CredentialNFT.');
+    const matches = await Promise.all(config.runtimeHashes.map(async entry => {
+      const runtime = await client.getCode({address: entry.address, blockNumber});
+      return !!runtime && runtime !== '0x' && keccak256(runtime) === entry.hash;
+    }));
+    if (matches.some(match => !match)) return {kind: 'unbound'};
+  }
   const code = await client.getCode({address: config.credentialAddress, blockNumber});
   if (!code || code === '0x') return {kind: 'unbound'};
   const at = {address: config.credentialAddress, abi: credentialNftAbi, blockNumber} as const;
@@ -101,6 +111,7 @@ export class CredentialPreflightError extends Error {}
 /** Permissionless issue(): fresh eligibility, wallet/session re-checks, simulation at the read block, canonical receipt. */
 export async function executeIssue(client: PublicClient, config: CredentialConfig, selected: SelectedWalletProvider, account: Address,
   projectId: Hash, escrow: Address, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
+  if (config.readOnly) throw new CredentialPreflightError('CredentialNFT production chỉ đọc; mint chưa được mở.');
   const verify = async () => {
     if (!sessionValid()) throw new CredentialPreflightError('Ví đã đổi phiên. Chuẩn bị lại trước khi ký.');
     const current = await selectWalletProvider(config.chainId, selected);

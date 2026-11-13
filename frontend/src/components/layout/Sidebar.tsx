@@ -1,5 +1,5 @@
 import './sidebar-glass.css';
-import {isPortfolioPublic} from '../../app/presentation';
+import {isPortfolioPublic, isOwnerReview} from '../../app/presentation';
 import {portfolioNavigation} from '../../app/portfolioPolicy';
 import {useEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
@@ -27,7 +27,21 @@ export function Sidebar() {
   const registry = readRegistryConfig();
   const chain = configuredChainId();
   const portfolio = isPortfolioPublic();
-  const links = portfolio ? portfolioNavigation.map(x => ({...x, icon: BookOpen})) : [
+  const links = portfolio ? portfolioNavigation.map(x => ({...x, icon: BookOpen})) : isOwnerReview() ? [
+    {to: '/', label: 'Tất cả tính năng', icon: Home},
+    {to: '/explore', label: 'Dự án Demo', icon: Compass},
+    {to: '/create', label: 'Tạo dự án Demo', icon: Plus},
+    {to: '/dashboard', label: 'Portfolio Demo', icon: FolderKanban},
+    {to: '/sepolia/projects', label: 'Sepolia · chỉ đọc', icon: ShieldCheck},
+    {to: '/sepolia/dashboard', label: 'Dashboard · chỉ đọc', icon: FolderKanban},
+    {to: '/sepolia/reviewer', label: 'Reviewer · chỉ đọc', icon: ShieldCheck},
+    {to: '/credentials', label: 'CredentialNFT · chỉ đọc', icon: ShieldCheck},
+    {to: '/challenges', label: 'Challenge / reputation Demo', icon: BookOpen},
+    {to: '/vesting', label: 'Token Vesting Demo', icon: BookOpen},
+    {to: '/governance', label: 'Governance Demo', icon: BookOpen},
+    {to: '/phase5', label: 'Bằng chứng Phase 5', icon: BookOpen},
+    {to: '/lab', label: 'Research Labs', icon: BookOpen},
+  ] : [
     {to: '/', label: 'Trang chủ', icon: Home},
     {to: registry ? '/sepolia/projects' : '/sepolia', label: 'Khám phá dự án', icon: Compass},
     {to: registry ? '/sepolia/create' : '/sepolia', label: 'Tạo dự án', icon: Plus},

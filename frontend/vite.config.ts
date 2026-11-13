@@ -17,6 +17,7 @@ export default defineConfig(({mode, command}) => {
     governanceApiTarget = u.href;
   }
   return {
+    base: target.presentation === 'owner-review' ? '/owner/' : '/',
     plugins: [react(), tailwindcss(), {name: 'presentation-target', generateBundle() {
       this.emitFile({type: 'asset', fileName: 'presentation.json', source: JSON.stringify({presentation: target.presentation, outDir: target.outDir})});
     }}],
@@ -27,7 +28,7 @@ export default defineConfig(({mode, command}) => {
     worker: {format: 'es'},
     resolve: {
       alias: {
-        '@presentation/routes': resolve(import.meta.dirname, target.presentation === 'portfolio-public' ? 'src/app/portfolioRoutes.tsx' : 'src/app/fullRoutes.tsx'),
+        '@presentation/routes': resolve(import.meta.dirname, target.presentation === 'portfolio-public' ? 'src/app/portfolioRoutes.tsx' : target.presentation === 'owner-review' ? 'src/app/ownerRoutes.tsx' : 'src/app/fullRoutes.tsx'),
         '@': import.meta.dirname,
       },
     },

@@ -112,7 +112,7 @@ describe('Phase4 event-derived reputation, isolated from Phase3',()=>{
   });
   it('renders local evidence labels, methodology and accessible preparation fields without a wallet',()=>{
     const html=renderToStaticMarkup(createElement(Phase4Workbench));
-    expect(html).toContain('Chưa deploy hoặc nghiệm thu Phase 4');expect(html).toContain('Foundry EVM local');
+    expect(html).toContain('Phase 4: PARTIAL, 1/6 LIVE đã được chấp nhận');expect(html).toContain('Owner deferred');expect(html).toContain('Foundry EVM local');
     expect(html).toContain('không phải điểm chất lượng');expect(html).toContain('Counter-evidence');
     expect(html).toContain('for="p4-hash"');expect(html).toContain('Xem calldata local');
     expect(html).not.toContain('eth_sendTransaction');

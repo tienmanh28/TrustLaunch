@@ -1,4 +1,5 @@
 import {requireFullDapp} from '../app/presentation';
+import {requireOwnerWalletMethod, requireOwnerWalletReadConsent} from '../app/ownerWalletPolicy';
 import {locallyDisconnected, WALLET_SESSION_EVENT} from './walletConnectionState';
 import {createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider} from 'viem';
 import {chainForId, SEPOLIA_CHAIN_ID} from './config';
@@ -98,6 +99,7 @@ async function candidates(): Promise<SelectedWalletProvider[]> {
 // Discover anew on every check. EIP-6963 announcements and legacy injected objects may change after HMR/network switches.
 export async function selectWalletProvider(expectedChainId?: number, previous?: SelectedWalletProvider): Promise<SelectedWalletProvider> {
   requireFullDapp();
+  requireOwnerWalletReadConsent();
   const binding = tabBinding();
   if (!binding) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
   if (binding.selecting) return binding.selecting;
@@ -182,6 +184,7 @@ export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: 
   let signingDispatched = false;
   return custom({request: async args => {
     requireFullDapp();
+    requireOwnerWalletMethod(args.method);
     if (signing.has(args.method)) {
       if (!sessionValid() || !bindingValid(binding, provider, generation)) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
       // One operation gets one dispatch, including viem method-namespace

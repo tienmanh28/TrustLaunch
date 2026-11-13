@@ -18,7 +18,7 @@ it('renders the educational scope, both digests and two exact matches against re
   await act(async () => root.render(<HashLabPage/>));
   expect(document.querySelector('h1')?.textContent).toBe('Hash Lab: dùng hash để “niêm phong” một nội dung');
   expect(text()).toContain('không cần ví');
-  expect(text()).toContain('Các mô phỏng PoW/PoS chưa được xây');
+  expect(text()).toContain('các mô phỏng PoW và PoS riêng');
   expect(text()).toContain('Keccak-256');
   expect(text()).toContain('SHA-256');
   expect([...document.querySelectorAll('[role="status"]')].filter(e => e.textContent === '✓ Khớp chính xác')).toHaveLength(2);

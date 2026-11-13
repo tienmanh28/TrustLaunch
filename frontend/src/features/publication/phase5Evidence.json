@@ -1,0 +1,132 @@
+{
+  "source": "docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md",
+  "acceptedOn": "2026-11-09",
+  "chainId": 11155111,
+  "blockNumber": "12098317",
+  "contracts": [
+    {
+      "name": "ProjectToken",
+      "address": "0x5c411c0d6cc4b99f6f5f5ebbd72c245263ba516e"
+    },
+    {
+      "name": "ProjectVestingVault",
+      "address": "0xf586ae6e69cf9ad6ad5130c761d06682ee532388"
+    },
+    {
+      "name": "GovernanceVotesFixture",
+      "address": "0xa90880ec7d1642a847bb8fc9fa0bce1ef397a080"
+    },
+    {
+      "name": "ProtocolGovernor (voting only)",
+      "address": "0xd19da45c76ac10772894335d272b9c3dad5d3c4c"
+    },
+    {
+      "name": "SandboxGovernanceBootstrap",
+      "address": "0x135d286abc5667cb91b2f64425bf47f5b598eec1"
+    },
+    {
+      "name": "TimelockController",
+      "address": "0xa4d4776e1F123b1464c96330c6eA0667cdE13dC6"
+    },
+    {
+      "name": "SandboxGovernanceConfig",
+      "address": "0x9169183bA256E46B953e62c664FeF47D6252b4B2"
+    },
+    {
+      "name": "TimelockedProtocolGovernor",
+      "address": "0x43610ABE7d42957A1739FCEa7b02209fF6Aced85"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "title": "Deploy project token (10,000 supply)",
+      "transactionHash": "0x5d9d12ac3a7965e9c0177456ad2be029a996923375b85ede3eccf99ec18ba4ba"
+    },
+    {
+      "step": 2,
+      "title": "Deploy vesting vault (1,000 allocation, fixed schedule)",
+      "transactionHash": "0x3d10aca03f3ed39430ce80ff198c7adfcf1aee28e7f6a3873db8068c9fda9963"
+    },
+    {
+      "step": 3,
+      "title": "Approve exactly 1,000 for the vault",
+      "transactionHash": "0xfecd0c09886a5ee0e21728e1c9991a0cf52f03085c96ebf1aa6e5a310a3a83d2"
+    },
+    {
+      "step": 4,
+      "title": "Fund the vault",
+      "transactionHash": "0xaabb819b9e7e73a1365a23967fd85c2c8590c4eaf9c09c95c6bcab8cb910ec9f"
+    },
+    {
+      "step": 5,
+      "title": "Deploy test voting token (600 / 400 split)",
+      "transactionHash": "0xb2e7227763838873a4404fd8c8a21e2cdeb57475a4d5eb981cc7e50c1e7cff83"
+    },
+    {
+      "step": 6,
+      "title": "Deploy voting-only governor",
+      "transactionHash": "0x24316255c3c1fa188da1507ec6b394a42c449a2750eeb2518c41c6dbbccd1a30"
+    },
+    {
+      "step": 7,
+      "title": "Deploy timelock + governor + config in one transaction, then hand over roles",
+      "transactionHash": "0xcce00a9263043e3b34a2c3e9d60c264b036e8b225c0dde8b62113e0344d8e056"
+    },
+    {
+      "step": 8,
+      "title": "Delegate 600 votes",
+      "transactionHash": "0x634ef9199d797f0bd5be969748caa7f3130fbc7112fd4bea62939c743cf60068"
+    },
+    {
+      "step": 9,
+      "title": "Delegate 400 votes",
+      "transactionHash": "0x298ee0fb7f93fffea91e11f1b36aefd2c648e2b76f1bd02dbe59630ff438ace8"
+    },
+    {
+      "step": 10,
+      "title": "Partial vesting claim after the cliff",
+      "transactionHash": "0xd27baf73a554060a3887a4ff12ffb1418309d26f48f29f10372e1b0f76aa55b1"
+    },
+    {
+      "step": 11,
+      "title": "Create a timelocked proposal",
+      "transactionHash": "0x74cb3c419451ba1a777e83b6de3daf8898c22e80e8b43f96262853867d0a8a2d"
+    },
+    {
+      "step": 12,
+      "title": "Vote For (600)",
+      "transactionHash": "0x484951db34445456c62e28378b9d860d3d35a69bc5adb7d9d1e189d7c7e228cc"
+    },
+    {
+      "step": 13,
+      "title": "Vote Against (400)",
+      "transactionHash": null
+    },
+    {
+      "step": 14,
+      "title": "Queue in the timelock",
+      "transactionHash": "0x0c1a1c658f2b2c18ae3e6cd2a4ef87a8d712b87079790d559dda148e9f5b38c0"
+    },
+    {
+      "step": 15,
+      "title": "Execute after the delay (config value changes from 20 to 30)",
+      "transactionHash": "0xe42e8165646dc4c189ac64279e1d007367080cfc627eec043272488ba49bdb2d"
+    },
+    {
+      "step": 16,
+      "title": "Create a voting-only proposal",
+      "transactionHash": "0x974f07f61a7832c712508b4051f28312086bde1988703e9dbcaf19fdc2a5a2f5"
+    },
+    {
+      "step": 17,
+      "title": "Vote on it (600 For, no execution rights)",
+      "transactionHash": "0x553e80c5284f5393866e8fe0ea1bfdf435a79b6389017206c48d94b7634e4a11"
+    },
+    {
+      "step": 18,
+      "title": "Final vesting claim (1,000 total released)",
+      "transactionHash": "0xed4361a48c90fd49b067964587b1fb4ce326118d9e7629fb8633019212c15ddf"
+    }
+  ]
+}

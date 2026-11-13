@@ -17,7 +17,7 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   config: CredentialConfig | null; client?: CredentialReadClient; projectId: Hash; escrow: Address; creator: Address; blockNumber: bigint;
   read?: typeof readCredentialStatus;
 }) {
-  const key = `${config?.chainId}:${config?.credentialAddress}:${config?.registryAddress}:${config?.coordinatorAddress}:${projectId}:${escrow}:${creator}:${blockNumber}`.toLowerCase();
+  const key = `${config?.chainId}:${config?.credentialAddress}:${config?.registryAddress}:${config?.coordinatorAddress}:${config?.readOnly}:${config?.runtimeHashes?.map(x => `${x.address}:${x.hash}`).join(',')}:${projectId}:${escrow}:${creator}:${blockNumber}`.toLowerCase();
   const [result, setResult] = useState<Result>();
   useEffect(() => {
     if (!config || !client) return;
@@ -37,7 +37,7 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   if (current.failed || !current.status) return <p className={`${box} border-amber-200 text-amber-800 dark:border-amber-900 dark:text-amber-300`} data-testid="creator-credential-error">
     Không đọc được trạng thái credential từ chain; chưa có kết luận. Bấm “Cập nhật dự án của tôi” để thử lại.</p>;
   const status = current.status;
-  if (status.kind === 'unbound') return null;
+  if (status.kind === 'unbound') return config.readOnly ? <p className={box} data-testid="creator-credential-error">Không xác minh được bytecode hoặc issuer binding; chưa có kết luận về credential.</p> : null;
   if (status.kind === 'issued') {
     const c = status.credential;
     return <div aria-label="Credential hoàn tất dự án" className={`${box} border-emerald-200 dark:border-emerald-900`} data-testid="creator-credential-issued">
@@ -48,8 +48,8 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   }
   if (status.kind === 'eligible') return <div aria-label="Credential hoàn tất dự án" className={`${box} border-teal-200 dark:border-teal-900`} data-testid="creator-credential-eligible">
     <p className="font-semibold">Đủ điều kiện, chưa mint credential</p>
-    <p className="text-xs text-slate-600 dark:text-slate-400">Mint là một giao dịch; ai bấm cũng được nhưng credential luôn về ví Creator.</p>
-    <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={`/sepolia/projects/${projectId}?from=portfolio`}>Mở dự án để mint</Link>
+    {config.readOnly ? <p>TESTNET · READ-ONLY. Mint chưa được mở trên website.</p> : <><p className="text-xs text-slate-600 dark:text-slate-400">Mint là một giao dịch; ai bấm cũng được nhưng credential luôn về ví Creator.</p>
+    <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={`/sepolia/projects/${projectId}?from=portfolio`}>Mở dự án để mint</Link></>}
   </div>;
   return <p className={`${box} border-slate-200 dark:border-slate-800`} data-testid="creator-credential-ineligible">
     <span className="font-semibold">Chưa đủ điều kiện nhận credential.</span> {credentialIneligibleText(status.reason, status.projectState)}</p>;

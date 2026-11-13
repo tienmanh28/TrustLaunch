@@ -1,3 +1,5 @@
+import {isOwnerReview} from '../../app/presentation';
+import {authorizeOwnerWalletReads} from '../../app/ownerWalletPolicy';
 import {reconnectWallet} from '../../blockchain/walletReconnect';
 import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -91,6 +93,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   }, [gateway, invalidate, refresh]);
   const connect = async () => {
     if (!gateway || operation.current) return;
+    authorizeOwnerWalletReads();
     operation.current = true; setBusy(true); setError('');
     try {
       const provider = await selectWalletProvider(gateway.config.chainId, selected.current);
@@ -164,5 +167,5 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     finally {operation.current = false; setBusy(false);}
   };
   return {wallet, snapshot, loading, stale, busy, error, diagnostic, tx, refresh, connect, execute, recheck,
-    history, blocked: busy || loading || stale || tx.phase === 'confirmation_unknown' || tx.phase === 'submission_unknown' || tx.phase === 'pending' || tx.phase === 'awaiting_signature'};
+    history, blocked: isOwnerReview() || busy || loading || stale || tx.phase === 'confirmation_unknown' || tx.phase === 'submission_unknown' || tx.phase === 'pending' || tx.phase === 'awaiting_signature'};
 }

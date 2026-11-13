@@ -12,6 +12,7 @@ const Research = lazy(() => import('../features/intelligence/ResearchPages').the
 const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
 const Lab = lazy(() => import('../features/lab/LabPage').then(m => ({default: m.LabPage})));
 const Evidence = lazy(() => import('../pages/EvidencePage/EvidencePage').then(m => ({default: m.EvidencePage})));
+const Features = lazy(() => import('../features/publication/FeatureHub').then(m => ({default: m.FeatureHub})));
 function page(children: ReactNode) {
   return <PortfolioRoute allowed={isPortfolioLocation}><Suspense fallback={<p role="status">Đang tải…</p>}>{children}</Suspense></PortfolioRoute>;
 }
@@ -21,6 +22,7 @@ export const presentationRoutes: RouteObject[] = [
   {path: 'demo/journey', element: page(<Journey/>)}, {path: 'projects/:projectId', element: page(<Project/>)},
   {path: 'research', element: page(<Research/>)}, {path: 'research/:caseId', element: page(<ResearchDetail/>)},
   {path: 'lab', element: page(<Lab/>)},
+  {path: 'features', element: page(<Features/>)},
   {path: 'sepolia/projects/:projectId', element: page(<PortfolioLegacy/>)},
   {path: 'sepolia/evidence', element: page(<Evidence portfolio/>)},
   {path: '*', element: <PortfolioBlockedPage/>},
