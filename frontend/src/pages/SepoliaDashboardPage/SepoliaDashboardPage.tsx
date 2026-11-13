@@ -14,6 +14,7 @@ import {inspectProvider, selectWalletProvider, watchProviderChanges, type Select
 import {readableError} from '../../blockchain/transactions';
 import {readCredentialConfig, type CredentialConfig, type CredentialReadClient} from '../../blockchain/credential';
 import {CreatorCredentialBadge} from '../../features/credential/CreatorCredentialBadge';
+import {readPublishedCredentialConfig} from '../../features/publication/credentialPublication';
 
 export function SepoliaDashboardPage() {
   const {advanced} = useGuidedMode();
@@ -21,7 +22,7 @@ export function SepoliaDashboardPage() {
   const gateway = useMemo(() => config ? new RegistryGateway(config) : undefined, [config]);
   // CredentialNFT reads only when this build has a credential bound to the same chain and Registry as the portfolio.
   const credentialConfig = useMemo(() => {
-    const value = readCredentialConfig();
+    const value = readPublishedCredentialConfig() ?? readCredentialConfig();
     return value && config && value.chainId === config.chainId && value.registryAddress.toLowerCase() === config.registryAddress.toLowerCase() ? value : null;
   }, [config]);
   const [revision, setRevision] = useState(0);

@@ -1,6 +1,6 @@
-:root{font-family:system-ui,sans-serif;color:#dce8ef;background:#101c27;font-synthesis:none}
-*{box-sizing:border-box}
-body{margin:0}.p4{max-width:1120px;margin:auto;padding:40px 24px 80px;line-height:1.65}
+.p4{font-family:system-ui,sans-serif;color:#dce8ef;background:#101c27;font-synthesis:none}
+.p4,.p4 *{box-sizing:border-box}
+.p4{max-width:1120px;margin:auto;padding:40px 24px 80px;line-height:1.65}
 .p4 h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.2;margin:14px 0}
 .p4 h2{font-size:1.45rem;color:#fff}.p4 h3{font-size:1.05rem;overflow-wrap:anywhere}
 .p4-tag{font-size:.8rem;letter-spacing:.09em;color:#72e7c2}

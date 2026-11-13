@@ -1,6 +1,7 @@
 import {markExternalWalletRequestPending, setWalletRequestPending, walletRequestPending, walletSessionRevision, authorizeWalletSession, notifyWalletSession} from './walletConnectionState';
 import {getAddress, isAddress, type Address} from 'viem';
 import {inspectProvider, walletRequestWithTimeout, WalletRequestTimeoutError, type SelectedWalletProvider} from './walletProvider';
+import {authorizeOwnerWalletReads} from '../app/ownerWalletPolicy';
 
 export type WalletReconnectDiagnostic = {
   startedAt: string;
@@ -43,6 +44,7 @@ export async function reconnectWallet(
   select: () => Promise<SelectedWalletProvider>, expectedChainId: number, options: WalletReconnectOptions = {},
 ) {
   if (walletRequestPending) throw Object.assign(new Error('Wallet connection already pending'), {code: -32002});
+  authorizeOwnerWalletReads();
   const revision = walletSessionRevision;
   const verifySession = () => {
     if (walletSessionRevision !== revision) throw new Error('Phiên kết nối đã bị ngắt; phản hồi cũ không kết nối lại website.');

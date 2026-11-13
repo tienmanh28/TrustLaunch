@@ -3,15 +3,16 @@ import {journeyProject, journeyEvidence} from '../pages/DemoJourneyPage/journey'
 export const PORTFOLIO_LEGACY_PATH = `/sepolia/projects/${journeyProject.id}?registry=legacy`;
 export const portfolioNavigation = [
   {to: '/', label: 'Trang chủ'}, {to: '/explore', label: 'Khám phá demo'},
+  {to: '/features', label: 'Tất cả tính năng'},
   {to: '/demo/journey', label: 'Hành trình Project B'},
   {to: PORTFOLIO_LEGACY_PATH, label: 'Sepolia chỉ đọc'},
   {to: '/research', label: 'Nghiên cứu kinh doanh'},
-  {to: '/lab', label: 'Phòng thí nghiệm hash'},
+  {to: '/lab', label: 'Phòng thí nghiệm'},
 ] as const;
 
 /** Independent of router matching: reject active/ambiguous Registry and evidence identities. */
 export function isPortfolioLocation(pathname: string, search = ''): boolean {
-  if (['/', '/explore', '/demo/journey', '/research', '/lab', '/404'].includes(pathname)) return true;
+  if (['/', '/explore', '/features', '/demo/journey', '/research', '/lab', '/404'].includes(pathname)) return true;
   if (/^\/(projects|research)\/[a-zA-Z0-9-]+$/.test(pathname)) return true;
   const p = new URLSearchParams(search);
   if (pathname === `/sepolia/projects/${journeyProject.id}`)

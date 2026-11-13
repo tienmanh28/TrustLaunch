@@ -1,5 +1,6 @@
 import type {Hash, TransactionReceipt} from 'viem';
 import type {TransactionPhase, TransactionUpdate} from './types';
+import {requireTransactionAccess} from '../app/presentation';
 
 export class WrongNetworkError extends Error {
   constructor(public readonly expected: number, public readonly actual: number) {
@@ -80,6 +81,11 @@ export function isMinedReceiptForSubmission(receipt: TransactionReceipt | null |
 }
 
 export async function runTransaction(runner: TransactionRunner): Promise<TransactionReceipt> {
+  try {requireTransactionAccess();} catch (cause) {
+    const error = new TransactionFlowError('preparation_failed', cause);
+    runner.onUpdate({phase: error.phase, message: error.message});
+    throw error;
+  }
   const actualChainId = await runner.getChainId();
   if (actualChainId !== runner.expectedChainId) {
     runner.onUpdate({phase: 'wrong_network', message: `Expected chain ${runner.expectedChainId}`});

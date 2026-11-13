@@ -10,4 +10,4 @@ if (!window.history.state?.key) {
 export const router = createBrowserRouter([{
   path: '/', element: <PresentationGate><AppLayout/></PresentationGate>, errorElement: <RouteErrorRecovery/>,
   children: presentationRoutes.map(route => ({...route, errorElement: <RouteErrorRecovery/>})),
-}]);
+}], {basename: import.meta.env.BASE_URL === '/owner/' ? '/owner' : undefined});

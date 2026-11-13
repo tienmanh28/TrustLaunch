@@ -1,3 +1,4 @@
+import {isOwnerReview} from '../../app/presentation';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {EvidenceAction} from '../../features/evidence/EvidenceAction';
 import type {EvidenceContext} from '../../features/evidence/evidenceViewer';
@@ -493,7 +494,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const isCreator = Boolean(account && snapshot && account.toLowerCase() === snapshot.creator.toLowerCase());
   const isReviewer = Boolean(account && snapshot && account.toLowerCase() === snapshot.reviewer.toLowerCase());
   const milestoneActions = snapshot ? milestoneActionAvailability(snapshot, isCreator, isReviewer) : undefined;
-  const actionDisabled = tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
+  const actionDisabled = isOwnerReview() || tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
     || snapshot.account?.toLowerCase() !== account.toLowerCase();
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
   const ContextHeading = projectConfig ? 'h2' : 'h1';
@@ -504,7 +505,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
       {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
       <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
       {!advanced && snapshot && <details><summary className="tl-action tl-action--disclosure">Hiểu khoản đóng góp và hoàn tiền</summary><ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/></details>}
-      {!advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} onAction={type => {
+      {!isOwnerReview() && !advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} onAction={type => {
         if (type === 'assignedReview') document.getElementById('review')?.scrollIntoView({behavior:'auto'});
         else if (type === 'reward') window.location.assign('/sepolia/reviewer');
         else if (type === 'connect') void connect();
@@ -527,7 +528,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             {(advanced || account || !snapshot) && <WalletRecoveryControls account={account} reading={loading} transactionBusy={busy}
               reconnecting={busy && !!reconnectDiagnostic && !['complete', 'failed'].includes(reconnectDiagnostic.stage)}
               onReconnect={() => { void connect(); }} onRefresh={() => { void refresh(); }} />}
-            {account && !correctNetwork && <Button disabled={busy} onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>}
+            {account && !correctNetwork && (isOwnerReview() ? <p>Ví đang ở mạng khác. Chuyển sang Sepolia trong ứng dụng ví để đọc dữ liệu account; website không yêu cầu đổi mạng hoặc gửi giao dịch.</p> : <Button disabled={busy} onClick={switchNetwork}>Chuyển sang {chainLabel(config.chainId)}</Button>)}
           </div>
         </div>
 

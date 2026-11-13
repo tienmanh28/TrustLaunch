@@ -52,7 +52,7 @@ export function HashLabPage() {
       <div className="section-eyebrow">PHASE 6 · CÔNG CỤ HỌC TẬP</div>
       <h1 className="text-2xl font-bold">Hash Lab: dùng hash để “niêm phong” một nội dung</h1>
       <p className="text-sm">Trang học tập, chạy hoàn toàn trong trình duyệt: không cần ví, không gửi giao dịch, không kết nối tới blockchain (không gọi <Term termKey="rpc"/>).</p>
-      <p className="text-sm">Ở TrustLaunch, <Term termKey="hash"/> được dùng làm <strong>cam kết (<Term termKey="commitment"/>) và định danh</strong>: bằng chứng milestone, metadata, <Term termKey="project-id"/>, <Term termKey="token-id"/>. Nó <strong>không</strong> được dùng để đào (Proof of Work). Các mô phỏng PoW/PoS chưa được xây và không có trên trang này.</p>
+      <p className="text-sm">Ở TrustLaunch, <Term termKey="hash"/> được dùng làm <strong>cam kết (<Term termKey="commitment"/>) và định danh</strong>: bằng chứng milestone, metadata, <Term termKey="project-id"/>, <Term termKey="token-id"/>. Hash lab này không đào block. Bạn có thể mở các mô phỏng PoW và PoS riêng trong danh sách phòng thí nghiệm.</p>
     </header>
 
     <section aria-label="Tính hash" className="space-y-3 rounded-2xl border border-slate-200 p-5 dark:border-slate-800">

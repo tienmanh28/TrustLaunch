@@ -8,6 +8,7 @@ export default defineConfig({
   expect: {timeout: 10_000},
   retries: 0,
   workers: 1,
+  outputDir: 'test-results/full',
   reporter: [['list'], ['json', {outputFile: 'test-results/browser-results.json'}]],
   use: {baseURL: 'http://127.0.0.1:4312', viewport: {width: 390, height: 844}, trace: 'retain-on-failure', ...(process.env.QA_CHROMIUM_EXECUTABLE ? {launchOptions: {executablePath: process.env.QA_CHROMIUM_EXECUTABLE}} : {})},
   webServer: {command: 'npm run preview:full -- --host 127.0.0.1 --port 4312 --strictPort', url: 'http://127.0.0.1:4312', reuseExistingServer: !process.env.CI, timeout: 30_000},

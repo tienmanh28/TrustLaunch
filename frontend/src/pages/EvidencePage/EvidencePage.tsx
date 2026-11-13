@@ -1,3 +1,4 @@
+import {resolveIpfs} from '../../utils/ipfs';
 import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
 import {journeyProject} from '../DemoJourneyPage/journey';
 import {ContextualBack} from '../../features/taskFlow/ContextualBack';
@@ -21,10 +22,11 @@ function CopyMetadata({label, value}: {label: string; value?: string}) {
   useEffect(() => setMessage(''), [value]);
   return <div className="evidence-viewer-value"><span title={value}>{value ? value.length > 34 ? `${value.slice(0, 18)}…${value.slice(-12)}` : value : 'Chưa có dữ liệu'}</span>{value && <><button type="button" aria-label={`Sao chép ${label}`} onClick={() => void writeClipboard(value).then(() => setMessage(`Đã sao chép ${label}`)).catch(() => setMessage('Chưa sao chép được. Mở giá trị đầy đủ để sao chép.'))} className="tl-action tl-action--utility tl-action--copy"><ActionIcon kind="copy"/>Sao chép</button><details><summary className="tl-action tl-action--disclosure">Giá trị đầy đủ</summary><span>{value}</span></details></>}<span role="status">{message}</span></div>;
 }
-export function EvidencePage({portfolio = false}: {portfolio?: boolean} = {}) {
+export function EvidencePage({portfolio = false, publicReadOnly = false}: {portfolio?: boolean; publicReadOnly?: boolean} = {}) {
   const [params] = useSearchParams(), [retry, setRetry] = useState(0);
   const uri = params.get('uri') ?? '', expectedHash = params.get('hash') ?? '';
-  const defaultHref = resourceLink(uri), cid = evidenceCid(uri), back = portfolio ? PORTFOLIO_LEGACY_PATH : evidenceBackPath(params.get('back'));
+  const permitted = !publicReadOnly || !!resolveIpfs(uri);
+  const defaultHref = permitted ? resourceLink(uri) : undefined, cid = evidenceCid(uri), back = portfolio ? PORTFOLIO_LEGACY_PATH : evidenceBackPath(params.get('back'));
   const [result, setResult] = useState<{key: string; preview?: EvidencePreview; error?: string; attempts?: GatewayAttempt[]; gatewayUrl?: string}>();
   const heading = useRef<HTMLHeadingElement>(null), key = `${uri}:${expectedHash}`;
   const current = result?.key === key ? result : undefined;
@@ -33,13 +35,14 @@ export function EvidencePage({portfolio = false}: {portfolio?: boolean} = {}) {
   useEffect(() => {
     let active = true; const controller = new AbortController();
     setResult(undefined);
+    if (!permitted) {setResult({key, error: 'Trong khu vực công bố, trình xem chỉ tải IPFS qua các gateway được cấu hình. URI khác được giữ dưới dạng văn bản.'}); return () => {active = false; controller.abort();};}
     void loadEvidencePreview(uri, controller.signal).then(preview => {if (active) setResult({key, preview});}).catch(error => {
       if (active && !controller.signal.aborted) setResult({key, error: error instanceof Error ? error.message : 'Không thể tải bằng chứng.',
         attempts: error instanceof EvidenceRetrievalError ? error.attempts : undefined,
         gatewayUrl: error instanceof EvidenceRetrievalError ? error.gatewayUrl : undefined});
     });
     return () => {active = false; controller.abort();};
-  }, [uri, key, retry]);
+  }, [uri, key, retry, permitted]);
   const validHash = /^0x[\da-fA-F]{64}$/.test(expectedHash);
   const matches = current?.preview && validHash ? current.preview.hash.toLowerCase() === expectedHash.toLowerCase() : undefined;
   const milestone = params.get('milestone'), chain = params.get('chain');

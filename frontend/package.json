@@ -67,7 +67,12 @@
     "test:governance-indexer": "bun test src/indexer/governance/*.test.ts --timeout 120000",
     "serve:governance-indexer": "bun scripts/serve-governance-indexer.ts",
     "check:governance-wallet-bindings": "bun scripts/export-governance-wallet-bindings.ts --check",
-    "test:governance-browser": "playwright test --config playwright.governance.config.ts"
+    "test:governance-browser": "playwright test --config playwright.governance.config.ts",
+    "build:owner": "vite build --mode owner && bun run check:owner-runtime",
+    "check:owner-runtime": "bun scripts/check-public-runtime.ts --owner",
+    "build:publication": "bun run build && bun run build:owner && bun scripts/package-publication.ts && bun run check:publication",
+    "check:publication": "bun scripts/check-publication.ts",
+    "test:publication-browser": "playwright test --config playwright.publication.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

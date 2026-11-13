@@ -1,4 +1,5 @@
 {
   "portfolio": {"presentation": "portfolio-public", "outDir": "dist"},
-  "full": {"presentation": "full-dapp", "outDir": "dist-full"}
+  "full": {"presentation": "full-dapp", "outDir": "dist-full"},
+  "owner": {"presentation": "owner-review", "outDir": "dist-owner"}
 }

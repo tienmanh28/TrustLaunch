@@ -1,7 +1,7 @@
 import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
-import {isPortfolioPublic} from '../../app/presentation';
+import {isPortfolioPublic, isOwnerReview} from '../../app/presentation';
 import {PortfolioHeader} from '../../app/PortfolioPresentation';
 import {WalletAvatar} from '../ui/WalletAvatar';
 import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
@@ -34,7 +34,7 @@ const FullDappHeader: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   useBoundedPopover(dropdownRef, dropdownOpen);
   const location = useLocation();
-  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
+  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/') || isOwnerReview() && location.pathname === '/credentials';
   const chainId = configuredChainId();
   const onchainPath = readRegistryConfig() ? '/sepolia/projects' : '/sepolia';
   const onchainLabel = chainId === ANVIL_CHAIN_ID ? 'Anvil local' : 'Sepolia thật';
