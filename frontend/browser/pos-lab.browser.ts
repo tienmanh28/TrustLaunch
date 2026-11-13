@@ -96,7 +96,8 @@ test('1024-round frequencies, exact observed shares, bounded history and replay 
 
 test('Pause/Resume keep one quiet native Worker and exact round cursor; keyboard remains responsive', async ({page}) => {
   let created = 0; page.on('worker', () => created++); await page.goto('/lab?tool=pos'); await startControls(page);
-  await action(page, 'Pause').focus(); await page.keyboard.press('Enter'); await expect(state(page)).toHaveText('PAUSED');
+  // The product enables Pause only after the Worker acknowledges start (pending cleared). Wait for that condition: keyboard Enter on a disabled button is silently ignored and, on a high-latency origin, the run completes first.
+  await expect(action(page, 'Pause')).toBeEnabled(); await action(page, 'Pause').focus(); await page.keyboard.press('Enter'); await expect(state(page)).toHaveText('PAUSED');
   const count = await page.getByTestId('pos-processed').textContent(); await expect(page.getByTestId('pos-next-round')).toHaveText(count!); expect(live(page)).toBe(1);
   await page.waitForTimeout(250); await expect(page.getByTestId('pos-processed')).toHaveText(count!);
   await action(page, 'Resume').click(); await expect(state(page)).toHaveText('RUNNING');

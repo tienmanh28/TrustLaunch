@@ -133,3 +133,18 @@ FOUNDRY_AUTO_DETECT_REMAPPINGS=false forge build src/ProjectRegistry.sol src/Rev
 ```
 
 The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) has already been stale on `main` since the Phase 3 contract change `a5e7f7c0`. That is unrelated to this item.
+
+## 7. Final publication release (2026-11-13)
+
+- **No independent security audit** of any contract. Sepolia test tokens only; no mainnet or production-readiness claim; production token economics and treasury policy are out of scope.
+- **M1 deadline spacing is not fixed on-chain.** The fix is on `v2/m1-deadline-regression`, not merged or deployed (changing `MilestoneEscrow.sol` would change `ProjectRegistry`/`CredentialNFT` bytecode). The deployed contracts still accept too-close deadlines; only the UI guard blocks them.
+- **Phase 3/4 residuals are unchanged:** Phase 3 original scope PARTIAL with G1/G7 BLOCKED; Phase 4 PARTIAL (1 of 6 live scenarios, five Owner-deferred, recovery stopped at seal 94). This release does not claim Phases 1–6 all reached strict closure.
+- **The owner site is read-only/Demo.** Real funding, claims, staking writes, vesting/governance writes, CredentialNFT mint and Phase 4 LIVE scenarios are RESTRICTED. Connecting a wallet never grants sign/send.
+- **Automatic production deployment is off** (verified through the Cloudflare API on 2026-11-13). Merging does not publish; production is updated only by a manual deploy, and the current deployed artifact is `32723fef`, not necessarily the newest `main`.
+- **PR #18 merge commit lacks `[CF-Pages-Skip]`** (no automatic production build resulted; its Preview build was not inspected).
+- **PROD-REPUTATION-001 OPEN:** the MetaMask domain warning is unverified; do not bypass wallet protections.
+- **Availability and freshness:** RPC can fail; pinned snapshots have historical cutoffs; IPFS availability is separate from integrity.
+- **Hosted browser tests depend on origin latency.** The PoS Lab Pause test previously assumed local latency; fixed by waiting for the Pause button to be enabled. The portfolio-browser specs hard-code `http://127.0.0.1:4322`, so running them against production requires an origin-substituted copy; this was done for acceptance and is not a checked-in script.
+- **Rollback is documented, not exercised** (see [RELEASE_NOTES.md](../RELEASE_NOTES.md#deploy-and-rollback)).
+- **WSL browser tests** need `LD_LIBRARY_PATH` pointing at extracted Chromium libraries (missing `libnspr4`).
+

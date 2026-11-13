@@ -1,44 +1,126 @@
-# Portfolio v1.0 — unreleased candidate
+# TrustLaunch — final release notes (2026-11-13)
 
-Task 03 presentation-boundary candidate, following the 2026-11-04 documentation preparation. No tag, deployment or publication has been created by this preparation.
+TrustLaunch is an educational/portfolio milestone-escrow DApp on Sepolia. It uses test tokens only, has **no independent security audit**, and makes no mainnet claim. This file records the final publication release. Per-phase acceptance stays in [docs/STATUS_REGISTER.md](./docs/STATUS_REGISTER.md); nothing here upgrades a Phase 3/4 residual.
 
-## Scope and source
+## Release identity
 
-Portfolio Public is an explicit build/router/presentation boundary around approved Demo and legacy read-only information. Wallet controls, transaction navigation and excluded direct routes are blocked. Full DApp financial implementations and existing tests are retained; contracts and financial permissions are unchanged.
-
-| Item | Identity |
+| Item | Value |
 |---|---|
-| Base / verified remote main | `bf411598b12934fd6295c7bca38bd9e87e878f9f` |
-| Previous release HEAD | `4b3025aeeefc2ccb922592df5e572333af987a74` |
-| Base parents | `7181e0cb8d57c9ad209c196461141dc8835a6900`, then `4b3025aeeefc2ccb922592df5e572333af987a74` |
-| Identical base/previous-release tree | `9d23d58e4588a67ecc1d36118a06245b2c1f36eb` |
-| Preparation branch | `release/portfolio-v1` |
+| Production URL | https://trustlaunch.pages.dev (owner review experience at `/owner/`) |
+| Production source SHA (deployed) | `32723fef519099549e7e1230de139e25c90aadab` |
+| Production deployment ID | `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (Cloudflare Pages project `trustlaunch`, manual deploy, branch `main`) |
+| Previous production (before PR #18) | `3d0d8109-6d15-4b79-9993-8596dfb876b6` |
+| Rollback baseline (before PR #17) | `9429be7d-2682-457d-a979-df1ba7eafef8` (main `909882489c55b9c92339f17a859a7472a5198ebf`) |
+| Artifact fingerprint | `bun run build:publication` from `32723fef`: 157 files, 28 explicit routes; file-list SHA-256 `b6b3e6af89855c5ddf27940246d2bed8fbbf4fca3b5a6d11fb493ae3e4276c2f` |
+| Final repository SHA | The merge commit of the final documentation/test PR is recorded in the Owner handoff report. It differs from the deployed SHA because that PR changes only a browser test and documents; see [Deployed versus repository revision](#deployed-versus-repository-revision). |
 
-The older local main checkout was not reset/updated. This branch starts from the fetched, ancestry-verified merge commit. Candidate documentation is uncommitted; base CI does not certify uncommitted changes.
+## What was released, and how
 
-## Available evidence
+| PR | Merge commit | Content |
+|---|---|---|
+| #16 | `909882489c55b9c92339f17a859a7472a5198ebf` | Phase 6: five offline learning labs (Merkle, Signature/EIP-712, EVM Transaction, PoW, PoS) and creator CredentialNFT badge. |
+| #17 | `60fb86669f722033a9e9920f0b340fd34008913f` | Publication of existing features: public `/features`, read-only Sepolia and interactive Demo under `/owner/`, CredentialNFT read-only verification, vesting/governance previews. |
+| #18 | `32723fef519099549e7e1230de139e25c90aadab` | Hotfix: Pages `_redirects` now rewrite owner deep links to `/owner/ 200`. A rewrite to `/owner/index.html` made Pages answer `308 -> /owner/`, dropping the deep link. Adds `verify:deeplinks-live`. |
+| final | see handoff | PoS Lab browser test synchronisation fix and this documentation. No runtime change. |
 
-Funding, milestones, review, payouts and refunds have tests and dated acceptance scopes. The no-wallet routes are `/`, `/explore` and `/demo/journey`; Project B with `?registry=legacy` is the dedicated display-only chain view. [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) distinguishes CI, candidate checks and historical receipts.
+All four use merge commits (no squash/rebase). The production artifact is **not** deployed by Git pushes: Cloudflare automatic production deployment is disabled (`production_deployments_enabled: false`, verified through the Cloudflare API on 2026-11-13). Production is updated only by a manual `wrangler pages deploy`.
 
-Task 03 final validation PASS: **1,541 frontend unit tests** (including **44** presentation tests), **5 public browser tests**, **32 + 5 Full DApp browser tests**, **172 Foundry tests**, **198 indexer tests**, **45 backend fixture cases**, **9 evidence-tool tests**, typechecks and artifact/security-boundary checks. Three invalid build configurations were rejected as expected. Reports completed before the interruption were recovered and reused for the unchanged source.
+## Feature inventory
 
-At **2026-11-05 00:11:37 ICT**, the public preview and two RPCs agreed on Project B state at block **12063819**, with no wallet controls/transaction navigation/writes in the observed public shell. [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) gives scope and limits. These results do not establish hosted or real-wallet acceptance of this uncommitted revision.
+Labels (never merged or relabelled):
 
-## Unresolved limits
+- **LIVE ON-CHAIN** — exists on Sepolia as deployed contracts/transactions; the website does not create or change it.
+- **SEPOLIA READ-ONLY** — the site reads live or pinned Sepolia data; it cannot sign or send.
+- **DEMO / SIMULATION** — browser-local state or pure client computation; no chain write, hashes/balances are simulated.
+- **RESTRICTED** — implemented but deliberately not exposed on the public site.
 
-1. **Original Phase 3 PARTIAL; G1/G7 BLOCKED.** Independent acquisition provenance is not supplied by UI tests or receipt parity. Revised-scope acceptance applies only to the exact archived V2 artifact and disclosed deviations.
-2. **Phase 4 PARTIAL.** The old recovery session is stopped. Seal 94, 33 finalized campaign transactions and A/B/C-r2 evidence remain preserved; they do not establish completed recovery.
-3. **PROD-REPUTATION-001 OPEN.** MetaMask domain-warning resolution is unverified. Do not bypass protections or invite external wallet connections before resolution.
-4. **Explicit public boundary.** Default `build` produces Portfolio Public in `dist`; excluded routes do not mount, wallet discovery/dispatch is rejected and public navigation has no transaction CTA. Full DApp uses `build:full` / `dist-full` for separate local regression and must not be published. This is presentation isolation, not a change to contract permissions or a claim that the Full DApp has new live acceptance.
-5. **Availability/freshness.** RPC can fail. Pinned snapshots have historical cutoffs; IPFS availability and evidence quality are separate from integrity.
-6. **Release acceptance pending.** No candidate deployment or hosted real-wallet acceptance. Repository remains private; source-sharing permissions are unchanged.
+| Area | Routes | Label |
+|---|---|---|
+| Escrow, registry, reviewer staking/coordinator contracts; Phase 5 sandbox (17 verified tx + 1 Owner-approved skip); CredentialNFT with D2 credential | — | LIVE ON-CHAIN |
+| Escrow/registry/project detail/reviewer/dashboard views | `/owner/sepolia`, `/owner/sepolia/projects[/:projectId]`, `/owner/sepolia/dashboard`, `/owner/sepolia/reviewer`, legacy Project B view | SEPOLIA READ-ONLY |
+| CredentialNFT verification (two RPCs, finalized block, bytecode/immutable proof) | `/owner/credentials` | SEPOLIA READ-ONLY |
+| Phase 5 historical evidence | `/owner/phase5` | SEPOLIA READ-ONLY (historical, dated; not current state) |
+| Create/fund/proof/vote/release/terminate/refund; investor and founder dashboards; activity | `/owner/create`, `/owner/explore`, `/owner/projects/:projectId`, `/owner/dashboard`, `/owner/founder/projects/:projectId`, `/owner/activity` | DEMO / SIMULATION |
+| Historical Project B walkthrough | `/demo/journey`, `/owner/demo/journey` | DEMO (dated record, not live balances) |
+| Vesting and governance previews (unsigned payloads, fixtures) | `/owner/vesting`, `/owner/governance[/proposals]` | DEMO / SIMULATION |
+| Challenges workbench and reputation (offline projection) | `/owner/challenges` | DEMO / SIMULATION |
+| Research Labs: Hash, Merkle, Signature/EIP-712, EVM Transaction, PoW, PoS | `/lab`, `/lab?tool=…`, `/owner/lab` | DEMO / SIMULATION (pure client, no wallet/RPC) |
+| Research cases and DemoEconomics | `/research`, `/research/:caseId` | DEMO / SIMULATION (cited, assumption-labelled) |
+| Real funding/claims/withdrawals, reviewer staking writes, vesting/governance writes, CredentialNFT mint, Phase 4 LIVE scenarios, deploy/pinning/indexer tooling | — | RESTRICTED |
 
-No full Phase 3/4 PASS, external audit, mainnet readiness or guaranteed investment/refund outcome is claimed.
+The full per-feature classification is [FEATURE_PUBLICATION_MATRIX.vi.md](./FEATURE_PUBLICATION_MATRIX.vi.md).
 
-## Review boundary
+## Test and CI results
 
-Stop before commit/push for Owner review. Merge, tag, deployment, visibility changes, recovery, signing and broadcasting remain outside this task.
+Run `43405419639` on `main` @ `32723fef`: **SUCCESS** (rerun of the failed `frontend` job; see the known issue below).
 
-## Presentation configuration
+| Suite | Result |
+|---|---|
+| Foundry | 329 passed, 0 failed (26 suites) |
+| Vitest | 3,330 passed (163 files) |
+| Playwright — Portfolio public + 5 labs | 61 passed |
+| Playwright — Full DApp | 32 passed |
+| Playwright — publication (owner site) | 9 passed |
+| Playwright — vesting / governance / credential / phase5-readiness / final-ux | 8 / 7 / 4 / 10 / 5 passed |
+| evidence-tools job | success |
 
-The checked-in target policy and `wrangler.portfolio.json` explicitly select the public artifact. Builds without a known target, malformed mode/output pairs or conflicting `VITE_APP_PRESENTATION` overrides fail closed. Runtime missing/invalid presentation configuration renders a stop screen. Full-mode selection is not accepted from route/query/localStorage or wallet authorization.
+Hosted acceptance against production (2026-11-13, deployment `daf71f6c`): deep links 31 routes / 91 raw requests / desktop+mobile / reload preserved **PASS**; publication browser suite **9/9 PASS**; CredentialNFT live read-only **PASS** with zero wallet/signing requests; Research Labs: 55/56 PASS on the first full hosted run (the single failure was the PoS test race below), then the fixed `pos-lab` spec passed 16/16 on production (plus 6/6 repeats of the Pause test). The other 40 Lab tests were not re-run after the fix because it changes only that spec. Evidence: [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md).
+
+### Known issue found and fixed: PoS Lab test race
+
+`browser/pos-lab.browser.ts` "Pause/Resume keep one quiet native Worker…" failed once on `main` CI and 6/6 on production, while passing 4/4 locally. Cause (test synchronisation, not product): after Start the state is `RUNNING` but the Pause button stays disabled until the Worker acknowledges start (`pending` cleared in `usePosSimulation.ts`; `PosLabPage.tsx` enables Pause only when `state === 'RUNNING' && !pending`). The test pressed Enter on the still-disabled button, which is ignored, and on a higher-latency origin the 1,024-round run completed first. Fix: wait for `toBeEnabled()` on Pause before pressing it (condition-based, no sleep). No assertion removed; PoS logic untouched. After the fix: local 16/16 (and 6/6 repeat) and production 16/16 (and 6/6 repeat).
+
+## Deployed versus repository revision
+
+The deployed production artifact is built from `32723fef`. The final PR touches only `frontend/browser/pos-lab.browser.ts` and documentation. A rebuild of `build:publication` from the final repository SHA is compared against the deployed file-list checksum above (see the handoff report); production is **not** redeployed for a tests/docs-only change.
+
+## Operational notes and deviations (recorded, not hidden)
+
+1. **PR #18 merge commit lacks `[CF-Pages-Skip]`.** Its title is `Merge pull request #18: fix(publication): owner deep links rewrite target`; the PR title/head carried the tag but the merge subject was set without it. Cloudflare automatic production deployment was disabled, so no automatic production build resulted; a Preview build on the merge commit was not checked. Final PR merge subject carries the tag.
+2. **Automatic production deployment is off** (`production_branch: main`, `production_deployments_enabled: false`, preview setting `custom`). Merging never publishes; a deploy is a deliberate manual step.
+3. **PROD-REPUTATION-001 remains OPEN** (MetaMask domain warning unverified). The public site asks for no wallet; do not bypass wallet protections.
+
+## Setup
+
+```bash
+# contracts/  (Forge 1.8.4, solc 0.8.30)
+forge build && forge test
+# frontend/  (Node 24.19.0, Bun 1.4.2) — run `forge build` first; many tests read contracts/out
+bun install --frozen-lockfile
+bun run lint && bun run test --maxWorkers=2
+bun run build:publication        # public + owner artifacts into dist (exact release artifact)
+node scripts/serve-publication.mjs   # local server on 127.0.0.1:4328 emulating the Pages rewrites
+bun run dev:portfolio            # public UI dev
+```
+
+See [README.md](./README.md#local-setup) for the full local setup.
+
+## Deploy and rollback
+
+Deploy (manual, requires Cloudflare access; project/domain/secrets are not changed):
+
+```bash
+cd frontend && bun run build:publication
+npx wrangler pages deploy dist --project-name trustlaunch --branch main --commit-hash <SHA> --commit-message "<message>"
+LD_LIBRARY_PATH=<browser libs on WSL> bun run verify:deeplinks-live https://trustlaunch.pages.dev ../.verification/deeplinks-live
+```
+
+Rollback options (documented; **no rollback was performed or tested** in this release):
+
+1. Cloudflare dashboard -> Pages -> `trustlaunch` -> Deployments -> select a previous production deployment -> *Rollback to this deployment*. Candidates: `3d0d8109-6d15-4b79-9993-8596dfb876b6` (before PR #18; owner deep links answer 308 and lose their path) or `9429be7d-2682-457d-a979-df1ba7eafef8` (before PR #17; no `/owner/` experience). Whether the dashboard offers rollback while automatic production deployments are disabled was not verified.
+2. Rebuild a known SHA in a clean worktree and re-run the manual deploy command above with that SHA; verify with `verify:deeplinks-live` and `test:publication-browser` (`TRUSTLAUNCH_PUBLICATION_URL=https://trustlaunch.pages.dev`).
+
+## Owner website walkthrough
+
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md#owner-website-walkthrough-owner).
+
+## Historical residuals and limits (unchanged)
+
+- **Phase 3:** original scope PARTIAL; G1/G7 BLOCKED (need third-party independent RPC acquisition); revised scope DONE / PASS WITH DOCUMENTED DEVIATION.
+- **Phase 4:** PARTIAL — 1 of 6 live scenarios done, five Owner-deferred; advanced recovery stopped at seal 94 (33 finalized transactions); four historical policy deviations retained.
+- **Phase 5:** DONE for the Owner-accepted Sepolia sandbox (17 VERIFIED + 1 OWNER-APPROVED SKIP); production token/treasury policy deferred.
+- **Phase 6:** technical deliverables published read-only/Demo as above; the Phase 6 matrix criteria were PROPOSED and this release is **not** a recorded Owner acceptance of them unless the status register says so.
+- **M1 deadline spacing:** contract fix lives on `v2/m1-deadline-regression`, not merged or deployed; mitigated by a UI guard (see [docs/KNOWN_LIMITATIONS.md](./docs/KNOWN_LIMITATIONS.md)). Deployed contracts still accept too-close deadlines.
+- **No independent security audit** of any contract; Sepolia test tokens only; production token economics out of scope; RPC availability and pinned-snapshot freshness are external limits.
+
+This release does **not** claim that Phases 1–6 all reached strict closure, production-readiness, an audit, or mainnet suitability.

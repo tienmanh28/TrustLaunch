@@ -14,7 +14,7 @@ For chain data, follow the journey's **“Xem dự án Sepolia · chỉ đọc�
 
 The public build hides wallet controls, removes transaction navigation and blocks excluded direct URLs before their components mount. It never discovers an injected wallet, including an already-authorized provider. Provider/dispatch guards also reject wallet access outside explicit Full DApp mode. Existing financial logic and wallet workflows remain in the separate **Full DApp** build; that artifact is not the public deployment output.
 
-The [hosted site](https://trustlaunch.pages.dev) may be an older revision. Its availability does not establish candidate deployment or acceptance. Recovery is not required for this walkthrough.
+The hosted site is a manual deploy of `main` @ `32723fef519099549e7e1230de139e25c90aadab` (deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c`, 2026-11-13) and may lag newer `main` commits: automatic production deployment is off. The read-only owner review experience is at [/owner/](https://trustlaunch.pages.dev/owner/) (see the [owner walkthrough](./DEMO_GUIDE.md#owner-website-walkthrough-owner)); release facts, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md). Recovery is not required for this walkthrough.
 
 ## Features
 

@@ -1,6 +1,6 @@
 # Recruiter demo guide
 
-Allow about five minutes. Use the [public Portfolio demo](https://trustlaunch.pages.dev) or the local production preview in [README.md](./README.md#local-setup). The recorded public deployment is from `main` on 2026-11-11; see [current status](./PROJECT_STATUS.md). This documentation preparation does not perform a new hosted verification. No wallet, ETH, token or transaction is required.
+Allow about five minutes. Use the [public Portfolio demo](https://trustlaunch.pages.dev) or the local production preview in [README.md](./README.md#local-setup). The current production deployment (`daf71f6c-df99-4a89-a6f6-2c79e55eb29c`) is a manual deploy of `main` @ `32723fef` on 2026-11-13; see [current status](./PROJECT_STATUS.md) and [RELEASE_NOTES.md](./RELEASE_NOTES.md). No wallet, ETH, token or transaction is required.
 
 ## 1. Overview — `/`
 
@@ -12,7 +12,7 @@ Open a simulated project and inspect its read-only description, illustrative amo
 
 ## Hash Commitment Lab — `/lab`
 
-Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. The public demo shows only this Hash Lab. Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs exist on the unmerged local branch `feature/phase6-labs` (tabs inside `/lab`); they are not on the public demo until a reviewed merge and deploy. Their MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
+Change text or select a local file to compare Keccak-256 and SHA-256, inspect the one-bit avalanche example, and recompute the recorded D2 project ID and credential token ID. The expected values are dated public records with explorer links; the lab does not query the chain or access a wallet. The other five labs — Merkle (`?tool=merkle`), Signature/EIP-712 (`?tool=signature`), EVM Transaction (`?tool=evm`), PoW (`?tool=pow`) and PoS (`?tool=pos`) — are tabs in the same page and are published since 2026-11-13 (PR #16/#17). All are client-side simulations: no wallet, no RPC, no transaction. Their MVP criteria remain [PROPOSED](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md).
 
 ## 3. Historical walkthrough — `/demo/journey`
 
@@ -54,3 +54,26 @@ Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for the retained release evidence a
 Do not connect a wallet, approve allowances, sign or broadcast during this demo. **PROD-REPUTATION-001 remains OPEN:** the reported MetaMask domain warning has no verified resolution. Do not disable wallet protection; this no-wallet walkthrough does not resolve it.
 
 The recorded published scope is Portfolio Public. Full DApp remains a separate local regression artifact. Source access follows existing repository permissions; visibility is unchanged. A successful prior deployment does not establish current hosted availability or a fresh live-chain observation.
+
+## Owner website walkthrough (`/owner/`)
+
+Open **https://trustlaunch.pages.dev/owner/** (also reachable from `/features`). This is the read-only review experience: you may connect a wallet **only if you choose to** (Connect), but it can read the chain/account and nothing else — signing, sending and minting are refused by the transaction runner and the wallet transport. You do not need a wallet for anything below. Do not approve, sign or send anything; **PROD-REPUTATION-001 stays OPEN** and wallet protections must not be bypassed.
+
+Every label below is exact: **LIVE ON-CHAIN** (exists on Sepolia, not changed by the site), **SEPOLIA READ-ONLY** (live or pinned Sepolia data), **DEMO / SIMULATION** (browser-local, simulated hashes/balances), **RESTRICTED** (implemented but not exposed).
+
+| Step | Open | Label | What to check |
+|---|---|---|---|
+| 1 | `/owner/features` | — | Feature index; each link reaches the reviewed route and the reload keeps the same path. |
+| 2 | `/owner/explore` → open a project | DEMO / SIMULATION | Create a project (`/owner/create`), fund it, submit proof, terminate/refund; state survives direct navigation and refresh. Amounts/hashes are simulated. |
+| 3 | `/owner/dashboard`, `/owner/founder/projects/demo-1`, `/owner/activity` | DEMO / SIMULATION | Investor/founder views of the Demo state. |
+| 4 | `/owner/sepolia`, `/owner/sepolia/projects`, `/owner/sepolia/projects/:projectId`, `/owner/sepolia/reviewer`, `/owner/sepolia/dashboard` | SEPOLIA READ-ONLY | Live Registry/escrow/reviewer reads (or an integrity-pinned snapshot clearly labelled historical when RPC fails). Write buttons are locked. |
+| 5 | `/owner/credentials` | SEPOLIA READ-ONLY (contract is LIVE ON-CHAIN) | Look up the D2 credential: NFT `0xF4AC81A27e1112130D11d332b80D065742deC9a5`; expect owner = creator, locked, inline metadata, verified at one finalized block. Invalid input or RPC failure never shows "verified". |
+| 6 | `/owner/vesting`, `/owner/governance`, `/owner/governance/proposals` | DEMO / SIMULATION | Fixture data and unsigned payload previews (proposal/vote/queue/execute, claim). Nothing is signed or sent. |
+| 7 | `/owner/phase5` | SEPOLIA READ-ONLY (historical) | The accepted Phase 5 run: 17 verified transactions + 1 Owner-approved skip; dated evidence, not current state. |
+| 8 | `/owner/challenges` | DEMO / SIMULATION | Phase 4 offline workbench. Phase 4 stays PARTIAL; this is not live acceptance. |
+| 9 | `/owner/lab`, `/lab?tool=pos` … | DEMO / SIMULATION | Run the six labs (e.g. PoS: Start, Pause once enabled, Resume, Cancel). |
+| 10 | `/research`, `/research/demo` | DEMO / SIMULATION | Cited cases and DemoEconomics with stated assumptions. |
+
+RESTRICTED (not on the site): real funding/refund/withdrawal, reviewer staking writes, vesting/governance writes, CredentialNFT mint, Phase 4 LIVE scenarios, deploy/pinning/indexer tools.
+
+Automated equivalents: `TRUSTLAUNCH_PUBLICATION_URL=https://trustlaunch.pages.dev bun run test:publication-browser` and `bun run verify:deeplinks-live https://trustlaunch.pages.dev` (from `frontend/`).
