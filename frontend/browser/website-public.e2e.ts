@@ -6,10 +6,12 @@ import {discoveryFeatures, publishedFeatures} from '../src/features/publication/
 const origin = 'http://127.0.0.1:4322';
 const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBalance', 'eth_getLogs']);
 /** Fresh browser, optionally with an already-authorized provider; external reads fail so pages must show labelled fallbacks. */
-async function observe(context: BrowserContext, authorized: boolean) {
+async function observe(context: BrowserContext, authorized: boolean, advanced = false) {
   const rpc: string[] = [], writes: string[] = [];
-  await context.addInitScript(authorized => {
+  await context.addInitScript(({authorized, advanced}) => {
     const methods: string[] = [];
+    // Advanced display mode shows extra technical and wallet-adjacent controls.
+    localStorage.setItem('trustlaunch.presentation', advanced ? 'advanced' : 'guided');
     Object.assign(window, {siteWalletRequests: methods});
     // Neither storage nor query parameters may select another presentation.
     localStorage.setItem('VITE_APP_PRESENTATION', 'full-dapp');
@@ -23,7 +25,7 @@ async function observe(context: BrowserContext, authorized: boolean) {
       }};
     Object.defineProperty(window, 'ethereum', {value: provider, configurable: true});
     window.addEventListener('eip6963:requestProvider', () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {detail: {info: {rdns: 'io.metamask', name: 'Authorized test wallet', uuid: 'site-test'}, provider}})));
-  }, authorized);
+  }, {authorized, advanced});
   await context.route('**/*', async route => {
     const r = route.request(), url = new URL(r.url());
     if (['GET', 'HEAD'].includes(r.method())) return url.origin === origin ? route.continue() : route.fulfill({status: 503, body: 'Fixture: external read unavailable'});
@@ -58,9 +60,9 @@ const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvi
 const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath,
   ...discoveryFeatures.map(f => f.href)];
 
-for (const authorized of [false, true]) {
-  test(`every route renders the shared shell with zero wallet requests (${authorized ? 'authorized' : 'no'} provider)`, async ({context, page}) => {
-    const observation = await observe(context, authorized), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+for (const authorized of [false, true]) for (const advanced of [false, true]) {
+  test(`every route renders the shared shell with zero wallet requests (${authorized ? 'authorized' : 'no'} provider, ${advanced ? 'advanced' : 'guided'} mode)`, async ({context, page}) => {
+    const observation = await observe(context, authorized, advanced), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
     for (const path of [...new Set(routes)]) {
       await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(); await sharedShell(page);
       if (path === PORTFOLIO_LEGACY_PATH) {
@@ -118,6 +120,8 @@ test('legacy /owner links open the same website at the root path, keeping query 
     expect(await page.locator('header.app-topbar').evaluate(h => h.className), legacy).toBe(rootHeader);
     await page.reload(); await expect(page).toHaveURL(origin + root);
   }
+  // A crafted protocol-relative legacy path stays on this origin and still renders.
+  await page.goto('/owner//evil.example/x'); await expect(page).toHaveURL(origin + '/404'); await sharedShell(page);
   expect(observation.writes).toEqual([]);
 });
 test('every discovery card is labelled with its data source and opens that page', async ({context, page}) => {

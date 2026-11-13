@@ -7,11 +7,12 @@
 export const LEGACY_OWNER_PREFIX = '/owner';
 export function canonicalFromLegacyOwner(pathname: string): string | undefined {
   if (pathname !== LEGACY_OWNER_PREFIX && !pathname.startsWith(LEGACY_OWNER_PREFIX + '/')) return undefined;
-  return pathname.slice(LEGACY_OWNER_PREFIX.length) || '/';
+  // Collapse leading slashes: '//evil.example/x' would resolve cross-origin and make replaceState throw.
+  return '/' + pathname.slice(LEGACY_OWNER_PREFIX.length).replace(/^[/\\]+/, '');
 }
 export function canonicalizeLegacyOwnerLocation(loc: Pick<Location, 'pathname' | 'search' | 'hash'> = window.location, history: Pick<History, 'replaceState' | 'state'> = window.history) {
   const path = canonicalFromLegacyOwner(loc.pathname);
   if (path === undefined) return false;
-  history.replaceState(history.state, '', path + loc.search + loc.hash);
+  try {history.replaceState(history.state, '', path + loc.search + loc.hash);} catch {return false;}
   return true;
 }

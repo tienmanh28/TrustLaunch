@@ -19,7 +19,7 @@ const limitations = [
   'Mô hình reviewer: creator chọn reviewer; reviewer chỉ bị phạt khi không hoạt động, không bị phạt vì quyết định sai.',
   'M1 deadline spacing: giao diện chặn các deadline milestone quá sát nhau; bản sửa ở contract nằm trên nhánh v2 và chưa được triển khai.',
   'Phase 3 phạm vi gốc PARTIAL (G1/G7 BLOCKED do cần nguồn RPC độc lập bên thứ ba); Phase 4 PARTIAL, năm LIVE scenario được Owner deferred.',
-  'PROD-REPUTATION-001 OPEN: MetaMask từng cảnh báo domain này; nguồn cảnh báo chưa được xác minh, vì vậy website không yêu cầu kết nối ví.',
+  'PROD-REPUTATION-001 OPEN: MetaMask từng cảnh báo domain này; nguồn cảnh báo chưa được xác minh. Kết nối ví luôn là tùy chọn; không trang nào cần ví để xem.',
   'Trang Sepolia phụ thuộc RPC công cộng. Khi RPC lỗi, trang báo lỗi hoặc dùng snapshot lịch sử có ghi rõ block, không thay bằng dữ liệu Demo.',
   'Dữ liệu Demo chỉ lưu trong trình duyệt hiện tại và có thể mất khi xóa dữ liệu trang.',
 ];
@@ -52,7 +52,7 @@ export function TechnicalDocsPage() {
         <li>Không đạt mục tiêu, trễ hạn, hoặc bị từ chối/quá hạn review hai lần: escrow chuyển sang hoàn tiền, mỗi người ủng hộ tự claim phần chưa giải ngân.</li>
         <li>Dự án hoàn tất: bất kỳ ai cũng có thể gọi CredentialNFT.issue để cấp credential soulbound cho creator.</li>
       </ol>
-      <p className="text-sm">Thử toàn bộ vòng đời này trong <Link className="tl-link" to="/explore">Demo</Link>, hoặc xem một dự án thật đã đi hết vòng đời ở <Link className="tl-link" to="/demo/journey">Hành trình Project B</Link>.</p>
+      <p className="text-sm">Thử toàn bộ vòng đời này trong <Link className="tl-link" to="/explore">Demo</Link>, xem Project B (Registry đời đầu, trước ReviewCoordinator) đi từ góp vốn đến rút tiền ở <Link className="tl-link" to="/demo/journey">Hành trình Project B</Link>, và credential thật của dự án D2 ở <Link className="tl-link" to="/credentials">CredentialNFT</Link>.</p>
     </section>
 
     <section aria-labelledby="docs-frontend" className="space-y-3">

@@ -8,7 +8,7 @@ TrustLaunch is an educational/portfolio milestone-escrow DApp on Sepolia. It use
 
 | Item | Value |
 |---|---|
-| PR | #__PR__ (merge commit subject `[CF-Pages-Skip] Merge unified TrustLaunch website`) |
+| PR | #20 (merge commit subject `[CF-Pages-Skip] Merge unified TrustLaunch website`) |
 | Production source SHA | The merge commit of that PR on `main`; production is built from exactly that SHA (no later docs commit), and both values are recorded in the Owner handoff report |
 | Production deployment ID | Recorded in the Owner handoff report (manual `wrangler pages deploy`, branch `main`) |
 | Rollback | Previous production `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (source `32723fef`, two-app layout); see [Deploy and rollback](#deploy-and-rollback) |

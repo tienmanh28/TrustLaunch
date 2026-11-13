@@ -47,6 +47,14 @@ describe('legacy /owner links open the same website', () => {
   it.each([['/owner', '/'], ['/owner/', '/'], ['/owner/features', '/features'], ['/owner/credentials', '/credentials'], ['/owner/sepolia/dashboard', '/sepolia/dashboard'], ['/owner/governance/proposals/0x1/1', '/governance/proposals/0x1/1']])('%s -> %s', (legacy, root) => {
     expect(canonicalFromLegacyOwner(legacy)).toBe(root);
   });
+  it.each([['/owner//evil.example/x', '/evil.example/x'], ['/owner///evil.example', '/evil.example'], ['/owner/\\evil.example', '/evil.example'], ['/owner/\\/evil.example', '/evil.example']])('never yields a protocol-relative path: %s -> %s', (legacy, root) => {
+    expect(canonicalFromLegacyOwner(legacy)).toBe(root);
+    expect(new URL(canonicalFromLegacyOwner(legacy)!, 'https://trustlaunch.pages.dev').origin).toBe('https://trustlaunch.pages.dev');
+  });
+  it('a refused history update cannot crash startup', () => {
+    const replaceState = vi.fn(() => {throw new DOMException('cross-origin', 'SecurityError');});
+    expect(canonicalizeLegacyOwnerLocation({pathname: '/owner/credentials', search: '', hash: ''}, {replaceState, state: null})).toBe(false);
+  });
   it.each(['/', '/owners', '/ownerx/features', '/about', '/explore'])('leaves %s untouched', path => {
     expect(canonicalFromLegacyOwner(path)).toBeUndefined();
   });
