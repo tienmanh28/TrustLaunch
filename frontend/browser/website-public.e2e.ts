@@ -1,0 +1,140 @@
+import {test, expect, type BrowserContext, type Page} from '@playwright/test';
+import {PORTFOLIO_LEGACY_PATH} from '../src/app/portfolioPolicy';
+import {journeyEvidence} from '../src/pages/DemoJourneyPage/journey';
+import {discoveryFeatures, publishedFeatures} from '../src/features/publication/featureCatalog';
+
+const origin = 'http://127.0.0.1:4322';
+const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBalance', 'eth_getLogs']);
+/** Fresh browser, optionally with an already-authorized provider; external reads fail so pages must show labelled fallbacks. */
+async function observe(context: BrowserContext, authorized: boolean) {
+  const rpc: string[] = [], writes: string[] = [];
+  await context.addInitScript(authorized => {
+    const methods: string[] = [];
+    Object.assign(window, {siteWalletRequests: methods});
+    // Neither storage nor query parameters may select another presentation.
+    localStorage.setItem('VITE_APP_PRESENTATION', 'full-dapp');
+    if (!authorized) return;
+    const provider = {isMetaMask: true, isConnected: () => true, on: () => {}, removeListener: () => {},
+      request: async ({method}: {method: string}) => {
+        methods.push(method);
+        if (method === 'eth_chainId') return '0xaa36a7';
+        if (method === 'eth_accounts') return ['0x1111111111111111111111111111111111111111'];
+        throw new Error('Unexpected wallet request: ' + method);
+      }};
+    Object.defineProperty(window, 'ethereum', {value: provider, configurable: true});
+    window.addEventListener('eip6963:requestProvider', () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {detail: {info: {rdns: 'io.metamask', name: 'Authorized test wallet', uuid: 'site-test'}, provider}})));
+  }, authorized);
+  await context.route('**/*', async route => {
+    const r = route.request(), url = new URL(r.url());
+    if (['GET', 'HEAD'].includes(r.method())) return url.origin === origin ? route.continue() : route.fulfill({status: 503, body: 'Fixture: external read unavailable'});
+    const headers = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'};
+    if (r.method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+    try {
+      const body = r.postDataJSON(), batch = Array.isArray(body) ? body : [body];
+      if (!batch.every(x => x?.jsonrpc === '2.0' && reads.has(x.method))) throw new Error('write or unknown method');
+      rpc.push(...batch.map(x => x.method));
+      const response = batch.map(x => x.method === 'eth_chainId' ? {jsonrpc: '2.0', id: x.id, result: '0xaa36a7'}
+        : x.method === 'eth_blockNumber' ? {jsonrpc: '2.0', id: x.id, result: '0xb80000'}
+        : {jsonrpc: '2.0', id: x.id, error: {code: -32000, message: 'Synthetic unavailable state; use labeled historical fallback'}});
+      return route.fulfill({headers, json: Array.isArray(body) ? response : response[0]});
+    } catch {writes.push(r.url()); return route.abort('blockedbyclient');}
+  });
+  return {rpc, writes};
+}
+const walletRequests = (page: Page) => page.evaluate(() => (window as unknown as {siteWalletRequests: string[]}).siteWalletRequests);
+/** The one shared shell: header, grouped sidebar, mode notice; never the retired layout names. */
+async function sharedShell(page: Page) {
+  await expect(page.locator('header.app-topbar')).toHaveCount(1);
+  await expect(page.locator('#app-sidebar .sidebar-brand')).toContainText('TrustLaunch');
+  await expect(page.locator('nav[aria-label="Điều hướng TrustLaunch"]')).toHaveCount(1);
+  await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/Portfolio Public|Owner Review|Trang này không thuộc/);
+  await expect(page.getByRole('region', {name: 'Phục hồi nội dung'})).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow').toBe(true);
+  expect(await walletRequests(page)).toEqual([]);
+}
+const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
+// Previously published public URLs plus every feature group entry point.
+const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath,
+  ...discoveryFeatures.map(f => f.href)];
+
+for (const authorized of [false, true]) {
+  test(`every route renders the shared shell with zero wallet requests (${authorized ? 'authorized' : 'no'} provider)`, async ({context, page}) => {
+    const observation = await observe(context, authorized), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+    for (const path of [...new Set(routes)]) {
+      await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(); await sharedShell(page);
+      if (path === PORTFOLIO_LEGACY_PATH) {
+        await page.reload(); await expect(page.getByRole('heading', {name: 'Dự án lịch sử · chỉ đọc', exact: true})).toBeVisible();
+        await expect(page.locator('main')).toContainText('0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e'); await sharedShell(page);
+      }
+    }
+    expect(errors).toEqual([]); expect(observation.writes).toEqual([]);
+  });
+}
+test('development and write-capable URLs never mount wallet-writing pages', async ({context, page}) => {
+  const observation = await observe(context, true);
+  for (const path of ['/sepolia/vesting', '/sepolia/vesting?presentation=full-dapp', '/deploy', '/admin']) {
+    await page.goto(path); await expect(page).toHaveURL(/\/404$/); await sharedShell(page);
+  }
+  await page.goto('/sepolia/create?presentation=full-dapp'); await expect(page.getByRole('heading', {name: 'Tạo dự án on-chain: RESTRICTED'})).toBeVisible();
+  await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toContainText('RESTRICTED'); await sharedShell(page);
+  await page.getByRole('link', {name: 'Mở form tạo dự án Demo'}).click(); await expect(page).toHaveURL(/\/create$/);
+  await page.goto('/governance?presentation=full-dapp'); await expect(page.getByRole('button', {name: 'Dùng ví Demo', exact: true}).first()).toBeVisible(); await sharedShell(page);
+  expect(observation.writes).toEqual([]);
+});
+// [sidebar link, URL, notice label, link marked aria-current when it differs (Research Labs opens its Hash Lab tab)]
+const journey: readonly [string, RegExp, string, string?][] = [
+  ['Dự án Demo', /\/explore$/, 'DEMO / SIMULATION'], ['Portfolio nhà đầu tư Demo', /\/dashboard$/, 'DEMO / SIMULATION'],
+  ['Sepolia Explorer', /\/sepolia\/projects$/, 'SEPOLIA READ-ONLY'], ['Creator Dashboard', /\/sepolia\/dashboard$/, 'SEPOLIA READ-ONLY'],
+  ['CredentialNFT', /\/credentials$/, 'SEPOLIA READ-ONLY'], ['Token Vesting Demo', /\/vesting$/, 'DEMO / SIMULATION'], ['Governance Demo', /\/governance$/, 'DEMO / SIMULATION'],
+  ['Research Labs', /\/lab$/, 'DEMO / SIMULATION', 'Hash Lab'], ['PoW Lab', /\/lab\?tool=pow$/, 'DEMO / SIMULATION'],
+  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, 'TRẢI NGHIỆM CHỨC NĂNG'],
+];
+for (const width of [390, 1440]) test(`sidebar moves between feature groups, survives refresh and keeps one shell at ${width}px`, async ({context, page}) => {
+  test.setTimeout(90_000);
+  const observation = await observe(context, true), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.setViewportSize({width, height: 844}); await page.goto('/'); await sharedShell(page);
+  await expect(page.getByRole('heading', {name: 'Khám phá và thử các tính năng'})).toBeVisible();
+  const nav = page.locator('nav[aria-label="Điều hướng TrustLaunch"]');
+  for (const [label, url, notice, current = label] of journey) {
+    if (width < 900) {await page.getByRole('button', {name: 'Mở thanh điều hướng'}).click(); await expect(page.locator('#app-sidebar')).not.toHaveAttribute('aria-hidden', 'true');}
+    await nav.getByRole('link', {name: label, exact: true}).click();
+    await expect(page, label).toHaveURL(url);
+    await expect(nav.locator('[aria-current="page"]'), label).toHaveText(current);
+    await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
+    if (width < 900) await expect(page.locator('#app-sidebar')).toHaveAttribute('aria-hidden', 'true');
+    await page.reload(); await expect(page, label).toHaveURL(url); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
+  }
+  expect(errors).toEqual([]); expect(observation.writes).toEqual([]);
+});
+test('legacy /owner links open the same website at the root path, keeping query and refresh', async ({context, page}) => {
+  const observation = await observe(context, true);
+  await page.goto('/'); const rootNav = await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText();
+  const rootHeader = await page.locator('header.app-topbar').evaluate(h => h.className);
+  for (const [legacy, root] of [['/owner/', '/'], ['/owner', '/'], ['/owner/features', '/features'], ['/owner/credentials', '/credentials'], ['/owner/vesting', '/vesting'],
+    ['/owner/sepolia/dashboard?probe=1', '/sepolia/dashboard?probe=1'], ['/owner/lab?tool=pow', '/lab?tool=pow'], ['/owner/projects/opentrace', '/projects/opentrace']]) {
+    await page.goto(legacy); await expect(page).toHaveURL(origin + root); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
+    expect(await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText(), legacy).toBe(rootNav);
+    expect(await page.locator('header.app-topbar').evaluate(h => h.className), legacy).toBe(rootHeader);
+    await page.reload(); await expect(page).toHaveURL(origin + root);
+  }
+  expect(observation.writes).toEqual([]);
+});
+test('every discovery card is labelled with its data source and opens that page', async ({context, page}) => {
+  test.setTimeout(90_000);
+  const observation = await observe(context, false);
+  await page.goto('/');
+  for (const f of discoveryFeatures) {
+    const card = page.locator('article.feature-card').filter({has: page.getByRole('heading', {name: f.title, exact: true})});
+    await expect(card.locator('.feature-kind').first(), f.id).toHaveText(f.kind ?? 'TÌM HIỂU');
+    await card.getByRole('link', {name: `Mở ${f.title}`, exact: true}).click();
+    await expect(page, f.id).toHaveURL(origin + f.href); await expect(page.locator('main h1').first()).toBeVisible();
+    const notice = await page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong').innerText();
+    if (f.kind === 'SEPOLIA READ-ONLY') expect(notice, f.id).toMatch(/^SEPOLIA READ-ONLY/);
+    if (f.kind === 'DEMO / SIMULATION') expect(notice, f.id).toBe('DEMO / SIMULATION');
+    await page.goto('/');
+  }
+  await expect(page.getByRole('complementary', {name: 'Giới hạn công bố'})).toContainText('PROD-REPUTATION-001 OPEN');
+  expect(publishedFeatures.some(f => f.kind === 'LIVE ON-CHAIN')).toBe(false);
+  expect(await walletRequests(page)).toEqual([]); expect(observation.writes).toEqual([]);
+});

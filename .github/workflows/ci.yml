@@ -77,7 +77,7 @@ jobs:
       - run: bun run test:governance-browser
       # Own loopback Anvil only; the injected wallet permits identity reads and cannot sign.
       - run: bunx --no-install playwright test --config playwright.credential.config.ts
-      # Public root remains wallet-free; owner review is a separate read-only subpath.
+      # One published website at /: Demo + Sepolia read-only; wallet identity reads only after a click; legacy /owner links open the same app.
       - run: bun run build:publication
       - run: bun run check:public-runtime
       - run: bun run check:public-assets

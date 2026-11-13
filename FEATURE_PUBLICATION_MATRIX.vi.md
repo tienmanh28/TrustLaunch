@@ -2,6 +2,10 @@
 
 **Baseline:** main `909882489c55b9c92339f17a859a7472a5198ebf`, production `9429be7d-2682-457d-a979-df1ba7eafef8`. Đây là inventory source và phân loại sau integration. Các route `/owner/...` đã qua browser local; hosted verification chỉ được ghi sau controlled release, trong báo cáo bàn giao. READY_TO_PUBLISH là đủ điều kiện phát hành, không tự có nghĩa đã triển khai.
 
+> **Cập nhật 2026-11-13 — website thống nhất:** `/` và `/owner/` nay là một ứng dụng duy nhất (giao diện Demo). Build `portfolio`/`portfolio-public` và bản sao `dist/owner` đã bị gỡ; link `/owner/*` mở cùng ứng dụng và được đưa về đường dẫn gốc. Xem [UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md). Các mục dưới đây là lịch sử của đợt publication trước.
+
+Các route trong bảng nay mở ở đường dẫn gốc: bỏ tiền tố `/owner` (ví dụ `/owner/sepolia` → `/sepolia`).
+
 Nghiệm thu Phase 1–6 được giữ trong đúng phạm vi lịch sử. Phase 3 revised acceptance không chuyển original G1/G7 thành PASS; Phase 4 còn PARTIAL/deferred. Các giao dịch thực và CredentialNFT mint không được tự mở chỉ vì có UI.
 
 Phân loại: READY_TO_PUBLISH · NEEDS_UI_INTEGRATION · NEEDS_PRODUCTION_CONFIGURATION · SAFE_DEMO_ONLY · BLOCKED_FOR_SECURITY · OUT_OF_SCOPE. Các chỉ số Demo, historical snapshot và live RPC không được trộn hoặc đổi nhãn.
@@ -65,3 +69,14 @@ Không có tuyên bố ALL FEATURES PUBLIC. Phase 3 original G1/G7 vẫn BLOCKED
 - Vesting/governance preview chỉ có fixture/dữ liệu lịch sử rõ nguồn; original local gateway/config gates không bị bypass. Phase4 Workbench là offline projection, không phải acceptance của LIVE scenarios.
 - CredentialNFT readonly phải kiểm hai RPC/bytecode/immutable bindings/chain, pinned snapshot, invalid-data/RPC/wallet/network/stale-state và browser regressions trước khi READY.
 - Sau hosted acceptance, báo cáo `TRUSTLAUNCH_OWNER_WEBSITE_REVIEW.vi.md` liệt kê **chỉ các URL đã kiểm chứng**, chức năng còn giới hạn và cách Owner thực hành. Không tuyên bố ALL FEATURES PUBLIC khi execution/local tooling còn bị giới hạn.
+
+## Website thống nhất (2026-11-13)
+
+| Nhãn | Route hiện tại |
+|---|---|
+| SEPOLIA READ-ONLY | `/sepolia`, `/sepolia/projects[/:id]`, `/sepolia/dashboard`, `/sepolia/reviewer`, `/sepolia/evidence`, `/credentials`, `/phase5` và `/demo/journey` (lịch sử), legacy Project B |
+| DEMO / SIMULATION | `/explore`, `/projects/:id`, `/create`, `/dashboard`, `/founder/projects/:id`, `/activity`, `/challenges`, `/vesting`, `/governance*`, `/lab*`, `/research*` |
+| RESTRICTED | `/sepolia/create` (trang giải thích), funding/claims thật, staking/review writes, vesting/governance writes, mint, Phase 4 LIVE, tooling local |
+| LIVE ON-CHAIN | Không gán cho chức năng nào của website; giao dịch thật chỉ trong Full DApp local |
+
+Policy "Portfolio Public giữ riêng zero-wallet route graph" ở trên đã được thay bằng: một website, ví chỉ được hỏi sau khi người dùng bấm Kết nối và chỉ cho identity reads (chi tiết [UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md)). Không tuyên bố ALL FEATURES PUBLIC; Phase 3 original G1/G7 vẫn BLOCKED; Phase 4 vẫn PARTIAL.

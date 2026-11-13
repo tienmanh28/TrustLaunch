@@ -1,6 +1,9 @@
 import {lazy, Suspense, type ReactNode} from 'react';
-import {Navigate, type RouteObject} from 'react-router-dom';
+import {Link, Navigate, type RouteObject} from 'react-router-dom';
 import {FeatureHub} from '../features/publication/FeatureHub';
+
+const About = lazy(() => import('../pages/HomePage/HomePage').then(m => ({default: m.HomePage})));
+const TechnicalDocs = lazy(() => import('../features/publication/TechnicalDocsPage').then(m => ({default: m.TechnicalDocsPage})));
 
 const Explore = lazy(() => import('../pages/ExplorePage/ExplorePage').then(m => ({default: m.ExplorePage})));
 const Project = lazy(() => import('../pages/ProjectDetailPage/ProjectDetailPage').then(m => ({default: m.ProjectDetailPage})));
@@ -26,16 +29,23 @@ const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages
 const NotFound = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(m => ({default: m.NotFoundPage})));
 const page = (child: ReactNode) => <Suspense fallback={<p role="status" className="p-5">Đang tải chức năng…</p>}>{child}</Suspense>;
 
+function RestrictedOnchainCreate() {
+  return <section className="mx-auto max-w-4xl space-y-3 p-6"><h1 className="text-2xl font-bold">Tạo dự án on-chain: RESTRICTED</h1>
+    <p>Đăng ký on-chain tạo contract và cần giao dịch cùng cấu hình metadata/pinning. Website công khai chỉ đọc nên chức năng này bị khóa; không tự mở quyền này.</p>
+    <Link className="tl-action tl-action--primary" to="/create">Mở form tạo dự án Demo</Link></section>;
+}
+
 // Explicit allowlist: no deploy/admin/local server entry point is imported.
 export const presentationRoutes: RouteObject[] = [
   {index: true, element: <FeatureHub/>}, {path: 'features', element: <FeatureHub/>},
+  {path: 'about', element: page(<About/>)}, {path: 'docs', element: page(<TechnicalDocs/>)},
   {path: 'explore', element: page(<Explore/>)}, {path: 'projects/:projectId', element: page(<Project/>)},
   {path: 'create', element: page(<Create/>)}, {path: 'dashboard', element: page(<Dashboard/>)},
   {path: 'founder/projects/:projectId', element: page(<Founder/>)}, {path: 'activity', element: page(<Activity/>)},
   {path: 'demo/journey', element: page(<Journey/>)}, {path: 'sepolia', element: page(<Escrow/>)},
   {path: 'sepolia/projects', element: page(<ChainProjects/>)}, {path: 'sepolia/projects/:projectId', element: page(<ChainProject/>)},
   {path: 'sepolia/dashboard', element: page(<ChainDashboard/>)}, {path: 'sepolia/reviewer', element: page(<Reviewer/>)},
-  {path: 'sepolia/create', element: <section className="mx-auto max-w-4xl space-y-3 p-6"><h1 className="text-2xl font-bold">Tạo dự án: thực hành trong Demo</h1><p>Đăng ký on-chain tạo contract và cần giao dịch cùng cấu hình metadata/pinning. Trải nghiệm production hiện chỉ đọc; không tự mở quyền này.</p><a className="tl-action tl-action--primary" href="/owner/create">Mở form tạo dự án Demo</a></section>},
+  {path: 'sepolia/create', element: <RestrictedOnchainCreate/>},
   {path: 'sepolia/evidence', element: page(<Evidence publicReadOnly/>)}, {path: 'credentials', element: page(<Credential/>)},
   {path: 'vesting', element: page(<Vesting/>)}, {path: 'governance', element: page(<Governance/>)},
   {path: 'governance/proposals', element: page(<Governance/>)}, {path: 'governance/proposals/:governor/:proposalId', element: page(<Governance/>)},

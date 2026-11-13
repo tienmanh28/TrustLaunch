@@ -88,7 +88,7 @@ Phạm vi: hash text/file; so sánh Keccak-256/SHA-256; avalanche; tính đúng 
 |---|---|
 | Unit | [hashLab.test.ts](../frontend/src/features/lab/hashLab.test.ts): published hash vectors, byte/string consistency, avalanche và D2 IDs |
 | Integration | [hashLab.ts](../frontend/src/features/lab/hashLab.ts) dùng đúng helpers của DApp; [component tests](../frontend/src/features/lab/HashLabPage.test.tsx) đối chiếu model/output và không truy cập ví |
-| Browser | [Portfolio browser suite](../frontend/browser/portfolio-public.e2e.ts) đã gồm `/lab` và no-wallet boundary. Cần phân biệt route smoke với tương tác lab chuyên biệt; chỉ ghi đúng những cases đã có bằng chứng |
+| Browser | Portfolio browser suite (`frontend/browser/portfolio-public.e2e.ts`; removed by the 2026-11-13 website unification, last present at `7806edda`) đã gồm `/lab` và no-wallet boundary. Cần phân biệt route smoke với tương tác lab chuyên biệt; chỉ ghi đúng những cases đã có bằng chứng |
 | Điều kiện đóng hàng | Technical code/tests/merge evidence hiện có được giữ. Record Pages deployment ngày 11/11 không được gọi là fresh hosted verification của preparation này; thiếu evidence tương tác cụ thể phải được ghi minh bạch |
 
 Không refactor/reimplement Hash Lab chỉ để bắt đầu các lab mới.

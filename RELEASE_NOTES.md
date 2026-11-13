@@ -2,6 +2,21 @@
 
 TrustLaunch is an educational/portfolio milestone-escrow DApp on Sepolia. It uses test tokens only, has **no independent security audit**, and makes no mainnet claim. This file records the final publication release. Per-phase acceptance stays in [docs/STATUS_REGISTER.md](./docs/STATUS_REGISTER.md); nothing here upgrades a Phase 3/4 residual.
 
+## Unified website release (2026-11-13) — current
+
+**What changed:** the website is one application with one design. The Owner chose the interactive Demo interface (previously at `/owner/`) as the official design; `/` is now its feature discovery page (**Khám phá và thử các tính năng**), the former homepage content lives at `/about`, and `/docs` summarises architecture, security and limitations. The Portfolio Public build and the second `/owner/` copy are retired; old `/owner/...` links open the same pages at the root path. Smart contracts, Sepolia deployments and Phase 1–6 acceptance labels are unchanged. Details: [docs/UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md).
+
+| Item | Value |
+|---|---|
+| PR | #__PR__ (merge commit subject `[CF-Pages-Skip] Merge unified TrustLaunch website`) |
+| Production source SHA | The merge commit of that PR on `main`; production is built from exactly that SHA (no later docs commit), and both values are recorded in the Owner handoff report |
+| Production deployment ID | Recorded in the Owner handoff report (manual `wrangler pages deploy`, branch `main`) |
+| Rollback | Previous production `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (source `32723fef`, two-app layout); see [Deploy and rollback](#deploy-and-rollback) |
+| Artifact | `bun run build:publication`: one app in `dist`, 127 files, 29 routes, no `_redirects`/`404.html` (Pages SPA fallback) |
+| Wallet / transactions | No wallet contact before an explicit Connect; identity reads only; signing/sending/minting refused in transport and transaction runner |
+
+The sections below record the previous (two-app) publication release and remain accurate as history.
+
 ## Release identity
 
 | Item | Value |
@@ -112,7 +127,7 @@ Rollback options (documented; **no rollback was performed or tested** in this re
 
 ## Owner website walkthrough
 
-See [DEMO_GUIDE.md](./DEMO_GUIDE.md#owner-website-walkthrough-owner).
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough) (rewritten for the unified website).
 
 ## Historical residuals and limits (unchanged)
 

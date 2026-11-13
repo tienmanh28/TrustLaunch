@@ -25,7 +25,7 @@ afterEach(async () => {await act(async () => root.unmount()); vi.restoreAllMocks
 async function render() {await act(async () => root.render(<MemoryRouter><GuidedModeProvider><HomePage/></GuidedModeProvider></MemoryRouter>));}
 it('explains the problem and workflow before projects, research and role actions', async () => {
   await render();
-  expect([...document.querySelectorAll('.home-primary > section')].map(el => el.getAttribute('aria-labelledby') || el.getAttribute('aria-label'))).toEqual(['home-hero-title','home-problem-title','home-why-title','home-how-title','Khám phá dự án','home-research-title','home-roles-title']);
+  expect([...document.querySelectorAll('.home-primary > section')].map(el => el.getAttribute('aria-labelledby') || el.getAttribute('aria-label'))).toEqual(['home-hero-title','home-problem-title','home-why-title','home-how-title','home-chain-title','Khám phá dự án','home-research-title','home-roles-title']);
   const links = document.querySelectorAll('.home-hero a'); expect(links).toHaveLength(1);
   expect(links[0].textContent).toContain('Tìm hiểu TrustLaunch'); expect(links[0].getAttribute('href')).toBe('#real-world-problem');
   expect(document.querySelector('#real-world-problem')?.getAttribute('tabindex')).toBe('-1');
@@ -81,4 +81,16 @@ it('exposes reviewer identity limits before the technical education disclosure',
   expect(notice.parentElement).toBe(section);expect(notice.querySelector('details')!.open).toBe(false);
   expect(notice.textContent).toContain('Khác địa chỉ ví không chứng minh độc lập danh tính');
   expect(notice.textContent).toContain('không bảo đảm nội dung đúng');
+});
+it('on the published website, every role starts in a feature that works without a wallet and blockchain value is explained', async () => {
+  vi.stubEnv('VITE_APP_PRESENTATION', 'owner-review');
+  try {
+    await render();
+    const roles = [...document.querySelectorAll('.home-role-card a')].map(a => a.getAttribute('href'));
+    expect(roles).toEqual(['/create', '/explore', '/sepolia/reviewer']);
+    const chain = document.querySelector('[aria-labelledby="home-chain-title"]')!;
+    for (const text of ['Escrow do code thực thi', 'Bằng chứng không sửa lén được', 'Hoàn tiền theo trạng thái', 'Ai cũng kiểm tra được', 'Credential gắn với kết quả', 'chưa được audit độc lập'])
+      expect(chain.textContent).toContain(text);
+    expect(chain.querySelector('a')?.getAttribute('href')).toBe('/docs');
+  } finally {vi.unstubAllEnvs();}
 });
