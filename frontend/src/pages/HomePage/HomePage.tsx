@@ -1,5 +1,4 @@
-import {isPortfolioPublic} from '../../app/presentation';
-import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
+import {isOwnerReview} from '../../app/presentation';
 import {ReviewerTrustNotice} from '../../features/guided/ReviewerTrustNotice';
 import {useLayoutEffect, useRef} from 'react';
 import {HOME_ESCROW_ANCHOR, HomeActivityLink} from '../../features/taskFlow/HomeActivityLink';
@@ -11,7 +10,7 @@ import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {Link, useLocation} from 'react-router-dom';
 import {useProjects} from '../../features/projects/ProjectContext';
 import {ProjectCard} from '../../features/projects/ProjectCard';
-import {ArrowRight, Coins, FileCheck2, ShieldCheck, ArrowUpRight, Lock, Users, Plus, CheckCircle2, ExternalLink} from 'lucide-react';
+import {ArrowRight, Coins, FileCheck2, ShieldCheck, ArrowUpRight, Lock, Users, Plus, CheckCircle2, ExternalLink, Hash, Eye, BadgeCheck, Undo2} from 'lucide-react';
 import './home-beginner-first.css';
 import './ambient-motion.css';
 import './home-storytelling.css';
@@ -35,13 +34,23 @@ const benefits = [
   {icon: CheckCircle2, problem: 'Khi người tham gia khó nhìn thấy tình trạng vốn', title: 'Trạng thái có thể kiểm tra', body: 'Tiến độ, trạng thái quỹ và các giao dịch quan trọng có thể được đối chiếu trên blockchain.'},
 ];
 
+// Published website: every role starts in a feature that works without a wallet.
+const siteRoles = [
+  {icon: Plus, title: 'Người tạo dự án', body: 'Tạo dự án Demo với ngân sách và milestones, rồi nộp bằng chứng trong Founder Portal.', cta: 'Tạo dự án Demo', to: '/create'},
+  {icon: Users, title: 'Người ủng hộ', body: 'Góp vốn mô phỏng bằng MockUSDC Demo, theo dõi milestone và nhận hoàn tiền khi dự án thất bại.', cta: 'Khám phá dự án Demo', to: '/explore'},
+  {icon: ShieldCheck, title: 'Reviewer', body: 'Xem nhiệm vụ review, staking và lịch sử thật trên Sepolia ở chế độ chỉ đọc.', cta: 'Reviewer Dashboard', to: '/sepolia/reviewer'},
+];
+const blockchainValue = [
+  {icon: Lock, title: 'Escrow do code thực thi', body: 'Smart contract giữ vốn và chỉ cho creator rút phần của milestone đã hoàn tất. Escrow, Registry và Reviewer contracts không có quyền admin, pause hay upgrade.'},
+  {icon: Hash, title: 'Bằng chứng không sửa lén được', body: 'Hash của bằng chứng được ghi on-chain. Tải lại file và so hash để biết nội dung có bị thay sau khi nộp hay không.'},
+  {icon: Undo2, title: 'Hoàn tiền theo trạng thái', body: 'Khi gọi vốn không đạt mục tiêu, creator trễ hạn, hoặc milestone bị từ chối/quá hạn review hai lần, escrow chuyển sang hoàn tiền và người ủng hộ tự claim phần chưa giải ngân.'},
+  {icon: Eye, title: 'Ai cũng kiểm tra được', body: 'Số dư, sự kiện và quyết định review là dữ liệu công khai trên Sepolia, đối chiếu được qua Etherscan.'},
+  {icon: BadgeCheck, title: 'Credential gắn với kết quả', body: 'CredentialNFT soulbound chỉ phát hành cho dự án đã hoàn tất on-chain; bất kỳ ai cũng xác minh được.'},
+];
+
 export function HomePage() {
-  const portfolio = isPortfolioPublic();
-  const displayedRoles = portfolio ? [
-    {icon: Plus, title: 'Khám phá giao diện', body: 'Đọc thông tin dự án mô phỏng.', cta: 'Khám phá demo', to: '/explore'},
-    {icon: Users, title: 'Theo dõi vòng đời', body: 'Xem lịch sử Project B và receipt đã ghi nhận.', cta: 'Hành trình Project B', to: '/demo/journey'},
-    {icon: ShieldCheck, title: 'Đối chiếu dữ liệu', body: <>Xem dữ liệu thật của các dự án đời đầu (<Term termKey="registry"/> legacy). Chỉ xem, không cần ví.</>, cta: 'Sepolia chỉ đọc', to: PORTFOLIO_LEGACY_PATH},
-  ] : roles;
+  const site = isOwnerReview();
+  const displayedRoles = site ? siteRoles : roles;
   const {hash} = useLocation();
   const escrowHeading = useRef<HTMLHeadingElement>(null);
   const returningToEscrow = hash === `#${HOME_ESCROW_ANCHOR}`;
@@ -83,16 +92,18 @@ export function HomePage() {
     </section>
 
 
+    <section className="home-why-section" aria-labelledby="home-chain-title"><div className="home-section-heading"><span className="home-eyebrow">04 · VAI TRÒ CỦA BLOCKCHAIN</span><h2 id="home-chain-title">Blockchain mang lại gì cho TrustLaunch?</h2><p>Phần tiền và luật giải ngân nằm trong smart contract, nên người tham gia không phải tin vào lời hứa của nền tảng.</p></div><div className="home-benefit-grid">{blockchainValue.map(({icon: Icon, title, body}) => <div key={title}><Icon size={22} aria-hidden="true"/><h3>{title}</h3><p>{body}</p></div>)}</div><p className="home-risk-note">Blockchain không xác minh chất lượng công việc: reviewer vẫn là con người. Bản này chạy trên Sepolia testnet với MockUSDC, contract chưa được audit độc lập. Xem <Link to={site ? '/docs' : '/research'} className="tl-link">{site ? 'Tài liệu kỹ thuật' : 'nghiên cứu'}</Link>.</p></section>
+
     <section className="home-projects-section" aria-label="Khám phá dự án">
-      {portfolio ? <section className="home-panel p-6"><h2>Dữ liệu Sepolia chỉ đọc</h2><p>Project B là dự án thử nghiệm đời đầu. Trang ghi rõ phần nào đọc trực tiếp từ blockchain, phần nào là bản lưu.</p><Link className="tl-action tl-action--secondary" to={PORTFOLIO_LEGACY_PATH}>Đọc Project B trên Sepolia</Link></section> : <HomeProjectDiscovery/>}
-      <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link>{!portfolio && <Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link>}</div></details>
+      <HomeProjectDiscovery/>
+      <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link><Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link></div></details>
     </section>
 
     <div className="home-onboarding-section"><div id="home-onboarding-slot"/></div>
 
     <section className="home-why-section" aria-labelledby="home-research-title"><div className="home-section-heading"><h2 id="home-research-title">Nghiên cứu kinh doanh</h2><p>Tìm hiểu sâu hơn qua mô hình kinh doanh, ví dụ gọi vốn, nghiên cứu tình huống và các nguồn tham chiếu.</p></div><Link to="/research" className="tl-action tl-action--secondary tl-link tl-link--action">Khám phá nghiên cứu <ArrowRight size={16}/></Link></section>
 
-    <section className="home-roles-section" aria-labelledby="home-roles-title"><div className="home-section-heading"><h2 id="home-roles-title">Bạn muốn làm gì?</h2><p>Bạn đã hiểu cách TrustLaunch kết nối vốn với tiến độ. Chọn nơi bắt đầu phù hợp với bạn.</p></div><div className="home-role-grid">{displayedRoles.map(({icon: Icon, title, body, cta, to}) => <article className="home-role-card" key={title}><Icon className="home-role-icon" size={22} aria-hidden="true"/><h3>{title}</h3><p>{body}</p><Link className="tl-action tl-action--secondary tl-link tl-link--action home-text-link" to={to}>{cta}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div><p className="home-role-intro"><strong>Bắt đầu với TrustLaunch.</strong> {portfolio ? 'Khám phá Demo và lịch sử Sepolia mà không dùng ví.' : 'Khám phá và thử luồng dự án trên Sepolia testnet.'}</p></section>
+    <section className="home-roles-section" aria-labelledby="home-roles-title"><div className="home-section-heading"><h2 id="home-roles-title">Bạn muốn làm gì?</h2><p>Bạn đã hiểu cách TrustLaunch kết nối vốn với tiến độ. Chọn nơi bắt đầu phù hợp với bạn.</p></div><div className="home-role-grid">{displayedRoles.map(({icon: Icon, title, body, cta, to}) => <article className="home-role-card" key={title}><Icon className="home-role-icon" size={22} aria-hidden="true"/><h3>{title}</h3><p>{body}</p><Link className="tl-action tl-action--secondary tl-link tl-link--action home-text-link" to={to}>{cta}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div><p className="home-role-intro"><strong>Bắt đầu với TrustLaunch.</strong> {site ? 'Thử Demo và đọc dữ liệu Sepolia mà không cần ví.' : 'Khám phá và thử luồng dự án trên Sepolia testnet.'}</p></section>
 
   </div></div>;
 }

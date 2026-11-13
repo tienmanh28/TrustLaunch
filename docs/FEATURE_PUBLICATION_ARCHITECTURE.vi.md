@@ -2,7 +2,9 @@
 
 Owner directive `FFP-OWNER-20261113-c4310a13`, ngày 2026-11-13, cho phép implementation, PR, merge khi Claude independent review và CI PASS, cùng một controlled manual release trên project/domain hiện tại. Không cấp quyền blockchain transaction hoặc tự bật automatic production deployment.
 
-## Ba target rõ ràng
+> **Cập nhật 2026-11-13 — website thống nhất:** `/` và `/owner/` nay là một ứng dụng duy nhất (giao diện Demo). Build `portfolio`/`portfolio-public` và bản sao `dist/owner` đã bị gỡ; link `/owner/*` mở cùng ứng dụng và được đưa về đường dẫn gốc. Xem [UNIFIED_WEBSITE.vi.md](./UNIFIED_WEBSITE.vi.md). Các mục dưới đây là lịch sử của đợt publication trước.
+
+## Ba target rõ ràng (lịch sử)
 
 | Target | Artifact | Mục đích |
 |---|---|---|

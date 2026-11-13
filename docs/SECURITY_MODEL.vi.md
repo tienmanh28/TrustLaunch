@@ -103,3 +103,17 @@ Phạm vi: artifact `dist` (public + `/owner/`) tại `32723fef519099549e7e1230d
 
 Rủi ro/giới hạn còn lại: PROD-REPUTATION-001 OPEN (cảnh báo MetaMask chưa xác minh); contract chưa audit độc lập; M1 deadline spacing chỉ có UI guard; Phase 3 G1/G7 BLOCKED, Phase 4 PARTIAL; phụ thuộc RPC công cộng; PR #18 merge commit thiếu `[CF-Pages-Skip]`. Không phát hiện security blocker trong phạm vi publication read-only/Demo.
 
+
+## Website thống nhất — 2026-11-13
+
+Phạm vi: gộp `/` và `/owner/` thành một ứng dụng dùng policy `owner-review`. Đây là tự đánh giá, **không phải audit độc lập**; contract không đổi.
+
+| Thay đổi | Kiểm soát giữ nguyên / bổ sung | Bằng chứng |
+|---|---|---|
+| Gỡ build `portfolio-public` (root không dùng ví) | Giá trị presentation lạ, thiếu hoặc `portfolio-public` cũ → `blocked`: `PresentationGate` dừng trước khi mount; provider discovery/transport bị từ chối | `presentation.test.tsx` (5 giá trị fail-closed, gate) |
+| Root dùng policy read-only đã công bố ở `/owner/` | Không hỏi ví trước khi bấm Connect, kể cả provider đã cấp quyền; transport chỉ cho `eth_chainId`/`eth_accounts`/`eth_requestAccounts`; `runTransaction()` từ chối trước khi đọc ví | `ownerWalletPolicy.test.ts`; `website-public.e2e.ts` (0 request ví mọi route, provider có/không cấp quyền); `publication.browser.ts` (ví read-only, sai chain, từ chối, đổi account) |
+| `/owner/*` → đường dẫn gốc | Chỉ `history.replaceState` trên path; không đọc query để quyết định quyền; không HTTP redirect | Unit canonicalisation; browser `/owner` giữ query và refresh |
+| Một artifact | Không `owner/`, `_redirects`, `404.html`, Full DApp write chunk, API local, Anvil RPC, pinning upload, secret | `check:portfolio-build`, `check:public-runtime`, `check:public-assets`, `check:publication` |
+| URL phát triển/ghi | `/sepolia/vesting`, `/deploy`, `/admin` → 404; `/sepolia/create` là trang RESTRICTED; `?presentation=full-dapp`/localStorage không đổi chế độ | `website-public.e2e.ts` |
+
+Rủi ro còn lại: PROD-REPUTATION-001 OPEN; contract chưa audit; ranh giới root đổi từ "không có đường code ví" sang "chỉ đọc identity sau đồng ý" (xem `KNOWN_LIMITATIONS.md` §8).

@@ -153,3 +153,10 @@ it.each([['/sepolia/projects', '/'], ['/demo/journey', '/#smart-contract-escrow'
   await mount(<RouteTaskNavigation/>, path);
   expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe(fallback);
 });
+it('on the published website the journey returns to the escrow explanation on /about', async () => {
+  vi.stubEnv('VITE_APP_PRESENTATION', 'owner-review');
+  try {
+    await mount(<RouteTaskNavigation/>, '/demo/journey');
+    expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/about#smart-contract-escrow');
+  } finally {vi.unstubAllEnvs();}
+});

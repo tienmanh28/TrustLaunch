@@ -18,7 +18,7 @@ page.on('request', request => {
 await page.addInitScript(() => {const methods = []; Object.assign(window, {liveWalletRequests: methods}); Object.defineProperty(window, 'ethereum',
   {value: {isMetaMask: true, request: async ({method}) => {methods.push(method); throw new Error('Wallet must not be used by live read verification');}}, configurable: true});});
 try {
-  await page.goto(origin + '/owner/credentials');
+  await page.goto(origin + '/credentials');
   await page.getByRole('button', {name: 'Xác minh credential', exact: true}).click();
   await page.getByTestId('credential-issued').waitFor({timeout: 90_000});
   const result = page.getByRole('region', {name: 'Verified credential result'}), text = await result.innerText();
@@ -28,7 +28,7 @@ try {
   if (errors.length || writes.length || walletRequests.length) throw new Error('Read-only browser invariant failed');
   await page.screenshot({path: resolve(evidence, 'credential-live.png'), fullPage: true});
   await writeFile(resolve(evidence, 'credential-live.json'), JSON.stringify({status: 'PASS', recordedAt: new Date().toISOString(), origin,
-    route: '/owner/credentials', onchainRead: true, renderedSnapshot: text, rpcReads: rpc, pageErrors: errors, writes, walletRequests}, null, 2) + '\n');
+    route: '/credentials', onchainRead: true, renderedSnapshot: text, rpcReads: rpc, pageErrors: errors, writes, walletRequests}, null, 2) + '\n');
   console.log('PASS: real finalized D2 CredentialNFT, issuer/bytecode checks and inline metadata rendered; zero wallet/signing requests.');
 } catch (error) {
   await writeFile(resolve(evidence, 'credential-live-failure.json'), JSON.stringify({status: 'FAIL', recordedAt: new Date().toISOString(), origin,

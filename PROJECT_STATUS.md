@@ -22,8 +22,8 @@ The [reconciliation record](docs/STATUS_RECONCILIATION_2026-11-12.vi.md) identif
 - **Live on Sepolia:** the Phase 5 run has [17 verified transaction hashes and 1 Owner-approved skipped step out of 18 reviewed steps](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md). The 17 transaction links open on Etherscan; skipped step 13 has no transaction hash.
 - **Phase 6 credential:** non-transferable [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5); the first credential was [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
 - **Phase 6 hash and learning labs:** Hash, Merkle, Signature/EIP-712, EVM Transaction, PoW and PoS labs run in the browser at `/lab` (no wallet, no RPC); they are simulations. The Hash Lab recomputes two real on-chain IDs.
-- **Public demo and owner site:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev) (public) and [/owner/](https://trustlaunch.pages.dev/owner/) (read-only Sepolia views plus interactive Demo; it cannot sign or send transactions). Deployed manually from `main` @ `32723fef`; automatic production deployment is off. See the [demo guide](DEMO_GUIDE.md#owner-website-walkthrough-owner).
-- **Tests (CI run 43405419639 on `32723fef`, 2026-11-13), all passing:**
+- **Website:** [trustlaunch.pages.dev](https://trustlaunch.pages.dev): one unified interface (2026-11-13) for the interactive Demo and read-only Sepolia views; it cannot sign or send transactions. Old `/owner/...` links open the same website. Deployed manually from `main`; automatic production deployment is off. See the [demo guide](DEMO_GUIDE.md#website-walkthrough) and [release notes](RELEASE_NOTES.md).
+- **Tests (CI run 43405419639 on `32723fef`, 2026-11-13, before the website unification; the unification's CI is recorded in the release notes), all passing:**
   - 329 Solidity tests (unit, fuzz, invariant)
   - 3,330 frontend unit tests (163 files)
   - Playwright: 61 portfolio+labs, 32 Full DApp, 9 publication, 8 vesting, 7 governance, 4 credential, 10 phase5-readiness, 5 final-ux

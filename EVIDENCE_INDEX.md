@@ -103,11 +103,11 @@ The journey's refund illustration is hypothetical. D2-L reviewer-budget refund i
 ## Read-only and presentation boundaries
 
 - [Build policy](./frontend/presentation.config.ts) and [targets](./frontend/presentation.targets.json) require an explicit, consistent target. [Public hosting config](./frontend/wrangler.portfolio.json) selects `dist`; Full regression output is `dist-full`.
-- [Public route graph](./frontend/src/app/portfolioRoutes.tsx) does not import Full DApp page modules. The [route allowlist](./frontend/src/app/portfolioPolicy.ts) binds the approved legacy ID/Registry and evidence URI/hash. Excluded direct URLs render a blocked page before page mounting.
-- [Presentation shell](./frontend/src/app/PortfolioPresentation.tsx), Header/Sidebar/Footer, supporting Demo pages and error recovery remove transaction invitations. [Wallet boundary](./frontend/src/blockchain/walletProvider.ts) rejects discovery and dispatch outside explicit Full mode.
+- Public route graph (`frontend/src/app/portfolioRoutes.tsx`; removed by the 2026-11-13 website unification, last present at `7806edda`) does not import Full DApp page modules. The [route allowlist](./frontend/src/app/portfolioPolicy.ts) binds the approved legacy ID/Registry and evidence URI/hash. Excluded direct URLs render a blocked page before page mounting.
+- Presentation shell (`frontend/src/app/PortfolioPresentation.tsx`; removed by the 2026-11-13 website unification, last present at `7806edda`), Header/Sidebar/Footer, supporting Demo pages and error recovery remove transaction invitations. [Wallet boundary](./frontend/src/blockchain/walletProvider.ts) rejects discovery and dispatch outside explicit Full mode.
 - [LegacyRegistryView](./frontend/src/pages/SepoliaProjectPage/LegacyRegistryView.tsx) preserves common-block Registry/escrow reads and live/historical labels. [RegistryGateway](./frontend/src/blockchain/registryGateway.ts) retains its legacy-create rejection before provider access.
 - [RPC transport](./frontend/src/blockchain/rpcTransport.ts) and [batch adapter](./frontend/src/blockchain/rpcBatch.ts) retain their read-only method policy. [Snapshot validator](./frontend/src/blockchain/historicalSnapshot.ts) checks integrity/identity/cutoff; it does not establish independent-source completeness.
-- [Public unit tests](./frontend/src/app/presentation.test.tsx) and [compiled browser tests](./frontend/browser/portfolio-public.e2e.ts) cover public boundaries, authorized providers and Full behavior preservation. They are not live-wallet acceptance.
+- [Public unit tests](./frontend/src/app/presentation.test.tsx) and compiled browser tests (`frontend/browser/portfolio-public.e2e.ts`; removed by the 2026-11-13 website unification, last present at `7806edda`) cover public boundaries, authorized providers and Full behavior preservation. They are not live-wallet acceptance.
 
 ## Acceptance and security
 

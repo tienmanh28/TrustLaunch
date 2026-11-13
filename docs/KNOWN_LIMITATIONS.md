@@ -148,3 +148,12 @@ The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac45
 - **Rollback is documented, not exercised** (see [RELEASE_NOTES.md](../RELEASE_NOTES.md#deploy-and-rollback)).
 - **WSL browser tests** need `LD_LIBRARY_PATH` pointing at extracted Chromium libraries (missing `libnspr4`).
 
+## 8. Unified website (2026-11-13)
+
+- **The root is no longer wallet-free by construction.** The retired Portfolio Public build never contacted a wallet at `/`. The unified website uses the read-only policy previously published at `/owner/`: nothing contacts a wallet until the visitor clicks Connect, and then only `eth_chainId`/`eth_accounts`/`eth_requestAccounts` are allowed. Public exposure is unchanged (the same policy was already public at `/owner/`), but the boundary is now "explicit consent, identity reads only", not "no wallet code path". Because PROD-REPUTATION-001 is OPEN, connecting is never required to view any page; the Sepolia dashboard and reviewer pages do still offer an optional "Kết nối ví" button to read the visitor's own account (identity reads only).
+- **Demo wallet looks connected.** The header shows a simulated Demo address on Demo pages (see §3). It is labelled Demo in its menu and the connect button reads "Kết nối ví Demo", but a first-time visitor may still read it as a real wallet.
+- **Legacy `/owner/*` links are canonicalised client-side.** Cloudflare Pages SPA fallback serves the app; JavaScript then rewrites the URL to the root path. There is no HTTP redirect, so crawlers and non-JS clients still see the `/owner/...` URL.
+- **Header mode label is hidden below 640px.** On phones the per-page notice carries the DEMO / SEPOLIA READ-ONLY / RESTRICTED label instead.
+- **Tabs opened on the old two-app site** may request `/owner/assets/*.js` after the deploy and receive `index.html`; a reload fixes it.
+- **Retired names remain in tooling:** `dev:portfolio`, `check-portfolio-build.ts`, `playwright.portfolio.config.ts`, `wrangler.portfolio.json` and `PORTFOLIO_LEGACY_PATH` keep their names (CI, Pages build config and docs reference them) but now build or check the unified website.
+- **Hosted runs of `website-public.e2e.ts` need an origin-substituted copy**, as for the lab suites (§7). `publication.browser.ts` and `verify:deeplinks-live` accept a hosted origin directly.

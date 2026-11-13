@@ -1,17 +1,22 @@
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 
+// The single published website (Interactive Demo + Sepolia read-only) is built into dist.
 const dist = resolve(import.meta.dirname, '../dist');
 const deployment = JSON.parse(readFileSync(resolve(import.meta.dirname, '../wrangler.portfolio.json'), 'utf8'));
-assert.equal(deployment.pages_build_output_dir, './dist', 'public hosting must use the Portfolio artifact');
-assert.deepEqual(JSON.parse(readFileSync(resolve(dist, 'presentation.json'), 'utf8')), {presentation: 'portfolio-public', outDir: 'dist'});
+assert.equal(deployment.pages_build_output_dir, './dist', 'public hosting must use the website artifact');
+assert.deepEqual(JSON.parse(readFileSync(resolve(dist, 'presentation.json'), 'utf8')), {presentation: 'owner-review', outDir: 'dist'});
+assert(!existsSync(resolve(dist, 'owner')), 'no second application may be shipped under /owner');
+const html = readFileSync(resolve(dist, 'index.html'), 'utf8');
+assert(html.includes('/assets/') && !html.includes('/owner/assets/'), 'website must be built at the domain root');
 const assets = readdirSync(resolve(dist, 'assets'));
-const excluded = /^(?:Sepolia(?:CreateProject|Reviewer|Escrow|Dashboard|Projects|Project)Page|CreateProjectPage|DashboardPage|FounderDashboardPage|ProjectDetailPage|fullRoutes)-/;
-assert(!assets.some(name => excluded.test(name)), 'Full DApp page chunks must not be shipped in the public output');
-assert(!assets.some(name => /^VestingPage-/.test(name)), 'Vesting wallet page must not be shipped publicly');
-assert(!assets.some(name => /^GovernancePage-/.test(name)), 'Governance development page must not be shipped publicly');
-assert(!assets.filter(name => name.endsWith('.js')).some(name => /Governance Dashboard|trustlaunch:governance:|gov_orphans/.test(readFileSync(resolve(dist, 'assets', name), 'utf8'))), 'Governance UI/indexer must remain outside public assets');
-assert(!assets.filter(name => name.endsWith('.js')).some(name => /Token Vesting Dashboard|trustlaunch:vesting:/.test(readFileSync(resolve(dist, 'assets', name), 'utf8'))), 'Vesting wallet modules must remain outside public assets');
+const js = assets.filter(name => name.endsWith('.js')).map(name => readFileSync(resolve(dist, 'assets', name), 'utf8')).join('\n');
+// Wallet-writing development pages and local-only modules stay out of the published bundle.
+assert(!assets.some(name => /^(?:SepoliaCreateProjectPage|VestingPage|GovernancePage|fullRoutes)-/.test(name)), 'development/write route chunk shipped publicly');
+// The Demo previews reuse the dashboard views (their headings are expected); wallet session storage and the indexer are not.
+assert(!/trustlaunch:governance:|gov_orphans/.test(js), 'Governance wallet session/indexer must remain outside public assets');
+assert(!/trustlaunch:vesting:/.test(js), 'Vesting wallet session modules must remain outside public assets');
+assert(js.includes('owner-review') && js.includes('READ-ONLY:') && js.includes('eth_requestAccounts'), 'read-only wallet policy missing');
 assert(assets.some(name => /^LegacyRegistryView-/.test(name)), 'approved read-only legacy view missing');
-console.log('PASS: explicit Portfolio Public artifact in dist; no Full DApp route chunks; legacy read-only view retained.');
+console.log('PASS: one website artifact in dist at /; no /owner copy; no Full DApp write routes; read-only wallet policy present.');

@@ -1,6 +1,5 @@
 import React from 'react';
-import {isPortfolioPublic} from '../../app/presentation';
-import {PortfolioFooter} from '../../app/PortfolioPresentation';
+import {isOwnerReview} from '../../app/presentation';
 import { Link, useLocation } from 'react-router-dom';
 import { BarChart3, ChevronRight, Code2, Compass, ExternalLink, FileText, Globe, Info, LayoutGrid, Play, Plus, ShieldCheck, TrendingUp, UserRound, Users, type LucideIcon } from 'lucide-react';
 import {ANVIL_CHAIN_ID, configuredChainId} from '../../blockchain/config';
@@ -15,9 +14,7 @@ const FooterNavContent = ({icon: Icon, children, external = false}: {icon: Lucid
 
 const footerLink = 'footer-nav-link tl-action tl-action--navigation tl-link tl-link--navigation';
 
-export const Footer: React.FC = () => isPortfolioPublic() ? <PortfolioFooter/> : <FullDappFooter/>;
-
-const FullDappFooter: React.FC = () => {
+export const Footer: React.FC = () => {
   const location = useLocation();
   const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
   const isAnvil = isOnchainMode && configuredChainId() === ANVIL_CHAIN_ID;
@@ -99,6 +96,7 @@ const FullDappFooter: React.FC = () => {
         <div className="footer-bottom mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
+            {isOwnerReview() && <p className="footer-status mt-1">Demo mô phỏng và Sepolia chỉ đọc · MockUSDC không có giá trị tiền thật · Contract chưa audit độc lập · PROD-REPUTATION-001 OPEN. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
           </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">

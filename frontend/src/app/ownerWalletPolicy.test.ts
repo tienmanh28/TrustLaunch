@@ -7,8 +7,8 @@ import {runTransaction} from '../blockchain/transactions';
 import {selectWalletProvider, sessionWalletTransport} from '../blockchain/walletProvider';
 
 afterEach(() => {vi.unstubAllEnvs(); vi.unstubAllGlobals();});
-it('requires an explicit third target and refuses overrides', () => {
-  expect(resolvePresentationTarget('build', 'owner', targets)).toEqual({presentation: 'owner-review', outDir: 'dist-owner'});
+it('builds the published website from the explicit owner target and refuses overrides', () => {
+  expect(resolvePresentationTarget('build', 'owner', targets)).toEqual({presentation: 'owner-review', outDir: 'dist'});
   expect(() => resolvePresentationTarget('build', 'owner', targets, 'full-dapp')).toThrow(/conflicts/);
   expect(() => resolvePresentationTarget('build', 'owner', {...targets, owner: targets.full})).toThrow(/inconsistent/);
 });

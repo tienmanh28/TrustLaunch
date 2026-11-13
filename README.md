@@ -2,19 +2,19 @@
 
 TrustLaunch is an educational EVM DApp for funding projects through reviewed milestones. It makes escrow custody, evidence commitments, decisions, payouts and refunds inspectable. It does not establish project quality or reviewer competence.
 
-**Scope:** explicit **Portfolio Public** presentation: no-wallet Demo, approved Sepolia read-only inspection and technical evidence. **Status:** Portfolio Public released as v1.0.0 (2026-11-04) at [trustlaunch.pages.dev](https://trustlaunch.pages.dev). Phase 1–2 retain their dated acceptance; Phase 3 passed its Owner-approved revised scope; Phase 4 remains **PARTIAL**; the Phase 5 Sepolia sandbox was Owner-accepted on 2026-11-09. **Start with [PROJECT_STATUS.md](./PROJECT_STATUS.md).**
+**Scope:** one public website at [trustlaunch.pages.dev](https://trustlaunch.pages.dev): interactive Demo, Sepolia read-only inspection, research labs and technical documentation, in a single shared interface (unified 2026-11-13; see [docs/UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md)). The website never signs or sends transactions. **Status:** first released as Portfolio Public v1.0.0 (2026-11-04). Phase 1–2 retain their dated acceptance; Phase 3 passed its Owner-approved revised scope; Phase 4 remains **PARTIAL**; the Phase 5 Sepolia sandbox was Owner-accepted on 2026-11-09. **Start with [PROJECT_STATUS.md](./PROJECT_STATUS.md).**
 
 [Project status](./PROJECT_STATUS.md) · [Status register](./docs/STATUS_REGISTER.md) · [Recruiter demo guide](./DEMO_GUIDE.md) · [Release notes](./RELEASE_NOTES.md) · [Evidence index](./EVIDENCE_INDEX.md) · [Engineering docs](./docs/README.md) · [Historical Vietnamese overview](./README.vi.md)
 
 ## Try the portfolio
 
-Open `/`, `/explore` and `/demo/journey` without a wallet. The catalog and dashboards are simulations. The Project B journey identifies historical Sepolia receipts and labels its refund example as hypothetical.
+Open `/` (feature discovery), `/about` (what TrustLaunch solves) and `/explore` without a wallet. Every feature is labelled DEMO / SIMULATION, SEPOLIA READ-ONLY or RESTRICTED. Demo dashboards are simulations; the Project B journey (`/demo/journey`) identifies historical Sepolia receipts and labels its refund example as hypothetical.
 
-For chain data, follow the journey's **“Xem dự án Sepolia · chỉ đọc”** link. Its `?registry=legacy` detail uses a dedicated display tree with no financial controls. Registry identity and escrow state are read at a common block. A pinned historical snapshot is labeled historical when live reads fail. See the [exact route](./DEMO_GUIDE.md#inspect-sepolia-without-a-wallet).
+For chain data, follow the journey's **“Xem dự án Sepolia · chỉ đọc”** link. Its `?registry=legacy` detail uses a dedicated display tree with no financial controls. Registry identity and escrow state are read at a common block. A pinned historical snapshot is labeled historical when live reads fail. See the [exact route](./DEMO_GUIDE.md#inspect-legacy-project-b-without-a-wallet).
 
-The public build hides wallet controls, removes transaction navigation and blocks excluded direct URLs before their components mount. It never discovers an injected wallet, including an already-authorized provider. Provider/dispatch guards also reject wallet access outside explicit Full DApp mode. Existing financial logic and wallet workflows remain in the separate **Full DApp** build; that artifact is not the public deployment output.
+The website never discovers an injected wallet on its own, including an already-authorized provider. A wallet is contacted only after an explicit Connect click, and then only for chain/account reads; signing, sending and minting are refused in the wallet transport and the transaction runner. Existing financial logic and wallet workflows remain in the separate **Full DApp** build; that artifact is not the public deployment output.
 
-The hosted site is a manual deploy of `main` @ `32723fef519099549e7e1230de139e25c90aadab` (deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c`, 2026-11-13) and may lag newer `main` commits: automatic production deployment is off. The read-only owner review experience is at [/owner/](https://trustlaunch.pages.dev/owner/) (see the [owner walkthrough](./DEMO_GUIDE.md#owner-website-walkthrough-owner)); release facts, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md). Recovery is not required for this walkthrough.
+The hosted site is a manual deploy of `main` and may lag newer `main` commits: automatic production deployment is off. The deployed revision and deployment ID, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md); the walkthrough is in [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough). Recovery is not required for this walkthrough.
 
 ## Features
 

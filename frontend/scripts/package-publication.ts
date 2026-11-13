@@ -1,14 +1,13 @@
-import {cpSync, existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import paths from '../publication.paths.json';
 const root = resolve(import.meta.dirname, '..');
-for (const [dir, expected] of [['dist', 'portfolio-public'], ['dist-owner', 'owner-review']]) {
-  if (JSON.parse(readFileSync(resolve(root, dir, 'presentation.json'), 'utf8')).presentation !== expected) throw new Error(`Wrong input: ${dir}`);
-}
-if (existsSync(resolve(root, 'dist/owner'))) throw new Error('Composite destination exists; build from clean targets.');
-cpSync(resolve(root, 'dist-owner'), resolve(root, 'dist/owner'), {recursive: true, dereference: false});
-// Explicit page routes only: a wildcard would rewrite /owner/assets/*.js to HTML. The target must be the directory URL: Pages answers a rewrite to /owner/index.html with a 308 to /owner/, which drops the deep link.
-writeFileSync(resolve(root, 'dist/_redirects'), paths.map(path => `${path} /owner/ 200`).join('\n') + '\n');
-writeFileSync(resolve(root, 'dist/publication.json'), JSON.stringify({schemaVersion: 1, root: 'portfolio-public', owner: 'owner-review',
-  wallet: 'explicit-identity-reads-only', transactions: 'disabled', routes: paths}, null, 2) + '\n');
-console.log('PASS: composed public and read-only owner artifacts with explicit Pages routes.');
+if (JSON.parse(readFileSync(resolve(root, 'dist/presentation.json'), 'utf8')).presentation !== 'owner-review') throw new Error('Wrong input: dist');
+if (existsSync(resolve(root, 'dist/owner')) || existsSync(resolve(root, 'dist/_redirects'))) throw new Error('Stale composite artifact; build from a clean dist.');
+// One application at the domain root. Cloudflare Pages serves index.html for every unmatched path (SPA mode,
+// no top-level 404.html), so deep links and legacy /owner/* links load the same app without rewrite rules;
+// the app then canonicalises /owner/* to the root path client-side.
+if (existsSync(resolve(root, 'dist/404.html'))) throw new Error('A top-level 404.html would disable Pages SPA fallback for deep links.');
+writeFileSync(resolve(root, 'dist/publication.json'), JSON.stringify({schemaVersion: 2, site: 'owner-review', legacyPrefix: paths.legacyPrefix,
+  legacyHandling: 'spa-fallback-then-client-canonicalisation', wallet: 'explicit-identity-reads-only', transactions: 'disabled', routes: paths.routes}, null, 2) + '\n');
+console.log('PASS: packaged the single website artifact; no second app, no rewrite rules, legacy /owner links handled by the same app.');

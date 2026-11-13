@@ -1,5 +1,6 @@
 import React from 'react';
-import {isPortfolioPublic, isOwnerReview} from '../../app/presentation';
+import {isOwnerReview} from '../../app/presentation';
+import './site-shell.css';
 import {OwnerReviewNotice} from '../../features/publication/OwnerReviewNotice';
 import {DemoPersistenceNotice} from '../../features/persistence/DemoPersistenceNotice';
 import {ContextualNavigation} from '../../features/taskFlow/ContextualBack';
@@ -14,7 +15,8 @@ import { RoutePageTitle } from './RoutePageTitle';
 
 export const AppLayout: React.FC = () => {
   const {pathname} = useLocation();
-  const portfolio = isPortfolioPublic();
+  // The marketing page hosts onboarding: /about on the published site, / in the Full DApp.
+  const homePath = isOwnerReview() ? '/about' : '/';
   const demo = ['/explore', '/create', '/dashboard', '/activity'].includes(pathname)
     || pathname.startsWith('/projects/') || pathname.startsWith('/founder/projects/');
   return (
@@ -27,7 +29,7 @@ export const AppLayout: React.FC = () => {
         {isOwnerReview() && <OwnerReviewNotice/>}
         <DemoPersistenceNotice/>
         {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
-        <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${pathname === '/' ? 'home-preference' : ''}`}><ModeToggle/>{pathname === '/' && <Onboarding portalTarget="home-onboarding-slot"/>}</div>{!portfolio && <RouteTaskNavigation/>}{portfolio && <p role="note" className="mx-auto max-w-6xl px-4 py-2 text-sm">Portfolio Public · Không dùng ví, không gửi giao dịch. Phase 3/4 PARTIAL.</p>}<Outlet />
+        <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${pathname === homePath ? 'home-preference' : ''}`}><ModeToggle/>{pathname === homePath && <Onboarding portalTarget="home-onboarding-slot"/>}</div><RouteTaskNavigation/><Outlet />
       </main>
       <Footer />
     </div></GuidedModeProvider></ContextualNavigation>

@@ -1,8 +1,7 @@
 import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
-import {isPortfolioPublic, isOwnerReview} from '../../app/presentation';
-import {PortfolioHeader} from '../../app/PortfolioPresentation';
+import {isOwnerReview} from '../../app/presentation';
 import {WalletAvatar} from '../ui/WalletAvatar';
 import {OnchainWalletControl} from '../../features/wallet/OnchainWalletControl';
 import React, { useState, useRef, useEffect } from 'react';
@@ -24,9 +23,15 @@ import {
   Check
 } from 'lucide-react';
 
-export const Header: React.FC = () => isPortfolioPublic() ? <PortfolioHeader/> : <FullDappHeader/>;
+/** Published website mode label; the page notice repeats it with details. */
+export function siteModeLabel(pathname: string) {
+  if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Sepolia Read-only';
+  if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Research Labs';
+  return 'Interactive Demo';
+}
 
-const FullDappHeader: React.FC = () => {
+/** One header for every presentation; an unconfigured presentation never mounts it (PresentationGate). */
+export const Header: React.FC = () => {
   const { wallet, connectWallet, disconnectWallet, claimFaucetUSDC, toggleNetworkDemo } = useWallet();
   const { addToast } = useToast();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -99,6 +104,7 @@ const FullDappHeader: React.FC = () => {
 
         {/* Action & Wallet Zone */}
         <HeaderPopoverGroup resetKey={location.pathname} className="topbar-controls flex items-center gap-2 sm:gap-3">
+          {isOwnerReview() && <span className="topbar-mode" data-testid="site-mode">{siteModeLabel(location.pathname)}</span>}
           <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Mạng ứng dụng</small></div></div>
           <HeaderPopover name="testnet-tools" className="testnet-tools"><summary aria-label="Công cụ testnet" className="tl-action tl-action--navigation"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
             <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
@@ -118,7 +124,7 @@ const FullDappHeader: React.FC = () => {
               size="sm"
               leftIcon={<Wallet className="w-4 h-4" />}
              className="tl-action tl-action--wallet">
-              Kết nối ví
+              {isOwnerReview() ? 'Kết nối ví Demo' : 'Kết nối ví'}
             </Button>
           ) : (
             <div className="relative" ref={dropdownRef}>

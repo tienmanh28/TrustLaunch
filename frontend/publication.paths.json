@@ -1,7 +1,10 @@
-[
-  "/owner", "/owner/", "/owner/features", "/owner/explore", "/owner/projects/:projectId", "/owner/create", "/owner/dashboard",
-  "/owner/founder/projects/:projectId", "/owner/activity", "/owner/demo/journey", "/owner/sepolia", "/owner/sepolia/projects",
-  "/owner/sepolia/projects/:projectId", "/owner/sepolia/dashboard", "/owner/sepolia/reviewer", "/owner/sepolia/create", "/owner/sepolia/evidence",
-  "/owner/credentials", "/owner/vesting", "/owner/governance", "/owner/governance/proposals",
-  "/owner/governance/proposals/:governor/:proposalId", "/owner/phase5", "/owner/challenges", "/owner/lab", "/owner/research", "/owner/research/:caseId", "/owner/404"
-]
+{
+  "legacyPrefix": "/owner",
+  "routes": [
+    "/", "/features", "/about", "/docs", "/explore", "/projects/:projectId", "/create", "/dashboard",
+    "/founder/projects/:projectId", "/activity", "/demo/journey", "/sepolia", "/sepolia/projects",
+    "/sepolia/projects/:projectId", "/sepolia/dashboard", "/sepolia/reviewer", "/sepolia/create", "/sepolia/evidence",
+    "/credentials", "/vesting", "/governance", "/governance/proposals",
+    "/governance/proposals/:governor/:proposalId", "/phase5", "/challenges", "/lab", "/research", "/research/:caseId", "/404"
+  ]
+}
