@@ -29,3 +29,10 @@ Mỗi lần tra cứu trong UI xác minh RPC chain, finalized block/hash, runtim
 Baseline main `909882489c55b9c92339f17a859a7472a5198ebf`; rollback deployment `9429be7d-2682-457d-a979-df1ba7eafef8`. Merge commit giữ đầy đủ parent; subject `[CF-Pages-Skip]`. Trước merge/release phải đọc lại main, PR HEAD, CI và Cloudflare project `trustlaunch`, production branch/main, automatic production=false. Release duy nhất là upload `dist` đã guard, gắn merge SHA; kiểm chứng artifact hash và hosted browser trên canonical URL và deployment URL. Không đổi domain/project/config hoặc phát hành scope chưa review.
 
 Các nghiệm thu Phase1–6 giữ nguyên phạm vi lịch sử. Phase3 revised scope không giải phóng original G1/G7. Phase4 vẫn PARTIAL1/6LIVE, năm LIVE + advanced recovery Owner-deferred. Không có tuyên bố 6/6 COMPLETE hoặc ALL FEATURES PUBLIC. Mint, write thực, privileged tooling và production configuration chưa đủ điều kiện tiếp tục bị giới hạn; xem matrix và báo cáo website để biết chính xác các URL đã được kiểm chứng sau release.
+
+## Kết quả release và hotfix routing (2026-11-13)
+
+Đã phát hành: PR #17 (`60fb8666`), hotfix PR #18 (`32723fef519099549e7e1230de139e25c90aadab`), deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (rollback baseline trước #17: `9429be7d-2682-457d-a979-df1ba7eafef8`; production trước #18: `3d0d8109-6d15-4b79-9993-8596dfb876b6`).
+
+Bài học routing: rule `<route> /owner/index.html 200` khiến Cloudflare Pages trả `308 -> /owner/` và mất deep link; rule đúng là `<route> /owner/ 200`. Server mô phỏng local không tái hiện được hành vi canonicalisation này, nên `verify:deeplinks-live` kiểm trực tiếp trên `pages.dev` (raw HTTP không redirect, trình duyệt giữ pathname/query, reload). Phần "Release và giới hạn" ở trên mô tả kế hoạch trước release; trạng thái thực tế là mục này và [RELEASE_NOTES.md](../RELEASE_NOTES.md) (gồm hướng dẫn deploy/rollback). Production auto-deploy tắt (`production_deployments_enabled: false`), nên merge không tự phát hành.
+

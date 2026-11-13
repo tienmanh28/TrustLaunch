@@ -85,3 +85,21 @@ Pinata credential chỉ server, token upload riêng, exact-origin CORS + authent
 Project C public pin/readback và real-wallet/public-origin acceptance PASS; xem `PHASE2_PROJECT_C_POST_TRANSACTION_ACCEPTANCE_2026-10-05.vi.md`. Outer MetaMask DelegationManager và verified inner Registry call phải được ghi riêng, không dùng outer target để diễn giải sai contract effect. User đã chấp nhận inner-call acceptance.
 
 **PROD-REPUTATION-001 — OPEN:** user báo MetaMask cảnh báo unsafe/malicious cho `https://trustlaunch.pages.dev`. Đây là production readiness/UX/domain reputation issue, không làm mất Phase 2 protocol acceptance đã xác minh. Nguồn cảnh báo và giả thuyết false-positive MetaMask/Blockaid chưa được điều tra xác nhận. Phải xác định nguồn/reason và xử lý theo quy trình chính thức trước khi mời external users kết nối ví; không tắt hoặc bypass wallet protection. Theo dõi tại final summary và Phase 3 handoff, không gửi report cho bên ngoài trong closure task.
+
+## Báo cáo bảo mật release công bố — 2026-11-13
+
+Phạm vi: artifact `dist` (public + `/owner/`) tại `32723fef519099549e7e1230de139e25c90aadab`, deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c`. Đây là tự đánh giá, **không phải audit độc lập**; contract không đổi và chưa audit.
+
+| Kiểm soát | Bằng chứng |
+|---|---|
+| Owner site không ký/gửi/mint: `runTransaction()` từ chối owner-review trước khi đọc ví; `sessionWalletTransport()` allowlist chain/accounts/requestAccounts tại thời điểm dispatch | Unit tests + `publication.browser` (ví read-only, sai chain, từ chối truy cập, đổi account/network) 9/9 trên production; `verify-publication-live`: 0 request ví/ký |
+| Wallet discovery chỉ sau hành động Connect; không bật quyền gửi qua URL/localStorage | `portfolio-public.e2e` (0 request ví mọi route), publication.browser |
+| Artifact không chứa Full DApp chunk, API local/Anvil RPC, worker/server, secrets; rewrite chỉ cho page route tường minh (không wildcard cho assets) | `check:public-runtime`, `check:publication` (157 file, 28 route, transactions disabled) trong build từ SHA đã merge |
+| Deep link giữ pathname và query (không 308), reload hoạt động | `verify:deeplinks-live` trên production: 31 route, 91 request, desktop+mobile |
+| CredentialNFT read-only: hai RPC, finalized block, bytecode/immutable đối chiếu, metadata inline không fetch URL | `credentialPublication.test`, hosted credential run PASS |
+| Evidence viewer từ chối fetch tự động tới nguồn HTTPS tùy ý/nội bộ | `publication.browser` |
+| Không secret/private key trong source archive hoặc evidence | Quét archive trước khi đóng gói (xem handoff) |
+| Triển khai: production auto-deploy tắt; deploy thủ công; project/domain/secrets không đổi | Cloudflare API 2026-11-13: `production_deployments_enabled: false`, domain `trustlaunch.pages.dev` |
+
+Rủi ro/giới hạn còn lại: PROD-REPUTATION-001 OPEN (cảnh báo MetaMask chưa xác minh); contract chưa audit độc lập; M1 deadline spacing chỉ có UI guard; Phase 3 G1/G7 BLOCKED, Phase 4 PARTIAL; phụ thuộc RPC công cộng; PR #18 merge commit thiếu `[CF-Pages-Skip]`. Không phát hiện security blocker trong phạm vi publication read-only/Demo.
+

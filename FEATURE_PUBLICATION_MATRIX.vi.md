@@ -44,6 +44,19 @@ Phân loại: READY_TO_PUBLISH · NEEDS_UI_INTEGRATION · NEEDS_PRODUCTION_CONFI
 | PUBLIC-EVIDENCE / cross / Evidence viewer và historical legacy project | `frontend/src/pages/EvidencePage/EvidencePage.tsx`<br>`frontend/src/pages/SepoliaProjectPage/LegacyRegistryView.tsx` | Existing approved /sepolia/evidence and legacy project URL | URI/hash allowlist + integrity checking | public read-only / portfolio + Full + owner | Existing unit/browser tests tại source tương ứng; publication.browser navigation/readonly + Full/public regressions; kết quả chính xác trong handoff | Approved public route only | Giữ SSRF/URI/hash/file/rendering boundaries; no arbitrary internal endpoint. | READY_TO_PUBLISH |
 | INTERNAL-TOOLS / cross / Deployment/signing/admin/indexer/pinning local tools | `frontend/src/preflight/credentialDeployClient.ts`<br>`frontend/scripts/serve-pinning.ts` | Không publish | Local sessions/servers/credentials/operator authorization | Development-only / Not included in publication | Existing unit/browser tests tại source tương ứng; publication.browser navigation/readonly + Full/public regressions; kết quả chính xác trong handoff | Not public | Không bundle tools/secrets/privileged endpoints. API service publication không thuộc đợt này. | OUT_OF_SCOPE |
 
+## Trạng thái cuối sau release (2026-11-13)
+
+Production `daf71f6c-df99-4a89-a6f6-2c79e55eb29c`, source `32723fef519099549e7e1230de139e25c90aadab` (PR #16, #17, #18). Hosted acceptance đạt cho phạm vi publication: deep links 31 route/91 request PASS, `publication.browser` 9/9, CredentialNFT read-only PASS, Labs PASS (test PoS Pause đã sửa race, 16/16). Các cột "Baseline" ở bảng trên là snapshot trước release; phân loại **READY_TO_PUBLISH** nay có nghĩa đã được công bố qua `/owner/` hoặc `/lab` như bảng dưới.
+
+| Nhãn cuối | Nhóm tính năng | Ghi chú |
+|---|---|---|
+| LIVE ON-CHAIN | Contract Sepolia (Registry, Escrow, Staking, Coordinator, CredentialNFT, sandbox Phase 5); credential D2; 17 tx Phase 5 + 1 Owner skip | Website không tạo hay đổi |
+| SEPOLIA READ-ONLY | `/owner/sepolia*`, `/owner/credentials`, `/owner/phase5` (lịch sử), legacy Project B | Không ký/gửi; snapshot pinned ghi rõ là lịch sử |
+| DEMO / SIMULATION | create/fund/proof/vote/release/terminate/refund, dashboard, activity, vesting/governance preview, challenges workbench, 6 labs, research | Hash/số dư mô phỏng; không blockchain write |
+| RESTRICTED | funding/claims thật, staking writes, vesting/governance writes, mint, Phase 4 LIVE, tooling local | BLOCKED_FOR_SECURITY / OUT_OF_SCOPE / NEEDS_PRODUCTION_CONFIGURATION giữ nguyên |
+
+Không có tuyên bố ALL FEATURES PUBLIC. Phase 3 original G1/G7 vẫn BLOCKED; Phase 4 vẫn PARTIAL.
+
 ## Integration policy
 
 - Portfolio Public giữ riêng zero-wallet route graph. Feature discovery dẫn sang trải nghiệm `/owner/` có build policy read-only riêng; không đổi sang Full DApp mặc định.

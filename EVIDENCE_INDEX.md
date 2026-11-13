@@ -1,8 +1,25 @@
-# Portfolio v1.0 — evidence index
+# TrustLaunch — evidence index
 
 This index separates exact-commit CI, local candidate checks, historical chain evidence and acceptance gaps. Raw Owner/operator recovery records, credentials and wallet sessions are not copied into public documentation.
 
-## Source and CI
+## Final publication release (2026-11-13) — current
+
+Everything in the sections after this one is the earlier Portfolio v1.0 candidate record and is kept unchanged as history. For the release that is live, use this section and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
+
+| Item | Evidence |
+|---|---|
+| Deployed source / production | `main` @ `32723fef519099549e7e1230de139e25c90aadab`; Cloudflare deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (canonical deployment confirmed through the Cloudflare API; `production_deployments_enabled: false`) |
+| PR history | #16 `909882489c55` (Phase 6 labs), #17 `60fb86669f72` (publication), #18 `32723fef519099549e7e1230de139e25c90aadab` (deep-link hotfix); final tests/docs PR recorded in the handoff report |
+| CI | Run [43405419639](https://github.com/tienmanh28/TrustLaunch/actions/runs/43405419639) on `32723fef`: contracts, evidence-tools, frontend SUCCESS (the first `frontend` attempt failed on the PoS Pause test race; the rerun passed). PR #18 runs [43403050619](https://github.com/tienmanh28/TrustLaunch/actions/runs/43403050619) and [43403040926](https://github.com/tienmanh28/TrustLaunch/actions/runs/43403040926) SUCCESS |
+| Test totals | Foundry 329; Vitest 3,330 (163 files); Playwright 61 portfolio+labs, 32 Full, 9 publication, 8 vesting, 7 governance, 4 credential, 10 phase5-readiness, 5 final-ux |
+| Hosted acceptance (production) | `verify:deeplinks-live`: PASS, 31 routes, 91 raw requests, desktop+mobile, reload preserved. `test:publication-browser` against production: 9/9. `verify-publication-live`: CredentialNFT read-only PASS, zero wallet/signing requests. Research Labs: 55/56 then the fixed PoS spec 16/16 (6/6 Pause repeats) |
+| Artifact | `build:publication`: 157 files, 28 explicit routes; file-list SHA-256 `b6b3e6af89855c5ddf27940246d2bed8fbbf4fca3b5a6d11fb493ae3e4276c2f`; 42 root files of production byte-identical to the local `dist` |
+| PoS race | Diagnosis: Pause button disabled while `pending==='start'` (`PosLabPage.tsx`, `usePosSimulation.ts`); production original 6/6 fail, local 4/4 pass, synchronised variant 3/3 pass, official fixed spec local 16/16 and production 16/16 |
+| Raw verification JSON and the release package | Outside git (operational): `~/trustlaunch-evidence/final-20261113*/` — `deeplinks-live.json`, `publication-browser-hosted.json`, `labs-*.json`, checksums, source and evidence archives, handoff report |
+
+Not claimed: independent audit, mainnet readiness, Owner acceptance of the Phase 6 PROPOSED matrix, closure of Phase 3 G1/G7 or Phase 4 LIVE scenarios.
+
+## Portfolio v1.0 candidate — source and CI (historical)
 
 - Base [`bf411598b12934fd6295c7bca38bd9e87e878f9f`](https://github.com/tienmanh28/TrustLaunch/commit/bf411598b12934fd6295c7bca38bd9e87e878f9f) has parents `7181e0cb8d57c9ad209c196461141dc8835a6900` and `4b3025aeeefc2ccb922592df5e572333af987a74`.
 - Base and previous release HEAD share tree `9d23d58e4588a67ecc1d36118a06245b2c1f36eb`.
