@@ -1,6 +1,7 @@
 import {lazy, Suspense, type ReactNode} from 'react';
 import {Link, Navigate, type RouteObject} from 'react-router-dom';
 import {FeatureHub} from '../features/publication/FeatureHub';
+import {RouteLoading} from '../components/feedback/RouteLoading';
 
 const About = lazy(() => import('../pages/HomePage/HomePage').then(m => ({default: m.HomePage})));
 const TechnicalDocs = lazy(() => import('../features/publication/TechnicalDocsPage').then(m => ({default: m.TechnicalDocsPage})));
@@ -27,7 +28,7 @@ const Lab = lazy(() => import('../features/lab/LabPage').then(m => ({default: m.
 const Research = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchPage})));
 const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
 const NotFound = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(m => ({default: m.NotFoundPage})));
-const page = (child: ReactNode) => <Suspense fallback={<p role="status" className="p-5">Đang tải chức năng…</p>}>{child}</Suspense>;
+const page = (child: ReactNode) => <Suspense fallback={<RouteLoading/>}>{child}</Suspense>;
 
 function RestrictedOnchainCreate() {
   return <section className="mx-auto max-w-4xl space-y-3 p-6"><h1 className="text-2xl font-bold">Tạo dự án on-chain: RESTRICTED</h1>

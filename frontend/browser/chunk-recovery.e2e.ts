@@ -96,3 +96,34 @@ for (const [name, chunk] of [
     expect(await page.evaluate(() => sessionStorage.getItem('trustlaunch:chunk-reload-at'))).toBeNull();
   });
 }
+
+// A stalled chunk (the server never answers) neither resolves nor rejects the import,
+// so no error boundary or vite:preloadError can help. The route fallback must time out.
+for (const [name, open] of [
+  ['client-side navigation', openLabFromHome],
+  ['a direct load of the route', (page: Page) => page.goto('/lab').then(() => undefined)],
+] as const) {
+  test(`a chunk that never answers ends in a reload notice, not an endless spinner (${name})`, async ({page}) => {
+    const documents = await isolate(page);
+    let stall = true;
+    // Never fulfilled while `stall`: the request stays pending, exactly like a stalled edge response.
+    await page.route('**/assets/LabPage-*.js', route => { if (!stall) return route.continue(); });
+    await open(page);
+    await expect(page.getByRole('status').filter({hasText: 'Đang tải chức năng…'})).toBeVisible();
+    const notice = page.getByTestId('route-load-timeout');
+    await expect(notice).toBeVisible({timeout: 15_000});
+    await expect(notice).toHaveAttribute('role', 'alert');
+    await expect(notice).toContainText('tải lâu hơn bình thường');
+    await expect(page.getByText('Đang tải chức năng…')).toHaveCount(0);
+    // Not the deploy notice (nothing failed) and not the error boundary.
+    await expect(page.locator('#tl-chunk-reload-notice')).toHaveCount(0);
+    await expect(page.getByRole('region', {name: 'Phục hồi nội dung'})).toHaveCount(0);
+    const before = documents.length;
+    stall = false;
+    await Promise.all([page.waitForEvent('load'), notice.getByRole('button', {name: 'Tải lại'}).click()]);
+    await expect(page.locator('main h1').first()).toBeVisible({timeout: 15_000});
+    await expect(page.getByTestId('route-load-timeout')).toHaveCount(0);
+    expect(documents.length, 'the button reloads exactly once').toBe(before + 1);
+    expect(documents.at(-1)).toBe('/lab');
+  });
+}
