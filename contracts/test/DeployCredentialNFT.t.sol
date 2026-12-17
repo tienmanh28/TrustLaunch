@@ -15,28 +15,41 @@ interface CredentialDeploymentVm {
     function chainId(uint256 newChainId) external;
 }
 
+/// @dev Exposes the env reader with names only this suite sets (vm.setEnv is shared by parallel suites).
+contract DeployCredentialNFTHarness is DeployCredentialNFT {
+    function runWithTestEnv() external returns (CredentialNFT credential) {
+        credential = _runFromEnv(
+            "DEPLOY_CREDENTIAL_NFT_TEST_EXPECTED_CHAIN_ID",
+            "DEPLOY_CREDENTIAL_NFT_TEST_REVIEW_COORDINATOR_ADDRESS",
+            "DEPLOY_CREDENTIAL_NFT_TEST_EXPECTED_DEPLOYER_ADDRESS"
+        );
+    }
+}
+
 contract DeployCredentialNFTTest is TestBase {
     CredentialDeploymentVm private constant deploymentVm =
         CredentialDeploymentVm(address(uint160(uint256(keccak256("hevm cheat code")))));
     address private constant DEPLOYER = address(0xD00D);
     ReviewCoordinator internal coordinator;
-    DeployCredentialNFT internal script;
+    DeployCredentialNFTHarness internal script;
 
     function setUp() public {
         coordinator = new ReviewCoordinator(new ProjectRegistry(new MockUSDC(1_000_000)));
-        script = new DeployCredentialNFT();
+        script = new DeployCredentialNFTHarness();
     }
 
     function _env(uint256 chainId, address coordinatorAddress, address deployer) internal {
-        deploymentVm.setEnv("EXPECTED_CHAIN_ID", deploymentVm.toString(chainId));
-        deploymentVm.setEnv("REVIEW_COORDINATOR_ADDRESS", deploymentVm.toString(coordinatorAddress));
-        deploymentVm.setEnv("EXPECTED_DEPLOYER_ADDRESS", deploymentVm.toString(deployer));
+        deploymentVm.setEnv("DEPLOY_CREDENTIAL_NFT_TEST_EXPECTED_CHAIN_ID", deploymentVm.toString(chainId));
+        deploymentVm.setEnv(
+            "DEPLOY_CREDENTIAL_NFT_TEST_REVIEW_COORDINATOR_ADDRESS", deploymentVm.toString(coordinatorAddress)
+        );
+        deploymentVm.setEnv("DEPLOY_CREDENTIAL_NFT_TEST_EXPECTED_DEPLOYER_ADDRESS", deploymentVm.toString(deployer));
     }
 
-    /// @dev The only test that touches process env (shared by parallel tests); all others call deploy().
+    /// @dev The only test that touches process env, under names no other suite sets; all others call deploy().
     function testRunReadsEnvAndDeploysOneCredentialFromTheExpectedDeployer() public {
         _env(block.chainid, address(coordinator), DEPLOYER);
-        CredentialNFT credential = script.run();
+        CredentialNFT credential = script.runWithTestEnv();
         assertEq(address(credential.coordinator()), address(coordinator));
         assertEq(address(credential.registry()), address(coordinator.registry()));
         // CREATE from the broadcast signer at its first nonce: the address is the deployer's, not the script's.

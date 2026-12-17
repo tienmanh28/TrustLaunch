@@ -32,10 +32,17 @@ contract DeployCredentialNFT {
 
     /// @notice Reads EXPECTED_CHAIN_ID (default 11155111), REVIEW_COORDINATOR_ADDRESS and EXPECTED_DEPLOYER_ADDRESS.
     function run() public returns (CredentialNFT credential) {
+        credential = _runFromEnv("EXPECTED_CHAIN_ID", "REVIEW_COORDINATOR_ADDRESS", "EXPECTED_DEPLOYER_ADDRESS");
+    }
+
+    /// @dev Env names are parameters so tests can use names no other suite touches: forge runs suites in
+    /// parallel in one process and vm.setEnv is process-wide.
+    function _runFromEnv(string memory chainIdVar, string memory coordinatorVar, string memory deployerVar)
+        internal
+        returns (CredentialNFT credential)
+    {
         credential = deploy(
-            vm.envOr("EXPECTED_CHAIN_ID", uint256(11_155_111)),
-            vm.envAddress("REVIEW_COORDINATOR_ADDRESS"),
-            vm.envAddress("EXPECTED_DEPLOYER_ADDRESS")
+            vm.envOr(chainIdVar, uint256(11_155_111)), vm.envAddress(coordinatorVar), vm.envAddress(deployerVar)
         );
     }
 

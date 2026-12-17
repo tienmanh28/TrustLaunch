@@ -22,15 +22,28 @@ contract DeployProjectRegistry {
     error InvalidFundingToken(address token);
     error WrongDeployer(address expected, address actual);
 
+    /// @notice Reads EXPECTED_CHAIN_ID (default 11155111), FUNDING_TOKEN_ADDRESS, PRIVATE_KEY and
+    /// EXPECTED_DEPLOYER_ADDRESS from the process environment.
     function run() external returns (ProjectRegistry registry) {
-        uint256 expectedChainId = vm.envOr("EXPECTED_CHAIN_ID", uint256(11_155_111));
+        registry = _runFromEnv("EXPECTED_CHAIN_ID", "FUNDING_TOKEN_ADDRESS", "PRIVATE_KEY", "EXPECTED_DEPLOYER_ADDRESS");
+    }
+
+    /// @dev Env names are parameters so tests can use names no other suite touches: forge runs suites in
+    /// parallel in one process and vm.setEnv is process-wide.
+    function _runFromEnv(
+        string memory chainIdVar,
+        string memory tokenVar,
+        string memory privateKeyVar,
+        string memory expectedDeployerVar
+    ) internal returns (ProjectRegistry registry) {
+        uint256 expectedChainId = vm.envOr(chainIdVar, uint256(11_155_111));
         if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);
 
-        address token = vm.envAddress("FUNDING_TOKEN_ADDRESS");
+        address token = vm.envAddress(tokenVar);
         if (token == address(0) || token.code.length == 0) revert InvalidFundingToken(token);
 
-        uint256 privateKey = vm.envUint("PRIVATE_KEY");
-        address expectedDeployer = vm.envAddress("EXPECTED_DEPLOYER_ADDRESS");
+        uint256 privateKey = vm.envUint(privateKeyVar);
+        address expectedDeployer = vm.envAddress(expectedDeployerVar);
         address actualDeployer = vm.addr(privateKey);
         if (expectedDeployer == address(0) || actualDeployer != expectedDeployer) {
             revert WrongDeployer(expectedDeployer, actualDeployer);
