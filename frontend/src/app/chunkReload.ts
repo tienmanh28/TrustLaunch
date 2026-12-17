@@ -79,7 +79,8 @@ export async function newBuildDeployed(win: Window, fetcher: typeof fetch = (...
     const response = await fetcher(new URL('/', win.location.href).href,
       {cache: 'no-store', credentials: 'same-origin', headers: {Accept: 'text/html'}});
     if (!response.ok) return false;
-    const fresh = entryScript(new win.DOMParser().parseFromString(await response.text(), 'text/html'));
+    const Parser = (win as Window & typeof globalThis).DOMParser;
+    const fresh = entryScript(new Parser().parseFromString(await response.text(), 'text/html'));
     return Boolean(fresh) && fresh !== current;
   } catch {
     return false;
