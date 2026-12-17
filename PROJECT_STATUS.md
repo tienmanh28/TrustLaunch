@@ -1,6 +1,6 @@
 # TrustLaunch — project status
 
-*Updated 2026-11-13 — final publication release: PRs #16, #17 and #18 merged; production deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` from `32723fef519099549e7e1230de139e25c90aadab`. See [RELEASE_NOTES.md](RELEASE_NOTES.md).*
+*Updated 2026-12-17 — independent review follow-up (G2-H1 UI guard, known-issue tests, docs corrections); see [STATUS_REGISTER](docs/STATUS_REGISTER.md). Previously 2026-11-13 — final publication release: PRs #16, #17 and #18 merged; production deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` from `32723fef519099549e7e1230de139e25c90aadab`. See [RELEASE_NOTES.md](RELEASE_NOTES.md).*
 
 TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Backers fund a project in milestones, and an escrow contract releases each payment only after a staked reviewer approves the evidence. If milestones fail, backers can claim refunds. Later phases add reviewer staking, challenges, token vesting and limited on-chain governance. It uses test tokens only. It is not audited and is not meant for real funds.
 
@@ -15,7 +15,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Back
 | 5. Token vesting and governance | DONE for the Owner-accepted Sepolia sandbox: 17 VERIFIED transactions + 1 OWNER-APPROVED SKIP |
 | 6. Credentials and research tools | **TECHNICALLY DELIVERED AND PUBLISHED (2026-11-13).** CredentialNFT v1 (live on Sepolia, minted for D2), all six research labs and the creator badge are merged (PR #16) and published read-only/Demo (PR #17, #18); hosted acceptance of the publication scope passed. The Phase 6 matrix MVP criteria remain PROPOSED: no separate Owner acceptance of that matrix is recorded. Matrix-level MVP criteria remain PROPOSED |
 
-The [reconciliation record](docs/STATUS_RECONCILIATION_2026-11-12.vi.md) identifies the retained evidence and superseded checkpoints. The [Phase 6 acceptance matrix](docs/PHASE6_ACCEPTANCE_MATRIX.vi.md) separates existing technical deliverables from proposed criteria. The [final acceptance package](docs/phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md) records the takeover, source revision, tests, CI and release gates. The Owner has authorized controlled feature-branch pushes and a Draft PR; merge, publication, hosted acceptance and final Owner acceptance remain pending.
+The [reconciliation record](docs/STATUS_RECONCILIATION_2026-11-12.vi.md) identifies the retained evidence and superseded checkpoints. The [Phase 6 acceptance matrix](docs/PHASE6_ACCEPTANCE_MATRIX.vi.md) separates existing technical deliverables from proposed criteria. The [final acceptance package](docs/phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md) records the takeover, source revision, tests, CI and release gates. *(Historical, written before PR #16: at that time merge, publication, hosted acceptance and final Owner acceptance were pending. Merge, publication and hosted acceptance of the publication scope have since happened, see the Phase 6 row above; Owner acceptance of the Phase 6 matrix MVP criteria remains PROPOSED.)*
 
 ## What you can verify yourself
 
@@ -33,6 +33,7 @@ The [reconciliation record](docs/STATUS_RECONCILIATION_2026-11-12.vi.md) identif
 ## Known limitations
 
 - Phase 3 gate G1 (independent RPC confirmation) needs third-party infrastructure that this portfolio project does not have.
+- **G2-H1 (HIGH, found by the 2026-12-17 review):** on the deployed Phase 3 contracts, a project that is fully funded before its creator enrols it with the review Coordinator can neither start nor refund; with non-standard review terms the money is locked for good. The website blocks contributing until enrolment is proven on-chain and blocks creating such projects, but calling the contract directly is still exposed. No live project is affected (checked on Sepolia on 2026-12-17). The contract fix waits for a v2 redeploy. See [KNOWN_LIMITATIONS §9](docs/KNOWN_LIMITATIONS.md#9-funded-but-unenrolled-phase-3-escrow-locks-funds-g2-h1).
 - Milestone deadlines that are too close together are now blocked in the UI. Contracts already deployed still accept them, because the contract fix would need a new deployment.
 - Reviewers are chosen by the project creator and are penalised only for inactivity, not for wrong decisions.
 - A MetaMask warning was once reported for the demo domain (PROD-REPUTATION-001, still OPEN). It is not on MetaMask's public phishing list, and the demo does not ask for a wallet.

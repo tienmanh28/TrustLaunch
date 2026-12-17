@@ -34,7 +34,10 @@ Phase3 IN PROGRESS: core contracts implemented, frontend steps implemented/teste
 
 Important history: staking395c713/ce32a1e; Coordinator a6b0d053a5a12c9cc29a934af9284579f5c87be6; core security c6be4339732406b90a9155692d8648aacafe28e3; frontend readiness2640b586baf1bfa690667f853dd666bb2c85f260; current HEAD gate3 closure f1827f9. Historical PASS counts do not override fresh logs.
 
-## 3. Canonical Sepolia contracts
+## 3. Sepolia contracts (bảng dưới là lịch sử, trước HIGH-1)
+
+> **Cập nhật 17/12/2026 (review D5):** bảng ngay dưới ghi bộ contract Phase 3 **trước** bản sửa HIGH-1 và nay không còn là bộ đang dùng. Bộ hiện hành (nguồn: `frontend/src/blockchain/phase3Deployment.json`, `phase3-post-high1`): ProjectRegistry `0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`, ReviewCoordinator `0x7526bDd1F33f98fb30FA60eaeA404A2023713555`, ReviewerStaking `0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318`, MockUSDC `0xB6e887c91aEE5bF543545ccdF2Df717844ECd609` (không đổi). Registry `0xD41e…2c3e` là Registry Phase 2. Phần còn lại của mục này giữ nguyên làm lịch sử.
+
 
 Chain **11155111**; public RPC pool in config/rpcTransport, no secret endpoint in context. Creator/deployer **`0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce`**; legacy reviewer **`0xA52992d10d8E9a6bb0689109E953F0BAb98CBF69`**.
 

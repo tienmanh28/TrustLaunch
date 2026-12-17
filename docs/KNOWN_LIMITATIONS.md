@@ -2,12 +2,13 @@
 
 > **Tóm tắt (Tiếng Việt)**
 >
-> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án cũng không kiểm tra khoảng cách này. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). Đã sửa trên branch `v2/m1-deadline-regression` (commit `10b68a2c`) nhưng **chưa deploy**; các contract Sepolia đã deploy vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4` trên `feature/phase5-sepolia-preflight`).
+> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án nay chặn khoảng cách quá ngắn (xem dưới), nhưng giao dịch gọi thẳng contract vẫn tạo được dự án như vậy. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). Đã sửa trên branch `v2/m1-deadline-regression` (commit `10b68a2c`) nhưng **chưa deploy**; các contract Sepolia đã deploy vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4`, nay đã nằm trên `main`).
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
 > 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
 > 6. **Tái tạo bytecode Phase 3 từ `main`:** từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
+> 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. Sửa ở v2 cùng đợt với M1. Xem §9.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -21,7 +22,7 @@ This document records limitations that are known, accepted for the current deplo
 - `contracts/src/MilestoneEscrow.sol:344` — `finalizeMilestone` (starting at line 330) advances `currentMilestoneId` and sets the next milestone to `InProgress` without checking whether that milestone's `submissionDeadline` is still reachable.
 - `contracts/src/MilestoneEscrow.sol:264` — `submitEvidence` reverts with `DeadlinePassed` once `block.timestamp > submissionDeadline`.
 - `contracts/src/MilestoneEscrow.sol:303-310` — `processMilestoneTimeout` is permissionless; for an `InProgress` milestone past its deadline it marks it `Failed` and enters `Refundable` with reason `CreatorMissedDeadline`.
-- `frontend/src/pages/SepoliaCreateProjectPage/SepoliaCreateProjectPage.tsx:192` passes milestone deadlines to `buildRegistryCreateInput`, which (`frontend/src/blockchain/registry.ts:80`) mirrors the contract's strictly-increasing check only. The UI does not validate spacing.
+- UI (historical at `8a7055cc`): the create page passed deadlines to `buildRegistryCreateInput`, which mirrored only the strictly-increasing check. Since `df37edd4` (on `main`) the create page (`SepoliaCreateProjectPage.tsx:155-159`) and `buildRegistryCreateInput` (`frontend/src/blockchain/registry.ts:28`, `findDeadlineSpacingIssue`) reject too-short gaps; see "UI-side guard" below.
 
 ### Scenario
 
@@ -57,7 +58,7 @@ If `D_{N+1}` is only slightly after the finalization time, the creator still has
 
 ### UI-side guard (merged 2026-11-09)
 
-The UI-side deadline-spacing guard was merged on 2026-11-09 as commit `df37edd4` on `feature/phase5-sepolia-preflight` (cherry-picked from `eb1b6b13` without the contract change). The create form and `buildRegistryCreateInput` now reject a milestone deadline below `D[N] + 2*reviewPeriod + retryPeriod + 1` before any wallet or RPC call.
+The UI-side deadline-spacing guard was merged on 2026-11-09 as commit `df37edd4` (cherry-picked from `eb1b6b13` without the contract change). It was first committed on `feature/phase5-sepolia-preflight` and is now on `main`. The create form and `buildRegistryCreateInput` now reject a milestone deadline below `D[N] + 2*reviewPeriod + retryPeriod + 1` before any wallet or RPC call.
 
 The contract-side fix exists on `v2/m1-deadline-regression` but is **NOT deployed**. Deploying it would require a new deployment with changed bytecode. By Owner decision there is no redeploy, so this documented limitation still stands for already-deployed contracts. A transaction built outside this UI can still create a project with too-tight deadlines.
 
@@ -73,7 +74,7 @@ plus real working time for milestone N+1. At equality, milestone N+1 is still su
 
 ### v2 fix (branch only, not deployed)
 
-Branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode; contract sources on this documentation branch are unchanged. The create UI on this documentation branch does not include the guard; it lives on `feature/phase5-sepolia-preflight` (see above).
+Branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode, so contract sources on `main` are unchanged. The UI guard is on `main` (see above). `contracts/test/KnownIssues.t.sol` (`test_KnownIssue_M1_TightDeadlinesForceRefundWithoutCreatorFault`) pins the current, unfixed behaviour; invert it when the v2 fix ships. The v2 redeploy that ships this fix also ships the G2-H1 fix (§9).
 
 ## 2. Reviewer trust model
 
@@ -140,8 +141,9 @@ The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac45
 - **M1 deadline spacing is not fixed on-chain.** The fix is on `v2/m1-deadline-regression`, not merged or deployed (changing `MilestoneEscrow.sol` would change `ProjectRegistry`/`CredentialNFT` bytecode). The deployed contracts still accept too-close deadlines; only the UI guard blocks them.
 - **Phase 3/4 residuals are unchanged:** Phase 3 original scope PARTIAL with G1/G7 BLOCKED; Phase 4 PARTIAL (1 of 6 live scenarios, five Owner-deferred, recovery stopped at seal 94). This release does not claim Phases 1–6 all reached strict closure.
 - **The owner site is read-only/Demo.** Real funding, claims, staking writes, vesting/governance writes, CredentialNFT mint and Phase 4 LIVE scenarios are RESTRICTED. Connecting a wallet never grants sign/send.
-- **Automatic production deployment is off** (verified through the Cloudflare API on 2026-11-13). Merging does not publish; production is updated only by a manual deploy, and the current deployed artifact is `32723fef`, not necessarily the newest `main`.
+- **Automatic production deployment is off** (verified through the Cloudflare API on 2026-11-13). Merging does not publish; production is updated only by a manual deploy, and the current deployed artifact is `32723fef`, not necessarily the newest `main`. *(2026-12-17: this setting has not been re-read through the API since; check the Cloudflare Pages check on each merge commit before assuming either way.)*
 - **PR #18 merge commit lacks `[CF-Pages-Skip]`** (no automatic production build resulted; its Preview build was not inspected).
+- **PR #15 merge commit `d09e0d12` (2026-11-11) also lacks `[CF-Pages-Skip]`.** This was not recorded at the time (found by the 2026-12-17 review). Whether it produced a production build was not checked.
 - **PROD-REPUTATION-001 OPEN:** the MetaMask domain warning is unverified; do not bypass wallet protections.
 - **Availability and freshness:** RPC can fail; pinned snapshots have historical cutoffs; IPFS availability is separate from integrity.
 - **Hosted browser tests depend on origin latency.** The PoS Lab Pause test previously assumed local latency; fixed by waiting for the Pause button to be enabled. The portfolio-browser specs hard-code `http://127.0.0.1:4322`, so running them against production requires an origin-substituted copy; this was done for acceptance and is not a checked-in script.
@@ -157,3 +159,60 @@ The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac45
 - **Tabs opened on the old two-app site** may request `/owner/assets/*.js` after the deploy and receive `index.html`; a reload fixes it.
 - **Retired names remain in tooling:** `dev:portfolio`, `check-portfolio-build.ts`, `playwright.portfolio.config.ts`, `wrangler.portfolio.json` and `PORTFOLIO_LEGACY_PATH` keep their names (CI, Pages build config and docs reference them) but now build or check the unified website.
 - **Hosted runs of `website-public.e2e.ts` need an origin-substituted copy**, as for the lab suites (§7). `publication.browser.ts` and `verify:deeplinks-live` accept a hosted origin directly.
+
+## 9. Funded but unenrolled Phase 3 escrow locks funds (G2-H1)
+
+**Severity:** HIGH. **Found:** independent review 2026-12-17. **Status:** present in every deployed Phase 3 `MilestoneEscrow` (Registry `0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`). Contracts are **not** changed on `main`; the UI blocks the paths it controls. Line references are against `bc2735af`.
+
+### Where
+
+- `contracts/src/MilestoneEscrow.sol:208-225`: `contribute` does not check Coordinator enrollment.
+- `contracts/src/MilestoneEscrow.sol:227-243`: `activateProject` requires `isEnrolledEscrow(this)` when `enrollmentRegistry != 0` (escrows whose reviewer is the canonical Coordinator) and otherwise reverts `EnrollmentRequired`.
+- `contracts/src/MilestoneEscrow.sol:245-250`: `triggerFundingRefund` reverts `FundingGoalExceeded` once `totalContributed == fundingGoal`.
+- `contracts/src/MilestoneEscrow.sol:359`: `claimRefund` needs `Refundable`, which neither path above can reach.
+- `contracts/src/ReviewCoordinator.sol:214-229`: only the creator can call `registerProject`, and it reverts `UnsupportedProjectTerms` unless the escrow's review and retry periods equal `REVIEW_PERIOD`/`RETRY_PERIOD` (48 h each, lines 17-18). `ProjectRegistry.createProject` does not check this.
+
+### Scenario
+
+- **Case A, creator never enrolls:** the escrow reaches its funding goal and stays in `Funding`. No one except the creator can unlock it. A late `registerProject` (even after the funding deadline) followed by `activateProject` releases it, so the creator can hold contributor funds hostage.
+- **Case B, unsupported terms:** the project was created with a review or retry period other than 48 h while the Coordinator is its reviewer. `registerProject` always reverts, so once fully funded the funds are **locked permanently**.
+
+### Proof
+
+`contracts/test/KnownIssues.t.sol` (ported from the review PoC `ReviewPoC_Stuck.t.sol`):
+
+- `test_KnownIssue_H1_FundedUnenrolledLocksFunds` (case A, 365 days later: activate, refund and claim all fail).
+- `test_KnownIssue_H1_UnsupportedTermsLockFundsForever` (case B).
+- `test_KnownIssue_H1_CaseA_OnlyCreatorEnrollmentReleasesFunds` (the boundary of case A).
+
+These are **known-issue tests**: they assert the current, buggy behaviour. Invert them when v2 ships.
+
+### On-chain check (2026-12-17)
+
+Every escrow created by the two recorded Sepolia Registries was read through PublicNode and Tenderly at block `12354963` (same block hash on both; 244 fields per RPC, 0 mismatches). None is stuck or at risk:
+
+| Escrow | Registry | State | Funded / goal | Review / retry | Enrollment |
+|---|---|---|---|---|---|
+| `0xbAbc8076…ee43` | Phase 3 `0x2CFD…3547` | Completed | 1 / 1 mUSDC | 48 h / 48 h | enrolled |
+| `0xebc61474…5bD9` | Phase 3 `0x2CFD…3547` | Refundable | 1 / 1 raw unit | 48 h / 48 h | enrolled (1 raw unit unclaimed; `claimRefund` open) |
+| `0x07A301D4…FdaB` | Phase 2 `0xD41e…2c3e` | Funding, deadline passed | 0 / 1000 mUSDC | 48 h / 72 h | legacy reviewer, no enrollment |
+| `0x4358D56F…4F51` | Phase 2 `0xD41e…2c3e` | Completed | — | 48 h / 72 h | legacy reviewer, no enrollment |
+| `0xD586d3eE…933e` | Phase 2 `0xD41e…2c3e` | Funding, deadline passed | 0 | 48 h / 72 h | legacy reviewer, no enrollment |
+| `0x1bf4F397…8848` | Phase 2 `0xD41e…2c3e` | Funding, deadline passed | 0 | 48 h / 48 h | pre-HIGH1 Coordinator; escrow bytecode has no enrollment check |
+
+The full table and scripts are kept outside the repository with the review evidence.
+
+### UI mitigation (on `main`)
+
+- **Contribute:** `frontend/src/blockchain/contributionGuard.ts` (`readContributionGuard`) reads, at the page's snapshot block, the escrow's `enrollmentRegistry`, then the Coordinator's `isEnrolledEscrow`, `REVIEW_PERIOD` and `RETRY_PERIOD`. Approve and Contribute stay disabled, with a plain-language reason, unless the escrow is enrolled with matching terms. Escrows without the enrollment getter (Phase 1/2) are unaffected. The Full DApp gateway re-reads the guard before simulating or signing a contribution. Any read error **blocks** (fail-closed).
+- **Create:** Phase 3 mode already forces 48 h / 48 h and re-reads the Coordinator policy before signing (`SepoliaCreateProjectPage.tsx:156, 191-193, 200`). In non-Phase-3 mode, `readCreateTermsBlock` mirrors the escrow constructor: if the typed reviewer's `registry()` is this Registry, the periods must equal the Coordinator policy, or creation is refused.
+
+**Limit:** this only protects people using this UI. Anyone calling `contribute` or `createProject` directly (Etherscan, scripts, another front end) can still create case A or case B, and the public website is read-only, so it is not a transaction path anyway.
+
+### v2 fix direction (not implemented)
+
+Ship together with the M1 fix (§1) in **one** v2 redeploy:
+
+1. An activation deadline: when the escrow is fully funded but not activated by a fixed time after `fundingDeadline`, anyone can move it to `Refundable` (or `triggerFundingRefund` accepts that case), so contributors are never held by the creator.
+2. `ProjectRegistry.createProject` (or the escrow constructor) rejects review/retry periods that differ from the Coordinator policy when the reviewer is the Coordinator.
+3. Optionally, `contribute` requires enrollment when `enrollmentRegistry != 0`.
