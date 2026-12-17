@@ -99,7 +99,7 @@ Phạm vi: artifact `dist` (public + `/owner/`) tại `32723fef519099549e7e1230d
 | CredentialNFT read-only: hai RPC, finalized block, bytecode/immutable đối chiếu, metadata inline không fetch URL | `credentialPublication.test`, hosted credential run PASS |
 | Evidence viewer từ chối fetch tự động tới nguồn HTTPS tùy ý/nội bộ | `publication.browser` |
 | Không secret/private key trong source archive hoặc evidence | Quét archive trước khi đóng gói (xem handoff) |
-| Triển khai: production auto-deploy đọc được là tắt ở lần đọc cuối (2026-11-13), chưa đọc lại; project/domain/secrets không đổi | Cloudflare API 2026-11-13 13:26Z: `production_deployments_enabled: false` (lúc 2026-11-12 19:42Z là `true`; merge PR #15 ngày 2026-11-10 tự build production). Domain `trustlaunch.pages.dev`. Xem KNOWN_LIMITATIONS §7 |
+| Triển khai: từ 2026-12-17 Owner bật lại tự động deploy production cho `main`; merge vào `main` là deploy production, trừ khi tiêu đề merge commit bắt đầu bằng `[CF-Pages-Skip]`; không dùng deploy hook để phát hành; project/domain/secrets không đổi | Dòng thời gian: 2026-11-10 merge PR #15 (`d09e0d12`) tự build production; 2026-11-13 13:26Z Cloudflare API đọc `production_deployments_enabled: false` (lúc 2026-11-12 19:42Z là `true`); 2026-12-17 Owner bật lại trong dashboard. Domain `trustlaunch.pages.dev`. Xem KNOWN_LIMITATIONS §7 |
 
 Rủi ro/giới hạn còn lại: PROD-REPUTATION-001 OPEN (cảnh báo MetaMask chưa xác minh); contract chưa audit độc lập; M1 deadline spacing chỉ có UI guard; Phase 3 G1/G7 BLOCKED, Phase 4 PARTIAL; phụ thuộc RPC công cộng; PR #18 merge commit thiếu `[CF-Pages-Skip]`. Không phát hiện security blocker trong phạm vi publication read-only/Demo.
 

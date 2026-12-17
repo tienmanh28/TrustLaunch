@@ -38,7 +38,7 @@ The sections below record the previous (two-app) publication release and remain 
 | #18 | `32723fef519099549e7e1230de139e25c90aadab` | Hotfix: Pages `_redirects` now rewrite owner deep links to `/owner/ 200`. A rewrite to `/owner/index.html` made Pages answer `308 -> /owner/`, dropping the deep link. Adds `verify:deeplinks-live`. |
 | final | see handoff | PoS Lab browser test synchronisation fix and this documentation. No runtime change. |
 
-All four use merge commits (no squash/rebase). The production artifact is **not** deployed by Git pushes: Cloudflare automatic production deployment is disabled (`production_deployments_enabled: false`, verified through the Cloudflare API on 2026-11-13). Production is updated only by a manual `wrangler pages deploy`.
+All four use merge commits (no squash/rebase). At this release the production artifact was **not** deployed by Git pushes: Cloudflare automatic production deployment was disabled (`production_deployments_enabled: false`, verified through the Cloudflare API on 2026-11-13), and production was updated only by a manual `wrangler pages deploy`. *(2026-12-17: automatic production deployment re-enabled; see [Deploy and rollback](#deploy-and-rollback).)*
 
 ## Feature inventory
 
@@ -92,7 +92,7 @@ The deployed production artifact is built from `32723fef`. The final PR touches 
 ## Operational notes and deviations (recorded, not hidden)
 
 1. **PR #18 merge commit lacks `[CF-Pages-Skip]`.** Its title is `Merge pull request #18: fix(publication): owner deep links rewrite target`; the PR title/head carried the tag but the merge subject was set without it. Cloudflare automatic production deployment was disabled, so no automatic production build resulted; a Preview build on the merge commit was not checked. Final PR merge subject carries the tag.
-2. **Automatic production deployment is off** (`production_branch: main`, `production_deployments_enabled: false`, preview setting `custom`). Merging never publishes; a deploy is a deliberate manual step.
+2. **Automatic production deployment was off at this release** (`production_branch: main`, `production_deployments_enabled: false`, preview setting `custom`); merging did not publish. *Re-enabled by the Owner on 2026-12-17: a merge to `main` now publishes unless the merge-commit title starts with `[CF-Pages-Skip]`.*
 3. **PROD-REPUTATION-001 remains OPEN** (MetaMask domain warning unverified). The public site asks for no wallet; do not bypass wallet protections.
 
 ## Setup
@@ -112,7 +112,9 @@ See [README.md](./README.md#local-setup) for the full local setup.
 
 ## Deploy and rollback
 
-Deploy (manual, requires Cloudflare access; project/domain/secrets are not changed):
+**Since 2026-12-17 (current):** automatic production deployment for `main` is on again (timeline: 2026-11-10 PR #15's merge `d09e0d12` auto-deployed; 2026-11-13 the API read `production_deployments_enabled: false`; 2026-12-17 the Owner re-enabled it). A merge to `main` deploys production through the Cloudflare Pages Git integration. To merge without deploying, start the merge-commit title with `[CF-Pages-Skip]` (GitHub's default merge title does not carry the PR title's tag). Releases do not use deploy hooks. After each merge, confirm the "Cloudflare Pages" check-run on the merge commit and the live bundle on both `trustlaunch.pages.dev` and the deployment URL.
+
+Manual deploy (historical procedure used while automatic deployment was off; requires Cloudflare access; project/domain/secrets are not changed):
 
 ```bash
 cd frontend && bun run build:publication
