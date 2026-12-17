@@ -1,0 +1,45 @@
+'forge clean' running (wd: <scratch>/v1)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: <scratch>/v1)
+INFO:Detectors:
+Detector: incorrect-equality
+ProjectVestingVault.claim() (src/ProjectVestingVault.sol#90-106) uses a dangerous strict equality:
+	- amount == 0 (src/ProjectVestingVault.sol#93)
+ReviewCoordinator._post(bytes32,ReviewCoordinator.Snapshot,MilestoneEscrow,bool) (src/ReviewCoordinator.sol#505-521) uses a dangerous strict equality:
+	- valid = valid && m.state == MilestoneEscrow.MilestoneState.Rejected && m.rejectionCount == 1 && uint256(m.retryDeadline) == block.timestamp + RETRY_PERIOD && e.projectState() == MilestoneEscrow.ProjectState.Active (src/ReviewCoordinator.sol#513-515)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: reentrancy-no-eth
+Reentrancy in MilestoneEscrow.contribute(uint256) (src/MilestoneEscrow.sol#208-225):
+	External calls:
+	- fundingToken.safeTransferFrom(msg.sender,address(this),requestedAmount) (src/MilestoneEscrow.sol#215)
+	State variables written after the call(s):
+	- totalContributed += received (src/MilestoneEscrow.sol#223)
+	MilestoneEscrow.totalContributed (src/MilestoneEscrow.sol#75) can be used in cross function reentrancies:
+	- MilestoneEscrow._enterRefundable(MilestoneEscrow.RefundReason) (src/MilestoneEscrow.sol#396-402)
+	- MilestoneEscrow.activateProject() (src/MilestoneEscrow.sol#227-243)
+	- MilestoneEscrow.totalContributed (src/MilestoneEscrow.sol#75)
+	- MilestoneEscrow.triggerFundingRefund() (src/MilestoneEscrow.sol#245-250)
+Reentrancy in ReviewCoordinator.settleTimeout(bytes32) (src/ReviewCoordinator.sol#366-394):
+	External calls:
+	- e.processMilestoneTimeout(s.milestoneId) (src/ReviewCoordinator.sol#375)
+	State variables written after the call(s):
+	- _clear(p,id) (src/ReviewCoordinator.sol#381)
+		- p.openReview = 0 (src/ReviewCoordinator.sol#457)
+		- p.reserved -= REWARD_PER_REVIEW (src/ReviewCoordinator.sol#458)
+	ReviewCoordinator.projects (src/ReviewCoordinator.sol#74) can be used in cross function reentrancies:
+	- ReviewCoordinator.getProject(bytes32) (src/ReviewCoordinator.sol#188-190)
+	- p.available += REWARD_PER_REVIEW (src/ReviewCoordinator.sol#382)
+	ReviewCoordinator.projects (src/ReviewCoordinator.sol#74) can be used in cross function reentrancies:
+	- ReviewCoordinator.getProject(bytes32) (src/ReviewCoordinator.sol#188-190)
+	- r.state = ReviewState.TimedOut (src/ReviewCoordinator.sol#380)
+	ReviewCoordinator.reviews (src/ReviewCoordinator.sol#79) can be used in cross function reentrancies:
+	- ReviewCoordinator.getReview(bytes32) (src/ReviewCoordinator.sol#196-198)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+INFO:Detectors:
+Detector: uninitialized-local
+ReviewCoordinator._reconciled(bytes32,ReviewCoordinator.Snapshot,MilestoneEscrow).valid (src/ReviewCoordinator.sol#527) is a local variable never initialized
+MilestoneEscrow.constructor(IERC20,address,address,uint256,uint64,uint64,uint64,MilestoneEscrow.MilestoneInput[]).boundRegistry (src/MilestoneEscrow.sol#150) is a local variable never initialized
+MilestoneEscrow.constructor(IERC20,address,address,uint256,uint64,uint64,uint64,MilestoneEscrow.MilestoneInput[]).totalAllocation (src/MilestoneEscrow.sol#171) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+INFO:Slither:. analyzed (74 contracts with 59 detectors), 7 result(s) found

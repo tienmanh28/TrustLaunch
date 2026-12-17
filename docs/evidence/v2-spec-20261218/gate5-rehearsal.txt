@@ -1,0 +1,26 @@
+fork block 12357605 deployer nonce 16
+1   deploy ProjectRegistry     0x778e   gasUsed=23938701
+2   deploy ReviewCoordinator   0x778e   gasUsed=37489296
+3   deploy CredentialNFT       0x778e   gasUsed=11873355
+REG=0x5fb25d66298be8f610f0f00dc638c8357155bfeb COO=0xdaa6a38ec9aab0b87a4279ed7219d499405ed5af STK=0x14138189F5EaF01b2925b5e2F2b2Cc523e4c6F27 NFT=0xe659938bb50d8bd91d6309a92a0ba9c4ff62519c
+4   createProject              0x3Ca4   gasUsed=14848397
+PID=0x47c937b1e1efecdcd33b1cf182252328c1f5bb798ee6f697b551b59b23a0755f ESC=0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619
+5   creator approve Coordinator 0x3Ca4   gasUsed=128077
+6   registerProject            0x3Ca4   gasUsed=773672
+7   contributor faucet         0x778e   gasUsed=362069
+8   contributor approve escrow 0x778e   gasUsed=128077
+9   contribute                 0x778e   gasUsed=383050
+10  activateProject            0x778e   gasUsed=247579
+11  reviewer faucet            0x87Dd   gasUsed=166311
+12  reviewer approve staking   0x87Dd   gasUsed=128077
+13  stake                      0x87Dd   gasUsed=374288
+14  submitEvidence             0x3Ca4   gasUsed=272660
+15  proposeReview              0x3Ca4   gasUsed=1882050 estimate=1894175
+16  acceptReview               0x87Dd   gasUsed=1345533 estimate=1394224
+17  recordDecision(approve)    0x87Dd   gasUsed=374163 estimate=454425
+18  finalizeMilestone          0x778e   gasUsed=269241 estimate=269241
+projectState=3
+19  credential issue           0x778e   gasUsed=714495 estimate=714495
+20  creator withdrawReleasedFunds 0x3Ca4   gasUsed=149198 estimate=184622
+21  reviewer claimRewards      0x87Dd   gasUsed=72240 estimate=92491
+credential owner=0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce locked=true

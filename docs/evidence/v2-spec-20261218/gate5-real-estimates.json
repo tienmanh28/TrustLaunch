@@ -1,0 +1,69 @@
+{
+ "deployerNonce": 16,
+ "predicted": [
+  "0x5fb25d66298be8f610f0f00dc638c8357155bfeb",
+  "0xdaa6a38ec9aab0b87a4279ed7219d499405ed5af",
+  "0xe659938bb50d8bd91d6309a92a0ba9c4ff62519c"
+ ],
+ "staking": "0x14138189f5eaf01b2925b5e2f2b2cc523e4c6f27",
+ "rows": [
+  {
+   "tx": "deploy ProjectRegistry",
+   "publicnode": 24129858,
+   "tenderly": 24129858,
+   "override": false
+  },
+  {
+   "tx": "createProject",
+   "publicnode": 14966942,
+   "tenderly": 14966942,
+   "override": true
+  },
+  {
+   "tx": "creator approve (MockUSDC)",
+   "publicnode": 129168,
+   "tenderly": 129168,
+   "override": false
+  },
+  {
+   "tx": "reviewer faucet (MockUSDC)",
+   "publicnode": 168798,
+   "tenderly": 168798,
+   "override": false
+  },
+  {
+   "tx": "contributor faucet (MockUSDC)",
+   "publicnode": 366110,
+   "tenderly": 366110,
+   "override": false
+  },
+  {
+   "tx": "deploy ReviewCoordinator (deployer nonce 17, REG code)",
+   "publicnode": 37787997,
+   "tenderly": 37787997,
+   "override": true
+  },
+  {
+   "tx": "deploy CredentialNFT (deployer nonce 18, REG+COO code)",
+   "publicnode": 11968755,
+   "tenderly": 11968755,
+   "override": true
+  }
+ ],
+ "gas": [
+  {
+   "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+   "block": 12357627,
+   "baseFee": 37,
+   "gasPrice": 39,
+   "priority": 2
+  },
+  {
+   "rpc": "https://sepolia.gateway.tenderly.co",
+   "block": 12357628,
+   "baseFee": 35,
+   "gasPrice": 37,
+   "priority": 2
+  }
+ ]
+}

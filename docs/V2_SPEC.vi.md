@@ -1,0 +1,537 @@
+# TrustLaunch v2: đặc tả sửa G2-H1 và M1 (chỉ thiết kế)
+
+- Ngày: 2026-12-18. Nhánh: `docs/v2-spec-20261218`, tách từ `origin/main` `587c69da` (merge PR #24).
+- Trạng thái: **ĐẶC TẢ, CHƯA TRIỂN KHAI.** File này không sửa `contracts/src` hay `frontend/src` và không ký, deploy hay push gì. Đây không phải kết luận nghiệm thu: không có mục nào ở đây là PASS.
+- Phạm vi: sửa G2-H1 (`docs/KNOWN_LIMITATIONS.md` §9) và M1 (§1) với thay đổi contract nhỏ nhất, thêm kế hoạch triển khai lại miễn phí và lặp lại được. Không dùng proxy upgradeable và không thêm tính năng nào ngoài hai lỗi này.
+- Cách gọi trong tài liệu: **V2-A** là đặc tả này. **V2-B** là bước cài đặt contract, test và frontend. **V2-C** là bước triển khai lên Sepolia, cần Owner ký.
+- Bằng chứng đo trong lúc thiết kế nằm ở [`docs/evidence/v2-spec-20261218/`](./evidence/v2-spec-20261218/). Trong đó chỉ có địa chỉ, số liệu công khai và một prototype nháp. Đường dẫn máy cục bộ đã được thay bằng `<scratch>`.
+- Công cụ: forge 1.8.4, solc 0.8.30 (`prague`, optimizer 200 runs), Slither 0.11.6, Anvil 1.8.4.
+
+Các mục cần Owner quyết đều có nhãn **[OWNER QUYẾT]**. Mỗi mục đã có một lựa chọn tạm (chọn phương án an toàn hơn); xem bảng tổng hợp ở §8.
+
+---
+
+## 1. Gate 1: phụ thuộc giữa các contract đã deploy
+
+### 1.1 Ai tạo ai, ai giữ địa chỉ của ai
+
+```mermaid
+graph TD
+  U[MockUSDC<br/>Phase 1] -->|immutable fundingToken| R[ProjectRegistry]
+  R -->|"new MilestoneEscrow (factory)"| E[MilestoneEscrow ×N]
+  R -->|immutable registry| C[ReviewCoordinator]
+  C -->|"new ReviewerStaking (factory)"| S[ReviewerStaking]
+  C -->|immutable coordinator| N[CredentialNFT]
+  R -->|"immutable registry (đọc qua coordinator.registry())"| N
+  E -.->|immutable reviewer = Coordinator,<br/>enrollmentRegistry = Registry| C
+  P5[Phase 5: ProjectToken, VestingVault,<br/>Governor, Timelocked, Bootstrap, Config] -.-|không phụ thuộc| R
+```
+
+| Quan hệ | Loại | Vị trí |
+|---|---|---|
+| Registry giữ MockUSDC | `IERC20 public immutable fundingToken`, gán trong constructor | `contracts/src/ProjectRegistry.sol:33`, `:56-59` |
+| Registry tạo Escrow | `new MilestoneEscrow(...)` trong `createProject` | `ProjectRegistry.sol:81`, `:92-102` |
+| Registry lưu Escrow | storage mapping `projects` | `ProjectRegistry.sol:35` |
+| Escrow giữ token, creator, reviewer, enrollmentRegistry và các tham số | `immutable` | `contracts/src/MilestoneEscrow.sol:63-71` |
+| Escrow kiểm tra Coordinator khi được tạo | gọi `registry()` trên reviewer, so với `msg.sender` | `MilestoneEscrow.sol:148-165` |
+| Coordinator giữ Registry, token, Staking và policyHash | `immutable` | `contracts/src/ReviewCoordinator.sol:19-22` |
+| Coordinator tạo Staking | `new ReviewerStaking(token, address(this))` | `ReviewCoordinator.sol:164-170`, `:168` |
+| Staking giữ token và Coordinator | `immutable` | `contracts/src/ReviewerStaking.sol:20-21`, `:77` |
+| CredentialNFT giữ Coordinator và Registry | `immutable`, Registry đọc một lần từ `coordinator_.registry()` | `contracts/src/CredentialNFT.sol:29-31`, `:52-57` |
+
+Lưu ý ràng buộc theo vòng: Registry không biết Coordinator (Coordinator nhận Registry ở constructor). Vì thế mỗi Escrow chỉ biết Coordinator qua tham số `reviewer` truyền vào `createProject`.
+
+### 1.2 So bytecode v1 với v2 (đo thực tế)
+
+Cách so: build `main` (v1) và một bản nháp v2 (cherry-pick M1 cộng prototype H1 ở §2) bằng cùng compiler. So initcode, runtime, và runtime sau khi bỏ CBOR metadata. Bằng chứng: [`gate1-bytecode.txt`](./evidence/v2-spec-20261218/gate1-bytecode.txt).
+
+| Contract | Initcode giống | Runtime giống | Runtime giống khi bỏ metadata | Kết luận |
+|---|---|---|---|---|
+| MilestoneEscrow | không | không | không | code đổi |
+| ProjectRegistry | không | không | không | code đổi (vì nhúng initcode của Escrow) |
+| ReviewCoordinator | không | không | **có** | chỉ đổi metadata (import Escrow) |
+| CredentialNFT | không | không | **có** | chỉ đổi metadata |
+| ReviewerStaking | có | có | có | giữ nguyên |
+| MockUSDC | có | có | có | giữ nguyên |
+| Toàn bộ Phase 5 (6 contract) | có | có | có | giữ nguyên |
+
+### 1.3 Danh sách deploy lại và giữ nguyên
+
+**Phải deploy lại (V2-C):**
+1. `ProjectRegistry`: code đổi.
+2. `ReviewCoordinator`: giữ `registry` immutable nên phải trỏ sang Registry mới. Deploy lại Coordinator thì `ReviewerStaking` mới cũng được tạo theo. Bytecode Staking giống v1, nhưng nó là contract con bắt buộc, không ký riêng.
+3. `CredentialNFT`: giữ `coordinator` và `registry` immutable của v1, nên phải có bản mới cho v2.
+4. Mọi `MilestoneEscrow` mới: được tạo qua `createProject` trên Registry v2.
+
+**Giữ nguyên:**
+- `MockUSDC`: bytecode không đổi, Registry v2 nhận địa chỉ cũ qua constructor.
+- Phase 5 sandbox: không phụ thuộc Phase 3 hay Escrow.
+- Các contract v1 và Escrow v1 vẫn chạy. Chúng **không bị xoá được** (không có admin hay selfdestruct). Frontend sẽ gắn nhãn "superseded".
+
+### 1.4 Số dư Mock USDC còn dùng được không
+
+Có. Số dư nằm trong storage của MockUSDC, không nằm trong Registry. Registry v2 dùng đúng token đó.
+- Đọc trên cả publicnode và Tenderly ở block 12357595-12357597, hai nguồn khớp nhau ([`gate5-balances.txt`](./evidence/v2-spec-20261218/gate5-balances.txt)):
+  - creator `0x3Ca4…71Ce` có 1.837,999999 mUSDC;
+  - deployer `0x778e…F008` và reviewer `0x87Dd…A270` có 0.
+- `faucet()` cho 1.000 mUSDC mỗi lần, cách nhau tối thiểu 1 ngày, tổng tối đa 10.000 mUSDC mỗi địa chỉ (`contracts/src/mocks/MockUSDC.sol:61`).
+  - Deployer chưa dùng faucet.
+  - Reviewer đã nhận 1.000 mUSDC; lần gần nhất là `lastFaucetAt` 1790281716, nên đã qua cooldown.
+- Hai luồng giữ nguyên ở v1 và không được chuyển sang v2:
+  - mUSDC đang nằm trong Escrow v1;
+  - stake trong ReviewerStaking v1. Ở ba ví trên, principal, locked, pendingWithdrawal và rewardCredit đều bằng 0.
+- Ai còn tiền ở v1 thì rút theo luồng v1.
+
+---
+
+## 2. Gate 2: thiết kế sửa contract
+
+Toàn bộ thay đổi mã nguồn nằm trong **một file**, `MilestoneEscrow.sol`. Prototype nháp có +57/−13 dòng, đã gồm M1: [`escrow-v2-prototype.diff`](./evidence/v2-spec-20261218/escrow-v2-prototype.diff). Registry, Coordinator, Staking và CredentialNFT không sửa mã nguồn; chúng chỉ đổi bytecode vì metadata và initcode nhúng (§1.2).
+
+### 2.1 G2-H1: hạn kích hoạt
+
+Nhắc lại lỗi (KNOWN_LIMITATIONS §9). Escrow Phase 3 có thể đã đủ vốn mà không bao giờ `Active` được:
+- **Trường hợp A:** contributor góp trước khi creator enroll ở Coordinator, rồi creator không bao giờ enroll.
+- **Trường hợp B:** chu kỳ review hoặc retry khác 48h, nên `registerProject` revert `UnsupportedProjectTerms`.
+
+Khi đủ vốn, `triggerFundingRefund` revert `FundingGoalExceeded`, nên tiền bị khoá vĩnh viễn.
+
+Thiết kế có ba lớp.
+
+**(a) Chặn nguồn gốc trường hợp A: chỉ cho góp sau khi đã enroll.** Trong `contribute`, khi `enrollmentRegistry != address(0)`, gọi `_requireEnrolled()` (cùng logic try/catch fail-closed mà `activateProject` đang dùng). Escrow dùng reviewer cũ, với `enrollmentRegistry == 0`, không đổi hành vi. **[OWNER QUYẾT] Q1**, tạm chọn: có (an toàn hơn).
+
+**(b) Chặn nguồn gốc trường hợp B: kiểm tra điều kiện ngay khi tạo Escrow.**
+- Trong nhánh Coordinator của constructor Escrow, đọc `REVIEW_PERIOD()` và `RETRY_PERIOD()` của Coordinator qua try/catch lồng nhau.
+- Nếu khác `reviewPeriod_`/`retryPeriod_`, hoặc Coordinator không có hai hàm này, revert `UnsupportedCoordinatorTerms()`.
+
+**(c) Lối thoát chung (defense in depth): `activationDeadline`.**
+
+```
+ACTIVATION_WINDOW   = 7 days                                    (hằng số)   [OWNER QUYẾT] Q3
+activationDeadline  = fundingDeadline + ACTIVATION_WINDOW       (immutable, tính trong constructor)
+
+activateProject():       cho phép khi   state == Funding ∧ totalContributed == fundingGoal ∧ enrolled ∧ now ≤ activationDeadline
+triggerFundingRefund():  now ≤ fundingDeadline                               → revert DeadlineNotReached      (như v1)
+                         totalContributed <  goal                            → Refundable(FundingFailed)      (như v1)
+                         totalContributed == goal ∧ now ≤ activationDeadline → revert ActivationWindowOpen
+                         totalContributed == goal ∧ now >  activationDeadline → Refundable(ActivationDeadlineMissed)
+```
+
+- **Ai được gọi refund:** bất kỳ ai, như v1. `triggerFundingRefund` vẫn permissionless và giữ nguyên tên hàm, nên ABI và UI không đổi tên. Sau đó từng contributor tự rút phần của mình bằng luồng refund hiện có.
+- **Chuyển trạng thái:** `Funding → Refundable` qua `_enterRefundable(reason)` có sẵn (`MilestoneEscrow.sol:396-402`). Không thêm trạng thái mới, chỉ thêm giá trị enum `RefundReason.ActivationDeadlineMissed` vào cuối enum, nên các giá trị cũ giữ nguyên.
+- **Event:** dùng lại event `ProjectMadeRefundable` hiện có với reason mới. Không thêm event mới; indexer chỉ cần ánh xạ thêm một giá trị enum.
+- **Hai cửa sổ không chồng nhau:** kích hoạt chỉ khi `now ≤ ad`, refund khi đủ vốn chỉ khi `now > ad`. Ở mọi thời điểm có đúng một lối đi.
+- **Stake của reviewer:** không bị ảnh hưởng.
+  - Stake chỉ bị khoá ở `acceptReview` (`ReviewCoordinator.sol:335`), mà bước đó cần Escrow `Active`.
+  - Khi Escrow còn `Funding` thì không có stake nào bị khoá, nên không cần xử lý.
+- **Ngân sách review của creator** (khoản đã kéo vào Coordinator lúc `registerProject`) được lấy lại bằng `closeProjectBudget` (`ReviewCoordinator.sol:405`), vì hàm này chấp nhận Escrow `Refundable`, rồi `claimProjectRefund` (`:422`). Test prototype đã chạy qua luồng này: hoàn đủ 20 mUSDC.
+- **Ràng buộc mới cho mốc 0:** `submissionDeadline[0] > activationDeadline`, vì `previousDeadline` khởi tạo bằng `activationDeadline`.
+  - Nếu không có ràng buộc này, một Escrow kích hoạt ở giây cuối có thể có mốc 0 đã quá hạn.
+  - Ràng buộc này cũng xử lý luôn G2-L1. **[OWNER QUYẾT] Q2**, tạm chọn: có.
+- **Tràn số:** `fundingDeadline + 7 days` tính bằng `uint64` có kiểm tra (Solidity 0.8). Nếu tràn thì constructor revert (fail-closed).
+
+Khi đã có (a) và (b), không ai góp được vào Escrow chưa enroll, và Escrow đã enroll thì ai cũng kích hoạt được (`activateProject` permissionless). Vậy (c) để làm gì? Đó là lối thoát có thời hạn cho mọi lý do khiến việc kích hoạt thất bại mà ta chưa lường trước, ví dụ Coordinator trả lời sai. Có (c) thì bất biến I1 (§2.4) đúng mà không phụ thuộc vào (a) hay (b).
+
+### 2.2 Đặt kiểm tra điều kiện (terms) ở đâu: trong constructor Escrow, không ở Registry
+
+| Tiêu chí | Constructor Escrow (chọn) | ProjectRegistry |
+|---|---|---|
+| Biết Coordinator? | Có, vì `reviewer_` là Coordinator và nhánh này đã gọi `registry()` (`MilestoneEscrow.sol:148-165`) | Không. Registry không giữ địa chỉ Coordinator, và thêm vào sẽ tạo phụ thuộc vòng khi khởi tạo (Coordinator cần Registry trước) |
+| Đổi mã nguồn | Chỉ Escrow, vốn đã phải đổi | Thêm cả Registry |
+| Phủ mọi factory | Có, mọi nơi gọi `new MilestoneEscrow` | Chỉ phủ Registry |
+| Lỗi có kiểu | `UnsupportedCoordinatorTerms()`; thiếu API cũng trả lỗi có kiểu (đã sửa trong prototype) | — |
+
+### 2.3 M1: khoảng cách giữa các deadline
+
+- Nguồn: nhánh `v2/m1-deadline-regression`, gồm `022e8d20` (test hồi quy, ban đầu thất bại) và `10b68a2c` (sửa trong `MilestoneEscrow.sol`, +9 dòng). Nhánh này tách từ `8a7055cc`.
+- Công thức (đã kiểm lại): với `i ≥ 1`, `D[i] ≥ D[i-1] + 2·reviewPeriod + retryPeriod + 1`. Nếu vi phạm thì revert `DeadlineSpacingTooShort(index, required, actual)`.
+  - Đường hợp lệ muộn nhất là: nộp ở `D[i-1]`, reviewer hết hạn sau `R`, retry kéo dài `Y`, rồi review lần hai thêm `R`.
+  - `+1` vì kiểm tra timeout dùng so sánh nghiêm ngặt.
+- Với 48h/48h, khoảng cách tối thiểu là 144h + 1 giây.
+- Cách đưa vào V2-B: cherry-pick không tự commit (`git cherry-pick -n 022e8d20 10b68a2c`) rồi commit lại với message mới.
+  - Đã thử: áp dụng sạch lên `587c69da`.
+  - Lý do không cherry-pick thẳng: message gốc của `10b68a2c` có chuỗi skip của Cloudflare. Quy định cấm ghi chuỗi đó vào commit message, và trên `main` nó sẽ chặn build ngoài ý muốn.
+- Ghép với H1: điều kiện `i ≥ 1` ở trên là của M1. Mốc 0 dùng ràng buộc `> activationDeadline` ở §2.1.
+
+### 2.4 Bất biến (V2-B viết thành invariant/fuzz test của Foundry)
+
+| # | Bất biến | Cách kiểm |
+|---|---|---|
+| I1 | Escrow đủ vốn thì sau thời gian hữu hạn luôn có đường cho tiền ra: từ `activationDeadline + 1`, bất kỳ ai cũng đưa Escrow `Funding` sang `Refundable` được. Khi đã `Active`, có đường timeout và refund (v1) hoặc đường `Completed`. | Handler gồm contribute, activate, refund và warp. Ở `t > ad`, nếu còn `Funding` thì `triggerFundingRefund` phải thành công. |
+| I2 | Không ai rút quá phần đã góp: tiền refund của mỗi contributor ≤ số đã góp. | Ghi lại số góp và số rút theo từng actor. |
+| I3 | Bảo toàn: `totalCreatorWithdrawn + totalRefunded ≤ totalContributed`, và số dư token của Escrow ≥ phần còn nợ (creator được rút cộng quỹ refund còn lại). | Invariant trên state của Escrow và `balanceOf`. |
+| I4 | Hai cửa sổ không chồng nhau: không có `t` nào mà cả `activateProject` và refund khi đủ vốn cùng thành công. | Fuzz `t` quanh `ad` (`ad-1`, `ad`, `ad+1`). |
+| I5 | M1 không tái diễn: nếu creator nộp đúng hạn thì với mọi thời điểm hợp lệ của reviewer, mốc `i` kết thúc trước hoặc đúng `D[i+1]`. | Fuzz R, Y và dãy D mà constructor chấp nhận; mô phỏng đường muộn nhất. |
+
+### 2.5 Các kịch bản tấn công và kết luận
+
+| Kịch bản | v1 | v2 (theo thiết kế, bằng chứng từ prototype) |
+|---|---|---|
+| Creator không bao giờ kích hoạt hoặc enroll | Trường hợp A khoá tiền vĩnh viễn | Không góp được trước khi enroll (Q1). Nếu đã enroll thì ai cũng kích hoạt được. Bất kỳ lý do nào khiến việc kích hoạt thất bại đều có lối ra từ `ad+1` (`test_Regression_H1_FundedNotActivatedRefundableAfterActivationDeadline`). |
+| Contributor refund sớm | Revert trước `fundingDeadline` | Revert `DeadlineNotReached` trước FD. Nếu đủ vốn thì revert `ActivationWindowOpen` tới hết `ad`. Không có đường rút riêng khi còn `Funding`. |
+| Front-run ở deadline | — | Hai cửa sổ không chồng nhau (I4). Ở `ad` chỉ kích hoạt được, ở `ad+1` chỉ refund được. Ai gửi trước thì không quan trọng, vì giao dịch còn lại revert và trạng thái vẫn nhất quán. Validator chỉ dịch được timestamp trong phạm vi slot 12 giây, nên chỉ đổi được ai thắng đúng tại biên, không rút được tiền sai. |
+| Creator kích hoạt ở giây cuối | — | Hợp lệ tại `now == ad` (`test_Regression_H1_ActivationAtLastSecond`). Mốc 0 > `ad` (Q2) nên milestone luôn có thời hạn trong tương lai. Nếu creator đặt D0 quá sát thì người chịu rủi ro là chính creator (timeout dẫn tới refund cho contributor), không phải contributor. |
+| Reviewer bỏ dở | Có đường timeout, nhưng M1 có thể làm mốc sau hết hạn trước | Khi còn `Funding` thì không có reviewer nào tham gia. Khi `Active`, đường timeout và retry của v1 giữ nguyên, và M1 bảo đảm đủ thời gian (I5). Stake chỉ khoá sau `acceptReview`. |
+| Đăng ký Escrow với điều kiện mà Coordinator từ chối | Trường hợp B: tạo được, góp được, rồi khoá | Revert ngay ở `createProject` (`test_Regression_H1_UnsupportedTermsRejectedAtCreation`). |
+
+Đây là kết luận từ phân tích thiết kế và từ test chạy trên prototype nháp (§2.6). Nó **không** phải nghiệm thu và **không** phải audit.
+
+### 2.6 Bốn test known-issue thành test hồi quy
+
+`contracts/test/KnownIssues.t.sol` hiện kiểm hành vi lỗi: 4/4 qua trên `main` (forge 1.8.4).
+- Trên `main` của v2, file này được thay bằng bản hồi quy, kiểm hành vi đúng.
+- Bản kiểm hành vi lỗi chỉ còn chạy ở worktree của tag v1 (§3).
+- Prototype: [`KnownIssues.v2-regression.t.sol.txt`](./evidence/v2-spec-20261218/KnownIssues.v2-regression.t.sol.txt).
+
+| Test v1 (kiểm lỗi) | Test v2 (hồi quy) |
+|---|---|
+| H1 góp trước khi enroll | `test_Regression_H1_ContributeBeforeEnrollmentReverts` |
+| H1 điều kiện không hợp lệ (72h) | `test_Regression_H1_UnsupportedTermsRejectedAtCreation` |
+| H1 đủ vốn nhưng không refund được | `test_Regression_H1_FundedNotActivatedRefundableAfterActivationDeadline` (biên `ad`/`ad+1`, event, Alice nhận đủ 100 mUSDC, creator lấy lại 20 mUSDC ngân sách) |
+| M1 deadline sát nhau | `test_Regression_M1_TightDeadlinesRejectedAtConstruction` |
+| (mới) | `test_Regression_H1_ActivationAtLastSecond`, `test_Regression_H1_UnderfundedRefundUnchanged`, `test_Regression_H1_FirstDeadlineMustFollowActivationDeadline` |
+
+Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
+- 7 test hồi quy cộng 4 test khoảng cách của nhánh M1: 11/11 qua.
+- Toàn bộ suite: 332 qua, 8 thất bại ([tóm tắt](./evidence/v2-spec-20261218/gate2-prototype-fulltest-summary.txt)).
+  - 8 thất bại tương ứng 5 test riêng biệt. 3 test bị đếm hai lần vì `D2MWaitingWindowTest` kế thừa `ReviewCoordinatorTest`.
+  - Cả 5 test cố ý dựa vào hành vi cũ (góp trước enroll, chu kỳ 72h, Coordinator cũ không có `REVIEW_PERIOD`). V2-B viết lại chúng:
+    - `testAtomicRegistrationFailureAndActivationRequiresEnrollment`
+    - `testRawActivationCannotBorrowAnotherEscrowsAcknowledgement`
+    - `testUnsupportedPeriodsCannotEnroll`
+    - `D2OfflinePreparation.testD2CreationAndHigh1Guards`
+    - `ProjectRegistry.testOldCoordinatorWithoutProofFailsClosed`: bản tóm tắt ghi revert không kiểu vì lượt chạy đó trước khi thêm `_termsMatch`; prototype hiện revert `UnsupportedCoordinatorTerms()`.
+- Cả 4 invariant suite hiện có đều qua.
+
+### 2.7 Ước lượng cho V2-B
+
+- **Contract:** 1 file, khoảng +57/−13 dòng (`MilestoneEscrow.sol`). Runtime trên prototype: Escrow 8.603 B, Registry 15.350 B, Coordinator 17.875 B, CredentialNFT 7.389 B, đều dưới 24.576 B.
+- **Test:** khoảng 22 test (7 hồi quy, 4 khoảng cách, 5 viết lại, 1 invariant suite mới cho I1-I4, 2 fuzz cho I4 và I5), khoảng 450-600 dòng test.
+- **Frontend:** khoảng 10 file (§4).
+- **Phân tích tĩnh:**
+  - Slither: chạy cùng lệnh trên v1 và v2: `slither . --filter-paths "lib/|test/|script/" --exclude-informational --exclude-optimization --exclude-low`.
+    - Tiêu chí: không có phát hiện mới mức ≥ Medium.
+    - Đo trên prototype: v1 có 7, v2 có 7, nội dung giống nhau ([v1](./evidence/v2-spec-20261218/gate2-slither-v1.txt), [prototype](./evidence/v2-spec-20261218/gate2-slither-prototype.txt)).
+    - `reentrancy-no-eth` ở `contribute` là cảnh báo đã có từ trước và được `nonReentrant` chặn.
+  - Aderyn: chưa cài trên máy. **[OWNER QUYẾT] Q8**, tạm chọn: cài một phiên bản ghim, chạy một lần trong V2-B, lưu kết quả vào evidence, không làm cổng CI.
+
+---
+
+## 3. Gate 3: giữ v1 và v2 cùng kiểm chứng được
+
+### 3.1 Tag trước khi sửa src
+
+- Tag `v1.0.0` hiện có (`4f451b64`, 2026-11-05, PR #5) có trước Phase 5 và 6, nên **không** tái tạo được CredentialNFT v1 hay bộ Phase 5.
+- Cần tag mới trên commit `main` cuối cùng trước commit sửa `contracts/src` đầu tiên của V2-B. Commit đó hiện là `587c69da`; nếu đặc tả này được merge thì là commit merge của nó, vì chỉ đổi docs, không đổi bytecode.
+- Tên: **[OWNER QUYẾT] Q4**, tạm chọn `v1-final`.
+- Push tag cần Owner cho phép riêng.
+
+### 3.2 Script verify và tài liệu
+
+- `frontend/scripts/verify-credential-publication.ts`:
+  - Hiện ghim địa chỉ CredentialNFT v1 `0xF4AC…c9a5` và đọc `contracts/out` của `main`. Sau khi sửa src, `main` không tái tạo được v1 nữa.
+  - V2-B tách thành script `verify-deployment.ts --manifest <file>` đọc manifest theo chain id (§5.5).
+  - v1 chạy từ worktree của tag `v1-final`: `git worktree add ../v1-final v1-final`, rồi build như KNOWN_LIMITATIONS §6. Phase 3 build không remapping; CredentialNFT build mặc định.
+  - v2 chạy từ `main`.
+- `frontend/src/preflight/credentialDeploy.test.ts` (`:115` ghim initcode keccak `0x37dade22…`) **sẽ thất bại trên `main`** ngay khi sửa src. V2-B chuyển việc ghim v1 sang lệnh verify theo tag, và chỉ ghim lại hash v2 sau khi V2-C deploy xong.
+- Tài liệu: README, `EVIDENCE_INDEX.md` và KNOWN_LIMITATIONS trỏ v1 tới tag `v1-final` và v2 tới `main`.
+
+### 3.3 Verify trên Etherscan và Sourcify
+
+- Hiện trạng (đọc API Sourcify v2 ngày 2026-12-18): 7 contract v1 đều chưa verify. Danh sách: MockUSDC, Registry, Coordinator, Staking, CredentialNFT, ProjectToken, TimelockedGovernor.
+- Không kiểm được Etherscan vì API trả 429 (vượt giới hạn mỗi giờ). V2-C cần kiểm lại.
+- **Sourcify:** không cần key: `forge verify-contract --verifier sourcify`. Ưu tiên chạy trước.
+- **Etherscan:** cần API key miễn phí do Owner tự tạo.
+  - Key chỉ nằm trong biến môi trường của phiên shell (`ETHERSCAN_API_KEY`), không ghi vào repo hay `.env` được commit.
+  - Gửi verify là hành động ra ngoài, cần Owner cho phép.
+- **Những gì phải khớp:**
+  - solc `0.8.30` chính xác, `evm_version = prague`, optimizer bật 200 runs, không dùng via-IR;
+  - remappings và đường dẫn nguồn, vì metadata có chứa chúng: Phase 3 v1 không remapping; CredentialNFT v1, Phase 5 và toàn bộ v2 dùng remapping mặc định;
+  - constructor args ABI-encoded;
+  - CBOR metadata hash. Muốn "full/exact match" thì metadata phải giống hệt; nếu chỉ khớp phần code thì Sourcify ghi là partial match.
+- Escrow do Registry tạo có immutable riêng. Etherscan thường tự nhận "similar match" sau khi verify một Escrow, nhưng đây là kỳ vọng, chưa kiểm.
+
+---
+
+## 4. Gate 4: frontend v2
+
+### 4.1 Khối escrow đọc được khi không có ví
+
+**Phát hiện:** trên website công khai, khối escrow không hiện gì cho tới khi người xem bấm Kết nối ví.
+- `SepoliaEscrowPage.tsx:191` gọi `gateway.authorizedAccount()` trước `gateway.read()` (`:194`).
+- Ở chế độ owner, `selectWalletProvider` (`walletProvider.ts:100-102`) gọi `requireOwnerWalletReadConsent` (`ownerWalletPolicy.ts:7-9`). Hàm này ném một lỗi thường, không phải `WalletUnavailableError`.
+- `authorizedAccount` (`gateway.ts:97-106`) chỉ nuốt `WalletUnavailableError`, nên lỗi bị ném tiếp và phần đọc bị bỏ.
+
+**Thiết kế:**
+- Ở chế độ owner, khi chưa có consent, gọi `gateway.read(undefined)` qua public RPC.
+  - `read(account?)` đã hỗ trợ không có account (`gateway.ts:138-215`).
+  - Bỏ qua bước so ví trước và sau khi đọc.
+- Hành động vẫn cần ví. Trên website công khai mọi giao dịch đã bị `isOwnerReview()` tắt; Full DApp giữ nguyên luồng ví.
+
+**Đánh giá lại `ownerWalletPolicy.ts:8`: giữ nguyên.** Quy tắc "không khám phá ví khi chưa bấm" là đúng và đang được `browser/website-public.e2e.ts` kiểm. Chỗ cần sửa là nơi gọi: đọc không qua ví. Thêm một test e2e: route escrow hiện dữ liệu mà không có yêu cầu ví nào.
+
+### 4.2 Số RPC cho khối chỉ đọc
+
+- Đọc một snapshot ghim theo block qua Multicall3 `0xca11…ca11`. Pool transport gồm PublicNode, Tenderly và dRPC (`rpcTransport.ts:160`). Batch dùng `rpcBatch.ts`: tối đa 8 lời gọi, chờ 8 ms.
+- Ước lượng khoảng 5-6 POST cho một snapshot:
+  1. `eth_chainId`;
+  2. `eth_blockNumber`;
+  3. một batch gồm `getBlock`, 2 lần `getCode` và multicall 16 view;
+  4. multicall danh sách milestone;
+  5. 1-2 multicall cho guard.
+- Không tính `eth_getLogs` cho lịch sử. Trang project (PR #24) đo được 7 POST.
+- v2 thêm `activationDeadline` vào cùng multicall nên không tốn thêm POST.
+
+### 4.3 Hiển thị v1 và v2
+
+- Manifest có trường `release: "v1" | "v2"` và `status: "superseded" | "current"`. Với v1 thêm `supersededBy` và `knownIssues: ["G2-H1", "M1"]`, kèm liên kết tới KNOWN_LIMITATIONS §1 và §9.
+- Escrow, project và credential của v1 vẫn đọc được, có huy hiệu "v1, đã được thay thế (H1/M1)". v2 là mặc định.
+- `contributionGuard.ts` (guard UI cho H1, fail-closed) giữ nguyên cho Escrow v1. Với v2, contract đã tự chặn.
+- Hiển thị `activationDeadline` và hai cửa sổ "có thể kích hoạt tới …" / "có thể refund từ …".
+
+### 4.4 Địa chỉ lấy từ manifest theo chain id
+
+- Hiện tại `config.ts:1-3` import cố định `phase3Deployment.json`, `deployments/sepolia/registry-manifest.json` và `deployments/sepolia/manifest.json`.
+- V2-B thêm `contracts/deployments/<chainId>/v2.json`. **[OWNER QUYẾT] Q6** về bố cục, tạm chọn: giữ `sepolia/` cho v1, thêm thư mục theo chain id cho v2.
+- Một loader `deployments.ts` chọn manifest theo `chainId` và kiểm schema. Bản build công khai chỉ nhúng manifest của các chain được phép, để `check:public-runtime` vẫn chặn RPC Anvil.
+
+---
+
+## 5. Gate 5: kế hoạch triển khai miễn phí, lặp lại được
+
+### 5.1 Thứ tự deploy
+
+0. **Preflight** (chỉ đọc, 2 RPC):
+   - chainId 11155111;
+   - nonce deployer đúng giá trị đã duyệt (hiện là 16);
+   - số dư đủ;
+   - code hash của MockUSDC khớp manifest;
+   - keccak initcode khớp artifact build từ commit đã ghim.
+1. `ProjectRegistry(MockUSDC)`, deployer, nonce N.
+2. `ReviewCoordinator(REG)`, deployer, nonce N+1. Contract này tự tạo `ReviewerStaking` (CREATE từ Coordinator, nonce 1).
+3. `CredentialNFT(COO)`, deployer, nonce N+2. Constructor đòi Coordinator và `coordinator.registry()` đã có code.
+4. Ghi manifest **từ receipt** (`contractAddress`), không dùng địa chỉ dự đoán. Sau đó kiểm 7 liên kết trên 2 RPC:
+   - `COO.registry()==REG`
+   - `COO.token()==USDC`
+   - `STK.coordinator()==COO`
+   - `STK.token()==USDC`
+   - `NFT.coordinator()==COO`
+   - `NFT.registry()==REG`
+   - `REG.fundingToken()==USDC`
+5. Demo (§5.4).
+
+### 5.2 Gas: eth_estimateGas trên Sepolia thật, qua cả publicnode và Tenderly
+
+Ba cách lấy số liệu:
+- Đo trực tiếp nếu không phụ thuộc gì.
+- Nếu tx phụ thuộc contract chưa có, dùng **state override**:
+  - đặt runtime code vào địa chỉ CREATE dự đoán (deployer nonce 16 và 17, Staking là Coordinator nonce 1);
+  - với deploy thì override thêm nonce của deployer, để tránh `contract address collision`.
+- Các tx còn lại lấy `gasUsed` khi diễn tập trên fork, nhân 1,01. Tỉ lệ giữa ước lượng thật và fork đo được là khoảng 1,008.
+
+Hai RPC cho kết quả giống hệt nhau ở mọi tx ([`gate5-real-estimates.json`](./evidence/v2-spec-20261218/gate5-real-estimates.json)).
+
+| # | Tx | Ký | Gas | Nguồn |
+|---|---|---|---|---|
+| 1 | deploy ProjectRegistry | deployer | 24.129.858 | thật |
+| 2 | deploy ReviewCoordinator | deployer | 37.787.997 | thật + override |
+| 3 | deploy CredentialNFT | deployer | 11.968.755 | thật + override (khớp đúng số của Phase 6) |
+| 4 | createProject | creator | 14.966.942 | thật + override |
+| 5 | approve Coordinator | creator | 129.168 | thật |
+| 6 | registerProject | creator | 781.409 | fork × 1,01 |
+| 7 | faucet | contributor (deployer) | 366.110 | thật |
+| 8 | approve escrow | contributor | 129.168 | thật (approve) |
+| 9 | contribute | contributor | 386.880 | fork × 1,01 |
+| 10 | activateProject | contributor | 250.055 | fork × 1,01 |
+| 11 | faucet | reviewer | 168.798 | thật |
+| 12 | approve staking | reviewer | 129.168 | thật (approve) |
+| 13 | stake (100 mUSDC) | reviewer | 378.031 | fork × 1,01 |
+| 14 | submitEvidence | creator | 275.387 | fork × 1,01 |
+| 15 | proposeReview | creator | 1.913.117 | ước lượng trên fork × 1,01 |
+| 16 | acceptReview | reviewer | 1.408.166 | ước lượng trên fork × 1,01 |
+| 17 | recordDecision (approve) | reviewer | 458.969 | ước lượng trên fork × 1,01 |
+| 18 | finalizeMilestone | deployer | 271.933 | fork × 1,01 |
+| 19 | CredentialNFT.issue | deployer | 721.640 | fork × 1,01 |
+| (20) | withdrawReleasedFunds, tuỳ chọn | creator | 184.622 | ước lượng trên fork |
+| (21) | claimRewards, tuỳ chọn | reviewer | 92.491 | ước lượng trên fork |
+
+Tổng 19 tx bắt buộc là **96.621.551 gas**.
+
+Lưu ý: chi phí gas trên Sepolia hiện cao bất thường so với mainnet; một `approve` tốn khoảng 128k. Anvil 1.8.4 fork từ Sepolia tái hiện được mức này: CredentialNFT đo 11,87M trên fork và 11,97M trên mạng thật.
+- Hai giao dịch deploy vượt 2^24 = 16.777.216 gas.
+- Đã kiểm trên chain: trong 151 block gần nhất có 452 tx mined với gas limit trên 2^24, cao nhất 75.010.000.
+- Tx `0x07438ddc…7c9d` dùng 56.083.240 gas với status 1, xác nhận trên cả hai RPC. Như vậy hiện **không** có giới hạn gas mỗi tx ở mức 2^24.
+- Block gas limit là 199.804.499. Xem rủi ro R2 ở §9.
+
+### 5.3 Quy ra ETH, hệ số an toàn 3×, so với số dư
+
+- Giá đo ngày 2026-12-18 trên cả hai RPC ([`gate5-feehistory.txt`](./evidence/v2-spec-20261218/gate5-feehistory.txt)):
+  - base fee của 1024 block gần nhất: thấp nhất 22 wei, trung vị 27 wei, cao nhất 58 wei;
+  - tip p90: trung vị khoảng 1 gwei, cao nhất 2,5 gwei.
+- Lập ngân sách ở ba mức: giá quan sát được, khoảng 1 gwei (mức tip MetaMask thường đề xuất), và **3 gwei** (stress).
+- Chi tiết ở [`gate5-cost-table.txt`](./evidence/v2-spec-20261218/gate5-cost-table.txt).
+
+| Ví | Số dư hiện tại (2 RPC khớp) | Gas (gồm tx tuỳ chọn) | Chi phí ở 3 gwei | **× 3** | Đủ? |
+|---|---|---|---|---|---|
+| deployer kiêm contributor `0x778e…F008` | 0,812161541 ETH | 76.012.396 | 0,228038 ETH | **0,684112 ETH** | Đủ, dư khoảng 0,128 |
+| creator `0x3Ca4…71Ce` | 0,814355753 ETH | 18.250.645 | 0,054752 ETH | **0,164256 ETH** | Đủ |
+| reviewer `0x87Dd…A270` | 1,051622162 ETH | 2.635.623 | 0,007907 ETH | **0,023721 ETH** | Đủ |
+
+Kết luận: **không cần faucet ETH** ở mọi mức tới 3 gwei × 3. Ở giá quan sát được (khoảng 39 wei), toàn bộ demo tốn chưa tới 0,00001 ETH. Nếu lúc ký giá vượt khoảng 3,5 gwei thì phần dư của deployer không còn đủ cho hệ số 3×, và trang ký sẽ dừng (§5.5).
+
+mUSDC cần cho demo, tất cả lấy được bằng faucet hoặc số dư hiện có:
+- contributor góp 10 mUSDC, lấy từ faucet 1.000 mUSDC;
+- reviewer stake 100 mUSDC, lấy từ faucet;
+- creator nạp ngân sách review 20 mUSDC (2 × 1 milestone × 10), lấy từ số dư 1.838 mUSDC.
+
+### 5.4 Demo tối thiểu: 1 project tới `Completed` và mint CredentialNFT
+
+Tham số:
+- GOAL 10 mUSDC, 1 milestone;
+- `fundingDeadline` = now + 3 ngày;
+- `D0` = FD + 8 ngày (> `activationDeadline` = FD + 7 ngày);
+- chu kỳ review và retry 48h.
+
+`activateProject` không phải chờ FD: chỉ cần đủ vốn và đã enroll. Diễn tập không cần tua thời gian, nên **cả demo có thể làm xong trong một phiên**.
+
+Thứ tự ký là cột # ở §5.2. Có một ràng buộc thứ tự: reviewer phải stake (tx 13) trước `proposeReview` (tx 15).
+
+| Ví | Số chữ ký bắt buộc | Tx |
+|---|---|---|
+| deployer kiêm contributor | 9 | 1, 2, 3, 7, 8, 9, 10, 18, 19 |
+| creator | 5 | 4, 5, 6, 14, 15 |
+| reviewer | 5 | 11, 12, 13, 16, 17 |
+| **Tổng** | **19** | 21 nếu làm thêm tx 20 và 21 |
+
+- **[OWNER QUYẾT] Q5**: contributor là deployer hay một ví riêng. Tạm chọn: deployer. Cách này không cần ví mới và không cần nạp ETH, đổi lại mất một bước tách vai trò khi trình bày.
+- Verify Etherscan/Sourcify không cần chữ ký. Push tag hoặc release không cần ký on-chain, nhưng cần Owner cho phép.
+
+### 5.5 Hàng đợi ký nhiều tx trong MetaMask
+
+Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `frontend/src/preflight/credentialDeploy.ts`): trang local `127.0.0.1`, ví chọn qua EIP-6963 với `rdns io.metamask`. Với **mỗi** tx trong kế hoạch:
+
+1. Kế hoạch là file JSON đã duyệt, gồm: signer, to hoặc initcode keccak, calldata, nonce kỳ vọng, gas limit và mức phí trần.
+2. Trước khi gửi:
+   - `eth_accounts` phải đúng signer; nếu không, yêu cầu Owner đổi account trong MetaMask.
+   - nonce `pending` trên **cả 2 RPC** phải bằng nonce kỳ vọng.
+   - `eth_call` và `eth_estimateGas` trên **cả 2 RPC** đều thành công.
+   - Hai RPC phải cùng block và cùng base fee (như `deployFees` của Phase 6).
+3. `gas = ceil(max(estimate_A, estimate_B) × 1,3)`.
+   - Lý do: khi diễn tập, `proposeReview` gửi với gas tự ước lượng thì thất bại (status 0, dùng 1,88M gas) dù mô phỏng thành công; gửi lại với 2× ước lượng thì thành công.
+   - Phase 6 dùng × 1,2. Tạm chọn × 1,3, trần là block gas limit.
+4. Phí: `maxFeePerGas = 2·baseFee + tip`. Dừng nếu chi phí tối đa × 3 vượt số dư.
+5. Gửi qua MetaMask (`eth_sendTransaction`). Không dùng `cast send --browser`.
+6. Receipt kiểm trên **cả 2 RPC**: status 1, `to`/`contractAddress` và `from` đúng, gasUsed ≤ gas, log hoặc state kỳ vọng có mặt (ví dụ `projectState` sau tx 18, `ownerOf`/`locked` sau tx 19).
+7. Trạng thái hàng đợi được ghi xuống đĩa sau mỗi tx, nên tiếp tục được nếu bị ngắt giữa chừng. Mỗi tx có một nút "ký" riêng; không có chế độ gửi hàng loạt.
+
+### 5.6 Script deploy và manifest theo chain id (đổi testnet bằng một lệnh)
+
+- `contracts/deployments/chains.json` khai báo cho mỗi chain:
+  - `chainId`, tên, explorer;
+  - **hai** RPC công khai độc lập;
+  - địa chỉ MockUSDC, hoặc `"deploy"` để deploy thêm MockUSDC (thêm 1 chữ ký).
+- Một lệnh:
+  ```bash
+  bun run v2:deploy -- --chain <chainId> [--fork]
+  ```
+  1. kiểm điều kiện (§5.1 bước 0);
+  2. sinh kế hoạch tx;
+  3. mở trang ký (§5.5);
+  4. ghi `contracts/deployments/<chainId>/v2.json` từ receipt;
+  5. chạy `verify-deployment.ts`.
+- `--fork`: khởi động `anvil --fork-url <rpcA> --fork-block-number <pin>` với auto-impersonate rồi chạy **cùng** kế hoạch đó. Chỉ khác ở signer: fork dùng impersonate, mạng thật dùng MetaMask. Các script `.s.sol` hiện có đọc private key từ env nên chỉ dùng cho Anvil cục bộ.
+- Bằng chứng commit vào repo, chỉ dữ liệu công khai:
+  - `docs/evidence/v2-deploy-<ngày>/` chứa plan, tx hash, block, status, gasUsed, địa chỉ và các hash bytecode;
+  - log thô ghi vào `.verification/` (gitignored).
+
+### 5.7 Diễn tập trên fork Anvil (đã làm trong V2-A, với prototype nháp)
+
+- Fork Sepolia tại block 12357605. Deployer có nonce 16, nên địa chỉ trên fork trùng địa chỉ CREATE dự đoán trên mạng thật.
+- Đã chạy đủ 21 tx; log ở [`gate5-rehearsal.txt`](./evidence/v2-spec-20261218/gate5-rehearsal.txt).
+- Kết quả:
+  - project tới `projectState = 3` (`Completed`);
+  - credential thuộc creator, `locked = true`;
+  - creator rút được tiền đã giải ngân;
+  - reviewer nhận reward.
+- Đây là diễn tập trên fork với bytecode nháp. **Không** phải bằng chứng trên Sepolia. V2-C phải diễn tập lại với bytecode cuối cùng của V2-B.
+
+---
+
+## 6. Tiêu chí CV: v2 đáp ứng gì, còn gì để sau
+
+| Tiêu chí | v2 đáp ứng (khi V2-B và V2-C xong) | Để sau, hoặc nói rõ giới hạn |
+|---|---|---|
+| **Bảo mật** | H1 và M1 sửa trong contract, có test hồi quy và invariant I1-I5. Slither không có phát hiện mới mức ≥ Medium (đo trên prototype). Không proxy, không admin. Fail-closed khi Coordinator lạ. | Chưa có audit. Aderyn chưa chạy. Escrow và Staking v1 vẫn còn trên chain và vẫn mang lỗi cũ. |
+| **Không lộ thông tin** | Không có secret trong repo. Key Etherscan chỉ nằm trong env của phiên. Ký bằng MetaMask trên trang local. Khối escrow đọc qua public RPC, không khám phá ví. Các check `check:public-runtime`/`check:public-assets` giữ nguyên. | Public RPC thấy IP của người xem; ghi rõ trong tài liệu. |
+| **Trình bày** | Xem escrow không cần ví. Phân biệt v1 "superseded" và v2 "current". Hiển thị cửa sổ kích hoạt và refund. Demo end-to-end tới `Completed` có NFT. README tiếng Anh. | Lịch sử `eth_getLogs` dài vẫn chậm trên RPC miễn phí. |
+| **Bền vững** | Manifest theo chain id. Đổi testnet bằng một lệnh, có diễn tập trên fork. Tag `v1-final` giữ v1 kiểm chứng được. Verify Sourcify không cần key. | Sepolia có thể bị ngừng; chi phí gas Sepolia có thể đổi (R2, R8). |
+| **Trung thực** | KNOWN_LIMITATIONS ghi rõ v1 còn lỗi và v2 sửa gì. Không tuyên bố PASS hay "đã audit". Dùng đúng nhãn của STATUS_REGISTER. | Etherscan chưa kiểm được (429). Sourcify v1 hiện chưa verify. |
+
+---
+
+## 7. Kế hoạch tài liệu và phát hành
+
+- **README (tiếng Anh, `README.md`):** thêm mục "v2 (current) vs v1 (superseded)":
+  - địa chỉ v2 lấy từ manifest;
+  - một đoạn tóm tắt H1/M1 có liên kết tới KNOWN_LIMITATIONS;
+  - cách chạy `verify-deployment.ts` cho v1 (tag) và v2 (`main`);
+  - giữ dòng "test tokens only, not audited".
+  - `README.vi.md` giữ vai trò lịch sử.
+- **Release `v2.0.0`:** tạo sau V2-C, trên commit merge có manifest v2.
+  - Release notes gồm: thay đổi contract, địa chỉ, tx hash, bằng chứng, giới hạn còn lại, và liên kết tới `v1-final`.
+  - Tạo tag và release cần Owner cho phép.
+- **KNOWN_LIMITATIONS:**
+  - §1 (M1) và §9 (G2-H1): thêm "Đã sửa ở v2 (địa chỉ, commit). Deployment v1 vẫn bị ảnh hưởng và được gắn nhãn superseded."
+  - §6: thêm cách tái tạo v1 từ tag.
+  - Mục mới cho hành vi v2:
+    - `ACTIVATION_WINDOW` 7 ngày;
+    - mốc 0 > `activationDeadline`;
+    - không góp được trước khi enroll;
+    - rủi ro của creator khi đặt D0 sát;
+    - deploy vượt 2^24 gas.
+- **STATUS_REGISTER:** thêm dòng V2 khi Owner duyệt đặc tả. Cập nhật nhãn theo tiến độ thật; không tự gán Done.
+- **CLAUDE.md:** cập nhật đoạn "Source must keep matching deployed bytecode" và `KnownIssues.t.sol` sau V2-B.
+
+---
+
+## 8. Các mục [OWNER QUYẾT] và lựa chọn tạm
+
+| # | Câu hỏi | Lựa chọn tạm (an toàn hơn) | Lý do |
+|---|---|---|---|
+| Q1 | `contribute` có bắt phải enroll trước không? | **Có** | Bỏ hẳn trường hợp A thay vì chỉ cho lối ra sau 7 ngày. |
+| Q2 | Có bắt `D0 > activationDeadline` không? | **Có** | Không còn Escrow kích hoạt muộn mà mốc 0 đã quá hạn; xử lý luôn G2-L1. |
+| Q3 | Độ dài `ACTIVATION_WINDOW`? | **7 ngày** | Đủ dài để creator enroll hoặc kích hoạt, đủ ngắn để tiền không nằm chờ lâu. |
+| Q4 | Tên tag v1? | **`v1-final`**, đặt tại gốc V2-B | `v1.0.0` có trước Phase 5 và 6. |
+| Q5 | Contributor của demo là ai? | **Deployer** | Không cần ví mới, không cần nạp ETH. |
+| Q6 | Bố cục manifest? | **Giữ `sepolia/` cho v1, thêm `<chainId>/v2.json`** | Không làm vỡ các import v1 hiện có. |
+| Q7 | Hệ số gas limit cho mỗi tx? | **× 1,3 ước lượng lớn nhất của 2 RPC** | Diễn tập cho thấy dùng đúng bằng ước lượng có thể thất bại. |
+| Q8 | Aderyn? | **Cài bản ghim, chạy một lần, lưu evidence, không làm cổng CI** | Miễn phí, bổ sung cho Slither. |
+| Q9 | Có verify lại v1 trên Sourcify/Etherscan không? | **Có, Sourcify trước** (không cần key) | v1 hiện chưa verify ở Sourcify. |
+
+---
+
+## 9. Rủi ro còn lại
+
+| # | Rủi ro | Giảm thiểu |
+|---|---|---|
+| R1 | Đây là thiết kế cộng prototype nháp. Code cuối của V2-B có thể khác. | V2-B chạy lại toàn bộ test, Slither, diễn tập fork và đo lại gas với bytecode cuối. |
+| R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight đọc các tx gần đây có gas lớn hơn 2^24). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. |
+| R3 | `eth_estimateGas` sát nút nên tx có thể hết gas (đã gặp với `proposeReview` trên fork). | × 1,3 (Q7), mô phỏng trên 2 RPC, kiểm receipt. |
+| R4 | Chưa kiểm được Etherscan (429). | V2-C kiểm lại; Sourcify không phụ thuộc Etherscan. |
+| R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-final` là trạng thái contract cuối của v1. |
+| R6 | Test sẽ vỡ trên `main` khi sửa src: `credentialDeploy.test.ts`, 5 test cũ, `KnownIssues.t.sol`. | Danh sách ở §2.6 và §3.2. Xử lý trong cùng PR V2-B, không tắt test. |
+| R7 | CredentialNFT, Escrow và Staking v1 vẫn hoạt động. Người dùng có thể góp vào Escrow v1. | Nhãn superseded và guard UI fail-closed. Không thu hồi được trên chain; ghi trong KNOWN_LIMITATIONS. |
+| R8 | Sepolia có thể ngừng hoạt động hoặc đổi chi phí gas. | Manifest theo chain id và triển khai lại bằng một lệnh (§5.6). Ngân sách kiểm lại ngay lúc ký. |
+| R9 | Giá gas lúc ký vượt khoảng 3,5 gwei thì deployer không còn đủ hệ số 3×. | Trang ký dừng; chờ giá giảm hoặc Owner nạp thêm ETH testnet. |
+| R10 | Địa chỉ dự đoán sẽ sai nếu deployer gửi tx khác trước (nonce khác 16). | Manifest lấy từ receipt; preflight kiểm nonce. |
+
+---
+
+## 10. Phạm vi đã giữ trong V2-A
+
+- Không sửa `contracts/src` hay `frontend/src`. Prototype chỉ nằm trong thư mục nháp ngoài repo; bản diff được lưu làm bằng chứng.
+- Không ký, deploy, push hay đọc secret. Mọi lệnh với Sepolia là chỉ đọc (`eth_call`, `eth_estimateGas`, `eth_getBalance`, `eth_feeHistory`).
+- Test đã chạy:
+  - `forge test --match-contract KnownIssues` trên `main` (4/4, xác nhận lỗi tồn tại);
+  - test trên prototype nháp như mô tả ở §2.6;
+  - không chạy toàn bộ CI.
