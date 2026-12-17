@@ -91,6 +91,7 @@ contract MilestoneEscrow is ReentrancyGuard {
     error EnrollmentRequired();
     error InvalidFundingConfiguration();
     error InvalidMilestoneConfiguration(uint256 milestoneId);
+    error DeadlineSpacingTooShort(uint256 index, uint256 required, uint256 actual);
     error InvalidMilestoneId(uint256 milestoneId);
     error InvalidProjectState(ProjectState expected, ProjectState actual);
     error InvalidMilestoneState(uint256 milestoneId, MilestoneState actual);
@@ -176,6 +177,14 @@ contract MilestoneEscrow is ReentrancyGuard {
                 input.allocation == 0 || input.criteriaHash == bytes32(0)
                     || input.submissionDeadline <= previousDeadline
             ) revert InvalidMilestoneConfiguration(i);
+            if (i != 0) {
+                // Latest legitimate finalization of the previous milestone: submit at its deadline,
+                // reviewer timeout one second after review, full retry, full second review.
+                uint256 required = uint256(previousDeadline) + 2 * uint256(reviewPeriod_) + retryPeriod_ + 1;
+                if (input.submissionDeadline < required) {
+                    revert DeadlineSpacingTooShort(i, required, input.submissionDeadline);
+                }
+            }
 
             totalAllocation += input.allocation;
             previousDeadline = input.submissionDeadline;
