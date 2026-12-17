@@ -88,9 +88,9 @@ it.each(['reviewer', 'escrow', 'registry'])('%s refresh reconciles Approved/Acti
   else await click('Đọc lại từ chain', source === 'escrow');
   expect(text()).toContain('Project state: Completed');
   expect(text()).toContain('0 · Released');
-  expect(text()).toContain('Creator withdraw (1)');
-  expect(button('Creator withdraw').disabled).toBe(false);
-  expect(button('Finalize').disabled).toBe(true);
+  expect(text()).toContain('Creator rút tiền (1)');
+  expect(button('Creator rút tiền').disabled).toBe(false);
+  expect(button('Chốt milestone').disabled).toBe(true);
   expect(text()).not.toContain('Dự án chưa Completed hoặc Refundable');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
   const budget = document.querySelector('[aria-label="Project reviewer budget"]')!;
@@ -129,13 +129,13 @@ it('finalization receipt readback updates both sections without another reviewer
     return {status: 'success', blockNumber: 101n};
   });
   await mount();
-  expect(button('Finalize').disabled).toBe(false);
-  await click('Finalize');
+  expect(button('Chốt milestone').disabled).toBe(false);
+  await click('Chốt milestone');
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   await click('Tiếp tục đến ví');
   expect(text()).toContain('Project state: Completed');
   expect(text()).toContain('0 · Released');
-  expect(text()).toContain('Creator withdraw (1)');
+  expect(text()).toContain('Creator rút tiền (1)');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
   expect(mocks.reviewRead).toHaveBeenLastCalledWith(mocks.reviewer, projectId, creator, 101n);
   expect(escrow.execute).toHaveBeenCalledTimes(1);
@@ -148,7 +148,7 @@ it('hides stale budget eligibility and fails closed when the shared escrow refre
   await click('Đọc lại từ chain', true);
   expect(text()).toContain('Tạm không đọc được Sepolia');
   expect(document.querySelector('[aria-label="Project reviewer budget"]')).toBeNull();
-  expect(button('Finalize').disabled).toBe(true);
+  expect(button('Chốt milestone').disabled).toBe(true);
   completed();
   await click('Thử lại');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);

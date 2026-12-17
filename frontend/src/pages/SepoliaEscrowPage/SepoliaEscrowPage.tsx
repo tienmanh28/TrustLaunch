@@ -608,24 +608,26 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             </Panel>
           </section>}
 
-          {(advanced || guidedForm === 'fund') && <div id="guided-form"><Panel title="Funding actions">
+          {(advanced || guidedForm === 'fund') && <div id="guided-form"><Panel title="Thao tác gọi vốn">
             {!advanced && <p role="status">{nextContributionStep === 'approve' ? 'Bước 1 / 2 · Cấp quyền token trước; đóng góp cần xác nhận riêng sau đó.' : 'Bước đóng góp · Quyền token đã đủ. Tiền sẽ chuyển vào escrow.'}</p>}
             {actionDisabled && <p>Đang chờ xác minh chain hoặc ví/mạng, hoặc giao dịch trước chưa hoàn tất. Chưa thể tiếp tục.</p>}
             {needsEnrollment && <p className="text-sm">Trước khi kích hoạt, Creator cần cấp quyền và nạp ngân sách reviewer bằng giao dịch riêng. Hợp đồng kiểm tra đăng ký và đủ vốn.</p>}
             <div className="contribution-controls grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
               <Input label="Số mUSDC" errorMessage={tokenAmountError(contributionAmount)} value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
-              {advanced && <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Faucet 1,000</Button>}
+              {advanced && <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Nhận 1,000 mUSDC thử</Button>}
               {nextContributionStep === 'approve' ? (
-                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})} className="tl-action tl-action--primary">1. Approve</Button>
+                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})} className="tl-action tl-action--primary">1. Cấp quyền token</Button>
               ) : (
-                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})} className="tl-action tl-action--primary">2. Contribute</Button>
+                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})} className="tl-action tl-action--primary">2. Đóng góp</Button>
               )}
             </div>
-            {advanced && <div className="mt-4 flex flex-wrap gap-2">
-              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate || (needsEnrollment && enrollmentVerified !== enrollmentKey)} onClick={() => execute({kind: 'activate'})}>Activate</Button>
-              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canTriggerRefund} onClick={() => execute({kind: 'triggerFundingRefund'})}>Trigger funding refund</Button>
-              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canClaimRefund} onClick={() => execute({kind: 'claimRefund'})}>Claim refund</Button>
-              <Button variant="outline" disabled={actionDisabled || !isCreator || snapshot.creatorWithdrawable === 0n} onClick={() => execute({kind: 'withdraw'})}>Creator withdraw ({token(snapshot.creatorWithdrawable)})</Button>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Cấp quyền token (<Term termKey="approve"/>) chỉ cho phép escrow dùng tối đa số <Term termKey="musdc"/> bạn nhập; đóng góp là giao dịch riêng sau đó.</p>
+            {advanced && <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">Hoàn tiền chỉ mở khi dự án gọi vốn thất bại và chuyển sang trạng thái <Term termKey="refundable"/>; mỗi ví chỉ nhận hoàn tiền một lần.</p>}
+            {advanced && <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate || (needsEnrollment && enrollmentVerified !== enrollmentKey)} onClick={() => execute({kind: 'activate'})}>Kích hoạt dự án</Button>
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canTriggerRefund} onClick={() => execute({kind: 'triggerFundingRefund'})}>Mở hoàn tiền gọi vốn</Button>
+              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canClaimRefund} onClick={() => execute({kind: 'claimRefund'})}>Nhận hoàn tiền</Button>
+              <Button variant="outline" disabled={actionDisabled || !isCreator || snapshot.creatorWithdrawable === 0n} onClick={() => execute({kind: 'withdraw'})}>Creator rút tiền ({token(snapshot.creatorWithdrawable)})</Button>
             </div>}
             {snapshot.projectState === 2 && snapshot.accountRefundClaimed && (
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
@@ -665,12 +667,13 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
                     milestoneId: snapshot.currentMilestoneId,
                     evidenceHash: evidenceFile.hash,
                     evidenceURI: evidenceURI.trim(),
-                  })}>Submit evidence</Button>}
-                  {(advanced || guidedForm === 'review') && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer approve</Button>}
-                  {(advanced || guidedForm === 'review') && <Button variant="destructive" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer reject</Button>}
-                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canProcessTimeout} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Process timeout</Button>}
-                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canFinalize} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Finalize</Button>}
+                  })}>Nộp bằng chứng</Button>}
+                  {(advanced || guidedForm === 'review') && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'approveMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer duyệt</Button>}
+                  {(advanced || guidedForm === 'review') && <Button variant="destructive" disabled={actionDisabled || !milestoneActions?.canReview} onClick={() => execute({kind: 'rejectMilestone', milestoneId: snapshot.currentMilestoneId})}>Reviewer từ chối</Button>}
+                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canProcessTimeout} onClick={() => execute({kind: 'processTimeout', milestoneId: snapshot.currentMilestoneId})}>Xử lý quá hạn</Button>}
+                  {advanced && <Button variant="outline" disabled={actionDisabled || !milestoneActions?.canFinalize} onClick={() => execute({kind: 'finalize', milestoneId: snapshot.currentMilestoneId})}>Chốt milestone</Button>}
                 </div>
+                {advanced && <p className="text-xs text-slate-600 dark:text-slate-400">Xử lý quá hạn (<Term termKey="timeout"/>) và chốt milestone (<Term termKey="finalize"/>) chỉ bật khi trạng thái hợp đồng cho phép.</p>}
                 {currentMilestone.evidenceURI && (
                   <EvidenceIntegrityCard source="chain" hash={currentMilestone.evidenceHash} uri={currentMilestone.evidenceURI}
                     state={MILESTONE_STATES[currentMilestone.state] ?? String(currentMilestone.state)} deadline={date(currentMilestone.reviewDeadline)} context={{...evidenceContext, milestone: String(Number(snapshot.currentMilestoneId) + 1), chain: String(config.chainId), block: snapshot.blockNumber.toString(), escrow: config.escrowAddress, reviewer: snapshot.reviewer, source: "chain", status: MILESTONE_STATES[currentMilestone.state]}}/>
@@ -693,7 +696,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
 
           <details open={advanced}><summary>Lịch sử on-chain · thông tin kỹ thuật</summary><Panel title="Lịch sử on-chain">
             <p className="mb-3 text-xs text-amber-700">Danh sách sự kiện (<Term termKey="event"/>) có thể chưa đủ. Lịch sử chỉ tải khi bạn yêu cầu.</p>
-            {!history && !historyLoading && !historyError && <Button variant="outline" disabled={!snapshotVerified} onClick={() => setHistoryRetry(v => v + 1)} className="tl-action tl-action--secondary">Load recent Sepolia events</Button>}
+            {!history && !historyLoading && !historyError && <Button variant="outline" disabled={!snapshotVerified} onClick={() => setHistoryRetry(v => v + 1)} className="tl-action tl-action--secondary">Tải sự kiện Sepolia gần đây</Button>}
             {history?.snapshotBlock === snapshot.blockNumber && (
               <p className="mb-3 text-xs text-slate-500">Đã đọc block {history.fromBlock.toString()}–{history.toBlock.toString()}.</p>
             )}

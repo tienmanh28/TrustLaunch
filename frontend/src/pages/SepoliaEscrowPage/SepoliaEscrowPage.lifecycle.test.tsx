@@ -169,7 +169,7 @@ describe('Sepolia project escrow lifecycle', () => {
     view.gateway.execute.mockImplementation(async (_account, _action, onUpdate) => {
       onUpdate({phase:'confirmation_unknown',hash}); throw new Error('receipt RPC timeout');
     });
-    await click('Finalize');
+    await click('Chốt milestone');
     expect(view.gateway.execute).not.toHaveBeenCalled();
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   await click('Tiếp tục đến ví');
@@ -177,15 +177,15 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.execute).toHaveBeenCalledWith(creator, {kind:'finalize',milestoneId:0n}, expect.any(Function));
     expect(document.querySelector(`a[href="https://sepolia.etherscan.io/tx/${hash}"]`)).not.toBeNull();
     await click('Đọc lại từ chain');
-    expect(button('Finalize').disabled).toBe(true);
-    await click('Finalize');
+    expect(button('Chốt milestone').disabled).toBe(true);
+    await click('Chốt milestone');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(view.gateway.execute).toHaveBeenCalledTimes(1);
   });
 
   it('loads bounded recent history only after the visitor requests it', async () => {
     expect(view.gateway.readEvents).not.toHaveBeenCalled();
-    await act(async () => { button('Load recent Sepolia events').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
+    await act(async () => { button('Tải sự kiện Sepolia gần đây').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
     expect(view.gateway.readEvents).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).toContain('có thể chưa đủ. Lịch sử chỉ tải khi bạn yêu cầu.');
   });
@@ -245,7 +245,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(value('Snapshot block')).toBe('11800190');
     expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
     expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).toBeNull();
-    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+    expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     await act(async () => { resolve(snapshot(creator, 11800220n)); });
     expect(value('Snapshot block')).toBe('11800220');
     expect(document.body.textContent).toContain('Live from Sepolia · block 11800220');
@@ -271,7 +271,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(value('Snapshot block')).toBe('11800190');
     expect(document.body.textContent).toContain('Tạm không đọc được Sepolia. Đang hiện dữ liệu đã lưu tới block 11800190; các thao tác tạm khóa.');
     expect(button('Thử lại')).toBeTruthy();
-    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+    expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     view.setBlock(11800230n);
     await click('Thử lại');
     expect(value('Snapshot block')).toBe('11800230');
@@ -283,7 +283,7 @@ describe('Sepolia project escrow lifecycle', () => {
     await click('Đọc lại từ chain');
     expect(value('Snapshot block')).toBe('11800190');
     expect(document.body.textContent).toContain('Dữ liệu nhận về (block 11800180) cũ hơn bản đang hiển thị (block 11800190)');
-    expect(button('Finalize').hasAttribute('disabled')).toBe(true);
+    expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
   });
 
   it('drops an older full response after accountChanged invalidates it and a new manual read finishes', async () => {
@@ -324,7 +324,7 @@ it.each([false, true, 'unavailable'])('R4 activation requires fresh enrollment a
   mocks.gateway=phase3Gateway;
   root=createRoot(document.getElementById('root')!);
   await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
-  expect(button('Activate').disabled).toBe(enrolled !== true);
+  expect(button('Kích hoạt dự án').disabled).toBe(enrolled !== true);
   expect(readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',args:[escrow],blockNumber:11852600n}));
   expect(document.body.textContent).toContain('Hợp đồng kiểm tra đăng ký và đủ vốn');
   expect(view.gateway.execute).not.toHaveBeenCalled();
@@ -335,10 +335,10 @@ it('rejects invalid contribution amounts and revalidates at final confirmation',
   view.funding();await click('Đọc lại từ chain');
   const input=document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
   const fill=async(value:string)=>{await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});};
-  for(const value of ['1000.0000005','1e3','-1','1,000','NaN','Infinity','']){await fill(value);expect(button('2. Contribute').disabled).toBe(true);await click('2. Contribute');expect(view.gateway.execute).not.toHaveBeenCalled();expect(input.value).toBe(value);}
-  await fill('1000.000001');await click('1. Approve');
+  for(const value of ['1000.0000005','1e3','-1','1,000','NaN','Infinity','']){await fill(value);expect(button('2. Đóng góp').disabled).toBe(true);await click('2. Đóng góp');expect(view.gateway.execute).not.toHaveBeenCalled();expect(input.value).toBe(value);}
+  await fill('1000.000001');await click('1. Cấp quyền token');
   await fill('1000.0000005');await click('Tiếp tục đến ví');expect(view.gateway.execute).not.toHaveBeenCalled();
-  await click('Đọc lại từ chain');await fill('1000.000001');await click('1. Approve');await click('Tiếp tục đến ví');
+  await click('Đọc lại từ chain');await fill('1000.000001');await click('1. Cấp quyền token');await click('Tiếp tục đến ví');
   expect(view.gateway.execute).toHaveBeenCalledWith(creator,{kind:'approve',amount:1000000001n},expect.any(Function));
 });
 
@@ -386,24 +386,24 @@ describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', ()
 
   it('blocks Approve and Contribute while the escrow is not enrolled, and explains why', async () => {
     const readContract = await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: false, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
-    expect(button('1. Approve').disabled).toBe(true);
+    expect(button('1. Cấp quyền token').disabled).toBe(true);
     expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('not-enrolled');
     expect(guardText()).toContain('Chưa thể góp vốn');
     expect(guardText()).toContain('chưa đăng ký với Coordinator');
     expect(readContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'isEnrolledEscrow', args: [escrow], blockNumber: 11852600n}));
-    await click('1. Approve');
+    await click('1. Cấp quyền token');
     expect(view.gateway.execute).not.toHaveBeenCalled();
   });
 
   it('allows contributing once the chain shows the escrow enrolled with 48 h terms', async () => {
     await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: true, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
     expect(document.querySelector('[data-contribution-guard]')).toBeNull();
-    expect(button('1. Approve').disabled).toBe(false);
+    expect(button('1. Cấp quyền token').disabled).toBe(false);
   });
 
   it('fails closed when the enrollment read fails over RPC', async () => {
     await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: new Error('HTTP request failed: 503'), REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
-    expect(button('1. Approve').disabled).toBe(true);
+    expect(button('1. Cấp quyền token').disabled).toBe(true);
     expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('read-failed');
     expect(guardText()).toContain('Chưa đọc được trạng thái đăng ký');
   });
