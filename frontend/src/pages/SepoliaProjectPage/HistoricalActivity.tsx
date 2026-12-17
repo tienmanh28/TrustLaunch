@@ -3,18 +3,28 @@ import {useEffect, useState} from 'react';
 import type {Hex} from 'viem';
 import type {RegistryConfig} from '../../blockchain/config';
 import {indexedActivity, type IndexedActivityPage} from '../../blockchain/readModel';
+import {isSnapshotNotApplicable} from '../../blockchain/historicalSnapshot';
+
+const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function HistoricalActivity({config, projectId}: {config: RegistryConfig; projectId: Hex}) {
   const [start, setStart] = useState(0);
   const [page, setPage] = useState<IndexedActivityPage>();
   const [error, setError] = useState('');
+  /** Registry of a snapshot that exists but belongs to another registry (not a fault). */
+  const [otherRegistry, setOtherRegistry] = useState('');
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setPage(undefined);
+    setLoading(true); setError(''); setOtherRegistry(''); setPage(undefined);
     void indexedActivity(config, projectId, fetch, start).then(value => {
       if (!cancelled) setPage(value);
-    }).catch(() => { if (!cancelled) setError('Historical snapshot unavailable · Recent events may be partial.'); })
+    }).catch((reason: unknown) => {
+      if (cancelled) return;
+      // (a) Snapshot of another registry: neutral note. (b) Missing, wrong digest or corrupt: warn.
+      if (isSnapshotNotApplicable(reason)) setOtherRegistry(reason.snapshotRegistry);
+      else setError('Cảnh báo: bản lịch sử tĩnh không dùng được (không tải được, sai mã băm hoặc dữ liệu hỏng) · Sự kiện gần đây có thể thiếu.');
+    })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [config, projectId, start, retry]);
@@ -22,6 +32,7 @@ export function HistoricalActivity({config, projectId}: {config: RegistryConfig;
     <h2 className="text-lg font-semibold">Historical indexed activity</h2>
     <p className="mt-1 text-sm text-slate-600">Lịch sử từ static verified replay, không phải live feed. Current state và quyền thao tác được đọc từ Sepolia RPC.</p>
     {loading && <p role="status">Đang tải trang lịch sử…</p>}
+    {otherRegistry && <p role="note" className="mt-2 text-sm text-slate-600 dark:text-slate-400">Không áp dụng: bản lịch sử tĩnh đã kiểm chứng thuộc registry khác ({shortAddress(otherRegistry)}), không phải registry của dự án này. Trạng thái hiện tại vẫn đọc trực tiếp từ Sepolia.</p>}
     {error && <><p role="status" className="text-amber-700">{error}</p><button onClick={() => setRetry(v => v + 1)} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>Thử lại lịch sử</button></>}
     {page && <>
       <p role="status" className="mt-2 text-sm text-amber-700">{page.afterSnapshot ? 'Project created after snapshot' : `Historical indexed snapshot through block ${page.indexedBlock}`} · Recent events may be partial.</p>

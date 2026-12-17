@@ -4,6 +4,7 @@ import {createRoot, type Root} from 'react-dom/client';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {HistoricalActivity} from './HistoricalActivity';
 import {indexedActivity} from '../../blockchain/readModel';
+import {SnapshotNotApplicableError} from '../../blockchain/historicalSnapshot';
 vi.mock('../../blockchain/readModel', () => ({indexedActivity: vi.fn()}));
 const config = {chainId: 11155111 as const, registryAddress: `0x${'4'.repeat(40)}` as const, registryDeploymentBlock: 90n, mockUSDCAddress: `0x${'2'.repeat(40)}` as const};
 const id = `0x${'a'.repeat(64)}` as const;
@@ -32,4 +33,23 @@ it('discards a previous project response after switching projects', async () => 
   await act(async () => root.render(<HistoricalActivity key={next} config={config} projectId={next} />));
   await act(async () => resolve!({items: [{txHash: id, logIndex: 1, blockNumber: 1, eventName: 'STALE', args: {}}], start:0, total:1, indexedBlock:1n, afterSnapshot:false}));
   expect(document.body.textContent).not.toContain('STALE');
+});
+it('(a) shows a neutral Vietnamese note, no warning, when the snapshot belongs to another registry', async () => {
+  vi.mocked(indexedActivity).mockRejectedValue(new SnapshotNotApplicableError('0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e', config.registryAddress));
+  await act(async () => root.render(<HistoricalActivity config={config} projectId={id} />));
+  const note = document.querySelector('[role="note"]');
+  expect(note?.textContent).toContain('Không áp dụng');
+  expect(note?.textContent).toContain('0xD41e…2c3e');
+  expect(document.body.textContent).not.toMatch(/Cảnh báo|Historical snapshot unavailable/);
+  expect(document.body.textContent).not.toContain('Thử lại lịch sử');
+  expect(document.querySelector('.text-amber-700')).toBeNull();
+});
+it('(b) still warns clearly, with retry, when the snapshot should apply but is mis-hashed or corrupt', async () => {
+  vi.mocked(indexedActivity).mockRejectedValueOnce(new Error('Historical snapshot integrity mismatch'));
+  await act(async () => root.render(<HistoricalActivity config={config} projectId={id} />));
+  expect(document.querySelector('[role="status"].text-amber-700')?.textContent).toMatch(/^Cảnh báo:.*sai mã băm/);
+  expect(document.querySelector('[role="note"]')).toBeNull();
+  await act(async () => (Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Thử lại lịch sử')) as HTMLButtonElement).click());
+  expect(document.body.textContent).not.toContain('Cảnh báo');
+  expect(document.body.textContent).toContain('Event0');
 });

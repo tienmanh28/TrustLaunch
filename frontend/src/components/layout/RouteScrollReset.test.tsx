@@ -69,3 +69,45 @@ it('scrolls to a hash destination that mounts after navigation', async () => {
     window.history.replaceState(null, '', '/');
   }
 });
+
+it('keeps restoring a reload through clamping but yields to an outside scroll', async () => {
+  Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  window.history.replaceState({key: 'default', idx: 0}, '', '/');
+  sessionStorage.setItem('trustlaunch:reading:v1', JSON.stringify({default: {x: 0, y: 1700, details: []}}));
+  let y = 0, height = 1200;
+  const scrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+  Object.defineProperty(window, 'scrollY', {configurable: true, get: () => y});
+  Object.defineProperty(document.documentElement, 'scrollHeight', {configurable: true, get: () => height});
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(((options: ScrollToOptions) => {
+    y = Math.min(options.top ?? 0, Math.max(0, height - window.innerHeight));
+    window.dispatchEvent(new Event('scroll'));
+  }) as typeof window.scrollTo);
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  const router = createBrowserRouter([{path: '*', element: <><RouteScrollReset/><main>Home</main></>}]);
+  const restores = () => scroll.mock.calls.filter(([o]) => (o as ScrollToOptions).top === 1700).length;
+  try {
+    await act(async () => root.render(<RouterProvider router={router}/>));
+    // Page still too short: the restore clamps and keeps waiting for content.
+    await vi.waitFor(() => expect(restores()).toBe(1));
+    expect(y).toBe(Math.max(0, 1200 - window.innerHeight));
+    // Scroll events arrive a frame late: the page has grown, the clamp is stale.
+    height = 9000;
+    window.dispatchEvent(new Event('scroll'));
+    host.append(document.createElement('p'));
+    await vi.waitFor(() => expect(restores()).toBe(2));
+    expect(y).toBe(1700);
+    // Something else scrolls the page (find-in-page, scrollIntoView, focus).
+    y = 650; window.dispatchEvent(new Event('scroll'));
+    host.append(document.createElement('p'));
+    await new Promise(resolve => setTimeout(resolve, 40));
+    expect(restores()).toBe(2);
+    expect(y).toBe(650);
+  } finally {
+    await act(async () => root.unmount()); router.dispose(); host.remove(); scroll.mockRestore();
+    if (scrollY) Object.defineProperty(window, 'scrollY', scrollY); else delete (window as {scrollY?: number}).scrollY;
+    delete (document.documentElement as {scrollHeight?: number}).scrollHeight;
+    sessionStorage.removeItem('trustlaunch:reading:v1');
+    window.history.replaceState(null, '', '/');
+  }
+});

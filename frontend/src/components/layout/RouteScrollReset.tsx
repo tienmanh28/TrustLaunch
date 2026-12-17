@@ -102,10 +102,26 @@ export function RouteScrollReset() {
       events.forEach((e) => window.removeEventListener(e, stop));
     };
     events.forEach((e) => window.addEventListener(e, stop, {passive: true}));
+    // Once the saved reading is reached, a later scroll away from it that is not
+    // the page shrinking (find-in-page, focus, scrollIntoView) means something
+    // else now owns the position: late content must not pull the page back.
+    // Before that, scrolls are clamping while the page is still too short.
+    let reached = false;
+    const moved = () => {
+      if (!saved || stopped) return;
+      if (Math.abs(window.scrollY - saved.y) <= 1) {
+        reached = true;
+        return;
+      }
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (reached && window.scrollY < max - 1) stop();
+    };
+    window.addEventListener('scroll', moved, {passive: true});
     const timeout = setTimeout(stop, 10000);
     seek();
     return () => {
       stop();
+      window.removeEventListener('scroll', moved);
       clearTimeout(timeout);
     };
   }, [pathname, hash, key, action]);

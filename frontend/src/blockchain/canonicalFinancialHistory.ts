@@ -6,13 +6,19 @@ import type {ReviewerGateway} from './reviewerGateway';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const MAX_LOGS = 20_000;
+export const SCAN_WINDOW = 2000n, MAX_SCAN_CALLS = 100;
+const OVER_CALL_LIMIT = 'Lịch sử vượt giới hạn đọc; chưa thể xác minh toàn bộ phạm vi.';
 /** Bounded, canonical raw replay. A failed/partial range never becomes an empty successful history. */
 export async function scanCanonicalHistory(gateway: ReviewerGateway, addresses: Address[], from: bigint, through: bigint, signal: AbortSignal): Promise<ReviewerHistoryLog[]> {
   const logs: ReviewerHistoryLog[] = [], hashes = new Map<string, Hex>();
-  let window = 2000n, calls = 0;
+  let window = SCAN_WINDOW, calls = 0;
+  signal.throwIfAborted();
+  // The window never grows, so a range needing more than MAX_SCAN_CALLS windows is
+  // certain to hit the limit below. Fail now instead of sending requests that cannot succeed.
+  if (from <= through && (through - from) / SCAN_WINDOW + 1n > BigInt(MAX_SCAN_CALLS)) throw new Error(OVER_CALL_LIMIT);
   while (from <= through) {
     signal.throwIfAborted();
-    if (++calls > 100) throw new Error('Lịch sử vượt giới hạn đọc; chưa thể xác minh toàn bộ phạm vi.');
+    if (++calls > MAX_SCAN_CALLS) throw new Error(OVER_CALL_LIMIT);
     const to = from + window - 1n < through ? from + window - 1n : through;
     let page;
     try {page = await gateway.publicClient.getLogs({address: addresses, fromBlock: from, toBlock: to});}

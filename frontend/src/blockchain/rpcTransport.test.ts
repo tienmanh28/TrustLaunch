@@ -129,3 +129,63 @@ it('both RPC lanes reject signing and verify history chain before returning logs
   await expect(lanes.request({method:'eth_getLogs',params:[]})).rejects.toThrow('chain ID mismatch');
   expect((fetcher as ReturnType<typeof vi.fn>).mock.calls.every(([,init])=>method(init)==='eth_chainId')).toBe(true);
 });
+describe('three-provider failover (publicnode 429)', () => {
+  const three = ['https://primary.test', 'https://secondary.test', 'https://third.test'];
+  const multicall = '0xca11bde05977b3631167028862be2a173976ca11';
+  const aggregate = (n: number) => ({method: 'eth_call', params: [{to: multicall, data: `0x82ad56cb${n.toString(16).padStart(64, '0')}`}, '0xbc8c2a']});
+  // Every provider serves identical chain data; only availability differs.
+  const answer = (body: {method: string; params?: unknown[]}) => body.method === 'eth_chainId' ? '0xaa36a7'
+    : body.method === 'eth_call' ? `0xdata${String((body.params![0] as {data: string}).data).slice(-2)}` : '0x100';
+  function server(down: string[], batchLimit: Record<string, number> = {}) {
+    const calls: string[] = [];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init!.body));
+      const members = Array.isArray(body) ? body : [body];
+      calls.push(`${url}:${members.map(m => m.method).join('+')}`);
+      if (down.includes(url)) return new Response('Too Many Requests', {status: 429});
+      if (Array.isArray(body) && body.length > (batchLimit[url] ?? 8))
+        return new Response(JSON.stringify(body.map(m => ({jsonrpc: '2.0', id: m.id, error: {code: 31, message: 'Batch of more than 3 requests are not allowed'}}))), {status: 400});
+      const rows = members.map(m => ({jsonrpc: '2.0', id: m.id, result: answer(m)}));
+      return new Response(JSON.stringify(Array.isArray(body) ? rows : rows[0]), {status: 200});
+    }) as unknown as typeof fetch;
+    return {calls, fetcher};
+  }
+  const reads = () => [input, aggregate(1), aggregate(2), aggregate(3), aggregate(4), aggregate(5),
+    {method: 'eth_getBlockByNumber', params: ['0xb5beb7', false]}, {method: 'eth_getCode', params: [multicall, '0xbc8c2a']}];
+  async function readAll(fetcher: typeof fetch) {
+    const lanes = makeRpcLanes(three, 11155111, fetcher);
+    return {lanes, values: await Promise.all(reads().map(r => lanes.request(r)))};
+  }
+  it('publicnode HTTP 429 still yields every value, identical to a healthy read', async () => {
+    const healthy = await readAll(server([]).fetcher);
+    const limited = server([three[0]]);
+    const failover = await readAll(limited.fetcher);
+    expect(failover.values).toEqual(healthy.values);
+    expect(failover.values).toContain('0xdata05');
+    expect(failover.lanes.live.health()[0].cooldownUntil).toBeGreaterThan(Date.now());
+    // The primary is asked once, then cooled down; it is not hammered.
+    expect(limited.calls.filter(c => c.startsWith(three[0]))).toHaveLength(1);
+    expect(limited.calls.some(c => c.startsWith(three[1]))).toBe(true);
+    expect(limited.calls.some(c => c.startsWith(three[2]))).toBe(false);
+  });
+  it('publicnode and tenderly both 429: the third provider serves everything, even with a 3-member batch limit', async () => {
+    const healthy = await readAll(server([]).fetcher);
+    const both = server([three[0], three[1]], {[three[2]]: 3});
+    const failover = await readAll(both.fetcher);
+    expect(failover.values).toEqual(healthy.values);
+    expect(failover.lanes.live.health().map(h => h.cooldownUntil > Date.now())).toEqual([true, true, false]);
+    expect(both.calls.some(c => c.startsWith(three[2]))).toBe(true);
+  });
+  it('history eth_getLogs fails over from a 429 primary as well', async () => {
+    const limited = server([three[0]]);
+    const lanes = makeRpcLanes(three, 11155111, limited.fetcher);
+    expect(await lanes.request({method: 'eth_getLogs', params: [{fromBlock: '0x1', toBlock: '0x2'}]})).toBe('0x100');
+    expect(lanes.history.health()[0].cooldownUntil).toBeGreaterThan(Date.now());
+    expect(lanes.live.health()[0].cooldownUntil).toBe(0);
+  });
+});
+it('production endpoints are three distinct keyless https providers, publicnode first', async () => {
+  const {SEPOLIA_RPC_ENDPOINTS} = await import('./rpcTransport');
+  expect(SEPOLIA_RPC_ENDPOINTS).toEqual(['https://ethereum-sepolia-rpc.publicnode.com', 'https://sepolia.gateway.tenderly.co', 'https://sepolia.drpc.org']);
+  for (const url of SEPOLIA_RPC_ENDPOINTS) expect(url).not.toMatch(/key|token|[0-9a-f]{24,}/i);
+});

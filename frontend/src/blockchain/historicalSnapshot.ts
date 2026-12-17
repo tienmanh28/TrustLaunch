@@ -20,8 +20,26 @@ export function decodeSnapshot(value: string): unknown {
     && typeof item.__bigint === 'string' && /^\d+$/.test(item.__bigint) ? BigInt(item.__bigint) : item);
 }
 export function snapshotDigest(bytes: string): Hex { return keccak256(toBytes(bytes)); }
+/**
+ * A well-formed snapshot of another Sepolia registry: it does not apply to this
+ * registry, which is not a fault. On the load path the bytes already matched the
+ * pinned digest, so the registry field cannot have been altered in transit.
+ */
+export class SnapshotNotApplicableError extends Error {
+  readonly snapshotRegistry: string;
+  constructor(snapshotRegistry: string, configuredRegistry: string) {
+    super(`Historical snapshot identity invalid: snapshot is for registry ${snapshotRegistry}, not ${configuredRegistry}`);
+    this.name = 'SnapshotNotApplicableError';
+    this.snapshotRegistry = snapshotRegistry;
+  }
+}
+export function isSnapshotNotApplicable(error: unknown): error is SnapshotNotApplicableError {
+  return error instanceof SnapshotNotApplicableError;
+}
 export function validateSnapshot(value: unknown, config: RegistryConfig): HistoricalSnapshot {
   const s = value as HistoricalSnapshot;
+  if (s && s.schemaVersion === 1 && s.chainId === 11155111 && typeof s.registry === 'string' && isAddress(s.registry)
+    && s.registry.toLowerCase() !== config.registryAddress.toLowerCase()) throw new SnapshotNotApplicableError(s.registry, config.registryAddress);
   const hash = (v: unknown) => typeof v === 'string' && isHex(v, {strict: true}) && v.length === 66;
   if (!s || s.schemaVersion !== 1 || s.chainId !== 11155111 || s.chainId !== config.chainId
     || s.registry?.toLowerCase() !== config.registryAddress.toLowerCase()
