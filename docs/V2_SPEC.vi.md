@@ -1,13 +1,61 @@
 # TrustLaunch v2: đặc tả sửa G2-H1 và M1 (chỉ thiết kế)
 
 - Ngày: 2026-12-18. Nhánh: `docs/v2-spec-20261218`, tách từ `origin/main` `587c69da` (merge PR #24).
-- Trạng thái: **ĐẶC TẢ, CHƯA TRIỂN KHAI.** File này không sửa `contracts/src` hay `frontend/src` và không ký, deploy hay push gì. Đây không phải kết luận nghiệm thu: không có mục nào ở đây là PASS.
+- Trạng thái: **ĐẶC TẢ, Owner đã quyết Q1–Q9 (2026-12-18), CHƯA TRIỂN KHAI.** File này không sửa `contracts/src` hay `frontend/src` và không ký, deploy hay push gì. Đây không phải kết luận nghiệm thu: không có mục nào ở đây là PASS.
 - Phạm vi: sửa G2-H1 (`docs/KNOWN_LIMITATIONS.md` §9) và M1 (§1) với thay đổi contract nhỏ nhất, thêm kế hoạch triển khai lại miễn phí và lặp lại được. Không dùng proxy upgradeable và không thêm tính năng nào ngoài hai lỗi này.
 - Cách gọi trong tài liệu: **V2-A** là đặc tả này. **V2-B** là bước cài đặt contract, test và frontend. **V2-C** là bước triển khai lên Sepolia, cần Owner ký.
 - Bằng chứng đo trong lúc thiết kế nằm ở [`docs/evidence/v2-spec-20261218/`](./evidence/v2-spec-20261218/). Trong đó chỉ có địa chỉ, số liệu công khai và một prototype nháp. Đường dẫn máy cục bộ đã được thay bằng `<scratch>`.
 - Công cụ: forge 1.8.4, solc 0.8.30 (`prague`, optimizer 200 runs), Slither 0.11.6, Anvil 1.8.4.
 
-Các mục cần Owner quyết đều có nhãn **[OWNER QUYẾT]**. Mỗi mục đã có một lựa chọn tạm (chọn phương án an toàn hơn); xem bảng tổng hợp ở §8.
+Các mục cần Owner quyết đều có nhãn **[OWNER QUYẾT]**. Ngày 2026-12-18 Owner đã quyết Q1–Q9 (§0.1); bảng §8 ghi quyết định. Các mục **[OWNER QUYẾT]** mới phát sinh trong V2-B ghi ở báo cáo V2-B.
+
+---
+
+## 0. Quyết định của Owner và yêu cầu bổ sung (2026-12-18)
+
+### 0.1 Quyết định Q1–Q9
+
+| # | Quyết định | Ảnh hưởng tới đặc tả |
+|---|---|---|
+| Q1 | **Có**: `contribute` bắt Escrow đã enroll | §2.1 (a), cách kiểm theo yêu cầu R-3 ở §0.2 |
+| Q2 | **Có**: `submissionDeadline[0] > activationDeadline` | §2.1 |
+| Q3 | **Tạm 7 ngày**: `ACTIVATION_WINDOW = 7 days`, xem lại sau khi có lịch demo theo giờ thực (R-1) | §2.1 (c), §5.4 |
+| Q4 | Tag annotated tên **`v1-sepolia-final`** | §3.1 |
+| Q5 | Contributor của demo **là deployer** | §5.4 |
+| Q6 | Giữ `contracts/deployments/sepolia/` cho v1, thêm `contracts/deployments/<chainId>/v2.json`, kèm **file chỉ mục** `contracts/deployments/index.json` ánh xạ chainId → phiên bản → đường dẫn manifest | §4.4, §5.6 |
+| Q7 | Gas limit = `ceil(max(ước lượng 2 RPC) × 1,3)`; **mô phỏng (`eth_call`) với đúng gas limit đó**; nếu mô phỏng lỗi thì thử lại với × 1,5; vẫn lỗi thì dừng | §5.5 |
+| Q8 | Aderyn **chạy một lần** trong V2-B, lưu evidence, không làm cổng CI | §2.7 |
+| Q9 | **Có**, verify v1 trên **Sourcify** (không cần key) | §3.3 |
+
+### 0.2 Năm yêu cầu bổ sung cho V2-B
+
+**R-1. Lịch demo theo giờ thực trên Sepolia.** Demo trên Sepolia không tua được thời gian. V2-B phải tính từ code cuối cùng, cho từng giao dịch trong 19 chữ ký: thời điểm sớm nhất được gọi, ví ký, và thời gian phải chờ giữa các nhóm giao dịch. Phải trả lời rõ milestone có được duyệt và chốt trước deadline không, có trích `file:dòng`. Nếu demo phải chờ quá 1 ngày thì đề xuất phương án (kèm phân tích bảo mật) và đánh dấu **[OWNER QUYẾT]**, không tự đổi code.
+
+**R-2. v1 chỉ đọc trên giao diện.** Contract v1 không có admin nên không chặn được trên chain. Giao diện (cả Portfolio Public lẫn Full DApp) phải:
+- vẫn đọc và hiển thị project, Escrow, credential v1, có nhãn "v1, đã được thay thế";
+- **chặn tạo dự án mới trên Registry v1** và **chặn góp tiền vào Escrow v1** (không hiện nút, và guard trong lớp gửi giao dịch fail-closed nếu địa chỉ đích thuộc manifest v1);
+- vẫn cho các luồng rút tiền v1 đang mở (refund, withdraw, claim) để người dùng lấy tiền ra.
+Thực hiện ở bước frontend (V2-B3), không thuộc V2-B1.
+
+**R-3. Kiểm enroll trong `contribute` là STATICCALL tới Coordinator immutable.**
+- Lời gọi đi qua interface `view` `IEnrollmentCoordinator.isEnrolledEscrow(address)` tới `reviewer`, là `immutable` gán trong constructor. Hàm gọi (`_requireEnrolled`) là `view`, nên solc phát opcode `STATICCALL`.
+- Fail-closed: revert, trả dữ liệu sai hoặc trả `false` đều dẫn tới `EnrollmentRequired()`.
+- Kiểm tra nằm **trước** `safeTransferFrom` (checks trước interactions).
+- **Phân tích reentrancy:**
+  1. Trong ngữ cảnh `STATICCALL`, EVM từ chối mọi thay đổi trạng thái (`SSTORE`, `LOG*`, `CREATE*`, `SELFDESTRUCT`, `CALL` có value) ở mọi khung con. Coordinator, kể cả một Coordinator giả do creator dựng, không thể gọi lại một hàm thay đổi trạng thái của Escrow hay token trong lúc kiểm.
+  2. Nó chỉ đọc được trạng thái của Escrow đang ở giữa `contribute`. Lúc đó Escrow chưa ghi gì (kiểm tra nằm trước mọi `SSTORE` của `contribute`), nên không có trạng thái dở dang để lợi dụng.
+  3. `contribute` vẫn giữ `nonReentrant`. Lời gọi ngoài duy nhất có thể chạy code lạ là `safeTransferFrom` của token, đã có từ v1 và được `nonReentrant` chặn. `activateProject` và `triggerFundingRefund` không có `nonReentrant`, nhưng cả hai chỉ đổi trạng thái sau khi đọc xong và không chuyển token.
+  4. Rủi ro còn lại là từ chối dịch vụ: một Coordinator độc hại có thể revert hoặc đốt gas để `contribute` thất bại. Không mất tiền vì chưa có token nào được chuyển. Đây là mô hình tin cậy reviewer đã có ở v1 (KNOWN_LIMITATIONS §2): Escrow chỉ chấp nhận Coordinator có `registry() == msg.sender` lúc tạo.
+- V2-B kiểm bằng test: Coordinator giả cố ghi trạng thái trong `isEnrolledEscrow` thì `contribute` revert `EnrollmentRequired()` và không có token nào bị chuyển.
+
+**R-4. Kiểm lại giới hạn gas 2^24 ngay trước khi deploy, có phương án B.**
+- Hai deploy (Registry khoảng 24,1M, Coordinator khoảng 37,8M) vượt 2^24 = 16.777.216 gas (§5.2).
+- Ngay trước V2-C, preflight phải: (a) ước lượng lại gas deploy bằng bytecode cuối trên 2 RPC; (b) tìm trong các block gần đây ít nhất một giao dịch đã mined với `gasUsed > 2^24` và status 1. Không tìm thấy thì **dừng**, không ký.
+- Nếu Sepolia đã áp giới hạn gas mỗi giao dịch (EIP-7825), dùng phương án B ở §5.8. Phương án B là đặc tả, chưa hiện thực.
+
+**R-5. Test sát biên và mutation check.**
+- Mỗi điều kiện thời gian mới có test ở đúng biên và biên + 1 giây: kích hoạt tại đúng `activationDeadline` thành công, tại `activationDeadline + 1` revert; refund khi đủ vốn tại `activationDeadline` revert, tại `activationDeadline + 1` thành công; công thức M1 tại đúng giá trị tối thiểu được chấp nhận, tại tối thiểu − 1 revert.
+- Mutation thủ công cho từng lớp chặn mới (đổi `>` thành `>=`, bỏ một kiểm tra, đảo điều kiện). Mỗi mutation phải làm ít nhất một test đỏ. Bảng mutation → test bắt được nằm trong báo cáo V2-B.
 
 ---
 
@@ -98,7 +146,7 @@ Khi đủ vốn, `triggerFundingRefund` revert `FundingGoalExceeded`, nên tiề
 
 Thiết kế có ba lớp.
 
-**(a) Chặn nguồn gốc trường hợp A: chỉ cho góp sau khi đã enroll.** Trong `contribute`, khi `enrollmentRegistry != address(0)`, gọi `_requireEnrolled()` (cùng logic try/catch fail-closed mà `activateProject` đang dùng). Escrow dùng reviewer cũ, với `enrollmentRegistry == 0`, không đổi hành vi. **[OWNER QUYẾT] Q1**, tạm chọn: có (an toàn hơn).
+**(a) Chặn nguồn gốc trường hợp A: chỉ cho góp sau khi đã enroll.** Trong `contribute`, khi `enrollmentRegistry != address(0)`, gọi `_requireEnrolled()` (cùng logic try/catch fail-closed mà `activateProject` đang dùng). Escrow dùng reviewer cũ, với `enrollmentRegistry == 0`, không đổi hành vi. Q1: Owner đã quyết **có**. Cách gọi theo R-3 (§0.2).
 
 **(b) Chặn nguồn gốc trường hợp B: kiểm tra điều kiện ngay khi tạo Escrow.**
 - Trong nhánh Coordinator của constructor Escrow, đọc `REVIEW_PERIOD()` và `RETRY_PERIOD()` của Coordinator qua try/catch lồng nhau.
@@ -107,7 +155,7 @@ Thiết kế có ba lớp.
 **(c) Lối thoát chung (defense in depth): `activationDeadline`.**
 
 ```
-ACTIVATION_WINDOW   = 7 days                                    (hằng số)   [OWNER QUYẾT] Q3
+ACTIVATION_WINDOW   = 7 days                                    (hằng số)   Q3: tạm 7 ngày
 activationDeadline  = fundingDeadline + ACTIVATION_WINDOW       (immutable, tính trong constructor)
 
 activateProject():       cho phép khi   state == Funding ∧ totalContributed == fundingGoal ∧ enrolled ∧ now ≤ activationDeadline
@@ -127,7 +175,7 @@ triggerFundingRefund():  now ≤ fundingDeadline                               �
 - **Ngân sách review của creator** (khoản đã kéo vào Coordinator lúc `registerProject`) được lấy lại bằng `closeProjectBudget` (`ReviewCoordinator.sol:405`), vì hàm này chấp nhận Escrow `Refundable`, rồi `claimProjectRefund` (`:422`). Test prototype đã chạy qua luồng này: hoàn đủ 20 mUSDC.
 - **Ràng buộc mới cho mốc 0:** `submissionDeadline[0] > activationDeadline`, vì `previousDeadline` khởi tạo bằng `activationDeadline`.
   - Nếu không có ràng buộc này, một Escrow kích hoạt ở giây cuối có thể có mốc 0 đã quá hạn.
-  - Ràng buộc này cũng xử lý luôn G2-L1. **[OWNER QUYẾT] Q2**, tạm chọn: có.
+  - Ràng buộc này cũng xử lý luôn G2-L1. Q2: Owner đã quyết **có**.
 - **Tràn số:** `fundingDeadline + 7 days` tính bằng `uint64` có kiểm tra (Solidity 0.8). Nếu tràn thì constructor revert (fail-closed).
 
 Khi đã có (a) và (b), không ai góp được vào Escrow chưa enroll, và Escrow đã enroll thì ai cũng kích hoạt được (`activateProject` permissionless). Vậy (c) để làm gì? Đó là lối thoát có thời hạn cho mọi lý do khiến việc kích hoạt thất bại mà ta chưa lường trước, ví dụ Coordinator trả lời sai. Có (c) thì bất biến I1 (§2.4) đúng mà không phụ thuộc vào (a) hay (b).
@@ -213,7 +261,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
     - Tiêu chí: không có phát hiện mới mức ≥ Medium.
     - Đo trên prototype: v1 có 7, v2 có 7, nội dung giống nhau ([v1](./evidence/v2-spec-20261218/gate2-slither-v1.txt), [prototype](./evidence/v2-spec-20261218/gate2-slither-prototype.txt)).
     - `reentrancy-no-eth` ở `contribute` là cảnh báo đã có từ trước và được `nonReentrant` chặn.
-  - Aderyn: chưa cài trên máy. **[OWNER QUYẾT] Q8**, tạm chọn: cài một phiên bản ghim, chạy một lần trong V2-B, lưu kết quả vào evidence, không làm cổng CI.
+  - Aderyn: Q8, Owner đã quyết chạy một lần trong V2-B (nếu cài được miễn phí), lưu kết quả vào evidence, không làm cổng CI.
 
 ---
 
@@ -223,18 +271,17 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 
 - Tag `v1.0.0` hiện có (`4f451b64`, 2026-11-05, PR #5) có trước Phase 5 và 6, nên **không** tái tạo được CredentialNFT v1 hay bộ Phase 5.
 - Cần tag mới trên commit `main` cuối cùng trước commit sửa `contracts/src` đầu tiên của V2-B. Commit đó hiện là `587c69da`; nếu đặc tả này được merge thì là commit merge của nó, vì chỉ đổi docs, không đổi bytecode.
-- Tên: **[OWNER QUYẾT] Q4**, tạm chọn `v1-final`.
-- Push tag cần Owner cho phép riêng.
+- Tên: `v1-sepolia-final` (Q4, Owner đã quyết), tag annotated. Owner cho phép push riêng tag này trong V2-B1.
 
 ### 3.2 Script verify và tài liệu
 
 - `frontend/scripts/verify-credential-publication.ts`:
   - Hiện ghim địa chỉ CredentialNFT v1 `0xF4AC…c9a5` và đọc `contracts/out` của `main`. Sau khi sửa src, `main` không tái tạo được v1 nữa.
   - V2-B tách thành script `verify-deployment.ts --manifest <file>` đọc manifest theo chain id (§5.5).
-  - v1 chạy từ worktree của tag `v1-final`: `git worktree add ../v1-final v1-final`, rồi build như KNOWN_LIMITATIONS §6. Phase 3 build không remapping; CredentialNFT build mặc định.
+  - v1 chạy từ worktree của tag `v1-sepolia-final`: `git worktree add ../v1-sepolia-final v1-sepolia-final`, rồi build như KNOWN_LIMITATIONS §6. Phase 3 build không remapping; CredentialNFT build mặc định.
   - v2 chạy từ `main`.
 - `frontend/src/preflight/credentialDeploy.test.ts` (`:115` ghim initcode keccak `0x37dade22…`) **sẽ thất bại trên `main`** ngay khi sửa src. V2-B chuyển việc ghim v1 sang lệnh verify theo tag, và chỉ ghim lại hash v2 sau khi V2-C deploy xong.
-- Tài liệu: README, `EVIDENCE_INDEX.md` và KNOWN_LIMITATIONS trỏ v1 tới tag `v1-final` và v2 tới `main`.
+- Tài liệu: README, `EVIDENCE_INDEX.md` và KNOWN_LIMITATIONS trỏ v1 tới tag `v1-sepolia-final` và v2 tới `main`.
 
 ### 3.3 Verify trên Etherscan và Sourcify
 
@@ -292,7 +339,10 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 ### 4.4 Địa chỉ lấy từ manifest theo chain id
 
 - Hiện tại `config.ts:1-3` import cố định `phase3Deployment.json`, `deployments/sepolia/registry-manifest.json` và `deployments/sepolia/manifest.json`.
-- V2-B thêm `contracts/deployments/<chainId>/v2.json`. **[OWNER QUYẾT] Q6** về bố cục, tạm chọn: giữ `sepolia/` cho v1, thêm thư mục theo chain id cho v2.
+- V2-B thêm `contracts/deployments/<chainId>/v2.json`. Q6 (Owner đã quyết): giữ `sepolia/` cho v1, thêm thư mục theo chain id cho v2, và thêm `contracts/deployments/index.json`:
+  ```json
+  {"schemaVersion": 1, "chains": {"11155111": {"v1": "sepolia/manifest.json", "v2": "11155111/v2.json", "current": "v2"}}}
+  ```
 - Một loader `deployments.ts` chọn manifest theo `chainId` và kiểm schema. Bản build công khai chỉ nhúng manifest của các chain được phép, để `check:public-runtime` vẫn chặn RPC Anvil.
 
 ---
@@ -403,7 +453,7 @@ Thứ tự ký là cột # ở §5.2. Có một ràng buộc thứ tự: reviewe
 | reviewer | 5 | 11, 12, 13, 16, 17 |
 | **Tổng** | **19** | 21 nếu làm thêm tx 20 và 21 |
 
-- **[OWNER QUYẾT] Q5**: contributor là deployer hay một ví riêng. Tạm chọn: deployer. Cách này không cần ví mới và không cần nạp ETH, đổi lại mất một bước tách vai trò khi trình bày.
+- Q5: Owner đã quyết contributor là **deployer**. Cách này không cần ví mới và không cần nạp ETH, đổi lại mất một bước tách vai trò khi trình bày.
 - Verify Etherscan/Sourcify không cần chữ ký. Push tag hoặc release không cần ký on-chain, nhưng cần Owner cho phép.
 
 ### 5.5 Hàng đợi ký nhiều tx trong MetaMask
@@ -416,9 +466,10 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
    - nonce `pending` trên **cả 2 RPC** phải bằng nonce kỳ vọng.
    - `eth_call` và `eth_estimateGas` trên **cả 2 RPC** đều thành công.
    - Hai RPC phải cùng block và cùng base fee (như `deployFees` của Phase 6).
-3. `gas = ceil(max(estimate_A, estimate_B) × 1,3)`.
+3. `gas = ceil(max(estimate_A, estimate_B) × 1,3)` (Q7, Owner đã quyết).
+   - Mô phỏng `eth_call` trên cả 2 RPC **với đúng gas limit đó**. Nếu mô phỏng lỗi thì tính lại với × 1,5 và mô phỏng lại; vẫn lỗi thì dừng, không gửi.
    - Lý do: khi diễn tập, `proposeReview` gửi với gas tự ước lượng thì thất bại (status 0, dùng 1,88M gas) dù mô phỏng thành công; gửi lại với 2× ước lượng thì thành công.
-   - Phase 6 dùng × 1,2. Tạm chọn × 1,3, trần là block gas limit.
+   - Trần là block gas limit.
 4. Phí: `maxFeePerGas = 2·baseFee + tip`. Dừng nếu chi phí tối đa × 3 vượt số dư.
 5. Gửi qua MetaMask (`eth_sendTransaction`). Không dùng `cast send --browser`.
 6. Receipt kiểm trên **cả 2 RPC**: status 1, `to`/`contractAddress` và `from` đúng, gasUsed ≤ gas, log hoặc state kỳ vọng có mặt (ví dụ `projectState` sau tx 18, `ownerOf`/`locked` sau tx 19).
@@ -455,6 +506,10 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
   - reviewer nhận reward.
 - Đây là diễn tập trên fork với bytecode nháp. **Không** phải bằng chứng trên Sepolia. V2-C phải diễn tập lại với bytecode cuối cùng của V2-B.
 
+### 5.8 Phương án B: tách ReviewerStaking (khi Sepolia áp giới hạn gas 2^24)
+
+Chưa viết. V2-B1 Gate 3 bổ sung mục này sau khi đo gas với bytecode cuối. Chỉ là đặc tả, không hiện thực.
+
 ---
 
 ## 6. Tiêu chí CV: v2 đáp ứng gì, còn gì để sau
@@ -464,7 +519,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
 | **Bảo mật** | H1 và M1 sửa trong contract, có test hồi quy và invariant I1-I5. Slither không có phát hiện mới mức ≥ Medium (đo trên prototype). Không proxy, không admin. Fail-closed khi Coordinator lạ. | Chưa có audit. Aderyn chưa chạy. Escrow và Staking v1 vẫn còn trên chain và vẫn mang lỗi cũ. |
 | **Không lộ thông tin** | Không có secret trong repo. Key Etherscan chỉ nằm trong env của phiên. Ký bằng MetaMask trên trang local. Khối escrow đọc qua public RPC, không khám phá ví. Các check `check:public-runtime`/`check:public-assets` giữ nguyên. | Public RPC thấy IP của người xem; ghi rõ trong tài liệu. |
 | **Trình bày** | Xem escrow không cần ví. Phân biệt v1 "superseded" và v2 "current". Hiển thị cửa sổ kích hoạt và refund. Demo end-to-end tới `Completed` có NFT. README tiếng Anh. | Lịch sử `eth_getLogs` dài vẫn chậm trên RPC miễn phí. |
-| **Bền vững** | Manifest theo chain id. Đổi testnet bằng một lệnh, có diễn tập trên fork. Tag `v1-final` giữ v1 kiểm chứng được. Verify Sourcify không cần key. | Sepolia có thể bị ngừng; chi phí gas Sepolia có thể đổi (R2, R8). |
+| **Bền vững** | Manifest theo chain id. Đổi testnet bằng một lệnh, có diễn tập trên fork. Tag `v1-sepolia-final` giữ v1 kiểm chứng được. Verify Sourcify không cần key. | Sepolia có thể bị ngừng; chi phí gas Sepolia có thể đổi (R2, R8). |
 | **Trung thực** | KNOWN_LIMITATIONS ghi rõ v1 còn lỗi và v2 sửa gì. Không tuyên bố PASS hay "đã audit". Dùng đúng nhãn của STATUS_REGISTER. | Etherscan chưa kiểm được (429). Sourcify v1 hiện chưa verify. |
 
 ---
@@ -478,7 +533,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
   - giữ dòng "test tokens only, not audited".
   - `README.vi.md` giữ vai trò lịch sử.
 - **Release `v2.0.0`:** tạo sau V2-C, trên commit merge có manifest v2.
-  - Release notes gồm: thay đổi contract, địa chỉ, tx hash, bằng chứng, giới hạn còn lại, và liên kết tới `v1-final`.
+  - Release notes gồm: thay đổi contract, địa chỉ, tx hash, bằng chứng, giới hạn còn lại, và liên kết tới `v1-sepolia-final`.
   - Tạo tag và release cần Owner cho phép.
 - **KNOWN_LIMITATIONS:**
   - §1 (M1) và §9 (G2-H1): thêm "Đã sửa ở v2 (địa chỉ, commit). Deployment v1 vẫn bị ảnh hưởng và được gắn nhãn superseded."
@@ -494,19 +549,21 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
 
 ---
 
-## 8. Các mục [OWNER QUYẾT] và lựa chọn tạm
+## 8. Các mục [OWNER QUYẾT] và quyết định
 
-| # | Câu hỏi | Lựa chọn tạm (an toàn hơn) | Lý do |
+Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quyết định; Q3 vẫn là giá trị tạm.
+
+| # | Câu hỏi | Quyết định | Lý do |
 |---|---|---|---|
 | Q1 | `contribute` có bắt phải enroll trước không? | **Có** | Bỏ hẳn trường hợp A thay vì chỉ cho lối ra sau 7 ngày. |
 | Q2 | Có bắt `D0 > activationDeadline` không? | **Có** | Không còn Escrow kích hoạt muộn mà mốc 0 đã quá hạn; xử lý luôn G2-L1. |
-| Q3 | Độ dài `ACTIVATION_WINDOW`? | **7 ngày** | Đủ dài để creator enroll hoặc kích hoạt, đủ ngắn để tiền không nằm chờ lâu. |
-| Q4 | Tên tag v1? | **`v1-final`**, đặt tại gốc V2-B | `v1.0.0` có trước Phase 5 và 6. |
+| Q3 | Độ dài `ACTIVATION_WINDOW`? | **7 ngày (tạm)**, xem lại theo R-1 | Đủ dài để creator enroll hoặc kích hoạt, đủ ngắn để tiền không nằm chờ lâu. |
+| Q4 | Tên tag v1? | **`v1-sepolia-final`**, annotated, tại `587c69da` | `v1.0.0` có trước Phase 5 và 6. |
 | Q5 | Contributor của demo là ai? | **Deployer** | Không cần ví mới, không cần nạp ETH. |
-| Q6 | Bố cục manifest? | **Giữ `sepolia/` cho v1, thêm `<chainId>/v2.json`** | Không làm vỡ các import v1 hiện có. |
-| Q7 | Hệ số gas limit cho mỗi tx? | **× 1,3 ước lượng lớn nhất của 2 RPC** | Diễn tập cho thấy dùng đúng bằng ước lượng có thể thất bại. |
-| Q8 | Aderyn? | **Cài bản ghim, chạy một lần, lưu evidence, không làm cổng CI** | Miễn phí, bổ sung cho Slither. |
-| Q9 | Có verify lại v1 trên Sourcify/Etherscan không? | **Có, Sourcify trước** (không cần key) | v1 hiện chưa verify ở Sourcify. |
+| Q6 | Bố cục manifest? | **Giữ `sepolia/` cho v1, thêm `<chainId>/v2.json` và `index.json`** | Không làm vỡ các import v1 hiện có. |
+| Q7 | Hệ số gas limit cho mỗi tx? | **× 1,3 ước lượng lớn nhất của 2 RPC, mô phỏng với đúng gas đó, lỗi thì × 1,5** | Diễn tập cho thấy dùng đúng bằng ước lượng có thể thất bại. |
+| Q8 | Aderyn? | **Chạy một lần, lưu evidence, không làm cổng CI** | Miễn phí, bổ sung cho Slither. |
+| Q9 | Có verify lại v1 trên Sourcify/Etherscan không? | **Có, trên Sourcify** (không cần key) | v1 hiện chưa verify ở Sourcify. |
 
 ---
 
@@ -518,7 +575,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
 | R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight đọc các tx gần đây có gas lớn hơn 2^24). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. |
 | R3 | `eth_estimateGas` sát nút nên tx có thể hết gas (đã gặp với `proposeReview` trên fork). | × 1,3 (Q7), mô phỏng trên 2 RPC, kiểm receipt. |
 | R4 | Chưa kiểm được Etherscan (429). | V2-C kiểm lại; Sourcify không phụ thuộc Etherscan. |
-| R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-final` là trạng thái contract cuối của v1. |
+| R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-sepolia-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-sepolia-final` là trạng thái contract cuối của v1. |
 | R6 | Test sẽ vỡ trên `main` khi sửa src: `credentialDeploy.test.ts`, 5 test cũ, `KnownIssues.t.sol`. | Danh sách ở §2.6 và §3.2. Xử lý trong cùng PR V2-B, không tắt test. |
 | R7 | CredentialNFT, Escrow và Staking v1 vẫn hoạt động. Người dùng có thể góp vào Escrow v1. | Nhãn superseded và guard UI fail-closed. Không thu hồi được trên chain; ghi trong KNOWN_LIMITATIONS. |
 | R8 | Sepolia có thể ngừng hoạt động hoặc đổi chi phí gas. | Manifest theo chain id và triển khai lại bằng một lệnh (§5.6). Ngân sách kiểm lại ngay lúc ký. |
