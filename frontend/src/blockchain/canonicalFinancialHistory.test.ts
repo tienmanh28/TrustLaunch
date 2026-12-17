@@ -80,7 +80,20 @@ it('adaptive bounded scanning does not promote RPC failure to empty history', as
  client.getLogs.mockRejectedValue(new Error('offline')); await expect(scanCanonicalHistory(gateway, [escrow], 1n, 2001n, signal())).rejects.toThrow('offline');
 });
 it('caps RPC calls rather than claim successful partial coverage', async () => {
+ // 101 windows can never fit the 100-call limit: same error, but no wasted requests.
  client.getLogs.mockResolvedValue([]); await expect(scanCanonicalHistory(gateway, [escrow], 1n, 202000n, signal())).rejects.toThrow('giới hạn');
+ expect(client.getLogs).toHaveBeenCalledTimes(0);
+ await expect(scanCanonicalHistory(gateway, [escrow], 1n, 200001n, signal())).rejects.toThrow('giới hạn');
+ expect(client.getLogs).toHaveBeenCalledTimes(0);
+});
+it('a range of exactly 100 windows is still scanned in full', async () => {
+ client.getLogs.mockResolvedValue([]); await expect(scanCanonicalHistory(gateway, [escrow], 1n, 200000n, signal())).resolves.toEqual([]);
+ expect(client.getLogs).toHaveBeenCalledTimes(100);
+ expect(client.getLogs.mock.calls[99][0]).toMatchObject({fromBlock: 198001n, toBlock: 200000n});
+});
+it('the 100-call limit still applies when RPC errors shrink the window', async () => {
+ client.getLogs.mockRejectedValueOnce(new Error('range')).mockResolvedValue([]);
+ await expect(scanCanonicalHistory(gateway, [escrow], 1n, 200000n, signal())).rejects.toThrow('giới hạn');
  expect(client.getLogs).toHaveBeenCalledTimes(100);
 });
 it('canceling an account read prevents a late tail response', async () => {

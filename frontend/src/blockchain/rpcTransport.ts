@@ -5,6 +5,10 @@ import {makeReadOnlyBatchFetch} from './rpcBatch';
 export const SEPOLIA_RPC_ENDPOINTS = [
   'https://ethereum-sepolia-rpc.publicnode.com',
   'https://sepolia.gateway.tenderly.co',
+  // Third, keyless. Measured 2026-12-17 from the public origin: CORS ok, chainId 11155111,
+  // ~100 ms median. Free plan: eth_getLogs <= 100 blocks and HTTP 400 for batches over 3,
+  // which rpcBatch already answers by sending those reads one by one.
+  'https://sepolia.drpc.org',
 ] as const;
 export const RPC_POLICY = {timeoutMs: 4_000, deadlineMs: 20_000, attemptsPerProvider: 2, cooldownMs: 30_000};
 type RpcRequest = {method: string; params?: unknown};
@@ -155,6 +159,6 @@ const pool = lanes.live;
 export const rpcProviderHealth = pool.health;
 export function productionRpcTransport(config: {chainId: number; rpcUrl?: string}): Transport {
   if (config.chainId === ANVIL_CHAIN_ID && (import.meta.env?.DEV ?? true)) return http(config.rpcUrl, {timeout: 4_000, retryCount: 0});
-  return () => createTransport({key: 'sepolia-public-pool', name: 'PublicNode / Tenderly Sepolia', type: 'custom',
+  return () => createTransport({key: 'sepolia-public-pool', name: 'PublicNode / Tenderly / dRPC Sepolia', type: 'custom',
     retryCount: 0, request: async request => await lanes.request(request) as never});
 }

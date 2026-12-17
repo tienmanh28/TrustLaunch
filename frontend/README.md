@@ -11,7 +11,7 @@ In the preserved Full DApp, the frontend exposes two deliberately separate exper
 
 ## Configuration
 
-Production uses the verified Sepolia deployment manifests in `contracts/deployments/sepolia/` and fixed public, keyless endpoints: PublicNode primary and Tenderly secondary. It ignores local RPC/address/chain overrides, including `/api/sepolia-rpc`. No secrets or backend are required for the public build. See [the public architecture implementation report](../docs/PUBLIC_FOUNDATION_2026-10-03.vi.md).
+Production uses the verified Sepolia deployment manifests in `contracts/deployments/sepolia/` and fixed public, keyless endpoints: PublicNode primary, Tenderly secondary and dRPC third. It ignores local RPC/address/chain overrides, including `/api/sepolia-rpc`. No secrets or backend are required for the public build. See [the public architecture implementation report](../docs/PUBLIC_FOUNDATION_2026-10-03.vi.md).
 
 Development still accepts `.env.local` contract identities and explicit Anvil configuration from `.env.example`. Sepolia reads always use the shared public pool; `VITE_SEPOLIA_RPC_URL` is used only for Anvil in development. Vite proxy definitions remain for local tooling and the local metadata service, with no production dependency. Never place private keys or privileged secrets in `VITE_` variables.
 
