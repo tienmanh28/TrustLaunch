@@ -22,6 +22,9 @@ test('compiled header preserves explicit disconnect after pending permission set
  await page.goto('/sepolia/reviewer');
  const connect=page.locator('.topbar-wallet');await expect(connect).toContainText('0x1111');
  await connect.click();await expect(connect).toContainText('Đang chờ');
+ // The pending label can render before eth_requestAccounts reaches the provider; wait until it has, so the
+ // disconnect below races a genuinely pending wallet prompt (the scenario under test) and finish() is defined.
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {fakeSessionQA:{permissions:()=>number}}).fakeSessionQA.permissions())).toBe(1);
  await page.locator('.wallet-status-heading').click();
  await page.locator('.wallet-status-disconnect').click();
  await page.evaluate(()=>{(window as unknown as {fakeSessionQA:{finish:()=>void}}).fakeSessionQA.finish();});

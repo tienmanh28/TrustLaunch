@@ -8,7 +8,7 @@ Everything in the sections after this one is the earlier Portfolio v1.0 candidat
 
 | Item | Evidence |
 |---|---|
-| Deployed source / production | `main` @ `32723fef519099549e7e1230de139e25c90aadab`; Cloudflare deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (canonical deployment confirmed through the Cloudflare API; `production_deployments_enabled: false`) |
+| Deployed source / production | `main` @ `32723fef519099549e7e1230de139e25c90aadab`; Cloudflare deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` (canonical deployment confirmed through the Cloudflare API on 2026-11-13; `production_deployments_enabled: false` at that read). *2026-12-17: superseded by the manual deploy `b4d7f072` of `bc2735af`, which the live site serves; see KNOWN_LIMITATIONS §7.* |
 | PR history | #16 `909882489c55` (Phase 6 labs), #17 `60fb86669f72` (publication), #18 `32723fef519099549e7e1230de139e25c90aadab` (deep-link hotfix); final tests/docs PR recorded in the handoff report |
 | CI | Run [43405419639](https://github.com/tienmanh28/TrustLaunch/actions/runs/43405419639) on `32723fef`: contracts, evidence-tools, frontend SUCCESS (the first `frontend` attempt failed on the PoS Pause test race; the rerun passed). PR #18 runs [43403050619](https://github.com/tienmanh28/TrustLaunch/actions/runs/43403050619) and [43403040926](https://github.com/tienmanh28/TrustLaunch/actions/runs/43403040926) SUCCESS |
 | Test totals | Foundry 329; Vitest 3,330 (163 files); Playwright 61 portfolio+labs, 32 Full, 9 publication, 8 vesting, 7 governance, 4 credential, 10 phase5-readiness, 5 final-ux |

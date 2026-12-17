@@ -64,7 +64,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         assert(!requests.some(r => r.method === 'eth_getLogs'), `${mode}: eager logs on detail`);
         if (mode === 'live') {
           const historyBegan = Date.now(); const beforeHistoryCalls = requests.length;
-          await page.getByRole('button', {name:'Load recent Sepolia events'}).click();
+          await page.getByRole('button', {name:'Tải sự kiện Sepolia gần đây'}).click();
           await page.waitForFunction(() => document.body.textContent.includes('Đã đọc block'), {timeout: 30_000});
           historyMs = Date.now() - historyBegan; historyCalls = requests.length - beforeHistoryCalls;
           const logCalls = requests.filter(r => r.method === 'eth_getLogs');
@@ -74,7 +74,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         }
       } else {
         await page.getByRole('alert').filter({hasText:'Live Sepolia unavailable'}).waitFor();
-        const financial = ['Faucet 1,000','1. Approve','Activate','Trigger funding refund','Claim refund','Reviewer approve','Reviewer reject','Process timeout','Finalize'];
+        const financial = ['Nhận 1,000 mUSDC thử','1. Cấp quyền token','Kích hoạt dự án','Mở hoàn tiền gọi vốn','Nhận hoàn tiền','Reviewer duyệt','Reviewer từ chối','Xử lý quá hạn','Chốt milestone'];
         for (const name of financial) {
           const button = page.getByRole('button', {name, exact:true});
           if (await button.count()) assert(await button.isDisabled(), `${name}: enabled offline`);

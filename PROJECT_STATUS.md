@@ -1,6 +1,6 @@
 # TrustLaunch — project status
 
-*Updated 2026-12-17 — independent review follow-up (G2-H1 UI guard, known-issue tests, docs corrections); see [STATUS_REGISTER](docs/STATUS_REGISTER.md). Previously 2026-11-13 — final publication release: PRs #16, #17 and #18 merged; production deployment `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` from `32723fef519099549e7e1230de139e25c90aadab`. See [RELEASE_NOTES.md](RELEASE_NOTES.md).*
+*Updated 2026-12-17 — independent review follow-up (G2-H1 UI guard, known-issue tests, docs corrections); see [STATUS_REGISTER](docs/STATUS_REGISTER.md). Previously 2026-11-13 — final publication release: PRs #16, #17 and #18 merged; production deployment then recorded as `daf71f6c-df99-4a89-a6f6-2c79e55eb29c` from `32723fef519099549e7e1230de139e25c90aadab`; the PR #20 merge `bc2735af` was later deployed manually as `b4d7f072`, which is what the live site serves (bundle compared 2026-12-17). See [RELEASE_NOTES.md](RELEASE_NOTES.md) and [KNOWN_LIMITATIONS §7](docs/KNOWN_LIMITATIONS.md).*
 
 TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Backers fund a project in milestones, and an escrow contract releases each payment only after a staked reviewer approves the evidence. If milestones fail, backers can claim refunds. Later phases add reviewer staking, challenges, token vesting and limited on-chain governance. It uses test tokens only. It is not audited and is not meant for real funds.
 

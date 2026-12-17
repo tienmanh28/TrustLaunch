@@ -78,9 +78,9 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   await page.getByRole('button',{name:'Đọc lại từ chain',exact:true}).first().click();
   // Parent escrow guard must reject full-funded but unenrolled activation.
   await page.getByRole('button',{name:'Refresh live Registry',exact:true}).click();
-  await page.getByRole('button',{name:'Activate',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Kích hoạt dự án',exact:true}).waitFor();
   const before=await page.evaluate(()=>__walletRequests.filter(m=>m==='eth_sendTransaction').length);
-  await page.getByRole('button',{name:'Activate',exact:true}).click();
+  await page.getByRole('button',{name:'Kích hoạt dự án',exact:true}).click();
   await page.getByText('Hệ thống reviewer chưa được đăng ký.',{exact:false}).first().waitFor();
   assert(await page.evaluate(()=>__walletRequests.filter(m=>m==='eth_sendTransaction').length)===before,'activation sent before enrollment');
   await action('1. Approve ngân sách reviewer');
@@ -90,7 +90,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   await page.locator('#review').getByText('Đã đăng ký hệ thống reviewer',{exact:true}).waitFor();
   const enrolled=await client.readContract({address:f.coordinator,abi:artifact('ReviewCoordinator'),functionName:'getProject',args:[id]}); assert(enrolled.exists && enrolled.available===40_000_000n,'budget readback');
   await page.getByRole('button',{name:'Thử lại',exact:true}).click();
-  await page.getByRole('button',{name:'Activate',exact:true}).click();
+  await page.getByRole('button',{name:'Kích hoạt dự án',exact:true}).click();
   for(let i=0;i<30;i++){if(await client.readContract({address:record.escrow,abi:artifact('MilestoneEscrow'),functionName:'projectState'})===1)break;await new Promise(r=>setTimeout(r,300));}
   assert(await client.readContract({address:record.escrow,abi:artifact('MilestoneEscrow'),functionName:'projectState'})===1,'activation state');
   await direct(record.escrow,'MilestoneEscrow','submitEvidence',[0n,keccak256(toBytes('high evidence')),'https://example.test/evidence']);

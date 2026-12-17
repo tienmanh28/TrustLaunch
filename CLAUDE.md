@@ -8,7 +8,7 @@ TrustLaunch is an educational/portfolio milestone-escrow DApp on Sepolia (test t
 
 ## Toolchain (match CI)
 
-Node 24.19.0, Bun 1.4.2, Forge **1.8.4**, Solidity 0.8.30 (`evm_version = prague`, optimizer 200 runs). Forge versions differ in behaviour (invariant test counting; under 1.8.4 a `vm.expectRevert` before `new X()` ends the test after the first revert, so multi-case constructor-revert tests use try/catch + `TestBase.assertRevertReason`).
+Node 24.19.0, Bun 1.4.2, Forge **1.8.4**, Solidity 0.8.30 (`evm_version = prague`, optimizer 200 runs). Forge versions differ in behaviour (invariant test counting; under 1.8.4 a `vm.expectRevert` before `new X()` ends the test after the first revert, so multi-case constructor-revert tests use try/catch + `TestBase.assertRevertReason`). If `forge --version` on PATH is not 1.8.4, call the versioned binary, e.g. `~/.foundry/versions/foundry-rs/foundry/v1.8.4/forge` (installed by `foundryup --install 1.8.4`).
 
 ## Commands
 
@@ -59,13 +59,16 @@ Many frontend tests read Foundry artifacts from `contracts/out`; run `forge buil
 - `scripts/check-*.ts` enforce that the public bundle contains no Full DApp chunks, local API/Anvil RPC or secrets.
 - `blockchain/` holds viem chain helpers (`registry.ts`, `evidenceFile.ts`); `features/*` are per-domain modules; `indexer/` is a local Bun/SQLite indexer; `preflight/` contains guarded Sepolia deploy/acceptance tooling.
 
+Before touching anything compiled or deployed, use the `w3-07-dong-bang-bytecode` skill if it is installed.
+
 ## Deployment and commit conventions
 
-- Cloudflare Pages is connected through its GitHub App with production branch `main`, and every other pushed branch gets a public preview build. Automatic production deployment was recorded as **off** (`production_deployments_enabled: false`, Cloudflare API, 2026-11-13; `docs/STATUS_REGISTER.md` FINAL-PUBLICATION row): merging to `main` then does not publish, and production changes only by a manual `wrangler pages deploy`. That setting has not been re-read since, so check the Cloudflare Pages check on the merge commit (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`) and the live bundle before claiming a deploy happened. Unless the Owner has asked for a deploy, start the head commit's message (and the hand-edited merge-commit title; GitHub's default merge title does not carry the PR title's tag) with `[CF-Pages-Skip]`, which skips both preview and production builds.
+- Cloudflare Pages is connected through its GitHub App with production branch `main`, and every other pushed branch gets a public preview build. Automatic production deployment was on as of 2026-11-10 (PR #15's merge `d09e0d12` built production) and read as **off** through the Cloudflare API on 2026-11-13 (`production_deployments_enabled: false`); it has not been re-read since, and production now serves the manual deploy `b4d7f072` of `bc2735af` (see `docs/KNOWN_LIMITATIONS.md` §7). Do not assume either way: after a merge, check the Cloudflare Pages check-run on the merge commit (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`; a production build has no "Branch Preview URL") and the live bundle. Unless the Owner has asked for a deploy, start the head commit's message (and the hand-edited merge-commit title; GitHub's default merge title does not carry the PR title's tag) with `[CF-Pages-Skip]`, which skips both preview and production builds.
 - Merge PRs with merge commits (docs cite specific branch commit hashes that squashing would orphan).
 - Never sign, broadcast or deploy to Sepolia, push, or force-push unless the Owner's current instruction explicitly authorizes that specific action. Owner signing happens in MetaMask via local pages, not via `cast send --browser` (it bundles a different wallet).
 - Operational records live in gitignored dirs (`.verification/`, `.phase*`); do not commit or delete them.
 - Final reports to the Owner are written in Vietnamese.
+- The main checkout usually has uncommitted work from other branches. Do branch work in a worktree under `.worktrees/`; never switch branches or stash in the main checkout.
 
 ## graphify
 
