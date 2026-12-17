@@ -378,7 +378,9 @@ contract ReviewCoordinatorTest is TestBase {
         coordinator.closeProjectBudget(projectId);
     }
 
-    function testAtomicRegistrationFailureAndActivationRequiresEnrollment() public {
+    // v2 rewrite (G2-H1): v1 let contribute succeed before enrollment and only activation failed.
+    // v2 rejects the contribution itself, so an unenrolled escrow never holds funds.
+    function testAtomicRegistrationFailureAndContributionRequiresEnrollment() public {
         (bytes32 id, MilestoneEscrow e) = _create("unregistered", false);
         vm.prank(creator);
         token.approve(address(coordinator), 0);
@@ -388,19 +390,22 @@ contract ReviewCoordinatorTest is TestBase {
         assertTrue(!coordinator.getProject(id).exists);
         assertTrue(!coordinator.isEnrolledEscrow(address(e)));
         token.approve(address(e), 100e6);
+        // Permissionless direct callers (including stale frontend calldata) fail before any transfer.
+        vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
         e.contribute(100e6);
+        assertEq(token.balanceOf(address(e)), 0);
+        assertEq(e.totalContributed(), 0);
         assertEq(uint256(e.projectState()), 0);
         assertEq(uint256(e.getMilestone(0).state), 0);
-        // Permissionless direct callers (including stale frontend calldata) fail.
-        vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
+        // Unfunded, so activation fails on funding before it reaches the enrollment check.
+        vm.expectRevert(MilestoneEscrow.FundingGoalNotReached.selector);
         vm.prank(address(0xbad));
         e.activateProject();
         vm.prank(creator);
         token.approve(address(coordinator), 20e6);
         assertTrue(!coordinator.isEnrolledEscrow(address(e)));
-        assertEq(uint256(e.projectState()), 0);
         vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
-        e.activateProject();
+        e.contribute(100e6);
         vm.prank(creator);
         coordinator.registerProject(id);
         assertTrue(coordinator.isEnrolledEscrow(address(e)));
@@ -409,22 +414,25 @@ contract ReviewCoordinatorTest is TestBase {
         vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.AlreadyRegistered.selector, id));
         vm.prank(creator);
         coordinator.registerProject(id);
+        e.contribute(100e6);
+        assertEq(e.totalContributed(), 100e6);
         vm.prank(address(0xbad));
         e.activateProject();
         assertEq(uint256(e.projectState()), 1);
         assertEq(uint256(e.getMilestone(0).state), 1);
     }
 
-    function testRawActivationCannotBorrowAnotherEscrowsAcknowledgement() public {
+    // v2 rewrite (G2-H1): v1 checked another escrow's acknowledgement at activation; v2 checks it at
+    // contribution, and the acknowledgement of `escrow` still cannot be borrowed.
+    function testRawContributionCannotBorrowAnotherEscrowsAcknowledgement() public {
         (, MilestoneEscrow e) = _create("raw-unenrolled", false);
         assertTrue(coordinator.isEnrolledEscrow(address(escrow)));
         assertTrue(!coordinator.isEnrolledEscrow(address(e)));
         token.approve(address(e), 100e6);
-        e.contribute(100e6);
-        vm.prank(address(0xbad));
-        (bool ok, bytes memory reason) = address(e).call(abi.encodeWithSignature("activateProject()"));
+        (bool ok, bytes memory reason) = address(e).call(abi.encodeWithSignature("contribute(uint256)", 100e6));
         assertTrue(!ok);
         assertEq(keccak256(reason), keccak256(abi.encodeWithSelector(MilestoneEscrow.EnrollmentRequired.selector)));
+        assertEq(token.balanceOf(address(e)), 0);
         assertEq(uint256(e.projectState()), 0);
         assertEq(uint256(e.getMilestone(0).state), 0);
     }
@@ -582,7 +590,9 @@ contract ReviewCoordinatorTest is TestBase {
         assertTrue(!coordinator.getProject(id).exists);
     }
 
-    function testUnsupportedPeriodsCannotEnroll() public {
+    // v2 rewrite (G2-H1 layer 2): v1 created the escrow and refused it only at registerProject
+    // (UnsupportedProjectTerms). v2 refuses the escrow at creation, for review and retry mismatches.
+    function testUnsupportedPeriodsCannotBeCreated() public {
         MilestoneEscrow.MilestoneInput[] memory inputs = new MilestoneEscrow.MilestoneInput[](1);
         inputs[0] = MilestoneEscrow.MilestoneInput(100e6, uint64(block.timestamp + 10 days), keccak256("criteria"));
         ProjectRegistry.ProjectInput memory input = ProjectRegistry.ProjectInput(
@@ -596,11 +606,16 @@ contract ReviewCoordinatorTest is TestBase {
             48 hours,
             inputs
         );
+        uint256 countBefore = registry.projectCount();
+        vm.expectRevert(MilestoneEscrow.UnsupportedCoordinatorTerms.selector);
         vm.prank(creator);
-        (bytes32 id,) = registry.createProject(input);
-        vm.expectRevert(abi.encodeWithSelector(ReviewCoordinator.UnsupportedProjectTerms.selector, id));
+        registry.createProject(input);
+        input.reviewPeriod = 48 hours;
+        input.retryPeriod = 1;
+        vm.expectRevert(MilestoneEscrow.UnsupportedCoordinatorTerms.selector);
         vm.prank(creator);
-        coordinator.registerProject(id);
+        registry.createProject(input);
+        assertEq(registry.projectCount(), countBefore);
     }
 
     function testTwoMilestonesSequentialReviewAndExactFullBudget() public {
