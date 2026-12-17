@@ -14,7 +14,7 @@ For chain data, follow the journey's **“Xem dự án Sepolia · chỉ đọc�
 
 The website never discovers an injected wallet on its own, including an already-authorized provider. A wallet is contacted only after an explicit Connect click, and then only for chain/account reads; signing, sending and minting are refused in the wallet transport and the transaction runner. Existing financial logic and wallet workflows remain in the separate **Full DApp** build; that artifact is not the public deployment output.
 
-The hosted site is a manual deploy of `main` and may lag newer `main` commits: automatic production deployment is off. The deployed revision and deployment ID, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md); the walkthrough is in [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough). Recovery is not required for this walkthrough.
+The hosted site is built from `main` by Cloudflare Pages: automatic production deployment was re-enabled on 2026-12-17, so a merge to `main` publishes unless its merge-commit title starts with `[CF-Pages-Skip]` (history in [docs/KNOWN_LIMITATIONS.md](./docs/KNOWN_LIMITATIONS.md) §7). The deployed revision and deployment ID, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md); the walkthrough is in [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough). Recovery is not required for this walkthrough.
 
 ## Features
 
