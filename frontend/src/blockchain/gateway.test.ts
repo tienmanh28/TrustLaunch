@@ -246,3 +246,20 @@ it('activation preparation invalidates on wallet event even when account returns
   expect(provider.request).not.toHaveBeenCalledWith(expect.objectContaining({method:'eth_sendTransaction'}));expect(provider.removeListener).toHaveBeenCalled();
  } finally {vi.unstubAllGlobals();}
 });
+
+it('G2-H1: contribution preparation re-reads enrollment and refuses to simulate or sign when not enrolled', async () => {
+ const account=`0x${'a'.repeat(40)}` as const, coordinator='0x7526bDd1F33f98fb30FA60eaeA404A2023713555';
+ const provider={isMetaMask:true,on:vi.fn(),removeListener:vi.fn(),request:vi.fn(async({method}:{method:string})=>{if(method==='eth_chainId')return '0xaa36a7';if(method==='eth_accounts')return [account];throw new Error(`Unexpected ${method}`);})};
+ vi.stubGlobal('window',Object.assign(new EventTarget(),{ethereum:provider}));
+ try {
+  const gateway=new SepoliaGateway({chainId:11155111,mockUSDCAddress:`0x${'2'.repeat(40)}`,escrowAddress:`0x${'3'.repeat(40)}`,escrowDeploymentBlock:1n});
+  vi.spyOn(gateway.publicClient,'getChainId').mockResolvedValue(11155111);
+  vi.spyOn(gateway,'read').mockResolvedValue({creator:`0x${'c'.repeat(40)}`,reviewer:coordinator,reviewPeriod:172800n,retryPeriod:172800n,projectState:0,totalContributed:0n,fundingGoal:100n,blockNumber:100n,milestones:[{}]} as never);
+  const reads=vi.spyOn(gateway.publicClient,'readContract').mockImplementation((async({functionName}:{functionName:string})=>({enrollmentRegistry:'0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547',isEnrolledEscrow:false,REVIEW_PERIOD:172800n,RETRY_PERIOD:172800n} as Record<string,unknown>)[functionName]) as never);
+  const simulate=vi.spyOn(gateway.publicClient,'simulateContract');
+  await gateway.authorizedAccount();const failure=await gateway.execute(account,{kind:'contribute',amount:1n},vi.fn()).catch((error:Error)=>error);expect(failure).toMatchObject({phase:'preparation_failed'});expect(String((failure as Error).message)).toContain('Chưa thể góp vốn');
+  expect(reads).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:100n}));
+  expect(simulate).not.toHaveBeenCalled();
+  expect(provider.request).not.toHaveBeenCalledWith(expect.objectContaining({method:'eth_sendTransaction'}));
+ } finally {vi.unstubAllGlobals();}
+});

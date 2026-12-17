@@ -12,7 +12,7 @@ import {reviewConfig} from '../../blockchain/reviewFixtures.test-support';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
 const mocks = vi.hoisted(() => ({
-  create: vi.fn(), block: vi.fn(), verify: vi.fn(), binding: vi.fn(), periods: vi.fn(), phase3Config: null as ReviewerConfig | null,
+  create: vi.fn(), block: vi.fn(), code: vi.fn(), verify: vi.fn(), binding: vi.fn(), periods: vi.fn(), phase3Config: null as ReviewerConfig | null,
 }));
 vi.mock('../../blockchain/config', async importOriginal => ({
   ...await importOriginal<typeof import('../../blockchain/config')>(),
@@ -26,7 +26,7 @@ vi.mock('../../blockchain/config', async importOriginal => ({
 vi.mock('../../blockchain/reviewerGateway', () => ({ReviewerGateway: class {read = mocks.binding;}}));
 vi.mock('../../blockchain/registryGateway', () => ({
   RegistryGateway: class {
-    publicClient = {getBlock: mocks.block, readContract: mocks.periods};
+    publicClient = {getBlock: mocks.block, getCode: mocks.code, readContract: mocks.periods};
     createProject = mocks.create;
   },
 }));
@@ -113,7 +113,8 @@ beforeEach(() => {
   window.addEventListener('eip6963:requestProvider', announce);
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network request'); }));
   vi.stubGlobal('confirm', vi.fn(() => true));
-  mocks.block.mockResolvedValue({timestamp: 1900000000n});
+  mocks.block.mockResolvedValue({timestamp: 1900000000n, number: 321n});
+  mocks.code.mockResolvedValue('0x');
   mocks.verify.mockResolvedValue({metadata: {milestones: [{criteria: 'First milestone'}, {criteria: 'Second milestone'}]}});
   mocks.create.mockResolvedValue({project: {projectId: 'test-created-id'}});
 });
@@ -183,6 +184,47 @@ it('retains the explicit create flow after connecting (all external effects mock
   expect(mocks.create).toHaveBeenCalledWith(account, expect.objectContaining({slug: 'test-project'}), expect.any(Function), provider, expect.any(Function));
   expect(document.body.textContent).toContain('Đã xác minh dự án');
   expect(fetch).not.toHaveBeenCalled();
+});
+
+const coordinatorReviewer = (registry: string) => async ({functionName}: {functionName: string}) =>
+  functionName === 'registry' ? registry : functionName === 'REWARD_PER_REVIEW' ? 10_000_000n : 172800n;
+
+it('G2-H1 blocked: a Coordinator typed as reviewer with 48h / 72h terms is refused before metadata, confirm or wallet', async () => {
+  mocks.code.mockResolvedValue('0x6080');
+  mocks.periods.mockImplementation(coordinatorReviewer('0x1111111111111111111111111111111111111111'));
+  await render();
+  await fill();
+  await click('Kết nối MetaMask');
+  await click('Tạo dự án');
+  expect(mocks.code).toHaveBeenCalledWith({address: getAddress('0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'), blockNumber: 321n});
+  expect(document.body.textContent).toContain('Chưa thể tạo dự án: reviewer là Coordinator');
+  expect(document.body.textContent).toContain('48 giờ / 72 giờ');
+  expect(mocks.verify).not.toHaveBeenCalled();
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(mocks.create).not.toHaveBeenCalled();
+});
+
+it('G2-H1 allowed: a reviewer contract bound to another Registry does not require enrollment', async () => {
+  mocks.code.mockResolvedValue('0x6080');
+  mocks.periods.mockImplementation(coordinatorReviewer('0x9999999999999999999999999999999999999999'));
+  await render();
+  await fill();
+  await click('Kết nối MetaMask');
+  await click('Tạo dự án');
+  expect(mocks.create).toHaveBeenCalledOnce();
+  expect(document.body.textContent).not.toContain('Chưa thể tạo dự án');
+});
+
+it('G2-H1 fail-closed: a reviewer code read error blocks creation', async () => {
+  mocks.code.mockRejectedValue(new Error('HTTP 503'));
+  await render();
+  await fill();
+  await click('Kết nối MetaMask');
+  await click('Tạo dự án');
+  expect(document.body.textContent).toContain('Chưa thể tạo dự án: chưa đọc được reviewer');
+  expect(mocks.verify).not.toHaveBeenCalled();
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(mocks.create).not.toHaveBeenCalled();
 });
 
 it('prevents duplicate permission requests while a connection is pending', async () => {

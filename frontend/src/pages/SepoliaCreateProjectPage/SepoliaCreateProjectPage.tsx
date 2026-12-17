@@ -18,6 +18,7 @@ import {buildRegistryCreateInput, DeadlineSpacingError, deadlineSpacingMessage, 
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {REVIEW_REWARD, reviewerBudget} from '../../blockchain/reviewPolicy';
 import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
+import {readCreateTermsBlock} from '../../blockchain/contributionGuard';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {readableError} from '../../blockchain/transactions';
 import {inspectProvider, inspectSelectedWallet, selectWalletProvider, switchSelectedProviderToAnvil, switchSelectedProviderToSepolia, watchProviderChanges, type WalletDiagnostic} from '../../blockchain/walletProvider';
@@ -195,6 +196,11 @@ export function SepoliaCreateProjectPage() {
       const chosenReviewer = phase3 ? reviewerConfig!.coordinatorAddress : reviewer;
       if (!isAddress(chosenReviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
       const currentBlock = await gateway.publicClient.getBlock();
+      if (!phase3) {
+        // G2-H1 case B: a Coordinator typed as reviewer binds the escrow to enrollment; refuse terms it would reject.
+        const termsBlock = await readCreateTermsBlock(gateway.publicClient, {registry: config.registryAddress, reviewer: getAddress(chosenReviewer), reviewPeriod: BigInt(reviewPeriod), retryPeriod: BigInt(retryPeriod), blockNumber: currentBlock.number ?? undefined});
+        if (termsBlock) throw new Error(termsBlock);
+      }
       const input = buildRegistryCreateInput(account as Address, {
         slug, reviewer: getAddress(chosenReviewer), fundingGoal,
         fundingDeadline: BigInt(fundingDeadline), reviewPeriod: phase3 ? 172800n : BigInt(reviewPeriod), retryPeriod: phase3 ? 172800n : BigInt(retryPeriod),

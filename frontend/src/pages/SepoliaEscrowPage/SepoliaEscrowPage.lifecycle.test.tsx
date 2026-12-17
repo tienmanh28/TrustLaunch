@@ -67,7 +67,8 @@ function harness() {
     account: currentAccount, providerLabel: 'MetaMask', providerSource: 'eip6963',
     providerUuid: 'selected-provider', candidateCount: 1});
   const gateway = {
-    publicClient: {readContract: vi.fn(async () => true)},
+    // Escrow without a Coordinator binding: enrollmentRegistry() is zero, so G2-H1 does not apply.
+    publicClient: {readContract: vi.fn(async ({functionName}: {functionName: string}) => functionName === 'enrollmentRegistry' ? '0x0000000000000000000000000000000000000000' : true)},
     selectedProvider: vi.fn(() => provider),
     authorizedAccount: vi.fn(async () => ({account: currentAccount, chainId: currentChain, diagnostic: diagnostic()})),
     read: vi.fn(async (account?: Address) => {const s=snapshot(account,block);if(funding){s.projectState=0;s.totalContributed=0n;s.blockTimestamp=1700000000n;}return s;}),
@@ -363,4 +364,47 @@ it('reads Phase3 enrollment only while funding; activated projects avoid the dup
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:11800192n}));
   expect(view.gateway.execute).not.toHaveBeenCalled();
+});
+
+describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', () => {
+  const phase3Registry = '0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547';
+  async function renderPhase3(answers: Record<string, unknown>) {
+    const readContract = vi.fn(async ({functionName}: {functionName: string}) => {
+      const answer = answers[functionName];
+      if (answer instanceof Error) throw answer;
+      return answer;
+    });
+    act(() => root.unmount());
+    mocks.gateway = {...view.gateway, publicClient: {readContract},
+      read: vi.fn(async (account?: Address) => ({...snapshot(account, 11852600n), reviewer: REMEDIATED_STACK.coordinator,
+        projectState: 0, totalContributed: 0n, blockTimestamp: 1700000000n, retryPeriod: 172800n}))};
+    root = createRoot(document.getElementById('root')!);
+    await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
+    return readContract;
+  }
+  const guardText = () => document.querySelector('[data-contribution-guard]')?.textContent ?? '';
+
+  it('blocks Approve and Contribute while the escrow is not enrolled, and explains why', async () => {
+    const readContract = await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: false, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
+    expect(button('1. Approve').disabled).toBe(true);
+    expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('not-enrolled');
+    expect(guardText()).toContain('Chưa thể góp vốn');
+    expect(guardText()).toContain('chưa đăng ký với Coordinator');
+    expect(readContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'isEnrolledEscrow', args: [escrow], blockNumber: 11852600n}));
+    await click('1. Approve');
+    expect(view.gateway.execute).not.toHaveBeenCalled();
+  });
+
+  it('allows contributing once the chain shows the escrow enrolled with 48 h terms', async () => {
+    await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: true, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
+    expect(document.querySelector('[data-contribution-guard]')).toBeNull();
+    expect(button('1. Approve').disabled).toBe(false);
+  });
+
+  it('fails closed when the enrollment read fails over RPC', async () => {
+    await renderPhase3({enrollmentRegistry: phase3Registry, isEnrolledEscrow: new Error('HTTP request failed: 503'), REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n});
+    expect(button('1. Approve').disabled).toBe(true);
+    expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('read-failed');
+    expect(guardText()).toContain('Chưa đọc được trạng thái đăng ký');
+  });
 });
