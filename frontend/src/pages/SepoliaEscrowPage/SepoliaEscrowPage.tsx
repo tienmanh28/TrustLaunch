@@ -17,6 +17,8 @@ import {EvidenceIntegrityCard} from '../../components/ui/EvidenceIntegrityCard';
 import {ProjectFundingOverview} from '../../components/ui/ProjectFundingOverview';
 import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
 import {REMEDIATED_STACK} from '../../blockchain/config';
+import {readContributionGuard, type ContributionGuard} from '../../blockchain/contributionGuard';
+import {ContributionGuardNotice} from '../../features/guided/ContributionGuardNotice';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {formatEther, formatUnits, type Address, type EIP1193Provider, type Hash} from 'viem';
 import {
@@ -126,6 +128,20 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     }
     return () => {cancelled = true;};
   }, [needsEnrollment, gateway, config, snapshot?.projectState, snapshot?.blockNumber, snapshotVerified, enrollmentKey]);
+  // G2-H1: contributing stays closed until the chain proves enrollment at this snapshot (fail-closed).
+  const [contributionGuardState, setContributionGuardState] = useState<{key: string; guard: ContributionGuard}>();
+  useEffect(() => {
+    let cancelled = false;
+    setContributionGuardState(undefined);
+    if (gateway && config && snapshot && enrollmentKey && snapshot.projectState === 0 && snapshotVerified) {
+      void readContributionGuard(gateway.publicClient, config.escrowAddress, snapshot, REMEDIATED_STACK.coordinator)
+        .catch((): ContributionGuard => ({status: 'blocked', reason: 'read-failed'}))
+        .then(guard => {if (!cancelled) setContributionGuardState({key: enrollmentKey, guard});});
+    }
+    return () => {cancelled = true;};
+  }, [gateway, config, snapshot?.projectState, snapshot?.blockNumber, snapshotVerified, enrollmentKey]);
+  const contributionGuard: ContributionGuard = contributionGuardState && contributionGuardState.key === enrollmentKey ? contributionGuardState.guard : {status: 'checking'};
+  const contributionBlocked = contributionGuard.status !== 'allowed';
   useEffect(() => { snapshotRef.current = snapshot; }, [snapshot]);
   useEffect(() => {setPreviewAction(undefined); setGuidedForm(undefined);}, [account, chainId, snapshot?.blockNumber]);
 
@@ -505,7 +521,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
       {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
       <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
       {!advanced && snapshot && <details><summary className="tl-action tl-action--disclosure">Hiểu khoản đóng góp và hoàn tiền</summary><ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/></details>}
-      {!isOwnerReview() && !advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} onAction={type => {
+      {!isOwnerReview() && !advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} fundBlocked={fundingActions?.canFund && contributionBlocked ? <ContributionGuardNotice guard={contributionGuard}/> : undefined} onAction={type => {
         if (type === 'assignedReview') document.getElementById('review')?.scrollIntoView({behavior:'auto'});
         else if (type === 'reward') window.location.assign('/sepolia/reviewer');
         else if (type === 'connect') void connect();
@@ -566,6 +582,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             evidence={Boolean(currentMilestone?.evidenceURI)} deadline={currentMilestone ? date(currentMilestone.reviewDeadline || currentMilestone.submissionDeadline) : date(snapshot.fundingDeadline)}
             deadlineLabel={currentMilestone ? currentMilestone.reviewDeadline ? 'Hạn review' : 'Hạn nộp bằng chứng' : 'Hạn funding'}
             credit={token(snapshot.totalReleaseCredited)} refund={token(snapshot.remainingRefundPool)}/></div>
+          {fundingActions?.canFund && contributionBlocked && (isOwnerReview() || advanced) && <div id="contribution-guard"><ContributionGuardNotice guard={contributionGuard}/></div>}
           <details className="snapshot-details"><summary className="tl-action tl-action--disclosure">{advanced ? `Snapshot block · ${snapshot.blockNumber.toString()}` : 'Thông tin kỹ thuật · xác minh tiến độ'}</summary>
             <Metric label="Snapshot block" value={snapshot.blockNumber.toString()} />
             <Metric label="Đã credit creator" value={`${token(snapshot.totalReleaseCredited)} mUSDC`} />
@@ -599,9 +616,9 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
               <Input label="Số mUSDC" errorMessage={tokenAmountError(contributionAmount)} value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
               {advanced && <Button variant="outline" disabled={actionDisabled} isLoading={busy && tx.phase === 'awaiting_signature'} onClick={() => execute({kind: 'faucet'})}>Faucet 1,000</Button>}
               {nextContributionStep === 'approve' ? (
-                <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})} className="tl-action tl-action--primary">1. Approve</Button>
+                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'approve', amount: requestedAmount})} className="tl-action tl-action--primary">1. Approve</Button>
               ) : (
-                <Button disabled={actionDisabled || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})} className="tl-action tl-action--primary">2. Contribute</Button>
+                <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})} className="tl-action tl-action--primary">2. Contribute</Button>
               )}
             </div>
             {advanced && <div className="mt-4 flex flex-wrap gap-2">

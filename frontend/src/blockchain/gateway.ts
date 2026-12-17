@@ -1,4 +1,5 @@
 import {guardActivation} from './activationGuard';
+import {contributionGuardMessage, readContributionGuard} from './contributionGuard';
 import {productionRpcTransport} from './rpcTransport';
 import {
   createPublicClient,
@@ -10,7 +11,7 @@ import {
   decodeEventLog,
 } from 'viem';
 import {milestoneEscrowAbi, mockUSDCAbi} from './abi';
-import {chainForId, type OnchainConfig} from './config';
+import {chainForId, REMEDIATED_STACK, type OnchainConfig} from './config';
 import {eventRange, type OnchainEventPage} from './eventHistory';
 import {simulateBeforeSubmission, runTransaction, isMinedReceiptForSubmission} from './transactions';
 import {inspectProvider, sessionWalletTransport, watchProviderChanges, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
@@ -312,6 +313,7 @@ export class SepoliaGateway {
         getChainId: () => wallet.getChainId(),
         prepareSignature: async () => {
           const activation = action.kind === 'activate' ? await guardActivation(this, account) : undefined;
+          if (action.kind === 'contribute') await this.guardContribution(account);
           const target = action.kind === 'faucet' || action.kind === 'approve'
             ? this.config.mockUSDCAddress
             : this.config.escrowAddress;
@@ -342,6 +344,13 @@ export class SepoliaGateway {
         onUpdate,
       });
     } finally {unwatch();}
+  }
+
+  /** Known issue G2-H1: re-read at a fresh block and refuse to sign a contribution the escrow could lock. */
+  private async guardContribution(account: Address) {
+    const snapshot = await this.read(account);
+    const message = contributionGuardMessage(await readContributionGuard(this.publicClient, this.config.escrowAddress, snapshot, REMEDIATED_STACK.coordinator));
+    if (message) throw new Error(message);
   }
 
   private callFor(action: ContractAction): {functionName: string; args: readonly unknown[]} {
