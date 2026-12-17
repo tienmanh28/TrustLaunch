@@ -1,6 +1,6 @@
 import {afterEach, expect, it, vi} from 'vitest';
 import {readRegistryConfig, readReviewerConfig, readLegacyRegistryConfig, REMEDIATED_STACK} from './config';
-import {loadHistoricalSnapshot} from './historicalSnapshot';
+import {isSnapshotNotApplicable, loadHistoricalSnapshot} from './historicalSnapshot';
 import {readFileSync} from 'node:fs';
 afterEach(() => vi.unstubAllEnvs());
 it('uses the verified production stack even when build variables name obsolete contracts or Anvil', () => {
@@ -24,5 +24,7 @@ it('rejects the old snapshot for canonical discovery and preserves it for the hi
   const bytes = readFileSync(new URL('../../public/historical/sepolia-v1.json', import.meta.url), 'utf8');
   const fetcher = (async () => new Response(bytes)) as typeof fetch;
   await expect(loadHistoricalSnapshot(readRegistryConfig()!, fetcher)).rejects.toThrow('identity invalid');
+  // The v1 snapshot is simply not for the Phase 3 registry: the UI shows a neutral note, not a warning.
+  expect(isSnapshotNotApplicable(await loadHistoricalSnapshot(readRegistryConfig()!, fetcher).catch((e: unknown) => e))).toBe(true);
   await expect(loadHistoricalSnapshot(readLegacyRegistryConfig()!, fetcher)).resolves.toMatchObject({registry:readLegacyRegistryConfig()!.registryAddress});
 });

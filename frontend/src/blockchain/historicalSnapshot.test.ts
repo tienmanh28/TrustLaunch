@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {decodeSnapshot, encodeSnapshot, validateSnapshot, snapshotDigest, loadHistoricalSnapshot, type HistoricalSnapshot} from './historicalSnapshot';
+import {decodeSnapshot, encodeSnapshot, validateSnapshot, snapshotDigest, loadHistoricalSnapshot, isSnapshotNotApplicable, type HistoricalSnapshot} from './historicalSnapshot';
 import pin from './snapshotPin.json';
 import manifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
 const config = {chainId: 11155111 as const, registryAddress: manifest.registry.address as `0x${string}`,
@@ -31,5 +31,25 @@ describe('verified historical snapshot boundary', () => {
     }) as unknown as typeof fetch;
     expect((await loadHistoricalSnapshot(config, fetcher)).throughBlock).toBe(sample().throughBlock);
     await expect(loadHistoricalSnapshot(config, (async () => ({ok:true,text:async()=>bytes+' '})) as unknown as typeof fetch)).rejects.toThrow(/integrity/);
+  });
+  it('(a) a pinned snapshot of another registry is "not applicable", not a fault', async () => {
+    const other = {...config, registryAddress: `0x${'4'.repeat(40)}` as `0x${string}`};
+    const fetcher = (async () => ({ok:true, text:async()=>bytes})) as unknown as typeof fetch;
+    const reason = await loadHistoricalSnapshot(other, fetcher).catch((e: unknown) => e);
+    expect(isSnapshotNotApplicable(reason)).toBe(true);
+    expect((reason as {snapshotRegistry: string}).snapshotRegistry.toLowerCase()).toBe(config.registryAddress.toLowerCase());
+  });
+  it('(b) a snapshot that should apply but is missing, mis-hashed or corrupt stays an error', async () => {
+    const load = (text: string, ok = true) => loadHistoricalSnapshot(config, (async () => ({ok, status: ok ? 200 : 404, text:async()=>text})) as unknown as typeof fetch).catch((e: unknown) => e);
+    for (const reason of [await load(bytes + ' '), await load(bytes.replace('"schemaVersion":1', '"schemaVersion":2')),
+      await load('<!doctype html>'), await load('', false)]) {
+      expect(reason).toBeInstanceOf(Error);
+      expect(isSnapshotNotApplicable(reason)).toBe(false);
+    }
+    // Same registry, corrupt content (digest bypassed): a plain validation error.
+    const s = sample(); s.projects[0].state.blockNumber++;
+    let caught: unknown; try { validateSnapshot(s, config); } catch (e) { caught = e; }
+    expect(caught).toBeInstanceOf(Error);
+    expect(isSnapshotNotApplicable(caught)).toBe(false);
   });
 });
