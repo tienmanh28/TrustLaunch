@@ -505,10 +505,109 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
   - creator rút được tiền đã giải ngân;
   - reviewer nhận reward.
 - Đây là diễn tập trên fork với bytecode nháp. **Không** phải bằng chứng trên Sepolia. V2-C phải diễn tập lại với bytecode cuối cùng của V2-B.
+- Bổ sung V2-B1 (2026-12-18): đã diễn tập lại 21 tx trên fork với bytecode `eb8325d4`.
+  - Không tua thời gian; mọi tx dùng gas limit = ước lượng × 1,3.
+  - Kết quả giống lần trước: `projectState = 3`, credential `locked = true`.
+  - Toàn bộ chuỗi chạy trong 26 giây; tx cuối còn cách D0 khoảng 11 ngày.
+  - Log: [`v2b1-rehearsal.txt`](./evidence/v2-spec-20261218/v2b1-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
 
 ### 5.8 Phương án B: tách ReviewerStaking (khi Sepolia áp giới hạn gas 2^24)
 
-Đã viết ở V2-B1 Gate 3 (2026-12-18) trên nhánh `docs/v2-spec-20261218`, commit `97029557`, sau khi đo gas với bytecode V2-B1. Nhánh này chưa có nội dung đó; hai bản `V2_SPEC.vi.md` sẽ được gộp khi merge. Chỉ là đặc tả, không hiện thực. Quyết định của Owner ngày 2026-12-22: chưa làm phương án B; preflight V2-C kiểm giới hạn 2^24 trên 300 block gần nhất (xem `docs/KNOWN_LIMITATIONS.md` §10).
+Viết ở V2-B1 Gate 3 (2026-12-18), sau khi đo gas với bytecode V2-B1 tại `eb8325d4`. Đây **chỉ là đặc tả**: không hiện thực, không có nhánh code. Phương án B không dùng proxy nâng cấp được.
+
+**Khi nào dùng.** Chỉ khi Sepolia thật sự từ chối tx có gas limit lớn hơn 2^24 = 16.777.216. Preflight của V2-C phải đọc 300 block gần nhất. Nếu không còn tx nào có gas limit trên 2^24 được mined, thì dừng deploy và chuyển sang phương án B.
+
+#### 5.8.1 Số đo với bytecode V2-B1
+
+Cách đo:
+- "Ước lượng thật" là `eth_estimateGas` trên Sepolia. Publicnode và Tenderly cho cùng một số; tx phụ thuộc contract chưa có thì dùng state override như §5.2.
+- "Fork" là `gasUsed` khi diễn tập 21 tx trên fork Anvil 1.10.1, không tua thời gian.
+- Gas limit theo Q7 là ước lượng × 1,3. Trên fork, mô phỏng với đúng gas limit đó đều thành công ở cả 21 tx, nên không tx nào phải dùng × 1,5.
+
+Evidence:
+- [`v2b1-real-estimates.json`](./evidence/v2-spec-20261218/v2b1-real-estimates.json)
+- [`v2b1-rehearsal.txt`](./evidence/v2-spec-20261218/v2b1-rehearsal.txt)
+
+| Tx | Ước lượng thật (V2-B1) | Ước lượng thật (bản nháp V2-A) | Fork gasUsed | Gas limit × 1,3 | Trên 2^24? |
+|---|---|---|---|---|---|
+| deploy ProjectRegistry | 24.251.460 | 24.129.858 | 24.059.346 | 31.277.149 | vượt (cả gas dùng lẫn limit) |
+| deploy ReviewCoordinator | 37.787.997 | 37.787.997 | 37.489.296 | 48.736.084 | vượt (cả gas dùng lẫn limit) |
+| deploy CredentialNFT | 11.968.755 | 11.968.755 | 11.873.355 | 15.435.361 | không |
+| createProject (1 milestone) | 14.967.138 | 14.966.942 | 14.848.591 | 19.303.168 | gas dùng thì không, **limit × 1,3 thì vượt** |
+
+- Mọi tx còn lại dùng dưới 2M gas.
+- Tổng `gasUsed` của 19 tx bắt buộc trên fork là 95.819.930.
+
+Kiểm lại trên chain ngày 2026-12-18, qua publicnode, 301 block tới block 12.357.850:
+- 731 tx có gas limit trên 2^24. Lớn nhất là 69.999.866, tx `0xfcf4c470…9b9a`; tx này revert nhưng vẫn được đưa vào block.
+- 78 tx có status 1 và `gasUsed` trên 2^24. Lớn nhất là 50.567.513, tx `0x620c56e6…d394` ở block 12.357.569.
+- Block gas limit là 200.000.000.
+
+Kết luận: tại thời điểm đo, Sepolia **không** áp giới hạn 2^24 cho mỗi tx ([`v2b1-scan-2pow24.jsonl`](./evidence/v2-spec-20261218/v2b1-scan-2pow24.jsonl)).
+
+#### 5.8.2 Trần kích thước contract nếu có giới hạn 2^24
+
+Đo trên fork bằng initcode `PUSH2 n PUSH1 0 RETURN`, tức là deploy n byte và không có logic constructor ([`v2b1-deposit-cost.txt`](./evidence/v2-spec-20261218/v2b1-deposit-cost.txt)):
+- Chi phí xấp xỉ 207.668 + 1.530 × n gas.
+- Với trần 2^24, runtime tối đa khoảng **10.800 byte** khi không có constructor.
+- Mục tiêu thiết kế là **≤ 10.000 byte runtime cho mỗi contract**, để còn chỗ cho constructor và initcode.
+
+Kích thước hiện tại, tính bằng byte:
+
+| Contract | Runtime | Ghi chú |
+|---|---|---|
+| ReviewCoordinator | 17.875 | Constructor còn tạo thêm ReviewerStaking (5.941). |
+| ProjectRegistry | 15.428 | Chứa initcode MilestoneEscrow (11.984) vì có `new MilestoneEscrow`. |
+| MilestoneEscrow | 8.603 | |
+| CredentialNFT | 7.389 | |
+| ReviewerStaking | 5.941 | |
+
+**Chỉ tách ReviewerStaking thì không đủ.** Một contract rỗng có runtime 17.875 byte đã tốn 27.562.083 gas, nên Coordinator vẫn vượt trần. Registry (24,3M) cũng không được tách Staking giúp gì. Vì vậy phương án B đầy đủ gồm bốn phần sau.
+
+#### 5.8.3 B1: tách ReviewerStaking
+
+- Deployer tự deploy `ReviewerStaking(token, predictedCoordinator)` **trước** Coordinator. `predictedCoordinator` là địa chỉ CREATE của deployer tại nonce dự kiến cho tx deploy Coordinator.
+- Constructor hiện tại của Staking đã chấp nhận một coordinator chưa có code (`ReviewerStaking.sol:76-84`), nên không phải sửa Staking.
+- Constructor Coordinator nhận `staking_` thay vì tự `new ReviewerStaking` (`ReviewCoordinator.sol:168`). Nó kiểm và **fail-closed** bằng custom error:
+  - `staking_.code.length > 0`;
+  - `staking_.coordinator() == address(this)`;
+  - `staking_.token() == token`.
+- Không có `initialize`, `setStaking` hay owner. Liên kết hai chiều đều là `immutable`.
+- Rủi ro là nonce lệch, ví dụ có tx khác chen vào giữa. Khi đó deploy Coordinator revert, chỉ mất phí gas, phải deploy lại Staking và tính lại địa chỉ. Preflight kiểm nonce ngay trước từng tx, và các tx được ký tuần tự (§5.5).
+- Tx deploy Coordinator nhẹ đi khoảng 9,3M gas. Tổng gas gần như không đổi, nhưng có thêm 1 tx.
+
+#### 5.8.4 B2: đưa ReviewCoordinator xuống dưới ~10 KB
+
+Chọn một trong hai cách:
+- (a) Chuyển một phần logic sang **library có hàm `public`**, deploy riêng và gọi bằng DELEGATECALL. Địa chỉ library được link cứng vào bytecode lúc build nên không thay được sau deploy. Phần nên chuyển là kiểm tra proposal/accept/timeout.
+- (b) Tách thành hai contract cố định, ví dụ Coordinator và ReviewSettlement. Chúng trỏ nhau bằng `immutable`, dùng cùng cách dự đoán địa chỉ như B1.
+
+Cả hai cách đều thay đổi phần lớn Coordinator. Vì vậy phải chạy lại toàn bộ test, invariant và Slither, và lượng thay đổi vượt xa ước lượng +57/−13 của V2-B. Chưa đo kích thước sau khi tách.
+
+#### 5.8.5 B3: đưa ProjectRegistry xuống dưới ~10 KB
+
+Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
+- Lưu initcode Escrow thành runtime code của 2 contract dữ liệu, mỗi contract khoảng 6 KB. Chúng không có hàm nào và byte đầu là `INVALID` (0xFE), nên không thể gọi được.
+- Registry giữ 2 địa chỉ đó và `keccak256(initcode)` dưới dạng `immutable`.
+- Khi `createProject`, Registry dùng `EXTCODECOPY` ghép lại initcode, kiểm keccak, nối tham số constructor, rồi `CREATE`.
+- Escrow giữ nguyên constructor và các `immutable`. Không dùng proxy, không dùng clone.
+- Runtime Registry ước còn vài KB; chưa đo.
+
+Đã loại EIP-1167 clone. Clone buộc Escrow chuyển sang hàm `initialize`, biến `immutable` thành storage, và tạo rủi ro front-run hàm initialize. Như vậy là đổi mô hình bảo mật, và rất gần mô hình proxy.
+
+#### 5.8.6 B4: chính sách gas Q7 khi có trần
+
+- Gas limit = `min(ước lượng × 1,3, 2^24)`.
+- Nếu ước lượng × 1,3 vượt 2^24 thì mô phỏng với đúng 2^24.
+- Nếu chính ước lượng đã vượt 2^24 thì **dừng, không ký**.
+
+`createProject` một milestone ước lượng 14,97M, nên chỉ còn biên khoảng 12% dưới trần. Mỗi milestone thêm làm tăng gas, và số milestone tối đa trước khi chạm trần **chưa đo**. B4 phải đo con số này và chặn ở UI.
+
+#### 5.8.7 Ảnh hưởng và quyết định
+
+- Số tx deploy tăng từ 3 lên 3 + 1 (Staking) + 2 (blueprint) + k (library, nếu chọn B2a).
+- Manifest phải ghi thêm các địa chỉ này. Kiểm liên kết ở §5.1 vẫn dùng được, kèm thêm `STK.coordinator()==COO` khi đọc từ manifest.
+- [OWNER QUYẾT] Làm trước phương án B trên một nhánh riêng, hay chỉ làm khi Sepolia áp trần? Đề xuất an toàn nhất là **chưa làm**, chỉ thêm bước kiểm 2^24 vào preflight V2-C như phần "Khi nào dùng" ở trên. Lý do: B2 và B3 thay đổi lớn, và bằng chứng trên chain hiện cho thấy chưa có trần.
 
 ---
 
@@ -572,7 +671,7 @@ Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quy
 | # | Rủi ro | Giảm thiểu |
 |---|---|---|
 | R1 | Đây là thiết kế cộng prototype nháp. Code cuối của V2-B có thể khác. | V2-B chạy lại toàn bộ test, Slither, diễn tập fork và đo lại gas với bytecode cuối. |
-| R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight đọc các tx gần đây có gas lớn hơn 2^24). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. |
+| R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight đọc các tx gần đây có gas lớn hơn 2^24). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. Đặc tả đó là §5.8 (V2-B1): chỉ tách Staking thì không đủ; phải tách cả Coordinator và Registry. |
 | R3 | `eth_estimateGas` sát nút nên tx có thể hết gas (đã gặp với `proposeReview` trên fork). | × 1,3 (Q7), mô phỏng trên 2 RPC, kiểm receipt. |
 | R4 | Chưa kiểm được Etherscan (429). | V2-C kiểm lại; Sourcify không phụ thuộc Etherscan. |
 | R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-sepolia-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-sepolia-final` là trạng thái contract cuối của v1. |

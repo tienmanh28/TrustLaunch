@@ -1,0 +1,2 @@
+{"head": 12357840, "blocksScanned": 301, "txs": 52377, "txsWithGasLimitAbove2pow24": 731, "maxGasLimit": 69999866, "maxTx": "0xfcf4c4701f436a57ef76c013ce1e6349981ea9336467bae7be0e35c7c71f9b9a", "block": 12357832}
+{"head": 12357850, "blocks": 301, "successfulTxsGasUsedAbove2pow24": 78, "maxGasUsed": [50567513, "0x620c56e68bb2fbe793f26105bd49795533a2292955de11bb53da5282f52dd394", 12357569]}
