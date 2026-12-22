@@ -580,7 +580,8 @@ contract IntegrationHandler {
                     if (block.timestamp <= m.reviewDeadline) vm.warp(uint256(m.reviewDeadline) + 1);
                     return _try(abi.encodeCall(this.settleTimeout, (i)));
                 }
-                return _try(abi.encodeCall(this.decide, (i, r % 3 != 0)));
+                // Approve or reject from bits not used by the settle branch above (2:1 approve).
+                return _try(abi.encodeCall(this.decide, (i, (r >> 8) % 3 != 0)));
             }
             if (r % 9 == 0) return _try(abi.encodeCall(this.escrowTimeout, (i)));
             return _try(abi.encodeCall(this.propose, (i, r)));
