@@ -1,0 +1,368 @@
+[
+ {
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "chainId": 11155111,
+  "block": 12392488,
+  "blockGasLimit": 199608617,
+  "baseFee": 28,
+  "nonce": 16,
+  "estimate": 63293232,
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@82000000": "ok:258 bytes",
+  "estimate@82000000": 63293232,
+  "limit_x1.3": 82281202,
+  "call@x1.3": "ok:258 bytes",
+  "estimate@x1.3": 63293232
+ },
+ {
+  "rpc": "https://sepolia.gateway.tenderly.co",
+  "chainId": 11155111,
+  "block": 12392488,
+  "blockGasLimit": 199608617,
+  "baseFee": 28,
+  "nonce": 16,
+  "estimate": 63293232,
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": {
+    "code": -32003,
+    "message": "out of gas: gas required exceeds: 50000000"
+   }
+  },
+  "call@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": -32003,
+    "message": "out of gas: gas required exceeds: 60000000"
+   }
+  },
+  "call@82000000": "ok:258 bytes",
+  "estimate@82000000": 63293232,
+  "limit_x1.3": 82281202,
+  "call@x1.3": "ok:258 bytes",
+  "estimate@x1.3": 63293232
+ },
+ {
+  "rpc": "https://sepolia.drpc.org",
+  "chainId": 11155111,
+  "block": 12392489,
+  "blockGasLimit": 199803546,
+  "baseFee": 27,
+  "nonce": 16,
+  "estimate": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@82000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@82000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  }
+ },
+ {
+  "rpc": "https://1rpc.io/sepolia",
+  "chainId": 11155111,
+  "block": 12392489,
+  "blockGasLimit": 199803546,
+  "baseFee": 27,
+  "nonce": 16,
+  "estimate": {
+   "error": "Method \"eth_estimateGas\" is not available for unregistered accounts. Please visit https://zan.top/ and register to unlock more."
+  },
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": "Method \"eth_estimateGas\" is not available for unregistered accounts. Please visit https://zan.top/ and register to unlock more."
+  },
+  "call@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@82000000": {
+   "http": 429,
+   "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
+  },
+  "estimate@82000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  }
+ },
+ {
+  "rpc": "https://ethereum-sepolia.public.blastapi.io",
+  "chainId": {
+   "net": "<urlopen error [Errno -5] No address associated with hostname>"
+  }
+ },
+ {
+  "rpc": "https://rpc.sepolia.org",
+  "chainId": {
+   "http": 404,
+   "body": "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>404 Not Found</title>\n</head><body>\n<h1>Not Found</h1>\n<p>The requested URL was not found on this server.</p>\n<hr>\n<address>Apache/2.4.58 (Ubuntu) Server at rpc.sepolia.org Port 80</address>\n</body></html>\n"
+  }
+ },
+ {
+  "rpc": "https://sepolia.rpc.thirdweb.com",
+  "chainId": 11155111,
+  "block": 12392490,
+  "blockGasLimit": 199608427,
+  "baseFee": 27,
+  "nonce": 16,
+  "estimate": 63293232,
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "call@82000000": "ok:258 bytes",
+  "estimate@82000000": 63293232,
+  "limit_x1.3": 82281202,
+  "call@x1.3": "ok:258 bytes",
+  "estimate@x1.3": 63293232
+ },
+ {
+  "rpc": "https://ethereum-sepolia.rpc.subquery.network/public",
+  "chainId": {
+   "net": "<urlopen error [Errno -2] Name or service not known>"
+  }
+ },
+ {
+  "rpc": "https://0xrpc.io/sep",
+  "chainId": {
+   "net": "<urlopen error [Errno -5] No address associated with hostname>"
+  }
+ },
+ {
+  "rpc": "https://rpc.sepolia.ethpandaops.io",
+  "chainId": 11155111,
+  "block": 12392491,
+  "blockGasLimit": 199413498,
+  "baseFee": 27,
+  "nonce": 16,
+  "estimate": 63293232,
+  "runtime30000_estimate": 46485029,
+  "call@50000000": {
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   }
+  },
+  "estimate@50000000": {
+   "error": {
+    "data": {
+     "code": "ErrUpstreamRequest",
+     "message": "failed to make request to upstream",
+     "details": {
+      "durationMs": 6,
+      "networkId": "evm:11155111",
+      "method": "eth_estimateGas",
+      "attempts": 2,
+      "retries": 0,
+      "hedges": 1,
+      "upstreamId": "sepolia-09-reth"
+     },
+     "cause": {
+      "code": "ErrEndpointExecutionException",
+      "message": "execution exception on node",
+      "details": {
+       "retryableTowardNetwork": false
+      },
+      "cause": {
+       "code": "ErrJsonRpcExceptionInternal",
+       "message": "out of gas: gas required exceeds: 50000000",
+       "details": {
+        "normalizedCode": -32003,
+        "statusCode": 200,
+        "headers": {
+         "content-length": "103",
+         "date": "Tue, 22 Dec 2026 22:42:37 GMT",
+         "content-type": "application/json; charset=utf-8"
+        },
+        "originalCode": -32003
+       }
+      }
+     }
+    },
+    "code": -32003,
+    "message": "out of gas: gas required exceeds: 50000000"
+   }
+  },
+  "call@60000000": {
+   "error": {
+    "data": "0x",
+    "code": 3,
+    "message": "execution reverted"
+   }
+  },
+  "estimate@60000000": {
+   "error": {
+    "code": -32003,
+    "message": "out of gas: gas required exceeds: 60000000",
+    "data": {
+     "code": "ErrUpstreamRequest",
+     "message": "failed to make request to upstream",
+     "details": {
+      "method": "eth_estimateGas",
+      "attempts": 2,
+      "retries": 0,
+      "hedges": 1,
+      "upstreamId": "sepolia-09-reth",
+      "durationMs": 4,
+      "networkId": "evm:11155111"
+     },
+     "cause": {
+      "code": "ErrEndpointExecutionException",
+      "message": "execution exception on node",
+      "details": {
+       "retryableTowardNetwork": false
+      },
+      "cause": {
+       "code": "ErrJsonRpcExceptionInternal",
+       "message": "out of gas: gas required exceeds: 60000000",
+       "details": {
+        "statusCode": 200,
+        "headers": {
+         "content-type": "application/json; charset=utf-8",
+         "content-length": "103",
+         "date": "Tue, 22 Dec 2026 22:42:39 GMT"
+        },
+        "originalCode": -32003,
+        "normalizedCode": -32003
+       }
+      }
+     }
+    }
+   }
+  },
+  "call@82000000": "ok:258 bytes",
+  "estimate@82000000": 63293232,
+  "limit_x1.3": 82281202,
+  "call@x1.3": "ok:258 bytes",
+  "estimate@x1.3": 63293232
+ }
+]
