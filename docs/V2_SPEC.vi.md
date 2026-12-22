@@ -313,7 +313,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 **Số đo thật sau V2-B1.7 (`87f1122c`).** Các ước lượng bên dưới là của ngày 2026-12-18, giữ làm lịch sử.
 - `MilestoneEscrow.sol` ở V2-B1.7: +27/−7 dòng so với `384aa7fa`. Không file nào khác trong `contracts/src` đổi.
 - Runtime: Escrow 8.699 B (còn 15.877 B tới giới hạn EIP-170 là 24.576 B), Registry 15.835 B (còn 8.741 B), Coordinator 17.875 B, Staking 5.941 B, CredentialNFT 7.389 B.
-- `forge test`: 390 qua, 0 thất bại, 34 suite.
+- `forge test`: 382 qua, 0 thất bại, 34 suite (Forge 1.8.4 đếm mỗi nhóm invariant là một test; đếm từng hàm là 404).
 - Slither: danh sách phát hiện giống lần review (7 với lệnh dưới đây, 50 khi không lọc). Khác biệt duy nhất là độ phức tạp của constructor, 18 → 22.
 - Halmos phải chạy với `--solver z3`. Yices 2.6.4, solver mặc định, đôi khi trả phản ví dụ vi phạm chính truy vấn. Chi tiết ở [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
 

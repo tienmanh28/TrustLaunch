@@ -11,7 +11,7 @@ Trạng thái: đã sửa ở v2, chờ deploy. Đây không phải audit và kh
 | Việc | Kết quả |
 |---|---|
 | `forge fmt --check` | sạch |
-| `forge test` đầy đủ | 390 qua, 0 thất bại, 34 suite (trước: 361, 32 suite) |
+| `forge test` đầy đủ | 382 qua, 0 thất bại, 34 suite (trước: 361, 32 suite). Forge 1.8.4 đếm mỗi nhóm invariant là một test; đếm từng hàm là 404 (trước: 381) |
 | Mutation trên contract | 22/22 bị phát hiện |
 | Halmos, `--solver z3` | 5/5 check qua, lặp lại 9/9 lần; 9/9 mutant bị phát hiện |
 | Slither so với lần review | cùng danh sách phát hiện (50 đầy đủ, 7 với lệnh trong spec); độ phức tạp constructor 18 → 22 |
