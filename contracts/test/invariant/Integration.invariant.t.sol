@@ -15,6 +15,7 @@ interface IntegrationVm {
     function snapshotState() external returns (uint256 snapshotId);
     function revertToStateAndDelete(uint256 snapshotId) external returns (bool success);
     function getBlockTimestamp() external view returns (uint256 timestamp);
+    function pauseGasMetering() external;
 }
 
 /// @notice Drives the REAL ProjectRegistry, ReviewCoordinator and ReviewerStaking (no mocks besides MockUSDC).
@@ -25,13 +26,35 @@ contract IntegrationHandler {
     /// @dev forge console address (no forge-std in this repo); low-level call, it has no code.
     address internal constant CONSOLE = 0x000000000000000000636F6e736F6c652e6c6f67;
 
-    uint256 internal constant MAX_PROJECTS = 4;
+    uint256 internal constant MAX_PROJECTS = 10;
+    /// @dev One action in CHAOS keeps a uniformly random (usually illegal) target, to exercise the revert paths.
+    uint256 internal constant CHAOS = 8;
     uint256 internal constant MAX_MILESTONES = 3;
     uint64 internal constant R = 48 hours; // Coordinator REVIEW_PERIOD
     uint64 internal constant Y = 48 hours; // Coordinator RETRY_PERIOD
     uint256 internal constant BOND = 100e6;
     uint256 internal constant REWARD = 10e6;
     uint256 internal constant SLASH = 10e6;
+
+    /// @dev Actions that need a project in a particular state (see `_legal`).
+    enum Act {
+        Enroll,
+        Contribute,
+        Activate,
+        FundingRefund,
+        Submit,
+        Propose,
+        Accept,
+        Decide,
+        Settle,
+        EscrowTimeout,
+        CloseProposal,
+        Finalize,
+        ClaimRefund,
+        WithdrawCreator,
+        CloseBudget,
+        ClaimBudget
+    }
 
     struct Proj {
         bytes32 id;
@@ -61,6 +84,8 @@ contract IntegrationHandler {
     address internal immutable stranger;
 
     Proj[] internal projs;
+    /// @dev Projects built by setUp; later ones went through their whole life inside the sequence.
+    uint256 public warmProjects;
 
     // ---- ghost ledgers (token deltas observed at the recipient) ----
     mapping(uint256 => uint256) public gEscrowIn;
@@ -83,6 +108,8 @@ contract IntegrationHandler {
     mapping(address => uint256) public gSlashRecv;
     mapping(address => uint256) public gLocked;
     mapping(uint256 => mapping(uint256 => bool)) public gTimelyFirstRejection;
+    mapping(uint256 => uint256) public gContributorCount;
+    mapping(uint256 => mapping(address => bool)) public gClaimed;
 
     // ---- violation flags set by handlers (checked by invariants) ----
     bool public vActivateAfterDeadline;
@@ -123,7 +150,7 @@ contract IntegrationHandler {
         contributors = contributors_;
         reviewers = reviewers_;
         stranger = stranger_;
-        bytes32[29] memory keys = [
+        bytes32[36] memory keys = [
             bytes32("create"),
             "badTermsRejected",
             "enroll",
@@ -152,7 +179,14 @@ contract IntegrationHandler {
             "withdrawStake",
             "claimSlash",
             "warp",
-            "advance"
+            "advance",
+            "fallback",
+            "multiMsCompleted",
+            "multiFunderDone",
+            "multiFunderRefund",
+            "partialRefund",
+            "msReleased",
+            "coldCompleted"
         ];
         for (uint256 k; k < keys.length; ++k) {
             okKeys.push(keys[k]);
@@ -161,12 +195,17 @@ contract IntegrationHandler {
 
     // ============================== actions ==============================
 
+    /// @dev Called once by setUp. Not a fuzz target.
+    function endWarmStart() external {
+        warmProjects = projs.length;
+    }
+
     function createProject(uint256 seed) public {
-        if (projs.length >= MAX_PROJECTS) revert NoEffect();
+        if (projs.length >= MAX_PROJECTS) return _natural(seed);
         Proj memory p;
         p.creator = creators[seed % creators.length];
         p.n = 1 + ((seed >> 8) % MAX_MILESTONES);
-        p.fd = uint64(block.timestamp + 1 hours + ((seed >> 16) % 3 days));
+        p.fd = uint64(block.timestamp + 1 hours + ((seed >> 16) % 14 days));
         p.ad = p.fd + 7 days;
         uint64 previous = p.ad;
         MilestoneEscrow.MilestoneInput[] memory inputs = new MilestoneEscrow.MilestoneInput[](p.n);
@@ -205,8 +244,8 @@ contract IntegrationHandler {
     }
 
     function enroll(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Enroll);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 before = token.balanceOf(address(coordinator));
         if (!_as(p.creator, address(coordinator), abi.encodeCall(ReviewCoordinator.registerProject, (p.id)))) {
@@ -220,8 +259,8 @@ contract IntegrationHandler {
     }
 
     function contribute(uint256 pSeed, uint256 aSeed, uint256 amountSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Contribute);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         address actor = contributors[aSeed % contributors.length];
         uint256 remaining = p.goal - gContributed[i];
@@ -240,13 +279,14 @@ contract IntegrationHandler {
         if (gContributed[i] + delta > p.goal) vOverfunded = true;
         gEscrowIn[i] += delta;
         gContributed[i] += delta;
+        if (gContrib[i][actor] == 0) ++gContributorCount[i];
         gContrib[i][actor] += delta;
         _count("contribute");
     }
 
     function activate(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Activate);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         if (!_as(stranger, address(p.e), abi.encodeCall(MilestoneEscrow.activateProject, ()))) revert NoEffect();
         if (block.timestamp > p.ad) vActivateAfterDeadline = true;
@@ -255,8 +295,8 @@ contract IntegrationHandler {
     }
 
     function triggerFundingRefund(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.FundingRefund);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         if (!_as(stranger, address(p.e), abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()))) revert NoEffect();
         if (block.timestamp <= p.fd) vRefundBeforeFundingDeadline = true;
@@ -270,8 +310,8 @@ contract IntegrationHandler {
 
     /// @dev First submission and retry share this action; the escrow decides which applies.
     function submit(uint256 pSeed, uint256 seed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Submit);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 mid = p.e.currentMilestoneId();
         bool retry = p.e.getMilestone(mid).state == MilestoneEscrow.MilestoneState.Rejected;
@@ -284,10 +324,10 @@ contract IntegrationHandler {
     }
 
     function propose(uint256 pSeed, uint256 rSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Propose);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
-        address r = reviewers[rSeed % reviewers.length];
+        address r = _eligibleReviewer(rSeed);
         uint256 mid = p.e.currentMilestoneId();
         uint256[] memory lockedBefore = _lockedSnapshot();
         if (!_as(p.creator, address(coordinator), abi.encodeCall(ReviewCoordinator.proposeReview, (p.id, mid, r)))) {
@@ -302,8 +342,8 @@ contract IntegrationHandler {
     }
 
     function accept(uint256 pSeed, uint256 wrongSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Accept);
+        if (!has) return _natural(pSeed);
         ReviewCoordinator.Proposal memory pr = coordinator.getProposal(projs[i].id);
         if (!pr.open) revert NoEffect();
         if (wrongSeed % 4 == 0) {
@@ -326,8 +366,8 @@ contract IntegrationHandler {
     }
 
     function decide(uint256 pSeed, bool approved) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Decide);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         bytes32 reviewId = coordinator.getProject(p.id).openReview;
         if (reviewId == 0) revert NoEffect();
@@ -346,8 +386,8 @@ contract IntegrationHandler {
     }
 
     function settleTimeout(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Settle);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         bytes32 reviewId = coordinator.getProject(p.id).openReview;
         if (reviewId == 0) revert NoEffect();
@@ -366,8 +406,8 @@ contract IntegrationHandler {
 
     /// @dev Direct, permissionless escrow timeout (bypasses the Coordinator; the review becomes stale).
     function escrowTimeout(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.EscrowTimeout);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 mid = p.e.currentMilestoneId();
         MilestoneView memory before = _milestone(p.e, mid);
@@ -379,11 +419,13 @@ contract IntegrationHandler {
     }
 
     function expireOrCancel(uint256 pSeed, bool cancel) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.CloseProposal);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         ReviewCoordinator.Proposal memory pr = coordinator.getProposal(p.id);
         if (!pr.open) revert NoEffect();
+        // Only the creator can close a live proposal; expiry needs acceptBy to pass or the snapshot to go stale.
+        if (!cancel && pSeed >= projs.length && !_chaos(pSeed) && block.timestamp <= pr.acceptBy) cancel = true;
         bool done = cancel
             ? _as(p.creator, address(coordinator), abi.encodeCall(ReviewCoordinator.cancelProposal, (pr.id)))
             : _as(stranger, address(coordinator), abi.encodeCall(ReviewCoordinator.expireProposal, (pr.id)));
@@ -392,21 +434,28 @@ contract IntegrationHandler {
     }
 
     function finalize(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.Finalize);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 mid = p.e.currentMilestoneId();
         if (!_as(stranger, address(p.e), abi.encodeCall(MilestoneEscrow.finalizeMilestone, (mid)))) revert NoEffect();
         gReleased[i] += p.alloc[mid];
         _count("finalize");
-        if (p.e.projectState() == MilestoneEscrow.ProjectState.Completed) _count("completed");
+        if (p.e.projectState() == MilestoneEscrow.ProjectState.Completed) {
+            _count("completed");
+            if (i >= warmProjects) _count("coldCompleted");
+            if (p.n > 1) _count("multiMsCompleted");
+            if (gContributorCount[i] > 1) _count("multiFunderDone");
+        } else {
+            _count("msReleased");
+        }
     }
 
     function claimRefund(uint256 pSeed, uint256 aSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.ClaimRefund);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
-        address actor = contributors[aSeed % contributors.length];
+        address actor = _refundActor(i, aSeed);
         uint256 before = token.balanceOf(actor);
         uint256 custody = token.balanceOf(address(p.e));
         if (!_as(actor, address(p.e), abi.encodeCall(MilestoneEscrow.claimRefund, ()))) revert NoEffect();
@@ -414,12 +463,15 @@ contract IntegrationHandler {
         if (custody - token.balanceOf(address(p.e)) != delta) vPayoutMismatch = true;
         gEscrowOut[i] += delta;
         gRefundRecv[i][actor] += delta;
+        gClaimed[i][actor] = true;
         _count("claimRefund");
+        if (gReleased[i] != 0) _count("partialRefund");
+        if (gContributorCount[i] > 1) _count("multiFunderRefund");
     }
 
     function withdrawCreator(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.WithdrawCreator);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 before = token.balanceOf(p.creator);
         uint256 custody = token.balanceOf(address(p.e));
@@ -433,7 +485,17 @@ contract IntegrationHandler {
     }
 
     function claimRewards(uint256 rSeed) external {
-        address r = reviewers[rSeed % reviewers.length];
+        uint256 len = reviewers.length;
+        uint256 k = rSeed % len;
+        if (rSeed >= len && !_chaos(rSeed)) {
+            uint256 tries;
+            while (tries < len && coordinator.rewardCredit(reviewers[k]) == 0) {
+                k = (k + 1) % len;
+                ++tries;
+            }
+            if (tries == len) return _natural(rSeed);
+        }
+        address r = reviewers[k];
         uint256 before = token.balanceOf(r);
         if (!_as(r, address(coordinator), abi.encodeCall(ReviewCoordinator.claimRewards, ()))) revert NoEffect();
         uint256 delta = token.balanceOf(r) - before;
@@ -443,8 +505,8 @@ contract IntegrationHandler {
     }
 
     function closeBudget(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.CloseBudget);
+        if (!has) return _natural(pSeed);
         if (!_as(stranger, address(coordinator), abi.encodeCall(ReviewCoordinator.closeProjectBudget, (projs[i].id)))) {
             revert NoEffect();
         }
@@ -452,8 +514,8 @@ contract IntegrationHandler {
     }
 
     function claimProjectRefund(uint256 pSeed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        (bool has, uint256 i) = _pickFor(pSeed, Act.ClaimBudget);
+        if (!has) return _natural(pSeed);
         Proj storage p = projs[i];
         uint256 before = token.balanceOf(p.creator);
         if (!_as(p.creator, address(coordinator), abi.encodeCall(ReviewCoordinator.claimProjectRefund, (p.id)))) {
@@ -475,14 +537,38 @@ contract IntegrationHandler {
     }
 
     function requestWithdraw(uint256 rSeed, uint256 amountSeed) external {
-        address r = reviewers[rSeed % reviewers.length];
+        uint256 k = rSeed % reviewers.length;
         uint256 amount = 1 + (amountSeed % 300e6);
+        if (!_chaos(rSeed)) {
+            uint256 tries;
+            while (tries < reviewers.length && !_canRequestWithdraw(reviewers[k])) {
+                k = (k + 1) % reviewers.length;
+                ++tries;
+            }
+            if (tries == reviewers.length) return _natural(rSeed);
+            amount = 1 + (amountSeed % staking.availableStake(reviewers[k]));
+        }
+        address r = reviewers[k];
         if (!_as(r, address(staking), abi.encodeCall(ReviewerStaking.requestWithdraw, (amount)))) revert NoEffect();
         _count("requestWithdraw");
     }
 
     function withdrawStake(uint256 rSeed) external {
-        address r = reviewers[rSeed % reviewers.length];
+        uint256 k = rSeed % reviewers.length;
+        if (!_chaos(rSeed)) {
+            uint256 tries;
+            while (tries < reviewers.length && staking.pendingWithdrawal(reviewers[k]) == 0) {
+                k = (k + 1) % reviewers.length;
+                ++tries;
+            }
+            if (tries == reviewers.length) return _natural(rSeed);
+            uint256 readyAt = staking.withdrawalReadyAt(reviewers[k]);
+            if (block.timestamp < readyAt) {
+                if (_mix(rSeed) % 3 != 0) return _natural(rSeed);
+                vm.warp(readyAt);
+            }
+        }
+        address r = reviewers[k];
         uint256 before = token.balanceOf(r);
         if (!_as(r, address(staking), abi.encodeCall(ReviewerStaking.withdraw, ()))) revert NoEffect();
         uint256 delta = token.balanceOf(r) - before;
@@ -492,7 +578,17 @@ contract IntegrationHandler {
     }
 
     function claimSlash(uint256 cSeed) external {
-        address c = creators[cSeed % creators.length];
+        uint256 len = creators.length;
+        uint256 k = cSeed % len;
+        if (cSeed >= len && !_chaos(cSeed)) {
+            uint256 tries;
+            while (tries < len && staking.slashCredit(creators[k]) == 0) {
+                k = (k + 1) % len;
+                ++tries;
+            }
+            if (tries == len) return _natural(cSeed);
+        }
+        address c = creators[k];
         uint256 before = token.balanceOf(c);
         if (!_as(c, address(staking), abi.encodeCall(ReviewerStaking.claimSlashCredit, ()))) revert NoEffect();
         uint256 delta = token.balanceOf(c) - before;
@@ -502,18 +598,36 @@ contract IntegrationHandler {
     }
 
     function warp(uint256 seed) external {
-        uint256 step = seed % 2 == 0 ? 1 + ((seed >> 1) % 12 hours) : 1 + ((seed >> 1) % 3 days);
+        uint256 step = seed % 4 != 0 ? 1 + ((seed >> 1) % 12 hours) : 1 + ((seed >> 1) % 3 days);
         vm.warp(block.timestamp + step);
         _count("warp");
     }
 
-    /// @dev Jump to an exact boundary of one project (only forward in time).
+    /// @dev Jump to an exact boundary (only forward in time): the requested project and kind when it is
+    /// still ahead, otherwise the nearest boundary of any project.
     function warpToBoundary(uint256 pSeed, uint256 kind) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        uint256 n = projs.length;
+        if (n == 0) revert NoEffect();
+        uint256 best = _boundaries(pSeed % n)[kind % 8];
+        // A far jump times out every open project at once, so most of them are replaced by the nearest boundary.
+        if (best <= block.timestamp || (best > block.timestamp + 5 days && _mix(pSeed) % 4 != 0)) {
+            best = type(uint256).max;
+            for (uint256 i; i < n; ++i) {
+                uint256[8] memory targets = _boundaries(i);
+                for (uint256 k; k < 8; ++k) {
+                    if (targets[k] > block.timestamp && targets[k] < best) best = targets[k];
+                }
+            }
+        }
+        if (best == type(uint256).max) revert NoEffect();
+        vm.warp(best);
+        _count("warp");
+    }
+
+    function _boundaries(uint256 i) internal view returns (uint256[8] memory) {
         Proj storage p = projs[i];
         MilestoneEscrow.Milestone memory m = p.e.getMilestone(p.e.currentMilestoneId());
-        uint256[8] memory targets = [
+        return [
             uint256(p.fd),
             uint256(p.fd) + 1,
             uint256(p.ad),
@@ -523,18 +637,17 @@ contract IntegrationHandler {
             uint256(m.reviewDeadline) + 1,
             uint256(m.retryDeadline) + 1
         ];
-        uint256 target = targets[kind % 8];
-        if (target <= block.timestamp) revert NoEffect();
-        vm.warp(target);
-        _count("warp");
     }
 
     /// @dev Lifecycle driver: performs up to a few "next natural steps" of one project, reusing the
     /// public actions above (each step is an external self-call, so a no-effect step rolls back alone).
     /// Without it the random walk rarely reaches review, finalization and the payout paths.
     function advance(uint256 pSeed, uint256 seed) external {
-        (bool has, uint256 i) = _pick(pSeed);
-        if (!has) revert NoEffect();
+        if (projs.length == 0) revert NoEffect();
+        uint256 i = pSeed % projs.length;
+        for (uint256 k; k < projs.length && !_live(i) && pSeed % 4 != 0; ++k) {
+            i = (i + 1) % projs.length; // mostly drive projects still in progress
+        }
         uint256 steps = 1 + (seed % 10);
         uint256 progressed;
         for (uint256 s; s < steps; ++s) {
@@ -552,11 +665,14 @@ contract IntegrationHandler {
             if (!coordinator.isEnrolledEscrow(address(p.e)) && r % 8 != 0) {
                 return _try(abi.encodeCall(this.enroll, (i)));
             }
-            if (gContributed[i] < p.goal) return _try(abi.encodeCall(this.contribute, (i, r, r % 2 == 0 ? 0 : r)));
+            if (gContributed[i] < p.goal) {
+                if (_try(abi.encodeCall(this.contribute, (i, r >> 16, r % 4 == 0 ? 0 : r >> 32)))) return true;
+                return _try(abi.encodeCall(this.triggerFundingRefund, (i))); // funding closed underfunded
+            }
             if (block.timestamp <= p.ad && r % 6 != 0) return _try(abi.encodeCall(this.activate, (i)));
             // Funded but never activated: try the refund inside the window (must fail), then let the window lapse.
             if (_try(abi.encodeCall(this.triggerFundingRefund, (i)))) return true;
-            if (block.timestamp <= p.ad) vm.warp(uint256(p.ad) + 1);
+            _passed(p.ad);
             return _try(abi.encodeCall(this.triggerFundingRefund, (i)));
         }
         if (ps == MilestoneEscrow.ProjectState.Active) {
@@ -566,25 +682,30 @@ contract IntegrationHandler {
                 m.state == MilestoneEscrow.MilestoneState.InProgress
                     || m.state == MilestoneEscrow.MilestoneState.Rejected
             ) {
-                if (r % 10 != 0 && _try(abi.encodeCall(this.submit, (i, r)))) return true;
+                if (r % 24 != 0 && _try(abi.encodeCall(this.submit, (i, r)))) return true;
+                // The creator misses the submission or the retry deadline.
+                _passed(m.state == MilestoneEscrow.MilestoneState.InProgress ? m.submissionDeadline : m.retryDeadline);
                 return _try(abi.encodeCall(this.escrowTimeout, (i)));
             }
             if (m.state == MilestoneEscrow.MilestoneState.Approved) return _try(abi.encodeCall(this.finalize, (i)));
             // Submitted: invite, accept, decide (or let the review or the proposal lapse).
             if (coordinator.getProposal(p.id).open) {
                 if (r % 7 == 0) return _try(abi.encodeCall(this.expireOrCancel, (i, true)));
-                return _try(abi.encodeCall(this.accept, (i, r)));
+                if (_try(abi.encodeCall(this.accept, (i, r)))) return true;
+                if (_try(abi.encodeCall(this.expireOrCancel, (i, false)))) return true;
+                return _try(abi.encodeCall(this.stake, (r, r >> 8))); // proposed reviewer lacks stake
             }
-            if (coordinator.getProject(p.id).openReview != 0) {
-                if (r % 3 == 0) {
-                    if (block.timestamp <= m.reviewDeadline) vm.warp(uint256(m.reviewDeadline) + 1);
-                    return _try(abi.encodeCall(this.settleTimeout, (i)));
-                }
-                // Approve or reject from bits not used by the settle branch above (2:1 approve).
-                return _try(abi.encodeCall(this.decide, (i, (r >> 8) % 3 != 0)));
+            bytes32 openReview = coordinator.getProject(p.id).openReview;
+            if (openReview != 0) {
+                // Approve or reject from bits not used by the settle branch (2:1 approve).
+                if (r % 5 != 0 && _try(abi.encodeCall(this.decide, (i, (r >> 8) % 3 != 0)))) return true;
+                _passed(coordinator.getReview(openReview).snapshot.deadline);
+                return _try(abi.encodeCall(this.settleTimeout, (i)));
             }
-            if (r % 9 == 0) return _try(abi.encodeCall(this.escrowTimeout, (i)));
-            return _try(abi.encodeCall(this.propose, (i, r)));
+            if (r % 10 != 0 && _try(abi.encodeCall(this.propose, (i, r)))) return true;
+            // Nobody reviews: the permissionless escrow timeout applies.
+            _passed(m.reviewDeadline);
+            return _try(abi.encodeCall(this.escrowTimeout, (i)));
         }
         // Terminal states: try every claim path once, starting at a random offset; stop at the first success.
         bytes[] memory claims = new bytes[](4 + contributors.length + reviewers.length + creators.length);
@@ -664,9 +785,163 @@ contract IntegrationHandler {
         );
     }
 
-    function _pick(uint256 seed) internal view returns (bool, uint256) {
-        if (projs.length == 0) return (false, 0);
-        return (true, seed % projs.length);
+    /// @dev Chooses the project an action applies to. A seed below the project count names that project
+    /// (used by `_step` and setUp); one seed in CHAOS picks uniformly, whatever the state; the rest pick a
+    /// project where the action is legal now, or (deadline-driven actions) becomes legal by letting time pass.
+    /// Legality only guides the choice: no check of the invariants depends on it.
+    function _pickFor(uint256 seed, Act act) internal returns (bool, uint256) {
+        uint256 n = projs.length;
+        if (n == 0) return (false, 0);
+        if (seed < n) return (true, seed);
+        uint256 offset = seed % n;
+        if (_chaos(seed)) return (true, offset);
+        for (uint256 k; k < n; ++k) {
+            uint256 i = (offset + k) % n;
+            if (_legal(i, act)) return (true, i);
+        }
+        // Nearest deadline first: long jumps would time out every other project at once.
+        uint256 best = type(uint256).max;
+        uint256 bestIndex;
+        for (uint256 i; i < n && _mix(seed) % 3 == 0; ++i) {
+            (bool candidate, uint256 due) = _dueAt(i, act);
+            if (candidate && due < best) (best, bestIndex) = (due, i);
+        }
+        if (best == type(uint256).max) return (false, 0);
+        _passed(best);
+        return (true, bestIndex);
+    }
+
+    /// @dev No project can take the requested action: take the next natural step of some project instead.
+    function _natural(uint256 seed) internal {
+        uint256 n = projs.length;
+        if (n == 0) revert NoEffect();
+        uint256 h = _mix(seed);
+        // Mostly projects still in progress; the payouts of finished ones in the second pass.
+        for (uint256 pass; pass < 2; ++pass) {
+            for (uint256 k; k < n; ++k) {
+                uint256 i = (h % n + k) % n;
+                if (pass == 0 && !_live(i) && (h >> 200) % 4 != 0) continue;
+                if (_step(i, h >> 8)) {
+                    _count("fallback");
+                    return;
+                }
+            }
+        }
+        revert NoEffect();
+    }
+
+    /// @dev Deadline-driven actions: is the project waiting on a deadline, and which one must have passed?
+    function _dueAt(uint256 i, Act act) internal view returns (bool candidate, uint256 due) {
+        Proj storage p = projs[i];
+        MilestoneEscrow.ProjectState ps = p.e.projectState();
+        if (act == Act.FundingRefund) {
+            return (ps == MilestoneEscrow.ProjectState.Funding, gContributed[i] == p.goal ? p.ad : p.fd);
+        }
+        if (act == Act.Settle) {
+            bytes32 openReview = coordinator.getProject(p.id).openReview;
+            return (openReview != 0, coordinator.getReview(openReview).snapshot.deadline);
+        }
+        if (act == Act.EscrowTimeout && ps == MilestoneEscrow.ProjectState.Active) {
+            MilestoneEscrow.Milestone memory m = p.e.getMilestone(p.e.currentMilestoneId());
+            if (m.state == MilestoneEscrow.MilestoneState.InProgress) return (true, m.submissionDeadline);
+            if (m.state == MilestoneEscrow.MilestoneState.Submitted) return (true, m.reviewDeadline);
+            if (m.state == MilestoneEscrow.MilestoneState.Rejected) return (true, m.retryDeadline);
+        }
+    }
+
+    function _live(uint256 i) internal view returns (bool) {
+        MilestoneEscrow.ProjectState ps = projs[i].e.projectState();
+        return ps == MilestoneEscrow.ProjectState.Funding || ps == MilestoneEscrow.ProjectState.Active;
+    }
+
+    function _legal(uint256 i, Act act) internal view returns (bool) {
+        if (act == Act.FundingRefund || act == Act.Settle || act == Act.EscrowTimeout) {
+            (bool candidate, uint256 due) = _dueAt(i, act);
+            return candidate && block.timestamp > due;
+        }
+        Proj storage p = projs[i];
+        MilestoneEscrow.ProjectState ps = p.e.projectState();
+        if (act == Act.WithdrawCreator) return p.e.creatorWithdrawable() != 0;
+        if (act == Act.ClaimRefund) {
+            if (ps != MilestoneEscrow.ProjectState.Refundable) return false;
+            for (uint256 k; k < contributors.length; ++k) {
+                if (gContrib[i][contributors[k]] != 0 && !gClaimed[i][contributors[k]]) return true;
+            }
+            return false;
+        }
+        bool enrolled = coordinator.isEnrolledEscrow(address(p.e));
+        if (ps == MilestoneEscrow.ProjectState.Funding) {
+            if (act == Act.Enroll) return !enrolled;
+            if (act == Act.Contribute) return enrolled && block.timestamp <= p.fd && gContributed[i] < p.goal;
+            if (act == Act.Activate) return enrolled && block.timestamp <= p.ad && gContributed[i] == p.goal;
+            return false;
+        }
+        ReviewCoordinator.Project memory cp = coordinator.getProject(p.id);
+        if (act == Act.CloseProposal) return cp.openProposal != 0;
+        if (act == Act.ClaimBudget) return cp.refundable != 0;
+        if (ps != MilestoneEscrow.ProjectState.Active) {
+            return act == Act.CloseBudget && !cp.closed && cp.openProposal == 0 && cp.openReview == 0;
+        }
+        MilestoneEscrow.Milestone memory m = p.e.getMilestone(p.e.currentMilestoneId());
+        if (act == Act.Submit) {
+            if (m.state == MilestoneEscrow.MilestoneState.InProgress) return block.timestamp <= m.submissionDeadline;
+            return m.state == MilestoneEscrow.MilestoneState.Rejected && block.timestamp <= m.retryDeadline;
+        }
+        if (act == Act.Finalize) return m.state == MilestoneEscrow.MilestoneState.Approved;
+        if (m.state != MilestoneEscrow.MilestoneState.Submitted) return false;
+        if (act == Act.Propose) {
+            return cp.openProposal == 0 && cp.openReview == 0 && block.timestamp + 24 hours <= m.reviewDeadline;
+        }
+        if (act == Act.Accept) {
+            ReviewCoordinator.Proposal memory pr = coordinator.getProposal(p.id);
+            return pr.open && block.timestamp <= pr.acceptBy && staking.isEligible(pr.proposedReviewer);
+        }
+        if (act == Act.Decide) {
+            if (cp.openReview == 0) return false;
+            ReviewCoordinator.Snapshot memory snap = coordinator.getReview(cp.openReview).snapshot;
+            return snap.deadline == m.reviewDeadline && block.timestamp <= snap.deadline;
+        }
+        return false;
+    }
+
+    /// @dev Usually a reviewer with free stake; sometimes any reviewer (acceptance must then fail).
+    function _eligibleReviewer(uint256 seed) internal view returns (address) {
+        uint256 len = reviewers.length;
+        uint256 offset = seed % len;
+        if (_chaos(seed)) return reviewers[offset];
+        for (uint256 k; k < len; ++k) {
+            address r = reviewers[(offset + k) % len];
+            if (staking.isEligible(r)) return r;
+        }
+        return reviewers[offset];
+    }
+
+    /// @dev Usually a contributor who has not claimed yet; one seed in CHAOS picks anyone (double or empty claim).
+    function _refundActor(uint256 i, uint256 seed) internal view returns (address) {
+        uint256 len = contributors.length;
+        uint256 offset = seed % len;
+        if (seed < len || _chaos(seed)) return contributors[offset];
+        for (uint256 k; k < len; ++k) {
+            address actor = contributors[(offset + k) % len];
+            if (gContrib[i][actor] != 0 && !gClaimed[i][actor]) return actor;
+        }
+        return contributors[offset];
+    }
+
+    function _canRequestWithdraw(address r) internal view returns (bool) {
+        return staking.pendingWithdrawal(r) == 0 && staking.availableStake(r) != 0;
+    }
+
+    function _mix(uint256 seed) internal pure returns (uint256) {
+        return uint256(keccak256(abi.encode("mix", seed)));
+    }
+
+    function _chaos(uint256 seed) internal pure returns (bool) {
+        return uint256(keccak256(abi.encode("chaos", seed))) % CHAOS == 0;
+    }
+
+    function _passed(uint256 deadline) internal {
+        if (vm.getBlockTimestamp() <= deadline) vm.warp(deadline + 1);
     }
 
     function _as(address from, address target, bytes memory data) internal returns (bool success) {
@@ -758,13 +1033,80 @@ contract IntegrationInvariantTest is TestBase {
         everyone.push(stranger);
 
         handler = new IntegrationHandler(token, registry, coordinator, creators, contributors, reviewers, stranger);
-        // Warm start: two projects and staked reviewers, recorded through the handler's ghost ledgers.
-        handler.createProject(uint256(keccak256("warm-0")));
-        handler.createProject(uint256(keccak256("warm-1")));
-        for (uint256 k; k < reviewers.length; ++k) {
-            handler.stake(k, 199e6 + k * 100e6);
-        }
+        _warmStart();
         invariantTargets.push(address(handler));
+    }
+
+    /// @dev Five projects at different lifecycle stages, built only through the handler's own actions so that
+    /// every ghost ledger is filled. Results are not asserted here (a mutant must fail in an invariant, not in
+    /// setUp); test_WarmStartStages checks the stages. Reviewer 2 starts below MINIMUM_STAKE.
+    function _warmStart() internal {
+        handler.stake(0, 299e6);
+        handler.stake(0, 299e6);
+        handler.stake(1, 299e6);
+        handler.stake(2, 98e6);
+        uint256[5] memory milestones = [uint256(1), 2, 2, 2, 3];
+        for (uint256 i; i < 5; ++i) {
+            uint256 seed = uint256(keccak256(abi.encode("warm", i)));
+            while (1 + ((seed >> 8) % 3) != milestones[i]) {
+                seed = uint256(keccak256(abi.encode(seed)));
+            }
+            handler.createProject(seed);
+        }
+        // 0: created, not enrolled.
+        // 1: enrolled, partly funded by one contributor.
+        _warm(abi.encodeCall(IntegrationHandler.enroll, (1)));
+        _warm(abi.encodeCall(IntegrationHandler.contribute, (1, 0, 1e6)));
+        // 2: active, first evidence submitted, invitation open. 3 contributors.
+        // 3: first milestone released, second one under review.
+        // 4: first milestone released, second one rejected once.
+        for (uint256 i = 2; i < 5; ++i) {
+            _warm(abi.encodeCall(IntegrationHandler.enroll, (i)));
+            _warm(abi.encodeCall(IntegrationHandler.contribute, (i, 0, 1e6)));
+            _warm(abi.encodeCall(IntegrationHandler.contribute, (i, 1, 1e6)));
+            _warm(abi.encodeCall(IntegrationHandler.contribute, (i, 2, 0)));
+            _warm(abi.encodeCall(IntegrationHandler.activate, (i)));
+        }
+        _warmReview(4, true);
+        _warm(abi.encodeCall(IntegrationHandler.finalize, (4)));
+        _warmReview(4, false);
+        _warmReview(3, true);
+        _warm(abi.encodeCall(IntegrationHandler.finalize, (3)));
+        _warm(abi.encodeCall(IntegrationHandler.submit, (3, 7)));
+        _warm(abi.encodeCall(IntegrationHandler.propose, (3, 0)));
+        _warm(abi.encodeCall(IntegrationHandler.accept, (3, 1)));
+        _warm(abi.encodeCall(IntegrationHandler.submit, (2, 7)));
+        _warm(abi.encodeCall(IntegrationHandler.propose, (2, 1)));
+        handler.endWarmStart();
+    }
+
+    function _warmReview(uint256 i, bool approved) internal {
+        _warm(abi.encodeCall(IntegrationHandler.submit, (i, 7)));
+        _warm(abi.encodeCall(IntegrationHandler.propose, (i, 0)));
+        _warm(abi.encodeCall(IntegrationHandler.accept, (i, 1)));
+        _warm(abi.encodeCall(IntegrationHandler.decide, (i, approved)));
+    }
+
+    function _warm(bytes memory data) internal {
+        (bool success,) = address(handler).call(data);
+        success;
+    }
+
+    function test_WarmStartStages() public view {
+        require(handler.projectCount() == 5, "WARM: project count");
+        IntegrationHandler.Proj memory p = handler.project(0);
+        require(!coordinator.isEnrolledEscrow(address(p.e)), "WARM: 0 not enrolled");
+        p = handler.project(1);
+        require(p.e.totalContributed() != 0 && p.e.totalContributed() < p.goal, "WARM: 1 partly funded");
+        p = handler.project(2);
+        require(coordinator.getProject(p.id).openProposal != 0, "WARM: 2 invitation open");
+        require(handler.gContributorCount(2) == 3, "WARM: 2 has three contributors");
+        p = handler.project(3);
+        require(p.e.currentMilestoneId() == 1 && coordinator.getProject(p.id).openReview != 0, "WARM: 3 under review");
+        p = handler.project(4);
+        require(p.e.currentMilestoneId() == 1 && p.n == 3, "WARM: 4 second of three milestones");
+        require(p.e.getMilestone(1).state == MilestoneEscrow.MilestoneState.Rejected, "WARM: 4 rejected once");
+        require(!staking.isEligible(address(0xB3)), "WARM: reviewer 2 not eligible");
     }
 
     function _seed(address actor) internal {
@@ -1061,61 +1403,82 @@ contract IntegrationInvariantTest is TestBase {
     /// @dev Coverage evidence across many sequences. forge only shows afterInvariant logs for the last run,
     /// so this replays PROBE_RUNS pseudo-random sequences of PROBE_DEPTH calls (uniform over the same
     /// target selectors, like the invariant fuzzer), checks every invariant after each sequence, sums the
-    /// handler's success counters across sequences and requires each lifecycle path to be reached.
+    /// handler's success counters across sequences and requires the coverage targets below.
     /// Each sequence runs in its own external call (fresh memory) and is rolled back afterwards.
     function test_LifecycleCoverageProbe() public {
+        hevm.pauseGasMetering(); // 64 full sequences exceed the default per-test gas limit
         uint256 runs = 64;
         uint256 depth = 64;
         bytes32[] memory keys = handler.coverageKeys();
         uint256[] memory total = new uint256[](keys.length + 1);
-        // setUp's warm start (2 projects, 3 stakes) is already in the counters: count only what a run adds.
+        // setUp's warm start (5 projects and their history) is already in the counters: count only what a run adds.
         uint256[] memory base = new uint256[](keys.length + 1);
         for (uint256 k; k < keys.length; ++k) {
             base[k] = handler.ok(keys[k]);
         }
         base[keys.length] = handler.projectCount();
+        uint256 totalReverts;
         for (uint256 run; run < runs; ++run) {
-            uint256[] memory counts = this.probeRun(run, depth);
+            (uint256[] memory counts, uint256 reverts) = this.probeRun(run, depth);
+            totalReverts += reverts;
             for (uint256 k; k < counts.length; ++k) {
                 total[k] += counts[k] - base[k];
             }
         }
         _probeLog("probe.runs", runs);
         _probeLog("probe.depth", depth);
+        _probeLog("probe.reverts", totalReverts);
         _probeLog("projects", total[keys.length]);
         for (uint256 k; k < keys.length; ++k) {
             _probeLog(string(abi.encodePacked(keys[k])), total[k]);
         }
-        bytes32[17] memory required = [
+        // End-of-lifecycle paths: Owner targets for 64 x 64.
+        _require(keys, total, "completed", 30);
+        _require(keys, total, "withdrawCreator", 30);
+        _require(keys, total, "reject", 30);
+        _require(keys, total, "settleTimeout", 30);
+        _require(keys, total, "escrowTimeout", 30);
+        _require(keys, total, "claimRefund", 30);
+        require(totalReverts * 100 < runs * depth * 40, "probe: 40% or more of the calls had no effect");
+        // Several milestones, several contributors, and a refund after part of the funds was released.
+        _require(keys, total, "multiMsCompleted", 1);
+        _require(keys, total, "multiFunderDone", 1);
+        _require(keys, total, "multiFunderRefund", 1);
+        _require(keys, total, "partialRefund", 1);
+        _require(keys, total, "coldCompleted", 1);
+        bytes32[15] memory reached = [
             bytes32("create"),
+            "badTermsRejected",
             "enroll",
             "contribute",
             "activate",
             "fundingRefund",
+            "fundedRefund",
             "submit",
             "retrySubmit",
             "propose",
             "accept",
             "approve",
-            "reject",
-            "settleTimeout",
-            "escrowTimeout",
+            "expireOrCancel",
             "finalize",
-            "completed",
-            "claimRefund",
-            "withdrawCreator"
+            "claimSlash"
         ];
-        for (uint256 q; q < required.length; ++q) {
-            uint256 hit;
-            for (uint256 k; k < keys.length; ++k) {
-                if (keys[k] == required[q]) hit = total[k];
-            }
-            require(hit > 0, string(abi.encodePacked("probe: path never reached: ", required[q])));
+        for (uint256 q; q < reached.length; ++q) {
+            _require(keys, total, reached[q], 1);
         }
     }
 
+    function _require(bytes32[] memory keys, uint256[] memory total, bytes32 key, uint256 minimum) internal pure {
+        for (uint256 k; k < keys.length; ++k) {
+            if (keys[k] != key) continue;
+            require(total[k] >= minimum, string(abi.encodePacked("probe: below target: ", key)));
+            return;
+        }
+        revert("probe: unknown key");
+    }
+
     /// @dev One probe sequence; external so its memory is released. Not a fuzz target (not in targetContracts).
-    function probeRun(uint256 run, uint256 depth) external returns (uint256[] memory counts) {
+    function probeRun(uint256 run, uint256 depth) external returns (uint256[] memory counts, uint256 reverts) {
         uint256 snap = hevm.snapshotState();
         bytes4[] memory sel = this.targetSelectors()[0].selectors;
         for (uint256 d; d < depth; ++d) {
@@ -1126,7 +1489,7 @@ contract IntegrationInvariantTest is TestBase {
             if (s == IntegrationHandler.decide.selector || s == IntegrationHandler.expireOrCancel.selector) b %= 2;
             (bool success,) =
                 address(handler).call(abi.encodeWithSelector(s, a, b, uint256(keccak256(abi.encode(r, 3)))));
-            success;
+            if (!success) ++reverts;
         }
         invariant_I1_FundingAlwaysHasAnExit();
         invariant_I2_NoOneWithdrawsMoreThanContributed();
