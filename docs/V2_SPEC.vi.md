@@ -50,7 +50,13 @@ Thực hiện ở bước frontend (V2-B3), không thuộc V2-B1.
 
 **R-4. Kiểm lại giới hạn gas 2^24 ngay trước khi deploy, có phương án B.**
 - Hai deploy (Registry khoảng 24,1M, Coordinator khoảng 37,8M) vượt 2^24 = 16.777.216 gas (§5.2).
-- Ngay trước V2-C, preflight phải: (a) ước lượng lại gas deploy bằng bytecode cuối trên 2 RPC; (b) tìm trong các block gần đây ít nhất một giao dịch đã mined với `gasUsed > 2^24` và status 1. Không tìm thấy thì **dừng**, không ký.
+- Ngay trước V2-C, preflight phải (sửa theo quyết định của Owner ngày 2026-12-23):
+  - (a) Ước lượng lại gas deploy bằng bytecode cuối trên 2 RPC, rồi tính gas limit dự định = ước lượng × 1,3.
+  - (b) **Cổng chặn:** mô phỏng đúng tx deploy đó (cùng `from`, initcode, tham số constructor) với đúng gas limit dự định, trên **cả 2 RPC**. Mỗi RPC chạy cả `eth_estimateGas` và `eth_call`, đều truyền trường `gas`. Bất kỳ lời gọi nào lỗi thì **dừng**, không ký.
+  - (c) Đếm tx gần đây có gas trên 2^24 chỉ là **thông tin phụ**, ghi vào log. Số đếm bằng 0 không tự nó chặn deploy.
+- Phải có `eth_estimateGas` vì `eth_call` không áp trần. Đo ngày 2026-12-23: một tx đốt khoảng 21M gas tính toán vẫn qua `eth_call` trên mainnet (nơi 0/17.180 tx có gas limit trên 2^24), còn `eth_estimateGas` từ chối ở cả hai RPC. Bằng chứng: [`v2b16-gas-limit-simulation.txt`](./evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt).
+- Trên Sepolia, `eth_estimateGas` cũng từ chối tx đốt 21M gas tính toán đó nhưng chấp nhận hai tx deploy. Suy luận, chưa xác minh với đặc tả fork: trần chỉ tính trên gas tính toán, không tính gas ghi trạng thái.
+- Mô phỏng không phát hiện được một trường hợp: tx dùng dưới 2^24 nhưng gas limit × 1,3 vượt trần (`createProject`). Khi đó node từ chối lúc gửi, không mất gas. Xử lý: dừng, mô phỏng lại với gas limit đúng 2^24.
 - Nếu Sepolia đã áp giới hạn gas mỗi giao dịch (EIP-7825), dùng phương án B ở §5.8. Phương án B là đặc tả, chưa hiện thực.
 
 **R-5. Test sát biên và mutation check.**
@@ -467,7 +473,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
    - `eth_call` và `eth_estimateGas` trên **cả 2 RPC** đều thành công.
    - Hai RPC phải cùng block và cùng base fee (như `deployFees` của Phase 6).
 3. `gas = ceil(max(estimate_A, estimate_B) × 1,3)` (Q7, Owner đã quyết).
-   - Mô phỏng `eth_call` trên cả 2 RPC **với đúng gas limit đó**. Nếu mô phỏng lỗi thì tính lại với × 1,5 và mô phỏng lại; vẫn lỗi thì dừng, không gửi.
+   - Mô phỏng `eth_estimateGas` và `eth_call` trên cả 2 RPC **với đúng gas limit đó** (lý do cần cả hai: R-4). Nếu mô phỏng lỗi thì tính lại với × 1,5 và mô phỏng lại; vẫn lỗi thì dừng, không gửi.
    - Lý do: khi diễn tập, `proposeReview` gửi với gas tự ước lượng thì thất bại (status 0, dùng 1,88M gas) dù mô phỏng thành công; gửi lại với 2× ước lượng thì thành công.
    - Trần là block gas limit.
 4. Phí: `maxFeePerGas = 2·baseFee + tip`. Dừng nếu chi phí tối đa × 3 vượt số dư.
@@ -515,7 +521,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
 
 Viết ở V2-B1 Gate 3 (2026-12-18), sau khi đo gas với bytecode V2-B1 tại `eb8325d4`. Đây **chỉ là đặc tả**: không hiện thực, không có nhánh code. Phương án B không dùng proxy nâng cấp được.
 
-**Khi nào dùng.** Chỉ khi Sepolia thật sự từ chối tx có gas limit lớn hơn 2^24 = 16.777.216. Preflight của V2-C phải đọc 300 block gần nhất. Nếu không còn tx nào có gas limit trên 2^24 được mined, thì dừng deploy và chuyển sang phương án B.
+**Khi nào dùng.** Chỉ khi Sepolia thật sự từ chối tx có gas limit lớn hơn 2^24 = 16.777.216. Preflight của V2-C xác định điều này bằng cách mô phỏng đúng tx deploy với gas limit dự định trên cả hai RPC (R-4). Mô phỏng bị từ chối vì trần gas thì dừng deploy và báo Owner về phương án B. Số tx gần đây trên 2^24 chỉ là thông tin phụ.
 
 #### 5.8.1 Số đo với bytecode V2-B1
 
@@ -527,6 +533,8 @@ Cách đo:
 Evidence:
 - [`v2b1-real-estimates.json`](./evidence/v2-spec-20261218/v2b1-real-estimates.json)
 - [`v2b1-rehearsal.txt`](./evidence/v2-spec-20261218/v2b1-rehearsal.txt)
+
+Đính chính (2026-12-23): cột "Gas limit × 1,3" dưới đây tính từ fork `gasUsed`. Theo Q7, gas limit tính từ ước lượng thật là 31.526.898 (Registry), 49.124.397 (Coordinator), 15.559.382 (CredentialNFT) và 19.457.280 (createProject). Kết luận ở cột cuối không đổi.
 
 | Tx | Ước lượng thật (V2-B1) | Ước lượng thật (bản nháp V2-A) | Fork gasUsed | Gas limit × 1,3 | Trên 2^24? |
 |---|---|---|---|---|---|
@@ -607,7 +615,7 @@ Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
 
 - Số tx deploy tăng từ 3 lên 3 + 1 (Staking) + 2 (blueprint) + k (library, nếu chọn B2a).
 - Manifest phải ghi thêm các địa chỉ này. Kiểm liên kết ở §5.1 vẫn dùng được, kèm thêm `STK.coordinator()==COO` khi đọc từ manifest.
-- [OWNER QUYẾT] Làm trước phương án B trên một nhánh riêng, hay chỉ làm khi Sepolia áp trần? Đề xuất an toàn nhất là **chưa làm**, chỉ thêm bước kiểm 2^24 vào preflight V2-C như phần "Khi nào dùng" ở trên. Lý do: B2 và B3 thay đổi lớn, và bằng chứng trên chain hiện cho thấy chưa có trần.
+- **Owner đã quyết (2026-12-22, giữ nguyên 2026-12-23): chưa làm phương án B**, chỉ kiểm bằng mô phỏng trong preflight V2-C như phần "Khi nào dùng" ở trên. Lý do: B2 và B3 thay đổi lớn, và bằng chứng trên chain hiện cho thấy chưa có trần.
 
 ---
 
@@ -671,7 +679,7 @@ Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quy
 | # | Rủi ro | Giảm thiểu |
 |---|---|---|
 | R1 | Đây là thiết kế cộng prototype nháp. Code cuối của V2-B có thể khác. | V2-B chạy lại toàn bộ test, Slither, diễn tập fork và đo lại gas với bytecode cuối. |
-| R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight đọc các tx gần đây có gas lớn hơn 2^24). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. Đặc tả đó là §5.8 (V2-B1): chỉ tách Staking thì không đủ; phải tách cả Coordinator và Registry. |
+| R2 | Deploy Registry (24,1M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight mô phỏng đúng tx deploy với gas limit dự định trên 2 RPC, xem R-4). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. Đặc tả đó là §5.8 (V2-B1): chỉ tách Staking thì không đủ; phải tách cả Coordinator và Registry. |
 | R3 | `eth_estimateGas` sát nút nên tx có thể hết gas (đã gặp với `proposeReview` trên fork). | × 1,3 (Q7), mô phỏng trên 2 RPC, kiểm receipt. |
 | R4 | Chưa kiểm được Etherscan (429). | V2-C kiểm lại; Sourcify không phụ thuộc Etherscan. |
 | R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-sepolia-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-sepolia-final` là trạng thái contract cuối của v1. |
