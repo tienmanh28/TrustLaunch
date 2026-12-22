@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "compiler": "solc 0.8.30, prague, optimizer 200 runs",
+  "contracts": {
+    "V2CoreDeployment": {
+      "initcodeKeccak256": "0xddf9068412411349b1b9dd8b2a10fdd6c90ab8ccca9f67bcdbefb4e4010adad8",
+      "initcodeBytes": 43634
+    },
+    "ProjectRegistry": {
+      "initcodeKeccak256": "0x841db4840d43bde235e805e4846fd90c4f6d22c934b27f93eb64f2910759f6dd",
+      "initcodeBytes": 16055
+    },
+    "ReviewCoordinator": {
+      "initcodeKeccak256": "0x09440fd313fb7627f83c1e6159326ae832bb19db2f812d7c8addbd4bc6058725",
+      "initcodeBytes": 26069
+    },
+    "ReviewerStaking": {
+      "initcodeKeccak256": "0xc60ae08dde1b8754ba12bd2dcce5f97864571c133ff94910696af87a1e280d5f",
+      "initcodeBytes": 6543
+    },
+    "CredentialNFT": {
+      "initcodeKeccak256": "0x7236b629e881c0da847a2898b5d0a228244e51e31b25907b7c5dd204ee36f62d",
+      "initcodeBytes": 8217
+    },
+    "MilestoneEscrow": {
+      "initcodeKeccak256": "0xe512bff12dc77525e221c10c33924aec4090b05207c8c92568fbc09e40d9c70d",
+      "initcodeBytes": 12391
+    }
+  }
+}

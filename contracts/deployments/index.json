@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "chains": {
+    "11155111": {
+      "v1": "sepolia/manifest.json",
+      "v2": null,
+      "current": "v1"
+    }
+  }
+}

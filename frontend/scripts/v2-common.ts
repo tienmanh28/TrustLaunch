@@ -1,0 +1,125 @@
+/** Node-side pieces shared by the v2 deploy, verify and rehearsal scripts: files, RPC, artifacts, bytecode pins, local Anvil. */
+import {execFileSync, spawn, type ChildProcess} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync} from 'node:fs';
+import {createServer} from 'node:net';
+import {homedir} from 'node:os';
+import {dirname, resolve} from 'node:path';
+import {getAddress, keccak256, toBytes, type Hex} from 'viem';
+import type {Artifacts, ChainConfig, ContractName, Demo} from '../src/preflight/v2Deploy';
+import type {Rpc, Session, Store} from '../src/preflight/v2Queue';
+
+export const ROOT = resolve(import.meta.dirname, '../..');
+export const DEPLOYMENTS = resolve(ROOT, 'contracts/deployments');
+export const STATE_ROOT = resolve(ROOT, '.verification/v2-deploy');
+export const json = (v: unknown) => JSON.stringify(v, (_, x) => typeof x === 'bigint' ? x.toString() : x, 2);
+export const readJson = <T = any>(path: string): T => JSON.parse(readFileSync(path, 'utf8'));
+
+export function parseArgs(argv: string[], flags: string[], values: string[]) {
+  const out: Record<string, string | true> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const name = argv[i].replace(/^--/, '');
+    if (argv[i] === '--') continue;
+    if (!argv[i].startsWith('--') || !flags.includes(name) && !values.includes(name) || name in out) throw Error(`Tham số không hợp lệ: ${argv[i]}`);
+    if (flags.includes(name)) out[name] = true;
+    else {const value = argv[++i]; if (value === undefined || value.startsWith('--')) throw Error(`--${name} thiếu giá trị`); out[name] = value;}
+  }
+  return out;
+}
+
+export function loadChain(chain: unknown): {chainId: number; chain: ChainConfig} {
+  const all = readJson<{schemaVersion: number; chains: Record<string, ChainConfig>}>(resolve(DEPLOYMENTS, 'chains.json'));
+  if (typeof chain !== 'string' || !/^[1-9]\d*$/.test(chain) || !Object.hasOwn(all.chains, chain)) throw Error(`--chain phải là một trong: ${Object.keys(all.chains).join(', ')}`);
+  const c = all.chains[chain];
+  if (c.rpcs.length !== 2 || new Set(c.rpcs.map(u => new URL(u).host)).size !== 2) throw Error('chains.json phải có đúng hai RPC khác nhà cung cấp');
+  getAddress(c.fundingToken); for (const r of Object.values(c.roles)) getAddress(r.address);
+  return {chainId: Number(chain), chain: c};
+}
+
+const SOURCES: Record<ContractName, string> = {V2CoreDeployment: 'src/V2CoreDeployment.sol', ProjectRegistry: 'src/ProjectRegistry.sol', ReviewCoordinator: 'src/ReviewCoordinator.sol',
+  ReviewerStaking: 'src/ReviewerStaking.sol', CredentialNFT: 'src/CredentialNFT.sol', MilestoneEscrow: 'src/MilestoneEscrow.sol', MockUSDC: 'src/mocks/MockUSDC.sol'};
+export const sourceOf = (name: ContractName) => `${SOURCES[name]}:${name}`;
+export function loadArtifacts(contracts = resolve(ROOT, 'contracts')): Artifacts {
+  return Object.fromEntries(Object.keys(SOURCES).map(name => {
+    const path = resolve(contracts, `out/${name}.sol/${name}.json`);
+    if (!existsSync(path)) throw Error(`Thiếu ${path}; chạy forge build trong contracts/ trước`);
+    const a = readJson(path);
+    return [name, {abi: a.abi, bytecode: a.bytecode.object}];
+  })) as Artifacts;
+}
+export const PINNED: ContractName[] = ['V2CoreDeployment', 'ProjectRegistry', 'ReviewCoordinator', 'ReviewerStaking', 'CredentialNFT', 'MilestoneEscrow'];
+/** keccak256 of each creation bytecode, without constructor arguments. Metadata is part of it, so any source change shows. */
+export const bytecodePins = (a: Artifacts) => Object.fromEntries(PINNED.map(name => [name, {initcodeKeccak256: keccak256(a[name].bytecode), initcodeBytes: (a[name].bytecode.length - 2) / 2}]));
+export function requirePins(a: Artifacts) {
+  const pinned = readJson(resolve(DEPLOYMENTS, 'v2-bytecode.json')).contracts, actual = bytecodePins(a);
+  const wrong = PINNED.filter(name => pinned[name]?.initcodeKeccak256 !== actual[name].initcodeKeccak256);
+  if (wrong.length) throw Error(`Bytecode build ra khác bản đã duyệt trong v2-bytecode.json: ${wrong.join(', ')}. DỪNG`);
+}
+
+/** CIDv1, raw codec, sha2-256: the CID that pinning the exact file bytes as one raw block produces. */
+export function rawCid(bytes: Uint8Array): string {
+  const input = Buffer.concat([Buffer.from([0x01, 0x55, 0x12, 0x20]), createHash('sha256').update(bytes).digest()]), alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
+  let bits = 0, value = 0, out = 'b';
+  for (const byte of input) {value = value << 8 | byte; bits += 8; while (bits >= 5) {out += alphabet[value >>> bits - 5 & 31]; bits -= 5; value &= (1 << bits) - 1;}}
+  return bits ? out + alphabet[value << 5 - bits & 31] : out;
+}
+export function loadDemo(): {demo: Demo; files: {name: string; bytes: Uint8Array; cid: string}[]} {
+  const dir = resolve(DEPLOYMENTS, 'demo-v2'), {metadata, ...project} = readJson(resolve(dir, 'project.json'));
+  const files = [{name: 'metadata.json', bytes: toBytes(JSON.stringify(metadata))}, ...['evidence.md', 'rationale.md'].map(name => ({name, bytes: new Uint8Array(readFileSync(resolve(dir, name)))}))]
+    .map(f => ({...f, cid: rawCid(f.bytes)}));
+  return {files, demo: {...project, metadataHash: keccak256(files[0].bytes), metadataURI: `ipfs://${files[0].cid}`, criteriaHash: keccak256(toBytes(metadata.milestones[0].criteria)),
+    evidenceHash: keccak256(files[1].bytes), evidenceURI: `ipfs://${files[1].cid}`, rationaleHash: keccak256(files[2].bytes)}};
+}
+export const planDigest = (chainId: number, chain: ChainConfig, artifacts: Artifacts, demo: Demo): Hex => keccak256(toBytes(JSON.stringify([chainId, chain, bytecodePins(artifacts), demo])));
+
+/** JSON-RPC over fetch. A JSON-RPC error (for example a revert) is final; a transport failure is retried, because every caller only reads. */
+export function httpRpc(url: string, name = new URL(url).host): Rpc {
+  return {name, call: async <T>(method: string, params: unknown[] = []) => {
+    for (let attempt = 0; ; attempt++) {
+      let body: {result?: T; error?: {message: string; data?: unknown}};
+      try {
+        const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method, params}), signal: AbortSignal.timeout(20_000)});
+        if (r.status === 429 || r.status >= 500) throw Error(`HTTP ${r.status}`);
+        body = await r.json();
+      } catch (cause) {
+        if (attempt < 2 && !/^(?:anvil_|evm_|eth_send)/.test(method)) {await new Promise(done => setTimeout(done, 400 * (attempt + 1))); continue;}
+        throw Error(`${name} không trả lời ${method}: ${cause instanceof Error ? cause.message : cause}`);
+      }
+      if (body.error || !('result' in body)) throw Error(`${name} ${method}: ${body.error?.message ?? 'không có kết quả'}`);
+      return body.result as T;
+    }
+  }};
+}
+
+function writeDurable(path: string, text: string, flag: 'w' | 'a') {
+  const fd = openSync(path, flag, 0o600);
+  try {writeSync(fd, text); fsyncSync(fd);} finally {closeSync(fd);}
+}
+/** Atomic replace, fsync of file and directory: after a power cut the file is either the old state or the new one. */
+export function writeAtomic(path: string, text: string) {
+  mkdirSync(dirname(path), {recursive: true});
+  writeDurable(`${path}.tmp`, text, 'w'); renameSync(`${path}.tmp`, path);
+  const dir = openSync(dirname(path), 'r'); try {fsyncSync(dir);} finally {closeSync(dir);}
+}
+export function fileStore(dir: string): Store {
+  mkdirSync(dir, {recursive: true});
+  const path = resolve(dir, 'session.json');
+  return {load: () => existsSync(path) ? readJson<Session>(path) : null, save: s => writeAtomic(path, `${json(s)}\n`), journal: e => writeDurable(resolve(dir, 'journal.jsonl'), `${JSON.stringify(e)}\n`, 'a')};
+}
+
+export const git = (...args: string[]) => execFileSync('git', args, {cwd: ROOT, encoding: 'utf8'}).trim();
+const pinned = resolve(homedir(), '.foundry/versions/foundry-rs/foundry/v1.8.4');
+export const foundry = (tool: 'anvil' | 'forge') => existsSync(resolve(pinned, tool)) ? resolve(pinned, tool) : tool;
+export const freePort = () => new Promise<number>((done, fail) => {const s = createServer(); s.once('error', fail); s.listen(0, '127.0.0.1', () => {const {port} = s.address() as {port: number}; s.close(() => done(port));});});
+/** A local Anvil bound to loopback. `stop` ends only the process started here. */
+export async function startAnvil(args: string[], port?: number): Promise<{url: string; process: ChildProcess; stop: () => void}> {
+  const p = port ?? await freePort(), url = `http://127.0.0.1:${p}`;
+  const child = spawn(foundry('anvil'), ['--host', '127.0.0.1', '--port', String(p), '--silent', ...args], {stdio: ['ignore', 'ignore', 'pipe']});
+  let stderr = '', ended = false; child.stderr!.on('data', d => {stderr = (stderr + d).slice(-2000);}); child.once('exit', () => {ended = true;}); child.once('error', e => {ended = true; stderr += e.message;});
+  const probe = httpRpc(url);
+  for (let i = 0; i < 120; i++) {
+    if (ended) throw Error(`Anvil không khởi động được: ${stderr.trim()}`);
+    try {await probe.call('eth_chainId'); return {url, process: child, stop: () => {child.kill();}};} catch {await new Promise(done => setTimeout(done, 250));}
+  }
+  child.kill(); throw Error('Anvil không trả lời sau 30 giây');
+}

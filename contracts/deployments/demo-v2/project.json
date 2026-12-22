@@ -1,0 +1,18 @@
+{
+  "slug": "trustlaunch-v2-demo",
+  "goal": "10000000",
+  "fundingDays": 3,
+  "firstDeadlineDaysAfterFunding": 8,
+  "reviewPeriodSeconds": 172800,
+  "retryPeriodSeconds": 172800,
+  "reviewBudget": "20000000",
+  "stake": "100000000",
+  "metadata": {
+    "version": 1,
+    "title": "TrustLaunch v2 demo",
+    "description": "Educational Sepolia demo with test tokens only. One milestone, one reviewer, one credential.",
+    "milestones": [
+      {"criteria": "The evidence file lists the v2 contracts and explains how to check their addresses."}
+    ]
+  }
+}
