@@ -55,8 +55,10 @@ const input = buildRegistryCreateInput(creator, {
   fundingDeadline: now + 7n * 86_400n,
   reviewPeriod: 172_800n, retryPeriod: 259_200n,
   milestones: [
-    {allocation: 400_000_000n, submissionDeadline: now + 14n * 86_400n},
-    {allocation: 600_000_000n, submissionDeadline: now + 21n * 86_400n},
+    // v2: first deadline >= fundingDeadline + 7-day activation window + 1 day;
+    // next deadline >= previous + 2 * reviewPeriod + retryPeriod + 1 day.
+    {allocation: 400_000_000n, submissionDeadline: now + 16n * 86_400n},
+    {allocation: 600_000_000n, submissionDeadline: now + 25n * 86_400n},
   ],
 }, metadata, uri, now);
 const projectId = projectIdFor(creator, input.slug);

@@ -21,7 +21,7 @@ Các mục cần Owner quyết đều có nhãn **[OWNER QUYẾT]**. Ngày 2026-
 |---|---|---|
 | Q1 | **Có**: `contribute` bắt Escrow đã enroll | §2.1 (a), cách kiểm theo yêu cầu R-3 ở §0.2 |
 | Q2 | **Có**: `submissionDeadline[0] > activationDeadline`. Siết thành `≥ activationDeadline + 1 ngày` ngày 2026-12-23 (§0.3) | §2.1 |
-| Q3 | **Tạm 7 ngày**: `ACTIVATION_WINDOW = 7 days`, xem lại sau khi có lịch demo theo giờ thực (R-1) | §2.1 (c), §5.4 |
+| Q3 | **7 ngày**: `ACTIVATION_WINDOW = 7 days`. Demo không phải chờ cửa sổ này (R-1, §5.4) | §2.1 (c), §5.4 |
 | Q4 | Tag annotated tên **`v1-sepolia-final`** | §3.1 |
 | Q5 | Contributor của demo **là deployer** | §5.4 |
 | Q6 | Giữ `contracts/deployments/sepolia/` cho v1, thêm `contracts/deployments/<chainId>/v2.json`, kèm **file chỉ mục** `contracts/deployments/index.json` ánh xạ chainId → phiên bản → đường dẫn manifest | §4.4, §5.6 |
@@ -53,16 +53,15 @@ Thực hiện ở bước frontend (V2-B3), không thuộc V2-B1.
   4. Rủi ro còn lại là từ chối dịch vụ: một Coordinator độc hại có thể revert hoặc đốt gas để `contribute` thất bại. Không mất tiền vì chưa có token nào được chuyển. Đây là mô hình tin cậy reviewer đã có ở v1 (KNOWN_LIMITATIONS §2): Escrow chỉ chấp nhận Coordinator có `registry() == msg.sender` lúc tạo.
 - V2-B kiểm bằng test: Coordinator giả cố ghi trạng thái trong `isEnrolledEscrow` thì `contribute` revert `EnrollmentRequired()` và không có token nào bị chuyển.
 
-**R-4. Kiểm lại giới hạn gas 2^24 ngay trước khi deploy, có phương án B.**
-- Hai deploy (Registry khoảng 24,9M, Coordinator khoảng 37,8M; đo lại 2026-12-23) vượt 2^24 = 16.777.216 gas (§5.2).
-- Ngay trước V2-C, preflight phải (sửa theo quyết định của Owner ngày 2026-12-23):
-  - (a) Ước lượng lại gas deploy bằng bytecode cuối trên 2 RPC, rồi tính gas limit dự định = ước lượng × 1,3.
-  - (b) **Cổng chặn:** mô phỏng đúng tx deploy đó (cùng `from`, initcode, tham số constructor) với đúng gas limit dự định, trên **cả 2 RPC**. Mỗi RPC chạy cả `eth_estimateGas` và `eth_call`, đều truyền trường `gas`. Bất kỳ lời gọi nào lỗi thì **dừng**, không ký.
-  - (c) Đếm tx gần đây có gas trên 2^24 chỉ là **thông tin phụ**, ghi vào log. Số đếm bằng 0 không tự nó chặn deploy.
-- Phải có `eth_estimateGas` vì `eth_call` không áp trần. Đo ngày 2026-12-23: một tx đốt khoảng 21M gas tính toán vẫn qua `eth_call` trên mainnet (nơi 0/17.180 tx có gas limit trên 2^24), còn `eth_estimateGas` từ chối ở cả hai RPC. Bằng chứng: [`v2b16-gas-limit-simulation.txt`](./evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt).
-- Trên Sepolia, `eth_estimateGas` cũng từ chối tx đốt 21M gas tính toán đó nhưng chấp nhận hai tx deploy. Suy luận, chưa xác minh với đặc tả fork: trần chỉ tính trên gas tính toán, không tính gas ghi trạng thái.
-- Mô phỏng không phát hiện được một trường hợp: tx dùng dưới 2^24 nhưng gas limit × 1,3 vượt trần (`createProject`). Khi đó node từ chối lúc gửi, không mất gas. Xử lý: dừng, mô phỏng lại với gas limit đúng 2^24.
-- Nếu Sepolia đã áp giới hạn gas mỗi giao dịch (EIP-7825), dùng phương án B ở §5.8. Phương án B là đặc tả, chưa hiện thực.
+**R-4. Mô phỏng đúng tx deploy ngay trước khi ký.** (Viết lại 2026-12-23 sau khi đọc EIP-7825 và EIP-8037; thay bản cũ có "phương án B".)
+- Giới hạn 2^24 = 16.777.216 gas mỗi giao dịch (EIP-7825) **chỉ áp cho execution gas** trên mạng đã có Glamsterdam. State gas (tạo tài khoản, ghi slot mới, lưu code) được tính riêng theo EIP-8037 và không bị trần này. Xem §5.8.
+- Vì vậy deploy v2 không cần tách contract, dù tổng gas của nó vượt 2^24 (§5.2).
+- Ngay trước V2-C, preflight phải:
+  - (a) Ước lượng lại gas bằng bytecode cuối trên 2 RPC, rồi tính gas limit dự định = ước lượng × 1,3. **Không** hạ gas limit về 2^24.
+  - (b) **Cổng chặn:** mô phỏng đúng tx đó (cùng `from`, initcode, tham số constructor) với đúng gas limit dự định, trên **cả 2 RPC**. Mỗi RPC chạy cả `eth_estimateGas` và `eth_call`, đều truyền trường `gas`. Bất kỳ lời gọi nào lỗi thì **dừng**, không ký.
+  - (c) Nếu lỗi, phân biệt trần gas của **nhà cung cấp RPC** cho lệnh mô phỏng với luật của mạng, bằng cách thử thêm RPC khác. Chỉ tính là mô phỏng được khi có ít nhất 2 nguồn độc lập.
+- Phải có `eth_estimateGas` vì `eth_call` không áp trần. Đo ngày 2026-12-23: một tx đốt khoảng 21M gas tính toán vẫn qua `eth_call` trên mainnet, còn `eth_estimateGas` từ chối ở cả hai RPC, trên mainnet lẫn Sepolia. Cũng trên Sepolia, hai tx deploy được chấp nhận. Điều này khớp với cách tách gas của EIP-8037. Bằng chứng: [`v2b16-gas-limit-simulation.txt`](./evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt).
+- **Mạng chưa có Glamsterdam:** ước lượng riêng từ đầu, không dùng lại số của Sepolia. Chi phí lưu code ở đó thấp hơn nhiều (200 gas/byte thay vì 1.530), nhưng nếu mạng đã có EIP-7825 thì trần 2^24 áp cho **toàn bộ** gas của giao dịch, và giới hạn initcode là 49.152 byte.
 
 **R-5. Test sát biên và mutation check.**
 - Mỗi điều kiện thời gian mới có test ở đúng biên và biên + 1 giây: kích hoạt tại đúng `activationDeadline` thành công, tại `activationDeadline + 1` revert; refund khi đủ vốn tại `activationDeadline` revert, tại `activationDeadline + 1` thành công; công thức M1 tại đúng giá trị tối thiểu được chấp nhận, tại tối thiểu − 1 revert; mỗi trần ở §0.3 tại đúng trần được chấp nhận, tại trần + 1 giây revert.
@@ -183,7 +182,7 @@ Thiết kế có ba lớp.
 **(c) Lối thoát chung (defense in depth): `activationDeadline`.**
 
 ```
-ACTIVATION_WINDOW   = 7 days                                    (hằng số)   Q3: tạm 7 ngày
+ACTIVATION_WINDOW   = 7 days                                    (hằng số)   Q3: 7 ngày
 activationDeadline  = fundingDeadline + ACTIVATION_WINDOW       (immutable, tính trong constructor)
 
 activateProject():       cho phép khi   state == Funding ∧ totalContributed == fundingGoal ∧ enrolled ∧ now ≤ activationDeadline
@@ -436,10 +435,9 @@ Chưa hiện thực. V2-B3 là bước frontend, không phải mục "B3" của 
 - Mọi dự án khác, kể cả khi đọc lỗi, phải có nhãn cảnh báo ở danh sách, trang chi tiết và trước nút góp vốn. Ví dụ: "Người duyệt không phải Coordinator của TrustLaunch: không có stake, không có bước đăng ký."
 - Indexer lưu cả hai địa chỉ và dùng cùng quy tắc.
 
-**(3) Hai script cục bộ đã lệch với contract v2 từ V2-B1.** Cả hai đặt FD = now + 7 ngày và D0 = now + 14 ngày, tức là D0 = `activationDeadline`.
-- `contracts/script/DeployPhase3.s.sol` (`runLocalRehearsal`): đã chạy tại `384aa7fa`, revert `InvalidMilestoneConfiguration(0)`.
-- `frontend/scripts/create-one-project-anvil.ts`: suy ra từ code, chưa chạy.
-- Cả hai chỉ dùng cho Anvil cục bộ, không ảnh hưởng demo V2-C. V2-B3 đặt lại D0 ≥ now + 15 ngày.
+**(3) Hai script cục bộ từng lệch với contract v2: đã sửa ở V2-B2 (2026-12-23).** Cả hai đặt FD = now + 7 ngày và D0 = now + 14 ngày, tức là D0 = `activationDeadline`, thiếu 1 ngày.
+- `contracts/script/DeployPhase3.s.sol` (`runLocalRehearsal`): D0 = now + 15 ngày. Đoạn "đã góp đủ nhưng chưa enroll" cũng đổi: v2 từ chối ngay ở `contribute` với `EnrollmentRequired()`. Đã chạy được.
+- `frontend/scripts/create-one-project-anvil.ts`: D0 = now + 16 ngày, D1 = now + 25 ngày. Đã chạy được trên Anvil mới.
 
 ---
 
@@ -507,9 +505,9 @@ Hai RPC cho kết quả giống hệt nhau ở mọi tx ([`gate5-real-estimates.
 Tổng 19 tx bắt buộc là **96.621.551 gas**.
 
 Lưu ý: chi phí gas trên Sepolia hiện cao bất thường so với mainnet; một `approve` tốn khoảng 128k. Anvil 1.8.4 fork từ Sepolia tái hiện được mức này: CredentialNFT đo 11,87M trên fork và 11,97M trên mạng thật.
-- Hai giao dịch deploy vượt 2^24 = 16.777.216 gas.
+- Hai giao dịch deploy có tổng gas vượt 2^24 = 16.777.216. Phần vượt là state gas, không bị trần 2^24 (§5.8).
 - Đã kiểm trên chain: trong 151 block gần nhất có 452 tx mined với gas limit trên 2^24, cao nhất 75.010.000.
-- Tx `0x07438ddc…7c9d` dùng 56.083.240 gas với status 1, xác nhận trên cả hai RPC. Như vậy hiện **không** có giới hạn gas mỗi tx ở mức 2^24.
+- Tx `0x07438ddc…7c9d` dùng 56.083.240 gas với status 1, xác nhận trên cả hai RPC. Như vậy trần 2^24 không áp cho **tổng** gas của giao dịch trên Sepolia.
 - Block gas limit là 199.804.499. Xem rủi ro R2 ở §9.
 
 **Đo lại ngày 2026-12-23 với bytecode V2-B1.7 (`87f1122c`), block 12392059.** Publicnode và Tenderly cho cùng một số ([`v2b17-real-estimates.json`](./evidence/v2-spec-20261218/v2b17-real-estimates.json)). `eth_estimateGas` và `eth_call` với đúng gas limit × 1,3 đều thành công trên cả hai RPC.
@@ -626,11 +624,21 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
   - Toàn bộ chuỗi chạy trong 19 giây; tx cuối còn cách D0 khoảng 11 ngày. Các trần mới không ảnh hưởng demo 19 chữ ký.
   - Log: [`v2b17-rehearsal.txt`](./evidence/v2-spec-20261218/v2b17-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
 
-### 5.8 Phương án B: tách ReviewerStaking (khi Sepolia áp giới hạn gas 2^24)
+### 5.8 Giới hạn 2^24 và phương án B (không còn cần)
 
-Viết ở V2-B1 Gate 3 (2026-12-18), sau khi đo gas với bytecode V2-B1 tại `eb8325d4`. Đây **chỉ là đặc tả**: không hiện thực, không có nhánh code. Phương án B không dùng proxy nâng cấp được.
+**Kết luận (2026-12-23): không cần phương án B.** Đọc trực tiếp trên `eips.ethereum.org` ngày 2026-12-23:
 
-**Khi nào dùng.** Chỉ khi Sepolia thật sự từ chối tx có gas limit lớn hơn 2^24 = 16.777.216. Preflight của V2-C xác định điều này bằng cách mô phỏng đúng tx deploy với gas limit dự định trên cả hai RPC (R-4). Mô phỏng bị từ chối vì trần gas thì dừng deploy và báo Owner về phương án B. Số tx gần đây trên 2^24 chỉ là thông tin phụ.
+| EIP | Trạng thái trên trang | Điều liên quan |
+|---|---|---|
+| [EIP-7825](https://eips.ethereum.org/EIPS/eip-7825) | Final | Gas limit của một giao dịch tối đa 2^24 = 16.777.216. |
+| [EIP-8037](https://eips.ethereum.org/EIPS/eip-8037) | Last Call | Tách execution gas và state gas. "the transaction gas limit set in EIP-7825 only applies to execution-gas". Tổng `tx.gas` có trần khác là 4.294.967.295. Lưu code tốn 1.530 gas/byte, tính vào state gas. |
+| [EIP-7954](https://eips.ethereum.org/EIPS/eip-7954) | Last Call | Code tối đa 65.536 byte (trước là 24.576), initcode tối đa 131.072 byte (trước là 49.152). |
+| [EIP-7773](https://eips.ethereum.org/EIPS/eip-7773) | Last Call | Glamsterdam gồm EIP-8037 và EIP-7954. Sepolia: 2026-10-06 13:53:36 UTC. Mainnet: trang chưa ghi ngày. |
+
+- Trang EIP-7773 chỉ ghi lịch, không xác nhận fork đã chạy. Số đo trên Sepolia khớp với việc fork đã chạy: chi phí lưu code khoảng 1.530 gas/byte (§5.8.2), và tx có tổng gas trên 2^24 vẫn thành công (§5.8.1).
+- Trên mạng đã có Glamsterdam: phần execution của một giao dịch bị trần 2^24, phần state thì không. Tổng gas limit lớn hơn 2^24 là hợp lệ, kể cả với `createProject`. **Không** hạ gas limit của `createProject` về đúng 2^24: làm vậy chỉ bớt biên an toàn.
+- Trên mạng chưa có Glamsterdam: ước lượng riêng (R-4).
+- Các mục 5.8.1 đến 5.8.5 dưới đây giữ làm **lịch sử**. Chúng được viết ở V2-B1 khi còn tưởng trần 2^24 áp cho tổng gas. Không hiện thực, không có nhánh code.
 
 #### 5.8.1 Số đo với bytecode V2-B1
 
@@ -661,9 +669,9 @@ Kiểm lại trên chain ngày 2026-12-18, qua publicnode, 301 block tới block
 - 78 tx có status 1 và `gasUsed` trên 2^24. Lớn nhất là 50.567.513, tx `0x620c56e6…d394` ở block 12.357.569.
 - Block gas limit là 200.000.000.
 
-Kết luận: tại thời điểm đo, Sepolia **không** áp giới hạn 2^24 cho mỗi tx ([`v2b1-scan-2pow24.jsonl`](./evidence/v2-spec-20261218/v2b1-scan-2pow24.jsonl)).
+Kết luận: tại thời điểm đo, Sepolia **không** áp giới hạn 2^24 cho tổng gas của mỗi tx ([`v2b1-scan-2pow24.jsonl`](./evidence/v2-spec-20261218/v2b1-scan-2pow24.jsonl)).
 
-#### 5.8.2 Trần kích thước contract nếu có giới hạn 2^24
+#### 5.8.2 (Lịch sử) Trần kích thước contract nếu 2^24 áp cho tổng gas
 
 Đo trên fork bằng initcode `PUSH2 n PUSH1 0 RETURN`, tức là deploy n byte và không có logic constructor ([`v2b1-deposit-cost.txt`](./evidence/v2-spec-20261218/v2b1-deposit-cost.txt)):
 - Chi phí xấp xỉ 207.668 + 1.530 × n gas.
@@ -682,7 +690,7 @@ Kích thước tại V2-B1, tính bằng byte (V2-B1.7: Registry 15.835, Escrow 
 
 **Chỉ tách ReviewerStaking thì không đủ.** Một contract rỗng có runtime 17.875 byte đã tốn 27.562.083 gas, nên Coordinator vẫn vượt trần. Registry (24,3M) cũng không được tách Staking giúp gì. Vì vậy phương án B đầy đủ gồm bốn phần sau.
 
-#### 5.8.3 B1: tách ReviewerStaking
+#### 5.8.3 (Lịch sử) B1: tách ReviewerStaking
 
 - Deployer tự deploy `ReviewerStaking(token, predictedCoordinator)` **trước** Coordinator. `predictedCoordinator` là địa chỉ CREATE của deployer tại nonce dự kiến cho tx deploy Coordinator.
 - Constructor hiện tại của Staking đã chấp nhận một coordinator chưa có code (`ReviewerStaking.sol:76-84`), nên không phải sửa Staking.
@@ -694,7 +702,7 @@ Kích thước tại V2-B1, tính bằng byte (V2-B1.7: Registry 15.835, Escrow 
 - Rủi ro là nonce lệch, ví dụ có tx khác chen vào giữa. Khi đó deploy Coordinator revert, chỉ mất phí gas, phải deploy lại Staking và tính lại địa chỉ. Preflight kiểm nonce ngay trước từng tx, và các tx được ký tuần tự (§5.5).
 - Tx deploy Coordinator nhẹ đi khoảng 9,3M gas. Tổng gas gần như không đổi, nhưng có thêm 1 tx.
 
-#### 5.8.4 B2: đưa ReviewCoordinator xuống dưới ~10 KB
+#### 5.8.4 (Lịch sử) B2: đưa ReviewCoordinator xuống dưới ~10 KB
 
 Chọn một trong hai cách:
 - (a) Chuyển một phần logic sang **library có hàm `public`**, deploy riêng và gọi bằng DELEGATECALL. Địa chỉ library được link cứng vào bytecode lúc build nên không thay được sau deploy. Phần nên chuyển là kiểm tra proposal/accept/timeout.
@@ -702,7 +710,7 @@ Chọn một trong hai cách:
 
 Cả hai cách đều thay đổi phần lớn Coordinator. Vì vậy phải chạy lại toàn bộ test, invariant và Slither, và lượng thay đổi vượt xa ước lượng +57/−13 của V2-B. Chưa đo kích thước sau khi tách.
 
-#### 5.8.5 B3: đưa ProjectRegistry xuống dưới ~10 KB
+#### 5.8.5 (Lịch sử) B3: đưa ProjectRegistry xuống dưới ~10 KB
 
 Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
 - Lưu initcode Escrow thành runtime code của 2 contract dữ liệu, mỗi contract khoảng 6 KB. Chúng không có hàm nào và byte đầu là `INVALID` (0xFE), nên không thể gọi được.
@@ -713,19 +721,15 @@ Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
 
 Đã loại EIP-1167 clone. Clone buộc Escrow chuyển sang hàm `initialize`, biến `immutable` thành storage, và tạo rủi ro front-run hàm initialize. Như vậy là đổi mô hình bảo mật, và rất gần mô hình proxy.
 
-#### 5.8.6 B4: chính sách gas Q7 khi có trần
+#### 5.8.6 Chính sách gas
 
-- Gas limit = `min(ước lượng × 1,3, 2^24)`.
-- Nếu ước lượng × 1,3 vượt 2^24 thì mô phỏng với đúng 2^24.
-- Nếu chính ước lượng đã vượt 2^24 thì **dừng, không ký**.
+- Gas limit = ước lượng × 1,3 (Q7), cho mọi giao dịch, kể cả khi vượt 2^24. Quy tắc cũ `min(ước lượng × 1,3, 2^24)` đã bỏ.
+- `eth_estimateGas` trả tổng execution gas và state gas. Riêng execution gas phải dưới 2^24; `eth_estimateGas` với đúng gas limit dự định phát hiện được nếu không phải vậy.
+- Số milestone tối đa của một `createProject` trước khi chạm một trần nào đó **chưa đo**.
 
-`createProject` một milestone ước lượng 15,12M (V2-B1.7), nên chỉ còn biên khoảng 10% dưới trần. Mỗi milestone thêm làm tăng gas, và số milestone tối đa trước khi chạm trần **chưa đo**. B4 phải đo con số này và chặn ở UI.
+#### 5.8.7 Quyết định
 
-#### 5.8.7 Ảnh hưởng và quyết định
-
-- Số tx deploy tăng từ 3 lên 3 + 1 (Staking) + 2 (blueprint) + k (library, nếu chọn B2a).
-- Manifest phải ghi thêm các địa chỉ này. Kiểm liên kết ở §5.1 vẫn dùng được, kèm thêm `STK.coordinator()==COO` khi đọc từ manifest.
-- **Owner đã quyết (2026-12-22, giữ nguyên 2026-12-23): chưa làm phương án B**, chỉ kiểm bằng mô phỏng trong preflight V2-C như phần "Khi nào dùng" ở trên. Lý do: B2 và B3 thay đổi lớn, và bằng chứng trên chain hiện cho thấy chưa có trần.
+- Owner đã quyết ngày 2026-12-22 là chưa làm phương án B. Từ 2026-12-23, phương án B không còn cần trên mạng đã có Glamsterdam.
 
 ---
 
@@ -760,7 +764,7 @@ Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
     - mốc 0 ≥ `activationDeadline` + 1 ngày, và các trần ở §0.3;
     - không góp được trước khi enroll;
     - rủi ro của creator khi đặt D0 sát;
-    - deploy vượt 2^24 gas.
+    - deploy có tổng gas vượt 2^24, hợp lệ trên mạng đã có Glamsterdam (§5.8).
 - **STATUS_REGISTER:** thêm dòng V2 khi Owner duyệt đặc tả. Cập nhật nhãn theo tiến độ thật; không tự gán Done.
 - **CLAUDE.md:** cập nhật đoạn "Source must keep matching deployed bytecode" và `KnownIssues.t.sol` sau V2-B.
 
@@ -768,13 +772,13 @@ Registry nặng vì chứa initcode Escrow. Đề xuất dùng **blueprint**:
 
 ## 8. Các mục [OWNER QUYẾT] và quyết định
 
-Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quyết định; Q3 vẫn là giá trị tạm.
+Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quyết định.
 
 | # | Câu hỏi | Quyết định | Lý do |
 |---|---|---|---|
 | Q1 | `contribute` có bắt phải enroll trước không? | **Có** | Bỏ hẳn trường hợp A thay vì chỉ cho lối ra sau 7 ngày. |
 | Q2 | Có bắt `D0 > activationDeadline` không? | **Có**; từ 2026-12-23 là `≥ activationDeadline + 1 ngày` (§0.3) | Không còn Escrow kích hoạt muộn mà mốc 0 đã quá hạn; xử lý luôn G2-L1. |
-| Q3 | Độ dài `ACTIVATION_WINDOW`? | **7 ngày (tạm)**, xem lại theo R-1 | Đủ dài để creator enroll hoặc kích hoạt, đủ ngắn để tiền không nằm chờ lâu. |
+| Q3 | Độ dài `ACTIVATION_WINDOW`? | **7 ngày** | Đủ dài để creator enroll hoặc kích hoạt, đủ ngắn để tiền không nằm chờ lâu. |
 | Q4 | Tên tag v1? | **`v1-sepolia-final`**, annotated, tại `587c69da` | `v1.0.0` có trước Phase 5 và 6. |
 | Q5 | Contributor của demo là ai? | **Deployer** | Không cần ví mới, không cần nạp ETH. |
 | Q6 | Bố cục manifest? | **Giữ `sepolia/` cho v1, thêm `<chainId>/v2.json` và `index.json`** | Không làm vỡ các import v1 hiện có. |
@@ -789,7 +793,7 @@ Owner đã quyết cả 9 mục ngày 2026-12-18 (§0.1). Cột thứ ba là quy
 | # | Rủi ro | Giảm thiểu |
 |---|---|---|
 | R1 | Đây là thiết kế cộng prototype nháp. Code cuối của V2-B có thể khác. | V2-B chạy lại toàn bộ test, Slither, diễn tập fork và đo lại gas với bytecode cuối. |
-| R2 | Deploy Registry (24,9M) và Coordinator (37,8M) vượt 2^24. Nếu Sepolia bật giới hạn gas mỗi tx thì hai deploy này thất bại. | Kiểm lại ngay trước V2-C (preflight mô phỏng đúng tx deploy với gas limit dự định trên 2 RPC, xem R-4). Nếu có giới hạn thì phải tách contract, tức là cần một đặc tả mới. Đặc tả đó là §5.8 (V2-B1): chỉ tách Staking thì không đủ; phải tách cả Coordinator và Registry. |
+| R2 | Deploy v2 có tổng gas trên 2^24. Trên Sepolia (đã có Glamsterdam) điều này hợp lệ vì trần chỉ áp cho execution gas. Mạng chưa có Glamsterdam thì có thể từ chối. | Preflight mô phỏng đúng tx với gas limit dự định trên ít nhất 2 nguồn (R-4). Mạng khác thì ước lượng riêng trước khi lên kế hoạch. |
 | R3 | `eth_estimateGas` sát nút nên tx có thể hết gas (đã gặp với `proposeReview` trên fork). | × 1,3 (Q7), mô phỏng trên 2 RPC, kiểm receipt. |
 | R4 | Chưa kiểm được Etherscan (429). | V2-C kiểm lại; Sourcify không phụ thuộc Etherscan. |
 | R5 | Tag `v1.0.0` có sẵn dễ gây nhầm với `v1-sepolia-final`. | Ghi rõ trong release notes và README: `v1.0.0` là bản Portfolio Public, `v1-sepolia-final` là trạng thái contract cuối của v1. |

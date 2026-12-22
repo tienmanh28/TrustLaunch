@@ -96,7 +96,7 @@ contract DeployPhase3 {
     function _rehearseProject(ReviewCoordinator coordinator, ProjectRegistry registry, MockUSDC token) private {
         MilestoneEscrow.MilestoneInput[] memory milestones = new MilestoneEscrow.MilestoneInput[](1);
         milestones[0] =
-            MilestoneEscrow.MilestoneInput(1e6, uint64(block.timestamp + 14 days), keccak256("local criterion"));
+            MilestoneEscrow.MilestoneInput(1e6, uint64(block.timestamp + 15 days), keccak256("local criterion"));
         ProjectRegistry.ProjectInput memory input = ProjectRegistry.ProjectInput({
             slug: "phase3-local-rehearsal",
             metadataHash: keccak256("local metadata"),
@@ -126,12 +126,16 @@ contract DeployPhase3 {
         if (MilestoneEscrow(escrow).projectState() != MilestoneEscrow.ProjectState.Active) {
             revert InvalidPostDeployment();
         }
-        // Funded but not enrolled: raw calldata bypass still fails closed.
+        // Not enrolled: v2 already refuses the contribution, so no token can enter and activation stays closed.
         input.slug = "phase3-local-unenrolled";
         (, address blocked) = registry.createProject(input);
         token.approve(blocked, 1e6);
-        MilestoneEscrow(blocked).contribute(1e6);
-        _expectActivationRevert(MilestoneEscrow(blocked), MilestoneEscrow.EnrollmentRequired.selector);
+        (bool accepted, bytes memory reason) = blocked.call(abi.encodeCall(MilestoneEscrow.contribute, (uint256(1e6))));
+        if (
+            accepted || reason.length != 4 || bytes4(reason) != MilestoneEscrow.EnrollmentRequired.selector
+                || token.balanceOf(blocked) != 0
+        ) revert InvalidPostDeployment();
+        _expectActivationRevert(MilestoneEscrow(blocked), MilestoneEscrow.FundingGoalNotReached.selector);
         // Legacy EOA reviewer path on the same clean Registry.
         input.slug = "phase2-local-legacy";
         input.reviewer = address(0xbeef);

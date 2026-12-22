@@ -121,6 +121,13 @@ contract V2DurationBoundsTest is TestBase {
         d[1] = d1;
     }
 
+    function _dl(uint64 d0, uint64 d1, uint64 d2) internal pure returns (uint64[] memory d) {
+        d = new uint64[](3);
+        d[0] = d0;
+        d[1] = d1;
+        d[2] = d2;
+    }
+
     function _inputs(uint64[] memory d) internal pure returns (MilestoneEscrow.MilestoneInput[] memory m) {
         m = new MilestoneEscrow.MilestoneInput[](d.length);
         for (uint256 i; i < d.length; ++i) {
@@ -262,6 +269,21 @@ contract V2DurationBoundsTest is TestBase {
         );
     }
 
+    /// R2-3 (mutation R06): the cap also applies from three milestones on.
+    function test_Cap_ProjectDuration_ThreeMilestones_OneSecondOverRejected() public {
+        uint64 last = t0 + PROJECT_CAP;
+        uint64 fd = t0 + 1 days;
+        assertEq(_accepted(EOA, fd, 2 days, 2 days, _dl(t0 + 20 days, t0 + 40 days, last)).milestoneCount(), 3);
+        _rejected(
+            EOA,
+            fd,
+            2 days,
+            2 days,
+            _dl(t0 + 20 days, t0 + 40 days, last + 1),
+            abi.encodeWithSelector(MilestoneEscrow.ProjectDurationTooLong.selector, uint256(last), uint256(last) + 1)
+        );
+    }
+
     // ------------------------------------------------------------------ MAX_REVIEW_PERIOD, MAX_RETRY_PERIOD
 
     function test_Cap_ReviewPeriod_ExactAcceptedOneSecondOverRejected() public {
@@ -337,6 +359,25 @@ contract V2DurationBoundsTest is TestBase {
                 )
             );
         }
+    }
+
+    /// R2-3 (mutation R09): the spacing rule applies to every later milestone, not only to the second one.
+    function test_Buffer_ThirdMilestone_ExactAcceptedOneSecondUnderRejected() public {
+        uint64 fd = t0 + 1 days;
+        uint64 d0 = t0 + 10 days;
+        uint64 d1 = d0 + 7 days; // 2 * 48h + 48h + 1 day
+        uint64 minimum = d1 + 7 days;
+        assertEq(_accepted(EOA, fd, 48 hours, 48 hours, _dl(d0, d1, minimum)).milestoneCount(), 3);
+        _rejected(
+            EOA,
+            fd,
+            48 hours,
+            48 hours,
+            _dl(d0, d1, minimum - 1),
+            abi.encodeWithSelector(
+                MilestoneEscrow.DeadlineSpacingTooShort.selector, uint256(2), uint256(minimum), uint256(minimum) - 1
+            )
+        );
     }
 
     // ------------------------------------------------------------------ F2: real slack

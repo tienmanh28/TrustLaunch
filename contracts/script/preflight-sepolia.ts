@@ -1,3 +1,5 @@
+// v1 (Phase 1 single escrow) only. It does not know the v2 limits (activation window, one-day milestone buffer,
+// duration caps) and it reads PRIVATE_KEY from the environment. For v2 use `bun run v2:deploy` in frontend/.
 import {execFileSync} from 'node:child_process';
 
 const SEPOLIA_CHAIN_ID = 11155111;
