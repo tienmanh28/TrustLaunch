@@ -508,7 +508,7 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
 
 ### 5.8 Phương án B: tách ReviewerStaking (khi Sepolia áp giới hạn gas 2^24)
 
-Chưa viết. V2-B1 Gate 3 bổ sung mục này sau khi đo gas với bytecode cuối. Chỉ là đặc tả, không hiện thực.
+Đã viết ở V2-B1 Gate 3 (2026-12-18) trên nhánh `docs/v2-spec-20261218`, commit `97029557`, sau khi đo gas với bytecode V2-B1. Nhánh này chưa có nội dung đó; hai bản `V2_SPEC.vi.md` sẽ được gộp khi merge. Chỉ là đặc tả, không hiện thực. Quyết định của Owner ngày 2026-12-22: chưa làm phương án B; preflight V2-C kiểm giới hạn 2^24 trên 300 block gần nhất (xem `docs/KNOWN_LIMITATIONS.md` §10).
 
 ---
 
