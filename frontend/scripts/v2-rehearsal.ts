@@ -1,0 +1,206 @@
+/** Full rehearsal of the v2 signing queue on a private Sepolia fork, through the real page, with a fake wallet and injected faults.
+ *   LD_LIBRARY_PATH=<browser libs> bun run v2:rehearsal -- --chain <id> --out <dir> [--part main|second]
+ * The two parts use separate forks and may run at the same time; without --part both run, one after the other.
+ * Nothing leaves the machine except the read-only requests of the Anvil fork. */
+import {spawn, type ChildProcess} from 'node:child_process';
+import {createServer} from 'node:http';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {chromium, type Page} from 'playwright';
+import {encodeFunctionData, encodeAbiParameters, getAddress, keccak256, type Hex} from 'viem';
+import {STEPS, type Role} from '../src/preflight/v2Deploy';
+import type {Session, StepStatus} from '../src/preflight/v2Queue';
+import {freePort, httpRpc, json, loadArtifacts, loadChain, parseArgs, readJson, startAnvil} from './v2-common';
+
+const args = parseArgs(process.argv.slice(2), ['smoke'], ['chain', 'out', 'part']), {chainId, chain} = loadChain(args.chain), artifacts = loadArtifacts();
+if (args.part !== undefined && args.part !== 'main' && args.part !== 'second') throw Error('--part phải là main hoặc second');
+if (typeof args.out !== 'string') throw Error('--out <thư mục> là bắt buộc');
+const out = resolve(args.out); mkdirSync(out, {recursive: true});
+const sleep = (ms: number) => new Promise(done => setTimeout(done, ms));
+const deadline = async <T>(what: string, work: () => Promise<T | false | undefined | null>, ms = 90_000): Promise<T> => {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(150)) {const v = await work().catch(() => undefined); if (v) return v;}
+  throw Error(`Hết giờ chờ: ${what}`);
+};
+type Row = {scenario: string; injected: string; expected: string; observed: string; ok: boolean};
+const rows: Row[] = [];
+const record = (scenario: string, injected: string, expected: string, observed: string, ok: boolean) => {rows.push({scenario, injected, expected, observed, ok}); console.log(`${ok ? 'ĐẠT ' : 'HỎNG'} ${scenario}: ${observed}`);};
+
+/** JSON-RPC proxy in front of the fork, so one "provider" can die, lag or hide data while the other stays healthy. */
+type Fault = {dead?: boolean; lag?: number; forgedHash?: boolean; hideReceipts?: boolean};
+async function proxy(target: string) {
+  const port = await freePort(), state: {fault: Fault} = {fault: {}};
+  const server = createServer(async (req, res) => {
+    let raw = ''; for await (const c of req) raw += c;
+    const f = state.fault; if (f.dead) {req.socket.destroy(); return;}
+    const body = JSON.parse(raw), reply = await (await fetch(target, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: raw})).json();
+    if (f.lag && body.method === 'eth_blockNumber') reply.result = `0x${(Number(BigInt(reply.result)) - f.lag).toString(16)}`;
+    if (f.forgedHash && body.method === 'eth_getBlockByNumber' && reply.result) reply.result.hash = `0x${'ab'.repeat(32)}`;
+    if (f.hideReceipts && body.method === 'eth_getTransactionReceipt') reply.result = null;
+    res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(reply));
+  });
+  await new Promise<void>(done => server.listen(port, '127.0.0.1', done));
+  return {url: `http://127.0.0.1:${port}`, state, close: () => server.close()};
+}
+
+const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']);
+const rpc = httpRpc(anvil.url), A = await proxy(anvil.url), B = await proxy(anvil.url);
+const children = new Set<ChildProcess>();
+process.once('exit', () => {for (const c of children) c.kill('SIGKILL'); anvil.stop();});
+const nonce = async (r: Role) => Number(BigInt(await rpc.call<Hex>('eth_getTransactionCount', [chain.roles[r].address, 'latest'])));
+const pauseMining = () => rpc.call('evm_setIntervalMining', [0]), resumeMining = () => rpc.call('evm_setIntervalMining', [1]);
+
+class Desk {
+  child?: ChildProcess; log = ''; port = 0;
+  constructor(readonly dir: string, readonly page: Page) {}
+  async start(extra: string[] = []) {
+    this.port ||= await freePort(); this.log = '';
+    const child = spawn('bun', ['scripts/v2-deploy.ts', '--chain', String(chainId), '--port', String(this.port), '--fork-rpc', `${A.url},${B.url}`, '--state', this.dir, ...extra],
+      {cwd: resolve(import.meta.dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: {...process.env, V2_DEPLOY_LIVE: ''}});
+    children.add(child); this.child = child; let exit: number | null | undefined;
+    child.stdout!.on('data', d => {this.log += d;}); child.stderr!.on('data', d => {this.log += d;}); child.once('exit', code => {exit = code ?? -1; children.delete(child);});
+    await deadline('server mở cổng', async () => {if (exit !== undefined) throw Error(); return this.log.includes('LISTENING');}, 30_000).catch(() => {throw Error(`server không chạy: ${this.log.slice(-600)}`);});
+  }
+  /** kill -9: no handler runs, like a power cut for this process. */
+  async kill() {const c = this.child!; const gone = new Promise(done => c.once('exit', done)); c.kill('SIGKILL'); await gone;}
+  session() {return readJson<Session>(resolve(this.dir, 'session.json'));}
+  status(id: string): StepStatus {return this.session().steps.find(s => s.id === id)!.status;}
+  open() {return this.page.goto(`http://127.0.0.1:${this.port}/`);}
+  select(r: Role) {return this.page.selectOption('#fork-account', chain.roles[r].address);}
+  faults(f: Record<string, unknown>) {return this.page.evaluate(v => {(window as unknown as {v2ForkFaults: unknown}).v2ForkFaults = v;}, f);}
+  recheck() {return this.page.click('#recheck');}
+  locked() {return this.page.locator('#sign').isDisabled();}
+  /** Force a fresh check, then wait until the button is locked and the failing check names the expected reason. */
+  async blocked(reason: RegExp) {
+    return deadline(`khoá vì ${reason}`, async () => {await this.recheck(); await sleep(500); const t = await this.page.locator('#checks li[data-ok=false]').allInnerTexts(); const hit = t.find(x => reason.test(x)); return hit && await this.locked() ? hit : false;});
+  }
+  async ready(id: string) {
+    const i = STEPS.findIndex(s => s.id === id);
+    await deadline(`đến bước ${id}`, async () => await this.page.locator('#status').getAttribute('data-step') === String(i + 1), 120_000);
+    await this.select(STEPS[i].role);
+    await deadline(`nút ký bước ${id} mở`, async () => {if (await this.page.locator('#sign').isEnabled()) return true; await this.recheck(); await sleep(400); return false;})
+      .catch(async cause => {throw Error(`${cause.message}: ${(await this.page.locator('#checks li[data-ok=false]').allInnerTexts()).join(' | ')} ${await this.page.locator('#error').innerText()} ${await this.page.locator('#server').innerText()}`);});
+  }
+  click() {return this.page.click('#sign');}
+  reach(id: string, status: StepStatus) {return deadline(`${id} ${status}`, async () => this.status(id) === status);}
+  async sign(id: string) {await this.ready(id); await this.click(); await this.reach(id, 'CONFIRMED');}
+}
+
+const browser = await chromium.launch();
+async function faults(desk: Desk, page: Page, sign: (id: string) => Promise<void>) {
+  const address = chain.roles.deployer.address, seen = async (r: Role) => `nonce ${r} ${await nonce(r)}`;
+  const journal = () => readFileSync(resolve(desk.dir, 'journal.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l) as {event: string; step?: string});
+  const armedOnce = (id: string) => journal().filter(e => e.event === 'armed' && e.step === id).length;
+  /** The step stays locked over several page refreshes. */
+  const staysLocked = async (id: string, status: StepStatus) => {for (let i = 0; i < 8; i++) {await sleep(400); if (desk.status(id) !== status || !await desk.locked()) return false;} return true;};
+  const refused = async (extra: string[]) => {const log = await desk.start(extra).then(() => '', (e: Error) => e.message); if (!log) await desk.kill(); return log.split('DỪNG: ')[1]?.trim() ?? '';};
+
+  // ---- step 1: nothing signed yet
+  await desk.ready('deploy-core');
+  await desk.select('creator'); let why = await desk.blocked(/Ví đang chọn/); record('Sai ví', 'chọn ví creator ở bước của deployer', 'khoá, nêu ví cần', why, desk.status('deploy-core') === 'PENDING');
+  await desk.select('deployer'); await desk.faults({chainId: '0x1'}); why = await desk.blocked(/Chain của ví/); record('Sai chain', 'ví ở chain 1', 'khoá, nêu chain cần', why, true); await desk.faults({});
+  B.state.fault = {lag: 20}; why = await desk.blocked(/lệch nhau/); record('Hai RPC lệch: một bên trễ 20 block', 'RPC B trả block cũ', 'khoá', why, true);
+  B.state.fault = {forgedHash: true}; why = await desk.blocked(/khác nhau/); record('Hai RPC lệch: hash block khác nhau', 'RPC B trả hash khác', 'khoá', why, true);
+  B.state.fault = {dead: true}; why = await desk.blocked(/không trả lời/); record('Một RPC chết', 'RPC B ngắt kết nối', 'khoá, không dùng một RPC', why, true); B.state.fault = {};
+  const balance = await rpc.call<Hex>('eth_getBalance', [address, 'latest']);
+  await rpc.call('anvil_setBalance', [address, '0x38d7ea4c68000']); why = await desk.blocked(/Số dư/); record('Không đủ ETH', 'số dư deployer còn 0,001 ETH', 'khoá', why, true); await rpc.call('anvil_setBalance', [address, balance]);
+  const other = await browser.newPage(); await other.route('**/fork-wallet.js', r => r.abort());
+  await other.addInitScript(() => {
+    const w = window as unknown as {asked: number}; w.asked = 0;
+    const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', {detail: {info: {rdns: 'io.metamask', name: 'MetaMask'}, provider: {isMetaMask: true, request: () => {w.asked++; return Promise.resolve([]);}}}}));
+    window.addEventListener('eip6963:requestProvider', announce);
+  });
+  await other.goto(`http://127.0.0.1:${desk.port}/`); await sleep(2500);
+  const asked = await other.evaluate(() => (window as unknown as {asked: number}).asked), closed = await other.locator('#sign').isDisabled(); await other.close();
+  record('MetaMask mở trang diễn tập', 'ví io.metamask tự giới thiệu', 'không gọi ví, nút khoá', `${asked} lời gọi tới ví, nút ${closed ? 'khoá' : 'mở'}`, asked === 0 && closed);
+
+  const n0 = await nonce('deployer');
+  await desk.ready('deploy-core'); await desk.kill(); await sleep(2500); const dark = await desk.locked(); await desk.start(); await desk.ready('deploy-core');
+  record('Tắt server 1a: trước khi bấm ký', 'kill -9 khi PENDING', 'nút khoá khi mất server; bật lại vẫn ở bước 1', `nút ${dark ? 'khoá' : 'mở'} khi mất server; bật lại PENDING; ${await seen('deployer')}`, dark && desk.status('deploy-core') === 'PENDING' && await nonce('deployer') === n0);
+  await desk.faults({reject: true}); await desk.click(); await deadline('ghi từ chối', async () => desk.session().steps[0].attempts.length === 1); await desk.faults({});
+  record('Từ chối ký', 'ví trả lỗi 4001', 'về PENDING, nonce không đổi, ký lại được', `${desk.status('deploy-core')}; ${await seen('deployer')}`, desk.status('deploy-core') === 'PENDING' && await nonce('deployer') === n0);
+  await desk.ready('deploy-core'); await desk.faults({neverSend: true}); await desk.click(); await desk.reach('deploy-core', 'ARMED'); await desk.kill(); await desk.start(); await desk.open();
+  let held = await staysLocked('deploy-core', 'ARMED'); await desk.kill(); const noFlag = await refused(['--release', '1']); await sleep(2500); await desk.start(['--release', '1', '--i-checked-wallet-activity']); await desk.open();
+  record('Tắt server 1b: đã đưa cho ví, ví chưa gửi', 'kill -9 khi ARMED', 'khoá tới khi Owner mở bằng dòng lệnh', `giữ khoá: ${held}; mở khoá thiếu cờ: "${noFlag.slice(0, 60)}…"; sau mở khoá ${desk.status('deploy-core')}`, held && /i-checked/.test(noFlag) && desk.status('deploy-core') === 'PENDING' && await nonce('deployer') === n0);
+  await sign('deploy-core');
+
+  // ---- step 2: sent, no receipt
+  await desk.ready('deploy-nft'); await pauseMining(); await desk.click(); await desk.reach('deploy-nft', 'SENT'); await desk.kill(); await desk.start(); await desk.open(); held = await staysLocked('deploy-nft', 'SENT');
+  await resumeMining(); await desk.reach('deploy-nft', 'CONFIRMED');
+  record('Tắt server 2a: đã gửi, chưa có receipt', 'kill -9 khi SENT, chưa có block', 'không cho ký lại, tự nhận receipt', `giữ khoá: ${held}; sau đó CONFIRMED; số lần đưa cho ví: ${armedOnce('deploy-nft')}`, held && armedOnce('deploy-nft') === 1);
+
+  // ---- step 3: sent, but the hash never reached the server
+  await desk.ready('create-project'); const creatorBefore = await nonce('creator'); await pauseMining(); await desk.faults({dropHash: true}); await desk.click();
+  await deadline('giao dịch vào mempool', async () => Number(BigInt(await rpc.call<Hex>('eth_getTransactionCount', [chain.roles.creator.address, 'pending']))) === creatorBefore + 1);
+  await desk.kill(); await sleep(5500); const early = await refused(['--release', '3', '--i-checked-wallet-activity']); await desk.start(); await desk.open(); held = await staysLocked('create-project', 'ARMED');
+  await resumeMining(); await desk.reach('create-project', 'CONFIRMED');
+  record('Tắt server 2b: đã gửi, server chưa kịp nhận hash', 'kill -9, mất luôn hash ở trang', 'không cho ký lại hay mở khoá; tìm giao dịch theo nonce', `giữ khoá: ${held}; mở khoá bị từ chối: "${early.slice(0, 70)}…"; tìm lại theo nonce: ${journal().some(e => e.event === 'recovered-by-nonce')}`, held && /Nonce/.test(early) && armedOnce('create-project') === 1);
+
+  // ---- step 4 and 5: receipt exists
+  await desk.ready('approve-budget'); A.state.fault = B.state.fault = {hideReceipts: true}; await desk.click(); await desk.reach('approve-budget', 'SENT');
+  const hash = desk.session().steps[3].hash!; await deadline('receipt trên chain', () => rpc.call('eth_getTransactionReceipt', [hash])); await desk.kill(); A.state.fault = B.state.fault = {}; await desk.start(); await desk.open(); await desk.reach('approve-budget', 'CONFIRMED');
+  record('Tắt server 3a: chain có receipt, server chưa đọc', 'kill -9 sau khi vào block', 'tự nhận CONFIRMED', `CONFIRMED; số lần đưa cho ví: ${armedOnce('approve-budget')}`, armedOnce('approve-budget') === 1);
+  await sign('register-project'); const n1 = await nonce('creator'); await desk.kill(); await desk.start(); await desk.open(); await desk.ready('faucet-contributor');
+  record('Tắt server 3b: đã ghi receipt', 'kill -9 sau CONFIRMED', 'sang bước kế, không ký lại', `bước hiện tại 6; ${await seen('creator')}`, desk.status('register-project') === 'CONFIRMED' && await nonce('creator') === n1);
+
+  // ---- step 6: wallet reports an error although it did send
+  await desk.faults({failAfterSend: true}); await desk.click(); await desk.reach('faucet-contributor', 'CONFIRMED'); await desk.faults({});
+  record('Ví báo lỗi nhưng đã gửi', 'lỗi -32000 sau khi gửi', 'không cho ký lại, tìm theo nonce', `CONFIRMED; số lần đưa cho ví: ${armedOnce('faucet-contributor')}`, armedOnce('faucet-contributor') === 1);
+  await sign('approve-contribution');
+
+  // ---- step 8: passes the preflight, reverts in the block
+  await desk.ready('contribute');
+  const slot = keccak256(encodeAbiParameters([{type: 'address'}, {type: 'uint256'}], [getAddress(address), 1n])), held0 = await rpc.call<Hex>('eth_getStorageAt', [chain.fundingToken, slot, 'latest']); // MockUSDC.balanceOf is slot 1
+  await pauseMining(); await desk.click(); await desk.reach('contribute', 'SENT'); await rpc.call('anvil_setStorageAt', [chain.fundingToken, slot, `0x${'0'.repeat(64)}`]); await resumeMining(); await desk.reach('contribute', 'REVERTED');
+  why = await deadline('trang báo revert', async () => {const t = await page.locator('#status').innerText(); return /revert/.test(t) && await desk.locked() ? t : false;}); await rpc.call('anvil_setStorageAt', [chain.fundingToken, slot, held0]); held = await staysLocked('contribute', 'REVERTED');
+  await desk.kill(); await desk.start(['--release', '8', '--i-checked-wallet-activity']); await desk.open(); await sign('contribute');
+  record('Giao dịch revert', 'mất số dư mUSDC sau khi gửi', 'khoá hàng đợi; chỉ ký lại sau khi Owner mở khoá', `${why}; giữ khoá: ${held}; sau mở khoá ký lại với nonce mới, CONFIRMED`, held && desk.status('contribute') === 'CONFIRMED');
+  for (const s of STEPS.slice(8)) await sign(s.id);
+}
+/** A second, separate session on the same fork: situations that end or shift a session. */
+async function secondSession(dir: string) {
+  const page = await browser.newPage(), desk = new Desk(dir, page), from = chain.roles.deployer.address; await desk.start(); await desk.open(); await desk.ready('deploy-core');
+  await rpc.call('anvil_impersonateAccount', [from]); await rpc.call('eth_sendTransaction', [{from, to: from, value: '0x0'}]);
+  const why = await desk.blocked(/Nonce của deployer/); await desk.kill(); await desk.start(['--reconcile']); await desk.open(); await desk.ready('deploy-core');
+  record('Ví gửi giao dịch ngoài hàng đợi', 'deployer tự chuyển 0 ETH', 'khoá; --reconcile tra trên chain rồi đi tiếp', why, true);
+  await desk.faults({data: `${encodeFunctionData({abi: artifacts.MockUSDC.abi, functionName: 'faucet'})}00`}); await desk.click(); await deadline('dừng', async () => desk.session().halted);
+  await sleep(2500); record('Ví gửi nội dung khác bản đã duyệt', 'ví đổi calldata', 'dừng hẳn phiên', desk.session().halted!.slice(0, 160), await desk.locked() && existsSync(resolve(dir, 'session.json')));
+  await desk.kill(); await page.close();
+}
+async function mainSession() {
+  const start = {deployer: await nonce('deployer'), creator: await nonce('creator'), reviewer: await nonce('reviewer')};
+  const page = await browser.newPage(), consoleErrors: string[] = []; page.on('pageerror', e => consoleErrors.push(e.message));
+  const desk = new Desk(resolve(out, 'state'), page); await desk.start(); await desk.open();
+  const signed: {n: number; id: string; role: Role; call: string; gasLimit: string; maxCostEth: string}[] = [];
+  const cells = async (name: string) => (await page.locator(`#details tr:has(th:text-is("${name}")) td`).innerText()).trim();
+  const sign = async (id: string) => {
+    await desk.ready(id); const i = STEPS.findIndex(s => s.id === id);
+    signed.push({n: i + 1, id, role: STEPS[i].role, call: await cells('Gọi hàm'), gasLimit: await cells('Gas limit'), maxCostEth: await cells('Phí tối đa')});
+    if (i === 0) await page.screenshot({path: resolve(out, 'page-step1.png'), fullPage: true});
+    await desk.click(); await desk.reach(id, 'CONFIRMED');
+  };
+  if (args.smoke) for (const s of STEPS) await sign(s.id);
+  else await faults(desk, page, sign);
+
+  await deadline('v2-demo.json', async () => readJson(resolve(out, `state/deployments/${chainId}/v2-demo.json`)));
+  const s = desk.session(), call = async (contract: 'MilestoneEscrow' | 'CredentialNFT', to: string, functionName: string, a: unknown[] = []) =>
+    rpc.call<Hex>('eth_call', [{to, data: encodeFunctionData({abi: artifacts[contract].abi, functionName, args: a})}, 'latest']);
+  const state = Number(BigInt(await call('MilestoneEscrow', s.values.escrow!, 'projectState'))), owner = getAddress(`0x${(await call('CredentialNFT', s.values.nft!, 'ownerOf', [BigInt(s.values.tokenId!)])).slice(26)}`);
+  record('Trọn hàng đợi', `${STEPS.length} bước ký qua trang`, 'dự án Completed (3), NFT thuộc creator', `projectState ${state}, ownerOf ${owner}, kiểm sau deploy: ${s.verification.detail}`,
+    state === 3 && owner === getAddress(chain.roles.creator.address) && s.verification.status === 'OK' && s.steps.every(x => x.status === 'CONFIRMED'));
+  for (const r of ['deployer', 'creator', 'reviewer'] as Role[]) {
+    const own = s.steps.filter((_, i) => STEPS[i].role === r), wanted = own.length + own.flatMap(x => x.attempts).filter(a => a.outcome === 'REVERTED').length, used = await nonce(r) - start[r];
+    record(`Không gửi trùng: ${r}`, 'đếm nonce cả buổi', `${wanted} giao dịch`, `${used} giao dịch`, used === wanted);
+  }
+  record('Trang không lỗi JavaScript', '', '0 lỗi', `${consoleErrors.length} lỗi ${consoleErrors.join('; ')}`, consoleErrors.length === 0);
+  await page.screenshot({path: resolve(out, 'page-done.png'), fullPage: true}); await desk.kill();
+  writeFileSync(resolve(out, 'signed.json'), json(signed.map(x => ({...x, gasUsed: s.steps[x.n - 1].receipt!.gasUsed}))));
+}
+let failed: unknown;
+try {
+  if (args.part !== 'second') await mainSession();
+  if (args.part !== 'main' && !args.smoke) await secondSession(resolve(out, 'state-2'));
+} catch (cause) {failed = cause; console.error(cause instanceof Error ? cause.stack : cause);}
+writeFileSync(resolve(out, 'scenarios.json'), json(rows));
+await browser.close(); A.close(); B.close();
+console.log(json({rows: rows.length, failed: rows.filter(r => !r.ok).map(r => r.scenario), aborted: failed instanceof Error ? failed.message : undefined}));
+process.exit(failed || rows.some(r => !r.ok) ? 1 : 0);

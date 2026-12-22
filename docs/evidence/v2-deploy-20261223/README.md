@@ -1,0 +1,90 @@
+# V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
+
+Chưa có giao dịch nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
+
+## 1. Contract phụ `V2CoreDeployment`
+
+| Contract | Initcode (byte) | keccak256 |
+|---|---:|---|
+| V2CoreDeployment, kèm 32 byte tham số | 43.666 | `0xddf9068412411349b1b9dd8b2a10fdd6c90ab8ccca9f67bcdbefb4e4010adad8` (phần không kèm tham số, 43.634 byte) |
+
+- So với giới hạn 49.152 byte hiện hành: còn trống 5.486 byte. So với 131.072 byte của Glamsterdam (EIP-7954): còn trống 87.406 byte.
+- Pin của mọi contract: [`v2-bytecode.json`](../../../contracts/deployments/v2-bytecode.json).
+- Không opcode `CALLER` hay `ORIGIN` nào chạy trong cả cây constructor, và cũng không có trong constructor của CredentialNFT: [`caller-origin.txt`](./caller-origin.txt), sinh bằng [`caller_origin.py`](./caller_origin.py).
+- Runtime của Registry, Coordinator và Staking giống từng byte so với khi deploy riêng; không ai chen được dự án vào giữa; lỗi ở bất kỳ đoạn nào thì toàn bộ revert: `contracts/test/V2CoreDeployment.t.sol`, 9 test.
+
+## 2. Ước lượng trên Sepolia thật (`eth_call`, `eth_estimateGas`)
+
+Dữ liệu thô: [`core-estimates.json`](./core-estimates.json), sinh bằng [`estimate_core.py`](./estimate_core.py), block 12392488 đến 12392491. Gas limit thử = 63.293.232 × 1,3 = 82.281.202.
+
+| RPC | Ước lượng | Chạy với 82.281.202 | Ghi chú |
+|---|---:|---|---|
+| publicnode | 63.293.232 | được | |
+| Tenderly | 63.293.232 | được | |
+| thirdweb | 63.293.232 | được | |
+| ethpandaops | 63.293.232 | được | |
+| dRPC | từ chối | từ chối | Kết quả phù hợp với trần gas của nhà cung cấp; chưa chứng minh trực tiếp |
+| 1rpc | từ chối | từ chối | Ước lượng đòi tài khoản; có lúc trả 429 |
+| blastapi, subquery, 0xrpc, rpc.sepolia.org | không có dữ liệu | không có dữ liệu | Tên miền không phân giải hoặc trả 404 |
+
+Với 50 triệu và 60 triệu gas, lệnh gọi hết gas ở cả bốn nguồn chạy được. Giới hạn gas của block lúc đó là 199.608.617.
+
+## 3. Diễn tập trên fork Sepolia, qua trang ký
+
+- Chain: fork Anvil 1.8.4 của Sepolia. Ví giả ký thay ba ví thật bằng `anvil_impersonateAccount`; không khoá thật nào được dùng.
+- Hai RPC là hai proxy cục bộ tới cùng một fork, nên mỗi bên có thể bị làm hỏng riêng.
+- "Tắt server" là `kill -9`, không có bước dọn dẹp nào chạy.
+- 18 tình huống xấu, tất cả bị chặn hoặc hồi phục đúng. Dữ liệu: [`rehearsal-scenarios.json`](./rehearsal-scenarios.json); gas từng bước: [`rehearsal-gas.json`](./rehearsal-gas.json).
+
+| # | Tình huống | Cách tạo | Kỳ vọng | Kết quả |
+|---:|---|---|---|---|
+| 1 | Sai ví | chọn ví creator ở bước của deployer | khoá, nêu ví cần | Đạt |
+| 2 | Sai chain | ví ở chain 1 | khoá, nêu chain cần | Đạt |
+| 3 | Hai RPC lệch: một bên trễ 20 block | RPC B trả block cũ | khoá | Đạt |
+| 4 | Hai RPC lệch: hash block khác nhau | RPC B trả hash khác | khoá | Đạt |
+| 5 | Một RPC chết | RPC B ngắt kết nối | khoá, không dùng một RPC | Đạt |
+| 6 | Không đủ ETH | số dư deployer còn 0,001 ETH | khoá | Đạt |
+| 7 | MetaMask mở trang diễn tập | ví io.metamask tự giới thiệu | không gọi ví, nút khoá | Đạt |
+| 8 | Tắt server 1a: trước khi bấm ký | kill -9 khi PENDING | nút khoá khi mất server; bật lại vẫn ở bước 1 | Đạt |
+| 9 | Từ chối ký | ví trả lỗi 4001 | về PENDING, nonce không đổi, ký lại được | Đạt |
+| 10 | Tắt server 1b: đã đưa cho ví, ví chưa gửi | kill -9 khi ARMED | khoá tới khi Owner mở bằng dòng lệnh | Đạt |
+| 11 | Tắt server 2a: đã gửi, chưa có receipt | kill -9 khi SENT, chưa có block | không cho ký lại, tự nhận receipt | Đạt |
+| 12 | Tắt server 2b: đã gửi, server chưa kịp nhận hash | kill -9, mất luôn hash ở trang | không cho ký lại hay mở khoá; tìm giao dịch theo nonce | Đạt |
+| 13 | Tắt server 3a: chain có receipt, server chưa đọc | kill -9 sau khi vào block | tự nhận CONFIRMED | Đạt |
+| 14 | Tắt server 3b: đã ghi receipt | kill -9 sau CONFIRMED | sang bước kế, không ký lại | Đạt |
+| 15 | Ví báo lỗi nhưng đã gửi | lỗi -32000 sau khi gửi | không cho ký lại, tìm theo nonce | Đạt |
+| 16 | Giao dịch revert | mất số dư mUSDC sau khi gửi | khoá hàng đợi; chỉ ký lại sau khi Owner mở khoá | Đạt |
+| 17 | Ví gửi giao dịch ngoài hàng đợi | deployer tự chuyển 0 ETH | khoá; --reconcile tra trên chain rồi đi tiếp | Đạt |
+| 18 | Ví gửi nội dung khác bản đã duyệt | ví đổi calldata | dừng hẳn phiên | Đạt |
+
+Kiểm cuối buổi:
+
+- Trọn hàng đợi: projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12392688.
+- Không gửi trùng: deployer: 9 giao dịch.
+- Không gửi trùng: creator: 6 giao dịch.
+- Không gửi trùng: reviewer: 6 giao dịch.
+- Trang không lỗi JavaScript: 0 lỗi.
+
+Deployer có 9 giao dịch cho 8 bước vì tình huống "giao dịch revert" cố ý làm hỏng một lần gửi.
+
+Chưa kiểm được trên fork: MetaMask thật, cách RPC công khai xử lý giao dịch có gas limit 82 triệu khi gửi, và thời gian chờ `finalized` thật.
+
+Chạy lại:
+
+```bash
+cd frontend
+LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part main --out <thư mục>
+LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part second --out <thư mục khác>
+```
+
+## 4. Verify source (chưa gửi)
+
+- v1: 7 contract, biên dịch lại từ tag `v1-sepolia-final`, khớp runtime (gồm metadata) và mã tạo contract trên Sepolia.
+- v2: 5 contract, khớp runtime và mã tạo contract trên fork. Phải chạy lại với địa chỉ thật sau khi deploy.
+
+## 5. Kiểm tra
+
+- `forge fmt --check` sạch; `forge test`: 393 qua, 0 hỏng.
+- Slither: 38 kết quả trên cả cây import, không kết quả nào nằm trong `V2CoreDeployment.sol`.
+- `bun run lint` sạch; `bun run test:indexer`: 198 qua.
+- Vitest: hỏng đúng một test do bytecode đổi, `src/preflight/credentialDeploy.test.ts` ("initcode guard accepts exactly the reviewed initcode…"). Để B3 xử lý.

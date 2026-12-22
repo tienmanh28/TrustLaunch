@@ -451,13 +451,12 @@ Chưa hiện thực. V2-B3 là bước frontend, không phải mục "B3" của 
    - số dư đủ;
    - code hash của MockUSDC khớp manifest;
    - keccak initcode khớp artifact build từ commit đã ghim.
-1. `ProjectRegistry(MockUSDC)`, deployer, nonce N.
-2. `ReviewCoordinator(REG)`, deployer, nonce N+1. Contract này tự tạo `ReviewerStaking` (CREATE từ Coordinator, nonce 1).
-   - **Cổng chặn (F1): đọc `projectCount()` của Registry ngay sau khi deploy Coordinator qua cả 2 RPC, khác 0 thì DỪNG.** Đọc tại block của receipt Coordinator hoặc mới hơn. Không đọc được từ một trong hai RPC cũng là DỪNG.
-   - Lý do: dự án tạo trước khi Coordinator có code sẽ bỏ qua vĩnh viễn kiểm enroll và kiểm chu kỳ, dù `reviewer()` của nó đúng là địa chỉ Coordinator thật (§2.1). Bảy liên kết ở bước 4 không phát hiện được việc này.
-   - Khi DỪNG: không ký tiếp CredentialNFT, ghi lại dự án lạ, báo Owner. Hướng xử lý là deploy lại cả Registry và Coordinator. **[OWNER QUYẾT]** tại thời điểm đó.
-3. `CredentialNFT(COO)`, deployer, nonce N+2. Constructor đòi Coordinator và `coordinator.registry()` đã có code.
-4. Ghi manifest **từ receipt** (`contractAddress`), không dùng địa chỉ dự đoán. Sau đó kiểm 7 liên kết trên 2 RPC:
+1. `V2CoreDeployment(MockUSDC)`, deployer, nonce N. Constructor của contract phụ này tạo `ProjectRegistry(MockUSDC)` rồi `ReviewCoordinator(REG)` trong **cùng một giao dịch**; Coordinator tự tạo `ReviewerStaking`. Địa chỉ đọc từ event `V2CoreDeployed` trong receipt.
+   - Cách này thay cổng chặn F1 cũ (deploy hai giao dịch rồi đọc `projectCount()`): không còn khoảng hở để ai tạo dự án trước khi Coordinator có code. Một phần lỗi thì cả giao dịch revert.
+   - Contract phụ không có owner, không có hàm ghi, không giữ tiền; sau constructor nó chỉ cho đọc ba địa chỉ. Runtime của ba contract giống từng byte so với khi deploy riêng ([bằng chứng](./evidence/v2-deploy-20261223/README.md)).
+2. `CredentialNFT(COO)`, deployer, nonce N+1. Constructor đòi Coordinator và `coordinator.registry()` đã có code.
+3. Cổng chờ: hàng đợi khoá tới khi hai giao dịch trên nằm trong block `finalized` ở cả hai RPC, rồi chạy kiểm sau deploy (bước 4). Trên Sepolia thường mất khoảng 15 phút.
+4. Kiểm trên 2 RPC: runtime bytecode khớp bản build local (che các ô immutable, rồi kiểm từng immutable), `projectCount() == 0`, và 7 liên kết dưới đây. Đạt hết thì mới ghi manifest, với địa chỉ lấy **từ receipt**, không dùng địa chỉ dự đoán:
    - `COO.registry()==REG`
    - `COO.token()==USDC`
    - `STK.coordinator()==COO`
@@ -519,7 +518,11 @@ Lưu ý: chi phí gas trên Sepolia hiện cao bất thường so với mainnet;
 | deploy CredentialNFT | 11.968.755 | 11.968.755 | 0 | 15.559.382 |
 | createProject (1 milestone) | 14.967.138 | 15.115.824 | +148.686 | 19.650.572 |
 
-Bốn số này thay cho dòng 1–4 của bảng trên. So với bảng đó, tổng 19 tx tăng khoảng 0,9M gas (chưa tới 1%), nên kết luận về số dư ở §5.3 không đổi. V2-C vẫn phải đo lại ngay trước khi ký.
+Bốn số này thay cho dòng 1–4 của bảng trên. So với bảng đó, tổng 19 tx tăng khoảng 0,9M gas (chưa tới 1%), nên kết luận về số dư ở §5.3 không đổi.
+
+**Đo lại ở V2-B2 (2026-12-23).** Dòng 1 và 2 của bảng đầu nay gộp thành một giao dịch `V2CoreDeployment`: ước lượng **63.293.232**, gas limit × 1,3 = **82.281.202**. Publicnode, Tenderly, thirdweb và ethpandaops cho cùng số ước lượng; `eth_call` và `eth_estimateGas` với đúng gas limit đó thành công. dRPC và 1rpc từ chối mô phỏng ở mức này, phù hợp với trần riêng của nhà cung cấp. Trang ký ước lượng lại trước mỗi chữ ký, nên các số ở đây chỉ dùng để lập ngân sách.
+
+Nội dung demo thật dài hơn dữ liệu của các lần diễn tập trước, nên diễn tập B2 cho ước lượng cao hơn bảng đầu ở sáu tx: createProject 15.328.631, registerProject 804.719, contribute 406.832, stake 398.094, **submitEvidence 604.260** (bảng đầu ghi 275.387), recordDecision 467.715. Ngân sách ở §5.3 lấy số lớn hơn của mỗi tx.
 
 ### 5.3 Quy ra ETH, hệ số an toàn 3×, so với số dư
 
@@ -535,7 +538,15 @@ Bốn số này thay cho dòng 1–4 của bảng trên. So với bảng đó, t
 | creator `0x3Ca4…71Ce` | 0,814355753 ETH | 18.250.645 | 0,054752 ETH | **0,164256 ETH** | Đủ |
 | reviewer `0x87Dd…A270` | 1,051622162 ETH | 2.635.623 | 0,007907 ETH | **0,023721 ETH** | Đủ |
 
-Kết luận: **không cần faucet ETH** ở mọi mức tới 3 gwei × 3. Ở giá quan sát được (khoảng 39 wei), toàn bộ demo tốn chưa tới 0,00001 ETH. Nếu lúc ký giá vượt khoảng 3,5 gwei thì phần dư của deployer không còn đủ cho hệ số 3×, và trang ký sẽ dừng (§5.5).
+**Ngân sách theo hàng đợi V2-B2** (`v2:deploy --check`, block 12392550, phí trần 100.000.048 wei/gas = 2 × base fee + tip sàn 0,1 gwei; tổng gas limit đã nhân 1,3 và gồm 2 tx tuỳ chọn):
+
+| Ví | Số dư (ETH) | Tổng gas limit | Phí tối đa (ETH) | × 3 (ETH) | Đủ? |
+|---|---|---|---|---|---|
+| deployer | 0,812161541 | 100.630.045 | 0,010063009 | 0,030189028 | Đủ |
+| creator | 0,814355753 | 24.653.875 | 0,002465389 | 0,007396166 | Đủ |
+| reviewer | 0,991417561 | 3.463.765 | 0,000346377 | 0,001039130 | Đủ |
+
+Kết luận của bảng 2026-12-18: **không cần faucet ETH** ở mọi mức tới 3 gwei × 3. Ở giá quan sát được (khoảng 39 wei), toàn bộ demo tốn chưa tới 0,00001 ETH. Bảng 2026-12-18 tính theo gas dùng thật. Tính theo **gas limit** của hàng đợi V2-B2 thì deployer chỉ đủ hệ số 3× cho cả buổi khi phí trần không quá khoảng **2,69 gwei**. Trang ký kiểm hệ số 3× riêng cho từng bước, nên bước 1 bị khoá khi phí trần vượt khoảng 3,29 gwei (§5.5).
 
 mUSDC cần cho demo, tất cả lấy được bằng faucet hoặc số dư hiện có:
 - contributor góp 10 mUSDC, lấy từ faucet 1.000 mUSDC;
@@ -552,14 +563,14 @@ Tham số:
 
 `activateProject` không phải chờ FD: chỉ cần đủ vốn và đã enroll. Diễn tập không cần tua thời gian, nên **cả demo có thể làm xong trong một phiên**.
 
-Thứ tự ký là cột # ở §5.2. Có một ràng buộc thứ tự: reviewer phải stake (tx 13) trước `proposeReview` (tx 15).
+Thứ tự ký của V2-B2 (khác cột # của §5.2 vì hai tx deploy đầu đã gộp): 1 V2CoreDeployment, 2 CredentialNFT, 3 createProject, 4 approve Coordinator, 5 registerProject, 6 faucet, 7 approve Escrow, 8 contribute, 9 activateProject, 10 faucet, 11 approve Staking, 12 stake, 13 submitEvidence, 14 proposeReview, 15 acceptReview, 16 recordDecision, 17 finalizeMilestone, 18 issue; tuỳ chọn 19 withdrawReleasedFunds, 20 claimRewards. Reviewer phải stake (tx 12) trước `proposeReview` (tx 14).
 
 | Ví | Số chữ ký bắt buộc | Tx |
 |---|---|---|
-| deployer kiêm contributor | 9 | 1, 2, 3, 7, 8, 9, 10, 18, 19 |
-| creator | 5 | 4, 5, 6, 14, 15 |
-| reviewer | 5 | 11, 12, 13, 16, 17 |
-| **Tổng** | **19** | 21 nếu làm thêm tx 20 và 21 |
+| deployer kiêm contributor | 8 | 1, 2, 6, 7, 8, 9, 17, 18 |
+| creator | 5 | 3, 4, 5, 13, 14 |
+| reviewer | 5 | 10, 11, 12, 15, 16 |
+| **Tổng** | **18** | 20 nếu làm thêm tx 19 và 20 |
 
 - Q5: Owner đã quyết contributor là **deployer**. Cách này không cần ví mới và không cần nạp ETH, đổi lại mất một bước tách vai trò khi trình bày.
 - Verify Etherscan/Sourcify không cần chữ ký. Push tag hoặc release không cần ký on-chain, nhưng cần Owner cho phép.
@@ -580,28 +591,31 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
    - Trần là block gas limit.
 4. Phí: `maxFeePerGas = 2·baseFee + tip`. Dừng nếu chi phí tối đa × 3 vượt số dư.
 5. Gửi qua MetaMask (`eth_sendTransaction`). Không dùng `cast send --browser`.
-6. Receipt kiểm trên **cả 2 RPC**: status 1, `to`/`contractAddress` và `from` đúng, gasUsed ≤ gas, log hoặc state kỳ vọng có mặt (ví dụ `projectState` sau tx 18, `ownerOf`/`locked` sau tx 19).
+6. Receipt kiểm trên **cả 2 RPC**: status 1, `to`/`contractAddress` và `from` đúng, gasUsed ≤ gas, log hoặc state kỳ vọng có mặt (ví dụ `projectState` sau tx 17, `ownerOf`/`locked` sau tx 18).
 7. Trạng thái hàng đợi được ghi xuống đĩa sau mỗi tx, nên tiếp tục được nếu bị ngắt giữa chừng. Mỗi tx có một nút "ký" riêng; không có chế độ gửi hàng loạt.
+
+Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src/preflight/v2Queue.ts` (máy trạng thái), `v2Deploy.ts` (kế hoạch), `v2DeployClient.ts` (trang). Quy tắc chính là **không bao giờ đưa lại cho ví một bước có thể đã gửi**:
+- Trạng thái `ARMED` được ghi xuống đĩa *trước* khi trang nhận giao dịch. Tắt máy ở bất kỳ lúc nào sau đó thì bước vẫn khoá.
+- Mất hash thì server tìm giao dịch theo nonce trên chain rồi so nội dung với bản đã duyệt. Khác nội dung thì dừng hẳn phiên.
+- Ví từ chối (mã 4001) chỉ mở lại bước khi nonce chưa đổi trên cả hai RPC.
+- Hai lối thoát chỉ có ở dòng lệnh, do Owner chạy: `--release <n> --i-checked-wallet-activity` (đã tự xem mục Activity của ví và chắc rằng giao dịch không có ở đó; phải qua 15 phút và nonce chưa đổi), và `--reconcile` (ví đã gửi giao dịch ngoài hàng đợi).
+- Giới hạn: `activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Nếu người lạ gọi trước thì bước đó khoá vì trạng thái không còn như mong đợi; không mất tiền, nhưng phiên không tự đi tiếp.
 
 ### 5.6 Script deploy và manifest theo chain id (đổi testnet bằng một lệnh)
 
-- `contracts/deployments/chains.json` khai báo cho mỗi chain:
-  - `chainId`, tên, explorer;
-  - **hai** RPC công khai độc lập;
-  - địa chỉ MockUSDC, hoặc `"deploy"` để deploy thêm MockUSDC (thêm 1 chữ ký).
-- Một lệnh:
+- `contracts/deployments/chains.json` khai báo cho mỗi chain: tên, explorer, **hai** RPC công khai độc lập, địa chỉ MockUSDC, ba ví kèm nonce đã duyệt, và các giới hạn (tip sàn, trần phí, số xác nhận). MockUSDC phải có sẵn; hàng đợi chưa hỗ trợ deploy MockUSDC trên chain mới.
+- Lệnh, chạy trong `frontend/`:
   ```bash
-  bun run v2:deploy -- --chain <chainId> [--fork]
+  bun run v2:deploy -- --chain <chainId> --check          # chỉ đọc: số dư, nonce, mô phỏng bước 1 trên RPC thật
+  bun run v2:deploy -- --chain <chainId>                  # diễn tập trên fork Anvil riêng (mặc định)
+  V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <chainId> # mạng thật, chỉ MetaMask, cần Owner cho phép
+  bun run v2:verify-deployment -- --chain <chainId>       # kiểm lại contract đã deploy theo manifest
+  bun run v2:verify-source -- --chain <chainId> --target v1|v2   # tạo hồ sơ verify; chỉ gửi khi có --submit
   ```
-  1. kiểm điều kiện (§5.1 bước 0);
-  2. sinh kế hoạch tx;
-  3. mở trang ký (§5.5);
-  4. ghi `contracts/deployments/<chainId>/v2.json` từ receipt;
-  5. chạy `verify-deployment.ts`.
-- `--fork`: khởi động `anvil --fork-url <rpcA> --fork-block-number <pin>` với auto-impersonate rồi chạy **cùng** kế hoạch đó. Chỉ khác ở signer: fork dùng impersonate, mạng thật dùng MetaMask. Các script `.s.sol` hiện có đọc private key từ env nên chỉ dùng cho Anvil cục bộ.
-- Bằng chứng commit vào repo, chỉ dữ liệu công khai:
-  - `docs/evidence/v2-deploy-<ngày>/` chứa plan, tx hash, block, status, gasUsed, địa chỉ và các hash bytecode;
-  - log thô ghi vào `.verification/` (gitignored).
+- Fork và mạng thật chạy **cùng** kế hoạch và cùng trang. Hai chế độ nhận hai loại ví loại trừ nhau: fork không nhận MetaMask, mạng thật chỉ nhận MetaMask.
+- Chế độ thật từ chối chạy nếu source, bytecode ghim, `chains.json`, nội dung demo hoặc script ký khác bản đã commit, hoặc nonce ví khác số đã duyệt.
+- Manifest: `contracts/deployments/<chainId>/v2.json` và `<chainId>/abi/`, cùng `index.json` trỏ v1/v2 theo chain. Thư mục `sepolia/` của v1 giữ nguyên.
+- Trạng thái và log thô ghi vào `.verification/v2-deploy/` (gitignored); bằng chứng công khai vào `docs/evidence/v2-deploy-<ngày>/`.
 
 ### 5.7 Diễn tập trên fork Anvil (đã làm trong V2-A, với prototype nháp)
 
@@ -623,6 +637,9 @@ Mở rộng mẫu Phase 6 (`frontend/scripts/serve-credential-deploy.ts`, `front
   - D0 = `activationDeadline` + 86.400 giây, đúng mức tối thiểu mới. `projectState = 3`, credential `locked = true`.
   - Toàn bộ chuỗi chạy trong 19 giây; tx cuối còn cách D0 khoảng 11 ngày. Các trần mới không ảnh hưởng demo 19 chữ ký.
   - Log: [`v2b17-rehearsal.txt`](./evidence/v2-spec-20261218/v2b17-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
+- Bổ sung V2-B2 (2026-12-23): đã diễn tập trọn hàng đợi 20 bước **qua trang ký** với ví giả trên fork, contract phụ nguyên tử, kèm 18 tình huống xấu.
+  - Kết quả: `projectState = 3`, NFT thuộc creator, 46 phép kiểm sau deploy khớp, không bước nào bị gửi trùng.
+  - Bảng tình huống: [`README.md`](./evidence/v2-deploy-20261223/README.md). Đây vẫn không phải bằng chứng trên Sepolia.
 
 ### 5.8 Giới hạn 2^24 và phương án B (không còn cần)
 

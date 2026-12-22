@@ -1,0 +1,163 @@
+[
+ {
+  "scenario": "Sai ví",
+  "injected": "chọn ví creator ở bước của deployer",
+  "expected": "khoá, nêu ví cần",
+  "observed": "✗ KHOÁ Ví đang chọn: Ví đang chọn là 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce; bước này cần deployer 0x778e766f6A761914e1B5363108F4F2a3F732F008",
+  "ok": true
+ },
+ {
+  "scenario": "Sai chain",
+  "injected": "ví ở chain 1",
+  "expected": "khoá, nêu chain cần",
+  "observed": "✗ KHOÁ Chain của ví: Ví đang ở chain 0x1; cần 11155111",
+  "ok": true
+ },
+ {
+  "scenario": "Hai RPC lệch: một bên trễ 20 block",
+  "injected": "RPC B trả block cũ",
+  "expected": "khoá",
+  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC lệch nhau: block 12392628 và 12392608",
+  "ok": true
+ },
+ {
+  "scenario": "Hai RPC lệch: hash block khác nhau",
+  "injected": "RPC B trả hash khác",
+  "expected": "khoá",
+  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC trả block 12392628 khác nhau",
+  "ok": true
+ },
+ {
+  "scenario": "Một RPC chết",
+  "injected": "RPC B ngắt kết nối",
+  "expected": "khoá, không dùng một RPC",
+  "observed": "✗ KHOÁ Hai RPC đúng chain: fork-B không trả lời eth_chainId: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+  "ok": true
+ },
+ {
+  "scenario": "Không đủ ETH",
+  "injected": "số dư deployer còn 0,001 ETH",
+  "expected": "khoá",
+  "observed": "✗ KHOÁ Phí và số dư: Số dư 0.001 ETH thấp hơn 3 lần chi phí tối đa 0.081866892801071602 ETH",
+  "ok": true
+ },
+ {
+  "scenario": "MetaMask mở trang diễn tập",
+  "injected": "ví io.metamask tự giới thiệu",
+  "expected": "không gọi ví, nút khoá",
+  "observed": "0 lời gọi tới ví, nút khoá",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 1a: trước khi bấm ký",
+  "injected": "kill -9 khi PENDING",
+  "expected": "nút khoá khi mất server; bật lại vẫn ở bước 1",
+  "observed": "nút khoá khi mất server; bật lại PENDING; nonce deployer 16",
+  "ok": true
+ },
+ {
+  "scenario": "Từ chối ký",
+  "injected": "ví trả lỗi 4001",
+  "expected": "về PENDING, nonce không đổi, ký lại được",
+  "observed": "PENDING; nonce deployer 16",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 1b: đã đưa cho ví, ví chưa gửi",
+  "injected": "kill -9 khi ARMED",
+  "expected": "khoá tới khi Owner mở bằng dòng lệnh",
+  "observed": "giữ khoá: true; mở khoá thiếu cờ: \"--release <số bước> cần kèm --i-checked-wallet-activity: Own…\"; sau mở khoá PENDING",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 2a: đã gửi, chưa có receipt",
+  "injected": "kill -9 khi SENT, chưa có block",
+  "expected": "không cho ký lại, tự nhận receipt",
+  "observed": "giữ khoá: true; sau đó CONFIRMED; số lần đưa cho ví: 1",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 2b: đã gửi, server chưa kịp nhận hash",
+  "injected": "kill -9, mất luôn hash ở trang",
+  "expected": "không cho ký lại hay mở khoá; tìm giao dịch theo nonce",
+  "observed": "giữ khoá: true; mở khoá bị từ chối: \"Nonce chưa ở mức 89 trên cả hai RPC: fork-A latest 89 pending 90; fork…\"; tìm lại theo nonce: true",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 3a: chain có receipt, server chưa đọc",
+  "injected": "kill -9 sau khi vào block",
+  "expected": "tự nhận CONFIRMED",
+  "observed": "CONFIRMED; số lần đưa cho ví: 1",
+  "ok": true
+ },
+ {
+  "scenario": "Tắt server 3b: đã ghi receipt",
+  "injected": "kill -9 sau CONFIRMED",
+  "expected": "sang bước kế, không ký lại",
+  "observed": "bước hiện tại 6; nonce creator 92",
+  "ok": true
+ },
+ {
+  "scenario": "Ví báo lỗi nhưng đã gửi",
+  "injected": "lỗi -32000 sau khi gửi",
+  "expected": "không cho ký lại, tìm theo nonce",
+  "observed": "CONFIRMED; số lần đưa cho ví: 1",
+  "ok": true
+ },
+ {
+  "scenario": "Giao dịch revert",
+  "injected": "mất số dư mUSDC sau khi gửi",
+  "expected": "khoá hàng đợi; chỉ ký lại sau khi Owner mở khoá",
+  "observed": "Bước 8/20: Giao dịch đã vào block 12392722 nhưng revert. Tìm nguyên nhân trước; sau đó mới mở khoá bằng --release 8 --i-checked-wallet-activity.; giữ khoá: true; sau mở khoá ký lại với nonce mới, CONFIRMED",
+  "ok": true
+ },
+ {
+  "scenario": "Trọn hàng đợi",
+  "injected": "20 bước ký qua trang",
+  "expected": "dự án Completed (3), NFT thuộc creator",
+  "observed": "projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12392688",
+  "ok": true
+ },
+ {
+  "scenario": "Không gửi trùng: deployer",
+  "injected": "đếm nonce cả buổi",
+  "expected": "9 giao dịch",
+  "observed": "9 giao dịch",
+  "ok": true
+ },
+ {
+  "scenario": "Không gửi trùng: creator",
+  "injected": "đếm nonce cả buổi",
+  "expected": "6 giao dịch",
+  "observed": "6 giao dịch",
+  "ok": true
+ },
+ {
+  "scenario": "Không gửi trùng: reviewer",
+  "injected": "đếm nonce cả buổi",
+  "expected": "6 giao dịch",
+  "observed": "6 giao dịch",
+  "ok": true
+ },
+ {
+  "scenario": "Trang không lỗi JavaScript",
+  "injected": "",
+  "expected": "0 lỗi",
+  "observed": "0 lỗi ",
+  "ok": true
+ },
+ {
+  "scenario": "Ví gửi giao dịch ngoài hàng đợi",
+  "injected": "deployer tự chuyển 0 ETH",
+  "expected": "khoá; --reconcile tra trên chain rồi đi tiếp",
+  "observed": "✗ KHOÁ Nonce của ba ví: Nonce của deployer cần 16, thấy fork-A latest 16 pending 17; fork-B latest 16 pending 17",
+  "ok": true
+ },
+ {
+  "scenario": "Ví gửi nội dung khác bản đã duyệt",
+  "injected": "ví đổi calldata",
+  "expected": "dừng hẳn phiên",
+  "observed": "Giao dịch 0x1d7555366ee433089817f4b4ba900c1506e4ddad5edcc56813f676a43d1f7fdb khác nội dung đã duyệt: dữ liệu gọi khác",
+  "ok": true
+ }
+]
