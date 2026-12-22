@@ -111,6 +111,12 @@ contract IntegrationHandler {
     mapping(uint256 => uint256) public gContributorCount;
     mapping(uint256 => mapping(address => bool)) public gClaimed;
 
+    // ---- entitlement model: what each party is owed, never read from the Escrow or from observed payouts ----
+    mapping(uint256 => uint256) public gCreatorRecv;
+    mapping(uint256 => uint256) public mCreatorPaid;
+    mapping(uint256 => uint256) public mRefundPaid;
+    mapping(uint256 => uint256) public mPrincipalPaid;
+
     // ---- violation flags set by handlers (checked by invariants) ----
     bool public vActivateAfterDeadline;
     bool public vActivateUnfunded;
@@ -150,9 +156,12 @@ contract IntegrationHandler {
         contributors = contributors_;
         reviewers = reviewers_;
         stranger = stranger_;
-        bytes32[36] memory keys = [
+        bytes32[39] memory keys = [
             bytes32("create"),
             "badTermsRejected",
+            "badD0Rejected",
+            "badSpacingRejected",
+            "badScheduleAccepted",
             "enroll",
             "contribute",
             "activate",
@@ -202,6 +211,8 @@ contract IntegrationHandler {
 
     function createProject(uint256 seed) public {
         if (projs.length >= MAX_PROJECTS) return _natural(seed);
+        // The fuzzer favours small seeds, whose high bits are all zero: spread them (setUp picks exact seeds).
+        if (warmProjects != 0) seed = _mix(seed);
         Proj memory p;
         p.creator = creators[seed % creators.length];
         p.n = 1 + ((seed >> 8) % MAX_MILESTONES);
@@ -229,6 +240,8 @@ contract IntegrationHandler {
             else _count("badTermsRejected");
         }
 
+        if (warmProjects != 0 && (seed >> 124) % 3 == 0 && _badSchedule(p, inputs, string(slug), seed >> 128)) return;
+
         vm.prank(p.creator);
         (bool success, bytes memory ret) = address(registry)
             .call(abi.encodeCall(ProjectRegistry.createProject, (_input(string(slug), p, inputs, R, Y))));
@@ -241,6 +254,35 @@ contract IntegrationHandler {
         p.e = MilestoneEscrow(escrow);
         projs.push(p);
         _count("create");
+    }
+
+    /// @dev Tries a schedule breaking exactly one deadline rule, half of the time by one second only. If the
+    /// registry accepts it the project is kept, so that I5 judges a real escrow rather than a handler flag.
+    function _badSchedule(Proj memory p, MilestoneEscrow.MilestoneInput[] memory inputs, string memory slug, uint256 r)
+        internal
+        returns (bool)
+    {
+        uint256 k = r % p.n;
+        uint64 short = (r >> 8) % 2 == 0 ? 0 : uint64((r >> 16) % 6 days);
+        uint64 valid = p.dl[k];
+        // Milestone 0 inside the activation window, or a later one less than 2R + Y + 1 after its predecessor.
+        p.dl[k] = k == 0 ? p.ad - short : p.dl[k - 1] + 2 * R + Y - (short % (2 * R + Y));
+        inputs[k].submissionDeadline = p.dl[k];
+        vm.prank(p.creator);
+        (bool success, bytes memory ret) =
+            address(registry).call(abi.encodeCall(ProjectRegistry.createProject, (_input(slug, p, inputs, R, Y))));
+        if (!success) {
+            p.dl[k] = valid;
+            inputs[k].submissionDeadline = valid;
+            _count(k == 0 ? bytes32("badD0Rejected") : bytes32("badSpacingRejected"));
+            return false;
+        }
+        address escrow;
+        (p.id, escrow) = abi.decode(ret, (bytes32, address));
+        p.e = MilestoneEscrow(escrow);
+        projs.push(p);
+        _count("badScheduleAccepted");
+        return true;
     }
 
     function enroll(uint256 pSeed) external {
@@ -463,6 +505,12 @@ contract IntegrationHandler {
         if (custody - token.balanceOf(address(p.e)) != delta) vPayoutMismatch = true;
         gEscrowOut[i] += delta;
         gRefundRecv[i][actor] += delta;
+        if (!gClaimed[i][actor]) {
+            uint256 pool = gContributed[i] - gReleased[i] - mRefundPaid[i];
+            uint256 principal = gContrib[i][actor];
+            mRefundPaid[i] += principal == 0 ? 0 : pool * principal / (gContributed[i] - mPrincipalPaid[i]);
+            mPrincipalPaid[i] += principal;
+        }
         gClaimed[i][actor] = true;
         _count("claimRefund");
         if (gReleased[i] != 0) _count("partialRefund");
@@ -481,6 +529,8 @@ contract IntegrationHandler {
         uint256 delta = token.balanceOf(p.creator) - before;
         if (custody - token.balanceOf(address(p.e)) != delta) vPayoutMismatch = true;
         gEscrowOut[i] += delta;
+        gCreatorRecv[i] += delta;
+        mCreatorPaid[i] = gReleased[i];
         _count("withdrawCreator");
     }
 
@@ -1199,6 +1249,27 @@ contract IntegrationInvariantTest is TestBase {
                 require(e.refundPool() == handler.gContributed(i) - handler.gReleased(i), "I3: refund pool model");
             }
             require(bal >= owed, "I3: escrow under-collateralized");
+            require(handler.gCreatorRecv(i) + e.creatorWithdrawable() == handler.gReleased(i), "I3: creator payout");
+            _checkRefundShares(i);
+        }
+    }
+
+    /// @dev Conservation alone cannot see money paid to the wrong person. A claimant receives the pro-rata share
+    /// of what was not released, plus at most one unit of rounding dust per other contributor; others receive 0.
+    function _checkRefundShares(uint256 i) internal view {
+        address[] memory cs = handler.contributorList();
+        uint256 total = handler.gContributed(i);
+        uint256 pool = total - handler.gReleased(i);
+        for (uint256 k; k < cs.length; ++k) {
+            uint256 received = handler.gRefundRecv(i, cs[k]);
+            if (!handler.gClaimed(i, cs[k])) {
+                require(received == 0, "I3: refund without claim");
+                continue;
+            }
+            require(total != 0, "I3: refund from an empty escrow");
+            uint256 share = pool * handler.gContrib(i, cs[k]) / total;
+            require(received >= share, "I3: refund below pro-rata share");
+            require(received < share + handler.gContributorCount(i), "I3: refund above pro-rata share");
         }
     }
 
@@ -1279,7 +1350,12 @@ contract IntegrationInvariantTest is TestBase {
         uint256 n = handler.projectCount();
         uint256 escrows;
         for (uint256 i; i < n; ++i) {
-            escrows += token.balanceOf(address(handler.project(i).e));
+            uint256 bal = token.balanceOf(address(handler.project(i).e));
+            require(
+                bal + handler.mCreatorPaid(i) + handler.mRefundPaid(i) == handler.gContributed(i),
+                "LEDGER: escrow entitlement drift"
+            );
+            escrows += bal;
         }
         uint256 coord = token.balanceOf(address(coordinator));
         uint256 stak = token.balanceOf(address(staking));
@@ -1446,9 +1522,11 @@ contract IntegrationInvariantTest is TestBase {
         _require(keys, total, "multiFunderRefund", 1);
         _require(keys, total, "partialRefund", 1);
         _require(keys, total, "coldCompleted", 1);
-        bytes32[15] memory reached = [
+        bytes32[17] memory reached = [
             bytes32("create"),
             "badTermsRejected",
+            "badD0Rejected",
+            "badSpacingRejected",
             "enroll",
             "contribute",
             "activate",
