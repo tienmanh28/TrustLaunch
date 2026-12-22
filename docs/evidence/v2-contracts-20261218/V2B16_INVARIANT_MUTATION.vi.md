@@ -2,6 +2,10 @@
 
 Trạng thái: PASS_CANDIDATE. Forge 1.8.4, 256 run × 64 bước. Mỗi cặp chạy riêng đúng một invariant (`--match-test`) trong bản sao của `contracts/`; `contracts/src` trong repo không bị sửa.
 
+> **Ghi chú 2026-12-23 (sau review độc lập):** bảng mutation này không phải bằng chứng cho phần enroll của Coordinator.
+> Review bỏ hai kiểm tra trong `registerProject` (chỉ nhận dự án `Funding`, và đúng chu kỳ 48h/48h) mà mọi test vẫn qua (F7).
+> V2-B1.7 đã thêm test cho cả hai: [V2B17_DURATION_CAPS](./V2B17_DURATION_CAPS.vi.md). Các số bên dưới là của V2-B1.6.
+
 ## Độ phủ (probe 64 × 64)
 
 | Chỉ số | Trước (B1.5) | Sau | Khoảng trên 6 seed | Mục tiêu |

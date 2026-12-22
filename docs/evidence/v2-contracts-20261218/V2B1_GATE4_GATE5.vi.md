@@ -62,6 +62,10 @@ Trạng thái faucet và nonce đọc trên Sepolia thật lúc 1797533808 (bloc
 Nếu một trong ba ví ký tx khác trước buổi demo, nonce của D sẽ đổi. Khi đó các địa chỉ dự đoán (REG/COO/NFT/STK) đổi theo,
 và phải ước lượng lại gas.
 
+> **Đính chính 2026-12-23: không dùng bảng gas limit dưới đây.** Bảng tính từ `gasUsed` trên fork với bytecode V2-B1.
+> Số tính từ ước lượng thật với bytecode V2-B1.7 (`87f1122c`): Registry 32.351.491, Coordinator 49.124.397,
+> NFT 15.559.382, createProject 19.650.572. V2-C phải đo lại ngay trước khi ký.
+
 Gas limit cho 4 tx lớn (× 1,3, đặt tay trong MetaMask):
 
 | Tx | Gas limit |

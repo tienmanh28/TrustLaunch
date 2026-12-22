@@ -2,14 +2,15 @@
 
 > **Tóm tắt (Tiếng Việt)**
 >
-> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án nay chặn khoảng cách quá ngắn (xem dưới), nhưng giao dịch gọi thẳng contract vẫn tạo được dự án như vậy. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). **Đã sửa ở v2, chờ deploy:** constructor v2 trên nhánh `feat/v2-contracts-20261218` (commit `95e378ac`) từ chối khoảng cách quá ngắn bằng `DeadlineSpacingTooShort`; bản sửa đầu tiên nằm ở `v2/m1-deadline-regression` (`10b68a2c`). Chưa deploy, nên các contract Sepolia đã deploy vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4`, nay đã nằm trên `main`).
+> 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án nay chặn khoảng cách quá ngắn (xem dưới), nhưng giao dịch gọi thẳng contract vẫn tạo được dự án như vậy. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). **Đã sửa ở v2, chờ deploy:** constructor v2 trên nhánh `feat/v2-contracts-20261218` (commit `95e378ac`) từ chối khoảng cách quá ngắn bằng `DeadlineSpacingTooShort`. Từ commit `87f1122c` (23/12/2026), v2 đòi khoảng dư 1 ngày thay cho 1 giây; xem §11, F2. Bản sửa đầu tiên nằm ở `v2/m1-deadline-regression` (`10b68a2c`). Chưa deploy, nên các contract Sepolia đã deploy vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4`, nay đã nằm trên `main`).
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
 > 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
 > 6. **Tái tạo bytecode Phase 3 từ `main`:** từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
-> 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, chờ deploy** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Contract đang chạy trên Sepolia vẫn còn lỗi. Xem §9.
-> 8. **Deploy v2 cần tx trên 2^24 gas:** deploy `ProjectRegistry` (~24,3M gas) và `ReviewCoordinator` (~37,8M gas) vượt 2^24 = 16.777.216; gas limit của `createProject` (ước lượng × 1,3 ≈ 19,3M) cũng vượt. Ngày 22/12/2026 Sepolia chưa áp trần này (block gas limit 200M; 377 tx thành công trên 2^24 trong 301 block). Nếu Sepolia áp trần, phải dùng phương án B (`docs/V2_SPEC.vi.md` §5.8). Xem §10.
+> 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, chờ deploy** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Hai kiểm tra sau chỉ có tác dụng với dự án tạo khi Coordinator đã có code (§11, F1). Contract đang chạy trên Sepolia vẫn còn lỗi. Xem §9.
+> 8. **Deploy v2 cần tx trên 2^24 gas:** deploy `ProjectRegistry` (~24,9M gas) và `ReviewCoordinator` (~37,8M gas) vượt 2^24 = 16.777.216; gas limit của `createProject` (ước lượng × 1,3 ≈ 19,7M) cũng vượt. Ngày 22/12/2026 Sepolia chưa áp trần này (block gas limit 200M; 377 tx thành công trên 2^24 trong 301 block). Nếu Sepolia áp trần, phải dùng phương án B (`docs/V2_SPEC.vi.md` §5.8). Xem §10.
+> 9. **Thời hạn không có trần (F3 Medium, F4 Low, review 23/12/2026): vẫn tồn tại ở v1 đang chạy trên Sepolia.** Dự án v1 có thể đặt hạn góp vốn, hạn nộp mốc hoặc (với reviewer không phải Coordinator) chu kỳ review cực xa. Tiền đã góp vào dự án như vậy có thể kẹt vô thời hạn. Hãy xem các hạn trước khi góp. **Đã sửa ở v2, chờ deploy** (commit `87f1122c`): góp vốn tối đa 90 ngày, mốc cuối tối đa 730 ngày, mỗi chu kỳ tối đa 30 ngày. Xem §11, gồm cả giới hạn còn lại của F1 và F2.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -75,7 +76,7 @@ plus real working time for milestone N+1. At equality, milestone N+1 is still su
 
 ### v2 fix (fixed in v2, awaiting deploy)
 
-**Status: đã sửa ở v2, chờ deploy.** The fix ships on branch `feat/v2-contracts-20261218` (commit `95e378ac`, v2 source, not deployed), together with the G2-H1 fix (§9). The v2 constructor also requires the first deadline to be strictly after `activationDeadline` (`fundingDeadline + 7 days`). On that branch the regression tests are `contracts/test/RegressionH1M1.t.sol` (`test_Regression_M1_TightDeadlinesRejectedAtConstruction`, `test_Boundary_M1_ExactMinimumAcceptedAndOneBelowRejected`), which assert the **fixed** behaviour. A halmos proof covers the constructor rule for symbolic deadlines and periods (`contracts/test/halmos/MilestoneEscrowWindows.halmos.t.sol`).
+**Status: đã sửa ở v2, chờ deploy.** The fix ships on branch `feat/v2-contracts-20261218` (commit `95e378ac`, v2 source, not deployed), together with the G2-H1 fix (§9). Since commit `87f1122c` (2026-12-23) the rule is stricter than the one above: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1 day` (exactly 7 days apart with 48 h / 48 h), and the first deadline must be at least `activationDeadline + 1 day`, where `activationDeadline = fundingDeadline + 7 days`. On the latest legitimate path the next milestone now keeps 1 day minus 1 second instead of 0 seconds. Residual: if timeout and finalize calls are late by more than that in total, the next milestone still expires (§11, F2). On that branch the regression tests are `contracts/test/RegressionH1M1.t.sol` (`test_Regression_M1_TightDeadlinesRejectedAtConstruction`, `test_Boundary_M1_ExactMinimumAcceptedAndOneBelowRejected`), which assert the **fixed** behaviour. A halmos proof covers the constructor rule for symbolic deadlines and periods (`contracts/test/halmos/MilestoneEscrowWindows.halmos.t.sol`).
 
 First version, branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode, so contract sources on `main` are unchanged. The UI guard is on `main` (see above). On `main` (frozen v1 contracts), `contracts/test/KnownIssues.t.sol` (`test_KnownIssue_M1_TightDeadlinesForceRefundWithoutCreatorFault`) still pins the current, unfixed behaviour; on `feat/v2-contracts-20261218` that file is renamed to `contracts/test/RegressionH1M1.t.sol` and inverted. The v2 redeploy that ships this fix also ships the G2-H1 fix (§9).
 
@@ -214,7 +215,7 @@ The full table and scripts are kept outside the repository with the review evide
 
 ### v2 fix (fixed in v2, awaiting deploy)
 
-**Status: đã sửa ở v2, chờ deploy.** All three points below are implemented on `feat/v2-contracts-20261218` (commit `eb8325d4`): the activation window is fixed at 7 days (`activationDeadline = fundingDeadline + 7 days`; activation only at `t <= activationDeadline`, funded refund (`ActivationDeadlineMissed`) only at `t > activationDeadline`), the constructor reverts `UnsupportedCoordinatorTerms`, and `contribute`/`activateProject` require enrollment (fail-closed). Tests on that branch: `RegressionH1M1.t.sol`, fuzz/invariant suites, the integration invariant suite on the real Registry/Coordinator/Staking (`contracts/test/invariant/Integration.invariant.t.sol`) and halmos proofs that activation and the funded refund are never both possible (`contracts/test/halmos/MilestoneEscrowWindows.halmos.t.sol`). Not deployed: the Sepolia contracts above still have the issue. The original direction, for reference:
+**Status: đã sửa ở v2, chờ deploy.** All three points below are implemented on `feat/v2-contracts-20261218` (commit `eb8325d4`): the activation window is fixed at 7 days (`activationDeadline = fundingDeadline + 7 days`; activation only at `t <= activationDeadline`, funded refund (`ActivationDeadlineMissed`) only at `t > activationDeadline`), the constructor reverts `UnsupportedCoordinatorTerms`, and `contribute`/`activateProject` require enrollment (fail-closed). Tests on that branch: `RegressionH1M1.t.sol`, fuzz/invariant suites, the integration invariant suite on the real Registry/Coordinator/Staking (`contracts/test/invariant/Integration.invariant.t.sol`) and halmos proofs that activation and the funded refund are never both possible (`contracts/test/halmos/MilestoneEscrowWindows.halmos.t.sol`). **Condition (added 2026-12-23):** the terms check and the enrollment check apply only to escrows created when the reviewer address already has code. An escrow created before the Coordinator is deployed skips both for good (§11, F1); its funds are still released by the numeric bound in `docs/V2_SPEC.vi.md` §2.4.1. Not deployed: the Sepolia contracts above still have the issue. The original direction, for reference:
 
 Ship together with the M1 fix (§1) in **one** v2 redeploy:
 
@@ -226,7 +227,67 @@ Ship together with the M1 fix (§1) in **one** v2 redeploy:
 
 **Status:** OPEN (affects the future v2 deploy only; nothing is deployed). Measured on V2-B1 bytecode, see `docs/V2_SPEC.vi.md` §5.8.1.
 
+**Re-measured 2026-12-23 on commit `87f1122c`** (block 12392059, PublicNode and Tenderly identical): `ProjectRegistry` 24,885,762 (+634,302), `ReviewCoordinator` 37,787,997 (unchanged), `CredentialNFT` 11,968,755 (unchanged), `createProject` 15,115,824 (+148,686; gas limit at × 1.3 is 19,650,572). `eth_estimateGas` and `eth_call` with the intended limit succeeded on both RPCs for all four. These replace the numbers in the first bullet; the conclusions are the same. Block gas limit at that block: 199,804,689.
+
 - `eth_estimateGas` on Sepolia: deploy `ProjectRegistry` 24,251,460 gas, deploy `ReviewCoordinator` 37,787,997 gas. Both exceed 2^24 = 16,777,216 in gas used, not only in gas limit. `createProject` (1 milestone) uses 14,967,138 gas, below 2^24, but its gas limit at estimate × 1.3 (19,457,280) is above it.
 - A per-transaction cap of 2^24 (as proposed for Ethereum mainnet) would make the v2 deploy impossible as built. Read-only check on 2026-12-22 (block 12390834, PublicNode and Tenderly): block gas limit 200,000,000; 377 (PublicNode) and 378 (Tenderly) successful transactions above 2^24 gas used in the last 301 blocks, largest 53,837,703. Sepolia does **not** enforce the cap today.
 - **Owner decision (2026-12-22, preflight check changed 2026-12-23):** no plan B work now. The V2-C preflight must simulate the exact deploy transaction with its intended gas limit through both RPCs and stop if any simulation fails; the number of recent transactions above 2^24 is secondary information only. Use `eth_estimateGas` as well as `eth_call`, because `eth_call` ignores the cap even on mainnet, where it applies (`docs/evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt`). On 2026-12-23 both deploys passed this check on both RPCs. Gas limit = estimate × 1.3; `min(estimate × 1.3, 2^24)` only if a cap applies.
 - **Plan B** if the cap arrives: split `ReviewerStaking` out of the `ReviewCoordinator` constructor and bring every contract to at most about 10,000 bytes of runtime, specified (not implemented) in `docs/V2_SPEC.vi.md` §5.8. No upgradeable proxy.
+
+## 11. Independent review 2026-12-23: findings F1–F8
+
+An independent AI review of the v2 contracts (base `384aa7fa`) reported eight findings. It is not an audit. No way to take another user's funds was found. The Owner then approved five constants, implemented in commit `87f1122c` on `feat/v2-contracts-20261218`: `MAX_FUNDING_DURATION` 90 days, `MAX_PROJECT_DURATION` 730 days (last milestone), `MAX_REVIEW_PERIOD` 30 days, `MAX_RETRY_PERIOD` 30 days, `MILESTONE_BUFFER` 1 day. **v2 is not deployed.**
+
+> **F3 and F4 still exist in the v1 contracts running on Sepolia.** Those contracts cannot be changed. Anyone can still create a v1 project with unbounded deadlines, and funds contributed to it can be stuck indefinitely.
+
+| ID | Severity | v1 on Sepolia | v2 (`87f1122c`) |
+|---|---|---|---|
+| F1 | Low | Not reachable any more: the Coordinator already has code | Consequence reduced, gap still open |
+| F2 | Low | Present (it is the M1 gap, §1) | Đã sửa ở v2, chờ deploy; residual below |
+| F3 | Medium | **Present** | Đã sửa ở v2, chờ deploy |
+| F4 | Low | **Present** | Đã sửa ở v2, chờ deploy |
+| F5 | Info | Same behaviour in `activateProject` | Specification corrected, code unchanged |
+| F6 | Info | Present in a weaker form (no minimum gap after the funding deadline, G2-L1) | Đã sửa ở v2, chờ deploy |
+| F7 | Low (tests only) | Not a contract defect | Tests added |
+| F8 | Info | UI/indexer rule, not a contract defect | Requirement for the v2 frontend (V2-B3) |
+
+### F3 (Medium): deadlines had no upper limit
+
+- **v1:** `fundingDeadline` and `submissionDeadline` only need to be in the future and increasing. With a very distant funding deadline, a partly funded project can be neither activated nor refunded. With a very distant milestone deadline, a creator who never submits cannot be timed out. The creator gains nothing, and the terms are visible before contributing, but a mistake (for example milliseconds instead of seconds) has the same effect.
+- **v1 exposure today:** none of the six escrows in the §9 table is exposed. Three are in a final state (`Completed` or `Refundable`) and three are past their funding deadline with nothing contributed. This follows from the 2026-12-17 check and was not re-read. New v1 projects are not covered by that check.
+- **v2:** the constructor reverts `FundingDurationTooLong` above 90 days and `ProjectDurationTooLong` when the last deadline is above 730 days.
+
+### F4 (Low): review and retry periods had no upper limit for non-Coordinator reviewers
+
+- **v1:** when the reviewer is not the Coordinator (for example a plain wallet), a period of 2^62 seconds locks funds once evidence is submitted. A period near the `uint64` maximum wraps around, so approvals always fail. With the Coordinator, only 48 h / 48 h can enrol; other terms are the G2-H1 case (§9).
+- **v2:** the constructor reverts `ReviewPeriodTooLong` / `RetryPeriodTooLong` above 30 days, for every reviewer type. Plain-wallet reviewers stay allowed by Owner decision.
+
+### F1 (Low): projects created before the Coordinator is deployed skip its checks
+
+- The Coordinator's address can be computed before it is deployed. A project created with that address between the Registry deploy and the Coordinator deploy gets `enrollmentRegistry = 0` permanently. It shows the right `reviewer()` but is never checked for enrollment or matching periods.
+- **v2 reduces the consequence, it does not close the gap.** The caps guarantee an exit for the money. The deploy procedure reads `projectCount()` right after the Coordinator deploy through both RPCs and stops if it is not 0 (`docs/V2_SPEC.vi.md` §5.1). The v2 UI must label such projects (§4.5 there; not implemented yet).
+
+### F2 (Low): no spare time in the milestone spacing rule
+
+- The old `+ 1` second left 0 seconds on the latest path, so one late block expired the next milestone.
+- **v2:** the buffer is 1 day, which leaves 1 day minus 1 second. **Residual:** the lateness of all timeout and finalize calls adds up. Above that total the next milestone still expires, and anyone can move the project to `Refundable`. Both calls are permissionless, so the creator can make them without waiting for anyone.
+
+### F7 (Low, tests): two Coordinator checks had no test
+
+`ReviewCoordinator.registerProject` rejects projects that are no longer in `Funding`, and projects with unsupported periods. Removing either check left every test green. Two tests now catch this (`test_F7_RefundableProjectCannotEnroll`, `test_F7_CoordinatorRefusesTermsOfProjectCreatedBeforeIt`). Two more tests cover the other surviving mutations of that review (`test_N11_…`, `test_N14_…`). The contract code was already correct.
+
+### Info findings
+
+- **F5, no code change:** if a Coordinator returns malformed data to `isEnrolledEscrow`, the escrow reverts with empty data instead of `EnrollmentRequired()`. It still refuses and moves no funds, and the real Coordinator never returns such data, so the specification was corrected instead of the code (`docs/V2_SPEC.vi.md` §0.2, R-3).
+- **F6, resolved by the buffer:** the first milestone could be left with 1 second after a last-second activation. The first deadline is now at least 1 day after `activationDeadline`.
+- **F8, V2-B3 requirement:** a fake Coordinator can pass the constructor's link check, so `enrollmentRegistry != 0` does not prove that a project uses the real one. The UI and indexer must compare both `reviewer` and `enrollmentRegistry` with the manifest.
+
+### When funds can leave a v2 escrow
+
+For an escrow created at `T0` and looked at in any state at time `t`: if from then on someone sends each permissionless call in the first second it is allowed, the escrow reaches `Refundable` or `Completed` no later than
+
+```
+max(t, T0 + 730 days) + 2 * 30 days + 30 days + 2 seconds
+```
+
+With 48 h / 48 h and no late calls this is `T0 + 736 days + 2 seconds`. Nothing runs by itself: someone must send the calls, and each contributor still claims their own refund. Evidence and limits: [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
