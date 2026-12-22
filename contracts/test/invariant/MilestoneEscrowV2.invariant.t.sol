@@ -229,6 +229,7 @@ contract MilestoneEscrowV2InvariantTest is TestBase {
         string[] artifacts;
     }
 
+    uint256 internal constant BORN = 1_000_000; // T0 of both escrows
     address internal constant CREATOR = address(0xC0FFEE);
     address internal constant REVIEWER = address(0xBEEF);
 
@@ -237,12 +238,12 @@ contract MilestoneEscrowV2InvariantTest is TestBase {
     address[] internal invariantTargets;
 
     function setUp() public {
-        vm.warp(1_000_000);
+        vm.warp(BORN);
         token = new MockUSDC(10_000e6);
         ProjectRegistry registry = new ProjectRegistry(token);
         ReviewCoordinator coordinator = new ReviewCoordinator(registry);
 
-        // E0: legacy EOA reviewer, 3 milestones, R 2d / Y 3d (minimum spacing 7d + 1s).
+        // E0: legacy EOA reviewer, 3 milestones, R 2d / Y 3d (minimum spacing 2R + Y + 1d = 8d).
         uint256 fd0 = block.timestamp + 5 days;
         MilestoneEscrow.MilestoneInput[] memory m0 = new MilestoneEscrow.MilestoneInput[](3);
         m0[0] = MilestoneEscrow.MilestoneInput(300e6, uint64(fd0 + 7 days + 1 days), keccak256("one"));
@@ -329,15 +330,22 @@ contract MilestoneEscrowV2InvariantTest is TestBase {
     }
 
     /// I1: after ad, an escrow still in Funding can always be moved to Refundable by anyone.
+    /// With a number: whatever the state, the exit opens by max(t, T0 + 90 days) + 1 while underfunded and by
+    /// max(t, T0 + 97 days) + 1 when fully funded (MAX_FUNDING_DURATION, plus ACTIVATION_WINDOW).
     /// Liveness on the other side: a funded (and, for E1, enrolled) escrow can be activated up to ad.
     function invariant_I1_FundingAlwaysHasAnExit() public {
         for (uint256 i; i < 2; ++i) {
             MilestoneEscrow e = handler.escrowAt(i);
             if (!_inFunding(e)) continue;
             bool refunds = _succeeds(address(e), abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()));
-            if (block.timestamp > handler.ghostActivationDeadline(i)) assertTrue(refunds);
+            uint256 t = block.timestamp;
+            if (t > handler.ghostActivationDeadline(i)) assertTrue(refunds);
             bool funded = handler.ghostIn(i) == handler.ghostGoal(i);
-            if (funded && block.timestamp <= handler.ghostActivationDeadline(i)) {
+            uint256 latest = BORN + 90 days + (funded ? 7 days : 0);
+            vm.warp((t > latest ? t : latest) + 1);
+            assertTrue(_succeeds(address(e), abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ())));
+            vm.warp(t);
+            if (funded && t <= handler.ghostActivationDeadline(i)) {
                 assertTrue(_succeeds(address(e), abi.encodeCall(MilestoneEscrow.activateProject, ())));
             }
         }

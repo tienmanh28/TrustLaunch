@@ -283,12 +283,26 @@ contract RegressionH1Test is TestBase {
         registry.createProject(input);
     }
 
-    function test_Boundary_FirstDeadlineOneSecondAfterActivationDeadlineAccepted() public {
+    /// One second after activationDeadline used to be enough; since V2-B1.7 the minimum is one full day
+    /// (MILESTONE_BUFFER). One second after it, and one second below the new minimum, are both rejected.
+    function test_Boundary_FirstDeadlineOneDayAfterActivationDeadlineAccepted() public {
         ProjectRegistry.ProjectInput memory input = _input("d0-after-ad", 48 hours, 48 hours);
-        input.milestones[0].submissionDeadline = input.fundingDeadline + WINDOW + 1;
+        uint64 minimum = input.fundingDeadline + WINDOW + 1 days;
+        uint64[2] memory tooEarly = [input.fundingDeadline + WINDOW + 1, minimum - 1];
+        for (uint256 i; i < 2; ++i) {
+            input.milestones[0].submissionDeadline = tooEarly[i];
+            vm.prank(CREATOR);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    MilestoneEscrow.DeadlineSpacingTooShort.selector, uint256(0), uint256(minimum), uint256(tooEarly[i])
+                )
+            );
+            registry.createProject(input);
+        }
+        input.milestones[0].submissionDeadline = minimum;
         vm.prank(CREATOR);
         (, address a) = registry.createProject(input);
-        assertEq(MilestoneEscrow(a).getMilestone(0).submissionDeadline, input.fundingDeadline + WINDOW + 1);
+        assertEq(MilestoneEscrow(a).getMilestone(0).submissionDeadline, minimum);
     }
 
     // ---------------------------------------------------------------- overflow of fundingDeadline + window
@@ -303,8 +317,20 @@ contract RegressionH1Test is TestBase {
         } catch (bytes memory reason) {
             assertRevertReason(reason, abi.encodeWithSelector(MilestoneEscrow.InvalidFundingConfiguration.selector));
         }
-        // Exactly representable: the window check passes and milestone 0 (<= uint64 max == ad) fails.
+        // Exactly representable: the window check passes and, since V2-B1.7, the 90-day funding cap refuses it.
         uint64 fdMax = type(uint64).max - WINDOW;
+        try new MilestoneEscrow(IERC20(address(token)), CREATOR, STRANGER, 100e6, fdMax, 1, 1, m) {
+            assertTrue(false);
+        } catch (bytes memory reason) {
+            assertRevertReason(
+                reason,
+                abi.encodeWithSelector(
+                    MilestoneEscrow.FundingDurationTooLong.selector, block.timestamp + 90 days, uint256(fdMax)
+                )
+            );
+        }
+        // Same value close enough to be under the cap: milestone 0 (<= uint64 max == ad) fails.
+        vm.warp(uint256(fdMax) - 1 days);
         try new MilestoneEscrow(IERC20(address(token)), CREATOR, STRANGER, 100e6, fdMax, 1, 1, m) {
             assertTrue(false);
         } catch (bytes memory reason) {
@@ -448,18 +474,22 @@ contract RegressionM1Test is TestBase {
         uint64 d1 = d0 + 1 hours;
         vm.expectRevert(
             abi.encodeWithSelector(
-                MilestoneEscrow.DeadlineSpacingTooShort.selector, uint256(1), uint256(d0) + 2 * R + Y + 1, uint256(d1)
+                MilestoneEscrow.DeadlineSpacingTooShort.selector,
+                uint256(1),
+                uint256(d0) + 2 * R + Y + 1 days,
+                uint256(d1)
             )
         );
         new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, R, Y, _two(d0, d1));
     }
 
-    /// Exact boundary with the Coordinator's 48h/48h terms: 144h + 1s accepted, 144h rejected.
+    /// Exact boundary with the Coordinator's 48h/48h terms: 7 days (144h + 1 day buffer) accepted, one second
+    /// less rejected.
     function test_Boundary_M1_ExactMinimumAcceptedAndOneBelowRejected() public {
         MockUSDC token = new MockUSDC(GOAL);
         uint64 fd = uint64(block.timestamp + 1 days);
         uint64 d0 = uint64(block.timestamp + 10 days);
-        uint64 minimum = d0 + 144 hours + 1;
+        uint64 minimum = d0 + 7 days;
         MilestoneEscrow ok =
             new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, R, Y, _two(d0, minimum));
         assertEq(ok.getMilestone(1).submissionDeadline, minimum);

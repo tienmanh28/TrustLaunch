@@ -20,6 +20,14 @@ contract MilestoneEscrow is ReentrancyGuard {
     uint256 public constant MAX_EVIDENCE_URI_LENGTH = 256;
     /// @notice A fully funded escrow must be activated within this window after fundingDeadline.
     uint64 public constant ACTIVATION_WINDOW = 7 days;
+    /// @notice Upper bounds checked at creation, for every kind of reviewer: they bound how long money can stay inside.
+    uint64 public constant MAX_FUNDING_DURATION = 90 days;
+    /// @notice The last milestone deadline may be at most this far from creation.
+    uint64 public constant MAX_PROJECT_DURATION = 730 days;
+    uint64 public constant MAX_REVIEW_PERIOD = 30 days;
+    uint64 public constant MAX_RETRY_PERIOD = 30 days;
+    /// @notice Slack for late transactions before each milestone deadline.
+    uint64 public constant MILESTONE_BUFFER = 1 days;
 
     enum ProjectState {
         Funding,
@@ -102,6 +110,10 @@ contract MilestoneEscrow is ReentrancyGuard {
     error InvalidFundingConfiguration();
     error InvalidMilestoneConfiguration(uint256 milestoneId);
     error DeadlineSpacingTooShort(uint256 index, uint256 required, uint256 actual);
+    error FundingDurationTooLong(uint256 latest, uint256 actual);
+    error ProjectDurationTooLong(uint256 latest, uint256 actual);
+    error ReviewPeriodTooLong(uint256 maximum, uint256 actual);
+    error RetryPeriodTooLong(uint256 maximum, uint256 actual);
     error InvalidMilestoneId(uint256 milestoneId);
     error InvalidProjectState(ProjectState expected, ProjectState actual);
     error InvalidMilestoneState(uint256 milestoneId, MilestoneState actual);
@@ -152,6 +164,11 @@ contract MilestoneEscrow is ReentrancyGuard {
                 || fundingDeadline_ > type(uint64).max - ACTIVATION_WINDOW || reviewPeriod_ == 0 || retryPeriod_ == 0
         ) revert InvalidFundingConfiguration();
         if (milestoneInputs.length == 0) revert InvalidFundingConfiguration();
+        if (fundingDeadline_ > block.timestamp + MAX_FUNDING_DURATION) {
+            revert FundingDurationTooLong(block.timestamp + MAX_FUNDING_DURATION, fundingDeadline_);
+        }
+        if (reviewPeriod_ > MAX_REVIEW_PERIOD) revert ReviewPeriodTooLong(MAX_REVIEW_PERIOD, reviewPeriod_);
+        if (retryPeriod_ > MAX_RETRY_PERIOD) revert RetryPeriodTooLong(MAX_RETRY_PERIOD, retryPeriod_);
 
         fundingToken = fundingToken_;
         creator = creator_;
@@ -191,13 +208,12 @@ contract MilestoneEscrow is ReentrancyGuard {
                 input.allocation == 0 || input.criteriaHash == bytes32(0)
                     || input.submissionDeadline <= previousDeadline
             ) revert InvalidMilestoneConfiguration(i);
-            if (i != 0) {
-                // Latest legitimate finalization of the previous milestone: submit at its deadline,
-                // reviewer timeout one second after review, full retry, full second review.
-                uint256 required = uint256(previousDeadline) + 2 * uint256(reviewPeriod_) + retryPeriod_ + 1;
-                if (input.submissionDeadline < required) {
-                    revert DeadlineSpacingTooShort(i, required, input.submissionDeadline);
-                }
+            // Milestone 0 starts at activation. Later ones start at the latest finalization of the previous
+            // milestone: submit at its deadline, reviewer timeout, full retry, full second review.
+            uint256 required = uint256(previousDeadline) + MILESTONE_BUFFER;
+            if (i != 0) required += 2 * uint256(reviewPeriod_) + retryPeriod_;
+            if (input.submissionDeadline < required) {
+                revert DeadlineSpacingTooShort(i, required, input.submissionDeadline);
             }
 
             totalAllocation += input.allocation;
@@ -215,6 +231,10 @@ contract MilestoneEscrow is ReentrancyGuard {
                     state: MilestoneState.Pending
                 })
             );
+        }
+        // previousDeadline is now the last milestone deadline.
+        if (previousDeadline > block.timestamp + MAX_PROJECT_DURATION) {
+            revert ProjectDurationTooLong(block.timestamp + MAX_PROJECT_DURATION, previousDeadline);
         }
         if (totalAllocation != fundingGoal_) revert InvalidFundingConfiguration();
     }

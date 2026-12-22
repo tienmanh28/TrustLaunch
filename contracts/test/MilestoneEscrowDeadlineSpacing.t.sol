@@ -11,24 +11,24 @@ import {IERC20} from "../src/interfaces/IERC20.sol";
 /// constant; a reviewer timeout is measured against reviewDeadline). Line numbers refer to src/MilestoneEscrow.sol.
 ///
 /// Latest legitimate finalization F of milestone N with submission deadline D[N] (reviewer-timeout path):
-///   submit at D[N]                         : allowed while timestamp <= submissionDeadline      (line 273)
-///   reviewDeadline1 = D[N] + R             : set on submission                                   (line 282)
-///   earliest timeout at D[N] + R + 1       : timeout reverts while timestamp <= reviewDeadline   (lines 324-325)
-///   retryDeadline = D[N] + R + 1 + Y       : set on rejection                                    (line 398)
-///   resubmit at retryDeadline              : allowed while timestamp <= retryDeadline            (line 275)
-///   reviewDeadline2 = D[N] + 2R + Y + 1    : approve allowed while timestamp <= reviewDeadline   (lines 282, 296)
-///   finalize in the same second            : finalizeMilestone has no deadline; next -> InProgress (lines 339-353)
+///   submit at D[N]                         : allowed while timestamp <= submissionDeadline      (line 306)
+///   reviewDeadline1 = D[N] + R             : set on submission                                   (line 315)
+///   earliest timeout at D[N] + R + 1       : timeout reverts while timestamp <= reviewDeadline   (line 357)
+///   retryDeadline = D[N] + R + 1 + Y       : set on rejection                                    (line 431)
+///   resubmit at retryDeadline              : allowed while timestamp <= retryDeadline            (line 308)
+///   reviewDeadline2 = D[N] + 2R + Y + 1    : approve allowed while timestamp <= reviewDeadline   (lines 315, 329)
+///   finalize in the same second            : finalizeMilestone has no deadline; next -> InProgress
 ///   => F = D[N] + 2R + Y + 1. (Explicit-reject path gives D[N] + 2R + Y, one second less.)
-/// Milestone N+1 is still submittable iff F <= D[N+1] (line 273) and cannot be timed out while
-/// timestamp <= D[N+1] (line 317). Rule enforced in the constructor (lines 181-188):
-///   D[N+1] >= D[N] + 2R + Y + 1            (equality allowed)
-/// This is one second stricter than D[N] + R + Y + R because of the timeout path's strict inequality.
+/// Milestone N+1 is still submittable iff F <= D[N+1] (line 306) and cannot be timed out while
+/// timestamp <= D[N+1] (line 350). Rule enforced in the constructor (lines 211-217):
+///   D[N+1] >= D[N] + 2R + Y + 1 day        (equality allowed)
+/// so 1 day - 1 second is left for late timeout and finalize transactions (review finding F2).
 contract MilestoneEscrowDeadlineSpacingTest is TestBase {
     uint256 internal constant UNIT = 1e6;
     uint256 internal constant GOAL = 1_000 * UNIT;
     uint64 internal constant REVIEW_PERIOD = 3 days;
     uint64 internal constant RETRY_PERIOD = 5 days;
-    uint64 internal constant MIN_GAP = 2 * REVIEW_PERIOD + RETRY_PERIOD + 1;
+    uint64 internal constant MIN_GAP = 2 * REVIEW_PERIOD + RETRY_PERIOD + 1 days;
 
     address internal constant CREATOR = address(0xC0FFEE);
     address internal constant REVIEWER = address(0xBEEF);
@@ -80,7 +80,8 @@ contract MilestoneEscrowDeadlineSpacingTest is TestBase {
         escrow.approveMilestone(0);
         escrow.finalizeMilestone(0);
 
-        assertEq(block.timestamp, secondDeadline);
+        // The whole buffer except the one second taken by the timeout's strict inequality is left.
+        assertEq(secondDeadline - block.timestamp, 1 days - 1);
         assertEq(escrow.currentMilestoneId(), 1);
         vm.prank(STRANGER);
         vm.expectRevert(MilestoneEscrow.DeadlineNotReached.selector);

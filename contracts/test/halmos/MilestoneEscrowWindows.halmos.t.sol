@@ -19,11 +19,19 @@ interface HalmosVm {
 /// dynamic test linking turns `new` into the deployCode cheatcode, which halmos does not support, so build
 /// into a separate, gitignored directory:
 ///   FOUNDRY_DYNAMIC_TEST_LINKING=false FOUNDRY_OUT=cache/halmos-out FOUNDRY_CACHE_PATH=cache/halmos-cache \
-///   halmos --contract MilestoneEscrowWindowsHalmos --forge-build-out cache/halmos-out --loop 4
+///   halmos --contract MilestoneEscrowWindowsHalmos --forge-build-out cache/halmos-out --loop 4 --solver z3
+/// Use z3, not the default yices: Yices 2.6.4 sometimes answers sat with a model that violates the query itself,
+/// which shows up as a random counterexample whose values satisfy every asserted property.
 contract MilestoneEscrowWindowsHalmos {
     HalmosVm internal constant vm = HalmosVm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
+    // Independent copies of the MilestoneEscrow constants.
     uint64 internal constant ACTIVATION_WINDOW = 7 days;
+    uint256 internal constant MAX_FUNDING_DURATION = 90 days;
+    uint256 internal constant MAX_PROJECT_DURATION = 730 days;
+    uint256 internal constant MAX_REVIEW_PERIOD = 30 days;
+    uint256 internal constant MAX_RETRY_PERIOD = 30 days;
+    uint64 internal constant MILESTONE_BUFFER = 1 days;
     uint256 internal constant GOAL = 30e6;
 
     address internal constant CREATOR = address(0xC1);
@@ -89,8 +97,10 @@ contract MilestoneEscrowWindowsHalmos {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // (b) Every deadline set the constructor accepts satisfies D0 > activationDeadline and
-    //     D[i] >= D[i-1] + 2R + Y + 1, for symbolic fd, R, Y and deadlines (EOA reviewer: any R, Y).
+    // (b) Every deadline set the constructor accepts satisfies
+    //     D0 >= activationDeadline + 1 day, D[i] >= D[i-1] + 2R + Y + 1 day, fd <= now + 90 days,
+    //     last D <= now + 730 days, R <= 30 days and Y <= 30 days, for symbolic fd, R, Y and deadlines
+    //     (EOA reviewer: any R, Y).
     // ---------------------------------------------------------------------------------------------
 
     function check_b_constructorEnforcesSpacing_threeMilestones(
@@ -117,14 +127,15 @@ contract MilestoneEscrowWindowsHalmos {
         }
         uint256 ad = e.activationDeadline();
         assert(ad == uint256(fd) + ACTIVATION_WINDOW);
-        uint256 step = 2 * uint256(review) + uint256(retry) + 1;
+        uint256 step = 2 * uint256(review) + uint256(retry) + MILESTONE_BUFFER;
         uint256 s0 = e.getMilestone(0).submissionDeadline;
         uint256 s1 = e.getMilestone(1).submissionDeadline;
         uint256 s2 = e.getMilestone(2).submissionDeadline;
         assert(s0 == d0 && s1 == d1 && s2 == d2);
-        assert(s0 > ad);
+        assert(s0 >= ad + MILESTONE_BUFFER);
         assert(s1 >= s0 + step);
         assert(s2 >= s1 + step);
+        _assertCaps(fd, review, retry, s2);
     }
 
     function check_b_constructorEnforcesSpacing_twoMilestones(
@@ -151,8 +162,9 @@ contract MilestoneEscrowWindowsHalmos {
         uint256 s0 = e.getMilestone(0).submissionDeadline;
         uint256 s1 = e.getMilestone(1).submissionDeadline;
         assert(ad == uint256(fd) + ACTIVATION_WINDOW);
-        assert(s0 > ad);
-        assert(s1 >= s0 + 2 * uint256(review) + uint256(retry) + 1);
+        assert(s0 >= ad + MILESTONE_BUFFER);
+        assert(s1 >= s0 + 2 * uint256(review) + uint256(retry) + MILESTONE_BUFFER);
+        _assertCaps(fd, review, retry, s1);
     }
 
     /// @dev Same property through the REAL Registry + Coordinator binding (R = Y = 48h forced by
@@ -174,15 +186,23 @@ contract MilestoneEscrowWindowsHalmos {
         uint256 s0 = e.getMilestone(0).submissionDeadline;
         uint256 s1 = e.getMilestone(1).submissionDeadline;
         assert(ad == uint256(fd) + ACTIVATION_WINDOW);
-        assert(s0 > ad);
-        assert(s1 >= s0 + 2 * uint256(48 hours) + uint256(48 hours) + 1);
+        assert(s0 >= ad + MILESTONE_BUFFER);
+        assert(s1 >= s0 + 7 days); // 2R + Y + 1 day with R = Y = 48h
+        _assertCaps(fd, 48 hours, 48 hours, s1);
     }
 
     // ------------------------------------------ helpers ------------------------------------------
 
+    function _assertCaps(uint256 fd, uint256 review, uint256 retry, uint256 last) internal view {
+        assert(fd <= block.timestamp + MAX_FUNDING_DURATION);
+        assert(last <= block.timestamp + MAX_PROJECT_DURATION);
+        assert(review <= MAX_REVIEW_PERIOD);
+        assert(retry <= MAX_RETRY_PERIOD);
+    }
+
     function _createEnrollFund(string memory slug) internal returns (MilestoneEscrow e) {
         MilestoneEscrow.MilestoneInput[] memory inputs = new MilestoneEscrow.MilestoneInput[](1);
-        inputs[0] = MilestoneEscrow.MilestoneInput(GOAL, realFd + ACTIVATION_WINDOW + 1, keccak256("c0"));
+        inputs[0] = MilestoneEscrow.MilestoneInput(GOAL, realFd + ACTIVATION_WINDOW + MILESTONE_BUFFER, keccak256("c0"));
         ProjectRegistry.ProjectInput memory input = ProjectRegistry.ProjectInput(
             slug, keccak256("meta"), "ipfs://meta", address(coordinator), GOAL, realFd, 48 hours, 48 hours, inputs
         );

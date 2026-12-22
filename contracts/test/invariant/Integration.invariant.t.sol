@@ -66,6 +66,7 @@ contract IntegrationHandler {
         uint256 n;
         uint256[3] alloc;
         uint64[3] dl;
+        uint256 born; // T0: block.timestamp at creation, the origin of the numeric exit bounds
     }
 
     struct MilestoneView {
@@ -156,7 +157,7 @@ contract IntegrationHandler {
         contributors = contributors_;
         reviewers = reviewers_;
         stranger = stranger_;
-        bytes32[39] memory keys = [
+        bytes32[43] memory keys = [
             bytes32("create"),
             "badTermsRejected",
             "badD0Rejected",
@@ -195,7 +196,11 @@ contract IntegrationHandler {
             "multiFunderRefund",
             "partialRefund",
             "msReleased",
-            "coldCompleted"
+            "coldCompleted",
+            "fundingCapRejected",
+            "projectCapRejected",
+            "atCapCreated",
+            "overCapAccepted"
         ];
         for (uint256 k; k < keys.length; ++k) {
             okKeys.push(keys[k]);
@@ -215,6 +220,7 @@ contract IntegrationHandler {
         if (warmProjects != 0) seed = _mix(seed);
         Proj memory p;
         p.creator = creators[seed % creators.length];
+        p.born = block.timestamp;
         p.n = 1 + ((seed >> 8) % MAX_MILESTONES);
         p.fd = uint64(block.timestamp + 1 hours + ((seed >> 16) % 14 days));
         p.ad = p.fd + 7 days;
@@ -223,8 +229,8 @@ contract IntegrationHandler {
         for (uint256 i; i < p.n; ++i) {
             p.alloc[i] = (1 + ((seed >> (32 + 8 * i)) % 60)) * 1e6;
             uint64 gap = uint64((seed >> (64 + 16 * i)) % 4 days);
-            // Milestone 0 strictly after activationDeadline; later ones at least 2R + Y + 1 apart.
-            p.dl[i] = i == 0 ? previous + 1 + gap : previous + 2 * R + Y + 1 + gap;
+            // Milestone 0 at least 1 day after activationDeadline; later ones at least 2R + Y + 1 day apart.
+            p.dl[i] = i == 0 ? previous + 1 days + gap : previous + 2 * R + Y + 1 days + gap;
             previous = p.dl[i];
             p.goal += p.alloc[i];
             inputs[i] = MilestoneEscrow.MilestoneInput(p.alloc[i], p.dl[i], keccak256(abi.encode("criteria", i)));
@@ -241,6 +247,7 @@ contract IntegrationHandler {
         }
 
         if (warmProjects != 0 && (seed >> 124) % 3 == 0 && _badSchedule(p, inputs, string(slug), seed >> 128)) return;
+        if (warmProjects != 0 && (seed >> 200) % 6 == 0 && _overCap(p, inputs, string(slug), seed >> 208)) return;
 
         vm.prank(p.creator);
         (bool success, bytes memory ret) = address(registry)
@@ -265,8 +272,9 @@ contract IntegrationHandler {
         uint256 k = r % p.n;
         uint64 short = (r >> 8) % 2 == 0 ? 0 : uint64((r >> 16) % 6 days);
         uint64 valid = p.dl[k];
-        // Milestone 0 inside the activation window, or a later one less than 2R + Y + 1 after its predecessor.
-        p.dl[k] = k == 0 ? p.ad - short : p.dl[k - 1] + 2 * R + Y - (short % (2 * R + Y));
+        // Milestone 0 less than 1 day after activationDeadline, or a later one less than 2R + Y + 1 day after its
+        // predecessor.
+        p.dl[k] = (k == 0 ? p.ad : p.dl[k - 1] + 2 * R + Y) + 1 days - 1 - short;
         inputs[k].submissionDeadline = p.dl[k];
         vm.prank(p.creator);
         (bool success, bytes memory ret) =
@@ -283,6 +291,59 @@ contract IntegrationHandler {
         projs.push(p);
         _count("badScheduleAccepted");
         return true;
+    }
+
+    /// @dev Tries terms above one duration cap (funding, or last deadline when there is one milestone), often by one
+    /// second only; everything else stays valid. An escrow that gets through is kept, so that the numeric bounds of
+    /// I1 and NoStuck judge it. After a refusal, one attempt in four creates the project exactly at the cap.
+    function _overCap(Proj memory p, MilestoneEscrow.MilestoneInput[] memory inputs, string memory slug, uint256 r)
+        internal
+        returns (bool)
+    {
+        bool project = p.n == 1 && (r >> 3) % 4 != 0;
+        uint64 over = (r >> 1) % 2 == 0 ? 1 : uint64(1 + (r >> 8) % 300 days);
+        Proj memory valid = abi.decode(abi.encode(p), (Proj));
+        uint64 shift = project ? uint64(block.timestamp + 730 days) - p.dl[0] : uint64(block.timestamp + 90 days) - p.fd;
+        _shift(p, inputs, project, shift + over);
+        if (_tryCreate(p, inputs, slug)) {
+            _count("overCapAccepted");
+            return true;
+        }
+        _count(project ? bytes32("projectCapRejected") : bytes32("fundingCapRejected"));
+        (p.fd, p.ad, p.dl) = (valid.fd, valid.ad, valid.dl);
+        bool atCap = (r >> 2) % 4 == 0;
+        _shift(p, inputs, project, atCap ? shift : 0);
+        if (!atCap) return false;
+        if (!_tryCreate(p, inputs, slug)) revert NoEffect();
+        _count("atCapCreated");
+        return true;
+    }
+
+    /// @dev Moves the whole schedule, or only the milestone deadline, later by `by` seconds.
+    function _shift(Proj memory p, MilestoneEscrow.MilestoneInput[] memory inputs, bool onlyDeadline, uint64 by)
+        internal
+        pure
+    {
+        if (!onlyDeadline) (p.fd, p.ad) = (p.fd + by, p.ad + by);
+        for (uint256 i; i < p.n; ++i) {
+            p.dl[i] += by;
+            inputs[i].submissionDeadline = p.dl[i];
+        }
+    }
+
+    function _tryCreate(Proj memory p, MilestoneEscrow.MilestoneInput[] memory inputs, string memory slug)
+        internal
+        returns (bool success)
+    {
+        bytes memory ret;
+        vm.prank(p.creator);
+        (success, ret) =
+            address(registry).call(abi.encodeCall(ProjectRegistry.createProject, (_input(slug, p, inputs, R, Y))));
+        if (!success) return false;
+        address escrow;
+        (p.id, escrow) = abi.decode(ret, (bytes32, address));
+        p.e = MilestoneEscrow(escrow);
+        projs.push(p);
     }
 
     function enroll(uint256 pSeed) external {
@@ -1038,6 +1099,13 @@ contract IntegrationInvariantTest is TestBase {
     uint256 internal constant ACTOR_BALANCE = 100_000e6;
     uint64 internal constant R = 48 hours;
     uint64 internal constant Y = 48 hours;
+    // Independent copies of the MilestoneEscrow and ReviewerStaking constants behind the numeric exit bounds.
+    uint256 internal constant FUNDING_CAP = 90 days;
+    uint256 internal constant WINDOW = 7 days;
+    uint256 internal constant PROJECT_CAP = 730 days;
+    uint256 internal constant BUFFER = 1 days;
+    uint256 internal constant STAKE_DELAY = 48 hours;
+    address internal constant ANYONE = address(0xE2E2);
 
     MockUSDC internal token;
     ProjectRegistry internal registry;
@@ -1209,13 +1277,24 @@ contract IntegrationInvariantTest is TestBase {
             IntegrationHandler.Proj memory p = handler.project(i);
             if (p.e.projectState() != MilestoneEscrow.ProjectState.Funding) continue;
             bool funded = p.e.totalContributed() == p.goal;
-            if (hevm.getBlockTimestamp() <= (funded ? p.ad : p.fd)) continue;
-            uint256 snap = hevm.snapshotState();
-            hevm.prank(address(0xE1E1));
-            (bool success,) = address(p.e).call(abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()));
-            hevm.revertToStateAndDelete(snap);
-            require(success, "I1: funding escrow has no exit");
+            uint256 t = hevm.getBlockTimestamp();
+            if (t > (funded ? p.ad : p.fd)) require(_refundsAt(p.e, t), "I1: funding escrow has no exit");
+            // With a number, whatever deadlines the escrow holds: T0 + 90 days, or T0 + 97 days when fully funded.
+            uint256 latest = p.born + FUNDING_CAP + (funded ? WINDOW : 0);
+            require(_refundsAt(p.e, _max(t, latest) + 1), "I1: no exit at the numeric bound");
         }
+    }
+
+    function _refundsAt(MilestoneEscrow e, uint256 when) internal returns (bool success) {
+        uint256 snap = hevm.snapshotState();
+        hevm.warp(when);
+        hevm.prank(address(0xE1E1));
+        (success,) = address(e).call(abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()));
+        hevm.revertToStateAndDelete(snap);
+    }
+
+    function _max(uint256 a, uint256 b) internal pure returns (uint256) {
+        return a > b ? a : b;
     }
 
     // ------------------------------------------------------------------ I2
@@ -1301,18 +1380,22 @@ contract IntegrationInvariantTest is TestBase {
         for (uint256 i; i < n; ++i) {
             IntegrationHandler.Proj memory p = handler.project(i);
             MilestoneEscrow e = p.e;
-            require(e.getMilestone(0).submissionDeadline > e.activationDeadline(), "I5: D0 <= activationDeadline");
+            require(
+                e.getMilestone(0).submissionDeadline >= uint256(e.activationDeadline()) + BUFFER,
+                "I5: D0 < activationDeadline + 1 day"
+            );
             for (uint256 k = 1; k < p.n; ++k) {
                 require(
                     uint256(e.getMilestone(k).submissionDeadline)
-                        >= uint256(e.getMilestone(k - 1).submissionDeadline) + 2 * R + Y + 1,
+                        >= uint256(e.getMilestone(k - 1).submissionDeadline) + 2 * R + Y + BUFFER,
                     "I5: spacing"
                 );
             }
             if (e.projectState() != MilestoneEscrow.ProjectState.Active) continue;
             uint256 mid = e.currentMilestoneId();
             if (mid + 1 >= p.n) continue;
-            uint256 next = p.dl[mid + 1];
+            // The slowest path (second timeout and finalize not yet included) leaves 1 day - 1 second.
+            uint256 next = uint256(p.dl[mid + 1]) - (BUFFER - 1);
             MilestoneEscrow.Milestone memory m = e.getMilestone(mid);
             if (m.state == MilestoneEscrow.MilestoneState.Submitted && m.rejectionCount == 0) {
                 require(uint256(m.reviewDeadline) + 1 + Y + R <= next, "I5: first review overruns next deadline");
@@ -1424,15 +1507,71 @@ contract IntegrationInvariantTest is TestBase {
     }
 
     // ------------------------------------------------------------------ liveness
-    /// @notice No project is stuck: using only permissionless calls (plus each party's own claims) and
-    /// time, every project reaches a terminal state and every mUSDC in Escrows, Coordinator and Staking
-    /// leaves to its owner. Runs inside a snapshot, so the fuzzed state is untouched.
+    /// @notice No project is stuck, with a number. From any state at time t, using only permissionless calls (plus
+    /// each party's own claims) in the first permitted second, every project is terminal and all its mUSDC in the
+    /// Escrow and the Coordinator is out by max(t, T0 + 730 days) + 2R + Y + 2 seconds; reviewer stake follows
+    /// 48 hours later. Checked twice: creator passive from now on, and creator using every second available.
+    /// Runs inside a snapshot, so the fuzzed state is untouched.
     function invariant_NoStuckProject_AllFundsCanExit() public {
+        _drainAll(false);
+        _drainAll(true);
+    }
+
+    /// @dev All projects share one clock: always take the earliest pending action of any of them.
+    function _drainAll(bool slow) internal {
         uint256 snap = hevm.snapshotState();
         uint256 n = handler.projectCount();
+        uint256 start = hevm.getBlockTimestamp();
+        uint256 limit = start;
+        IntegrationHandler.Proj[] memory ps = new IntegrationHandler.Proj[](n);
+        Step[] memory steps = new Step[](n);
         for (uint256 i; i < n; ++i) {
-            _drainProject(handler.project(i));
+            ps[i] = handler.project(i);
+            limit = _max(limit, ps[i].born + PROJECT_CAP);
+            if (slow) {
+                hevm.prank(address(0xA1));
+                token.approve(address(ps[i].e), type(uint256).max);
+            }
+            steps[i] = _next(ps[i], slow);
         }
+        limit += 2 * R + Y + 2;
+        for (uint256 left = 32 * n; n != 0; --left) {
+            require(left != 0, "LIVE: project did not reach a terminal state");
+            uint256 i;
+            for (uint256 k = 1; k < n; ++k) {
+                if (steps[k].due < steps[i].due) i = k;
+            }
+            if (steps[i].due == type(uint256).max) break;
+            if (steps[i].due > hevm.getBlockTimestamp()) hevm.warp(steps[i].due);
+            if (steps[i].target != address(0)) {
+                _must(steps[i].from, steps[i].target, steps[i].data, steps[i].reason);
+                steps[i] = _next(ps[i], slow);
+            } else {
+                _payOutProject(ps[i]);
+                require(
+                    hevm.getBlockTimestamp() <= _max(start, ps[i].born + PROJECT_CAP) + 2 * R + Y + 2,
+                    "LIVE: project money out later than the bound"
+                );
+                steps[i].due = type(uint256).max;
+            }
+        }
+        _payOutReviewers();
+        require(hevm.getBlockTimestamp() <= limit + STAKE_DELAY, "LIVE: stake out later than the bound");
+        address[] memory cs = handler.creatorList();
+        for (uint256 k; k < cs.length; ++k) {
+            if (staking.slashCredit(cs[k]) != 0) {
+                _must(cs[k], address(staking), abi.encodeCall(ReviewerStaking.claimSlashCredit, ()), "LIVE: slash");
+            }
+        }
+        for (uint256 i; i < n; ++i) {
+            require(token.balanceOf(address(ps[i].e)) == 0, "LIVE: escrow not drained");
+        }
+        require(token.balanceOf(address(coordinator)) == 0, "LIVE: coordinator not drained");
+        require(token.balanceOf(address(staking)) == 0, "LIVE: staking not drained");
+        hevm.revertToStateAndDelete(snap);
+    }
+
+    function _payOutReviewers() internal {
         address[] memory rs = handler.reviewerList();
         for (uint256 k; k < rs.length; ++k) {
             require(staking.lockedStake(rs[k]) == 0, "LIVE: stake still locked after drain");
@@ -1458,18 +1597,6 @@ contract IntegrationInvariantTest is TestBase {
                 _must(rs[k], address(staking), abi.encodeCall(ReviewerStaking.withdraw, ()), "LIVE: withdraw");
             }
         }
-        address[] memory cs = handler.creatorList();
-        for (uint256 k; k < cs.length; ++k) {
-            if (staking.slashCredit(cs[k]) != 0) {
-                _must(cs[k], address(staking), abi.encodeCall(ReviewerStaking.claimSlashCredit, ()), "LIVE: slash");
-            }
-        }
-        for (uint256 i; i < n; ++i) {
-            require(token.balanceOf(address(handler.project(i).e)) == 0, "LIVE: escrow not drained");
-        }
-        require(token.balanceOf(address(coordinator)) == 0, "LIVE: coordinator not drained");
-        require(token.balanceOf(address(staking)) == 0, "LIVE: staking not drained");
-        hevm.revertToStateAndDelete(snap);
     }
 
     function afterInvariant() public view {
@@ -1522,7 +1649,7 @@ contract IntegrationInvariantTest is TestBase {
         _require(keys, total, "multiFunderRefund", 1);
         _require(keys, total, "partialRefund", 1);
         _require(keys, total, "coldCompleted", 1);
-        bytes32[17] memory reached = [
+        bytes32[20] memory reached = [
             bytes32("create"),
             "badTermsRejected",
             "badD0Rejected",
@@ -1539,7 +1666,10 @@ contract IntegrationInvariantTest is TestBase {
             "approve",
             "expireOrCancel",
             "finalize",
-            "claimSlash"
+            "claimSlash",
+            "fundingCapRejected",
+            "projectCapRejected",
+            "atCapCreated"
         ];
         for (uint256 q; q < reached.length; ++q) {
             _require(keys, total, reached[q], 1);
@@ -1593,60 +1723,83 @@ contract IntegrationInvariantTest is TestBase {
         success;
     }
 
-    function _drainProject(IntegrationHandler.Proj memory p) internal {
-        MilestoneEscrow e = p.e;
-        address anyone = address(0xE2E2);
-        for (uint256 step; step < 24; ++step) {
-            MilestoneEscrow.ProjectState state = e.projectState();
-            if (state == MilestoneEscrow.ProjectState.Completed || state == MilestoneEscrow.ProjectState.Refundable) {
-                break;
-            }
-            if (state == MilestoneEscrow.ProjectState.Funding) {
-                _after(p.ad);
-                _must(anyone, address(e), abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()), "LIVE: funding");
-                continue;
-            }
-            uint256 mid = e.currentMilestoneId();
-            MilestoneEscrow.Milestone memory m = e.getMilestone(mid);
-            if (m.state == MilestoneEscrow.MilestoneState.Approved) {
-                _must(anyone, address(e), abi.encodeCall(MilestoneEscrow.finalizeMilestone, (mid)), "LIVE: finalize");
-            } else if (m.state == MilestoneEscrow.MilestoneState.InProgress) {
-                _after(m.submissionDeadline);
-                _must(anyone, address(e), abi.encodeCall(MilestoneEscrow.processMilestoneTimeout, (mid)), "LIVE: t0");
-            } else if (m.state == MilestoneEscrow.MilestoneState.Rejected) {
-                _after(m.retryDeadline);
-                _must(anyone, address(e), abi.encodeCall(MilestoneEscrow.processMilestoneTimeout, (mid)), "LIVE: t1");
-            } else if (m.state == MilestoneEscrow.MilestoneState.Submitted) {
-                _after(m.reviewDeadline);
-                bytes32 open = coordinator.getProject(p.id).openReview;
-                if (open != 0) {
-                    _must(
-                        anyone,
-                        address(coordinator),
-                        abi.encodeCall(ReviewCoordinator.settleTimeout, (open)),
-                        "LIVE: st"
-                    );
-                } else {
-                    _must(
-                        anyone, address(e), abi.encodeCall(MilestoneEscrow.processMilestoneTimeout, (mid)), "LIVE: t2"
-                    );
-                }
-            } else {
-                revert("LIVE: unexpected milestone state");
-            }
-        }
-        MilestoneEscrow.ProjectState finalState = e.projectState();
-        require(
-            finalState == MilestoneEscrow.ProjectState.Completed
-                || finalState == MilestoneEscrow.ProjectState.Refundable,
-            "LIVE: project did not reach a terminal state"
-        );
+    struct Step {
+        uint256 due; // first second (permissionless calls) or last second (slow creator) it may run
+        address from;
+        address target; // zero: terminal, only payouts are left
+        bytes data;
+        string reason;
+    }
 
+    /// @dev The next transition of one project. Permissionless calls run in the first permitted second. With `slow`,
+    /// the creator side also enrolls, completes the funding, activates, submits and resubmits, each in the last one.
+    function _next(IntegrationHandler.Proj memory p, bool slow) internal view returns (Step memory s) {
+        MilestoneEscrow e = p.e;
+        (s.from, s.target) = (ANYONE, address(e));
+        uint256 t = hevm.getBlockTimestamp();
+        MilestoneEscrow.ProjectState state = e.projectState();
+        if (state == MilestoneEscrow.ProjectState.Completed || state == MilestoneEscrow.ProjectState.Refundable) {
+            s.target = address(0);
+            return s;
+        }
+        if (state == MilestoneEscrow.ProjectState.Funding) {
+            uint256 left = p.goal - e.totalContributed();
+            uint256 fd = e.fundingDeadline();
+            uint256 ad = e.activationDeadline();
+            if (slow && left != 0 && t <= fd) {
+                if (!coordinator.isEnrolledEscrow(address(e))) {
+                    (s.from, s.target) = (p.creator, address(coordinator));
+                    (s.data, s.reason) =
+                    (abi.encodeCall(ReviewCoordinator.registerProject, (p.id)), "LIVE: slow enroll");
+                    return s;
+                }
+                (s.due, s.from) = (fd, address(0xA1));
+                (s.data, s.reason) = (abi.encodeCall(MilestoneEscrow.contribute, (left)), "LIVE: slow contribute");
+            } else if (slow && left == 0 && t <= ad) {
+                s.due = ad;
+                (s.data, s.reason) = (abi.encodeCall(MilestoneEscrow.activateProject, ()), "LIVE: slow activate");
+            } else {
+                s.due = (left == 0 ? ad : fd) + 1;
+                (s.data, s.reason) = (abi.encodeCall(MilestoneEscrow.triggerFundingRefund, ()), "LIVE: funding");
+            }
+            return s;
+        }
+        uint256 mid = e.currentMilestoneId();
+        MilestoneEscrow.Milestone memory m = e.getMilestone(mid);
+        s.data = abi.encodeCall(MilestoneEscrow.processMilestoneTimeout, (mid));
+        if (m.state == MilestoneEscrow.MilestoneState.Approved) {
+            (s.data, s.reason) = (abi.encodeCall(MilestoneEscrow.finalizeMilestone, (mid)), "LIVE: finalize");
+        } else if (m.state == MilestoneEscrow.MilestoneState.Submitted) {
+            (s.due, s.reason) = (uint256(m.reviewDeadline) + 1, "LIVE: t2");
+            bytes32 open = coordinator.getProject(p.id).openReview;
+            if (open != 0) {
+                s.target = address(coordinator);
+                (s.data, s.reason) = (abi.encodeCall(ReviewCoordinator.settleTimeout, (open)), "LIVE: st");
+            }
+        } else if (
+            m.state == MilestoneEscrow.MilestoneState.InProgress || m.state == MilestoneEscrow.MilestoneState.Rejected
+        ) {
+            uint256 deadline =
+                m.state == MilestoneEscrow.MilestoneState.InProgress ? m.submissionDeadline : m.retryDeadline;
+            if (slow && t <= deadline) {
+                (s.due, s.from, s.reason) = (deadline, p.creator, "LIVE: slow submit");
+                s.data = abi.encodeCall(MilestoneEscrow.submitEvidence, (mid, keccak256("slow"), "ipfs://slow"));
+            } else {
+                (s.due, s.reason) = (deadline + 1, "LIVE: t0/t1");
+            }
+        } else {
+            revert("LIVE: unexpected milestone state");
+        }
+    }
+
+    /// @dev Terminal project: close its Coordinator budget and pay every party of this project.
+    function _payOutProject(IntegrationHandler.Proj memory p) internal {
+        MilestoneEscrow e = p.e;
         ReviewCoordinator.Project memory cp = coordinator.getProject(p.id);
         if (cp.exists) {
             if (cp.openProposal != 0) {
                 _must(
-                    anyone,
+                    ANYONE,
                     address(coordinator),
                     abi.encodeCall(ReviewCoordinator.expireProposal, (cp.openProposal)),
                     "LIVE: expire"
@@ -1655,7 +1808,7 @@ contract IntegrationInvariantTest is TestBase {
             if (cp.openReview != 0) {
                 _after(coordinator.getReview(cp.openReview).snapshot.deadline);
                 _must(
-                    anyone,
+                    ANYONE,
                     address(coordinator),
                     abi.encodeCall(ReviewCoordinator.settleTimeout, (cp.openReview)),
                     "LIVE: reconcile"
@@ -1663,7 +1816,7 @@ contract IntegrationInvariantTest is TestBase {
             }
             if (!coordinator.getProject(p.id).closed) {
                 _must(
-                    anyone,
+                    ANYONE,
                     address(coordinator),
                     abi.encodeCall(ReviewCoordinator.closeProjectBudget, (p.id)),
                     "LIVE: close"

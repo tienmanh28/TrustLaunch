@@ -15,6 +15,7 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
     error ProbeResult(bool ok);
 
     uint64 constant WINDOW = 7 days; // independent copy of MilestoneEscrow.ACTIVATION_WINDOW
+    uint64 constant BUFFER = 1 days; // independent copy of MilestoneEscrow.MILESTONE_BUFFER
     address constant CREATOR = address(0xC0FFEE);
     address constant REVIEWER = address(0xBEEF);
     address constant ALICE = address(0xA11CE);
@@ -65,7 +66,8 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
     function testFuzz_I4_WindowsDisjointAndCovering(uint32 fdSeed, uint8 mode, uint32 offsetSeed) public {
         uint64 fd = uint64(block.timestamp + bound(fdSeed, 1, 60 days));
         uint64 ad = fd + WINDOW; // expected, derived from inputs only
-        MilestoneEscrow e = new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, 1, 1, _one(ad + 1));
+        MilestoneEscrow e =
+            new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, 1, 1, _one(ad + BUFFER));
         vm.startPrank(ALICE);
         token.approve(address(e), GOAL);
         e.contribute(GOAL);
@@ -89,13 +91,13 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
 
     // ------------------------------------------------------------------ M1 spacing formula
 
-    /// The constructor accepts D1 iff D1 >= D0 + 2R + Y + 1, for any R and Y.
+    /// The constructor accepts D1 iff D1 >= D0 + 2R + Y + 1 day, for any R and Y up to their caps.
     function testFuzz_M1_SpacingBoundary(uint32 rSeed, uint32 ySeed, uint32 d0Seed) public {
         uint64 r = uint64(bound(rSeed, 1, 30 days));
         uint64 y = uint64(bound(ySeed, 1, 30 days));
         uint64 fd = uint64(block.timestamp + 1 days);
-        uint64 d0 = fd + WINDOW + 1 + uint64(bound(d0Seed, 0, 30 days));
-        uint64 minimum = d0 + 2 * r + y + 1;
+        uint64 d0 = fd + WINDOW + BUFFER + uint64(bound(d0Seed, 0, 30 days));
+        uint64 minimum = d0 + 2 * r + y + BUFFER;
 
         MilestoneEscrow ok =
             new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, r, y, _two(d0, minimum));
@@ -115,6 +117,24 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
 
     // ------------------------------------------------------------------ I5
 
+    /// D1 within +/-8 seconds of the minimum, so the boundary is hit on most runs. The schedule must be
+    /// accepted exactly when D1 is not below the minimum, so the I5 test cannot become vacuous.
+    function _createNearMinimum(uint64 d0, uint64 r, uint64 y, int256 delta)
+        internal
+        returns (MilestoneEscrow e, uint64 d1)
+    {
+        uint64 fd = d0 - WINDOW - BUFFER;
+        d1 = uint64(uint256(int256(uint256(d0) + 2 * r + y + BUFFER) + delta));
+        try new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, r, y, _two(d0, d1)) returns (
+            MilestoneEscrow created
+        ) {
+            e = created;
+            assertTrue(delta >= 0);
+        } catch {
+            assertTrue(delta < 0);
+        }
+    }
+
     /// For any D1 the constructor accepts and any valid timing of creator and reviewer (creator
     /// submits on time; reviewer rejects or times out once, then approves), the creator can still
     /// submit milestone 1 at or before D1. The second milestone deadline is fuzzed around the
@@ -131,20 +151,9 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
     ) public {
         uint64 r = uint64(bound(rSeed, 1, 30 days));
         uint64 y = uint64(bound(ySeed, 1, 30 days));
-        uint64 fd = uint64(block.timestamp + 1 days);
-        uint64 d0 = fd + WINDOW + 1;
-        // D1 within +/-8 seconds of the minimum, so the boundary is hit on most runs.
-        int256 d1Signed = int256(uint256(d0) + 2 * r + y + 1) + int256(gapDelta % 9);
-        uint64 d1 = uint64(uint256(d1Signed));
-
-        MilestoneEscrow e;
-        try new MilestoneEscrow(IERC20(address(token)), CREATOR, REVIEWER, GOAL, fd, r, y, _two(d0, d1)) returns (
-            MilestoneEscrow created
-        ) {
-            e = created;
-        } catch {
-            return; // schedule rejected by M1: nothing to simulate
-        }
+        uint64 d0 = uint64(block.timestamp + 1 days) + WINDOW + BUFFER;
+        (MilestoneEscrow e, uint64 d1) = _createNearMinimum(d0, r, y, int256(gapDelta % 9));
+        if (address(e) == address(0)) return; // schedule rejected by M1: nothing to simulate
 
         vm.startPrank(ALICE);
         token.approve(address(e), GOAL);
@@ -181,8 +190,9 @@ contract MilestoneEscrowV2FuzzTest is TestBase {
         e.approveMilestone(0);
         e.finalizeMilestone(0);
 
-        // The core I5 claim: milestone 0 finished on or before D1, and milestone 1 is submittable.
-        assertTrue(block.timestamp <= d1);
+        // The core I5 claim: milestone 0 finished at least one day minus one second before D1 (the
+        // MILESTONE_BUFFER less the timeout's strict inequality), and milestone 1 is submittable.
+        assertTrue(block.timestamp + BUFFER - 1 <= d1);
         vm.warp(d1);
         vm.prank(CREATOR);
         e.submitEvidence(1, keccak256("ev1"), "ipfs://ev1");
