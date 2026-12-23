@@ -4,6 +4,8 @@ import {requireTransactionAccess} from '../app/presentation';
 import {contractErrorMessage} from './contractErrors';
 
 const USER_REJECTED = 'Bạn đã từ chối yêu cầu trong ví.';
+/** The wallet's transaction was mined, the action inside it was not carried out. Safe to retry after a fresh read. */
+export const NOT_EXECUTED = 'Giao dịch của ví đã vào block nhưng thao tác chưa được thực hiện: hợp đồng TrustLaunch không ghi nhận gì. Ví có thể đã gói thao tác trong “Redeem Delegations” và phần bên trong thất bại. Đọc lại trạng thái trước khi thử lại.';
 const RECEIPT_REVERTED = 'Giao dịch đã được ghi vào block nhưng thực thi thất bại (revert).';
 
 export class WrongNetworkError extends Error {
@@ -14,9 +16,11 @@ export class WrongNetworkError extends Error {
 
 export class TransactionFlowError extends Error {
   constructor(
-    public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'confirmation_unknown' | 'submission_unknown' | 'simulation_failed' | 'preparation_failed'>,
+    public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'not_executed' | 'confirmation_unknown' | 'submission_unknown' | 'simulation_failed' | 'preparation_failed'>,
     cause: unknown,
     public readonly hash?: Hash,
+    /** Block of a mined receipt, so that the caller can re-read state at or after it. */
+    public readonly blockNumber?: bigint,
   ) {
     super(phase === 'user_rejected'
       ? USER_REJECTED
@@ -91,6 +95,8 @@ interface TransactionRunner {
   prepareSignature?: () => Promise<() => Promise<Hash>>;
   submissionTimeoutMs?: number;
   waitForReceipt: (hash: Hash) => Promise<TransactionReceipt>;
+  /** Does the receipt carry the contract event of this action? Omit only when waitForReceipt already proves the event. */
+  outcome?: (receipt: TransactionReceipt) => boolean;
   onUpdate: (update: TransactionUpdate) => void;
 }
 
@@ -169,6 +175,18 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
       const error = new Error(RECEIPT_REVERTED);
       runner.onUpdate({phase: 'reverted', hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
       throw new TransactionFlowError('reverted', error, hash);
+    }
+    if (runner.outcome) {
+      if (!Array.isArray(receipt.logs)) {
+        const error = new TransactionFlowError('confirmation_unknown', new Error('Receipt has no logs; the action outcome is unproven'), hash);
+        runner.onUpdate({phase: error.phase, hash, message: error.message});
+        throw error;
+      }
+      if (!runner.outcome(receipt)) {
+        const error = new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, receipt.blockNumber);
+        runner.onUpdate({phase: error.phase, hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
+        throw error;
+      }
     }
     runner.onUpdate({phase: 'confirmed', hash, receiptBlockNumber: receipt.blockNumber});
     return receipt;

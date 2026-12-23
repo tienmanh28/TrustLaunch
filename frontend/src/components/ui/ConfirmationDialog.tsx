@@ -15,6 +15,7 @@ interface ConfirmationDialogProps {
   isLoading?: boolean;
   /** Defaults to the demo wording; an action that sends a real transaction must say so here. */
   notice?: string;
+  children?: React.ReactNode;
 }
 
 export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
@@ -27,7 +28,8 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   cancelLabel = 'Hủy bỏ',
   isDestructive = false,
   isLoading = false,
-  notice = 'Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:'
+  notice = 'Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:',
+  children
 }) => {
   return (
     <Modal
@@ -80,6 +82,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             ))}
           </ul>
         </div>
+        {children}
       </div>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import {reviewerActionOutcome} from './actionOutcome';
 import {createWalletClient, custom, zeroHash, type Address, type Hash} from 'viem';
 import {coordinatorAbi} from './coordinatorAbi';
 import {reviewerStakingAbi} from './reviewerAbi';
@@ -64,6 +65,7 @@ export async function executeFinancialClaim(gateway: ReviewerGateway, selected: 
   await verify();
   const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+    outcome: reviewerActionOutcome(gateway.config, account, action),
     prepareSignature: async () => {
       const simulation = await simulateBeforeSubmission(() => gateway.publicClient.simulateContract({account,
         address: action.kind === 'claimSlashCredit' ? gateway.config.stakingAddress : gateway.config.coordinatorAddress,

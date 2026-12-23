@@ -20,7 +20,7 @@ export type ForkWeb = {chainId: number; anvil: string; full: string; owner: stri
 /** Fresh addresses that exist only in this rehearsal; none of the demo wallets. */
 export const forkAccount = (name: string) => getAddress(`0x${keccak256(toBytes(`trustlaunch-fork-e2e:${name}`)).slice(26)}`);
 
-async function serve(root: string): Promise<string> {
+export async function serve(root: string): Promise<string> {
   const types: Record<string, string> = {'.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webp': 'image/webp', '.md': 'text/markdown'};
   const server = createServer((req, res) => {
     const path = join(root, decodeURIComponent(new URL(req.url!, 'http://x').pathname));

@@ -5,6 +5,8 @@ import {getAddress, type Hash, type PublicClient} from 'viem';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {CredentialPanel} from './CredentialPanel';
 import type {CredentialConfig, CredentialStatus} from '../../blockchain/credential';
+import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import type {TransactionUpdate} from '../../blockchain/types';
 import type {SelectedWalletProvider} from '../../blockchain/walletProvider';
 
 const NFT = getAddress('0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9');
@@ -120,4 +122,21 @@ it('not configured (no deployment): renders nothing and never reads the chain', 
 it('read failure degrades to nothing instead of crashing the page', async () => {
   await render({read: vi.fn().mockRejectedValue(new Error('RPC down'))});
   expect(document.getElementById('root')!.innerHTML).toBe('');
+});
+
+it('says so when the wallet transaction succeeded but the contract did not mint, and lets the user retry', async () => {
+  const hash = `0x${'ab'.repeat(32)}` as Hash, read = vi.fn().mockResolvedValue(eligible);
+  const connect = vi.fn().mockResolvedValue({selected: {} as SelectedWalletProvider, account: CALLER});
+  const issue = vi.fn(async (_wallet: unknown, onUpdate: (u: TransactionUpdate) => void) => {
+    onUpdate({phase: 'pending', hash}); onUpdate({phase: 'not_executed', hash});
+    throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash);
+  });
+  await render({read, connect, issue});
+  await act(async () => button('Mint credential')!.click());
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.querySelector('[data-testid="wrapped-call-note"]')?.textContent).toContain('Redeem Delegations');
+  await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent?.includes('Mint credential'))!.click());
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain('chưa được thực hiện');
+  expect(text()).toContain(hash); expect(text()).not.toContain('✓'); expect(text()).not.toContain('Đã xác nhận');
+  expect(button('Mint credential')!.disabled).toBe(false);
 });

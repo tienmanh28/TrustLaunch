@@ -3,6 +3,7 @@ import {encodeAbiParameters, encodeEventTopics, type EIP1193Provider, type Trans
 import {SepoliaGateway} from './gateway';
 import {RegistryGateway} from './registryGateway';
 import {mockUSDCAbi} from './abi';
+import {eventLog} from './contractLogs.test-support';
 import {projectIdFor, projectRegistryAbi} from './registry';
 import {TransactionFlowError} from './transactions';
 import type {TransactionUpdate} from './types';
@@ -58,7 +59,7 @@ async function harness(kind: GatewayKind) {
   const readProject = g instanceof RegistryGateway ? vi.spyOn(g, 'readProject').mockResolvedValue(project) : undefined;
   if (g instanceof SepoliaGateway) expect((await g.authorizedAccount()).account?.toLowerCase()).toBe(account);
   const valid = {status: 'success', transactionHash: txHash, blockNumber: 100n, blockHash,
-    logs: [{address: registry,
+    logs: [eventLog(token, 'Approval', [account, escrow, 100n]), {address: registry,
       topics: encodeEventTopics({abi: projectRegistryAbi, eventName: 'ProjectCreated', args: {projectId, creator: account, escrow}}),
       data: encodeAbiParameters([{type: 'bytes32'}, {type: 'bytes32'}, {type: 'string'}], [txHash, txHash, input.metadataURI])}]} as unknown as TransactionReceipt;
   const wait = vi.spyOn(g.publicClient, 'waitForTransactionReceipt').mockResolvedValue(valid);

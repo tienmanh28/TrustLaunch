@@ -51,6 +51,7 @@
     "v2:wallet-test": "bun scripts/v2-wallet-test.ts",
     "v2:fork-web": "bun scripts/v2-fork-web.ts",
     "v2:fork-e2e": "bun scripts/v2-fork-e2e.ts",
+    "v2:fork-owner-steps": "bun scripts/v2-fork-owner-steps.ts",
     "v2:demo-files": "bun scripts/v2-demo-files.ts",
     "v2:rehearsal": "bun scripts/v2-rehearsal.ts",
     "check:v2-bytecode": "bun scripts/v2-bytecode.ts",

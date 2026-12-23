@@ -1,4 +1,5 @@
 import {createWalletClient, getAddress, isAddress, keccak256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient} from 'viem';
+import {credentialIssueOutcome} from './actionOutcome';
 import {isPortfolioPublic, presentationMode} from '../app/presentation';
 import {chainForId, configuredChainId, defaultRelease, manifestChainId, readReviewerConfig, type ReviewerConfig} from './config';
 import {manifestAbi, v2Deployment, type Release} from './deployments';
@@ -16,6 +17,7 @@ export const typedCredentialNftAbi = parseAbi([
   'function tokenIdFor(bytes32 projectId) view returns (uint256)',
   'function credentialOf(uint256 tokenId) view returns ((bytes32 projectId, address escrow, address creator, uint128 fundingGoal, uint32 milestoneCount, uint64 issuedAtBlock))',
   'function issue(bytes32 projectId) returns (uint256 tokenId)',
+  'event CredentialIssued(uint256 indexed tokenId, bytes32 indexed projectId, address indexed creator, address escrow, uint256 fundingGoal, uint256 milestoneCount, uint256 issuedAtBlock)',
   'error InvalidCoordinator()',
   'error RegistryBindingMismatch(bytes32 projectId)',
   'error ReviewerNotCoordinator(bytes32 projectId, address reviewer)',
@@ -137,6 +139,7 @@ export async function executeIssue(client: PublicClient, config: CredentialConfi
   await verify();
   const wallet = createWalletClient({chain: chainForId(config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   return runTransaction({expectedChainId: config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+    outcome: credentialIssueOutcome(config.credentialAddress, credentialNftAbi, projectId),
     prepareSignature: async () => {
       const simulation = await simulateBeforeSubmission(() => client.simulateContract({account, address: config.credentialAddress,
         abi: credentialNftAbi, functionName: 'issue', args: [projectId], blockNumber: fresh.blockNumber}));

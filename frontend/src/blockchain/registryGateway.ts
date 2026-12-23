@@ -1,3 +1,4 @@
+import {projectCreationOutcome} from './actionOutcome';
 import {boundedMap} from './readBatch';
 import {sessionWalletTransport, watchProviderChanges} from './walletProvider';
 import {productionRpcTransport} from './rpcTransport';
@@ -71,6 +72,7 @@ export class RegistryGateway {
       const receipt = await runTransaction({
         expectedChainId: this.config.chainId,
         getChainId: () => wallet.getChainId(),
+        outcome: projectCreationOutcome(this.config.registryAddress, expectedId, account),
         prepareSignature: async () => {
           verifySession();
           const [authorized] = await wallet.getAddresses();

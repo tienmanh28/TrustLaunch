@@ -6,6 +6,7 @@ import type {Address} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {REMEDIATED_STACK} from '../../blockchain/config';
+import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
 // These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
@@ -184,6 +185,25 @@ describe('Sepolia project escrow lifecycle', () => {
     await click('Chốt milestone');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(view.gateway.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a wrapped transaction without the contract event as a failure, re-reads the chain and allows a retry after one more read', async () => {
+    const hash = `0x${'f'.repeat(64)}` as const;
+    view.gateway.execute.mockImplementation(async (_account, _action, onUpdate) => {
+      onUpdate({phase:'pending',hash}); onUpdate({phase:'not_executed',hash,receiptBlockNumber:11800190n});
+      throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, 11800190n);
+    });
+    await click('Chốt milestone');
+    expect(document.querySelector('[role="dialog"] [data-testid="wrapped-call-note"]')?.textContent).toContain('Redeem Delegations');
+    const reads = view.gateway.read.mock.calls.length;
+    await click('Tiếp tục đến ví');
+    expect(document.body.textContent).toContain('thao tác chưa được thực hiện');
+    expect(document.body.textContent).not.toContain('Đã xác nhận on-chain');
+    expect(view.gateway.read.mock.calls.length).toBeGreaterThan(reads);
+    // As after every failure, one explicit re-read unlocks the buttons again.
+    expect(button('Chốt milestone').disabled).toBe(true);
+    await click('Đọc lại từ chain');
+    expect(button('Chốt milestone').disabled).toBe(false);
   });
 
   it('loads bounded recent history only after the visitor requests it', async () => {
@@ -412,4 +432,15 @@ describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', ()
     expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('read-failed');
     expect(guardText()).toContain('Chưa đọc được trạng thái đăng ký');
   });
+});
+
+it.each([[creator, true], [reviewer, false]])('offers activation only to the wallet that the page lets activate: %s', async (wallet, allowed) => {
+  await act(async () => root.unmount());
+  view.setAccount(wallet);
+  mocks.gateway = {...view.gateway, publicClient: {readContract: vi.fn().mockResolvedValue(true)},
+    read: vi.fn(async (account?: Address) => ({...snapshot(account, 11852600n), reviewer: '0x7526bDd1F33f98fb30FA60eaeA404A2023713555' as Address, projectState: 0, retryPeriod: 172800n}))};
+  root = createRoot(document.getElementById('root')!);
+  await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
+  expect(button('Kích hoạt dự án').disabled).toBe(!allowed);
+  expect(document.body.textContent!.includes('Trang này chỉ cho ví Creator kích hoạt dự án')).toBe(!allowed);
 });

@@ -1,3 +1,4 @@
+import {escrowActionOutcome} from './actionOutcome';
 import {guardActivation} from './activationGuard';
 import {contributionGuardMessage, isMissingGetter, readReleaseContributionGuard} from './contributionGuard';
 import {productionRpcTransport} from './rpcTransport';
@@ -323,6 +324,7 @@ export class SepoliaGateway {
       return await runTransaction({
         expectedChainId: this.config.chainId,
         getChainId: () => wallet.getChainId(),
+        outcome: escrowActionOutcome(this.config, account, action),
         prepareSignature: async () => {
           const activation = action.kind === 'activate' ? await guardActivation(this, account) : undefined;
           if (action.kind === 'contribute' || (action.kind === 'approve' && action.amount > 0n && this.guardsApproval())) await this.guardContribution(account);

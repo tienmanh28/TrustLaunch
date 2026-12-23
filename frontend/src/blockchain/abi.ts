@@ -9,6 +9,9 @@ export const mockUSDCAbi = parseAbi([
   'function approve(address spender, uint256 amount) returns (bool)',
   'function decimals() view returns (uint8)',
   'function symbol() view returns (string)',
+  'event Transfer(address indexed from, address indexed to, uint256 amount)',
+  'event Approval(address indexed owner, address indexed spender, uint256 amount)',
+  'event FaucetClaimed(address indexed account, uint256 amount)',
 ]);
 
 /** Every MilestoneEscrow custom error, v1 and v2. Constructor errors also bubble up through createProject. */

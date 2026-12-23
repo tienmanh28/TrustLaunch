@@ -8,6 +8,7 @@ import {readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 import type {SelectedWalletProvider} from '../../blockchain/walletProvider';
 import {Term} from '../../components/ui/Term';
+import {WrappedCallNote} from '../guided/WrappedCallNote';
 import {credentialIneligibleText} from './credentialText';
 
 type Wallet = {selected: SelectedWalletProvider; account: Address};
@@ -18,6 +19,7 @@ const phaseText: Partial<Record<TransactionUpdate['phase'] | 'preparing', string
   awaiting_signature: 'Xác nhận giao dịch trong ví.',
   pending: 'Đã gửi, đang chờ xác nhận.',
   confirmed: 'Đã xác nhận. Đang đọc lại credential từ chain.',
+  not_executed: 'Giao dịch của ví thành công nhưng thao tác chưa được thực hiện; đọc lại trạng thái trước khi thử lại.',
   user_rejected: 'Bạn đã từ chối yêu cầu trong ví.',
   reverted: 'Receipt cho thấy giao dịch đã bị hoàn tác.',
   wrong_network: 'Ví đang ở mạng khác.',
@@ -136,6 +138,6 @@ export function CredentialPanel({config, client, projectId, escrow, creator, ref
         `Credential được gửi tới Creator ${creator}, không phải ví của bạn.`,
         'Credential không chuyển nhượng được và không thu hồi được.',
         'Chain sẽ kiểm tra lại: dự án đã hoàn tất, reviewer là ReviewCoordinator, chưa từng được cấp.',
-      ]}/>
+      ]}><WrappedCallNote/></ConfirmationDialog>
   </section>;
 }

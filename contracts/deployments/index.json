@@ -3,8 +3,8 @@
   "chains": {
     "11155111": {
       "v1": "sepolia/manifest.json",
-      "v2": null,
-      "current": "v1"
+      "v2": "11155111/v2.json",
+      "current": "v2"
     }
   }
 }

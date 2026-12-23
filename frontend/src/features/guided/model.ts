@@ -24,6 +24,7 @@ export function getProjectNextAction(s: OnchainSnapshot, wallet?: string, correc
   if (m.canSubmitEvidence) return action('evidence', 'Nộp bằng chứng', 'Nạp file gốc và đường dẫn công bố để reviewer kiểm tra theo tiêu chí milestone.');
   if (m.canReview) return action('review', 'Đánh giá bằng chứng', 'Đọc bằng chứng và tiêu chí trước khi chọn duyệt hoặc từ chối.');
   if (m.canProcessTimeout) return action('processTimeout', 'Xử lý quá hạn', 'Áp dụng quy tắc quá hạn hiện có của milestone. Kiểm tra hạn và kết quả trong phần xem trước.');
+  if (f.canActivate && role !== 'Creator') return action('wait', 'Chờ Creator bắt đầu dự án', 'Đã đạt mục tiêu huy động. Trang này chỉ cho ví Creator kích hoạt dự án.'); // same rule as guardActivation
   if (f.canActivate) return action('activate', 'Bắt đầu dự án', 'Đã đạt mục tiêu huy động. Cần hoàn tất thiết lập reviewer trước khi kích hoạt nếu hợp đồng yêu cầu.');
   if (f.canTriggerRefund && activationOverdue(s) && s.totalContributed >= s.fundingGoal) return action('triggerFundingRefund', 'Mở hoàn tiền', 'Dự án đã góp đủ vốn nhưng quá hạn kích hoạt nên không thể bắt đầu. Sau khi mở hoàn tiền, mỗi contributor tự nhận lại tiền bằng thao tác riêng.');
   if (f.canTriggerRefund) return action('triggerFundingRefund', 'Mở hoàn tiền', 'Đã hết hạn huy động và chưa đạt mục tiêu. Mỗi contributor nhận hoàn tiền bằng thao tác riêng.');

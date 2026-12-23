@@ -11,6 +11,8 @@ export type TransactionPhase =
   | 'simulation_failed'
   | 'preparation_failed'
   | 'confirmed'
+  /** Mined successfully, but the contract event that proves the action is missing (see actionOutcome.ts). */
+  | 'not_executed'
   | 'user_rejected'
   | 'reverted';
 

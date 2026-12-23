@@ -35,6 +35,7 @@ export function createTransactionMessage(phase: TransactionPhase, busy = false):
     pending: 'Giao dịch đã được gửi. Đang chờ mạng xác nhận.',
     submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Chạy thử giao dịch thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định được kết quả. Kiểm tra giao dịch trước khi thử lại.',
     confirmed: 'Giao dịch đã được mạng xác nhận.',
+    not_executed: 'Giao dịch của ví thành công nhưng thao tác chưa được thực hiện; đọc lại trạng thái trước khi thử lại.',
     user_rejected: 'Bạn đã hủy yêu cầu trong ví.',
     reverted: 'Giao dịch chưa thành công. Hãy kiểm tra thông tin trước khi thử lại.',
   };

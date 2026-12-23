@@ -44,7 +44,7 @@ import type {WalletDiagnostic} from '../../blockchain/walletProvider';
 import type {WalletReconnectDiagnostic} from '../../blockchain/walletReconnect';
 import {fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
 import type {OnchainEventPage} from '../../blockchain/eventHistory';
-import {contributionStep, readableError} from '../../blockchain/transactions';
+import {TransactionFlowError, contributionStep, readableError} from '../../blockchain/transactions';
 import {watchProviderChanges, type WalletProviderChange} from '../../blockchain/walletProvider';
 import {MAX_EVIDENCE_FILE_BYTES, prepareEvidenceFile, type EvidenceFile} from '../../blockchain/evidenceFile';
 import type {OnchainEvent, OnchainSnapshot, TransactionPhase, TransactionUpdate} from '../../blockchain/types';
@@ -74,6 +74,7 @@ function phaseText(phase: TransactionPhase): string {
     pending: 'Đã gửi, đang chờ xác nhận',
     submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Chạy thử giao dịch thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định kết quả · kiểm tra trên Etherscan',
     confirmed: 'Đã xác nhận on-chain',
+    not_executed: 'Ví đã gửi nhưng thao tác chưa được thực hiện',
     user_rejected: 'Người dùng đã từ chối ký',
     reverted: 'Giao dịch thất bại',
   }[phase];
@@ -491,6 +492,8 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
       await gateway.execute(account, action, setTx);
       await refresh();
     } catch (cause) {
+      // The chain moved on without this action, so the page must show the current state next to the failure.
+      if (cause instanceof TransactionFlowError && cause.phase === 'not_executed') await refresh();
       setError(readableError(cause));
     } finally {
       setBusy(false);
@@ -566,7 +569,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         <div hidden={!advanced} className="mt-5 grid gap-x-10 gap-y-1 xl:grid-cols-3">
           <Info label="Ví" value={<span className="break-all font-mono text-xs">{account ?? 'Chưa kết nối'}</span>} />
           <Info label="Mạng" value={chainId ? `${chainId}${correctNetwork ? ` · ${chainLabel(config.chainId)}` : ' · Sai mạng'}` : 'Chưa xác định'} danger={Boolean(chainId && !correctNetwork)} />
-          <Info label="Giao dịch" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network' || tx.phase === 'wallet_unavailable'} />
+          <Info label="Giao dịch" value={phaseText(tx.phase)} danger={tx.phase === 'reverted' || tx.phase === 'not_executed' || tx.phase === 'user_rejected' || tx.phase === 'wrong_network' || tx.phase === 'wallet_unavailable'} />
         </div>
         {advanced && walletDiagnostic && <p className="mt-2 break-all text-xs text-slate-500">Ứng dụng ví: {walletDiagnostic.providerLabel} ({walletDiagnostic.providerSource}){walletDiagnostic.providerUuid ? ` · ${walletDiagnostic.providerUuid}` : ''} · tìm thấy {walletDiagnostic.candidateCount} ví</p>}
         <p hidden={!advanced} role="status" className="mt-2 text-xs text-slate-500">{loading
@@ -641,11 +644,12 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
             <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Cấp quyền token <span className="whitespace-nowrap">(<Term termKey="approve"/>)</span> chỉ cho phép escrow dùng tối đa số <Term termKey="musdc"/> bạn nhập; đóng góp là giao dịch riêng sau đó.</p>
             {advanced && <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">Hoàn tiền chỉ mở khi dự án chuyển sang trạng thái <Term termKey="refundable"/>: gọi vốn không đủ, quá <Term termKey="activation-window">hạn kích hoạt</Term>, hoặc một milestone không hoàn thành. Mỗi ví chỉ nhận hoàn tiền một lần.</p>}
             {advanced && <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="outline" disabled={actionDisabled || !fundingActions?.canActivate || (needsEnrollment && enrollmentVerified !== enrollmentKey)} onClick={() => execute({kind: 'activate'})}>Kích hoạt dự án</Button>
+              <Button variant="outline" disabled={actionDisabled || !isCreator || !fundingActions?.canActivate || (needsEnrollment && enrollmentVerified !== enrollmentKey)} onClick={() => execute({kind: 'activate'})}>Kích hoạt dự án</Button>
               <Button variant="outline" disabled={actionDisabled || !fundingActions?.canTriggerRefund} onClick={() => execute({kind: 'triggerFundingRefund'})}>Mở hoàn tiền gọi vốn</Button>
               <Button variant="outline" disabled={actionDisabled || !fundingActions?.canClaimRefund} onClick={() => execute({kind: 'claimRefund'})}>Nhận hoàn tiền</Button>
               <Button variant="outline" disabled={actionDisabled || !isCreator || snapshot.creatorWithdrawable === 0n} onClick={() => execute({kind: 'withdraw'})}>Creator rút tiền ({token(snapshot.creatorWithdrawable)})</Button>
             </div>}
+            {advanced && account && !isCreator && fundingActions?.canActivate && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Trang này chỉ cho ví Creator kích hoạt dự án. Hãy đổi sang ví Creator trong MetaMask.</p>}
             {snapshot.projectState === 2 && snapshot.accountRefundClaimed && (
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
                 Ví này đã nhận hoàn tiền. Mỗi ví chỉ nhận được một lần.

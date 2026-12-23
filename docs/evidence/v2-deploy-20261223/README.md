@@ -1,6 +1,8 @@
 # V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
 
-Chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
+> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đủ vốn (bước 3–8), bước 9–20 chưa làm. Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
+
+Khi viết phần này, chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
 Buổi ký làm theo [CHECKLIST_V2C.vi.md](./CHECKLIST_V2C.vi.md); trước đó phải đưa ba file demo lên IPFS theo [PIN_IPFS.vi.md](./PIN_IPFS.vi.md).
 
@@ -126,7 +128,7 @@ Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, v�
 | ProjectToken | [`0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E`](https://repo.sourcify.dev/11155111/0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E) | `exact_match` |
 | TimelockedProtocolGovernor | [`0x43610ABE7d42957A1739FCEa7b02209fF6Aced85`](https://repo.sourcify.dev/11155111/0x43610ABE7d42957A1739FCEa7b02209fF6Aced85) | `exact_match` |
 
-- v2: 5 contract, khớp runtime và mã tạo contract trên fork. Phải chạy lại với địa chỉ thật sau khi deploy.
+- v2: 5 contract, khớp runtime và mã tạo contract trên fork. Ngày 24/12/2026 chạy lại với địa chỉ thật trên Sepolia: 5 contract khớp cả hai; chưa gửi lên Sourcify.
 
 ## 5. Kiểm tra
 

@@ -3,6 +3,7 @@ import type {EIP1193Provider} from 'viem';
 import {SepoliaGateway} from './gateway';
 import {RegistryGateway} from './registryGateway';
 import {mockUSDCAbi} from './abi';
+import {contractLogs} from './contractLogs.test-support';
 import {projectRegistryAbi} from './registry';
 
 // These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
@@ -45,7 +46,7 @@ it.each(['success','reverted'] as const)('canonical control preserves the exact 
  const w=fakeWallet(),gateway=new SepoliaGateway({chainId:11155111,mockUSDCAddress:token,escrowAddress:`0x${'3'.repeat(40)}`,escrowDeploymentBlock:1n});
  vi.spyOn(gateway.publicClient,'getChainId').mockResolvedValue(11155111);await gateway.authorizedAccount();
  vi.spyOn(gateway.publicClient,'simulateContract').mockResolvedValue({request:{account,address:token,abi:mockUSDCAbi,functionName:'faucet',args:[]}} as never);
- const receipt={status,transactionHash:hash,blockNumber:100n,blockHash:receiptHash};
+ const receipt={status,transactionHash:hash,blockNumber:100n,blockHash:receiptHash,logs:contractLogs({account,address:token,functionName:'faucet'})};
  vi.spyOn(gateway.publicClient,'waitForTransactionReceipt').mockResolvedValue(receipt as never);vi.spyOn(gateway.publicClient,'getBlock').mockResolvedValue({number:100n,hash:receiptHash} as never);const update=vi.fn();
  const result=gateway.execute(account,{kind:'faucet'},update);
  if(status==='success')await expect(result).resolves.toMatchObject(receipt);else await expect(result).rejects.toMatchObject({phase:'reverted',hash});

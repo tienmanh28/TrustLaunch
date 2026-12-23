@@ -7,7 +7,7 @@ import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, walletRequestWithTimeout, type SelectedWalletProvider, type WalletDiagnostic} from '../../blockchain/walletProvider';
 import {reviewerError, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
-import {TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
+import {NOT_EXECUTED, TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 
 export function useReviewerAccount(gateway?: ReviewerGateway) {
@@ -119,10 +119,10 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
         if (mounted.current && (generation.current === version || update.hash || update.phase === 'submission_unknown' || update.phase === 'user_rejected')) setTx(previous => ({...context, ...update, hash: update.hash ?? previous.hash}));
         if (update.phase === 'submission_unknown' || update.phase === 'awaiting_signature') unresolved.current = true;
         if (update.hash && (update.phase === 'pending' || update.phase === 'confirmation_unknown')) unresolved.current = update.hash;
-        if (update.phase === 'user_rejected' || update.phase === 'confirmed' || update.phase === 'reverted') {
+        if (update.phase === 'user_rejected' || update.phase === 'confirmed' || update.phase === 'reverted' || update.phase === 'not_executed') {
           unresolved.current = undefined;
           if (mounted.current) setError(update.phase === 'confirmed' ? '' : update.phase === 'user_rejected'
-            ? 'Bạn đã từ chối yêu cầu trong ví' : 'Receipt xác nhận giao dịch đã bị hoàn tác.');
+            ? 'Bạn đã từ chối yêu cầu trong ví' : update.phase === 'not_executed' ? NOT_EXECUTED : 'Receipt xác nhận giao dịch đã bị hoàn tác.');
         }
         if (update.receiptBlockNumber !== undefined) {
           minimumBlocks.current.set(sender.toLowerCase(), update.receiptBlockNumber);
@@ -150,20 +150,29 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     }
   };
   const recheck = async () => {
-    if (!gateway || !tx.hash || operation.current) return;
+    const {hash, sender, action} = tx;
+    if (!gateway || !hash || !sender || !action || operation.current) return;
     operation.current = true; setBusy(true);
-    try {
-      const receipt = await gateway.recheck(tx.hash);
-      setTx(previous => ({...previous, phase: receipt.status === 'success' ? 'confirmed' : 'reverted'}));
+    const settle = async (phase: 'confirmed' | 'reverted' | 'not_executed', blockNumber: bigint, message: string) => {
+      setTx(previous => ({...previous, phase}));
       unresolved.current = undefined;
-      if (tx.sender) minimumBlocks.current.set(tx.sender.toLowerCase(), receipt.blockNumber);
+      minimumBlocks.current.set(sender.toLowerCase(), blockNumber);
       const chainKey = `chain:${gateway.config.chainId}`;
       const previousMinimum = minimumBlocks.current.get(chainKey) ?? 0n;
-      minimumBlocks.current.set(chainKey, receipt.blockNumber > previousMinimum ? receipt.blockNumber : previousMinimum);
+      minimumBlocks.current.set(chainKey, blockNumber > previousMinimum ? blockNumber : previousMinimum);
       ++generation.current;
-      setError(receipt.status === 'success' ? '' : 'Giao dịch đã bị hoàn tác.');
-      await refresh();
-    } catch (cause) {fail(cause);}
+      setError(message);
+      await refresh(false);
+    };
+    try {
+      const receipt = await gateway.recheck(hash, sender, action);
+      await (receipt.status === 'success' ? settle('confirmed', receipt.blockNumber, '')
+        : settle('reverted', receipt.blockNumber, 'Giao dịch đã bị hoàn tác.'));
+    } catch (cause) {
+      // The receipt is final and the contract recorded nothing: the wallet carried the call without executing it.
+      if (cause instanceof TransactionFlowError && cause.phase === 'not_executed' && cause.blockNumber !== undefined) await settle('not_executed', cause.blockNumber, NOT_EXECUTED);
+      else fail(cause);
+    }
     finally {operation.current = false; setBusy(false);}
   };
   return {wallet, snapshot, loading, stale, busy, error, diagnostic, tx, refresh, connect, execute, recheck,

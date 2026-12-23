@@ -1,5 +1,7 @@
 # Checklist V2-C: buổi ký v2 trên Sepolia
 
+> **Cập nhật 24/12/2026: hàng đợi ký đã dừng vĩnh viễn ở bước 8.** Bước 1–8 đã nằm trên chain ([sự cố bước 8](./SU_CO_BUOC_8.vi.md)). Owner quyết làm bước 9–20 trên web theo [hướng dẫn này](./HUONG_DAN_BUOC_9_20.vi.md). Không mở lại trang ký, không chạy `--reconcile`, `--release` hay `--recheck`. Mục A–D bên dưới giữ lại làm hồ sơ. Ở mục E: E1–E4 và E6 đã làm; E5, E9, E10 chưa.
+
 Làm đúng thứ tự từ A tới E. Mỗi bước ghi ai làm, dấu hiệu thành công và cách xử lý khi hỏng.
 
 **Ba quy tắc cho cả buổi**

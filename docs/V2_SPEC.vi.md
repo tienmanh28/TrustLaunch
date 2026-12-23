@@ -7,7 +7,7 @@
 - Bằng chứng đo trong lúc thiết kế nằm ở [`docs/evidence/v2-spec-20261218/`](./evidence/v2-spec-20261218/). Trong đó chỉ có địa chỉ, số liệu công khai và một prototype nháp. Đường dẫn máy cục bộ đã được thay bằng `<scratch>`.
 - Công cụ: forge 1.8.4, solc 0.8.30 (`prague`, optimizer 200 runs), Slither 0.11.6, Anvil 1.8.4.
 
-**Cập nhật 2026-12-23 (V2-B1.7).** Phần contract đã được cài trên nhánh `feat/v2-contracts-20261218`, chưa deploy. Sau review độc lập ngày 2026-12-23, Owner quyết thêm các trần thời gian (§0.3). Khi §0.3 khác một câu viết ngày 2026-12-18 thì §0.3 đúng.
+**Cập nhật 2026-12-23 (V2-B1.7).** Phần contract đã được cài trên nhánh `feat/v2-contracts-20261218` và đã deploy lên Sepolia ngày 2026-12-24. Sau review độc lập ngày 2026-12-23, Owner quyết thêm các trần thời gian (§0.3). Khi §0.3 khác một câu viết ngày 2026-12-18 thì §0.3 đúng.
 
 Các mục cần Owner quyết đều có nhãn **[OWNER QUYẾT]**. Ngày 2026-12-18 Owner đã quyết Q1–Q9 (§0.1); bảng §8 ghi quyết định. Các mục **[OWNER QUYẾT]** mới phát sinh trong V2-B ghi ở báo cáo V2-B.
 
@@ -412,7 +412,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 
 ### 4.5 Yêu cầu bổ sung cho V2-B3 (2026-12-23)
 
-Đã hiện thực ở V2-B3 và V2-B4, chưa deploy. V2-B3 là bước frontend, không phải mục "B3" của phương án B ở §5.8.5.
+Đã hiện thực ở V2-B3 và V2-B4; contract v2 đã deploy lên Sepolia ngày 2026-12-24. V2-B3 là bước frontend, không phải mục "B3" của phương án B ở §5.8.5.
 
 **(1) Form tạo dự án áp đúng các trần của contract (§0.3), trước khi mở ví.**
 

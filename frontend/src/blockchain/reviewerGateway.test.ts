@@ -3,6 +3,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {ReviewerConfig} from './config';
 import {ReviewerGateway} from './reviewerGateway';
 import {inspectProvider, selectWalletProvider} from './walletProvider';
+import {lastSimulatedLogs} from './contractLogs.test-support';
 import {reviewerFixture} from './reviewerFixtures.test-support';
 import type {SelectedWalletProvider} from './walletProvider';
 const mocks = vi.hoisted(() => ({public: {getChainId: vi.fn(), getBlockNumber: vi.fn(), getBlock: vi.fn(), getCode: vi.fn(), readContract: vi.fn(), simulateContract: vi.fn(), waitForTransactionReceipt: vi.fn(), getTransactionReceipt: vi.fn()}, wallet: {getChainId: vi.fn(), writeContract: vi.fn()}}));
@@ -19,7 +20,7 @@ it.each([
 ])('receipt-only recheck rejects unproven identity case %# without resubmitting',async invalid=>{
  mocks.public.getTransactionReceipt.mockResolvedValue({...invalid,blockNumber:100n,blockHash:reviewerFixture().blockHash});
  const gateway=new ReviewerGateway(config);
- await expect(gateway.recheck(hash)).rejects.toMatchObject({phase:'confirmation_unknown',hash});
+ await expect(gateway.recheck(hash, account, {kind:'stake', amount:1n})).rejects.toMatchObject({phase:'confirmation_unknown',hash});
  expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 function reads() {
@@ -43,7 +44,7 @@ beforeEach(() => {
   mocks.public.getCode.mockResolvedValue('0x1234'); reads();
   vi.mocked(selectWalletProvider).mockResolvedValue(provider); vi.mocked(inspectProvider).mockResolvedValue({account, detectedChainId:11155111} as never);
   mocks.public.simulateContract.mockResolvedValue({request:{}}); mocks.wallet.writeContract.mockResolvedValue(hash);
-  mocks.public.waitForTransactionReceipt.mockResolvedValue({status:'success', transactionHash:hash, blockNumber:100n, blockHash:reviewerFixture().blockHash});
+  mocks.public.waitForTransactionReceipt.mockImplementation(async () => ({status:'success', transactionHash:hash, blockNumber:100n, blockHash:reviewerFixture().blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));
 });
 describe('ReviewerGateway verified snapshots and writes', () => {
   it('pins every read and binding/code check to one block and uses authoritative getters', async () => {
@@ -89,8 +90,8 @@ describe('ReviewerGateway verified snapshots and writes', () => {
     const updates = vi.fn(); const gateway = new ReviewerGateway(config);
     await expect(gateway.execute(provider,account,{kind:'stake',amount:1n},updates)).rejects.toMatchObject({phase:'confirmation_unknown',hash});
     expect(updates).toHaveBeenLastCalledWith(expect.objectContaining({phase:'confirmation_unknown',hash}));
-    mocks.public.getTransactionReceipt.mockResolvedValue({status:'success', transactionHash:hash, blockNumber:100n, blockHash:reviewerFixture().blockHash});
-    await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+    mocks.public.getTransactionReceipt.mockImplementation(async () => ({status:'success', transactionHash:hash, blockNumber:100n, blockHash:reviewerFixture().blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));
+    await gateway.recheck(hash, account, {kind:'stake',amount:1n}); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
   });
 });
 it('rejects a read older than the known successful transaction receipt block',async()=>{
@@ -118,8 +119,8 @@ it.each(['claimRewards','claimSlashCredit'] as const)('unknown %s preserves hash
   const gateway=new ReviewerGateway(config), updates=vi.fn();
   await expect(gateway.execute(provider,account,{kind,amount:10_000_000n},updates)).rejects.toMatchObject({phase:'confirmation_unknown',hash});
   expect(updates).toHaveBeenLastCalledWith(expect.objectContaining({phase:'confirmation_unknown',hash}));
-  mocks.public.getTransactionReceipt.mockResolvedValue({status:'success', transactionHash:hash,blockNumber:100n,blockHash:reviewerFixture().blockHash});
-  await gateway.recheck(hash);expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+  mocks.public.getTransactionReceipt.mockImplementation(async () => ({status:'success', transactionHash:hash,blockNumber:100n,blockHash:reviewerFixture().blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));
+  await gateway.recheck(hash, account, {kind,amount:10_000_000n});expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
 });
 it.each(['claimRewards','claimSlashCredit'] as const)('checks changed wallet/network and session again before %s signing',async kind=>{
   const values=reads();values[kind==='claimRewards'?'rewardCredit':'slashCredit']=1n;
@@ -215,7 +216,7 @@ it.each(['stake','claimRewards','claimSlashCredit'] as const)('audit: %s never c
 });
 it('audit: receipt recheck refuses null mined metadata even when RPC block hash is also null',async()=>{
  mocks.public.getTransactionReceipt.mockResolvedValue({status:'success',transactionHash:hash,blockNumber:null,blockHash:null});mocks.public.getBlock.mockResolvedValue({hash:null});
- await expect(new ReviewerGateway(config).recheck(hash)).rejects.toThrow();expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+ await expect(new ReviewerGateway(config).recheck(hash, account, {kind:'stake',amount:1n})).rejects.toThrow();expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 
 it.each([

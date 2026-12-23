@@ -22,7 +22,7 @@ import {ReviewerCapacityCard, ReviewerStakeForm, ReviewerStakingSummary, Reviewe
 
 const phases: Record<string, string> = {idle: '', preparing: 'Đang kiểm tra trạng thái trên blockchain', awaiting_signature: 'Xác nhận trong ví',
   pending: 'Đã gửi, đang chờ xác nhận', confirmed: 'Đã xác nhận',
-  reverted: 'Giao dịch bị hoàn tác, không có hiệu lực', user_rejected: 'Bạn đã từ chối yêu cầu trong ví',
+  not_executed: 'Giao dịch của ví thành công nhưng thao tác chưa được thực hiện; đọc lại trạng thái trước khi thử lại.', reverted: 'Giao dịch bị hoàn tác, không có hiệu lực', user_rejected: 'Bạn đã từ chối yêu cầu trong ví',
   wrong_network: 'Ví đang ở mạng khác; chuyển sang Sepolia', submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Chạy thử giao dịch thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định được trạng thái xác nhận'};
 export function SepoliaReviewerPage() {return <ReleaseScope><ReviewerWorkspace/></ReleaseScope>;}
 

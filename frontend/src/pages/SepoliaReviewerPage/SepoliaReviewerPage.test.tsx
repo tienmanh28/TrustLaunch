@@ -7,7 +7,7 @@ import {SepoliaReviewerPage} from './SepoliaReviewerPage';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {reviewerFixture} from '../../blockchain/reviewerFixtures.test-support';
 import {inspectProvider, selectWalletProvider} from '../../blockchain/walletProvider';
-import {TransactionFlowError} from '../../blockchain/transactions';
+import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
 import type {ReviewerAction, ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import type {TransactionUpdate} from '../../blockchain/types';
 vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: vi.fn(async (_gateway, account) => ({cursor: {account, next: 101n, through: 100n, candidates: []}, cards: [], complete: true, total: 0, page: 0}))}));
@@ -84,6 +84,25 @@ it.each(['approve','stake'])('shows failed %s without optimistic balances and pr
   await mount();await input('stake-amount','100');await click(kind==='approve'?'Cấp quyền mUSDC':'Stake mUSDC');
   expect(body()).toContain('Giao dịch bị hoàn tác, không có hiệu lực');expect(body()).toContain(hash);expect(body()).toContain('300 mUSDC');expect(document.querySelector('[role="alert"]')).not.toBeNull();
 });
+it('reports a wallet transaction that did not carry out the action as a failure, re-reads the chain and allows a retry',async()=>{
+  mocks.execute.mockImplementation(async (_p:unknown,_a:unknown,_action:unknown,update:(u:TransactionUpdate)=>void)=>{
+    update({phase:'pending',hash});update({phase:'not_executed',hash,receiptBlockNumber:100n});throw new TransactionFlowError('not_executed',new Error(NOT_EXECUTED),hash,100n);
+  });
+  await mount();const reads=mocks.read.mock.calls.length;await input('stake-amount','100');await click('Cấp quyền mUSDC');
+  expect(document.querySelector('[role="alert"]')!.textContent).toContain('chưa được thực hiện');expect(body()).toContain(hash);expect(body()).not.toContain('✓ Thao tác');
+  expect(mocks.read.mock.calls.length).toBeGreaterThan(reads);expect(button('Cấp quyền mUSDC').disabled).toBe(false);
+});
+it('applies the same rule when an unknown receipt is checked again',async()=>{
+  mocks.execute.mockImplementation(async (_p:unknown,_a:unknown,_action:unknown,update:(u:TransactionUpdate)=>void)=>{
+    update({phase:'pending',hash});update({phase:'confirmation_unknown',hash});throw new TransactionFlowError('confirmation_unknown',new Error('timeout'),hash);
+  });
+  mocks.recheck.mockRejectedValue(new TransactionFlowError('not_executed',new Error(NOT_EXECUTED),hash,100n));
+  await mount();await input('stake-amount','100');await click('Cấp quyền mUSDC');expect(button('Cấp quyền mUSDC').disabled).toBe(true);
+  await click('Kiểm tra lại');
+  expect(mocks.recheck).toHaveBeenCalledWith(hash,first,{kind:'approve',amount:100_000_000n});
+  expect(document.querySelector('[role="alert"]')!.textContent).toContain('chưa được thực hiện');expect(body()).not.toContain('✓ Thao tác');
+  expect(button('Cấp quyền mUSDC').disabled).toBe(false);expect(mocks.execute).toHaveBeenCalledTimes(1);
+});
 it('requests only available funds, shows reservation/maturity and refreshes reduced capacity then cancels',async()=>{
   await mount();await input('withdraw-amount','201');expect(button('Yêu cầu rút').disabled).toBe(true);
   await input('withdraw-amount','150');await click('Yêu cầu rút');
@@ -122,7 +141,7 @@ it('preserves unknown hash and sender across account change, blocks resend and r
   await mount();await input('stake-amount','100');await click('Cấp quyền mUSDC');expect(body()).toContain('Chưa xác định được trạng thái xác nhận');expect(body()).toContain(hash);
   vi.mocked(inspectProvider).mockResolvedValue({account:second,detectedChainId:11155111} as never);data.account=second;await act(async()=>mocks.change!());
   expect(body()).toContain(first);expect(body()).toContain(hash);await input('stake-amount','100');expect(button('Cấp quyền mUSDC').disabled).toBe(true);
-  mocks.recheck.mockResolvedValue({status:'success',blockNumber:100n});await click('Kiểm tra lại giao dịch');expect(mocks.recheck).toHaveBeenCalledWith(hash);expect(mocks.execute).toHaveBeenCalledTimes(1);expect(body()).toContain('Đã xác nhận');
+  mocks.recheck.mockResolvedValue({status:'success',blockNumber:100n});await click('Kiểm tra lại giao dịch');expect(mocks.recheck).toHaveBeenCalledWith(hash,first,{kind:'approve',amount:100_000_000n});expect(mocks.execute).toHaveBeenCalledTimes(1);expect(body()).toContain('Đã xác nhận');
 });
 it('focus/visibility refresh read-only reviewer discovery without wallet permission requests',async()=>{
   await mount();const count=mocks.read.mock.calls.length;

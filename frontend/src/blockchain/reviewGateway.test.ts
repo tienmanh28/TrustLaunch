@@ -5,6 +5,7 @@ import {readProjectReview, readProjectReviewForDisplay, readProjectReviewForPref
 import type {OnchainSnapshot} from './types';
 import {discoverInvitations} from './reviewDiscovery';
 import {acceptanceReasons, invitationStatus} from './reviewModel';
+import {lastSimulatedLogs} from './contractLogs.test-support';
 import {creator, projectId, proposalId, reviewConfig, reviewFixture, activeReviewFixture} from './reviewFixtures.test-support';
 import {inspectProvider, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
 import type {ProjectReviewSnapshot} from './reviewModel';
@@ -23,7 +24,7 @@ beforeEach(() => {
       reviewPeriod: s.reviewPeriod ?? 172800n, retryPeriod: s.retryPeriod ?? 172800n, allowance: s.coordinatorAllowance ?? 0n, INACTIVITY_SLASH: 10_000_000n, slashCredit: s.creatorSlashCredit ?? 0n, ACCEPTANCE_TIMEOUT: 86400n, MINIMUM_REVIEW_TIME: 86400n, REWARD_PER_REVIEW: 10_000_000n, REVIEW_PERIOD: 172800n, RETRY_PERIOD: 172800n};
     return functionName === 'getProject' ? address === reviewConfig.registryAddress ? {creator: s.creator, escrow: s.escrow} : s.project : values[functionName];
   });
-  mocks.public.simulateContract.mockResolvedValue({request: {}}); mocks.public.waitForTransactionReceipt.mockResolvedValue({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash});
+  mocks.public.simulateContract.mockResolvedValue({request: {}}); mocks.public.waitForTransactionReceipt.mockImplementation(async () => ({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));
   mocks.wallet.getChainId.mockResolvedValue(11155111); mocks.wallet.writeContract.mockResolvedValue(hash);
   vi.mocked(selectWalletProvider).mockResolvedValue(provider); vi.mocked(inspectProvider).mockImplementation(async () => ({account: s.account!.account, detectedChainId: 11155111}) as never);
 });
@@ -94,7 +95,7 @@ it.each(['proposeReview', 'acceptReview'] as const)('preserves %s hash on unknow
   const action = kind === 'proposeReview' ? {kind, projectId, milestoneId: 0n, reviewer: s.proposal.proposedReviewer} : {kind, projectId, proposalId};
   await expect(gateway.execute(provider, sender, action, update)).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
   expect(update).toHaveBeenLastCalledWith(expect.objectContaining({phase: 'confirmation_unknown', hash}));
-  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+  mocks.public.getTransactionReceipt.mockImplementation(async () => ({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)})); await gateway.recheck(hash, sender, action); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
 });
 it('session generation change during simulation aborts even if account returns to original wallet', async () => {
   let valid = true; mocks.public.simulateContract.mockImplementation(async () => {valid = false; return {request: {}};});
@@ -102,7 +103,8 @@ it('session generation change during simulation aborts even if account returns t
   expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 
-const decision = (approved = true, original = structuredClone(s)) => gateway.execute(provider, s.account!.account, {kind: 'recordDecision', projectId, reviewId: original.reviewId, snapshot: original.review.snapshot, approved, rationaleHash: hash}, vi.fn());
+const decisionAction = (approved = true, original = structuredClone(s)) => ({kind: 'recordDecision' as const, projectId, reviewId: original.reviewId, snapshot: original.review.snapshot, approved, rationaleHash: hash});
+const decision = (approved = true, original = structuredClone(s)) => gateway.execute(provider, s.account!.account, decisionAction(approved, original), vi.fn());
 it.each([true, false])('decision %s uses actual calldata pinned to fresh snapshot', async approved => {
   s = activeReviewFixture(); await decision(approved);
   expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'recordDecision', args: [s.reviewId, approved, hash], blockNumber: 100n}));
@@ -128,7 +130,7 @@ it('decision blocks wrong wallet/network and zero rationale', async () => {
 it.each([true, false])('unknown decision %s preserves hash and rechecks receipt without resend', async approved => {
   s = activeReviewFixture(); mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('timeout'));
   await expect(decision(approved)).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
-  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+  mocks.public.getTransactionReceipt.mockImplementation(async () => ({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)})); await gateway.recheck(hash, s.account!.account, decisionAction(approved)); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
 });
 it('escrow forwarding simulation revert keeps coordinator/escrow/collateral/reward unchanged', async () => {
   s = activeReviewFixture(); const original = structuredClone(s);
@@ -136,7 +138,8 @@ it('escrow forwarding simulation revert keeps coordinator/escrow/collateral/rewa
   await expect(decision(false)).rejects.toThrow(); expect(s).toEqual(original); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 
-const timeout = (original = structuredClone(s), sender = s.account!.account) => gateway.execute(provider, sender, {kind: 'settleTimeout', projectId, reviewId: original.reviewId, snapshot: original.review.snapshot}, vi.fn());
+const timeoutAction = (original = structuredClone(s)) => ({kind: 'settleTimeout' as const, projectId, reviewId: original.reviewId, snapshot: original.review.snapshot});
+const timeout = (original = structuredClone(s), sender = s.account!.account) => gateway.execute(provider, sender, timeoutAction(original), vi.fn());
 it.each([-1n, 0n, 1n])('timeout boundary D + %s uses fresh chain time', async offset => {
   s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + offset;
   if (offset > 0n) {await timeout(); expect(mocks.public.simulateContract).toHaveBeenCalledWith(expect.objectContaining({functionName: 'settleTimeout', args: [s.reviewId], blockNumber: 100n}));}
@@ -162,7 +165,7 @@ it('direct escrow timeout and new submission reconcile old obligation without ta
 it('unknown timeout preserves hash and rechecks without resend', async () => {
   s = activeReviewFixture(); s.timestamp = s.review.snapshot.deadline + 1n; mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('poll timeout'));
   await expect(timeout()).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
-  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash}); await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledOnce();
+  mocks.public.getTransactionReceipt.mockImplementation(async () => ({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)})); await gateway.recheck(hash, s.account!.account, timeoutAction()); expect(mocks.wallet.writeContract).toHaveBeenCalledOnce();
 });
 it('settled timeout readback takes actual collateral and global compensation values', async () => {
   s = activeReviewFixture(); s.review.state = 4; s.lock = [s.review.assignedReviewer, creator, 2, true]; s.creatorSlashCredit = 20_000_000n;
@@ -214,7 +217,7 @@ it('zero available terminal budget can close but never claim zero',async()=>{
 it('unknown refund hash survives polling failure, receipt-only recheck does not resend',async()=>{
  terminalBudget();s.project.closed=true;s.project.refundable=10_000_000n;mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('poll timeout'));
  await expect(gateway.execute(provider,creator,{kind:'claimProjectRefund',projectId,amount:10_000_000n},vi.fn())).rejects.toMatchObject({phase:'confirmation_unknown',hash});
- mocks.public.getTransactionReceipt.mockResolvedValue({status:'success', transactionHash:hash,blockNumber:100n,blockHash:s.blockHash});await gateway.recheck(hash);expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+ mocks.public.getTransactionReceipt.mockImplementation(async () => ({status:'success', transactionHash:hash,blockNumber:100n,blockHash:s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));await gateway.recheck(hash, creator, {kind: 'claimProjectRefund', projectId, amount: 10_000_000n});expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
 });
 
 it('Refundable terminal project without outstanding economics closes using current available budget',async()=>{
@@ -256,8 +259,8 @@ it.each(['cancelProposal', 'expireProposal', 'registerProject', 'approveReviewBu
   mocks.public.waitForTransactionReceipt.mockRejectedValue(new Error('timeout'));
   const action = kind === 'registerProject' || kind === 'approveReviewBudget' ? {kind, projectId, amount: 20_000_000n} : {kind, projectId, proposalId};
   await expect(gateway.execute(provider, creator, action, vi.fn())).rejects.toMatchObject({phase: 'confirmation_unknown', hash});
-  mocks.public.getTransactionReceipt.mockResolvedValue({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash});
-  await gateway.recheck(hash); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
+  mocks.public.getTransactionReceipt.mockImplementation(async () => ({status: 'success', transactionHash:hash, blockNumber: 100n, blockHash: s.blockHash, logs: lastSimulatedLogs(mocks.public.simulateContract)}));
+  await gateway.recheck(hash, creator, action); expect(mocks.wallet.writeContract).toHaveBeenCalledTimes(1);
 });
 
 it.each([0, 1, 2])('closed proposal reason %s comes only from canonical bounded event lookup', async reason => {
