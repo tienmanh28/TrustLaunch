@@ -47,7 +47,8 @@ const demoFiles = loadDemo().files, pinned = new Map(demoFiles.map(f => [f.cid, 
 const ipfs = createServer((req, res) => {const bytes = pinned.get(req.url!.replace('/ipfs/', '')); res.statusCode = bytes ? 200 : 404; res.setHeader('Content-Type', 'text/plain'); res.end(bytes ?? 'not found');}), ipfsPort = await freePort();
 await new Promise<void>(done => ipfs.listen(ipfsPort, '127.0.0.1', done));
 
-const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']);
+// Anvil reads the public RPC for every block it mines. One hung request would freeze the fork for its default 45 s; give up after 5 s and retry.
+const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching', '--timeout', '5000']);
 const rpc = httpRpc(anvil.url), A = await proxy(anvil.url), B = await proxy(anvil.url);
 const children = new Set<ChildProcess>();
 process.once('exit', () => {for (const c of children) c.kill('SIGKILL'); anvil.stop();});

@@ -31,19 +31,19 @@ const chain = createPublicClient({transport: http(f.anvil), cacheTime: 0});
 const read = (address: Address, name: string, functionName: string, args: unknown[] = []) => chain.readContract({address, abi: abi(name), functionName, args}) as Promise<any>;
 const check = (ok: unknown, message: string) => {if (!ok) throw new Error(message);};
 
-type Site = {context: BrowserContext; page: Page; errors: string[]; wallet: string[]; external: string[]; files: Map<string, string>; hashes: Hex[]; use: (account?: Address) => Promise<void>};
+type Site = {context: BrowserContext; page: Page; errors: string[]; wallet: string[]; external: string[]; files: Map<string, string>; hashes: Hex[]; waiting: Map<object, [string, number]>; use: (account?: Address) => Promise<void>};
 /** One browser context. `inject` adds the fake MetaMask; without it the visitor has no wallet at all. */
 async function open(browser: Browser, {inject = true, advanced = true, width = 1440, height = 900, account}: {inject?: boolean; advanced?: boolean; width?: number; height?: number; account?: Address} = {}): Promise<Site> {
   const context = await browser.newContext({viewport: {width, height}, reducedMotion: 'reduce'});
-  const site: Site = {context, page: undefined as never, errors: [], wallet: [], external: [], files: new Map(), hashes: [], use: async () => {}};
+  const site: Site = {context, page: undefined as never, errors: [], wallet: [], external: [], files: new Map(), hashes: [], waiting: new Map(), use: async () => {}};
   let current = account, authorized = false; // like a real wallet, no account is revealed before Connect
   const cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS'};
   await context.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol.startsWith('http'), async route => {
     const request = route.request(), url = request.url();
     if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers: cors});
     if (SEPOLIA_RPC_ENDPOINTS.some(endpoint => url.replace(/\/$/, '') === endpoint.replace(/\/$/, ''))) {
-      const reply = await fetch(f.anvil, {method: 'POST', headers: {'content-type': 'application/json'}, body: request.postData()});
-      const body = await reply.text();
+      site.waiting.set(route, ['page read', Date.now()]);
+      const reply = await fetch(f.anvil, {method: 'POST', headers: {'content-type': 'application/json'}, body: request.postData()}), body = await reply.text().finally(() => site.waiting.delete(route));
       // Reverts are normal answers; anything else (the fork's upstream refusing, for example) explains a later failure.
       for (const item of [JSON.parse(body)].flat()) if (item.error && item.error.code !== 3) console.log(`fork RPC error: ${JSON.stringify(item.error).slice(0, 300)}`);
       return route.fulfill({status: reply.status, headers: {...cors, 'content-type': 'application/json'}, body});
@@ -56,6 +56,7 @@ async function open(browser: Browser, {inject = true, advanced = true, width = 1
     site.wallet.push(method);
     if (method === 'eth_chainId') return {result: '0xaa36a7'};
     if (method === 'eth_requestAccounts') authorized = true;
+    const call = {}; if (method === 'eth_sendTransaction') site.waiting.set(call, ['wallet', Date.now()]);
     if (method === 'eth_accounts' || method === 'eth_requestAccounts') return {result: current && authorized ? [current] : []};
     try {
       if (method !== 'eth_sendTransaction') return {result: await rpc(method, params)};
@@ -64,6 +65,7 @@ async function open(browser: Browser, {inject = true, advanced = true, width = 1
       const hash = await rpc(method, [{...params[0], gas: `0x${gas.toString(16)}`}]) as Hex; site.hashes.push(hash);
       return {result: hash};
     } catch (error: any) {console.log(`fake wallet ${method}: ${error.message}`.slice(0, 400)); return {error: {message: error.message, code: error.code ?? -32000, data: error.data}};}
+    finally {site.waiting.delete(call);}
   });
   await context.addInitScript(({inject, advanced}) => {
     localStorage.setItem('trustlaunch.onboarding', 'seen'); localStorage.setItem('trustlaunch.presentation', sessionStorage.getItem('fork-e2e.presentation') ?? (advanced ? 'advanced' : 'guided'));
@@ -130,8 +132,14 @@ async function flow(browser: Browser) {
   const send = async (button: ReturnType<Page['locator']>, confirm?: string | RegExp) => {
     const count = site.hashes.length; await button.click({timeout: 20_000});
     if (confirm) await page.getByRole('dialog').getByRole('button', {name: confirm, ...(typeof confirm === 'string' ? {exact: true} : {})}).click();
-    const until = Date.now() + 20_000;
-    while (site.hashes.length === count) {check(Date.now() < until, `No transaction after the click. Page alerts: ${(await page.getByRole('alert').allInnerTexts()).join(' | ')}`); await page.waitForTimeout(100);}
+    // 20 s for the page. More only while the fork itself still owes an answer (it reads a public RPC, which can hang); the page waits 90 s for its wallet.
+    const clicked = Date.now(), waited = () => Date.now() - clicked;
+    while (site.hashes.length === count) {
+      const owed = [...site.waiting.values()].filter(x => Date.now() - x[1] > 2_000).map(([what, since]) => `${what} ${Date.now() - since} ms`);
+      check(waited() < (owed.length ? 80_000 : 20_000), `No transaction after the click. Waiting for the fork: ${owed.join(', ') || 'nothing'}. Page alerts: ${(await page.getByRole('alert').allInnerTexts()).join(' | ')}`);
+      await page.waitForTimeout(100);
+    }
+    if (waited() > 20_000) console.log(`SLOW FORK: the transaction hash took ${waited()} ms`);
     const receipt = await chain.waitForTransactionReceipt({hash: site.hashes.at(-1)!}); check(receipt.status === 'success', `Transaction failed: ${receipt.transactionHash}`);
     return receipt;
   };

@@ -35,7 +35,8 @@ if (import.meta.main) {
   if (typeof args.out !== 'string') throw Error('--out <thư mục> là bắt buộc');
   const out = resolve(args.out); mkdirSync(out, {recursive: true});
   if (existsSync(resolve(out, 'state'))) throw Error(`${out}/state đã có; dùng thư mục mới`);
-  const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']);
+  // Anvil reads the public RPC for every block it mines. One hung request would freeze the fork for its default 45 s; give up after 5 s and retry.
+  const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching', '--timeout', '5000']);
   process.once('exit', () => anvil.stop()); for (const s of ['SIGINT', 'SIGTERM'] as const) process.once(s, () => process.exit(0));
   const rpc = httpRpc(anvil.url), startBlock = Number(BigInt(await rpc.call<string>('eth_blockNumber'))), port = await freePort(), state = resolve(out, 'state');
 
