@@ -86,9 +86,9 @@
  {
   "n": 13,
   "step": "submit-evidence",
-  "estimate": 604260,
-  "gasLimit": 785538,
-  "gasUsed": 604260
+  "estimate": 604248,
+  "gasLimit": 785523,
+  "gasUsed": 604248
  },
  {
   "n": 14,

@@ -14,38 +14,44 @@ bun run v2:fork-e2e -- --web <thư mục>/fork-web.json --part pages --out <thư
 Dựng fork xong thì chạy ngay. Sau khoảng 25 phút, RPC công khai không còn giữ trạng thái của block mà fork bám vào:
 trang báo lỗi đọc và khoá thao tác, còn script dừng với dòng `historical state … not available`.
 
+Chạy E2E một mình. Nếu một chương trình khác cùng đọc fork đó, Anvil có thể kẹt khi chờ RPC công khai và bước gửi giao dịch hết giờ.
+Thêm `--only <chuỗi>` để chỉ đo những trang có đường dẫn chứa chuỗi đó.
+
 ## Luồng E2E trên bản Full DApp
 
 Dự án A đi hết vòng đời. Dự án B đủ vốn nhưng không ai kích hoạt đúng hạn.
+Cả hai được tạo ở chế độ hướng dẫn: chỉ nhập tên, mục tiêu và chọn ngày, còn reviewer, chu kỳ review và chu kỳ thử lại giữ mặc định.
+Dịch vụ upload metadata không có trên fork nên script nộp metadata bằng đường chọn file thủ công.
 
 | # | Dự án | Bước | Kết quả | Giao dịch trên fork |
 |---|---|---|---|---|
-| 1 | A | Tạo dự án | receipt thành công | `0x9542d784…` |
-| 2 | B | Tạo dự án | receipt thành công | `0xd8633d96…` |
+| 1 | A | Tạo dự án | receipt thành công | `0xd25bfde0…` |
+| 2 | B | Tạo dự án | receipt thành công | `0xb7fd3325…` |
 | 3 | A | Góp tiền khi chưa enroll: web chặn | không có giao dịch | – |
-| 4 | – | Creator nhận mUSDC thử | receipt thành công | `0xeb21ffa8…` |
-| 5 | A | Enroll với Coordinator | receipt thành công | `0xd11937d7…` |
-| 6 | B | Enroll với Coordinator | receipt thành công | `0x142f4866…` |
-| 7 | A | Góp đủ vốn | escrow giữ 100 mUSDC | `0x9a5e5be8…` |
-| 8 | B | Góp đủ vốn | escrow giữ 50 mUSDC | `0xb0540a86…` |
-| 9 | A | Kích hoạt | receipt thành công | `0x03a167d9…` |
+| 4 | – | Creator nhận mUSDC thử | receipt thành công | `0xbc7e778b…` |
+| 5 | A | Enroll với Coordinator | receipt thành công | `0x267f0171…` |
+| 6 | B | Enroll với Coordinator | receipt thành công | `0x05a5e2ad…` |
+| 7 | A | Góp đủ vốn | escrow giữ 100 mUSDC | `0x4286f961…` |
+| 8 | B | Góp đủ vốn | escrow giữ 50 mUSDC | `0x1d3612ef…` |
+| 9 | A | Kích hoạt | receipt thành công | `0x1d7a972e…` |
 | 10 | – | Reviewer khoá stake | receipt thành công | `0xfb730e8e…` |
-| 11 | A | Nộp bằng chứng | receipt thành công | `0x1d2f51e4…` |
-| 12 | A | Mời reviewer | receipt thành công | `0x06ec6611…` |
-| 13 | A | Reviewer nhận việc | receipt thành công | `0xb6856cb2…` |
-| 14 | A | Reviewer duyệt milestone | receipt thành công | `0xe585e283…` |
+| 11 | A | Nộp bằng chứng | receipt thành công | `0x744acf29…` |
+| 12 | A | Mời reviewer | receipt thành công | `0x33ad1481…` |
+| 13 | A | Reviewer nhận việc | receipt thành công | `0x26633920…` |
+| 14 | A | Reviewer duyệt milestone | receipt thành công | `0xce194c5b…` |
 | 15 | A | Chốt milestone | dự án ở trạng thái Completed | `0x938232eb…` |
 | 16 | A | Creator rút tiền | ví nhận 100 mUSDC | `0x2b951c54…` |
 | 17 | A | Reviewer nhận thưởng | ví nhận 10 mUSDC | `0xbb58e473…` |
-| 18 | A | Mint credential, ví không liên quan bấm | chủ NFT là Creator | `0xc88fd894…` |
+| 18 | A | Mint credential, ví không liên quan bấm | chủ NFT là Creator | `0x97392178…` |
 | 19 | B | Tua thời gian qua hạn kích hoạt | thời gian trên fork đã qua hạn | – |
 | 20 | B | Mở hoàn tiền, ví không liên quan bấm | receipt thành công | `0x28918072…` |
 | 21 | B | Người góp nhận lại tiền | ví nhận 50 mUSDC | `0x9ad31714…` |
 
 ## Đo giao diện
 
-21 lần đo trong luồng và 90 lần đo từng trang, ở 1440, 768 và 390 px, trên cả hai bản build. Không có lần nào tràn ngang, vi phạm axe (WCAG 2.2 A/AA) hoặc lỗi console.
+60 lần đo trong luồng và 222 lần đo từng trang, ở 1440, 768 và 390 px, nền sáng và tối, trên cả hai bản build. Không có lần nào tràn ngang, vi phạm axe (WCAG 2.2 A/AA) hoặc lỗi console.
 Bản Public không gọi ví lần nào.
+Đo tự động không thấy được mọi lỗi trình bày, nên bộ ảnh còn được xem lại bằng mắt.
 
 | Màn hình (trái sang phải: 1440, 768, 390) | Ảnh |
 |---|---|

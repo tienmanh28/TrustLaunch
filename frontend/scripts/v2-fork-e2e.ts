@@ -282,7 +282,10 @@ async function pages(browser: Browser) {
       for (const event of ['requestfinished', 'requestfailed'] as const) visit.page.on(event as 'requestfinished', request => pending.delete(request));
       await visit.page.goto(`${job.site === 'full' ? f.full : f.owner}${job.path}`); await visit.page.locator('h1').first().waitFor({timeout: 20_000});
       const ready = async () => {
-        const idle = await visit.page.waitForLoadState('networkidle', {timeout: 20_000}).then(() => true, () => false), text = (await visit.page.locator('main').innerText()).match(/.*Đang (tải|đồng bộ).*/)?.[0];
+        const since = Date.now(), idle = await visit.page.waitForLoadState('networkidle', {timeout: 20_000}).then(() => true, () => false);
+        const loading = async () => (await visit.page.locator('main').innerText()).match(/.*Đang (tải|đồng bộ).*/)?.[0];
+        let text = await loading(); // the network also falls quiet between two rounds of reads, so a loading text gets its full 20 s
+        while (text && Date.now() - since < 20_000) {await visit.page.waitForTimeout(200); text = await loading();}
         if (!idle || text) console.log(`${name}: ${idle ? 'network idle' : `waiting for ${json([...pending.values()].map(([what, since]) => `${what} ${Date.now() - since} ms`))}`}; text: ${text ?? 'no loading text'}`);
         return idle && !text;
       };

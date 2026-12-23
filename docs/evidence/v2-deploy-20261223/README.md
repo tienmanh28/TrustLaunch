@@ -1,6 +1,6 @@
 # V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
 
-Chưa có giao dịch nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
+Chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
 Buổi ký làm theo [CHECKLIST_V2C.vi.md](./CHECKLIST_V2C.vi.md); trước đó phải đưa ba file demo lên IPFS theo [PIN_IPFS.vi.md](./PIN_IPFS.vi.md).
 
@@ -36,7 +36,8 @@ Với 50 triệu và 60 triệu gas, lệnh gọi hết gas ở cả bốn ngu�
 - Chain: fork Anvil 1.8.4 của Sepolia. Ví giả ký thay ba ví thật bằng `anvil_impersonateAccount`; không khoá thật nào được dùng.
 - Hai RPC là hai proxy cục bộ tới cùng một fork, nên mỗi bên có thể bị làm hỏng riêng.
 - "Tắt server" là `kill -9`, không có bước dọn dẹp nào chạy.
-- 18 tình huống xấu, tất cả bị chặn hoặc hồi phục đúng. Dữ liệu: [`rehearsal-scenarios.json`](./rehearsal-scenarios.json); gas từng bước: [`rehearsal-gas.json`](./rehearsal-gas.json).
+- Lần chạy cuối dùng code của commit `088946a3` và ba file demo mới: 33 trên 33 phép kiểm đạt (24 của phần `main`, 2 của `second`, 7 của `strangers`).
+- 18 tình huống xấu dưới đây, tất cả bị chặn hoặc hồi phục đúng. Dữ liệu: [`rehearsal-scenarios.json`](./rehearsal-scenarios.json); gas từng bước: [`rehearsal-gas.json`](./rehearsal-gas.json).
 
 | # | Tình huống | Cách tạo | Kỳ vọng | Kết quả |
 |---:|---|---|---|---|
@@ -61,7 +62,7 @@ Với 50 triệu và 60 triệu gas, lệnh gọi hết gas ở cả bốn ngu�
 
 Kiểm cuối buổi:
 
-- Trọn hàng đợi: projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12392688.
+- Trọn hàng đợi: projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12396267.
 - Không gửi trùng: deployer: 9 giao dịch.
 - Không gửi trùng: creator: 6 giao dịch.
 - Không gửi trùng: reviewer: 6 giao dịch.
@@ -77,6 +78,7 @@ Chạy lại:
 cd frontend
 LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part main --out <thư mục>
 LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part second --out <thư mục khác>
+LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part strangers --out <thư mục khác nữa>
 ```
 
 ### Người lạ gọi trước (bổ sung ở V2-B3, 2026-12-23)
@@ -89,7 +91,7 @@ LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 111
 | 20 | Người lạ kích hoạt dự án trước bước 9 | sang bước 10, nonce không đổi | Đạt |
 | 21 | Người lạ chốt milestone trước, cùng block với giao dịch bước 17 đã ký | giao dịch của ta revert, nonce tính đúng một lần, sang bước 18 | Đạt |
 | 22 | Người lạ mint credential khi server đang tắt (bước 18) | sang bước 19, `tokenId` đọc từ chain, NFT vẫn thuộc creator | Đạt |
-| 23 | Trọn hàng đợi với cả bốn việc trên | ba ví đúng 6, 6, 6 giao dịch | Đạt |
+| 23 | Trọn hàng đợi với cả bốn việc trên | deployer 7, creator 6, reviewer 6 giao dịch; trong 7 giao dịch của deployer có hai lần bị người lạ chen nên revert (tình huống 21 và 25) | Đạt |
 
 V2-B4 (2026-12-23) xử lý nốt bước 8 (`contribute`), cũng mở cho mọi người:
 
@@ -128,7 +130,8 @@ Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, v�
 
 ## 5. Kiểm tra
 
-- `forge fmt --check` sạch; `forge test`: 393 qua, 0 hỏng.
-- Slither: 38 kết quả trên cả cây import, không kết quả nào nằm trong `V2CoreDeployment.sol`.
-- `bun run lint` sạch; `bun run test:indexer`: 198 qua.
-- Vitest: hỏng đúng một test do bytecode đổi, `src/preflight/credentialDeploy.test.ts` ("initcode guard accepts exactly the reviewed initcode…"). Để B3 xử lý.
+- `forge test`: 393 qua, 0 hỏng.
+- Slither (chạy khi chốt contract, source không đổi từ đó): 38 kết quả trên cả cây import, không kết quả nào nằm trong `V2CoreDeployment.sol`.
+- `bun run lint` sạch; Vitest: 3609 qua; `bun run test:indexer`: 199 qua.
+- Thử trước phần sau khi ký, trong một bản clone riêng có manifest v2 lấy từ buổi diễn tập: `v2:verify-deployment`, `deployments:check`, `build:publication`, toàn bộ Vitest, test indexer và các bộ test trình duyệt của CI đều qua. Website hiện v2, trang v1 có nhãn đã được thay thế và khoá góp tiền.
+  Lần thử này tìm ra hai test trong `browser/release.e2e.ts` sẽ đỏ ngay sau khi commit manifest v2, vì dữ liệu giả của chúng là v1 mà URL không ghi `?registry=v1`. Đã sửa ở `browser/rpc-fixture.ts`; hai test qua cả khi có và khi chưa có manifest v2.

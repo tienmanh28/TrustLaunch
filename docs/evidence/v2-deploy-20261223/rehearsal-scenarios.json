@@ -17,14 +17,14 @@
   "scenario": "Hai RPC lệch: một bên trễ 20 block",
   "injected": "RPC B trả block cũ",
   "expected": "khoá",
-  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC lệch nhau: block 12392628 và 12392608",
+  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC lệch nhau: block 12396210 và 12396190",
   "ok": true
  },
  {
   "scenario": "Hai RPC lệch: hash block khác nhau",
   "injected": "RPC B trả hash khác",
   "expected": "khoá",
-  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC trả block 12392628 khác nhau",
+  "observed": "✗ KHOÁ Hai RPC cùng một chain lịch sử: Hai RPC trả block 12396210 khác nhau",
   "ok": true
  },
  {
@@ -38,7 +38,7 @@
   "scenario": "Không đủ ETH",
   "injected": "số dư deployer còn 0,001 ETH",
   "expected": "khoá",
-  "observed": "✗ KHOÁ Phí và số dư: Số dư 0.001 ETH thấp hơn 3 lần chi phí tối đa 0.081866892801071602 ETH",
+  "observed": "✗ KHOÁ Phí và số dư: Số dư 0.001 ETH thấp hơn 3 lần chi phí tối đa 0.081866893292272948 ETH",
   "ok": true
  },
  {
@@ -77,6 +77,13 @@
   "ok": true
  },
  {
+  "scenario": "File metadata.json chưa công khai trước bước 3",
+  "injected": "gateway không có file; sau đó trả file thừa một byte",
+  "expected": "khoá cả hai lần, mở khi file đúng",
+  "observed": "✗ KHOÁ File công khai trên IPFS: Không tải được metadata.json (bafkreiaq7d4wyaz2xfxisujqxv… | ✗ KHOÁ File công khai trên IPFS: Nội dung tải về của metadata.json khác file đã duyệt (baf… | mở lại",
+  "ok": true
+ },
+ {
   "scenario": "Tắt server 2b: đã gửi, server chưa kịp nhận hash",
   "injected": "kill -9, mất luôn hash ở trang",
   "expected": "không cho ký lại hay mở khoá; tìm giao dịch theo nonce",
@@ -108,14 +115,28 @@
   "scenario": "Giao dịch revert",
   "injected": "mất số dư mUSDC sau khi gửi",
   "expected": "khoá hàng đợi; chỉ ký lại sau khi Owner mở khoá",
-  "observed": "Bước 8/20: Giao dịch đã vào block 12392722 nhưng revert. Tìm nguyên nhân trước; sau đó mới mở khoá bằng --release 8 --i-checked-wallet-activity.; giữ khoá: true; sau mở khoá ký lại với nonce mới, CONFIRMED",
+  "observed": "Bước 8/20: Giao dịch đã vào block 12396297 nhưng revert. Tìm nguyên nhân trước; sau đó mới mở khoá bằng --release 8 --i-checked-wallet-activity.; giữ khoá: true; sau mở khoá ký lại với nonce mới, CONFIRMED",
+  "ok": true
+ },
+ {
+  "scenario": "File evidence.md chưa công khai trước bước 13",
+  "injected": "gateway không có file; sau đó trả file thừa một byte",
+  "expected": "khoá cả hai lần, mở khi file đúng",
+  "observed": "✗ KHOÁ File công khai trên IPFS: Không tải được evidence.md (bafkreidxdacr4oh4ys5nj6m7mb4a… | ✗ KHOÁ File công khai trên IPFS: Nội dung tải về của evidence.md khác file đã duyệt (bafkr… | mở lại",
+  "ok": true
+ },
+ {
+  "scenario": "File rationale.md chưa công khai trước bước 16",
+  "injected": "gateway không có file; sau đó trả file thừa một byte",
+  "expected": "khoá cả hai lần, mở khi file đúng",
+  "observed": "✗ KHOÁ File công khai trên IPFS: Không tải được rationale.md (bafkreicg3yjx3gjcyywuwfue2ue… | ✗ KHOÁ File công khai trên IPFS: Nội dung tải về của rationale.md khác file đã duyệt (bafk… | mở lại",
   "ok": true
  },
  {
   "scenario": "Trọn hàng đợi",
   "injected": "20 bước ký qua trang",
   "expected": "dự án Completed (3), NFT thuộc creator",
-  "observed": "projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12392688",
+  "observed": "projectState 3, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce, kiểm sau deploy: 46 phép kiểm khớp tại block finalized 12396267",
   "ok": true
  },
  {
@@ -157,7 +178,7 @@
   "scenario": "Ví gửi nội dung khác bản đã duyệt",
   "injected": "ví đổi calldata",
   "expected": "dừng hẳn phiên",
-  "observed": "Giao dịch 0x1d7555366ee433089817f4b4ba900c1506e4ddad5edcc56813f676a43d1f7fdb khác nội dung đã duyệt: dữ liệu gọi khác",
+  "observed": "Giao dịch 0x0a3bff9f4b9ff8e84a392f7ad64d28cf2566a6c5721757995eb34525145c7298 khác nội dung đã duyệt: dữ liệu gọi khác",
   "ok": true
  }
 ]
