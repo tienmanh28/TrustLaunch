@@ -13,6 +13,8 @@ interface ConfirmationDialogProps {
   cancelLabel?: string;
   isDestructive?: boolean;
   isLoading?: boolean;
+  /** Defaults to the demo wording; an action that sends a real transaction must say so here. */
+  notice?: string;
 }
 
 export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
@@ -24,7 +26,8 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   confirmLabel = 'Xác nhận thực hiện',
   cancelLabel = 'Hủy bỏ',
   isDestructive = false,
-  isLoading = false
+  isLoading = false,
+  notice = 'Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:'
 }) => {
   return (
     <Modal
@@ -60,7 +63,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           )}
           <div className="text-xs leading-relaxed font-medium">
-            Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:
+            {notice}
           </div>
         </div>
 

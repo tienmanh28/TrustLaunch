@@ -130,6 +130,7 @@ export function CredentialPanel({config, client, projectId, escrow, creator, ref
     {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
     <ConfirmationDialog isOpen={confirming && !!wallet} onClose={() => setConfirming(false)} onConfirm={() => void run()}
       title="Xác nhận mint credential" confirmLabel="Mint credential" isLoading={busy}
+      notice={`Bước này gửi một giao dịch thật lên ${onSepolia ? 'Sepolia (mạng thử nghiệm)' : 'mạng local'} qua ví của bạn. Giao dịch đã xác nhận không thể hoàn tác. Hãy đọc trước khi ký:`}
       consequences={[
         `Ví gửi giao dịch (trả phí gas): ${wallet?.account ?? '—'}.`,
         `Credential được gửi tới Creator ${creator}, không phải ví của bạn.`,

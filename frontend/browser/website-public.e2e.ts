@@ -1,3 +1,7 @@
+import {decodeFunctionData, encodeFunctionResult, multicall3Abi, type Hex} from 'viem';
+import phase1EscrowAbi from '../../contracts/deployments/sepolia/abi/MilestoneEscrow.json' with {type: 'json'};
+import phase1TokenAbi from '../../contracts/deployments/sepolia/abi/MockUSDC.json' with {type: 'json'};
+import phase1 from '../../contracts/deployments/sepolia/manifest.json' with {type: 'json'};
 import {test, expect, type BrowserContext, type Page} from '@playwright/test';
 import {PORTFOLIO_LEGACY_PATH} from '../src/app/portfolioPolicy';
 import {journeyEvidence} from '../src/pages/DemoJourneyPage/journey';
@@ -6,7 +10,7 @@ import {discoveryFeatures, publishedFeatures} from '../src/features/publication/
 const origin = 'http://127.0.0.1:4322';
 const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBalance', 'eth_getLogs']);
 /** Fresh browser, optionally with an already-authorized provider; external reads fail so pages must show labelled fallbacks. */
-async function observe(context: BrowserContext, authorized: boolean, advanced = false) {
+async function observe(context: BrowserContext, authorized: boolean, advanced = false, answer?: (method: string, params: any[]) => unknown) {
   const rpc: string[] = [], writes: string[] = [];
   await context.addInitScript(({authorized, advanced}) => {
     const methods: string[] = [];
@@ -37,6 +41,7 @@ async function observe(context: BrowserContext, authorized: boolean, advanced = 
       rpc.push(...batch.map(x => x.method));
       const response = batch.map(x => x.method === 'eth_chainId' ? {jsonrpc: '2.0', id: x.id, result: '0xaa36a7'}
         : x.method === 'eth_blockNumber' ? {jsonrpc: '2.0', id: x.id, result: '0xb80000'}
+        : answer?.(x.method, x.params) !== undefined ? {jsonrpc: '2.0', id: x.id, result: answer(x.method, x.params)}
         : {jsonrpc: '2.0', id: x.id, error: {code: -32000, message: 'Synthetic unavailable state; use labeled historical fallback'}});
       return route.fulfill({headers, json: Array.isArray(body) ? response : response[0]});
     } catch {writes.push(r.url()); return route.abort('blockedbyclient');}
@@ -141,4 +146,40 @@ test('every discovery card is labelled with its data source and opens that page'
   await expect(page.getByRole('complementary', {name: 'Giới hạn công bố'})).toContainText('PROD-REPUTATION-001 OPEN');
   expect(publishedFeatures.some(f => f.kind === 'LIVE ON-CHAIN')).toBe(false);
   expect(await walletRequests(page)).toEqual([]); expect(observation.writes).toEqual([]);
+});
+
+/** A public node that knows one funded project with two milestones; every other contract call fails. */
+function fundedEscrowNode() {
+  const at = 1_790_000_000, day = 86_400, two = '0x2222222222222222222222222222222222222222';
+  const milestone = (allocation: bigint, state: number, days: number) => ({allocation, submissionDeadline: BigInt(at + days * day), criteriaHash: `0x${'11'.repeat(32)}`, evidenceHash: `0x${'00'.repeat(32)}`, evidenceURI: '', reviewDeadline: 0n, retryDeadline: 0n, rejectionCount: 0, state});
+  const values: Record<string, unknown> = {creator: two, reviewer: '0x3333333333333333333333333333333333333333', fundingToken: phase1.contracts.mockUSDC.address, fundingGoal: 900_000_000n, fundingDeadline: BigInt(at + 5 * day),
+    reviewPeriod: 172_800n, retryPeriod: 172_800n, projectState: 1, currentMilestoneId: 0n, totalContributed: 900_000_000n, totalReleaseCredited: 0n, creatorWithdrawable: 0n, totalCreatorWithdrawn: 0n, remainingRefundPool: 0n, totalRefunded: 0n, milestoneCount: 2n};
+  const milestones = [milestone(400_000_000n, 1, 20), milestone(500_000_000n, 0, 40)];
+  const one = (data: Hex): Hex => {
+    const {functionName, args} = decodeFunctionData({abi: [...phase1EscrowAbi, ...phase1TokenAbi] as any, data}) as {functionName: string; args?: any[]};
+    const result = functionName === 'getMilestone' ? milestones[Number(args![0])] : values[functionName];
+    if (result === undefined) throw new Error(functionName);
+    return encodeFunctionResult({abi: phase1EscrowAbi as any, functionName, result} as any);
+  };
+  return (method: string, params: any[]): unknown => {
+    if (method === 'eth_getCode') return '0x60006000';
+    if (method === 'eth_getBlockByNumber') return {number: '0xb80000', hash: `0x${'ab'.repeat(32)}`, parentHash: `0x${'aa'.repeat(32)}`, timestamp: `0x${at.toString(16)}`, transactions: [], uncles: [], gasLimit: '0x1', gasUsed: '0x0', size: '0x1', difficulty: '0x0', extraData: '0x', baseFeePerGas: '0x1'};
+    if (method !== 'eth_call') return undefined;
+    try {
+      const {args} = decodeFunctionData({abi: multicall3Abi, data: params[0].data});
+      return encodeFunctionResult({abi: multicall3Abi, functionName: 'aggregate3', result: (args![0] as readonly {callData: Hex}[]).map(call => {try {return {success: true, returnData: one(call.callData)};} catch {return {success: false, returnData: '0x' as Hex};}})});
+    } catch {return undefined;}
+  };
+}
+
+for (const width of [390, 768, 1440]) for (const provider of [false, true]) test(`escrow state, capital and milestone deadlines are readable without connecting a wallet at ${width}px (${provider ? 'idle' : 'no'} provider)`, async ({context, page}) => {
+  await page.setViewportSize({width, height: 900});
+  const observation = await observe(context, provider, false, fundedEscrowNode());
+  await page.goto('/sepolia');
+  const main = page.locator('main');
+  await expect(main).toContainText('900 mUSDC'); await expect(main).toContainText('400 mUSDC'); await expect(main).toContainText('500 mUSDC');
+  await expect(main).toContainText('Trạng thái: Đang thực hiện'); await expect(main).toContainText('1 / 2 · Chờ bằng chứng');
+  const schedule = main.getByRole('region', {name: 'Lịch dự án'}); await expect(schedule.getByText('Hạn nộp bằng chứng')).toHaveCount(2);
+  await expect(schedule).toContainText('11 thg 10, 2026'); await expect(schedule).toContainText('31 thg 10, 2026');
+  await sharedShell(page); expect(observation.writes).toEqual([]);
 });

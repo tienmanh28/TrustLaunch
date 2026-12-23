@@ -11,7 +11,7 @@ try{b.query('SELECT * FROM t').get();}catch(e){shared=e;}finally{a.exec('ROLLBAC
 const control=()=>JSON.parse(readFileSync(process.env.FIX02B_FAULT_FILE,'utf8'));
 const original=Database.prototype.query;
 Database.prototype.query=function(sql){const statement=original.call(this,sql);return new Proxy(statement,{get(target,key){const value=Reflect.get(target,key,target);if(typeof value!=='function')return value;return(...args)=>{
- const f=control(),matches=f.stage==='cursor'?sql.includes('index_meta')&&args[0]==='cursor':f.stage==='count'?sql.includes('COUNT('):f.stage==='page'?sql.includes('SELECT * FROM projects'):false;
+ const f=control(),matches=f.stage==='cursor'?sql.includes('index_meta')&&args[0]==='cursor':f.stage==='count'?sql.includes('COUNT('):f.stage==='page'?/FROM projects\b.*LIMIT \? OFFSET \?/s.test(sql):false;
  if(['get','all'].includes(String(key))&&matches)throw f.kind==='shared'?shared:locked;
  return value.apply(target,args);
 };}});};

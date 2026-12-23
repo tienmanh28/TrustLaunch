@@ -55,6 +55,9 @@ function ActiveSepoliaProjectPage() {
   const [historical, setHistorical] = useState<HistoricalSnapshot>();
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [projectVerified, setProjectVerified] = useState(false);
+  // Last verified record, kept during a re-read so the credential panel keeps its open dialog and pending
+  // transaction (connecting a wallet triggers a re-read). Cleared when a read fails.
+  const [verifiedProject, setVerifiedProject] = useState<RegistryProject>();
   const [criticalReady, setCriticalReady] = useState(false);
   const [currentReview, setCurrentReview] = useState<ProjectReviewSnapshot>();
   const onReviewSnapshotReady = useCallback((value: ProjectReviewSnapshot) => setCurrentReview(previous => previous && previous.blockNumber > value.blockNumber ? previous : value), []);
@@ -111,6 +114,7 @@ function ActiveSepoliaProjectPage() {
       if (!cancelled) {
         setProject(value);
         setProjectVerified(true);
+        setVerifiedProject(value);
         if (config) writeCachedProject(config, value);
       }
     }).catch(cause => {
@@ -118,6 +122,7 @@ function ActiveSepoliaProjectPage() {
         const reverted = cause instanceof BaseError ? cause.walk(error => error instanceof ContractFunctionRevertedError) : undefined;
         const unknown = reverted instanceof ContractFunctionRevertedError && reverted.data?.errorName === 'UnknownProject';
         setUnknownProject(unknown);
+        setVerifiedProject(undefined);
         setError(unknown ? 'Không tìm thấy dự án trong Registry hiện tại.' : readableError(cause));
       }
     }).finally(() => {
@@ -188,8 +193,8 @@ function ActiveSepoliaProjectPage() {
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
 
-      {projectVerified && project && gateway && <CredentialPanel key={`credential:${project.projectId}`} config={credentialConfig} client={gateway.publicClient}
-        projectId={project.projectId} escrow={project.escrow} creator={project.creator} refreshVersion={refreshVersion}/>}
+      {verifiedProject && gateway && <CredentialPanel key={`credential:${verifiedProject.projectId}`} config={credentialConfig} client={gateway.publicClient}
+        projectId={verifiedProject.projectId} escrow={verifiedProject.escrow} creator={verifiedProject.creator} refreshVersion={refreshVersion}/>}
 
       {!project && loading && <section aria-label="Đang tải bố cục dự án" className="space-y-6 animate-pulse">
         <div className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />

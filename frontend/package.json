@@ -49,6 +49,8 @@
     "v2:verify-deployment": "bun scripts/v2-verify-deployment.ts",
     "v2:verify-source": "bun scripts/v2-verify-source.ts",
     "v2:wallet-test": "bun scripts/v2-wallet-test.ts",
+    "v2:fork-web": "bun scripts/v2-fork-web.ts",
+    "v2:fork-e2e": "bun scripts/v2-fork-e2e.ts",
     "v2:rehearsal": "bun scripts/v2-rehearsal.ts",
     "check:v2-bytecode": "bun scripts/v2-bytecode.ts",
     "serve:credential-issue": "bun scripts/serve-credential-issue.ts",

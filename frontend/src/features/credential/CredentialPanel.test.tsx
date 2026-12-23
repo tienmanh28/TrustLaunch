@@ -57,6 +57,8 @@ it('eligible: Mint connects only on click, confirms recipient and caller, runs i
   expect(dialog.textContent).toContain(`Creator ${CREATOR}`);
   expect(dialog.textContent).toContain(CALLER);
   expect(issue).not.toHaveBeenCalled();
+  // This button sends a real transaction, so the shared demo wording must not appear.
+  expect(dialog.textContent).toContain('giao dịch thật'); expect(dialog.textContent).not.toContain('mô phỏng');
   await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent?.includes('Mint credential'))!.click());
   expect(issue).toHaveBeenCalledTimes(1);
   expect(issue.mock.calls[0][0]).toMatchObject({account: CALLER});
