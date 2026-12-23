@@ -42,6 +42,11 @@ async function proxy(target: string) {
   return {url: `http://127.0.0.1:${port}`, state, close: () => server.close()};
 }
 
+/** A local IPFS gateway, so the check of the public files runs in the rehearsal too. `pinned` holds what it serves, by CID. */
+const demoFiles = loadDemo().files, pinned = new Map(demoFiles.map(f => [f.cid, Buffer.from(f.bytes)]));
+const ipfs = createServer((req, res) => {const bytes = pinned.get(req.url!.replace('/ipfs/', '')); res.statusCode = bytes ? 200 : 404; res.setHeader('Content-Type', 'text/plain'); res.end(bytes ?? 'not found');}), ipfsPort = await freePort();
+await new Promise<void>(done => ipfs.listen(ipfsPort, '127.0.0.1', done));
+
 const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']);
 const rpc = httpRpc(anvil.url), A = await proxy(anvil.url), B = await proxy(anvil.url);
 const children = new Set<ChildProcess>();
@@ -54,7 +59,7 @@ class Desk {
   constructor(readonly dir: string, readonly page: Page) {}
   async start(extra: string[] = []) {
     this.port ||= await freePort(); this.log = '';
-    const child = spawn('bun', ['scripts/v2-deploy.ts', '--chain', String(chainId), '--port', String(this.port), '--fork-rpc', `${A.url},${B.url}`, '--state', this.dir, ...extra],
+    const child = spawn('bun', ['scripts/v2-deploy.ts', '--chain', String(chainId), '--port', String(this.port), '--fork-rpc', `${A.url},${B.url}`, '--gateways', `http://127.0.0.1:${ipfsPort}/ipfs/`, '--state', this.dir, ...extra],
       {cwd: resolve(import.meta.dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'], env: {...process.env, V2_DEPLOY_LIVE: ''}});
     children.add(child); this.child = child; let exit: number | null | undefined;
     child.stdout!.on('data', d => {this.log += d;}); child.stderr!.on('data', d => {this.log += d;}); child.once('exit', code => {exit = code ?? -1; children.delete(child);});
@@ -94,6 +99,7 @@ async function faults(desk: Desk, page: Page, sign: (id: string) => Promise<void
   const staysLocked = async (id: string, status: StepStatus) => {for (let i = 0; i < 8; i++) {await sleep(400); if (desk.status(id) !== status || !await desk.locked()) return false;} return true;};
   const refused = async (extra: string[]) => {const log = await desk.start(extra).then(() => '', (e: Error) => e.message); if (!log) await desk.kill(); return log.split('DỪNG: ')[1]?.trim() ?? '';};
 
+  pinned.clear(); // like the real start: each file is published only when its step comes
   // ---- step 1: nothing signed yet
   await desk.ready('deploy-core');
   await desk.select('creator'); let why = await desk.blocked(/Ví đang chọn/); record('Sai ví', 'chọn ví creator ở bước của deployer', 'khoá, nêu ví cần', why, desk.status('deploy-core') === 'PENDING');
@@ -128,7 +134,17 @@ async function faults(desk: Desk, page: Page, sign: (id: string) => Promise<void
   await resumeMining(); await desk.reach('deploy-nft', 'CONFIRMED');
   record('Tắt server 2a: đã gửi, chưa có receipt', 'kill -9 khi SENT, chưa có block', 'không cho ký lại, tự nhận receipt', `giữ khoá: ${held}; sau đó CONFIRMED; số lần đưa cho ví: ${armedOnce('deploy-nft')}`, held && armedOnce('deploy-nft') === 1);
 
+  /** Before a step that writes a file hash: not pinned, then pinned with one byte more, then right. The step's signer stays selected. */
+  const unpinned = async (id: string, name: string) => {
+    const f = demoFiles.find(x => x.name === name)!, r = STEPS.find(x => x.id === id)!.role;
+    pinned.delete(f.cid); await deadline(`đến bước ${id}`, async () => await page.locator('#status').getAttribute('data-step') === String(STEPS.findIndex(x => x.id === id) + 1)); await desk.select(r);
+    const missing = await desk.blocked(/Không tải được/); pinned.set(f.cid, Buffer.concat([f.bytes, Buffer.from('\n')])); const other = await desk.blocked(/khác file đã duyệt/);
+    const before = await nonce(r); pinned.set(f.cid, Buffer.from(f.bytes)); await desk.ready(id);
+    record(`File ${name} chưa công khai trước bước ${STEPS.findIndex(x => x.id === id) + 1}`, 'gateway không có file; sau đó trả file thừa một byte', 'khoá cả hai lần, mở khi file đúng', `${missing.slice(0, 90)}… | ${other.slice(0, 90)}… | mở lại`, armedOnce(id) === 0 && await nonce(r) === before);
+  };
+
   // ---- step 3: sent, but the hash never reached the server
+  await unpinned('create-project', 'metadata.json');
   await desk.ready('create-project'); const creatorBefore = await nonce('creator'); await pauseMining(); await desk.faults({dropHash: true}); await desk.click();
   await deadline('giao dịch vào mempool', async () => Number(BigInt(await rpc.call<Hex>('eth_getTransactionCount', [chain.roles.creator.address, 'pending']))) === creatorBefore + 1);
   await desk.kill(); await sleep(5500); const early = await refused(['--release', '3', '--i-checked-wallet-activity']); await desk.start(); await desk.open(); held = await staysLocked('create-project', 'ARMED');
@@ -154,7 +170,7 @@ async function faults(desk: Desk, page: Page, sign: (id: string) => Promise<void
   why = await deadline('trang báo revert', async () => {const t = await page.locator('#status').innerText(); return /revert/.test(t) && await desk.locked() ? t : false;}); await rpc.call('anvil_setStorageAt', [chain.fundingToken, slot, held0]); held = await staysLocked('contribute', 'REVERTED');
   await desk.kill(); await desk.start(['--release', '8', '--i-checked-wallet-activity']); await desk.open(); await sign('contribute');
   record('Giao dịch revert', 'mất số dư mUSDC sau khi gửi', 'khoá hàng đợi; chỉ ký lại sau khi Owner mở khoá', `${why}; giữ khoá: ${held}; sau mở khoá ký lại với nonce mới, CONFIRMED`, held && desk.status('contribute') === 'CONFIRMED');
-  for (const s of STEPS.slice(8)) await sign(s.id);
+  for (const s of STEPS.slice(8)) {if (s.id === 'submit-evidence') await unpinned(s.id, 'evidence.md'); if (s.id === 'record-decision') await unpinned(s.id, 'rationale.md'); await sign(s.id);}
 }
 /** A second, separate session on the same fork: situations that end or shift a session. */
 async function secondSession(dir: string) {
@@ -269,6 +285,6 @@ try {
   if (!args.smoke && (!args.part || args.part === 'strangers')) await strangerSession(resolve(out, 'state-3'));
 } catch (cause) {failed = cause; console.error(cause instanceof Error ? cause.stack : cause);}
 writeFileSync(resolve(out, 'scenarios.json'), json(rows));
-await browser.close(); A.close(); B.close();
+await browser.close(); A.close(); B.close(); ipfs.close();
 console.log(json({rows: rows.length, failed: rows.filter(r => !r.ok).map(r => r.scenario), aborted: failed instanceof Error ? failed.message : undefined}));
 process.exit(failed || rows.some(r => !r.ok) ? 1 : 0);

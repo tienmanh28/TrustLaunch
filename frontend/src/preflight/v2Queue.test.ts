@@ -74,7 +74,7 @@ const deployCore = async (q: V2Queue) => {const a = await arm(q), hash = net.sen
 beforeEach(() => {
   net = new Chain(); disk = null; journal = []; clock = T0 * 1000; ids = 0; verified = 0;
   deps = {mode: 'LIVE', chainId, chain, artifacts, demo, planDigest: word(1), gitCommit: 'test', rpcs: [net.provider('A'), net.provider('B')], now: () => clock, newId: () => `id-${++ids}`,
-    store: {load: () => disk ? JSON.parse(disk) as Session : null, save: s => {disk = JSON.stringify(s);}, journal: e => {journal.push(e);}}, verify: async () => {verified++; return {status: 'OK', detail: 'ok'};}};
+    store: {load: () => disk ? JSON.parse(disk) as Session : null, save: s => {disk = JSON.stringify(s);}, journal: e => {journal.push(e);}}, verify: async () => {verified++; return {status: 'OK', detail: 'ok'};}, published: async name => `${name} ok`};
 });
 
 describe('session', () => {
@@ -258,5 +258,39 @@ describe('a stranger makes an open call first', () => {
   it('never skips a step the wallet may still send, and leaves an unexplained nonce to --reconcile', async () => {
     const q = await upTo('activate-project'), a = await arm(q); net.reads.projectState = 1; await q.tick(); expect(status(q, 8)).toBe('ARMED');
     await q.rejected('activate-project', a.armId, 4001); net.nonces[deployer.toLowerCase()]++; await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect(q.session.steps[8].note).toMatch(/--reconcile/);
+  });
+});
+
+describe('files behind a hash on chain', () => {
+  const at = (id: string) => STEPS.findIndex(x => x.id === id);
+  const upTo = async (id: string, mode: Mode = 'LIVE') => {
+    const q = await make(mode);
+    STEPS.slice(0, at(id)).forEach((step, i) => {q.session.steps[i].status = 'CONFIRMED'; net.nonces[chain.roles[step.role].address.toLowerCase()]++;});
+    q.session.verification = {status: 'OK'}; q.session.values = {helper: HELPER, registry: REGISTRY, coordinator: COORDINATOR, staking: STAKING, nft: NFT, projectId: word(0x77), escrow: address(6), reviewId: word(0x88)};
+    return q;
+  };
+  const signer = (id: string) => ({account: chain.roles[STEPS[at(id)].role].address, chainId: wallet.chainId});
+  const files = {'create-project': 'metadata.json', 'submit-evidence': 'evidence.md', 'record-decision': 'rationale.md'};
+  const row = (r: {checks: {ok: boolean; name: string; detail: string}[]}) => r.checks.find(c => c.name === 'File công khai trên IPFS');
+  for (const [id, name] of Object.entries(files)) {
+    it(`${id}: locks while ${name} cannot be downloaded or differs, and arms nothing`, async () => {
+      const asked: string[] = []; deps.published = async n => {asked.push(n); throw Error('không tải được');};
+      const q = await upTo(id), r = await q.check(signer(id));
+      expect(asked).toEqual([name]); expect(row(r)).toMatchObject({ok: false, detail: 'không tải được'}); expect(r.ok).toBe(false); expect(r.tx).toBeUndefined();
+      expect((await q.arm(id, signer(id), word(1))).armed).toBe(false); expect(status(q, at(id))).toBe('PENDING');
+    });
+  }
+  it('asks again when arming, so a file that disappeared after the review locks the step', async () => {
+    let calls = 0, there = true; deps.published = async () => {calls++; if (!there) throw Error('mất'); return 'ok';};
+    const q = await upTo('create-project'), first = await q.check(signer('create-project')); expect(failing(first)).toBe(''); expect(calls).toBe(1);
+    there = false; expect((await q.arm('create-project', signer('create-project'), first.digest!)).armed).toBe(false); expect(status(q, at('create-project'))).toBe('PENDING'); expect(calls).toBe(2);
+    there = true; expect((await q.arm('create-project', signer('create-project'), first.digest!)).armed).toBe(true);
+  });
+  it('live mode without the check is locked; a rehearsal may leave it out', async () => {
+    delete deps.published; expect(row(await (await upTo('create-project')).check(signer('create-project')))).toMatchObject({ok: false});
+    net = new Chain(); disk = null; deps.rpcs = [net.provider('A'), net.provider('B')]; expect(row(await (await upTo('create-project', 'FORK')).check(signer('create-project')))).toBeUndefined();
+  });
+  it('asks for no file at the other steps', async () => {
+    deps.published = async () => {throw Error('not needed');}; expect(failing(await (await make()).check(wallet))).toBe('');
   });
 });

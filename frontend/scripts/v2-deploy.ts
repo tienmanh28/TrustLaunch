@@ -1,6 +1,6 @@
 /** v2 deployment and demo: one command, one local signing page, one signature at a time.
  *   bun run v2:deploy -- --chain <id> [--fork]            rehearsal on a private Anvil fork (default)
- *   bun run v2:deploy -- --chain <id> --check             read-only: balances, nonces and step 1 checks on the real RPCs
+ *   bun run v2:deploy -- --chain <id> --check             read-only: balances, nonces, step 1 checks on the real RPCs, demo files on public IPFS gateways
  *   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <id>    real network, MetaMask only, needs the Owner's approval
  *   ... --release <n> --i-checked-wallet-activity         unlock step n after the Owner checked the wallet's activity list
  *   ... --reconcile                                        after the wallet sent something outside the queue: look it up and go on
@@ -12,25 +12,28 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildSync} from 'esbuild';
 import {boundary, ESTIMATED_GAS, eth, fees, GAS_FACTORS, hex, isLoopback, PORT, resolveMode, scaleGas, STEPS, type Mode, type Role} from '../src/preflight/v2Deploy';
-import {V2Queue, type QueueDeps, type Session, type Verification} from '../src/preflight/v2Queue';
+import {V2Queue, type PublicFile, type QueueDeps, type Session, type Verification} from '../src/preflight/v2Queue';
 import {DEPLOYMENTS, fileStore, git, httpRpc, json, loadArtifacts, loadChain, loadDemo, parseArgs, planDigest, requirePins, startAnvil, STATE_ROOT, writeAtomic} from './v2-common';
 import {buildManifest, writeManifest} from './v2-manifest';
+import {publishedCheck} from './v2-published';
 import {verifyDeployment} from './v2-verify-deployment';
 
-const FLAGS = ['fork', 'check', 'i-checked-wallet-activity', 'allow-projects', 'reconcile'], VALUES = ['chain', 'port', 'fork-rpc', 'state', 'release'];
+const FLAGS = ['fork', 'check', 'i-checked-wallet-activity', 'allow-projects', 'reconcile'], VALUES = ['chain', 'port', 'fork-rpc', 'state', 'release', 'gateways'];
 /** Inputs that decide what gets signed. In live mode they must be exactly what is committed. */
 const REVIEWED = ['contracts/src', 'contracts/lib', 'contracts/foundry.toml', 'contracts/remappings.txt', 'contracts/deployments/chains.json', 'contracts/deployments/v2-bytecode.json', 'contracts/deployments/demo-v2',
   'frontend/src/preflight', 'frontend/scripts', 'frontend/bun.lock'];
 
 export function plan(argv: string[], env: Record<string, string | undefined>) {
   const args = parseArgs(argv, FLAGS, VALUES), {chainId, chain} = loadChain(args.chain), mode: Mode = resolveMode(env, !!args.fork);
-  if (mode === 'LIVE' && ['port', 'fork-rpc', 'state'].some(k => k in args)) throw Error('--port, --fork-rpc và --state chỉ dùng cho diễn tập');
+  if (mode === 'LIVE' && ['port', 'fork-rpc', 'state', 'gateways'].some(k => k in args)) throw Error('--port, --fork-rpc, --state và --gateways chỉ dùng cho diễn tập');
   const forkRpcs = typeof args['fork-rpc'] === 'string' ? args['fork-rpc'].split(',') : undefined;
   if (forkRpcs && (forkRpcs.length !== 2 || !forkRpcs.every(isLoopback))) throw Error('--fork-rpc cần hai địa chỉ http://127.0.0.1:<cổng>, cách nhau bằng dấu phẩy');
   if (forkRpcs && !args.state) throw Error('--fork-rpc cần --state <thư mục> để có thể chạy tiếp');
+  const gateways = typeof args.gateways === 'string' ? args.gateways.split(',') : undefined;
+  if (gateways && !gateways.every(g => g.endsWith('/ipfs/') && isLoopback(g.slice(0, -5)))) throw Error('--gateways cần địa chỉ http://127.0.0.1:<cổng>/ipfs/');
   const release = args.release === undefined ? undefined : Number(args.release);
   if (release !== undefined && (!Number.isInteger(release) || !args['i-checked-wallet-activity'])) throw Error('--release <số bước> cần kèm --i-checked-wallet-activity: Owner phải tự xem mục Activity của ví và chắc rằng giao dịch đó không có ở đấy');
-  return {args, mode, chainId, chain, forkRpcs, release, port: args.port ? Number(args.port) : PORT};
+  return {args, mode, chainId, chain, forkRpcs, gateways, release, port: args.port ? Number(args.port) : PORT};
 }
 
 async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, 'store' | 'rpcs' | 'mode'>) {
@@ -45,9 +48,10 @@ async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, '
     const gas = STEPS.filter(s => s.role === role).reduce((n, s) => n + scaleGas(BigInt(ESTIMATED_GAS[s.id]), GAS_FACTORS[0]), 0n), cost = gas * fee.maxFeePerGas;
     return {role, address, balanceEth: eth(balance), gasLimitTotal: String(gas), maxCostEth: eth(cost), threeTimesMaxCostEth: eth(3n * cost), enough: balance >= 3n * cost};
   }));
+  const files = await Promise.all(loadDemo().files.map(async f => ({name: f.name, cid: f.cid, ...await deps.published!(f.name as PublicFile).then(detail => ({ok: true, detail}), (e: Error) => ({ok: false, detail: e.message}))})));
   const {tx, ...rest} = check;
-  console.log(json({mode: 'READ_ONLY', chain: p.chain.name, maxFeePerGasWei: fee.maxFeePerGas, wallets, step1: {...rest, dataBytes: tx ? (tx.data.length - 2) / 2 : undefined}}));
-  if (!check.ok || wallets.some(w => !w.enough)) process.exitCode = 1;
+  console.log(json({mode: 'READ_ONLY', chain: p.chain.name, maxFeePerGasWei: fee.maxFeePerGas, wallets, files, step1: {...rest, dataBytes: tx ? (tx.data.length - 2) / 2 : undefined}}));
+  if (!check.ok || wallets.some(w => !w.enough) || files.some(f => !f.ok)) process.exitCode = 1;
 }
 
 const STYLE = `body{font:15px/1.5 system-ui;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:#18181b;background:#fff}h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;margin:.5rem 0}
@@ -56,11 +60,13 @@ tr.now{background:#fef9c3}tr[data-status=CONFIRMED]{color:#166534}tr[data-status
 button{font:inherit;padding:.6rem 1rem;margin:.3rem .3rem .3rem 0}#sign:not(:disabled){background:#166534;color:#fff;border-color:#166534}#checks{list-style:none;padding:0;overflow-wrap:anywhere}.mode{padding:.5rem;border:2px solid #18181b;font-weight:700}`;
 
 export async function startV2Deploy(argv: string[], env: Record<string, string | undefined> = process.env) {
-  const p = plan(argv, env), artifacts = loadArtifacts(), {demo} = loadDemo();
+  const p = plan(argv, env), artifacts = loadArtifacts(), {demo, files} = loadDemo();
   requirePins(artifacts);
   const digest = planDigest(p.chainId, p.chain, artifacts, demo), gitCommit = git('rev-parse', 'HEAD');
   let queue: V2Queue | undefined, anvil: Awaited<ReturnType<typeof startAnvil>> | undefined, serverNote = '', dir = '', out = '', chain = p.chain;
-  const base = {chainId: p.chainId, artifacts, demo, planDigest: digest, gitCommit};
+  const base = {chainId: p.chainId, artifacts, demo, planDigest: digest, gitCommit,
+    // A rehearsal skips this unless it brings its own local gateways: the files need not be pinned to practise.
+    ...(p.mode === 'LIVE' || p.args.check ? {published: publishedCheck(files)} : p.gateways ? {published: publishedCheck(files, p.gateways)} : {})};
   if (p.args.check) {await readOnlyCheck(p, {...base, chain, verify: async () => ({status: 'WAITING'})}); return;}
 
   // Bind first: the port is the lock that keeps a second server away from the same session file.

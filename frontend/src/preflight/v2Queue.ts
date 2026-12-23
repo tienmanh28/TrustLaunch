@@ -29,8 +29,13 @@ export type Wallet = {account?: string; chainId?: string};
 export type Check = {name: string; ok: boolean; detail: string};
 export type CheckResult = {step: string | null; ok: boolean; checks: Check[]; tx?: WalletTransaction; digest?: Hex; args?: [string, string][];
   gasEstimate?: string; gasLimit?: string; gasFactor?: string; maxCostWei?: string; maxCostEth?: string; block?: number};
+/** Steps that write the hash of a file on chain for good. The file must be public before the signature. */
+const PUBLIC_FILES = {'create-project': 'metadata.json', 'submit-evidence': 'evidence.md', 'record-decision': 'rationale.md'} as const;
+export type PublicFile = typeof PUBLIC_FILES[keyof typeof PUBLIC_FILES];
 export type QueueDeps = {mode: Mode; chainId: number; chain: ChainConfig; artifacts: Artifacts; demo: Demo; rpcs: Rpc[]; store: Store; planDigest: Hex; gitCommit: string;
-  verify: (s: Session) => Promise<Verification>; now?: () => number; newId?: () => string};
+  verify: (s: Session) => Promise<Verification>;
+  /** Downloads the file by CID from public gateways and compares it with the reviewed bytes; throws when it is missing or different. Required in live mode. */
+  published?: (name: PublicFile) => Promise<string>; now?: () => number; newId?: () => string};
 const ROLES: Role[] = ['deployer', 'creator', 'reviewer'];
 const message = (cause: unknown) => cause instanceof Error ? cause.message : String(cause);
 const num = (v: Hex | string) => Number(BigInt(v));
@@ -145,6 +150,14 @@ export class V2Queue {
     });
     if (!checks.every(c => c.ok)) return result();
 
+    const file = (PUBLIC_FILES as Record<string, PublicFile | undefined>)[step.id];
+    if (file && (this.d.published || this.d.mode === 'LIVE')) {
+      const found = await add('File công khai trên IPFS', () => {
+        if (!this.d.published) throw Error('Chưa cấu hình phần kiểm file công khai. DỪNG');
+        return this.d.published(file);
+      });
+      if (!found) return result();
+    }
     const limits = this.d.chain.limits;
     const online = await add('Hai RPC đúng chain', async () => {
       const ids = await this.both<Hex>('eth_chainId');

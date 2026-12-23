@@ -14,3 +14,6 @@ How to check the addresses:
 1. Open the deployment transaction of V2CoreDeployment and read the V2CoreDeployed event.
 2. Call registry(), coordinator() and staking() on V2CoreDeployment. They must match the event.
 3. Call registry() and token() on ReviewCoordinator, and coordinator() and registry() on CredentialNFT.
+
+Addresses and transaction hashes are in the repository, under contracts/deployments:
+https://github.com/tienmanh28/TrustLaunch

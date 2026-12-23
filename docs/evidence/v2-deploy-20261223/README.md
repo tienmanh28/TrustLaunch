@@ -96,6 +96,16 @@ V2-B4 (2026-12-23) xử lý nốt bước 8 (`contribute`), cũng mở cho mọi
 | 24 | Người lạ góp đủ vốn trước bước 8 | bước 8 xong mà ví không ký, nonce deployer không đổi, bước 9 chạy tiếp | Đạt |
 | 25 | Người lạ góp 4 mUSDC trước bước 8, rồi góp thêm 1 mUSDC khi ta đã ký | số tiền đưa cho ví giảm 10 → 6 → 5 mUSDC; giao dịch bị chen revert, tổng đúng 10 mUSDC | Đạt |
 
+### File demo phải công khai trước khi ký (bổ sung ở V2-B4, 2026-12-23)
+
+Bước 3, 13 và 16 ghi hash của một file lên chain. Ở mạng thật, trang ký tải file đó theo CID từ gateway công khai và so từng byte trước khi mở nút ký, và so lại khi bấm ký. Diễn tập dùng một gateway cục bộ. Hướng dẫn pin: [`PIN_IPFS.vi.md`](./PIN_IPFS.vi.md).
+
+| # | Tình huống | Kỳ vọng | Kết quả |
+|---:|---|---|---|
+| 26 | `metadata.json` chưa có trên gateway trước bước 3; sau đó gateway trả file thừa một byte | khoá cả hai lần, mở khi file đúng, không giao dịch nào được đưa cho ví | Đạt |
+| 27 | Như trên với `evidence.md` trước bước 13 | như trên | Đạt |
+| 28 | Như trên với `rationale.md` trước bước 16 | như trên | Đạt |
+
 Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, ví deployer vẫn ký bước 6 và 7. Hai giao dịch này thừa nhưng vô hại.
 
 ## 4. Verify source

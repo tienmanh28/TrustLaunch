@@ -76,7 +76,7 @@ describe('plan', () => {
     expect(bytecodePins(artifacts).V2CoreDeployment.initcodeBytes).toBeLessThan(49_152 - 32);
   });
   it('commits to the demo files by hash and CID', () => {
-    const evidence = new Uint8Array(readFileSync(resolve(import.meta.dirname, '../../../contracts/deployments/demo-v2/evidence.md')));
+    const evidence = new Uint8Array(readFileSync(resolve(import.meta.dirname, '../../../contracts/deployments/demo-v2/pin/evidence.md')));
     expect(demo.evidenceHash).toBe(keccak256(evidence)); expect(demo.evidenceURI).toBe(`ipfs://${rawCid(evidence)}`);
     expect(rawCid(toBytes('hello world'))).toBe('bafkreifzjut3te2nhyekklss27nh3k72ysco7y32koao5eei66wof36n5e'); // computed separately with Python hashlib and base64
   });

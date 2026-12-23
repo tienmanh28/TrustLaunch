@@ -603,6 +603,7 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
 - Hai lối thoát chỉ có ở dòng lệnh, do Owner chạy: `--release <n> --i-checked-wallet-activity` (đã tự xem mục Activity của ví và chắc rằng giao dịch không có ở đó; phải qua 15 phút và nonce chưa đổi), và `--reconcile` (ví đã gửi giao dịch ngoài hàng đợi).
 - `activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Nếu người lạ gọi trước, hàng đợi nhận kết quả đó và sang bước kế khi cả hai RPC thấy cùng trạng thái, đủ số xác nhận và mọi phép kiểm sau bước đều đúng (V2-B3).
 - `contribute` (bước 8) cũng mở cho mọi người (V2-B4). Người lạ góp trước một phần thì bước 8 chỉ góp phần còn thiếu, đọc lại trên cả hai RPC ngay trước khi đưa giao dịch cho ví. Đã đủ vốn thì bước 8 được ghi là "người khác đã làm" và ví không ký gì. Người lạ chen vào sau khi ta đã ký thì giao dịch của ta revert, chỉ mất phí gas, và hàng đợi tính lại phần thiếu.
+- Ba bước ghi hash của file lên chain (3 `metadata.json`, 13 `evidence.md`, 16 `rationale.md`) chỉ mở nút ký khi file đó đã công khai: trang ký tải theo CID từ gateway công khai và so từng byte (V2-B4). Không gateway nào có file, hoặc một gateway trả nội dung khác, thì khoá. Ba file nằm riêng trong `contracts/deployments/demo-v2/pin/` và được đọc nguyên byte.
 - Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, ví deployer vẫn ký bước 6 (nhận mUSDC thử) và 7 (cấp quyền). Hai giao dịch này thừa nhưng vô hại.
 
 ### 5.6 Script deploy và manifest theo chain id (đổi testnet bằng một lệnh)
@@ -610,7 +611,8 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
 - `contracts/deployments/chains.json` khai báo cho mỗi chain: tên, explorer, **hai** RPC công khai độc lập, địa chỉ MockUSDC, ba ví kèm nonce đã duyệt, và các giới hạn (tip sàn, trần phí, số xác nhận). MockUSDC phải có sẵn; hàng đợi chưa hỗ trợ deploy MockUSDC trên chain mới.
 - Lệnh, chạy trong `frontend/`:
   ```bash
-  bun run v2:deploy -- --chain <chainId> --check          # chỉ đọc: số dư, nonce, mô phỏng bước 1 trên RPC thật
+  bun run v2:deploy -- --chain <chainId> --check          # chỉ đọc: số dư, nonce, mô phỏng bước 1 trên RPC thật, ba file demo trên IPFS
+  bun run v2:demo-files -- --published                    # chỉ đọc: tải ba file demo theo CID và so từng byte
   bun run v2:deploy -- --chain <chainId>                  # diễn tập trên fork Anvil riêng (mặc định)
   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <chainId> # mạng thật, chỉ MetaMask, cần Owner cho phép
   bun run v2:verify-deployment -- --chain <chainId>       # kiểm lại contract đã deploy theo manifest

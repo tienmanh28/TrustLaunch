@@ -63,10 +63,11 @@ export function rawCid(bytes: Uint8Array): string {
   for (const byte of input) {value = value << 8 | byte; bits += 8; while (bits >= 5) {out += alphabet[value >>> bits - 5 & 31]; bits -= 5; value &= (1 << bits) - 1;}}
   return bits ? out + alphabet[value << 5 - bits & 31] : out;
 }
+/** The demo project. The three files in `pin/` are read as they are: their exact bytes are pinned, and their hashes and CIDs go on chain. */
 export function loadDemo(): {demo: Demo; files: {name: string; bytes: Uint8Array; cid: string}[]} {
-  const dir = resolve(DEPLOYMENTS, 'demo-v2'), {metadata, ...project} = readJson(resolve(dir, 'project.json'));
-  const files = [{name: 'metadata.json', bytes: toBytes(JSON.stringify(metadata))}, ...['evidence.md', 'rationale.md'].map(name => ({name, bytes: new Uint8Array(readFileSync(resolve(dir, name)))}))]
-    .map(f => ({...f, cid: rawCid(f.bytes)}));
+  const dir = resolve(DEPLOYMENTS, 'demo-v2'), project = readJson(resolve(dir, 'project.json'));
+  const files = ['metadata.json', 'evidence.md', 'rationale.md'].map(name => {const bytes = new Uint8Array(readFileSync(resolve(dir, 'pin', name))); return {name, bytes, cid: rawCid(bytes)};});
+  const metadata = JSON.parse(new TextDecoder().decode(files[0].bytes));
   return {files, demo: {...project, metadataHash: keccak256(files[0].bytes), metadataURI: `ipfs://${files[0].cid}`, criteriaHash: keccak256(toBytes(metadata.milestones[0].criteria)),
     evidenceHash: keccak256(files[1].bytes), evidenceURI: `ipfs://${files[1].cid}`, rationaleHash: keccak256(files[2].bytes)}};
 }
