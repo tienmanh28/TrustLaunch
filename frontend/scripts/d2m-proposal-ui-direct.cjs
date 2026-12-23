@@ -26,7 +26,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
    localStorage.setItem('trustlaunch.onboarding','seen');
   },{reviewer});
   const page = await context.newPage();
-  await page.goto(process.env.DEBUG_URL || 'http://localhost:3001/sepolia/reviewer');
+  await page.goto(process.env.DEBUG_URL || 'http://localhost:3001/sepolia/reviewer?registry=v1');
   await page.waitForTimeout(35000);
   const text=await page.locator('body').innerText();
   const cards=await page.locator('article[aria-label="Lời mời review"]').count();

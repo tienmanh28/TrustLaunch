@@ -66,7 +66,7 @@ async function open(browser: Browser, {inject = true, advanced = true, width = 1
     } catch (error: any) {console.log(`fake wallet ${method}: ${error.message}`.slice(0, 400)); return {error: {message: error.message, code: error.code ?? -32000, data: error.data}};}
   });
   await context.addInitScript(({inject, advanced}) => {
-    localStorage.setItem('trustlaunch.onboarding', 'seen'); localStorage.setItem('trustlaunch.presentation', advanced ? 'advanced' : 'guided');
+    localStorage.setItem('trustlaunch.onboarding', 'seen'); localStorage.setItem('trustlaunch.presentation', sessionStorage.getItem('fork-e2e.presentation') ?? (advanced ? 'advanced' : 'guided'));
     if (!inject) return;
     const listeners: Record<string, ((value: unknown) => void)[]> = {}, w = window as any;
     w.ethereum = {isMetaMask: true, request: async ({method, params}: any) => {
@@ -127,31 +127,40 @@ async function flow(browser: Browser) {
   };
   const state = async (escrow: Address) => Number(await read(escrow, 'MilestoneEscrow', 'projectState'));
 
-  async function create(slug: string, goal: number): Promise<{id: Hex; escrow: Address}> {
-    await site.use(creator); await page.goto(`${f.full}/sepolia/create`);
-    const now = Number((await chain.getBlock()).timestamp), day = 86_400, fill = (label: string, value: string) => page.getByLabel(label, {exact: true}).fill(value);
-    await fill('Slug', slug); await fill('Tiêu đề', `Dự án thử ${slug}`); await fill('Goal (mUSDC)', String(goal));
+  /** A newcomer's path: beginner mode, one date preset, and every other term left at what the form proposes. */
+  async function create(name: string, goal: number): Promise<{id: Hex; escrow: Address}> {
+    await site.use(creator); if (!page.url().startsWith(f.full)) await page.goto(f.full);
+    const mode = (value: string | null) => page.evaluate(next => {if (next) sessionStorage.setItem('fork-e2e.presentation', next); else sessionStorage.removeItem('fork-e2e.presentation');}, value);
+    await mode('guided'); await page.goto(`${f.full}/sepolia/create`);
+    const fill = (label: string, value: string) => page.getByLabel(label, {exact: true}).fill(value), next = () => button('Tiếp tục').click();
+    await fill('Tên dự án', `Dự án thử ${name}`); await page.getByLabel('Mô tả dự án').fill('Dự án chỉ dùng để kiểm giao diện trên fork.'); await next();
+    await fill('Mục tiêu huy động (mUSDC)', String(goal));
     // A limit must be reported while typing, before any wallet is involved.
-    await fill('Funding deadline (Unix seconds)', String(now + 120 * day));
+    const far = new Date(Date.now() + 120 * 86_400_000), two = (value: number) => String(value).padStart(2, '0');
+    await button('Tùy chọn').click(); await fill('Hạn huy động · Ngày kết thúc', `${two(far.getDate())}/${two(far.getMonth() + 1)}/${far.getFullYear()}`); await fill('Hạn huy động · Giờ kết thúc', '12:00');
     await page.getByRole('alert').filter({hasText: '90 ngày'}).first().waitFor();
-    if (slug.endsWith('-a')) measured.push(...await measure(site, 'create-over-limit'));
-    await fill('Funding deadline (Unix seconds)', String(now + 2 * day));
-    await fill('Milestone 1: allocation (mUSDC)', String(goal)); await fill('Submission deadline (Unix seconds)', String(now + 30 * day));
-    await fill('Tiêu chí hoàn thành', 'Bản thử chạy được trên fork'); await page.getByLabel('Mô tả dự án').fill('Dự án chỉ dùng để kiểm giao diện trên fork.');
-    const phase3 = page.getByRole('checkbox', {name: /Dự án Phase 3/}); if (!await phase3.isChecked()) await phase3.check();
+    if (name.endsWith('-a')) measured.push(...await measure(site, 'create-over-limit'));
+    await button('+3 ngày').click(); check(await page.getByRole('alert').filter({hasText: '90 ngày'}).count() === 0, 'The limit message stayed after a valid date'); await next();
+    await fill('Cột mốc 1: số tiền (mUSDC)', String(goal)); await fill('Tiêu chí hoàn thành', 'Bản thử chạy được trên fork');
+    if (name.endsWith('-a')) measured.push(...await measure(site, 'create-milestones')); await next();
+    await page.getByTestId('locked-periods').filter({hasText: '48 giờ'}).waitFor(); check(!await page.getByRole('checkbox', {name: /Dùng reviewer khác/}).count(), 'Beginner mode offers another reviewer');
+    if (name.endsWith('-a')) measured.push(...await measure(site, 'create-reviewer')); await next();
+    // The upload service does not exist on the fork, so the file goes through the manual route of the same step.
+    await page.getByText('Tùy chọn nâng cao · Lưu thông tin dự án').click();
     const [download] = await Promise.all([page.waitForEvent('download'), button('Tải file metadata').click()]);
-    const uri = `${FILES}${slug}.json`; site.files.set(uri, readFileSync((await download.path())!, 'utf8'));
+    const uri = `${FILES}${name}.json`; site.files.set(uri, readFileSync((await download.path())!, 'utf8'));
     await fill('Metadata URI', uri); if (await button('Kết nối MetaMask').count()) await button('Kết nối MetaMask').click();
-    await page.getByText(`Detected account: ${creator}`).waitFor({state: 'attached'}); 
+    await page.getByText(`Detected account: ${creator}`).waitFor({state: 'attached'});
     // Connecting makes the page read the wallet a second time; it shows "Đang đọc…" meanwhile and refuses to send if that read lands during a submit.
     await page.getByText('Detected chain ID: 11155111').waitFor({state: 'attached'});
+    if (name.endsWith('-a')) measured.push(...await measure(site, 'create-confirm'));
     const receipt = await send(button('Tạo dự án'));
     await page.getByText('Đã xác minh dự án:').waitFor({timeout: 20_000});
     const id = (await page.locator('a[href^="/sepolia/projects/0x"]').last().getAttribute('href'))!.split('/').pop() as Hex;
     const [event] = parseEventLogs({abi: abi('ProjectRegistry'), logs: receipt.logs}) as any[];
     const escrow = event.args.escrow as Address; check(event.args.projectId === id, 'The page shows another project ID');
     check((await read(escrow, 'MilestoneEscrow', 'reviewer')) === f.coordinator && (await read(escrow, 'MilestoneEscrow', 'enrollmentRegistry')) === f.registry, 'The new project is not wired to the v2 stack');
-    say(`create ${slug}`, {id, escrow, tx: receipt.transactionHash});
+    await mode(null); say(`create ${name} (beginner form, default terms)`, {id, escrow, tx: receipt.transactionHash});
     return {id, escrow};
   }
   async function enroll(id: Hex) {

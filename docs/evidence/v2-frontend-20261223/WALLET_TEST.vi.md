@@ -2,6 +2,15 @@
 
 Trang này trả lời một câu hỏi trước khi deploy v2: MetaMask và Sepolia có nhận giao dịch với gas limit 82.281.202 (đúng bằng bước ký số 1) hay không. Nó gửi 0 ETH từ một ví tới chính ví đó.
 
+## Kết quả: ĐẠT
+
+Owner đã chạy với MetaMask thật trên Sepolia. Giao dịch vào block 12395028 với gas limit đúng 82.281.202:
+[`0x953874143842bb89f4b592e4270c28bea5c90ef87b97d19b7c7b5624bf955c21`](https://sepolia.etherscan.io/tx/0x953874143842bb89f4b592e4270c28bea5c90ef87b97d19b7c7b5624bf955c21).
+
+Đối chiếu lại bằng lệnh chỉ đọc trên hai RPC công khai ngày 2026-12-23: status 1, chain đúng, gửi từ một ví phụ tới chính ví đó, value 0, gas limit 82.281.202, gas đã dùng 15.055. Ví này không phải ví demo; nonce của ba ví demo vẫn đúng bằng số đã duyệt (16, 89, 36).
+
+Phần dưới giữ lại để chạy lại khi cần.
+
 ## Chuẩn bị
 
 1. Dùng một ví phụ trong MetaMask. Không dùng ba ví demo (deployer, creator, reviewer): trang sẽ từ chối, vì thêm một giao dịch sẽ làm lệch nonce đã duyệt.

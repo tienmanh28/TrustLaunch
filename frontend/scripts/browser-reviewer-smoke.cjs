@@ -60,7 +60,7 @@ function call(to,data) {
         }
         await route.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:request.id,result})});
       });
-      await page.goto(`${origin}/sepolia/reviewer`);await page.getByRole('heading',{name:'Reviewer dashboard · Sepolia testnet'}).waitFor();
+      await page.goto(`${origin}/sepolia/reviewer?registry=v1`);await page.getByRole('heading',{name:'Reviewer dashboard · Sepolia testnet'}).waitFor();
       await page.getByText('Chế độ công khai, chỉ đọc. Kết nối ví để xem stake của bạn.').waitFor();
       assert(await page.evaluate(()=>window.__walletPrompts)===0,'automatic wallet prompt');
       await page.getByRole('button',{name:'Kết nối ví / Connect wallet'}).click();await page.getByText('300 mUSDC',{exact:true}).waitFor();

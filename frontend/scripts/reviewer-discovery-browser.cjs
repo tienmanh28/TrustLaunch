@@ -43,7 +43,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
    for (const value of [target,'Lần đánh giá 1 / 2','100 mUSDC','Đã chấp nhận lời mời','06:27:24','11/10/2026']) if (!text.includes(value)) throw new Error('Missing active task value: '+value);
    if (await page.locator('#invitation-project-id').inputValue()!=='') throw new Error('Manual Project ID was populated');
   };
-  await page.goto('http://127.0.0.1:4319/sepolia/reviewer');
+  await page.goto('http://127.0.0.1:4319/sepolia/reviewer?registry=v1');
   await waitActive();
   await page.screenshot({path:resolve(out,'active-review.png'),fullPage:true});
   walletMethods.push(...await page.evaluate(()=>window.__reviewerWalletMethods));

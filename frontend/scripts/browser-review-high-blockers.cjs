@@ -59,12 +59,13 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   }
   page.on('dialog',d=>d.accept());
   await page.goto(`${origin}/sepolia/create`);
-  const now=(await client.getBlock()).timestamp;
-  await page.getByLabel('Dự án Phase 3 · reviewer staking',{exact:false}).check();
-  for(const [label,value] of [['Slug',`high-review-${Date.now()}`],['Tiêu đề','Phase 3 local creation'],['Goal (mUSDC)','100'],['Funding deadline (Unix seconds)',String(now+604800n)]]) await page.getByLabel(label,{exact:true}).fill(value);
+  // The Coordinator is the default reviewer; the milestone dates are suggested from the funding date.
+  for(const [label,value] of [['Slug',`high-review-${Date.now()}`],['Tiêu đề','Phase 3 local creation'],['Goal (mUSDC)','100']]) await page.getByLabel(label,{exact:true}).fill(value);
+  await page.getByRole('button',{name:'+7 ngày',exact:true}).click();
   await page.getByLabel('Mô tả dự án').fill('ANVIL ONLY — NOT SEPOLIA ACCEPTANCE');
-  const deadlines=page.getByLabel('Submission deadline (Unix seconds)',{exact:true}), criteria=page.getByLabel('Tiêu chí hoàn thành',{exact:true});
-  for(let i=0;i<2;i++){await page.getByLabel(`Milestone ${i+1}: allocation (mUSDC)`,{exact:true}).fill('50'); await deadlines.nth(i).fill(String(now+1814400n+BigInt(i)*604800n)); await criteria.nth(i).fill(`Verify milestone ${i+1}`);}
+  const criteria=page.getByLabel('Tiêu chí hoàn thành',{exact:true});
+  if(await criteria.count()<2) await page.getByRole('button',{name:'+ Thêm milestone',exact:true}).click();
+  for(let i=0;i<2;i++){await page.getByLabel(`Milestone ${i+1}: allocation (mUSDC)`,{exact:true}).fill('50'); await criteria.nth(i).fill(`Verify milestone ${i+1}`);}
   await inspectWidths('Phase 3 creation');
   await page.getByRole('button',{name:'Lưu metadata local và kiểm tra hash',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('input') && [...document.querySelectorAll('input')].some(i=>i.value.includes('/api/metadata/')));

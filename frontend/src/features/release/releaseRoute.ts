@@ -1,10 +1,10 @@
-import {configuredChainId} from '../../blockchain/config';
-import {currentRelease, type Release} from '../../blockchain/deployments';
+import {defaultRelease} from '../../blockchain/config';
+import type {Release} from '../../blockchain/deployments';
 import {v2Available} from '../../blockchain/releases';
 
 export type RegistrySource = Release | 'legacy' | 'unknown';
 
-export function defaultRelease(): Release {return currentRelease(configuredChainId());}
+export {defaultRelease};
 
 /** Which deployment `?registry=` selects. No value = the release the chain index marks as current. */
 export function registrySource(query: URLSearchParams): RegistrySource {

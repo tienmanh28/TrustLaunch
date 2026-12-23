@@ -10,7 +10,7 @@ import {acceptsWallet, boundary, contentDigest, ESTIMATED_GAS, fees, FORK_WALLET
 
 const {chain} = loadChain('11155111'), artifacts = loadArtifacts(), {demo} = loadDemo();
 const address = (n: number) => getAddress(`0x${n.toString(16).padStart(40, '0')}`);
-const context: PlanContext = {chain, artifacts, demo, timestamp: 1_800_001_234, values: {helper: address(1), registry: address(2), coordinator: address(3), staking: address(4), nft: address(5), escrow: address(6),
+const context: PlanContext = {chain, artifacts, demo, timestamp: 1_800_001_234, observed: {totalContributed: '0'}, values: {helper: address(1), registry: address(2), coordinator: address(3), staking: address(4), nft: address(5), escrow: address(6),
   projectId: `0x${'11'.repeat(32)}`, proposalId: `0x${'22'.repeat(32)}`, reviewId: `0x${'33'.repeat(32)}`, tokenId: '7'}};
 
 describe('mode, wallet and HTTP boundary', () => {
@@ -69,6 +69,7 @@ describe('plan', () => {
     expect(projectInput({...context, timestamp: context.timestamp + 600})).toEqual(p); // hourly rounding keeps the reviewed calldata stable
   });
   it('stops when an earlier value is missing', () => expect(() => STEPS[1].build({...context, values: {}})).toThrow(/coordinator/));
+  it('never guesses the contribution amount', () => expect(() => STEPS[7].build({...context, observed: undefined})).toThrow(/số vốn đã góp/));
   it('matches the pinned bytecode, and a changed byte is refused', () => {
     expect(() => requirePins(artifacts)).not.toThrow();
     expect(() => requirePins({...artifacts, ReviewCoordinator: {...artifacts.ReviewCoordinator, bytecode: `${artifacts.ReviewCoordinator.bytecode}00`}})).toThrow(/ReviewCoordinator/);

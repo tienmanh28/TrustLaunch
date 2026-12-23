@@ -412,7 +412,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 
 ### 4.5 Yêu cầu bổ sung cho V2-B3 (2026-12-23)
 
-Chưa hiện thực. V2-B3 là bước frontend, không phải mục "B3" của phương án B ở §5.8.5.
+Đã hiện thực ở V2-B3 và V2-B4, chưa deploy. V2-B3 là bước frontend, không phải mục "B3" của phương án B ở §5.8.5.
 
 **(1) Form tạo dự án áp đúng các trần của contract (§0.3), trước khi mở ví.**
 
@@ -425,6 +425,7 @@ Chưa hiện thực. V2-B3 là bước frontend, không phải mục "B3" của 
 | Chu kỳ review, chu kỳ nộp lại | mỗi chu kỳ tối đa 30 ngày; với Coordinator là đúng 48h/48h |
 
 - "Thời điểm hiện tại" lấy từ `timestamp` của block mới nhất, không lấy từ đồng hồ máy. Khi giao dịch được đưa vào block muộn hơn thì hai trần 90 và 730 ngày chỉ nới ra, nên không cần trừ hao. Riêng FD phải còn ở tương lai lúc đó.
+- Mặc định của form (V2-B4): reviewer là Coordinator trong manifest; hai chu kỳ đọc từ Coordinator và không sửa được; ngày của mỗi mốc được gợi ý sẵn (mức tối thiểu + 2 ngày, 23:59 giờ địa phương) và đi theo hạn huy động khi người dùng chưa tự chọn. Ngày nhập theo giờ địa phương, form hiện sẵn mốc sớm nhất và muộn nhất, có trừ 30 phút cho thời gian ký. Unix giây chỉ để đọc, trong phần chi tiết kỹ thuật. Chọn reviewer khác chỉ có ở chế độ Nâng cao, kèm cảnh báo rằng web sẽ khóa góp vốn.
 - Đọc năm hằng số từ code dùng chung một chỗ và có test so với artifact, để giao diện không lệch contract.
 - Thông báo lỗi nêu giá trị tối thiểu hoặc tối đa bằng ngày giờ. Giải mã đủ năm lỗi ở §0.3.
 - Khuyên creator đặt D0 cách mức tối thiểu vài ngày, và gọi timeout/finalize sớm (F2).
@@ -601,7 +602,8 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
 - Ví từ chối (mã 4001) chỉ mở lại bước khi nonce chưa đổi trên cả hai RPC.
 - Hai lối thoát chỉ có ở dòng lệnh, do Owner chạy: `--release <n> --i-checked-wallet-activity` (đã tự xem mục Activity của ví và chắc rằng giao dịch không có ở đó; phải qua 15 phút và nonce chưa đổi), và `--reconcile` (ví đã gửi giao dịch ngoài hàng đợi).
 - `activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Nếu người lạ gọi trước, hàng đợi nhận kết quả đó và sang bước kế khi cả hai RPC thấy cùng trạng thái, đủ số xác nhận và mọi phép kiểm sau bước đều đúng (V2-B3).
-- Giới hạn: `contribute` (bước 8) cũng mở cho mọi người. Nếu người lạ góp vào dự án demo trước, hàng đợi dừng ở bước 8; không mất tiền.
+- `contribute` (bước 8) cũng mở cho mọi người (V2-B4). Người lạ góp trước một phần thì bước 8 chỉ góp phần còn thiếu, đọc lại trên cả hai RPC ngay trước khi đưa giao dịch cho ví. Đã đủ vốn thì bước 8 được ghi là "người khác đã làm" và ví không ký gì. Người lạ chen vào sau khi ta đã ký thì giao dịch của ta revert, chỉ mất phí gas, và hàng đợi tính lại phần thiếu.
+- Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, ví deployer vẫn ký bước 6 (nhận mUSDC thử) và 7 (cấp quyền). Hai giao dịch này thừa nhưng vô hại.
 
 ### 5.6 Script deploy và manifest theo chain id (đổi testnet bằng một lệnh)
 

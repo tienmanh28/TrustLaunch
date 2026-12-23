@@ -40,7 +40,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         return route.continue();
       });
       const began = Date.now();
-      await page.goto(`${origin}/sepolia/projects`, {waitUntil: 'domcontentloaded'});
+      await page.goto(`${origin}/sepolia/projects?registry=v1`, {waitUntil: 'domcontentloaded'});
       await page.getByRole('button', {name: 'Refresh live Registry'}).waitFor();
       await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry')?.disabled, {timeout: 30_000});
       const listText = await page.locator('main').last().innerText();

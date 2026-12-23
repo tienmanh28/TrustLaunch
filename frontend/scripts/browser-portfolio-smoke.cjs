@@ -32,7 +32,7 @@ const assert = (condition, message) => {if (!condition) throw new Error(message)
       return route.continue();
     });
     const origin=process.env.SMOKE_ORIGIN || 'http://127.0.0.1:4300';
-    await page.goto(`${origin}/sepolia/dashboard`);
+    await page.goto(`${origin}/sepolia/dashboard?registry=v1`);
     await page.getByRole('heading',{name:'Dự án của bạn (2)',exact:true}).waitFor({timeout:30000});
     assert((await page.locator('main').last().innerText()).includes(account),'selected account missing');
     const calls=rpc.length;await page.waitForTimeout(1100);assert(rpc.length===calls,'automatic polling');

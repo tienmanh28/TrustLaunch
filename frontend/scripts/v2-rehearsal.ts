@@ -4,7 +4,7 @@
  * Nothing leaves the machine except the read-only requests of the Anvil fork. */
 import {spawn, type ChildProcess} from 'node:child_process';
 import {createServer} from 'node:http';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {chromium, type Page} from 'playwright';
 import {encodeFunctionData, encodeAbiParameters, getAddress, getContractAddress, keccak256, decodeFunctionResult, type Hex} from 'viem';
@@ -188,8 +188,32 @@ async function strangerSession(dir: string) {
     `${failed} → ${closed ? 'khoá' : ''}; dự đoán ${predicted} là Escrow của người lạ; đã ghi ${actual}`,
     /projectCount/.test(failed) && getAddress(first.escrow) === predicted && getAddress(first.creator) === stranger && actual !== predicted && getAddress(recorded.escrow) === actual && getAddress(recorded.creator) === getAddress(chain.roles.creator.address));
 
-  for (const s of STEPS.slice(id('approve-budget'), id('activate-project'))) await desk.sign(s.id);
-  await desk.ready('activate-project'); let before = await count();
+  for (const s of STEPS.slice(id('approve-budget'), id('contribute'))) await desk.sign(s.id);
+  // Step 8. The stranger holds test tokens and has approved the Escrow; nothing below touches our three wallets.
+  const usdc = (fn: string, a: unknown[] = []) => encodeFunctionData({abi: artifacts.MockUSDC.abi, functionName: fn, args: a}), goal = BigInt(loadDemo().demo.goal);
+  const give = (amount: bigint, tip?: Hex) => send(actual, encodeFunctionData({abi: artifacts.MilestoneEscrow.abi, functionName: 'contribute', args: [amount]}), tip);
+  const total = async () => BigInt(await read('MilestoneEscrow', actual, 'totalContributed') as bigint), asked = (d: Desk) => d.page.locator('#details tr:has(th:text-is("requestedAmount")) td').innerText();
+  await succeeded(await send(chain.fundingToken, usdc('faucet'))); await succeeded(await send(chain.fundingToken, usdc('approve', [actual, goal])));
+  await desk.ready('contribute'); let before = await count(); await desk.kill();
+
+  // Full funding by someone else, on a copy of the session; the fork then returns to this point for the partial case.
+  const point = await rpc.call<string>('evm_snapshot'), copy = `${dir}-full`; cpSync(dir, copy, {recursive: true});
+  const full = new Desk(copy, page); await full.start(['--allow-projects']); await full.open(); await full.ready('contribute'); await succeeded(await give(goal));
+  const skipped = await deadline('bước 8 do người khác góp đủ', async () => {const s = full.session().steps[id('contribute')]; return s.status === 'CONFIRMED' && s.external && !s.receipt ? s : false;});
+  const unused = await nonce('deployer') === before[0]; await full.sign('activate-project');
+  record('Người lạ góp đủ vốn trước bước 8', `người lạ góp ${goal} khi trang đang chờ ký`, 'bỏ qua bước 8, không ký, không tính nonce; bước 9 ký bình thường',
+    `bước 8 xong ở block ${skipped.external!.blockNumber}, nonce deployer không đổi: ${unused}; bước 9 ${full.status('activate-project')}`, unused && full.status('activate-project') === 'CONFIRMED');
+  await full.kill(); if (await rpc.call<boolean>('evm_revert', [point]) !== true) throw Error('evm_revert');
+
+  await desk.start(['--allow-projects']); await desk.open(); await desk.ready('contribute'); const first8 = await asked(desk); await succeeded(await give(4_000_000n));
+  const rest = await deadline('trang hiện phần còn thiếu', async () => {await desk.recheck(); await sleep(500); const t = await asked(desk); return t !== first8 && !await desk.locked() ? t : false;});
+  await pauseMining(); await desk.click(); await desk.reach('contribute', 'SENT'); const chen = await give(1_000_000n, '0x174876e800'); await resumeMining(); await succeeded(chen); await desk.reach('contribute', 'REVERTED');
+  await desk.kill(); await desk.start(['--allow-projects', '--release', '8', '--i-checked-wallet-activity']); await desk.open(); await desk.ready('contribute'); const last8 = await asked(desk); await desk.sign('contribute');
+  const own = BigInt(await read('MilestoneEscrow', actual, 'contributions', [chain.roles.deployer.address]) as bigint);
+  record('Người lạ góp một phần trước bước 8, rồi chen thêm khi ta đã ký', 'góp 4000000 lúc chờ ký, góp 1000000 cùng block với giao dịch của ta', 'chỉ góp phần thiếu; giao dịch cũ revert, không mất token; sau mở khoá góp nốt',
+    `số tiền trang đưa ra: ${first8} → ${rest} → ${last8}; deployer góp ${own}, tổng ${await total()}`, first8.trim() === String(goal) && rest.trim() === String(goal - 4_000_000n) && last8.trim() === String(goal - 5_000_000n) && own === goal - 5_000_000n && await total() === goal);
+
+  await desk.ready('activate-project'); before = await count();
   await succeeded(await send(actual, STEPS[id('activate-project')].build(plan()).data)); await external('activate-project'); await desk.ready('faucet-reviewer');
   record('Người lạ gọi trước bước 9', 'người lạ kích hoạt dự án khi trang đang chờ ký', 'sang bước 10, không ký, không tính nonce', `bước 9 xong ở block ${desk.session().steps[8].external!.blockNumber}; nonce deployer ${before[0]} → ${await nonce('deployer')}`, await nonce('deployer') === before[0]);
 

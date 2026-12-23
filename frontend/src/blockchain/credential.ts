@@ -1,7 +1,7 @@
 import {createWalletClient, getAddress, isAddress, keccak256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient} from 'viem';
 import {isPortfolioPublic, presentationMode} from '../app/presentation';
-import {chainForId, configuredChainId, manifestChainId, readReviewerConfig, type ReviewerConfig} from './config';
-import {currentRelease, manifestAbi, v2Deployment, type Release} from './deployments';
+import {chainForId, configuredChainId, defaultRelease, manifestChainId, readReviewerConfig, type ReviewerConfig} from './config';
+import {manifestAbi, v2Deployment, type Release} from './deployments';
 import {sameAddress} from './reviewModel';
 import {runTransaction, simulateBeforeSubmission, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
@@ -53,7 +53,7 @@ function v2CredentialConfig(): CredentialConfig | null {
   return Object.freeze({chainId: v2.chainId, credentialAddress: v2.credential, registryAddress: v2.registry, coordinatorAddress: v2.coordinator});
 }
 
-export function readCredentialConfig(release: Release = currentRelease(configuredChainId())): CredentialConfig | null {
+export function readCredentialConfig(release: Release = defaultRelease()): CredentialConfig | null {
   if (release === 'v2') return v2CredentialConfig();
   return credentialConfigFrom({dev: import.meta.env.DEV, portfolio: isPortfolioPublic(), address: import.meta.env.VITE_CREDENTIAL_NFT_ADDRESS}, readReviewerConfig('v1'));
 }

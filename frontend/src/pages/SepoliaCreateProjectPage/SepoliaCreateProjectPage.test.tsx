@@ -8,6 +8,7 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {decodeFunctionData, encodeFunctionData, getAddress, parseUnits} from 'viem';
 import {projectRegistryAbi} from '../../blockchain/registry';
 import type {ReviewerConfig} from '../../blockchain/config';
+import {deadlineParts} from '../../components/ui/createDeadline';
 import {reviewConfig} from '../../blockchain/reviewFixtures.test-support';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
@@ -56,16 +57,23 @@ async function render() {
   });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)); });
 }
+/** Dates are typed as DD/MM/YYYY and HH:MM in local time; the form keeps the same Unix value as before. */
+async function setDate(label: string, value: string) {
+  const {date, time} = deadlineParts(value);
+  await setText(`${label} · Ngày kết thúc`, date); await setText(`${label} · Giờ kết thúc`, time);
+}
 async function fill() {
   await click('+ Thêm milestone');
   const values = ['test-project', 'Project draft', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    '1000', '2000000000', '172800', '259200', 'https://example.com/metadata.json',
-    '400', '2001000000', 'First milestone', '600', '2002000000', 'Second milestone'];
+    '1000', '48', '72', 'https://example.com/metadata.json',
+    '400', 'First milestone', '600', 'Second milestone'];
+  await setDate('Hạn huy động', '2000000040'); await setDate('Cột mốc 1 · Hạn nộp bằng chứng', '2001000000'); await setDate('Cột mốc 2 · Hạn nộp bằng chứng', '2002000020');
   await act(async () => {
-    const labels = ['Slug', 'Tiêu đề', 'Reviewer address', 'Goal (mUSDC)', 'Funding deadline (Unix seconds)', 'Review period (seconds)', 'Retry period (seconds)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành', 'Milestone 2: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành'];
+    const labels = ['Slug', 'Tiêu đề', 'Reviewer address', 'Goal (mUSDC)', 'Thời gian đánh giá (giờ)', 'Thời gian nộp lại (giờ)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Tiêu chí hoàn thành', 'Milestone 2: allocation (mUSDC)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
       const matches = document.querySelectorAll<HTMLInputElement>(`input[aria-label="${label}"]`);
-      const input = matches[index >= 11 && matches.length > 1 ? 1 : 0];
+      if (!matches.length && mocks.phase3Config && [2, 4, 5].includes(index)) return; // the default reviewer has no address or period to type
+      const input = matches[index >= 9 && matches.length > 1 ? 1 : 0];
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, values[index]);
       input.dispatchEvent(new Event('input', {bubbles: true}));
     });
@@ -311,18 +319,17 @@ it('keeps diagnostics safe when no provider is available', async () => {
   noSideEffects();
 });
 
-it('Phase 3 opt-in verifies Coordinator, fixes periods, shows separate budget and does not claim enrollment after create', async () => {
- mocks.phase3Config=reviewConfig; await render(); await fill(); await act(async()=>document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
+it('The default reviewer verifies Coordinator, fixes periods, shows separate budget and does not claim enrollment after create', async () => {
+ mocks.phase3Config=reviewConfig; await render(); await fill();
  expect(document.body.textContent).toContain('40 mUSDC');expect([...document.querySelectorAll('label')].some(l=>l.textContent?.startsWith('Reviewer address'))).toBe(false);
  await click('Kết nối MetaMask');await click('Tạo dự án');expect(mocks.binding).toHaveBeenCalledWith(account);expect(mocks.create).toHaveBeenCalledWith(account,expect.objectContaining({reviewer:getAddress(reviewConfig.coordinatorAddress),reviewPeriod:172800n,retryPeriod:172800n}),expect.any(Function),provider,expect.any(Function));
  expect(document.body.textContent).toContain('Chỉ bước tạo Registry đã hoàn tất');expect(document.body.textContent).toContain('chưa được đăng ký hoặc kích hoạt');
 });
 
 
-it('Phase 3 starts with one milestone and updates its protocol budget when adding/removing', async () => {
+it('The default form starts with one milestone and updates its protocol budget when adding/removing', async () => {
   mocks.phase3Config = reviewConfig;
   await render();
-  await act(async () => document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
   expect(document.body.textContent).toContain('Ngân sách reviewer: 20 mUSDC');
   expect(button('Xóa milestone 1').disabled).toBe(true);
   await click('+ Thêm milestone');
@@ -340,11 +347,10 @@ it('serializes canonical Project D with allocation 1 mUSDC and exactly one calld
   const criteria = 'Record Phase 3 approval, collateral release, reward claim and public readback';
   mocks.verify.mockResolvedValue({metadata: {milestones: [{criteria}]}});
   await render();
-  await act(async () => document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
-  const values = ['phase3-sepolia-d', 'TrustLaunch Phase 3 Sepolia D', '1', '1791843120',
-    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', '1792534320', criteria];
+  const values = ['phase3-sepolia-d', 'TrustLaunch Phase 3 Sepolia D', '1',
+    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', criteria];
   await act(async () => {
-    const labels = ['Slug', 'Tiêu đề', 'Goal (mUSDC)', 'Funding deadline (Unix seconds)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành'];
+    const labels = ['Slug', 'Tiêu đề', 'Goal (mUSDC)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
       const input = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, values[index]);
@@ -355,13 +361,14 @@ it('serializes canonical Project D with allocation 1 mUSDC and exactly one calld
       'Testnet project D verifies enrollment, explicit reviewer consent, approval, collateral release, reward claim, unused budget refund and public readback.');
     textarea.dispatchEvent(new Event('input', {bubbles: true}));
   });
+  await setDate('Hạn huy động', '1791843120'); await setDate('Cột mốc 1 · Hạn nộp bằng chứng', '1792534320');
   await click('Kết nối MetaMask');
   await click('Tạo dự án');
   expect(mocks.create).toHaveBeenCalledTimes(1);
   const input = mocks.create.mock.calls[0][1];
   expect(input).toMatchObject({slug: 'phase3-sepolia-d', fundingGoal: 1000000n,
     fundingDeadline: 1791843120n, reviewer: getAddress(reviewConfig.coordinatorAddress),
-    metadataURI: values[4], metadataHash: '0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9'});
+    metadataURI: values[3], metadataHash: '0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9'});
   expect(input.milestones).toEqual([{allocation: 1000000n, submissionDeadline: 1792534320n,
     criteriaHash: '0xd92e53ad8345af4cd9ea5e2bbfb580ba982ff23d59ea6a35e000ea3e79468dda'}]);
   const data = encodeFunctionData({abi: projectRegistryAbi, functionName: 'createProject', args: [input]});
@@ -457,10 +464,10 @@ it('retains wrong-network draft until the configured chain is restored',async()=
   chain='0xaa36a7';await click('Đọc lại ví');expect(document.querySelector<HTMLInputElement>('input[aria-label="Tiêu đề"]')!.value).toBe('Project draft');expect(methods()).not.toContain('wallet_switchEthereumChain');
 });
 it('preserves invalid amounts and expired dates on restore with field errors',async()=>{
-  await render();await fill();await setText('Goal (mUSDC)','1000.0000005');await setText('Funding deadline (Unix seconds)','1');
+  await render();await fill();await setText('Goal (mUSDC)','1000.0000005');await setDate('Hạn huy động','60');
   await act(async()=>root.unmount());root=createRoot(document.getElementById('root')!);await render();
   expect(document.querySelector<HTMLInputElement>('input[aria-label="Goal (mUSDC)"]')!.value).toBe('1000.0000005');
-  expect(document.body.textContent).toContain('đã hết hạn');request.mockClear();await click('Tạo dự án');expect(request).not.toHaveBeenCalled();expect(mocks.create).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain('Ngày này đã qua');request.mockClear();await click('Tạo dự án');expect(request).not.toHaveBeenCalled();expect(mocks.create).not.toHaveBeenCalled();
 });
 
 it('does not erase edits made while submitted creation awaits verification',async()=>{

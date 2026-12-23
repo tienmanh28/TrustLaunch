@@ -89,7 +89,14 @@ LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 111
 | 22 | Người lạ mint credential khi server đang tắt (bước 18) | sang bước 19, `tokenId` đọc từ chain, NFT vẫn thuộc creator | Đạt |
 | 23 | Trọn hàng đợi với cả bốn việc trên | ba ví đúng 6, 6, 6 giao dịch | Đạt |
 
-Giới hạn còn lại: `contribute` (bước 8) cũng mở cho mọi người. Nếu người lạ góp vào dự án demo trước, điều kiện "chưa ai góp" của bước 8 sai và hàng đợi dừng; không mất tiền, nhưng phải tạo dự án demo khác.
+V2-B4 (2026-12-23) xử lý nốt bước 8 (`contribute`), cũng mở cho mọi người:
+
+| # | Tình huống | Kỳ vọng | Kết quả |
+|---:|---|---|---|
+| 24 | Người lạ góp đủ vốn trước bước 8 | bước 8 xong mà ví không ký, nonce deployer không đổi, bước 9 chạy tiếp | Đạt |
+| 25 | Người lạ góp 4 mUSDC trước bước 8, rồi góp thêm 1 mUSDC khi ta đã ký | số tiền đưa cho ví giảm 10 → 6 → 5 mUSDC; giao dịch bị chen revert, tổng đúng 10 mUSDC | Đạt |
+
+Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, ví deployer vẫn ký bước 6 và 7. Hai giao dịch này thừa nhưng vô hại.
 
 ## 4. Verify source
 

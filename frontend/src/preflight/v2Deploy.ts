@@ -20,13 +20,16 @@ export type Demo = {
 /** Addresses and ids learned from receipts (or read from chain when someone else made an open call), never predicted. */
 export type ValueKey = 'helper' | 'registry' | 'coordinator' | 'staking' | 'nft' | 'projectId' | 'escrow' | 'proposalId' | 'reviewId' | 'tokenId';
 export type Values = Partial<Record<ValueKey, string>>;
-export type PlanContext = {chain: ChainConfig; artifacts: Artifacts; demo: Demo; values: Values; timestamp: number};
+/** `observed` holds the reads a step asks for with `observe`, by function name: values the calldata depends on, identical on both RPCs. */
+export type PlanContext = {chain: ChainConfig; artifacts: Artifacts; demo: Demo; values: Values; timestamp: number; observed?: Record<string, string>};
 /** One public read whose decoded result must equal `expected` on both RPCs. `min` means "at least". */
 export type Expectation = {label: string; contract: ContractName; to: string; fn: string; args?: unknown[]; field?: string; expected: string; min?: boolean};
 export type Log = {address: string; topics: Hex[]; data: Hex};
 export type Built = {to: Address | null; data: Hex; args: [string, string][]};
 export type StepDefinition = {
   id: string; role: Role; optional?: boolean; title: string; contract: ContractName; fn: string;
+  /** Current chain state that `build` needs. Read again for every check, so a change also changes the reviewed content. */
+  observe?: (c: PlanContext) => Expectation[];
   build: (c: PlanContext) => Built;
   before?: (c: PlanContext) => Expectation[];
   after?: (c: PlanContext) => Expectation[];
@@ -45,6 +48,17 @@ export const need = (c: {values: Values}, key: ValueKey) => {
 const at = (c: {values: Values}, key: ValueKey) => getAddress(need(c, key));
 const role = (c: PlanContext, r: Role) => getAddress(c.chain.roles[r].address);
 const goal = (c: PlanContext) => BigInt(c.demo.goal);
+/** Anyone may contribute, so the queue pays only what is still missing. The contract refuses anything above the goal. */
+const contributed = (c: PlanContext) => {
+  const value = c.observed?.totalContributed;
+  if (value === undefined) throw Error('Chưa đọc được số vốn đã góp');
+  return BigInt(value);
+};
+const missing = (c: PlanContext) => {
+  const left = goal(c) - contributed(c);
+  if (left <= 0n) throw Error('Dự án đã đủ vốn do người khác góp. Không cần ký; hàng đợi tự sang bước sau.');
+  return left;
+};
 const call = (c: PlanContext, contract: ContractName, to: Address, functionName: string, args: [string, unknown][]): Built => ({
   to, data: encodeFunctionData({abi: c.artifacts[contract].abi, functionName, args: args.map(([, value]) => value)}), args: args.map(([name, value]) => [name, String(value)]),
 });
@@ -148,9 +162,11 @@ export const STEPS: readonly StepDefinition[] = [
   faucet('faucet-contributor', 'deployer', goal),
   approve('approve-contribution', 'deployer', 'escrow', 'Escrow', goal),
   {id: 'contribute', role: 'deployer', title: 'Góp đủ vốn cho dự án', contract: 'MilestoneEscrow', fn: 'contribute',
-    build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'contribute', [['requestedAmount', goal(c)]]),
-    before: c => [allowance(c, 'deployer', 'escrow', goal(c)), escrow(c, 'projectState', 0), escrow(c, 'totalContributed', 0)],
-    after: c => [escrow(c, 'totalContributed', goal(c))]},
+    observe: c => [escrow(c, 'totalContributed', '')],
+    build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'contribute', [['requestedAmount', missing(c)]]),
+    before: c => [balance(c, 'deployer', missing(c)), allowance(c, 'deployer', 'escrow', missing(c)), escrow(c, 'projectState', 0), escrow(c, 'totalContributed', contributed(c))],
+    after: c => [escrow(c, 'totalContributed', goal(c))],
+    anyone: {reached: c => [escrow(c, 'totalContributed', goal(c))]}},
   {id: 'activate-project', role: 'deployer', title: 'Kích hoạt dự án', contract: 'MilestoneEscrow', fn: 'activateProject',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'activateProject', []),
     before: c => [escrow(c, 'projectState', 0), escrow(c, 'totalContributed', goal(c)), read(c, 'ReviewCoordinator', 'coordinator', 'isEnrolledEscrow', true, [at(c, 'escrow')])],

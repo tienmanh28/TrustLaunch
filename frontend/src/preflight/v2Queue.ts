@@ -102,10 +102,13 @@ export class V2Queue {
     const expected = this.expectedNonce(r), seen = await this.nonces(r);
     return {expected, seen, ok: seen.every(o => o.latest === expected && o.pending === expected)};
   }
+  private async readBoth(e: Expectation, block: string): Promise<string[]> {
+    const data = encodeFunctionData({abi: this.d.artifacts[e.contract].abi, functionName: e.fn, args: e.args ?? []});
+    return (await this.both<Hex>('eth_call', [{to: e.to, data}, block])).map(raw => decodeRead(this.d.artifacts, e, raw));
+  }
   private async mismatches(list: Expectation[], block: string): Promise<string[]> {
     const rows = await Promise.all(list.map(async e => {
-      const data = encodeFunctionData({abi: this.d.artifacts[e.contract].abi, functionName: e.fn, args: e.args ?? []});
-      const values = (await this.both<Hex>('eth_call', [{to: e.to, data}, block])).map(raw => decodeRead(this.d.artifacts, e, raw));
+      const values = await this.readBoth(e, block);
       return values.flatMap((actual, i) => meets(e, actual) ? [] : [`${this.d.rpcs[i].name}: ${e.label} = ${actual}, cần ${e.min ? 'ít nhất ' : ''}${e.expected}`]);
     }));
     return rows.flat();
@@ -175,6 +178,11 @@ export class V2Queue {
     const c = this.context(timestamp);
     let built: ReturnType<typeof step.build> | undefined;
     await add('Trạng thái mong đợi', async () => {
+      for (const e of step.observe?.(c) ?? []) {
+        const [a, b] = await this.readBoth(e, 'latest');
+        if (a !== b) throw Error(`Hai RPC trả ${e.label} khác nhau: ${a} và ${b}`);
+        c.observed = {...c.observed, [e.fn]: a};
+      }
       built = step.build(c);
       if (built.to) for (const [i, code] of (await this.both<Hex>('eth_getCode', [built.to, 'latest'])).entries()) if (code === '0x') throw Error(`${this.d.rpcs[i].name}: ${built.to} không có code`);
       const wrong = await this.mismatches(step.before?.(c) ?? [], 'latest');
@@ -302,8 +310,7 @@ export class V2Queue {
       return this.note(record, `Người khác đã gọi hàm này. Không ký; chờ ${this.d.chain.limits.confirmations} xác nhận.`);
     const values = {...this.session.values};
     if (step.anyone.value) {
-      const {key, read} = step.anyone.value(c), data = encodeFunctionData({abi: this.d.artifacts[read.contract].abi, functionName: read.fn, args: read.args ?? []});
-      const seen = (await this.both<Hex>('eth_call', [{to: read.to, data}, tag])).map(raw => decodeRead(this.d.artifacts, read, raw));
+      const {key, read} = step.anyone.value(c), seen = await this.readBoth(read, tag);
       if (seen[0] !== seen[1]) return this.note(record, `Hai RPC trả ${read.label} khác nhau, chờ thống nhất.`);
       values[key] = seen[0];
     }

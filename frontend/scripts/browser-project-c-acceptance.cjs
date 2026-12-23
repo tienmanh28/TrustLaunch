@@ -33,7 +33,7 @@ const save = () => fs.writeFileSync(path.join(dir,'browser-production-2026-10-05
     });
     const page=await context.newPage();
     page.setDefaultTimeout(45000);
-    await page.goto(origin+'/sepolia/projects',{waitUntil:'domcontentloaded'});
+    await page.goto(origin+'/sepolia/projects?registry=v1',{waitUntil:'domcontentloaded'});
     const refresh=page.getByRole('button',{name:'Refresh live Registry',exact:true});
     await refresh.waitFor();
     await page.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Refresh live Registry');return b&&!b.disabled;},{},{timeout:45000});
@@ -46,7 +46,7 @@ const save = () => fs.writeFileSync(path.join(dir,'browser-production-2026-10-05
     assert(evidence.rpcRequests.length>before,'Manual refresh did not start fresh RPC reads');
     await page.screenshot({path:path.join(dir,'production-list-2026-10-05.png'),fullPage:true});
     evidence.checks.push({name:'production list + manual live Registry refresh',status:'PASS',url:page.url(),text:list,freshRpcRequests:evidence.rpcRequests.length-before});save();
-    const detailUrl=origin+'/sepolia/projects/'+id;
+    const detailUrl=origin+'/sepolia/projects/'+id+'?registry=v1';
     const verifyDetail=async(p,name)=>{
       await p.getByText('Live from Sepolia · Registry verified',{exact:true}).waitFor({timeout:45000});
       await p.waitForFunction(()=>[...document.querySelectorAll('p')].some(p=>/Live from Sepolia · block/.test(p.textContent)),{},{timeout:45000});

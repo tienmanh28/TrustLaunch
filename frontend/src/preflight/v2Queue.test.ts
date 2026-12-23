@@ -192,9 +192,36 @@ describe('a stranger makes an open call first', () => {
     return q;
   };
   const nonce = (q: V2Queue) => q.expectedNonce('deployer');
-  it('offers the three open calls only, and signs normally while nobody called them', async () => {
-    expect(STEPS.filter(x => x.anyone).map(x => x.id)).toEqual(['activate-project', 'finalize-milestone', 'issue-credential']);
+  it('offers the four open calls only, and signs normally while nobody called them', async () => {
+    expect(STEPS.filter(x => x.anyone).map(x => x.id)).toEqual(['contribute', 'activate-project', 'finalize-milestone', 'issue-credential']);
     const q = await upTo('activate-project'); await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect((await arm(q)).tx.nonce).toBe(hex(nonce(q)));
+  });
+  /** Step 8 with `total` already in the Escrow. The deployer holds and has approved the full goal. */
+  const funding = async (total: bigint) => {const q = await upTo('contribute'); Object.assign(net.reads, {totalContributed: total, allowance: BigInt(demo.goal), balanceOf: BigInt(demo.goal)}); return q;};
+  const amount = (tx: WalletTransaction) => decodeFunctionData({abi: artifacts.MilestoneEscrow.abi, data: tx.data}).args![0];
+  it('step 8: contributes the whole goal when nobody has contributed', async () => expect(amount((await arm(await funding(0n))).tx)).toBe(BigInt(demo.goal)));
+  it('step 8: contributes only what is missing after a partial contribution by someone else', async () => {
+    const q = await funding(4_000_001n); await q.tick(); expect(status(q, 7)).toBe('PENDING');
+    const check = await q.check(wallet); expect(failing(check)).toBe(''); expect(check.args).toEqual([['requestedAmount', String(BigInt(demo.goal) - 4_000_001n)]]);
+    expect(amount((await arm(q)).tx)).toBe(BigInt(demo.goal) - 4_000_001n);
+  });
+  it('step 8: moves on without a signature when someone else completed the funding', async () => {
+    const q = await funding(BigInt(demo.goal)), before = nonce(q); const locked = await q.check(wallet); expect(locked.ok).toBe(false); expect(locked.tx).toBeUndefined(); expect(failing(locked)).toMatch(/đủ vốn/);
+    await q.tick(); expect(q.session.steps[7]).toMatchObject({status: 'CONFIRMED', external: {}}); expect(nonce(q)).toBe(before); expect(q.currentIndex()).toBe(8);
+  });
+  it('step 8: a contribution that arrives between review and signature changes the amount, so the old one is not armed', async () => {
+    const q = await funding(0n), seen = await q.check(wallet); net.reads.totalContributed = 1n; const r = await q.arm('contribute', wallet, seen.digest!);
+    expect(r.armed).toBe(false); expect(status(q, 7)).toBe('PENDING'); if (!r.armed) expect(failing(r.check)).toMatch(/vừa đổi/);
+  });
+  it('step 8: locks while the two RPCs disagree on the amount already contributed', async () => {
+    const q = await funding(0n), old = net.answer('eth_call', [{data: toFunctionSelector('totalContributed()')}]); net.reads.totalContributed = 5n;
+    net.overrides.B = (m, params) => m === 'eth_call' && params[0].data === toFunctionSelector('totalContributed()') ? old : undefined; const r = await q.check(wallet);
+    expect(r.ok).toBe(false); expect(failing(r)).toMatch(/totalContributed/);
+  });
+  it('step 8: our signed amount lost the race and reverted; after the release only the rest is offered', async () => {
+    const q = await funding(0n), a = await arm(q), hash = net.send(a.tx, 8); await q.sent('contribute', a.armId, hash); net.reads.totalContributed = 3n; net.mine(hash, '0x0', null);
+    await q.tick(); await q.tick(); expect(status(q, 7)).toBe('REVERTED'); expect((await q.check(wallet)).ok).toBe(false); await q.release(8);
+    const again = await arm(q); expect(amount(again.tx)).toBe(BigInt(demo.goal) - 3n); expect(Number(again.tx.nonce)).toBe(Number(a.tx.nonce) + 1);
   });
   it('step 9: moves on without a signature and without counting a nonce, also after a restart', async () => {
     const q = await upTo('activate-project'), before = nonce(q); net.reads.projectState = 1;
