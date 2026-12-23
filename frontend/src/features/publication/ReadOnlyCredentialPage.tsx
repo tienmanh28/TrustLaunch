@@ -1,3 +1,4 @@
+import {defaultRelease, withRelease} from '../release/releaseRoute';
 import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {isHex, type Hash} from 'viem';
@@ -38,7 +39,7 @@ function State({status}: {status: CredentialStatus}) {
 }
 export function ReadOnlyCredentialPage({read = lookupPublishedCredential}: {read?: typeof lookupPublishedCredential} = {}) {
   const config = useMemo(readPublishedCredentialConfig, []);
-  const gateway = useMemo(() => {const registry = readRegistryConfig(); return registry ? new RegistryGateway(registry) : undefined;}, []);
+  const gateway = useMemo(() => {const registry = readRegistryConfig('v1'); return registry ? new RegistryGateway(registry) : undefined;}, []);
   const [projectId, setProjectId] = useState(EXAMPLE), [result, setResult] = useState<Awaited<ReturnType<typeof lookupPublishedCredential>>>();
   const [loading, setLoading] = useState(false), [error, setError] = useState('');
   const epoch = useRef(0);
@@ -57,6 +58,7 @@ export function ReadOnlyCredentialPage({read = lookupPublishedCredential}: {read
     <header><p>SEPOLIA TESTNET · READ-ONLY</p><h1 className="text-2xl font-bold">CredentialNFT · xác minh hoàn tất dự án</h1>
       <p>Không cần ví. Nguồn đọc cố định Sepolia (11155111), độc lập với mạng đang chọn trong ví. Không mint, ký hoặc broadcast.</p></header>
     <p>{CREDENTIAL_SCOPE_NOTE} Soulbound: không chuyển nhượng, không thu hồi trong v1.</p>
+    {defaultRelease() === 'v2' && <p role="note">Trang này chỉ xác minh credential của bản v1. Credential của dự án v2 xem tại trang của từng dự án.</p>}
     <form onSubmit={event => void lookup(event)} className="space-y-3">
       <label className="block">Project ID<input className="mt-1 block w-full rounded border p-3 font-mono text-sm" aria-label="Credential project ID" value={projectId} onChange={event => invalidate(event.target.value)} maxLength={66}/></label>
       <button className="tl-action tl-action--primary" disabled={loading || !config} type="submit">{loading ? 'Đang xác minh…' : 'Xác minh credential'}</button>
@@ -71,7 +73,7 @@ export function ReadOnlyCredentialPage({read = lookupPublishedCredential}: {read
     {result && <section aria-label="Verified credential result" className="space-y-3 rounded-xl border p-4">
       <State status={result.status}/><p className="break-all">Snapshot finalized #{result.block.number.toString()} · {result.block.hash}</p>
       <p className="break-all">Creator: {result.project.creator} · Escrow: {result.project.escrow}</p>
-      <Link className="underline" to={`/sepolia/projects/${result.project.projectId}`}>Mở dự án Sepolia chỉ đọc</Link>
+      <Link className="underline" to={withRelease(`/sepolia/projects/${result.project.projectId}`, 'v1')}>Mở dự án Sepolia chỉ đọc</Link>
       {result.metadata && <><h2 className="font-semibold">Metadata on-chain đã đối chiếu</h2><pre className="whitespace-pre-wrap break-all rounded bg-slate-100 p-3 text-sm dark:bg-slate-900">{JSON.stringify(result.metadata, null, 2)}</pre></>}
     </section>}
   </section>;

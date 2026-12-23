@@ -1,3 +1,4 @@
+import {defaultRelease, registrySource, withRelease} from '../../features/release/releaseRoute';
 import {resolveIpfs} from '../../utils/ipfs';
 import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
 import {journeyProject} from '../DemoJourneyPage/journey';
@@ -49,11 +50,13 @@ export function EvidencePage({portfolio = false, publicReadOnly = false}: {portf
   const chainText = chain && /^\d+$/.test(chain) ? chainLabel(Number(chain)) : 'Chưa có dữ liệu';
   const escrow = params.get('escrow');
   const explorer = chain === '11155111' && escrow && isAddress(escrow) ? explorerAddress(escrow) : undefined;
-  const origin = taskOrigin(params.get('origin')) ?? taskOrigin(new URLSearchParams(back.split('?')[1]?.split('#')[0]).get('from')) ?? 'projects';
+  const backQuery = new URLSearchParams(back.split('?')[1]?.split('#')[0]);
+  const origin = taskOrigin(params.get('origin')) ?? taskOrigin(backQuery.get('from')) ?? 'projects';
+  const registry = registrySource(backQuery), release = registry === 'v1' || registry === 'v2' ? registry : defaultRelease();
   const projectId = params.get('projectId') ?? (portfolio ? journeyProject.id : null);
-  const projectPath = portfolio ? PORTFOLIO_LEGACY_PATH : projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
+  const projectPath = portfolio ? PORTFOLIO_LEGACY_PATH : projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withRelease(withTaskOrigin(`/sepolia/projects/${projectId}`, origin), release) : undefined;
   return <section className="tl-page-surface evidence-viewer" aria-labelledby="evidence-title">
-    <Breadcrumbs items={[{label: portfolio ? 'Hành trình Project B' : taskOrigins[origin].label, to: portfolio ? '/demo/journey' : taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
+    <Breadcrumbs items={[{label: portfolio ? 'Hành trình Project B' : taskOrigins[origin].label, to: portfolio ? '/demo/journey' : withRelease(taskOrigins[origin].to, release)}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
     <ContextualBack fallback={back} label={back === '/sepolia/projects' ? 'Danh sách dự án' : 'Trang dự án'}/>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>
       <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'Nội dung khớp đúng hash đã ghi' : matches === false ? 'Nội dung không khớp hash đã ghi' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>

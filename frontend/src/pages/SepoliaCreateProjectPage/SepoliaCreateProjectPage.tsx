@@ -12,7 +12,11 @@ import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {PublicMetadataUpload} from './PublicMetadataUpload';
 import {useCallback, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {createWalletClient, custom, formatUnits, getAddress, isAddress, type Address} from 'viem';
-import {Link} from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
+import {releaseInfo, SUPERSEDED_CREATE_TEXT} from '../../blockchain/releases';
+import {registrySource} from '../../features/release/releaseRoute';
+import {UnknownRegistrySource} from '../../features/release/ReleaseContext';
+import {ReleaseNotice} from '../../features/release/ReleaseNotice';
 import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readReviewerConfig, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
 import {draftScheduleIssue, type ScheduleField} from './createSchedule';
@@ -31,6 +35,17 @@ import type {TransactionUpdate} from '../../blockchain/types';
 const textField = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
 
 export function SepoliaCreateProjectPage() {
+  const [query] = useSearchParams();
+  const source = registrySource(query), config = source === 'v1' ? readRegistryConfig('v1') : null;
+  if (source === 'unknown' || source === 'legacy') return <UnknownRegistrySource/>;
+  if (config && releaseInfo(config).superseded) return <div className="tl-page-surface mx-auto max-w-3xl space-y-4 px-4 py-10">
+    <h1 className="text-2xl font-bold">Tạo dự án gọi vốn</h1><ReleaseNotice info={releaseInfo(config)}/><p role="alert">{SUPERSEDED_CREATE_TEXT}</p>
+    <Link className="tl-action tl-action--primary tl-link" to="/sepolia/create">Tạo dự án trên bản v2</Link></div>;
+  return <CreateProjectForm/>;
+}
+
+/** New projects always go to the current release. */
+function CreateProjectForm() {
   const {advanced} = useGuidedMode();
   const config = useMemo(() => readRegistryConfig(), []);
   const storageDetails = useRef<HTMLDetailsElement>(null);
@@ -260,6 +275,7 @@ Tiếp tục tới ví?`;
     <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/projects">← Danh sách {chainLabel(config.chainId)}</Link>
     <h1 className="text-2xl font-bold">Tạo dự án gọi vốn</h1>
     <p>Biến ý tưởng của bạn thành dự án có thể kiểm chứng, chỉ với vài bước đơn giản.</p>
+    <ReleaseNotice info={releaseInfo(config)}/>
     {!advanced && <CreateStepper labels={stages} current={step} onStep={setStep}/>}
     <div className="creation-form space-y-5">{!advanced && <><StepProgress current={step+1} total={5} label={stages[step]}/><p>{stepHelp[step]}</p></>}
     <div className="guided-card"><p role="status">{draftNotice || 'Bản nháp được lưu trong tab này. Tải lại trang sẽ không tự tạo giao dịch.'}</p>{ownerMismatch && <p role="alert">Bản nháp thuộc ví khác hoặc ví chưa được xác minh. Chuyển về đúng ví hoặc xóa bản nháp trước khi tạo.</p>}<button type="button" disabled={busy || (hasSubmittedTransaction && !createdId)} className="tl-action tl-action--destructive min-h-11" onClick={discardDraft}>Xóa bản nháp</button></div>

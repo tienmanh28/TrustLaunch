@@ -1,3 +1,4 @@
+import {useRelease, useReleasePath} from '../release/ReleaseContext';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useGuidedMode} from '../guided/GuidedMode';
 import {ShieldCheck, Clock3, LockKeyhole} from 'lucide-react';
@@ -22,7 +23,8 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, escrow
   currentStateVerified?: boolean; onRefresh?: () => void; onReviewSnapshotReady?: (snapshot: ProjectReviewSnapshot) => void;
 }) {
   const {advanced} = useGuidedMode();
-  const config = useMemo(() => readReviewerConfig(), []), gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
+  const release = useRelease(), releasePath = useReleasePath();
+  const config = useMemo(() => readReviewerConfig(release), [release]), gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
   const state = useReviewerAccount(gateway);
   const [snapshot, setSnapshot] = useState<ProjectReviewSnapshot>(), [error, setError] = useState(''), [loading, setLoading] = useState(false);
   const version = useRef(0), inFlight = useRef<{key: string; promise: Promise<ProjectReviewSnapshot>} | undefined>(undefined);
@@ -88,7 +90,7 @@ export function ProjectReviewerPanel({projectId, registryVerified = true, escrow
     && snapshot.milestone.state === currentSnapshot.milestones[Number(snapshot.currentMilestone)]?.state;
   const blocked = !registryVerified || !synchronized || state.blocked || loading || !!error || snapshot?.account?.account !== account
     || !sharedState && snapshot?.account?.blockHash !== accountSnapshot?.blockHash;
-  return <section id="review" className="project-review-panel space-y-4 rounded-2xl border p-5"><h2 className="text-xl font-semibold">Đánh giá milestone</h2><Link className="tl-action tl-action--secondary tl-link tl-link--action mr-4 inline-flex min-h-11 items-center" to="/sepolia/reviewer">Nhiệm vụ Reviewer</Link>
+  return <section id="review" className="project-review-panel space-y-4 rounded-2xl border p-5"><h2 className="text-xl font-semibold">Đánh giá milestone</h2><Link className="tl-action tl-action--secondary tl-link tl-link--action mr-4 inline-flex min-h-11 items-center" to={releasePath('/sepolia/reviewer')}>Nhiệm vụ Reviewer</Link>
     {!config && <p>Phase 3 chưa được cấu hình trên Sepolia.</p>}
     {config && <><button className="tl-action tl-action--utility tl-action--refresh min-h-11 rounded-lg border border-slate-200 px-3 text-teal-700" disabled={loading || state.busy} onClick={() => {if (onRefresh) {if (account) void state.refresh(); onRefresh();} else if (account) void state.refresh(); else void refresh();}}><ActionIcon kind="refresh"/>Đọc lại từ chain</button>
       {!account && advanced && <button className="tl-action tl-action--wallet ml-3 min-h-11 rounded-lg bg-teal-700 px-4 text-white" disabled={state.busy} onClick={() => void state.connect()}>Kết nối ví</button>}

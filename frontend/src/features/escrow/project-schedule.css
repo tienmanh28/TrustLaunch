@@ -1,0 +1,18 @@
+.project-schedule {border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; padding: 1.25rem; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere;}
+.project-schedule h2 {font-size: 1.125rem; font-weight: 700;}
+.project-schedule .schedule-note {color: #475569; font-size: .75rem;}
+.project-schedule ol {margin-top: .75rem;}
+.project-schedule li {border-top: 1px solid #e2e8f0; padding: .75rem 0;}
+.project-schedule li[aria-current] {border-left: 3px solid #0f766e; padding-left: .75rem;}
+.schedule-milestone-head {display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem;}
+.project-schedule dl {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .5rem 1rem; margin-top: .5rem;}
+.project-schedule dt {color: #475569; font-size: .75rem;}
+.schedule-window {border-radius: .75rem; background: #f1f5f9; padding: .75rem 1rem; margin-bottom: 1rem;}
+.schedule-window dl {margin-top: 0;}
+.schedule-window p {margin-top: .5rem;}
+.schedule-overdue {border-left: 3px solid #b45309; padding-left: .75rem;}
+.dark .project-schedule {border-color: #1e293b; background: #0f172a;}
+.dark .project-schedule li {border-top-color: #1e293b;}
+.dark .project-schedule li[aria-current] {border-left-color: #2dd4bf;}
+.dark .project-schedule dt, .dark .project-schedule .schedule-note {color: #94a3b8;}
+.dark .schedule-window {background: #1e293b;}

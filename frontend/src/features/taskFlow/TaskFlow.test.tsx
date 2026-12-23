@@ -160,3 +160,9 @@ it('on the published website the journey returns to the escrow explanation on /a
     expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/about#smart-contract-escrow');
   } finally {vi.unstubAllEnvs();}
 });
+it('keeps the contract release in project links and evidence return paths', () => {
+  const path = `/sepolia/projects/0x${'a'.repeat(64)}`;
+  expect(withTaskOrigin(`${path}?registry=v1#review`, 'reviewer')).toBe(`${path}?from=reviewer&registry=v1#review`);
+  expect(evidenceBackPath(`${path}?from=reviewer&registry=v1#review`)).toBe(`${path}?from=reviewer&registry=v1#review`);
+  expect(evidenceBackPath(`${path}?registry=v9`)).toBe('/sepolia/projects');
+});

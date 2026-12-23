@@ -53,6 +53,8 @@ export const glossary = [
   {key: 'event', term: 'event', explain: 'Dòng nhật ký mà contract ghi lại khi có thay đổi.'},
   {key: 'completed', term: 'Completed', explain: 'Trạng thái dự án: đã hoàn thành.'},
   {key: 'creator', term: 'Creator', explain: 'Người tạo dự án; chỉ rút được tiền của milestone đã được duyệt.'},
+  {key: 'activation-window', term: 'Hạn kích hoạt', explain: 'Khoảng 7 ngày sau hạn góp vốn để dự án đủ vốn được bắt đầu; quá hạn thì tiền được mở hoàn lại.'},
+  {key: 'superseded', term: 'Đã được thay thế', explain: 'Contract cũ vẫn còn trên blockchain và vẫn đọc được, nhưng TrustLaunch đã chuyển sang bản mới sửa lỗi.'},
 ] as const satisfies readonly GlossaryEntry[];
 
 export type GlossaryKey = (typeof glossary)[number]['key'];

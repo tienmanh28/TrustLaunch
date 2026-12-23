@@ -15,6 +15,7 @@ export function GuidedProject({snapshot, wallet, correctNetwork, verified, onAct
     <ObservedProgress snapshot={snapshot}/>
     {snapshot.projectState === 2 && <p role="status">Dự án đã mở hoàn tiền cho contributor.</p>}
     {snapshot.projectState === 0 && <p>Hạn huy động: <DeadlineDisplay timestamp={snapshot.fundingDeadline} now={snapshot.blockTimestamp}/></p>}
+    {snapshot.projectState === 0 && typeof snapshot.activationDeadline === 'bigint' && <p>Hạn kích hoạt: <DeadlineDisplay timestamp={snapshot.activationDeadline} now={snapshot.blockTimestamp}/></p>}
     {snapshot.projectState === 1 && snapshot.milestones[Number(snapshot.currentMilestoneId)] && <p>Milestone {Number(snapshot.currentMilestoneId)+1} / {snapshot.milestones.length} · Hạn: <DeadlineDisplay timestamp={snapshot.milestones[Number(snapshot.currentMilestoneId)].state === 2 ? snapshot.milestones[Number(snapshot.currentMilestoneId)].reviewDeadline : snapshot.milestones[Number(snapshot.currentMilestoneId)].state === 4 ? snapshot.milestones[Number(snapshot.currentMilestoneId)].retryDeadline : snapshot.milestones[Number(snapshot.currentMilestoneId)].submissionDeadline} now={snapshot.blockTimestamp}/></p>}
     <div aria-live="polite"><p className="section-eyebrow">BƯỚC TIẾP THEO</p><h2 className="text-xl font-bold">{next.title}</h2><p>{next.description}</p></div>
     {fundBlocked}

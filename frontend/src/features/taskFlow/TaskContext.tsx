@@ -4,6 +4,7 @@ import {Link, useInRouterContext, useLocation} from 'react-router-dom';
 import {type Crumb, routeOrigin, routeTask, withTaskOrigin} from './navigation';
 import './task-flow.css';
 import {ContextualBack} from './ContextualBack';
+import {useReleasePath} from '../release/ReleaseContext';
 
 export function Breadcrumbs({items}: {items: Crumb[]}) {
   return <nav aria-label="Đường dẫn ngữ cảnh" className="task-breadcrumbs"><ol>{items.map((item, index) => <li key={`${index}:${item.label}`}>{index > 0 && <span aria-hidden="true">›</span>}{item.to ? <ContextLink to={item.to}>{item.label}</ContextLink> : <span aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}</li>)}</ol></nav>;
@@ -12,8 +13,8 @@ export function ContextLink({to, children, className = '', title}: {to: string; 
   return useInRouterContext() ? <Link title={title} className={`tl-action tl-action--secondary tl-link ${className}`} to={to}>{children}</Link> : <a title={title} className={`tl-action tl-action--secondary tl-link ${className}`} href={to}>{children}</a>;
 }
 export function ContextProjectLink({to, children, className, title}: {to: string; children: ReactNode; className?: string; title?: string}) {
-  const location = useLocation();
-  return <ContextLink title={title} className={className} to={withTaskOrigin(to, routeOrigin(location.pathname, location.search))}>{children}</ContextLink>;
+  const location = useLocation(), releasePath = useReleasePath();
+  return <ContextLink title={title} className={className} to={releasePath(withTaskOrigin(to, routeOrigin(location.pathname, location.search)))}>{children}</ContextLink>;
 }
 export function RouteTaskNavigation() {
   const location = useLocation(), task = routeTask(location.pathname);

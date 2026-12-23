@@ -4,6 +4,8 @@ import {isOwnerReview} from './presentation';
 // cannot initiate wallet discovery in the published review experience.
 let consent = false;
 export function authorizeOwnerWalletReads() {if (isOwnerReview()) consent = true;}
+/** Public chain reads ask this first, so a visitor without a wallet still sees data and no wallet is contacted. */
+export function hasOwnerWalletReadConsent() {return !isOwnerReview() || consent;}
 export function requireOwnerWalletReadConsent() {
   if (isOwnerReview() && !consent) throw new Error('Chưa có account được cấp quyền. Bấm Kết nối ví để xem dữ liệu; không ký hoặc gửi giao dịch.');
 }

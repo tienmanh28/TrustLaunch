@@ -1,3 +1,6 @@
+import {ReleaseScope, useRelease, useReleasePath} from '../../features/release/ReleaseContext';
+import {ReleaseNotice, ReleaseSwitch} from '../../features/release/ReleaseNotice';
+import {releaseInfo} from '../../blockchain/releases';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {SepoliaGateway} from '../../blockchain/gateway';
 import {escrowConfigForProject} from '../../blockchain/config';
@@ -15,9 +18,12 @@ import {RegistryGateway} from '../../blockchain/registryGateway';
 import {boundedMap, discoverProjects, historicalDiscovery, type DiscoveryResult} from '../../blockchain/readModel';
 import {readableError} from '../../blockchain/transactions';
 
-export function SepoliaProjectsPage() {
+export function SepoliaProjectsPage() {return <ReleaseScope><ProjectDirectory/></ReleaseScope>;}
+
+function ProjectDirectory() {
+  const release = useRelease(), releasePath = useReleasePath();
   const {advanced} = useGuidedMode();
-  const config = useMemo(() => readRegistryConfig(), []);
+  const config = useMemo(() => readRegistryConfig(release), [release]);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [summaries, setSummaries] = useState<Record<string, {state?: OnchainSnapshot; metadata?: ProjectMetadata}>>({});
   const [start, setStart] = useReadingState('registry-page',0n);
@@ -75,9 +81,11 @@ export function SepoliaProjectsPage() {
   return (
     <div className="tl-page-surface discovery-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">Khám phá dự án</h1>
-      {config && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
-      <Link className="tl-action tl-action--secondary tl-link tl-link--action block text-sm" to="/sepolia/dashboard">Dự án của tôi →</Link>
+      {config && !releaseInfo(config).superseded && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">Tạo dự án {chainLabel(config.chainId)} →</Link>}
+      <Link className="tl-action tl-action--secondary tl-link tl-link--action block text-sm" to={releasePath('/sepolia/dashboard')}>Dự án của tôi →</Link>
       <p>Khám phá dự án được ghi nhận on-chain. Xem mục tiêu, tiến độ và bằng chứng trước khi đóng góp. </p>
+      <ReleaseSwitch path="/sepolia/projects" release={release}/>
+      {config && <ReleaseNotice info={releaseInfo(config)}/>}
       <button className="tl-action tl-action--utility tl-action--refresh text-sm disabled:text-slate-400" disabled={loading} onClick={() => setRefreshVersion(v => v + 1)}><ActionIcon kind="refresh"/>Cập nhật danh sách</button>
       {loading && <p>Đang tải danh sách dự án…</p>}
       {error && <p role="alert" className="text-rose-700">{error}</p>}
@@ -87,7 +95,7 @@ export function SepoliaProjectsPage() {
         <p hidden={!advanced} className="text-sm">{page.page.total.toString()} dự án · {page.source === 'rpc' ? 'Live from Sepolia' : 'Historical indexed snapshot'} · block {page.page.snapshotBlock.toString()}</p>
         {page.page.projectIds.length === 0 ? <RegistryEmptyState/> : <ul className="registry-card-grid">
           {page.page.projectIds.map(id => <li key={id}>
-            <RegistryProjectCard artwork summary={summaries[id]} project={page.projects.find(project => project.projectId.toLowerCase() === id.toLowerCase()) ?? {projectId: id}} network={config ? chainLabel(config.chainId) : undefined}/>
+            <RegistryProjectCard artwork release={config ? releaseInfo(config) : undefined} summary={summaries[id]} project={page.projects.find(project => project.projectId.toLowerCase() === id.toLowerCase()) ?? {projectId: id}} network={config ? chainLabel(config.chainId) : undefined}/>
           </li>)}
         </ul>}
         {page.page.total > 20n && <nav aria-label="Phân trang dự án" className="flex flex-wrap items-center gap-4 text-sm">

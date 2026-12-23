@@ -4,6 +4,9 @@ import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {expect, it, vi} from 'vitest';
 import {RegistryProjectCard, RegistryEmptyState, shortenValue} from './RegistryProjectCard';
+import {UNKNOWN_REVIEWER_TEXT, UNTRUSTED_REVIEWER_TEXT, type ReleaseInfo} from '../../blockchain/releases';
+import {decodeSnapshot} from '../../blockchain/historicalSnapshot';
+import type {OnchainSnapshot} from '../../blockchain/types';
 import snapshot from '../../../public/historical/sepolia-v1.json';
 it('formats identifiers generically', () => {
   expect(shortenValue('0x' + 'a'.repeat(64), 6, 5)).toBe('0xaaaa...aaaaa');
@@ -116,4 +119,19 @@ it.each([
     expect(host.querySelector('.project-card-current-step')?.textContent).toContain('Chưa có tiến độ đã xác minh');
     expect(host.querySelector('.project-card-status')).toBeNull();
   } finally {await act(async () => root.unmount()); host.remove();}
+});
+it('marks a superseded deployment and warns when the reviewer is not the TrustLaunch Coordinator', async () => {
+  Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  const stack = {registry: '0x1111111111111111111111111111111111111111', coordinator: '0x2222222222222222222222222222222222222222'} as const;
+  const release = {release: 'v1', superseded: true, ...stack} as const;
+  const raw = decodeSnapshot(JSON.stringify(snapshot.projects[0].state)) as OnchainSnapshot;
+  const host = document.createElement('div'), root = createRoot(host);
+  const show = (state: OnchainSnapshot, info: ReleaseInfo) => act(async () => root.render(<MemoryRouter><RegistryProjectCard project={{projectId: `0x${'1'.repeat(64)}`}} summary={{state}} release={info}/></MemoryRouter>));
+  const warning = () => host.querySelector('.registry-card-warning')?.textContent;
+  await show({...raw, reviewer: stack.coordinator, enrollmentRegistry: stack.registry}, release);
+  expect(host.textContent).toContain('v1 · đã được thay thế'); expect(warning()).toBeUndefined();
+  await show({...raw, reviewer: stack.registry, enrollmentRegistry: stack.registry}, {...release, superseded: false});
+  expect(host.textContent).not.toContain('đã được thay thế'); expect(warning()).toBe(UNTRUSTED_REVIEWER_TEXT);
+  await show({...raw, reviewer: stack.coordinator, enrollmentRegistry: undefined}, release); expect(warning()).toBe(UNKNOWN_REVIEWER_TEXT);
+  await act(async () => root.unmount());
 });

@@ -1,3 +1,4 @@
+import {useRelease} from '../release/ReleaseContext';
 import {chainLabel, readReviewerConfig} from '../../blockchain/config';
 import type {ReviewerAction} from '../../blockchain/reviewerModel';
 import {ActionExplanation, AdvancedDetails} from '../guided/Guidance';
@@ -6,7 +7,7 @@ import {Modal, type ModalProps} from '../../components/ui/Modal';
 import {Term} from '../../components/ui/Term';
 // Presentation only: original execute/preflight/session checks remain authoritative.
 export function ReviewConfirmation({intent, wallet, ...props}: ModalProps & {intent?: ReviewerAction; wallet?: string}) {
-  const config = readReviewerConfig();
+  const config = readReviewerConfig(useRelease());
   const target = intent && config ? intent.kind === 'approve' || intent.kind === 'approveReviewBudget' ? config.mockUSDCAddress
     : ['stake','requestWithdraw','cancelWithdraw','withdraw','claimSlashCredit'].includes(intent.kind) ? config.stakingAddress : config.coordinatorAddress : undefined;
   const method = intent?.kind === 'approveReviewBudget' ? 'approve' : intent?.kind;

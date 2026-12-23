@@ -1,3 +1,6 @@
+import {ReleaseScope, useRelease, useReleasePath} from '../../features/release/ReleaseContext';
+import {ReleaseNotice, ReleaseSwitch} from '../../features/release/ReleaseNotice';
+import {releaseInfo} from '../../blockchain/releases';
 import {ReviewerTrustNotice} from '../../features/guided/ReviewerTrustNotice';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {BeginnerGlossary,BeginnerTooltip, DataStateGuide, recoveryMessage} from '../../features/guided/Guidance';
@@ -21,9 +24,12 @@ const phases: Record<string, string> = {idle: 'Idle', preparing: 'Preparing — 
   pending: 'Submitted → Confirming — Đã gửi, đang xác nhận', confirmed: 'Confirmed — Đã xác nhận',
   reverted: 'Receipt xác nhận giao dịch đã hoàn tác', user_rejected: 'Bạn đã từ chối yêu cầu trong ví',
   wrong_network: 'Ví đang ở mạng khác; chuyển sang Sepolia', submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Simulation thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Confirmation status unknown — Chưa xác định được trạng thái xác nhận'};
-export function SepoliaReviewerPage() {
+export function SepoliaReviewerPage() {return <ReleaseScope><ReviewerWorkspace/></ReleaseScope>;}
+
+function ReviewerWorkspace() {
+  const release = useRelease(), releasePath = useReleasePath();
   const {advanced} = useGuidedMode();
-  const config = useMemo(() => readReviewerConfig(), []);
+  const config = useMemo(() => readReviewerConfig(release), [release]);
   const gateway = useMemo(() => config ? new ReviewerGateway(config) : undefined, [config]);
   const state = useReviewerAccount(gateway);
   const [copy, setCopy] = useState('');
@@ -31,12 +37,14 @@ export function SepoliaReviewerPage() {
   const account = wallet?.account;
   return <div className="tl-page-surface reviewer-workspace mx-auto max-w-6xl space-y-5 px-4 py-8 text-slate-800 dark:text-slate-100">
     <h1 className="text-2xl font-bold">Nhiệm vụ Reviewer</h1><BeginnerGlossary/>
+    <ReleaseSwitch path="/sepolia/reviewer" release={release}/>
+    {config && releaseInfo(config).superseded && <ReleaseNotice info={releaseInfo(config)}/>}
     <details><summary className="tl-action tl-action--disclosure">Hiểu nhiệm vụ, bảo đảm và rủi ro quá hạn</summary><section className="guided-card" aria-label="Hướng dẫn reviewer"><h2>Nhận nhiệm vụ → kiểm tra bằng chứng → quyết định đúng hạn</h2><p>Creator chọn và mời ví reviewer; hệ thống không chứng minh vì sao ví được chọn hoặc chất lượng của reviewer. Lời mời chưa khóa bảo đảm. Khi nhận, 100 mUSDC bị khóa; không phản hồi đúng hạn có thể bị phạt 10 mUSDC.</p><p>Quyết định hợp lệ ghi có thưởng; nhận thưởng về ví cần giao dịch riêng. Đọc tiêu chí, bằng chứng và hạn trước khi nhận.</p><BeginnerTooltip term="Reviewer"/><BeginnerTooltip term="Collateral"/><BeginnerTooltip term="Slash"/><BeginnerTooltip term="Reward"/></section></details>
     {!advanced && state.loading && <DataStateGuide state="loading"/>}{!advanced && state.stale && !state.loading && snapshot && <DataStateGuide state="stale"/>}{!advanced && state.error && <DataStateGuide state="error" detail={recoveryMessage(state.error)} onRetry={() => void state.refresh()}/>}
     <div className="task-account-context" role="group" aria-label="Ngữ cảnh Reviewer"><span>Không gian: <strong>Reviewer</strong></span><span>Mạng ví: {wallet?.detectedChainId === config?.chainId ? config?.chainId === 11155111 ? 'Sepolia' : String(config?.chainId) : wallet?.detectedChainId ? `Chain ${wallet.detectedChainId} · cần kiểm tra mạng` : 'Chưa xác minh'}</span><span title={account}>{account ? `Ví ${account.slice(0,6)}…${account.slice(-4)}` : 'Chưa kết nối ví'}</span><span>{state.stale ? 'Đang xác minh lại · thao tác tạm khóa' : snapshot ? 'Đã đọc trạng thái tài khoản' : 'Đang chờ dữ liệu tài khoản'}</span>{snapshot && <span>Bảo đảm đang khóa: {musdc(snapshot.locked)} · Khả dụng: {musdc(snapshot.available)}</span>}</div>
     <ReviewerTrustNotice/>
     <ReviewerInvitations gateway={gateway} state={state}/>
-    <Link className="tl-action tl-action--secondary tl-link tl-link--action" to="/sepolia/dashboard">Dự án của tôi</Link>
+    <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={releasePath('/sepolia/dashboard')}>Dự án của tôi</Link>
     <section className="reviewer-profile product-card rounded-2xl border p-5"><div className="reviewer-profile-heading"><WalletAvatar address={account}/><div><div className="section-eyebrow">ĐÁNH GIÁ BỞI REVIEWER</div><h2 className="text-lg font-semibold">Tài khoản Reviewer</h2></div><span className="profile-connection">{account ? 'Ví đã kết nối' : 'Chế độ công khai'}</span></div>
       <p>MockUSDC là token thử nghiệm, không phải USDC thật. Mỗi đánh giá cần 100 mUSDC bảo đảm; tối đa 4 đánh giá đồng thời.</p>
       {!config && <p role="status">Phase 3 chưa được cấu hình trên Sepolia. Chưa có deployment được chấp nhận; không thể đọc stake hoặc giao dịch.</p>}

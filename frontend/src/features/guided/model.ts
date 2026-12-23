@@ -2,7 +2,7 @@ import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {decisionReasons} from '../../blockchain/reviewModel';
 import {formatUnits} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
-import {fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
+import {activationOverdue, fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
 export const amountLabel = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
 export type GuidedRole = 'Creator' | 'Reviewer' | 'Contributor' | 'Viewer';
 export function projectRole(s: OnchainSnapshot, wallet?: string, review?: ProjectReviewSnapshot): GuidedRole {
@@ -25,6 +25,7 @@ export function getProjectNextAction(s: OnchainSnapshot, wallet?: string, correc
   if (m.canReview) return action('review', 'Đánh giá bằng chứng', 'Đọc bằng chứng và tiêu chí trước khi chọn duyệt hoặc từ chối.');
   if (m.canProcessTimeout) return action('processTimeout', 'Xử lý quá hạn', 'Áp dụng quy tắc quá hạn hiện có của milestone. Kiểm tra hạn và kết quả trong phần xem trước.');
   if (f.canActivate) return action('activate', 'Bắt đầu dự án', 'Đã đạt mục tiêu huy động. Cần hoàn tất thiết lập reviewer trước khi kích hoạt nếu hợp đồng yêu cầu.');
+  if (f.canTriggerRefund && activationOverdue(s) && s.totalContributed >= s.fundingGoal) return action('triggerFundingRefund', 'Mở hoàn tiền', 'Dự án đã góp đủ vốn nhưng quá hạn kích hoạt nên không thể bắt đầu. Sau khi mở hoàn tiền, mỗi contributor tự nhận lại tiền bằng thao tác riêng.');
   if (f.canTriggerRefund) return action('triggerFundingRefund', 'Mở hoàn tiền', 'Đã hết hạn huy động và chưa đạt mục tiêu. Mỗi contributor nhận hoàn tiền bằng thao tác riêng.');
   if (f.canFund && role !== 'Creator') return action('fund', 'Đóng góp cho dự án', 'Tiền được chuyển vào escrow. Nếu cần, cấp quyền token trước rồi xác nhận đóng góp riêng.');
   return action('wait', s.projectState === 3 ? 'Các milestone đã hoàn tất' : 'Chưa cần thao tác', s.projectState === 0 ? 'Theo dõi tiến độ huy động. Contributor có thể đóng góp khi còn trong hạn.' : 'Theo dõi trạng thái dự án. Không có thao tác milestone cần thực hiện cho ví này.');

@@ -7,7 +7,7 @@ import {HomeProjectDiscovery} from './HomeProjectDiscovery';
 import {discoverProjects} from '../../blockchain/readModel';
 import {loadHistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 const mocks = vi.hoisted(() => ({read: vi.fn(), metadata: vi.fn(), state: vi.fn()}));
-vi.mock('../../blockchain/config', () => ({readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
+vi.mock('../../blockchain/config', async importOriginal => ({...await importOriginal<typeof import('../../blockchain/config')>(), readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {config = {chainId: 11155111}; readProject = mocks.read; readVerifiedMetadata = mocks.metadata;}}));
 vi.mock('../../blockchain/gateway', () => ({SepoliaGateway: class {read = mocks.state;}}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: vi.fn()}));

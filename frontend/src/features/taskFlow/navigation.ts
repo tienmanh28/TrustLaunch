@@ -16,9 +16,10 @@ export function routeOrigin(pathname: string, search: string): TaskOrigin | unde
   return taskOrigin(new URLSearchParams(search).get('from'));
 }
 export function withTaskOrigin(path: string, origin?: TaskOrigin) {
-  if (!origin || !/^\/sepolia\/projects\/0x[\da-fA-F]{64}(?:\?from=(?:reviewer|portfolio|projects))?(?:#(?:review|current-task))?$/.test(path)) return path;
+  if (!origin || !/^\/sepolia\/projects\/0x[\da-fA-F]{64}(?:\?(?:from=(?:reviewer|portfolio|projects)(?:&registry=v[12])?|registry=v[12]))?(?:#(?:review|current-task))?$/.test(path)) return path;
   const [base, hash] = path.split('#');
-  return `${base.split('?')[0]}?from=${origin}${hash ? `#${hash}` : ''}`;
+  const registry = new URLSearchParams(base.split('?')[1]).get('registry');
+  return `${base.split('?')[0]}?from=${origin}${registry ? `&registry=${registry}` : ''}${hash ? `#${hash}` : ''}`;
 }
 export function projectCrumbs(title: string, origin: TaskOrigin = 'projects', milestone?: string): Crumb[] {
   return [{label: taskOrigins[origin].label, to: taskOrigins[origin].to}, {label: title}, ...(milestone ? [{label: `Milestone ${milestone}`}]: [])];

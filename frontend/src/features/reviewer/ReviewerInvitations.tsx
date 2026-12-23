@@ -1,3 +1,4 @@
+import {useReleasePath} from '../release/ReleaseContext';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useGuidedMode} from '../guided/GuidedMode';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -12,7 +13,7 @@ import {ReviewTimeoutCard} from './ReviewTimeoutCard';
 import {ReviewDecisionCard} from './ReviewDecisionCard';
 import {ReviewInvitationCard} from './ReviewCards';
 export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway; state: ReturnType<typeof useReviewerAccount>}) {
-  const {advanced} = useGuidedMode();
+  const {advanced} = useGuidedMode(), releasePath = useReleasePath();
   const [data, setData] = useState<InvitationDiscovery>(), [loading, setLoading] = useState(false), [error, setError] = useState(''), [projectId, setProjectId] = useState('');
   const [discoveryError, setDiscoveryError] = useState('');
   const cursor = useRef<DiscoveryCursor | undefined>(undefined), version = useRef(0), controller = useRef<AbortController | undefined>(undefined);
@@ -60,7 +61,7 @@ export function ReviewerInvitations({gateway, state}: {gateway?: ReviewerGateway
     {(discoveryError || visible?.historyError) && <details><summary>Thông tin kỹ thuật lời mời</summary><pre className="whitespace-pre-wrap break-all">{discoveryError || visible?.historyError}</pre></details>}
     {!account && <p>Kết nối ví để tìm lời mời dành cho bạn.</p>}
     <details open={advanced}><summary className="tl-action tl-action--disclosure">Công cụ kỹ thuật · tra cứu dự án</summary><label className="block" htmlFor="invitation-project-id">Mở dự án bằng Project ID</label><input id="invitation-project-id" className="w-full rounded-lg border p-3" value={projectId} onChange={e => setProjectId(e.target.value.trim())} placeholder="0x… (bytes32)"/>
-    {validId && <Link className="tl-action tl-action--secondary tl-link tl-link--action block min-h-11" to={`/sepolia/projects/${projectId}#review`}>Mở dự án và đọc lời mời từ chain</Link>}</details>
+    {validId && <Link className="tl-action tl-action--secondary tl-link tl-link--action block min-h-11" to={releasePath(`/sepolia/projects/${projectId}#review`)}>Mở dự án và đọc lời mời từ chain</Link>}</details>
     {advanced && snapshot?.rewardAvailable !== undefined && <p>Phần thưởng có thể nhận: {musdc(snapshot.rewardAvailable)} · Tổng phần thưởng của ví trên các dự án · Chưa chuyển vào ví.</p>}
     {account && <><button className="tl-action tl-action--utility tl-action--refresh min-h-11" disabled={loading || state.stale} onClick={() => void state.refresh()}><ActionIcon kind="refresh"/>Đọc lại lời mời</button>
       {state.loading && <p role="status">Đang đọc trạng thái reviewer...</p>}

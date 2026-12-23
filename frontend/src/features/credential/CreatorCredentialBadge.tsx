@@ -1,3 +1,4 @@
+import {useReleasePath} from '../release/ReleaseContext';
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import type {Address, Hash} from 'viem';
@@ -18,6 +19,7 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   read?: typeof readCredentialStatus;
 }) {
   const key = `${config?.chainId}:${config?.credentialAddress}:${config?.registryAddress}:${config?.coordinatorAddress}:${config?.readOnly}:${config?.runtimeHashes?.map(x => `${x.address}:${x.hash}`).join(',')}:${projectId}:${escrow}:${creator}:${blockNumber}`.toLowerCase();
+  const releasePath = useReleasePath();
   const [result, setResult] = useState<Result>();
   useEffect(() => {
     if (!config || !client) return;
@@ -49,7 +51,7 @@ export function CreatorCredentialBadge({config, client, projectId, escrow, creat
   if (status.kind === 'eligible') return <div aria-label="Credential hoàn tất dự án" className={`${box} border-teal-200 dark:border-teal-900`} data-testid="creator-credential-eligible">
     <p className="font-semibold">Đủ điều kiện, chưa mint credential</p>
     {config.readOnly ? <p>TESTNET · READ-ONLY. Mint chưa được mở trên website.</p> : <><p className="text-xs text-slate-600 dark:text-slate-400">Mint là một giao dịch; ai bấm cũng được nhưng credential luôn về ví Creator.</p>
-    <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={`/sepolia/projects/${projectId}?from=portfolio`}>Mở dự án để mint</Link></>}
+    <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={releasePath(`/sepolia/projects/${projectId}?from=portfolio`)}>Mở dự án để mint</Link></>}
   </div>;
   return <p className={`${box} border-slate-200 dark:border-slate-800`} data-testid="creator-credential-ineligible">
     <span className="font-semibold">Chưa đủ điều kiện nhận credential.</span> {credentialIneligibleText(status.reason, status.projectState)}</p>;

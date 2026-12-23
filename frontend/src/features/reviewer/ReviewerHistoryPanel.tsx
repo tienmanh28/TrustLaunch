@@ -1,3 +1,4 @@
+import {useReleasePath} from '../release/ReleaseContext';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -13,6 +14,7 @@ const labels:Record<string,string>={STAKE_DEPOSITED:'Stake đã nạp',STAKE_WIT
  REVIEW_DECIDED:'Quyết định đánh giá',STAKE_RELEASED:'Giải phóng stake',REWARD_EARNED:'Reward được ghi nhận',REWARD_CLAIMED:'Reward đã nhận vào ví',SLASHED:'Phạt quá hạn',REVIEW_TIMED_OUT:'Đánh giá quá hạn',
  ContributionReceived:'Đóng góp vào escrow',CreatorWithdrawal:'Creator đã rút',RefundClaimed:'Contributor đã nhận hoàn tiền',MilestoneFinalized:'Milestone hoàn tất · credit cho Creator',ProjectMadeRefundable:'Escrow chuyển sang hoàn tiền',ProjectActivated:'Dự án đã kích hoạt',EvidenceSubmitted:'Bằng chứng đã nộp',MilestoneDecisionRecorded:'Quyết định milestone',COMPENSATION_CLAIMED:'Khoản bù đã nhận',PROJECT_ENROLLED:'Dự án đăng ký reviewer',BUDGET_FUNDED:'Ngân sách đã nạp',BUDGET_CLOSED:'Chốt ngân sách',BUDGET_REFUNDED:'Hoàn ngân sách'};
 export function ReviewerHistoryPanel({account,gateway,projectId,escrow,load=readCanonicalReviewerHistory}:{account?:Address;gateway?:ReviewerGateway;projectId?:Hex;escrow?:Address;load?:typeof readCanonicalReviewerHistory}) {
+ const releasePath=useReleasePath();
  const [result,setResult]=useState<{account?:Address;gateway:ReviewerGateway;projectId?:Hex;escrow?:Address;data:ReviewerHistoryRead}>(),[error,setError]=useState(''),[loading,setLoading]=useState(false),[page,setPage]=useState(0),[retry,setRetry]=useState(0);
  useEffect(()=>{
   setResult(undefined);setError('');setPage(0);
@@ -38,7 +40,7 @@ export function ReviewerHistoryPanel({account,gateway,projectId,escrow,load=read
    {!entries.length&&<p>Không có sự kiện của ví này trong phạm vi đã index.</p>}
    <ol className="space-y-3">{visible.map(e=><li key={e.id} className="space-y-1 break-words border-t pt-3" data-event-id={e.id}>
     <p>{labels[e.category]??e.event}{e.approved!==undefined?e.approved?' · Chấp thuận':' · Từ chối':''}{e.outcome===3?' · Từ chối':''}{e.amount!==undefined?` · ${musdc(BigInt(e.amount))}`:''}</p>
-    {e.projectId&&<p>Dự án <Link className="tl-action tl-action--inline tl-link tl-link--inline break-all" to={`/sepolia/projects/${e.projectId}`}>{e.projectId}</Link>{e.milestone!==undefined?` · Milestone ${e.milestone}${e.attempt!==undefined?` · Lần ${e.attempt}`:''}`:''}</p>}
+    {e.projectId&&<p>Dự án <Link className="tl-action tl-action--inline tl-link tl-link--inline break-all" to={releasePath(`/sepolia/projects/${e.projectId}`)}>{e.projectId}</Link>{e.milestone!==undefined?` · Milestone ${e.milestone}${e.attempt!==undefined?` · Lần ${e.attempt}`:''}`:''}</p>}
     {e.reviewId&&<p className="break-all">Review ID: {e.reviewId}</p>}
     {e.category==='SLASHED'&&e.beneficiary&&<p className="break-all">Khoản bù được ghi có cho Creator {e.beneficiary} · chưa phải token đã nhận.</p>}
     {e.rewardReturned&&<p>Không có reward cho reviewer · hoàn {musdc(BigInt(e.rewardReturned))} về ngân sách dự án.</p>}

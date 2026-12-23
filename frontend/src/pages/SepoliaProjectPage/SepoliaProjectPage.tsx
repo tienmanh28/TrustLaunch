@@ -14,7 +14,11 @@ import {loadHistoricalSnapshot, type HistoricalSnapshot} from '../../blockchain/
 import {HistoricalProject} from './HistoricalProject';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BaseError, ContractFunctionRevertedError, isHex} from 'viem';
-import {Link, useParams, useSearchParams} from 'react-router-dom';
+import {Link, useLocation, useNavigate, useParams, useSearchParams} from 'react-router-dom';
+import {releaseInfo} from '../../blockchain/releases';
+import {defaultRelease, registrySource, withRelease} from '../../features/release/releaseRoute';
+import {ReleaseProvider, UnknownRegistrySource, useRelease, useReleasePath} from '../../features/release/ReleaseContext';
+import {ReleaseNotice} from '../../features/release/ReleaseNotice';
 import {readReviewerConfig, chainLabel, escrowConfigForProject, explorerAddress, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import type {ProjectMetadata} from '../../blockchain/registry';
@@ -29,19 +33,22 @@ import type {OnchainSnapshot} from '../../blockchain/types';
 export function SepoliaProjectPage() {
   const [query] = useSearchParams();
   const {projectId} = useParams<{projectId: string}>();
-  if (query.get('registry') === 'legacy') return <LegacyRegistryView projectId={projectId}/>;
-  if (query.has('registry')) return <p role="alert">Unknown Registry source; no actions available.</p>;
-  return <ActiveSepoliaProjectPage key={projectId}/>;
+  const source = registrySource(query);
+  if (source === 'legacy') return <LegacyRegistryView projectId={projectId}/>;
+  if (source === 'unknown') return <UnknownRegistrySource/>;
+  return <ReleaseProvider release={source}><ActiveSepoliaProjectPage key={`${source}:${projectId}`}/></ReleaseProvider>;
 }
 
 function ActiveSepoliaProjectPage() {
   const [taskQuery] = useSearchParams();
   const origin = taskOrigin(taskQuery.get('from'));
+  const release = useRelease(), releasePath = useReleasePath();
+  const location = useLocation(), navigate = useNavigate();
   const {advanced} = useGuidedMode();
   const {projectId} = useParams<{projectId: string}>();
-  const config = useMemo(() => readRegistryConfig(), []);
-  const reviewerConfig = useMemo(() => readReviewerConfig(), []);
-  const credentialConfig = useMemo(() => readCredentialConfig(), []);
+  const config = useMemo(() => readRegistryConfig(release), [release]);
+  const reviewerConfig = useMemo(() => readReviewerConfig(release), [release]);
+  const credentialConfig = useMemo(() => readCredentialConfig(release), [release]);
   const reviewerGateway = useMemo(() => reviewerConfig ? new ReviewerGateway(reviewerConfig) : undefined, [reviewerConfig]);
   const gateway = useMemo(() => config ? new RegistryGateway(config) : null, [config]);
   const [project, setProject] = useState<RegistryProject | undefined>(() => readCachedProject(config, projectId));
@@ -119,6 +126,21 @@ function ActiveSepoliaProjectPage() {
     return () => { cancelled = true; };
   }, [gateway, config, projectId, refreshVersion]);
 
+  // Links from before v2 carry no `registry`: open them on v1, but only when v1 really has this project.
+  const namesRegistry = taskQuery.has('registry');
+  useEffect(() => {
+    const older = release === 'v2' && defaultRelease() === 'v2' && !namesRegistry && unknownProject ? readRegistryConfig('v1') : null;
+    if (!older || !projectId || !isHex(projectId, {strict: true})) return;
+    let cancelled = false;
+    void new RegistryGateway(older).readProject(projectId).then(() => {
+      if (cancelled) return;
+      const next = new URLSearchParams(location.search);
+      next.set('registry', 'v1');
+      void navigate({pathname: location.pathname, search: `?${next}`, hash: location.hash}, {replace: true});
+    }).catch(() => {});
+    return () => {cancelled = true;};
+  }, [release, namesRegistry, unknownProject, projectId, location, navigate]);
+
   useEffect(() => {
     if (!gateway || !project || !criticalReady || !projectVerified) return;
     let cancelled = false;
@@ -139,9 +161,11 @@ function ActiveSepoliaProjectPage() {
       <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">VERIFIABLE RESEARCH / {config ? chainLabel(config.chainId) : 'ON-CHAIN'}</div>
         <h1 className="text-2xl font-bold">{display.displayTitle} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
+        {config && <ReleaseNotice info={releaseInfo(config)}/>}
         {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh dữ liệu dự án…' : 'Đang tải dữ liệu dự án…'}</p>}
         {projectVerified && <p role="status" className="mt-3 text-sm text-emerald-700">{advanced ? 'Live from Sepolia · Registry verified' : '✓ Đã xác minh on-chain'}</p>}
         {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Live Sepolia unavailable'} · {error} · actions disabled</p>}
+        {unknownProject && release === 'v2' && <p className="mt-2">Dự án này không có trên bản v2. Nếu bạn mở từ một liên kết cũ, hãy <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={withRelease(`/sepolia/projects/${projectId}`, 'v1')}>tìm trên bản v1</Link>.</p>}
         <button disabled={loading} className="tl-action tl-action--utility tl-action--refresh mt-3 text-sm disabled:text-slate-400" onClick={refreshLiveState}><ActionIcon kind="refresh"/>{advanced ? 'Refresh live Registry' : 'Cập nhật dự án'}</button>
         {advanced && project && <div className="project-identity"><span title={project.projectId}>Project ID · {project.projectId.slice(0, 10)}…{project.projectId.slice(-6)}</span><span title={project.creator}>Creator · {project.creator.slice(0, 6)}…{project.creator.slice(-4)}</span></div>}
         {project && <details className="project-technical-details mt-5"><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật · nguồn dữ liệu</summary><dl className="mt-3 space-y-3 break-all text-sm">
@@ -177,7 +201,7 @@ function ActiveSepoliaProjectPage() {
       </section>}
 
       <div id="current-task">{escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady}
-        evidenceContext={{projectId: project?.projectId, projectTitle: metadata?.title, back: `/sepolia/projects/${projectId}`}}
+        evidenceContext={{projectId: project?.projectId, projectTitle: metadata?.title, back: releasePath(`/sepolia/projects/${projectId}`)}}
         onSnapshotInvalidated={onSnapshotInvalidated} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}</div>
       {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified} escrowAddress={project?.escrow}
         currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}

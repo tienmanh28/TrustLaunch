@@ -1,3 +1,6 @@
+import {activationOverdue} from '../../blockchain/actionAvailability';
+import {reviewerWarning, type ReleaseInfo} from '../../blockchain/releases';
+import {useReleasePath} from '../release/ReleaseContext';
 import {getProjectDisplayMetadata} from './projectDisplayMetadata';
 import {DescriptionContent} from '../../components/ui/DescriptionContent';
 import {formatUnits} from 'viem';
@@ -38,13 +41,15 @@ export function BlockchainValue({value, label, start = 6, end = 4, metadata = fa
 }
 
 type CardProject = Pick<RegistryProject, 'projectId'> & Partial<RegistryProject>;
-export function RegistryProjectCard({project, legacy = false, historical = false, network, summary, artwork = false}: {
-  project: CardProject; legacy?: boolean; historical?: boolean; network?: string; artwork?: boolean; summary?: {state?: OnchainSnapshot; metadata?: ProjectMetadata};
+export function RegistryProjectCard({project, legacy = false, historical = false, network, summary, artwork = false, release}: {
+  project: CardProject; legacy?: boolean; historical?: boolean; network?: string; artwork?: boolean; release?: ReleaseInfo; summary?: {state?: OnchainSnapshot; metadata?: ProjectMetadata};
 }) {
   const {advanced} = useGuidedMode();
-  const href = registryProjectHref(project.projectId, legacy);
+  const releasePath = useReleasePath();
+  const path = registryProjectHref(project.projectId, legacy), href = path && releasePath(path);
   const title = historical ? 'Historical / Superseded · old D' : legacy ? 'Legacy Phase 2 Project' : `Dự án #${project.projectId.slice(2, 8)}`;
   const state = summary?.state;
+  const warning = state && release ? reviewerWarning(state, release) : undefined;
   const completedMilestones = state?.milestones.filter(m => m.state === 5).length ?? 0;
   const fundingProgress = state && state.fundingGoal > 0n ? Math.min(100, Number(state.totalContributed * 10000n / state.fundingGoal) / 100) : 0;
   const description = summary?.metadata?.description;
@@ -54,8 +59,9 @@ export function RegistryProjectCard({project, legacy = false, historical = false
   const StatusIcon = state?.projectState === 3 ? CircleCheck : state?.projectState === 2 ? CircleAlert : Circle;
   return <article className="registry-card">
     {artwork && <div className="registry-card-art"><ProjectVisual id={project.projectId}/></div>}
-    <div className="registry-card-badges"><span>{historical ? 'Historical / Superseded' : legacy ? 'Legacy Phase 2' : '✓ On-chain'}</span>{network && <span className="registry-network-badge">{network}</span>}</div>
+    <div className="registry-card-badges"><span>{historical ? 'Historical / Superseded' : legacy ? 'Legacy Phase 2' : '✓ On-chain'}</span>{network && <span className="registry-network-badge">{network}</span>}{release?.superseded && <span className="registry-superseded-badge">v1 · đã được thay thế</span>}</div>
     <header><h3>{display.displayTitle}</h3><p className="registry-card-description">{legacy ? 'Legacy Registry · read-only' : display.displayDescription || 'Khám phá mục tiêu, tiến độ và bằng chứng của dự án.'}</p></header>
+    {warning && <p className="registry-card-warning" role="note">{warning}</p>}
     {state ? <section className="project-card-summary" aria-label="Tiến độ dự án">
       <div className="project-card-status" data-state={state.projectState}><StatusIcon size={18} aria-hidden="true"/><strong>{['Đang gọi vốn', 'Đang thực hiện', 'Đã mở hoàn tiền', 'Đã hoàn tất'][state.projectState] ?? 'Chưa xác định'}</strong></div>
       <div className="project-card-progress">
@@ -66,7 +72,7 @@ export function RegistryProjectCard({project, legacy = false, historical = false
           <progress aria-label="Tiến độ milestone" max={Math.max(1, state.milestones.length)} value={completedMilestones}/>
         </div>
       </div>
-      <p className="project-card-current-step">{state.milestones.some(m => m.state === 2) ? 'Reviewer đang xác minh bằng chứng' : state.projectState === 3 ? 'Tất cả milestone đã hoàn tất' : state.projectState === 0 ? 'Đang gọi vốn' : state.projectState === 2 ? 'Có thể yêu cầu hoàn vốn' : 'Xem bằng chứng và trạng thái reviewer trong dự án'}</p>
+      <p className="project-card-current-step">{state.milestones.some(m => m.state === 2) ? 'Reviewer đang xác minh bằng chứng' : state.projectState === 3 ? 'Tất cả milestone đã hoàn tất' : state.projectState === 0 ? activationOverdue(state) ? 'Đã quá hạn kích hoạt · có thể mở hoàn tiền' : 'Đang gọi vốn' : state.projectState === 2 ? 'Có thể yêu cầu hoàn vốn' : 'Xem bằng chứng và trạng thái reviewer trong dự án'}</p>
     </section> : <p className="project-card-current-step">Chưa có tiến độ đã xác minh ở danh sách này. Xem dự án để kiểm tra trạng thái.</p>}
     <div className="registry-card-footer">{href && <Link className="tl-action tl-action--primary tl-link tl-link--cta registry-view-project" to={href}>Xem dự án <ArrowRight size={16}/></Link>}</div>
     <details className="registry-technical">

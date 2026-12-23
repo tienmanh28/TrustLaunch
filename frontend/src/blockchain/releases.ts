@@ -61,3 +61,12 @@ export const V1_KNOWN_ISSUES = [
   {id: 'M1', text: 'Hai cột mốc có thể đặt hạn nộp quá sát nhau. Cột mốc trước chưa duyệt xong thì hạn cột mốc sau đã qua, và dự án có thể bị chuyển sang hoàn tiền.',
     href: `${LIMITATIONS}#1-milestone-deadline-spacing-m1`},
 ] as const;
+
+/** Warning shown next to a project whose reviewer is not TrustLaunch's Coordinator; undefined when there is nothing to warn about. */
+export function reviewerWarning(project: {reviewer?: Address; enrollmentRegistry?: Address | null}, info: ReleaseInfo): string | undefined {
+  // Deployments before Phase 3 never had a Coordinator: a reviewer that was read is a plain account.
+  if (info.release === 'legacy') return project.reviewer ? UNTRUSTED_REVIEWER_TEXT : UNKNOWN_REVIEWER_TEXT;
+  if (info.release === 'local' && !info.coordinator) return undefined;
+  const trust = reviewerTrust(project, info);
+  return trust === 'trusted' ? undefined : trust === 'untrusted' ? UNTRUSTED_REVIEWER_TEXT : UNKNOWN_REVIEWER_TEXT;
+}
