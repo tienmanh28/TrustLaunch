@@ -2,6 +2,9 @@ import {afterEach, expect, it, vi} from 'vitest';
 import {readRegistryConfig, readReviewerConfig, readLegacyRegistryConfig, REMEDIATED_STACK} from './config';
 import {isSnapshotNotApplicable, loadHistoricalSnapshot} from './historicalSnapshot';
 import {readFileSync} from 'node:fs';
+
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
 afterEach(() => vi.unstubAllEnvs());
 it('uses the verified production stack even when build variables name obsolete contracts or Anvil', () => {
   vi.stubEnv('DEV', false);

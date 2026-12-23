@@ -22,4 +22,4 @@ export function ReleaseScope({children}: {children: ReactNode}) {
   if (source === 'unknown' || source === 'legacy') return <UnknownRegistrySource/>;
   return <ReleaseProvider key={source} release={source}>{children}</ReleaseProvider>;
 }
-export function UnknownRegistrySource() {return <p role="alert">Unknown Registry source; no actions available.</p>;}
+export function UnknownRegistrySource() {return <p role="alert">Không nhận ra Registry trong đường dẫn này; mọi thao tác đều khóa.</p>;}

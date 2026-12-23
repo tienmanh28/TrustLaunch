@@ -38,7 +38,7 @@ afterEach(async () => {await act(async () => root.unmount()); document.body.inne
 it('a visitor without a wallet sees state, funding, every milestone and its deadlines; no wallet is contacted', async () => {
   await open(snapshot());
   expect(read).toHaveBeenCalledWith(undefined);
-  expect(text()).toContain('Project state: Funding'); expect(text()).toContain('250 / 1.000 mUSDC');
+  expect(text()).toContain('Trạng thái: Đang gọi vốn'); expect(text()).toContain('250 / 1.000 mUSDC');
   expect(document.querySelectorAll('.project-schedule ol > li')).toHaveLength(2);
   expect(text()).toContain('Có thể kích hoạt tới'); expect(text()).not.toContain('Chưa đọc được dữ liệu');
   expect(authorizedAccount).not.toHaveBeenCalled(); expect(walletRequest).not.toHaveBeenCalled();

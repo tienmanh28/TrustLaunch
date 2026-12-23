@@ -25,15 +25,15 @@ for (const theme of ['light', 'dark']) {
           await page.getByRole('heading', {name: 'Nghiên cứu kinh doanh', exact: true}).waitFor();
           if (menu === 'wallet') {
             await page.locator('button.topbar-wallet').click();
-            await page.getByRole('button', {name: 'Nhận 1,000 Mock USDC (Faucet)', exact: true}).click({timeout: 10_000});
-            await expect(page.getByRole('region', {name: 'Thông tin ví demo'})).toContainText('6,000');
+            await page.getByRole('button', {name: 'Nhận 1.000 Mock USDC (Faucet)', exact: true}).click({timeout: 10_000});
+            await expect(page.getByRole('region', {name: 'Thông tin ví demo'})).toContainText('6.000');
           } else {
             await page.getByLabel('Công cụ testnet', {exact: true}).click();
-            await page.getByRole('button', {name: 'Faucet +1,000 Mock USDC', exact: true}).click({timeout: 10_000});
+            await page.getByRole('button', {name: 'Faucet +1.000 Mock USDC', exact: true}).click({timeout: 10_000});
             await expect(page.locator('.testnet-tools-menu')).toBeVisible();
             await page.keyboard.press('Escape');
             await page.locator('button.topbar-wallet').click();
-            await expect(page.getByRole('region', {name: 'Thông tin ví demo'})).toContainText('6,000');
+            await expect(page.getByRole('region', {name: 'Thông tin ví demo'})).toContainText('6.000');
           }
           await page.keyboard.press('Escape');
           await expect(page.getByRole('region', {name: 'Thông tin ví demo'})).toHaveCount(0);

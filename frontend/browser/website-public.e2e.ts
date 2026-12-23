@@ -180,6 +180,6 @@ for (const width of [390, 768, 1440]) for (const provider of [false, true]) test
   await expect(main).toContainText('900 mUSDC'); await expect(main).toContainText('400 mUSDC'); await expect(main).toContainText('500 mUSDC');
   await expect(main).toContainText('Trạng thái: Đang thực hiện'); await expect(main).toContainText('1 / 2 · Chờ bằng chứng');
   const schedule = main.getByRole('region', {name: 'Lịch dự án'}); await expect(schedule.getByText('Hạn nộp bằng chứng')).toHaveCount(2);
-  await expect(schedule).toContainText('11 thg 10, 2026'); await expect(schedule).toContainText('31 thg 10, 2026');
+  await expect(schedule).toContainText('11/10/2026 lúc'); await expect(schedule).toContainText('31/10/2026 lúc');
   await sharedShell(page); expect(observation.writes).toEqual([]);
 });

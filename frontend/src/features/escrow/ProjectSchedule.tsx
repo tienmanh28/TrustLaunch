@@ -1,4 +1,4 @@
-import {formatUnits} from 'viem';
+import {formatTokenAmount} from '../../blockchain/tokenAmount';
 import type {OnchainMilestone, OnchainSnapshot} from '../../blockchain/types';
 import {activationOverdue} from '../../blockchain/actionAvailability';
 import {Term} from '../../components/ui/Term';
@@ -55,7 +55,7 @@ export function ProjectSchedule({snapshot}: {snapshot: OnchainSnapshot}) {
     <ol>{snapshot.milestones.map((milestone, index) => {
       const active = snapshot.projectState === 1 && BigInt(index) === snapshot.currentMilestoneId;
       return <li key={index} aria-current={active ? 'step' : undefined}>
-        <div className="schedule-milestone-head"><strong>Milestone {index + 1}</strong><span>{MILESTONE_LABELS[milestone.state] ?? 'Chưa xác định'} · {formatUnits(milestone.allocation, 6)} mUSDC</span></div>
+        <div className="schedule-milestone-head"><strong>Milestone {index + 1}</strong><span>{MILESTONE_LABELS[milestone.state] ?? 'Chưa xác định'} · {formatTokenAmount(milestone.allocation)} mUSDC</span></div>
         {milestoneDates(milestone, active, snapshot.blockTimestamp)}
       </li>;
     })}</ol>

@@ -3,7 +3,8 @@ import {reviewerWarning, type ReleaseInfo} from '../../blockchain/releases';
 import {useReleasePath} from '../release/ReleaseContext';
 import {getProjectDisplayMetadata} from './projectDisplayMetadata';
 import {DescriptionContent} from '../../components/ui/DescriptionContent';
-import {formatUnits} from 'viem';
+import {PROJECT_LABELS} from '../escrow/projectLabels';
+import {formatTokenAmount} from '../../blockchain/tokenAmount';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {ProjectMetadata} from '../../blockchain/registry';
 import {useGuidedMode} from '../guided/GuidedMode';
@@ -32,9 +33,9 @@ export function BlockchainValue({value, label, start = 6, end = 4, metadata = fa
     <span className="registry-value-label">{label}</span>
     {ipfs && <span className="registry-metadata-kind">IPFS</span>}
     <div className="registry-value-row">
-      <code title={value} aria-label={value}>{display ? shortenValue(display, ipfs ? 7 : start, end) : 'Not available'}</code>
+      <code title={value} aria-label={value}>{display ? shortenValue(display, ipfs ? 7 : start, end) : 'Chưa có'}</code>
       {value && <div className="registry-value-actions"><CopyButton value={value} label={metadata ? 'metadata URI' : label === 'Project ID' ? 'project ID' : `${label} address`}/>
-        {href && <a className="tl-action tl-action--external tl-link tl-link--action tl-link--external registry-copy" href={href} target="_blank" rel="noopener noreferrer" aria-label="Open metadata in a new tab" title="Open metadata"><ExternalLink size={16}/></a>}
+        {href && <a className="tl-action tl-action--external tl-link tl-link--action tl-link--external registry-copy" href={href} target="_blank" rel="noopener noreferrer" aria-label="Mở metadata trong thẻ mới" title="Mở metadata"><ExternalLink size={16}/></a>}
       </div>}
     </div>
   </div>;
@@ -47,7 +48,7 @@ export function RegistryProjectCard({project, legacy = false, historical = false
   const {advanced} = useGuidedMode();
   const releasePath = useReleasePath();
   const path = registryProjectHref(project.projectId, legacy), href = path && releasePath(path);
-  const title = historical ? 'Historical / Superseded · old D' : legacy ? 'Legacy Phase 2 Project' : `Dự án #${project.projectId.slice(2, 8)}`;
+  const title = historical ? 'Dự án D cũ · đã được thay thế' : legacy ? 'Dự án đời đầu' : `Dự án #${project.projectId.slice(2, 8)}`;
   const state = summary?.state;
   const warning = state && release ? reviewerWarning(state, release) : undefined;
   const completedMilestones = state?.milestones.filter(m => m.state === 5).length ?? 0;
@@ -59,13 +60,13 @@ export function RegistryProjectCard({project, legacy = false, historical = false
   const StatusIcon = state?.projectState === 3 ? CircleCheck : state?.projectState === 2 ? CircleAlert : Circle;
   return <article className="registry-card">
     {artwork && <div className="registry-card-art"><ProjectVisual id={project.projectId}/></div>}
-    <div className="registry-card-badges"><span>{historical ? 'Historical / Superseded' : legacy ? 'Legacy Phase 2' : '✓ On-chain'}</span>{network && <span className="registry-network-badge">{network}</span>}{release?.superseded && <span className="registry-superseded-badge">v1 · đã được thay thế</span>}</div>
-    <header><h3>{display.displayTitle}</h3><p className="registry-card-description">{legacy ? 'Legacy Registry · read-only' : display.displayDescription || 'Khám phá mục tiêu, tiến độ và bằng chứng của dự án.'}</p></header>
+    <div className="registry-card-badges"><span>{historical ? 'Lịch sử · đã được thay thế' : legacy ? 'Dự án đời đầu' : '✓ On-chain'}</span>{network && <span className="registry-network-badge">{network}</span>}{release?.superseded && <span className="registry-superseded-badge">v1 · đã được thay thế</span>}</div>
+    <header><h3>{display.displayTitle}</h3><p className="registry-card-description">{legacy ? 'Registry cũ · chỉ đọc' : display.displayDescription || 'Khám phá mục tiêu, tiến độ và bằng chứng của dự án.'}</p></header>
     {warning && <p className="registry-card-warning" role="note">{warning}</p>}
     {state ? <section className="project-card-summary" aria-label="Tiến độ dự án">
-      <div className="project-card-status" data-state={state.projectState}><StatusIcon size={18} aria-hidden="true"/><strong>{['Đang gọi vốn', 'Đang thực hiện', 'Đã mở hoàn tiền', 'Đã hoàn tất'][state.projectState] ?? 'Chưa xác định'}</strong></div>
+      <div className="project-card-status" data-state={state.projectState}><StatusIcon size={18} aria-hidden="true"/><strong>{PROJECT_LABELS[state.projectState] ?? 'Chưa xác định'}</strong></div>
       <div className="project-card-progress">
-        <div><span className="project-card-section-label">Vốn huy động</span><p>{!advanced && state.fundingGoal > 0n && state.totalContributed >= state.fundingGoal ? 'Đã gọi đủ vốn' : `${formatUnits(state.totalContributed, 6)} / ${formatUnits(state.fundingGoal, 6)} mUSDC`}</p>
+        <div><span className="project-card-section-label">Vốn huy động</span><p>{!advanced && state.fundingGoal > 0n && state.totalContributed >= state.fundingGoal ? 'Đã gọi đủ vốn' : `${formatTokenAmount(state.totalContributed)} / ${formatTokenAmount(state.fundingGoal)} mUSDC`}</p>
           <progress aria-label="Tiến độ gọi vốn" max={100} value={fundingProgress}/>
         </div>
         <div><span className="project-card-section-label">Milestone</span><p>{completedMilestones} / {state.milestones.length} hoàn thành</p>
@@ -86,12 +87,12 @@ export function RegistryProjectCard({project, legacy = false, historical = false
     </div></div>
       {description && <div className="registry-full-description"><h4>Mô tả đầy đủ</h4><DescriptionContent text={description} heading="h5"/></div>}
       {state && <dl className="registry-exact-values">
-        {Object.entries({'Vốn huy động (mUSDC)': formatUnits(state.totalContributed, 6), 'Mục tiêu (mUSDC)': formatUnits(state.fundingGoal, 6), 'Vốn huy động (raw units)': state.totalContributed.toString(), 'Mục tiêu (raw units)': state.fundingGoal.toString(), 'Milestone hoàn thành': `${completedMilestones} / ${state.milestones.length}`, 'Project state': state.projectState.toString(), Reviewer: state.reviewer, 'Funding token': state.fundingToken}).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
+        {Object.entries({'Vốn huy động (mUSDC)': formatTokenAmount(state.totalContributed), 'Mục tiêu (mUSDC)': formatTokenAmount(state.fundingGoal), 'Vốn huy động (số gốc)': state.totalContributed.toString(), 'Mục tiêu (số gốc)': state.fundingGoal.toString(), 'Milestone hoàn thành': `${completedMilestones} / ${state.milestones.length}`, 'Mã trạng thái dự án': state.projectState.toString(), Reviewer: state.reviewer, 'Token góp vốn': state.fundingToken}).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
       </dl>}
       <dl>
-        {display.technicalFixtureLabel && <><div><dt>Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{summary?.metadata?.title && <div><dt>Tên trong metadata gốc</dt><dd>{summary.metadata.title}</dd></div>}</>}
+        {display.technicalFixtureLabel && <><div><dt>Dữ liệu kiểm thử</dt><dd>{display.technicalFixtureLabel}</dd></div>{summary?.metadata?.title && <div><dt>Tên trong metadata gốc</dt><dd>{summary.metadata.title}</dd></div>}</>}
         {Object.entries({'Project ID': project.projectId, Creator: project.creator, Escrow: project.escrow, 'Metadata URI': project.metadataURI}).map(([label, value]) => {
-          return <div key={label}><dt>{label}</dt><dd><code>{value || 'Not available'}</code>{value && <CopyButton value={value} label={label}/>}</dd></div>;
+          return <div key={label}><dt>{label}</dt><dd><code>{value || 'Chưa có'}</code>{value && <CopyButton value={value} label={label}/>}</dd></div>;
         })}
       </dl></div>
     </details>

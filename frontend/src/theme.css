@@ -78,6 +78,7 @@ html[data-theme="dark"] .workspace :is(.home-trust-concept,.home-concept-symbol)
 html[data-theme="dark"] :is(.topbar-network,.topbar-wallet,.cube-caption,.registry-card) {color:var(--tl-ink);}
 html[data-theme="dark"] :is(.topbar-network small,.home-hero p,.home-trust-concept li,.cube-caption small,.cube-caption div > span,.flow-section-heading p,.demo-provenance,.protocol-explanation > summary,.project-overview > details,.route-task-navigation,.task-context-heading > span,.task-context-facts dt,.task-observed-progress p,.task-observed-progress small,.registry-network-badge) {color:var(--tl-muted);}
 html[data-theme="dark"] :is(.funding-state strong,.task-breadcrumbs [aria-current=page]) {color:var(--tl-ink);}
+html[data-theme="dark"] .workspace :is(input[type=file],.task-attention-summary,.active-review-tasks) {border-color:var(--tl-border);}
 html[data-theme="dark"] .workspace :is(input,textarea,select)::placeholder {color:var(--tl-muted);opacity:1;}
 html[data-theme="dark"] .workspace :is(input,textarea,select)[aria-invalid="true"] {border-color:var(--tl-error-ink);}
 html[data-theme="dark"] .workspace :is(input,textarea,select)[aria-invalid="true"]:focus {outline-color:var(--tl-error-ink);}
@@ -104,15 +105,15 @@ html[data-theme="dark"] :is(.app-topbar,.workspace,.tl-modal-surface) :is(.text-
 html[data-theme="dark"] .workspace [role="tab"][aria-selected="true"] {background:var(--tl-accent-soft);color:var(--tl-accent-hover);}
 html[data-theme="dark"] .workspace tbody tr:hover {background:var(--tl-info-surface);}
 /* Retain success/warning/error meaning across native and legacy CSS statuses. */
-html[data-theme="dark"] :is(.bg-emerald-50,.bg-teal-50,.bg-green-50,.bi-real_reported,.project-card-status[data-state="3"],.project-overview > [role="status"]) {background:var(--tl-success-fill);color:var(--tl-success-ink);border-color:#396e63;}
+html[data-theme="dark"] :is(.bg-emerald-50,.bg-teal-50,.bg-green-50,.bi-real_reported,.project-overview > [role="status"]) {background:var(--tl-success-fill);color:var(--tl-success-ink);border-color:#396e63;}
 html[data-theme="dark"] :is(.bg-amber-50,.bg-yellow-50,.bi-unverified) {background:var(--tl-warning-fill);color:var(--tl-warning-ink);border-color:#886939;}
 html[data-theme="dark"] .workspace section[class*="border-amber"] {background:var(--tl-warning-fill);border-color:#886939;}
 html[data-theme="dark"] :is(.bg-rose-50,.bg-red-50,.evidence-viewer-error,.evidence-viewer-badge.is-mismatch) {background:var(--tl-error-fill);color:var(--tl-error-ink);border-color:#965572;}
-html[data-theme="dark"] :is(.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-teal-700,.bi-real_reported,.project-card-status[data-state="3"] svg) {color:var(--tl-success-ink);}
+html[data-theme="dark"] :is(.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-teal-700,.bi-real_reported,.project-card-status[data-state="3"] svg):not(.tl-action) {color:var(--tl-success-ink);}
 html[data-theme="dark"] :is(.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-700,.bi-unverified,.bi-availability,.project-card-status[data-state="2"] svg) {color:var(--tl-warning-ink);}
 html[data-theme="dark"] :is(.text-rose-600,.text-rose-700,.text-rose-800,.text-red-600,.text-red-700,.text-red-800) {color:var(--tl-error-ink);}
 html[data-theme="dark"] .home-beginner-first .home-featured .project-card-status[data-state="2"] {background:var(--tl-warning-fill);}
-html[data-theme="dark"] .home-beginner-first .home-featured .project-card-status[data-state="3"] {background:var(--tl-success-fill);}
+html[data-theme="dark"] .home-beginner-first .home-featured .project-card-status[data-state="3"] {background:var(--tl-success-fill);color:var(--tl-success-ink);}
 /* Same glass sidebar geometry, translated to the global navy hierarchy. */
 html[data-theme="dark"] .app-sidebar.sidebar-glass {
   --sidebar-ink:var(--tl-ink);--sidebar-muted:var(--tl-muted);--sidebar-blue:var(--tl-accent);
@@ -168,3 +169,46 @@ html[data-theme="dark"] :is(.description-content h3,.description-content h5,.acc
 html[data-theme="dark"] :is(.text-blue-700,.text-blue-600,[class~="dark:text-blue-400"],[class~="dark:text-teal-400"]) {color:var(--tl-accent);}
 html[data-theme="dark"] .tl-action--primary:is(.bg-teal-600,.bg-teal-700):not(.ui-button) {background:var(--tl-primary-fill);color:white;}
 html[data-theme="dark"] .tl-action--primary:is(.bg-teal-600,.bg-teal-700):not(.ui-button):not(:disabled):hover {background:var(--tl-primary-hover);}
+/* Header: a label is shown whole or not at all. The steps follow the width of the header itself,
+   because the sidebar takes 220-248px of the window above 900px and nothing below it. */
+.app-topbar {container-type:inline-size;container-name:topbar;}
+.app-topbar :is(.topbar-controls,.topbar-controls > *,.wallet-control > *,.topbar-network) {flex-shrink:0;}
+.app-topbar > div:first-child > div:first-child {flex-shrink:0;}
+.app-topbar > div:first-child :is(a,summary,strong,small,.topbar-wallet,.ui-button,.ui-button > span,.topbar-mode) {white-space:nowrap;}
+.app-topbar :is(.testnet-tools-menu,.wallet-status-content,.bounded-header-panel) :is(a,button,p,span) {white-space:normal;}
+.topbar-network-inline,.wallet-status-icon {display:none;}
+.topbar-network-inline {padding:8px;margin:0;color:var(--tl-muted);}
+.app-topbar .theme-toggle {flex-shrink:0;}
+/* The public site also carries the mode label, so it runs out of room earlier. */
+@container topbar (max-width:930px) {
+  .app-topbar .topbar-network {display:none;}
+  .app-topbar .topbar-network-inline {display:block;}
+}
+@container topbar (max-width:1070px) {
+  .topbar-mode ~ .topbar-network {display:none;}
+  .topbar-mode ~ .testnet-tools .topbar-network-inline {display:block;}
+}
+@container topbar (max-width:790px) {
+  .app-topbar .testnet-tools > summary {justify-content:center;width:auto;min-width:44px;min-height:44px;padding:8px 10px;}
+  .app-topbar .testnet-tools > summary > span,.app-topbar .wallet-status-label {display:none;}
+  .app-topbar .wallet-status-icon {display:block;}
+  .app-topbar .wallet-status-popover > .wallet-status-heading {justify-content:center;padding:10px;}
+}
+@container topbar (max-width:920px) {
+  .topbar-mode ~ .testnet-tools > summary {justify-content:center;width:auto;min-width:44px;min-height:44px;padding:8px 10px;}
+  .topbar-mode ~ .testnet-tools > summary > span,.topbar-mode ~ .wallet-control .wallet-status-label {display:none;}
+  .topbar-mode ~ .wallet-control .wallet-status-icon {display:block;}
+  .topbar-mode ~ .wallet-control .wallet-status-popover > .wallet-status-heading {justify-content:center;padding:10px;}
+}
+@container topbar (max-width:750px) {.app-topbar .topbar-mode {display:none;}}
+@container topbar (max-width:520px) {
+  .app-topbar .wallet-pending-name {display:none;}
+  .app-topbar .wallet-status-heading::after,.app-topbar .testnet-tools > summary::after {display:none;}
+}
+@container topbar (max-width:450px) {.app-topbar > div:first-child > div:first-child > a span {display:none;}}
+@container topbar (max-width:360px) {
+  .app-topbar .theme-toggle,.app-topbar .testnet-tools > summary,.app-topbar .wallet-status-popover > .wallet-status-heading {width:34px;min-width:34px;padding-inline:4px;}
+  .app-topbar .ui-button {padding-inline:5px;}
+}
+@media(max-width:900px) {.sidebar-toggle {top:calc((var(--tl-header-height) - 44px) / 2);width:44px;height:44px;}}
+@media(max-width:600px) {.app-topbar > div:first-child {padding-right:60px;}}

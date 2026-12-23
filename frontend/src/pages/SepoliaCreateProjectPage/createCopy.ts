@@ -3,6 +3,7 @@ import type {TransactionPhase} from '../../blockchain/types';
 export function humanCreateError(raw: string): string {
   // Already plain Vietnamese with the accepted limits (v2 schedule rules, Coordinator binding, superseded release).
   if (/hạn nộp quá s(át|ớm)|Hạn góp vốn (quá xa|đã qua)|Thời gian (đánh giá|nộp lại) quá dài|Dự án kéo dài quá lâu|đã được thay thế|gắn đúng với Registry|đúng 48 giờ|Hạn huy động quá sát/.test(raw)) return raw;
+  if (/^(Không đọc được dữ liệu từ máy chủ RPC|Máy chủ RPC )/.test(raw)) return raw;
   if (/6 chữ số/.test(raw)) return 'Số tiền chỉ hỗ trợ tối đa 6 chữ số sau dấu thập phân. Hãy sửa số đã nhập.';
   if (/Tổng allocation/.test(raw)) return 'Tổng tiền của các cột mốc cần bằng mục tiêu huy động. Hãy kiểm tra lại số tiền.';
   if (/Milestone \d+ có allocation hoặc deadline/.test(raw)) return 'Hãy kiểm tra số tiền và hạn nộp bằng chứng của từng cột mốc. Các hạn cần theo thứ tự sau hạn gọi vốn.';
@@ -32,7 +33,7 @@ export function createTransactionMessage(phase: TransactionPhase, busy = false):
     wrong_network: 'Hãy chuyển ví sang đúng mạng rồi kiểm tra lại.',
     awaiting_signature: 'Hãy xác nhận trong ví',
     pending: 'Giao dịch đã được gửi. Đang chờ mạng xác nhận.',
-    submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Simulation thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định được kết quả. Kiểm tra giao dịch trước khi thử lại.',
+    submission_unknown: 'Chưa rõ giao dịch đã được gửi; kiểm tra hoạt động trong ví, không gửi lại.', simulation_failed: 'Chạy thử giao dịch thất bại; chưa gửi giao dịch.', preparation_failed: 'Kiểm tra trước khi gửi thất bại; chưa gửi giao dịch.', confirmation_unknown: 'Chưa xác định được kết quả. Kiểm tra giao dịch trước khi thử lại.',
     confirmed: 'Giao dịch đã được mạng xác nhận.',
     user_rejected: 'Bạn đã hủy yêu cầu trong ví.',
     reverted: 'Giao dịch chưa thành công. Hãy kiểm tra thông tin trước khi thử lại.',

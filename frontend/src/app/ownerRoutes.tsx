@@ -31,9 +31,9 @@ const NotFound = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(m 
 const page = (child: ReactNode) => <Suspense fallback={<RouteLoading/>}>{child}</Suspense>;
 
 function RestrictedOnchainCreate() {
-  return <section className="mx-auto max-w-4xl space-y-3 p-6"><h1 className="text-2xl font-bold">Tạo dự án on-chain: RESTRICTED</h1>
+  return <section className="mx-auto max-w-6xl space-y-3 px-4 py-6"><h1 className="text-2xl font-bold">Tạo dự án on-chain: RESTRICTED</h1>
     <p>Đăng ký on-chain tạo contract và cần giao dịch cùng cấu hình metadata/pinning. Website công khai chỉ đọc nên chức năng này bị khóa; không tự mở quyền này.</p>
-    <Link className="tl-action tl-action--primary" to="/create">Mở form tạo dự án Demo</Link></section>;
+    <Link className="tl-action tl-action--primary tl-solid" to="/create">Mở form tạo dự án Demo</Link></section>;
 }
 
 // Explicit allowlist: no deploy/admin/local server entry point is imported.

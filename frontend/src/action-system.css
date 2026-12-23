@@ -28,6 +28,11 @@
   .tl-action.tl-action--destructive:not(:disabled):not([aria-disabled=true]):hover,.ui-button.ui-button-destructive:not(:disabled):not([aria-disabled=true]):hover {background:var(--tl-action-danger-hover);border-color:var(--tl-action-danger-ink);color:var(--tl-action-danger-ink);box-shadow:var(--tl-action-shadow-hover);}
 }
 .tl-action.tl-action--primary {min-height:44px;border-radius:var(--tl-action-radius-primary);text-decoration:none;white-space:normal;}
+/* Filled primary for plain links and buttons; `--primary` alone sets no surface because shared Buttons bring their own. */
+.tl-action.tl-action--primary.tl-solid {display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;padding:9px 16px;border:1px solid var(--tl-primary-fill,var(--tl-accent));background:var(--tl-primary-fill,var(--tl-accent));color:white;font:600 13px/1.5 var(--font-sans);text-align:center;cursor:pointer;}
+@media (hover: hover) and (pointer: fine) {
+  .tl-action.tl-action--primary.tl-solid:not(:disabled):hover {background:var(--tl-primary-fill,var(--tl-accent-hover));box-shadow:var(--tl-action-shadow-hover);}
+}
 .tl-action.tl-action--inline {background:transparent;box-shadow:none;}
 @media (hover: hover) and (pointer: fine) {
   .tl-action.tl-action--inline:hover {text-decoration:underline;text-underline-offset:4px;}

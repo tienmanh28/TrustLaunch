@@ -115,7 +115,7 @@ it.each([-1n, 0n, 1n])('decision deadline offset %s mirrors chain <= deadline', 
 it('prepared attempt1 cannot send after replacement attempt2 even with same reviewer', async () => {
   s = activeReviewFixture(); const original = structuredClone(s);
   s.reviewId = hash; s.project.openReview = hash; s.review.snapshot = {...s.review.snapshot, attempt: 2}; s.milestone.rejectionCount = 1;
-  await expect(decision(false, original)).rejects.toThrow('Review attempt has changed'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+  await expect(decision(false, original)).rejects.toThrow('Lần đánh giá đã thay đổi'); expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 it('decision blocks wrong wallet/network and zero rationale', async () => {
   s = activeReviewFixture(); s.review.assignedReviewer = creator;
@@ -174,7 +174,7 @@ it('settled timeout readback takes actual collateral and global compensation val
 it('prepared proposal cannot retarget from attempt1 to fresh retry evidence',async()=>{
   s=activeReviewFixture();const snapshot=structuredClone(s.review.snapshot);s.project.openReview=zeroHash;s.project.reserved=0n;s.currentReviewState=0;s.milestone.rejectionCount=1;s.milestone.reviewDeadline=s.timestamp+172800n;
   vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);
-  await expect(gateway.execute(provider,creator,{kind:'proposeReview',projectId,milestoneId:0n,reviewer:s.review.assignedReviewer,snapshot},vi.fn())).rejects.toThrow('Review attempt has changed');expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
+  await expect(gateway.execute(provider,creator,{kind:'proposeReview',projectId,milestoneId:0n,reviewer:s.review.assignedReviewer,snapshot},vi.fn())).rejects.toThrow('Lần đánh giá đã thay đổi');expect(mocks.wallet.writeContract).not.toHaveBeenCalled();
 });
 
 function terminalBudget() {s.projectState=3;s.project.openProposal=zeroHash;s.project.openReview=zeroHash;s.project.reserved=0n;s.project.available=10_000_000n;vi.mocked(inspectProvider).mockResolvedValue({account:creator,detectedChainId:11155111} as never);}

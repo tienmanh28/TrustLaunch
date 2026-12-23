@@ -51,7 +51,7 @@ it.each(['approve','stake','requestWithdraw','cancelWithdraw','withdraw'] as con
  const s={...reviewerFixture(),allowance:100_000_000n};if(kind==='cancelWithdraw'||kind==='withdraw')Object.assign(s,{pending:1n,readyAt:1n,available:199_999_999n});
  vi.spyOn(gateway,'read').mockResolvedValue(s);
  vi.mocked(gateway.publicClient.simulateContract).mockImplementation(async()=>{chain='0x2105';emit('chainChanged',chain);return {request:{}} as never;});
- await expect(gateway.execute(selected,account,(['cancelWithdraw','withdraw'].includes(kind)?{kind}:{kind,amount:1n}) as ReviewerAction,vi.fn())).rejects.toThrow(/Wrong network/);
+ await expect(gateway.execute(selected,account,(['cancelWithdraw','withdraw'].includes(kind)?{kind}:{kind,amount:1n}) as ReviewerAction,vi.fn())).rejects.toThrow('mạng khác (chain ID 8453). Hãy chuyển sang chain ID 11155111');
  expect(gateway.publicClient.simulateContract).toHaveBeenCalledOnce();expect(gateway.publicClient.waitForTransactionReceipt).not.toHaveBeenCalled();
 });
 it('a mounted caller generation invalidates a Sepolia→Base→Sepolia round trip during withdrawal preparation',async()=>{

@@ -33,16 +33,16 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute, ch
   const context = p.snapshot;
   const display = getProjectDisplayMetadata(s.projectId, {title});
   const reasonId = `accept-reason-${s.projectId}`;
-  return <article className="space-y-3 rounded-2xl border p-5" aria-label="Lời mời review">
+  return <article className="space-y-3 rounded-2xl border p-5" aria-label="Lời mời đánh giá">
     <ContextProjectLink className="tl-action tl-action--secondary tl-link tl-link--action block break-all" to={`/sepolia/projects/${s.projectId}#review`}>Dự án {s.projectId}</ContextProjectLink>
     {display.displayTitle && <h3 className="font-semibold">{display.displayTitle}</h3>}
-    {display.technicalFixtureLabel && <details><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật</summary><dl><div><dt>Fixture</dt><dd>{display.technicalFixtureLabel}</dd></div>{title && <div><dt>Tên trong metadata gốc</dt><dd>{title}</dd></div>}</dl></details>}
+    {display.technicalFixtureLabel && <details><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật</summary><dl><div><dt>Dữ liệu kiểm thử</dt><dd>{display.technicalFixtureLabel}</dd></div>{title && <div><dt>Tên trong metadata gốc</dt><dd>{title}</dd></div>}</dl></details>}
     <p>Creator: <ReviewAddress address={s.creator} label="ví Creator"/></p>
     <p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần đánh giá {context.attempt} / 2</p>
     <p role="status">{invitationLabels[status]}{status === 'accepted' && s.timestamp > s.review.snapshot.deadline && ' · Quá hạn, chờ xử lý'}</p>
     <p>Reviewer được mời: <ReviewAddress address={p.proposedReviewer} label="ví reviewer"/></p>
-    <p>Lời mời #{p.nonce.toString()} · Trạng thái chain: {p.open ? 'Đang mở' : 'Đã đóng; lý do cần đối chiếu event, có thể hủy / hết hạn / stale'}</p>
-    <p className="break-all">Proposal ID: {p.id}</p>
+    <p>Lời mời #{p.nonce.toString()} · Trạng thái on-chain: {p.open ? 'Đang mở' : 'Đã đóng; có thể do hủy, hết hạn hoặc không còn đúng trạng thái. Xem lịch sử để biết lý do'}</p>
+    <p className="break-all">Mã lời mời: {p.id}</p>
     {s.proposalHistoryError && <details><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật lịch sử lời mời</summary><pre className="whitespace-pre-wrap break-all">{s.proposalHistoryError}</pre></details>}
     <p>Hạn chấp nhận: {reviewerTime(p.acceptBy)}</p><p>Hạn đánh giá: {reviewerTime(context.deadline)} · Nhận lời mời không gia hạn.</p>
     <p>Tài sản bảo đảm: {musdc(s.account?.bond ?? 100_000_000n)}</p>
@@ -61,9 +61,9 @@ export function ReviewInvitationCard({snapshot: s, account, blocked, execute, ch
     <ReviewConfirmation wallet={account} intent={{kind:'acceptReview',projectId:s.projectId,proposalId:p.id}} isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận nhận đánh giá" footer={<button className={`tl-action tl-action--primary ${buttonClass}`} disabled={blocked || reasons.length > 0} onClick={() => {setConfirm(false); void execute({kind: 'acceptReview', projectId: s.projectId, proposalId: p.id});}}>Nhận đánh giá và khóa bảo đảm</button>}>
       <div className="space-y-3 break-words"><p className="break-all">Dự án {s.projectId} · Creator {s.creator}</p><p>Milestone {(context.milestoneId + 1n).toString()} (ID {context.milestoneId.toString()}) · Lần {context.attempt}</p>
         <p>Hạn chấp nhận: {reviewerTime(p.acceptBy)} · Hạn đánh giá: {reviewerTime(context.deadline)}</p>
-        <p>Nhận nhiệm vụ này sẽ khóa 100 mUSDC làm collateral cho đến khi review được xử lý. Đây là khoản khóa, không phải phí đã chi.</p>
+        <p>Nhận nhiệm vụ này sẽ khóa 100 mUSDC làm tài sản bảo đảm cho đến khi đánh giá được xử lý. Đây là khoản khóa, không phải phí đã chi.</p>
         <p>Chỉ hết hạn không ghi nhận quyết định mới áp dụng khoản trừ cố định 10 mUSDC, ghi có cho Creator. Nhận lời mời không gia hạn đánh giá.</p>
-        {s.account && sameAddress(s.account.account, account) && <p>Stake khả dụng trước: {musdc(s.account.available)} · Cần khóa: {musdc(s.account.bond)} · Còn khả dụng sau nhận: {s.account.available >= s.account.bond ? musdc(s.account.available-s.account.bond) : 'Chưa đủ bảo đảm'}. Thưởng cho quyết định hợp lệ: {musdc(s.reward)}.</p>}<p>Stake và capacity sẽ được đọc lại ngay trước khi ký.</p></div>
+        {s.account && sameAddress(s.account.account, account) && <p>Stake khả dụng trước: {musdc(s.account.available)} · Cần khóa: {musdc(s.account.bond)} · Còn khả dụng sau nhận: {s.account.available >= s.account.bond ? musdc(s.account.available-s.account.bond) : 'Chưa đủ bảo đảm'}. Thưởng cho quyết định hợp lệ: {musdc(s.reward)}.</p>}<p>Stake và số lượt nhận còn lại sẽ được đọc lại ngay trước khi ký.</p></div>
     </ReviewConfirmation>
   </article>;
 }
@@ -77,9 +77,9 @@ export function ReviewerProposalForm({snapshot: s, account, config, blocked, exe
     <label className="block" htmlFor="proposal-reviewer">Ví reviewer</label><input id="proposal-reviewer" className="w-full rounded-lg border p-3" value={address} onChange={e => {setAddress(e.target.value.trim()); setConfirm(false);}} placeholder="0x…" autoComplete="off"/>
     <div id="proposal-reasons">{reasons.map(reason => <p key={reason}>{reason}</p>)}{address && addressReason && <p>{addressReason}</p>}{blocked && <p>Đang xác minh trạng thái hoặc ví/mạng; chưa thể ký.</p>}</div>
     {s.milestone.reviewDeadline === s.timestamp + s.minimumReviewTime && <p>Chỉ còn đúng 24 giờ: lời mời có thể không còn thời gian chấp nhận trong block sau.</p>}
-    <p>Không cần stake khi được mời. Bạn vẫn có thể gửi lời mời cho ví chưa đủ stake; reviewer phải đủ stake và capacity trước khi chấp nhận.</p>
+    <p>Không cần stake khi được mời. Bạn vẫn có thể gửi lời mời cho ví chưa đủ stake; reviewer phải đủ stake và còn lượt nhận trước khi chấp nhận.</p>
     <button className={`tl-action tl-action--primary ${buttonClass}`} disabled={disabled} aria-describedby="proposal-reasons" onClick={() => setConfirm(true)}>Mời reviewer</button>
-    <ReviewConfirmation wallet={account} intent={{kind:'proposeReview',projectId:s.projectId,milestoneId:s.currentMilestone,reviewer:address as Address}} isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận lời mời review" footer={<button className={`tl-action tl-action--primary ${buttonClass}`} disabled={disabled} onClick={() => {setConfirm(false); void execute({kind: 'proposeReview', snapshot: {projectId: s.projectId, milestoneId: s.currentMilestone, attempt: s.milestone.rejectionCount + 1, deadline: s.milestone.reviewDeadline, evidenceHash: s.milestone.evidenceHash, criteriaHash: s.milestone.criteriaHash}, projectId: s.projectId, milestoneId: s.currentMilestone, reviewer: getAddress(address)});}}>Gửi lời mời review</button>}>
+    <ReviewConfirmation wallet={account} intent={{kind:'proposeReview',projectId:s.projectId,milestoneId:s.currentMilestone,reviewer:address as Address}} isOpen={confirm} onClose={() => setConfirm(false)} title="Xác nhận lời mời đánh giá" footer={<button className={`tl-action tl-action--primary ${buttonClass}`} disabled={disabled} onClick={() => {setConfirm(false); void execute({kind: 'proposeReview', snapshot: {projectId: s.projectId, milestoneId: s.currentMilestone, attempt: s.milestone.rejectionCount + 1, deadline: s.milestone.reviewDeadline, evidenceHash: s.milestone.evidenceHash, criteriaHash: s.milestone.criteriaHash}, projectId: s.projectId, milestoneId: s.currentMilestone, reviewer: getAddress(address)});}}>Gửi lời mời đánh giá</button>}>
       <div className="space-y-3 break-all"><p>Dự án {s.projectId}</p><p>Milestone {(s.currentMilestone + 1n).toString()} (ID {s.currentMilestone.toString()}) · Lần đánh giá {s.milestone.rejectionCount + 1} / 2</p><p>Ví reviewer: {address}</p>
         <p>Hạn chấp nhận dự kiến: {reviewerTime(proposalExpiryEstimate(s))}. Hạn chính xác tính tại block giao dịch.</p><p>Hạn đánh giá: {reviewerTime(s.milestone.reviewDeadline)}</p><p>Dành trước {musdc(s.reward)} phí reviewer; chưa khóa stake của reviewer.</p></div>
     </ReviewConfirmation>

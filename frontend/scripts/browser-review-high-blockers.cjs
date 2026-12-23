@@ -51,7 +51,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     const hash = await wallet.writeContract({account,address,abi:artifact(name),functionName:fn,args,chain:null});
     const r = await client.waitForTransactionReceipt({hash}); assert(r.status==='success',fn); receipts.push({kind:fn,hash,sender:account,target:address,block:String(r.blockNumber),blockHash:r.blockHash}); return r;
   }
-  async function confirmed() {await page.locator('#review').getByText('Confirmed — Đã xác nhận',{exact:true}).waitFor();}
+  async function confirmed() {await page.locator('#review').getByText('Đã xác nhận',{exact:true}).waitFor();}
   async function action(label) {await page.locator('#review').getByRole('button',{name:label,exact:true}).click(); await page.getByRole('dialog').waitFor(); await inspectWidths(label+' modal'); const dialog=page.getByRole('dialog');
     await dialog.locator('button').last().focus(); await page.keyboard.press('Tab'); assert(await dialog.evaluate(d=>d.contains(document.activeElement)),'focus trap');
     await page.keyboard.press('Escape'); assert(await dialog.count()===0,'Escape'); assert(await page.locator('#review').getByRole('button',{name:label,exact:true}).evaluate(b=>b===document.activeElement),'focus return');
@@ -60,7 +60,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   page.on('dialog',d=>d.accept());
   await page.goto(`${origin}/sepolia/create`);
   // The Coordinator is the default reviewer; the milestone dates are suggested from the funding date.
-  for(const [label,value] of [['Slug',`high-review-${Date.now()}`],['Tiêu đề','Phase 3 local creation'],['Goal (mUSDC)','100']]) await page.getByLabel(label,{exact:true}).fill(value);
+  for(const [label,value] of [['Định danh (slug)',`high-review-${Date.now()}`],['Tiêu đề','Phase 3 local creation'],['Mục tiêu (mUSDC)','100']]) await page.getByLabel(label,{exact:true}).fill(value);
   await page.getByRole('button',{name:'+7 ngày',exact:true}).click();
   await page.getByLabel('Mô tả dự án').fill('ANVIL ONLY — NOT SEPOLIA ACCEPTANCE');
   const criteria=page.getByLabel('Tiêu chí hoàn thành',{exact:true});
@@ -78,13 +78,13 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   await direct(f.token,'MockUSDC','approve',[record.escrow,100_000_000n]); await direct(record.escrow,'MilestoneEscrow','contribute',[100_000_000n]);
   await page.getByRole('button',{name:'Đọc lại từ chain',exact:true}).first().click();
   // Parent escrow guard must reject full-funded but unenrolled activation.
-  await page.getByRole('button',{name:'Refresh live Registry',exact:true}).click();
+  await page.getByRole('button',{name:'Cập nhật dự án',exact:true}).click();
   await page.getByRole('button',{name:'Kích hoạt dự án',exact:true}).waitFor();
   const before=await page.evaluate(()=>__walletRequests.filter(m=>m==='eth_sendTransaction').length);
   await page.getByRole('button',{name:'Kích hoạt dự án',exact:true}).click();
   await page.getByText('Hệ thống reviewer chưa được đăng ký.',{exact:false}).first().waitFor();
   assert(await page.evaluate(()=>__walletRequests.filter(m=>m==='eth_sendTransaction').length)===before,'activation sent before enrollment');
-  await action('1. Approve ngân sách reviewer');
+  await action('1. Cấp quyền ngân sách reviewer');
   await page.locator('#review').getByRole('button',{name:'2. Đăng ký hệ thống reviewer',exact:true}).waitFor();
   assert((await client.readContract({address:f.coordinator,abi:artifact('ReviewCoordinator'),functionName:'getProject',args:[id]})).exists===false,'approval marked enrolled');
   await action('2. Đăng ký hệ thống reviewer');
@@ -96,7 +96,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   assert(await client.readContract({address:record.escrow,abi:artifact('MilestoneEscrow'),functionName:'projectState'})===1,'activation state');
   await direct(record.escrow,'MilestoneEscrow','submitEvidence',[0n,keccak256(toBytes('high evidence')),'https://example.test/evidence']);
   await page.goto(`${origin}/sepolia/projects/${id}#review`); await page.reload();
-  async function invite(candidate) {await page.locator('#proposal-reviewer').fill(candidate); await page.locator('#review').getByRole('button',{name:'Mời reviewer',exact:true}).click(); await page.getByRole('button',{name:'Gửi lời mời review',exact:true}).click(); await confirmed(); await page.locator('#review').getByText('Đang chờ reviewer',{exact:true}).first().waitFor();}
+  async function invite(candidate) {await page.locator('#proposal-reviewer').fill(candidate); await page.locator('#review').getByRole('button',{name:'Mời reviewer',exact:true}).click(); await page.getByRole('button',{name:'Gửi lời mời đánh giá',exact:true}).click(); await confirmed(); await page.locator('#review').getByText('Đang chờ reviewer',{exact:true}).first().waitFor();}
   await invite(f.reviewer);
   const first=await client.readContract({address:f.coordinator,abi:artifact('ReviewCoordinator'),functionName:'getProposal',args:[id]});
   await action('Hủy lời mời reviewer');

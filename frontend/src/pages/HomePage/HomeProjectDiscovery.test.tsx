@@ -63,7 +63,7 @@ it('pins optional public summaries to the discovery block and renders verified m
   expect(mocks.read).toHaveBeenCalledWith(id,321n);
   expect(mocks.state).toHaveBeenCalledWith(undefined,321n);
   expect(document.body.textContent).toContain('Verified title');
-  expect(document.body.textContent).toContain('123.456789 / 200 mUSDC');
+  expect(document.body.textContent).toContain('123,456789 / 200 mUSDC');
   expect(document.body.textContent).toContain('1 / 2 hoàn thành');
   expect(document.body.textContent).toContain('Reviewer đang xác minh bằng chứng');
 });

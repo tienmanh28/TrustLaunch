@@ -1,9 +1,9 @@
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {decisionReasons} from '../../blockchain/reviewModel';
-import {formatUnits} from 'viem';
+import {formatTokenAmount} from '../../blockchain/tokenAmount';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import {activationOverdue, fundingActionAvailability, milestoneActionAvailability} from '../../blockchain/actionAvailability';
-export const amountLabel = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
+export const amountLabel = (amount: bigint) => `${formatTokenAmount(amount)} mUSDC`;
 export type GuidedRole = 'Creator' | 'Reviewer' | 'Contributor' | 'Viewer';
 export function projectRole(s: OnchainSnapshot, wallet?: string, review?: ProjectReviewSnapshot): GuidedRole {
   if (!wallet) return 'Viewer';

@@ -2,6 +2,8 @@
 
 Chưa có giao dịch nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
+Buổi ký làm theo [CHECKLIST_V2C.vi.md](./CHECKLIST_V2C.vi.md); trước đó phải đưa ba file demo lên IPFS theo [PIN_IPFS.vi.md](./PIN_IPFS.vi.md).
+
 ## 1. Contract phụ `V2CoreDeployment`
 
 | Contract | Initcode (byte) | keccak256 |

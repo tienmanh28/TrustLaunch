@@ -51,7 +51,7 @@ const reviewer='0x87Dd4D01056B295dEAe4396d8A7603175361A270';
  check('Reviewer B account switching updates header',await page.locator('header .topbar-wallet').innerText().then(s=>s.includes(reviewer.slice(0,6))));
  await nav('/sepolia/create');await page.getByRole('button',{name:'5. Kiểm tra và tạo',exact:true}).click();check('create reflects Reviewer B',await page.locator('body').innerText().then(s=>s.includes(reviewer.slice(0,6))));
  await page.evaluate(()=>{window.qa.chain='0x1';window.qa.emit('chainChanged','0x1');});await page.waitForTimeout(500);
- check('wrong network offers switch',await page.getByRole('button',{name:'Yêu cầu provider chuyển sang Sepolia',exact:true}).isVisible());
+ check('wrong network offers switch',await page.getByRole('button',{name:'Yêu cầu ví chuyển sang Sepolia',exact:true}).isVisible());
  await page.locator('header summary').filter({hasText:'Trạng thái ví'}).click();await page.getByRole('button',{name:'Ngắt kết nối ví',exact:true}).click();await page.waitForTimeout(500);
  check('local disconnect clears create authorization',await page.getByRole('button',{name:'Kết nối MetaMask',exact:true}).isVisible());
  check('no transaction or signature methods',await page.evaluate(()=>window.qa.requests.every(m=>['eth_chainId','eth_accounts','eth_requestAccounts'].includes(m))));

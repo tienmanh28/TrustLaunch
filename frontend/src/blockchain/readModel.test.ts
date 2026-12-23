@@ -32,7 +32,7 @@ describe('static historical/live discovery boundary', () => {
     const rpc = gateway(); vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('timeout'));
     const result = await discoverProjects(rpc, 0n, respond());
     expect(result.source).toBe('snapshot'); expect(result.page.total).toBe(2n);
-    expect(result.notice).toContain('Live Sepolia unavailable');
+    expect(result.notice).toContain('Chưa đọc trực tiếp được Sepolia');
   });
   it('fails closed for tampered snapshot when live fails', async () => {
     const rpc = gateway(); vi.spyOn(rpc, 'listProjectIds').mockRejectedValue(new Error('timeout'));

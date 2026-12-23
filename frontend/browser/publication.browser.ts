@@ -140,7 +140,7 @@ test('Credential handles invalid input, RPC failure and edit invalidation withou
   await page.getByRole('button', {name: 'Dùng dự án D2 đã hoàn tất'}).click(); await page.getByRole('button', {name: 'Xác minh credential', exact: true}).click();
   await expect(page.getByRole('alert')).toContainText('Không xác minh được credential'); await expect(page.getByTestId('credential-issued')).toHaveCount(0);
   await page.getByLabel('Credential project ID').fill('0x' + '1'.repeat(64)); await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page.getByRole('region', {name: 'Verified credential result'})).toHaveCount(0);
+  await expect(page.getByRole('region', {name: 'Kết quả xác minh credential'})).toHaveCount(0);
 });
 test('wallet connection is explicit; wrong chain, rejected access and account/network changes remain read-only', async ({context, page, baseURL}) => {
   const observed = await fixture(context, baseURL!, true); await page.goto('/sepolia/dashboard');

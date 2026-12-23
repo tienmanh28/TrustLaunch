@@ -1,6 +1,6 @@
 import {writeClipboard} from './clipboard';
 export function formatUSDC(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(amount);

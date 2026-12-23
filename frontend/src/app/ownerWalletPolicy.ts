@@ -7,7 +7,7 @@ export function authorizeOwnerWalletReads() {if (isOwnerReview()) consent = true
 /** Public chain reads ask this first, so a visitor without a wallet still sees data and no wallet is contacted. */
 export function hasOwnerWalletReadConsent() {return !isOwnerReview() || consent;}
 export function requireOwnerWalletReadConsent() {
-  if (isOwnerReview() && !consent) throw new Error('Chưa có account được cấp quyền. Bấm Kết nối ví để xem dữ liệu; không ký hoặc gửi giao dịch.');
+  if (isOwnerReview() && !consent) throw new Error('Chưa có tài khoản được cấp quyền. Bấm Kết nối ví để xem dữ liệu; không ký hoặc gửi giao dịch.');
 }
 export function requireOwnerWalletMethod(method: string) {
   if (!isOwnerReview()) return;

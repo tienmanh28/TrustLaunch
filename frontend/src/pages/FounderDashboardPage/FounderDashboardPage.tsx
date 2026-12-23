@@ -157,7 +157,7 @@ export const FounderDashboardPage: React.FC = () => {
               {project.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Quản lý cột mốc và thử nộp bằng chứng, biểu quyết, giải ngân trong trình duyệt. Đây là mô phỏng legacy; không phản ánh trạng thái hiện tại của protocol Sepolia.
+              Quản lý cột mốc và thử nộp bằng chứng, biểu quyết, giải ngân trong trình duyệt. Đây là bản mô phỏng cũ; không phản ánh trạng thái hiện tại của protocol Sepolia.
             </p>
           </div>
 

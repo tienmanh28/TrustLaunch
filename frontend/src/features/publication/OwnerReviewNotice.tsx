@@ -16,8 +16,8 @@ export function OwnerReviewNotice() {
   const {pathname} = useLocation();
   const {label, text} = siteNotice(pathname);
   return <aside role="note" aria-label="Chế độ trải nghiệm" className="mx-auto max-w-6xl space-y-2 px-4 pt-5 text-sm">
-    <strong className="inline-block rounded-full bg-sky-100 px-3 py-1 text-sky-900 dark:bg-sky-900 dark:text-sky-100">{label}</strong>
+    <strong className="inline-block rounded-full border border-sky-300 bg-sky-100 px-3 py-1 text-sky-900 dark:border-sky-700 dark:bg-sky-900 dark:text-sky-100">{label}</strong>
     <p>{text}</p>
-    {pathname !== '/' && <Link className="tl-link tl-link--navigation" to="/">Chọn nhóm chức năng khác</Link>}
+    {pathname !== '/' && <Link className="tl-action tl-action--inline tl-link tl-link--inline" to="/">Chọn nhóm chức năng khác</Link>}
   </aside>;
 }

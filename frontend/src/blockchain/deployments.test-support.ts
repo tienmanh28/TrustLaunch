@@ -18,3 +18,5 @@ export function v2TestManifest(chainId = 11155111) {
 export const compiledAbis = () => Object.fromEntries(Object.keys(ABI_NAMES).map(name => [name,
   (JSON.parse(readFileSync(resolve(process.cwd(), '../contracts/out', `${name}.sol`, `${name}.json`), 'utf8')) as {abi: unknown[]}).abi]));
 export const v2TestBundle = (chainId = 11155111) => ({schemaVersion: 1, chains: {[chainId]: {current: 'v2', v1: 'sepolia/manifest.json', v2: {manifest: v2TestManifest(chainId), abi: compiledAbis()}}}});
+/** The index as it was while v1 was current. For tests of v1's own behaviour, so recording a v2 deployment does not change what they check. */
+export const v1TestBundle = (chainId = 11155111) => ({schemaVersion: 1, chains: {[chainId]: {current: 'v1', v1: 'sepolia/manifest.json', v2: null}}});

@@ -17,7 +17,7 @@ function result() {return {block: {number: 100n, hash: '0x' + 'a'.repeat(64)}, p
   status: {kind: 'issued', tokenId: 99n, blockNumber: 100n}, metadata: {name: '<script>text only</script>'}} as unknown as Awaited<ReturnType<typeof lookupPublishedCredential>>;}
 it('renders a successful pinned read as text and clears it immediately when project input changes', async () => {
   await mount(vi.fn(async () => result())); await submit();
-  expect(host.textContent).toContain('Credential đã cấp'); expect(host.textContent).toContain('Snapshot finalized #100');
+  expect(host.textContent).toContain('Credential đã cấp'); expect(host.textContent).toContain('Block finalized #100');
   expect(host.textContent).toContain('<script>text only</script>'); expect(host.querySelector('script')).toBeNull();
   await edit('0x' + '2'.repeat(64)); expect(host.querySelector('[data-testid="credential-issued"]')).toBeNull();
 });

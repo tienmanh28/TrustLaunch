@@ -98,7 +98,7 @@ export const Footer: React.FC = () => {
             © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
             {isOwnerReview() && <p className="footer-status mt-1">Demo mô phỏng và Sepolia chỉ đọc · MockUSDC không có giá trị tiền thật · Contract chưa audit độc lập · PROD-REPUTATION-001 OPEN. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>{isAnvil ? 'Anvil local · Testnet' : 'Sepolia · Testnet'}</span>

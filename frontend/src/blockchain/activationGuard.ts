@@ -26,7 +26,7 @@ export async function guardActivation(gateway: SepoliaGateway, account: Address)
   if (activationOverdue(s)) throw new Error('Đã quá hạn kích hoạt. Dự án không kích hoạt được nữa; hãy mở hoàn tiền.');
   const config = reviewerConfigFor(gateway.config);
   if (config && sameAddress(s.reviewer, config.coordinatorAddress)) {
-    if (config.chainId !== gateway.config.chainId || !sameAddress(config.mockUSDCAddress, s.fundingToken)) throw new Error('Cấu hình Phase 3 không khớp escrow.');
+    if (config.chainId !== gateway.config.chainId || !sameAddress(config.mockUSDCAddress, s.fundingToken)) throw new Error('Cấu hình reviewer không khớp escrow.');
     const client = gateway.publicClient, blockNumber = s.blockNumber;
     const id = await client.readContract({address: config.registryAddress, abi: [{type: 'function', name: 'projectIdByEscrow', stateMutability: 'view', inputs: [{type: 'address'}], outputs: [{type: 'bytes32'}]}], functionName: 'projectIdByEscrow', args: [gateway.config.escrowAddress], blockNumber});
     const verified = await readProjectReview(new ReviewerGateway(config), id, account, blockNumber);
@@ -44,7 +44,7 @@ export async function guardActivation(gateway: SepoliaGateway, account: Address)
         const legacy = cause instanceof BaseError && cause.walk(error => error instanceof ContractFunctionRevertedError || error instanceof ContractFunctionZeroDataError);
         if (!(legacy instanceof ContractFunctionRevertedError || legacy instanceof ContractFunctionZeroDataError)) throw new Error('Chưa xác minh được reviewer; đọc lại chain trước khi kích hoạt.');
       }
-      if (coordinator) throw new Error('Cần cấu hình và xác minh Coordinator trước khi kích hoạt Phase 3.');
+      if (coordinator) throw new Error('Cần cấu hình và xác minh Coordinator trước khi kích hoạt.');
     }
   }
   const block = await gateway.publicClient.getBlock({blockNumber: s.blockNumber});

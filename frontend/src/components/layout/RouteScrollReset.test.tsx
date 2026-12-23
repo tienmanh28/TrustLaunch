@@ -111,3 +111,22 @@ it('keeps restoring a reload through clamping but yields to an outside scroll', 
     window.history.replaceState(null, '', '/');
   }
 });
+
+it('never applies the reading of another address to a directly loaded page', async () => {
+  Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+  window.history.replaceState({key: 'default', idx: 0}, '', '/sepolia/projects/2');
+  sessionStorage.setItem('trustlaunch:reading:v1', JSON.stringify({default: {path: '/sepolia/create', x: 0, y: 1700, details: [true]}}));
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  const router = createBrowserRouter([{path: '*', element: <><RouteScrollReset/><main><details><summary>Khác</summary></details></main></>}]);
+  try {
+    await act(async () => root.render(<RouterProvider router={router}/>));
+    await new Promise(resolve => setTimeout(resolve, 40));
+    expect(host.querySelector('details')!.open).toBe(false);
+    expect(scroll).not.toHaveBeenCalledWith(expect.objectContaining({top: 1700}));
+  } finally {
+    await act(async () => root.unmount()); router.dispose(); host.remove(); scroll.mockRestore();
+    sessionStorage.removeItem('trustlaunch:reading:v1'); window.history.replaceState(null, '', '/');
+  }
+});

@@ -21,7 +21,7 @@ export function WalletReconnectStatus({diagnostic}: {diagnostic?: WalletReconnec
     </p>
     <div className="mt-2 space-y-1 break-all text-xs">
       <p><strong>Site/origin:</strong> {diagnostic.origin ?? 'Chưa xác định'}</p>
-      <p><strong>Account hiển thị trước khi bấm:</strong> {diagnostic.previousAccount ?? 'Chưa có account hiển thị'}</p>
+      <p><strong>Tài khoản hiển thị trước khi bấm:</strong> {diagnostic.previousAccount ?? 'Chưa có tài khoản hiển thị'}</p>
       <p><strong>eth_requestAccounts:</strong> {diagnostic.requestStatus}</p>
       <p><strong>Gọi request:</strong> {diagnostic.requestedAt ?? 'Chưa gọi'} · <strong>Resolve/reject:</strong> {diagnostic.settledAt ?? 'Chưa ghi nhận'}</p>
       <p><strong>Accounts request trả về (theo thứ tự):</strong> {diagnostic.returnedAccounts === undefined ? 'Chưa có kết quả account hợp lệ' : JSON.stringify(diagnostic.returnedAccounts)}</p>

@@ -29,7 +29,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
   await page.goto(process.env.DEBUG_URL || 'http://localhost:3001/sepolia/reviewer?registry=v1');
   await page.waitForTimeout(35000);
   const text=await page.locator('body').innerText();
-  const cards=await page.locator('article[aria-label="Lời mời review"]').count();
+  const cards=await page.locator('article[aria-label="Lời mời đánh giá"]').count();
   const buttons=await page.getByRole('button',{name:'Nhận đánh giá',exact:true}).count();
   await page.screenshot({path:resolve(out,(process.env.DEBUG_LABEL||'before')+'.png'),fullPage:true});
   const wm=await page.evaluate(()=>window.__reviewerWalletMethods);

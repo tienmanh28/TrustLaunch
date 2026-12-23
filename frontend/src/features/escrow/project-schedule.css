@@ -11,8 +11,8 @@
 .schedule-window dl {margin-top: 0;}
 .schedule-window p {margin-top: .5rem;}
 .schedule-overdue {border-left: 3px solid #b45309; padding-left: .75rem;}
-.dark .project-schedule {border-color: #1e293b; background: #0f172a;}
-.dark .project-schedule li {border-top-color: #1e293b;}
-.dark .project-schedule li[aria-current] {border-left-color: #2dd4bf;}
-.dark .project-schedule dt, .dark .project-schedule .schedule-note {color: #94a3b8;}
-.dark .schedule-window {background: #1e293b;}
+html[data-theme="dark"] .project-schedule {border-color: var(--tl-border); background: var(--tl-card-fill);}
+html[data-theme="dark"] .project-schedule li {border-top-color: var(--tl-border);}
+html[data-theme="dark"] .project-schedule li[aria-current] {border-left-color: #2dd4bf;}
+html[data-theme="dark"] .project-schedule dt, html[data-theme="dark"] .project-schedule .schedule-note {color: #94a3b8;}
+html[data-theme="dark"] .schedule-window {background: var(--tl-info-surface);}

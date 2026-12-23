@@ -135,6 +135,6 @@ export async function readCreateTermsBlock(client: CreateReader, input: {registr
   }
   if (policy.some(value => typeof value !== 'bigint')) return failed;
   if (reviewPeriod !== policy[0] || retryPeriod !== policy[1])
-    return `Chưa thể tạo dự án: reviewer là Coordinator, nên thời hạn review / retry phải đúng quy định (${hours(policy[0])} / ${hours(policy[1])}); bạn đang nhập ${hours(reviewPeriod)} / ${hours(retryPeriod)}. Dự án như vậy không đăng ký được và tiền góp đủ sẽ bị khóa. Hãy bật chế độ Phase 3 hoặc sửa thời hạn.`;
+    return `Chưa thể tạo dự án: reviewer là Coordinator, nên thời gian đánh giá / nộp lại phải đúng quy định (${hours(policy[0])} / ${hours(policy[1])}); bạn đang nhập ${hours(reviewPeriod)} / ${hours(retryPeriod)}. Dự án như vậy không đăng ký được và tiền góp đủ sẽ bị khóa. Hãy dùng reviewer mặc định hoặc sửa thời hạn.`;
   return undefined;
 }

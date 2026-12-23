@@ -11,8 +11,8 @@ import {ReviewDecisionCard} from './ReviewDecisionCard';
 const metadata = vi.hoisted(() => ({version: 1, title: 'Raw canonical fixture title', description: 'Raw description', milestones: [{criteria: 'Verified criterion'}]}));
 vi.mock('../../blockchain/registry', () => ({fetchVerifiedProjectMetadata: vi.fn(async () => ({metadata}))}));
 it.each([
-  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'Phase 3 / D2'],
-  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'Phase 3 / D2-M'],
+  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'D2'],
+  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'D2-M'],
 ])('shows %s friendly reviewer headings with canonical provenance and verification intact', async (id, title, fixture) => {
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true}); localStorage.setItem('trustlaunch.presentation', 'guided');
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);

@@ -8,6 +8,9 @@ import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {REMEDIATED_STACK} from '../../blockchain/config';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('../../blockchain/deploymentBundle.json', async () => ({default: (await import('../../blockchain/deployments.test-support')).v1TestBundle()}));
+
 const mocks = vi.hoisted(() => ({gateway: undefined as unknown}));
 vi.mock('../../blockchain/gateway', async importOriginal => ({
   ...await importOriginal<typeof import('../../blockchain/gateway')>(),
@@ -145,7 +148,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readEvents).toHaveBeenCalledTimes(initialHistory);
     expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).not.toContain('Đang đồng bộ với Sepolia…');
     expect(view.request).not.toHaveBeenCalled();
   });
@@ -161,7 +164,7 @@ describe('Sepolia project escrow lifecycle', () => {
     });
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
   });
 
   it('retains unknown-confirmation hash and blocks resending even after a fresh manual read', async () => {
@@ -194,7 +197,7 @@ describe('Sepolia project escrow lifecycle', () => {
     view.setAccount(reviewer);
     await act(async () => { view.emit('accountsChanged', [reviewer]); });
     expect(value('Vai trò')).toBe('Reviewer');
-    expect(value('Contribution')).toContain('1.000');
+    expect(value('Bạn đã góp')).toContain('1.000');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
     view.setAccount(creator);
@@ -208,13 +211,13 @@ describe('Sepolia project escrow lifecycle', () => {
   it('validates chainChanged and keeps project snapshot while disabling actions on wrong chain', async () => {
     view.setChain(1);
     await act(async () => { view.emit('chainChanged', '0x1'); });
-    expect(value('Network')).toContain('Sai mạng');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Mạng')).toContain('Sai mạng');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).not.toHaveBeenCalled();
     view.setChain(11155111);
     await act(async () => { view.emit('chainChanged', '0xaa36a7'); });
-    expect(value('Network')).toContain('Sepolia');
+    expect(value('Mạng')).toContain('Sepolia');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
   });
@@ -227,28 +230,28 @@ describe('Sepolia project escrow lifecycle', () => {
       button('Đọc lại từ chain').dispatchEvent(new MouseEvent('click', {bubbles: true}));
     });
     expect(view.gateway.read).toHaveBeenCalledTimes(2);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
     await act(async () => { resolve(snapshot(creator, 11800210n)); });
-    expect(value('Snapshot block')).toBe('11800210');
+    expect(value('Đọc tại block')).toBe('11800210');
     expect(view.gateway.readEvents).not.toHaveBeenCalled();
   });
 
   it('shows a cached snapshot immediately on remount but waits for fresh chain verification', async () => {
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root')!);
     let resolve!: (value: OnchainSnapshot) => void;
     view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
     await act(async () => { root.render(<SepoliaEscrowPage projectConfig={config} />); });
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
     expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).toBeNull();
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     await act(async () => { resolve(snapshot(creator, 11800220n)); });
-    expect(value('Snapshot block')).toBe('11800220');
-    expect(document.body.textContent).toContain('Live from Sepolia · block 11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
+    expect(document.body.textContent).toContain('Đọc trực tiếp từ Sepolia · block 11800220');
   });
 
   it('uses a stable skeleton on a first visit without cached project data', async () => {
@@ -262,26 +265,26 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).not.toBeNull();
     expect(document.querySelector('.animate-spin.text-teal-600')).toBeNull();
     await act(async () => { resolve(snapshot(creator, 11800240n)); });
-    expect(value('Snapshot block')).toBe('11800240');
+    expect(value('Đọc tại block')).toBe('11800240');
   });
 
   it('keeps the last good snapshot and shows a retry when refresh fails', async () => {
     view.gateway.read.mockRejectedValueOnce(new Error('RPC unavailable'));
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Tạm không đọc được Sepolia. Đang hiện dữ liệu đã lưu tới block 11800190; các thao tác tạm khóa.');
     expect(button('Thử lại')).toBeTruthy();
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     view.setBlock(11800230n);
     await click('Thử lại');
-    expect(value('Snapshot block')).toBe('11800230');
-    expect(document.body.textContent).toContain('Live from Sepolia · block 11800230');
+    expect(value('Đọc tại block')).toBe('11800230');
+    expect(document.body.textContent).toContain('Đọc trực tiếp từ Sepolia · block 11800230');
   });
 
   it('does not replace a newer snapshot with a lagging RPC block', async () => {
     view.setBlock(11800180n);
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Dữ liệu nhận về (block 11800180) cũ hơn bản đang hiển thị (block 11800190)');
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
   });
@@ -294,10 +297,10 @@ describe('Sepolia project escrow lifecycle', () => {
     await act(async () => { view.emit('accountsChanged', [reviewer]); });
     view.setBlock(11800220n);
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
     expect(value('Vai trò')).toBe('Reviewer');
     await act(async () => { resolveOld(snapshot(creator, 11800195n)); });
-    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
     expect(value('Vai trò')).toBe('Reviewer');
     expect(view.gateway.read).toHaveBeenCalledTimes(3);
   });
@@ -308,7 +311,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.connect).toHaveBeenCalledTimes(1);
     expect(view.request).toHaveBeenCalledWith({method: 'eth_requestAccounts'});
     expect(view.request).toHaveBeenCalledTimes(1);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(value('Vai trò')).toBe('Reviewer');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
@@ -349,21 +352,23 @@ it('does not merge a delayed account-only result into a newer full snapshot bloc
   await act(async () => {view.emit('accountsChanged', [reviewer]);});
   view.setBlock(11800250n);
   await click('Đọc lại từ chain');
-  expect(value('Snapshot block')).toBe('11800250');
+  expect(value('Đọc tại block')).toBe('11800250');
   const stale = {account: reviewer, accountEthBalance: 0n, accountTokenBalance: 0n, accountAllowance: 0n, accountContribution: 123000000n, accountRefundClaimed: false};
   await act(async () => resolve(stale));
-  expect(value('Snapshot block')).toBe('11800250');
-  expect(value('Contribution')).not.toContain('123');
+  expect(value('Đọc tại block')).toBe('11800250');
+  expect(value('Bạn đã góp')).not.toContain('123');
 });
 
 it('reads Phase3 enrollment only while funding; activated projects avoid the duplicate RPC and never relax activation preflight', async () => {
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800191n),reviewer:REMEDIATED_STACK.coordinator}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).not.toHaveBeenCalled();
+  expect(document.body.textContent).not.toContain('Trước khi kích hoạt, Creator cần');
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800192n),reviewer:REMEDIATED_STACK.coordinator,projectState:0}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:11800192n}));
   expect(view.gateway.execute).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain('Trước khi kích hoạt, Creator cần');
 });
 
 describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', () => {

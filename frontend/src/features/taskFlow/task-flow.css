@@ -18,7 +18,7 @@
 .task-observed-progress li {flex:1 1 130px;background:#f1f5fd;border:1px solid #dce6f9;border-radius:.75rem;padding:.65rem;display:grid;gap:.3rem;overflow-wrap:anywhere;}
 .task-observed-progress small {color:var(--tl-progress-label);}.task-observed-progress strong {font-size:.87rem;}
 .task-attention-summary {background:#f1f6ff;border:1px solid #ceddfb;border-radius:1rem;padding:1rem;}
-.task-attention-summary > h3 {font-size:1.05rem;font-weight:700;}.task-attention-summary > p {margin:.4rem 0;}
+.task-attention-summary > h3 {font-size:1.05rem;font-weight:700;}.task-attention-summary > p {margin:.4rem 0;}.task-attention-summary > .task-primary {margin-top:.5rem;}
 .task-attention-summary .task-primary {display:inline-flex;align-items:center;min-height:44px;background:#2455db;color:white;padding:.5rem 1rem;border-radius:.7rem;}
 .task-secondary-action {background:white!important;border:1px solid #cbd5e1!important;color:#183578!important;box-shadow:none!important;}
 .task-project-surface #review .tl-action--primary:not([role=dialog] *) {background:white;color:#183578;border:1px solid #cbd5e1;box-shadow:none;}
@@ -26,7 +26,7 @@
 #current-task, #review, #project-history, #reviewer-current, #reviewer-invitations {scroll-margin-top:15rem;}
 .reviewer-tasks .review-decision-actions > button {background:white!important;color:#183578!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
 .reviewer-workspace .tl-action--primary:not(.task-primary) {background:white!important;color:#183578!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
-.task-history-section {border-top:1px solid #dce6f9;padding-top:1rem;}
+.task-history-section {border-top:1px solid var(--tl-border);padding-top:1rem;}
 .task-project-surface > * {order:0!important;}
 @media(max-width:640px){.task-project-context{top:4rem;padding:.6rem .75rem;}.task-context-facts{gap:.4rem .75rem;}.task-context-wallet{display:none!important;}.task-context-links a:not(:first-child){display:none;}.task-breadcrumbs li{font-size:.78rem;}#current-task,#review,#project-history,#reviewer-current,#reviewer-invitations{scroll-margin-top:18rem;}}
 @media(max-height:650px){.task-project-context{position:static;}}
@@ -38,3 +38,6 @@
 .task-account-context {display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.75rem 1rem;background:#f1f6ff;border-radius:.8rem;font-size:.85rem;overflow-wrap:anywhere;}
 
 .route-task-navigation .home-contextual-return {display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.82rem;margin-bottom:.5rem;}
+
+.project-identity {display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:.75rem;font-size:.8rem;overflow-wrap:anywhere;}
+.task-project-context .task-context-heading {margin-top:.4rem;}

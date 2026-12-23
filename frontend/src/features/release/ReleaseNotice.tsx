@@ -6,7 +6,7 @@ import {defaultRelease, withRelease} from './releaseRoute';
 import './release.css';
 
 function KnownIssues() {
-  return <ul className="release-issues">{V1_KNOWN_ISSUES.map(issue => <li key={issue.id}>{issue.text} <a className="tl-action tl-action--inline tl-link tl-link--inline tl-link--external" href={issue.href} target="_blank" rel="noopener noreferrer">Chi tiết lỗi {issue.id}</a></li>)}</ul>;
+  return <ul className="release-issues">{V1_KNOWN_ISSUES.map(issue => <li key={issue.id}>{issue.text} <a className="tl-action tl-action--inline tl-link tl-link--inline tl-link--external release-issue-link" href={issue.href} target="_blank" rel="noopener noreferrer">Chi tiết lỗi {issue.id}</a></li>)}</ul>;
 }
 
 /** Says which contract release the page shows: superseded with reasons, or that v2 is not deployed yet. */

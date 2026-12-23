@@ -43,37 +43,37 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
       viewportStates.push({state,width,noHorizontalOverflow:true});
     }
   }
-  async function project(index = 0) {await page.goto(`${origin}/sepolia/projects/${f.projects[index].projectId}#review`); await page.locator('#review').getByRole('heading', {name: 'Đánh giá milestone · Phase 3', exact: true}).waitFor(); await page.locator('#review').getByText('Timeout và retry', {exact:true}).waitFor();}
+  async function project(index = 0) {await page.goto(`${origin}/sepolia/projects/${f.projects[index].projectId}#review`); await page.locator('#review').getByRole('heading', {name: 'Đánh giá milestone · Phase 3', exact: true}).waitFor(); await page.locator('#review').getByText('Quá hạn và gửi lại', {exact:true}).waitFor();}
   async function invite(candidate = f.reviewer) {
     await page.locator('#proposal-reviewer').fill(candidate);
     await page.locator('#review').getByRole('button', {name: 'Mời reviewer', exact: true}).click();
     await page.getByRole('dialog').waitFor(); assert((await page.getByRole('dialog').textContent()).includes('Hạn chấp nhận dự kiến'), 'missing expiry summary');
     await inspectWidths('proposal confirmation');
-    await page.getByRole('button', {name: 'Gửi lời mời review', exact: true}).click();
-    await page.locator('#review').getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByRole('button', {name: 'Gửi lời mời đánh giá', exact: true}).click();
+    await page.locator('#review').getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await page.locator('#review').getByText('Đang chờ reviewer', {exact: true}).first().waitFor();
     await inspectWidths('invitation');
     const txLink = page.locator('#review section[aria-live="polite"] a[href*="/tx/"]'); const submittedHash = await txLink.textContent();
-    await page.getByRole('button', {name: 'Refresh live Registry', exact: true}).click();
-    await page.getByText('Live from Sepolia · Registry verified', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
+    await page.getByRole('button', {name: 'Cập nhật dự án', exact: true}).click();
+    await page.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
     writes.push('proposeReview');
   }
-  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời reviewer'}).waitFor();}
+  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời đánh giáer'}).waitFor();}
   async function stake(amount) {
     await page.locator('#stake-amount').fill(amount);
-    const approval = page.getByRole('button', {name: '1. Approve mUSDC', exact: true});
+    const approval = page.getByRole('button', {name: '1. Cấp quyền mUSDC', exact: true});
     if (await approval.count()) {await approval.click(); await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).waitFor();}
     await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
   }
   async function accept(index) {
-    const card = page.getByRole('article', {name: 'Lời mời review'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
+    const card = page.getByRole('article', {name: 'Lời mời đánh giá'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
     await card.getByRole('button', {name: 'Nhận đánh giá', exact: true}).click();
     await inspectWidths('accept confirmation');
     const confirm = page.getByRole('button', {name: 'Nhận đánh giá và khóa bảo đảm', exact: true});
     await confirm.focus(); await page.keyboard.press('Tab'); assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Đóng cửa sổ'), 'confirmation focus escaped'); await page.keyboard.press('Shift+Tab'); assert(await confirm.evaluate(node => node === document.activeElement), 'confirmation reverse focus escaped');
     await confirm.click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await page.getByRole('article', {name: 'Đánh giá milestone'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)}).getByText('Đang khóa 100 mUSDC bảo đảm · chưa chi tiêu.', {exact: true}).waitFor(); await inspectWidths('active review'); writes.push('acceptReview');
   }
   try {
@@ -85,20 +85,20 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     const initial = await m();
     await client.request({method:'evm_setNextBlockTimestamp',params:[Number(initial.reviewDeadline)+1]}); await client.request({method:'evm_mine',params:[]});
     await page.evaluate(observer => window.__setWallet(observer), f.observer); await project();
-    await page.locator('#review').getByText('Quá hạn — chưa xử lý timeout',{exact:true}).first().waitFor();
+    await page.locator('#review').getByText('Quá hạn, chưa xử lý',{exact:true}).first().waitFor();
     await inspectWidths('overdue review');
-    assert(await page.locator('#review').getByRole('button',{name:'Approve milestone',exact:true}).count() === 0,'late decision offered');
-    await page.locator('#review').getByRole('button',{name:'Xử lý review quá hạn',exact:true}).click();
+    assert(await page.locator('#review').getByRole('button',{name:'Duyệt milestone',exact:true}).count() === 0,'late decision offered');
+    await page.locator('#review').getByRole('button',{name:'Xử lý đánh giá quá hạn',exact:true}).click();
     await inspectWidths('timeout confirmation');
-    const confirm = page.getByRole('button',{name:'Xác nhận xử lý timeout',exact:true}); await confirm.focus(); await page.keyboard.press('Tab'); assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Đóng cửa sổ'),'timeout focus escaped'); await confirm.click();
-    await page.locator('#review').getByText('Confirmed — Đã xác nhận',{exact:true}).waitFor({timeout:15000});
+    const confirm = page.getByRole('button',{name:'Xác nhận xử lý quá hạn',exact:true}); await confirm.focus(); await page.keyboard.press('Tab'); assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Đóng cửa sổ'),'timeout focus escaped'); await confirm.click();
+    await page.locator('#review').getByText('Đã xác nhận',{exact:true}).waitFor({timeout:15000});
     await page.locator('#review').getByText('Inactivity slash: 10 mUSDC',{exact:false}).waitFor();
     await page.locator('#review').getByText('Bồi hoàn do review quá hạn (tổng credit của Creator): 10 mUSDC',{exact:false}).waitFor();
     const timeoutHash = await page.evaluate(() => JSON.parse(localStorage.getItem('step2-fixture-hashes')).at(-1));
     const stakeRead = name => client.readContract({address:f.staking,abi:parseAbi([`function ${name}(address) view returns(uint256)`]),functionName:name,args:[f.reviewer]});
     const slashReadback = {}; for (const name of ['principal','lockedStake','availableStake','activeReviewCount','remainingCapacity']) slashReadback[name] = String(await stakeRead(name));
     assert(slashReadback.principal === '90000000' && slashReadback.lockedStake === '0' && slashReadback.activeReviewCount === '0','timeout readback mismatch');
-    await page.locator('#review').getByText('Attempt 2 — Chưa bắt đầu · Đang chờ evidence mới',{exact:true}).waitFor();
+    await page.locator('#review').getByText('Lần 2 · Chưa bắt đầu · Đang chờ bằng chứng mới',{exact:true}).waitFor();
     const evidenceReceipt = await client.waitForTransactionReceipt({hash:await wallet.writeContract({account:f.creator,address:f.projects[0].escrow,abi:escrowAbi,functionName:'submitEvidence',args:[0n,require('viem').keccak256(require('viem').toBytes('retry evidence')),'https://example.test/retry'],gas:500000n})}); assert(evidenceReceipt.status === 'success','retry evidence failed');
     await page.evaluate(creator => window.__setWallet(creator), f.creator); await project(); await invite(f.observer);
     await client.waitForTransactionReceipt({hash:await wallet.writeContract({account:f.creator,address:f.token,abi:parseAbi(['function transfer(address,uint256) returns(bool)']),functionName:'transfer',args:[f.observer,200000000n],gas:100000n})});
@@ -107,13 +107,13 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     await stake('100'); await accept(0);
     await project(); const second = await client.readContract({address:f.coordinator,abi:coordinatorAbi,functionName:'getProject',args:[f.projects[0].projectId]});
     const viewports = []; for (const width of [320,375,768,1280]) {await page.setViewportSize({width,height:950}); await page.waitForTimeout(100); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),`retry overflow ${width}`); viewports.push(width);}
-    assert(await page.locator('#review').getByText('Attempt 1 — Đã xử lý timeout',{exact:false}).count() === 1,'attempt1 history lost');
-    await page.evaluate(reviewer => window.__setWallet(reviewer), f.reviewer); await dashboard(); assert(await page.getByRole('button',{name:'Approve milestone',exact:true}).count() === 0,'old reviewer can decide retry');
+    assert(await page.locator('#review').getByText('Attempt 1 — Đã xử lý quá hạn',{exact:false}).count() === 1,'attempt1 history lost');
+    await page.evaluate(reviewer => window.__setWallet(reviewer), f.reviewer); await dashboard(); assert(await page.getByRole('button',{name:'Duyệt milestone',exact:true}).count() === 0,'old reviewer can decide retry');
     await page.evaluate(reviewer => window.__setWallet(reviewer), f.observer); await project();
     const retryMilestone = await m(); await client.request({method:'evm_setNextBlockTimestamp',params:[Number(retryMilestone.reviewDeadline)+1]}); await client.request({method:'evm_mine',params:[]});
     await page.locator('#review').getByRole('button',{name:'Đọc lại từ chain',exact:true}).click();
-    await page.locator('#review').getByRole('button',{name:'Xử lý review quá hạn',exact:true}).click(); await page.getByRole('button',{name:'Xác nhận xử lý timeout',exact:true}).click();
-    await page.locator('#review').getByText('Đã hết lượt review lại',{exact:true}).waitFor({timeout:15000});
+    await page.locator('#review').getByRole('button',{name:'Xử lý đánh giá quá hạn',exact:true}).click(); await page.getByRole('button',{name:'Xác nhận xử lý quá hạn',exact:true}).click();
+    await page.locator('#review').getByText('Đã hết lượt đánh giá lại',{exact:true}).waitFor({timeout:15000});
     assert(await page.locator('#review').getByRole('button',{name:'Mời reviewer',exact:true}).count() === 0,'attempt3 invite offered');
     assert((await m()).rejectionCount === 2 && (await m()).state === 6,'attempt2 terminal escrow mismatch');
     const attempt2TimeoutHash = await page.evaluate(() => JSON.parse(localStorage.getItem('step2-fixture-hashes')).at(-1));
@@ -121,18 +121,18 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     // Exercise terminal Refundable cleanup, distinct from the Completed path
     // in Step 5. Two inactivity timeouts leave the whole 20 mUSDC unused.
     await page.evaluate(creator => window.__setWallet(creator), f.creator);
-    await page.locator('section[aria-label="Inactivity compensation"]').waitFor();
+    await page.locator('section[aria-label="Bồi thường do reviewer quá hạn"]').waitFor();
     const tokenAbi = parseAbi(['function balanceOf(address) view returns(uint256)']);
     const creatorBalance = () => client.readContract({address:f.token,abi:tokenAbi,functionName:'balanceOf',args:[f.creator]});
     const balanceBefore = await creatorBalance();
-    for (const label of ['Claim inactivity compensation', 'Chốt ngân sách reviewer', 'Claim unused reviewer budget']) {
+    for (const label of ['Nhận bồi thường quá hạn', 'Chốt ngân sách reviewer', 'Nhận lại ngân sách reviewer']) {
       await page.getByRole('button',{name:label,exact:true}).click();
       await page.getByRole('dialog').getByRole('button',{name:'Xác nhận '+label,exact:true}).click();
-      await page.locator('#review').getByText('Confirmed — Đã xác nhận',{exact:true}).waitFor();
+      await page.locator('#review').getByText('Đã xác nhận',{exact:true}).waitFor();
       await page.waitForFunction(() => !document.querySelector('#review')?.textContent.includes('Đang đọc trạng thái đánh giá'));
       if (label === 'Chốt ngân sách reviewer') {
         await page.getByText('Ngân sách đã chốt',{exact:false}).waitFor();
-        await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent==='Claim unused reviewer budget' && !b.disabled));
+        await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent==='Nhận lại ngân sách reviewer' && !b.disabled));
       } else {
         await page.waitForFunction(label => [...document.querySelectorAll('button')].some(b => b.textContent===label && b.disabled),label);
       }
@@ -146,7 +146,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     assert(await page.locator('#review section[aria-live="polite"] a[href*="/tx/"]').textContent()===lastHash,'current tx hash/context replaced');
     const sendsBeforeReload = await page.evaluate(() => JSON.parse(localStorage.getItem('step2-fixture-hashes')).length);
     await page.reload();
-    await page.locator('#review').getByText('Đã hết lượt review lại',{exact:true}).waitFor();
+    await page.locator('#review').getByText('Đã hết lượt đánh giá lại',{exact:true}).waitFor();
     assert(await page.locator('#review a[href*="/tx/"]').count()===0,'in-memory hash unexpectedly restored from fixture storage');
     assert(await page.evaluate(() => JSON.parse(localStorage.getItem('step2-fixture-hashes')).length)===sendsBeforeReload,'reload resent a transaction');
     const txReload = {lastHash,fullReloadHashRetained:false,chainStateRebuilt:true,automaticResends:0,testWalletHashStorage:'fixture only, not production application'};

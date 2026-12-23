@@ -3,6 +3,9 @@ import {describe, expect, it, vi} from 'vitest';
 import {milestoneEscrowAbi} from './abi';
 import {SepoliaGateway, WalletUnavailableError} from './gateway';
 
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
+
 describe('SepoliaGateway wallet connection', () => {
   it('reports a missing browser wallet before requesting any account or transaction', async () => {
     vi.stubGlobal('window', new EventTarget());

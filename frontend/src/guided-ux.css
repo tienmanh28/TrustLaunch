@@ -56,7 +56,6 @@ main :where(table) { width: 100%; }
 .wallet-status-popover {border:0;background:transparent;box-shadow:none;}
 .wallet-status-popover > .wallet-status-heading {min-width:44px;border:1px solid var(--tl-border);background:var(--tl-glass);}
 .wallet-status-popover > .wallet-status-content {position:absolute;top:calc(100% + 8px);right:0;width:288px;max-width:calc(100vw - 24px);padding:14px;border:1px solid var(--tl-border);border-radius:14px;background:var(--tl-surface);box-shadow:0 8px 24px #0f172a0d;z-index:50;}
-@media(max-width:640px) {.wallet-status-popover > .wallet-status-heading {justify-content:center;padding:10px;}.wallet-status-label {display:none;}}
 .wallet-status-actions {display:flex;flex-wrap:wrap;gap:4px 8px;padding-top:8px;border-top:1px solid var(--tl-border);}
 .wallet-status-actions button {min-height:40px;padding:7px 8px;border-radius:8px;color:var(--tl-accent);font-size:.75rem;font-weight:600;cursor:pointer;}
 .wallet-status-actions button:hover {background:var(--tl-accent-soft,#f0fdfa);}

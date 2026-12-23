@@ -41,25 +41,25 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
       });
       const began = Date.now();
       await page.goto(`${origin}/sepolia/projects?registry=v1`, {waitUntil: 'domcontentloaded'});
-      await page.getByRole('button', {name: 'Refresh live Registry'}).waitFor();
-      await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry')?.disabled, {timeout: 30_000});
+      await page.getByRole('button', {name: 'Cập nhật dự án'}).waitFor();
+      await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Cập nhật dự án')?.disabled, {timeout: 30_000});
       const listText = await page.locator('main').last().innerText();
-      assert(listText.includes(mode === 'offline' ? 'Live Sepolia unavailable' : 'Live from Sepolia'), `${mode}: list source wrong`);
+      assert(listText.includes(mode === 'offline' ? 'Chưa đọc trực tiếp được Sepolia' : 'Đọc trực tiếp từ Sepolia'), `${mode}: list source wrong`);
       assert(await page.getByRole('link', {name:id, exact:true}).count() === 1, `${mode}: project B missing`);
       assert(!requests.some(r => r.method === 'eth_getLogs'), `${mode}: eager logs on list`);
       const listCalls = requests.length; const listMs = Date.now() - began;
       if (mode === 'live') {
-        await page.getByRole('button', {name:'Refresh live Registry'}).click();
-        await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry')?.disabled);
+        await page.getByRole('button', {name:'Cập nhật dự án'}).click();
+        await page.waitForFunction(() => !Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Cập nhật dự án')?.disabled);
         assert(requests.length > listCalls, 'manual refresh did not re-read live Registry');
       }
       const detailBegan = Date.now(); const beforeDetailCalls = requests.length;
       await page.getByRole('link', {name:id, exact:true}).click();
-      await page.getByRole('heading', {name:`Historical indexed snapshot through block ${snapshot.throughBlock.__bigint}`}).waitFor();
+      await page.getByRole('heading', {name:`Bản lưu lịch sử đến block ${snapshot.throughBlock.__bigint}`}).waitFor();
       let detailMs; let detailCalls; let historyMs; let historyCalls = 0; let reloadMs; let reloadCalls;
       if (mode !== 'offline') {
-        await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Live from Sepolia · block/.test(p.textContent)), {timeout: 30_000});
-        await page.getByText('Live from Sepolia · Registry verified', {exact:true}).waitFor();
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Đọc trực tiếp từ Sepolia · block/.test(p.textContent)), {timeout: 30_000});
+        await page.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry', {exact:true}).waitFor();
         detailMs = Date.now() - detailBegan; detailCalls = requests.length - beforeDetailCalls;
         assert(!requests.some(r => r.method === 'eth_getLogs'), `${mode}: eager logs on detail`);
         if (mode === 'live') {
@@ -73,13 +73,13 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
           assert(BigInt(filter.toBlock) - BigInt(filter.fromBlock) < 2000n, 'unbounded log range');
         }
       } else {
-        await page.getByRole('alert').filter({hasText:'Live Sepolia unavailable'}).waitFor();
-        const financial = ['Nhận 1,000 mUSDC thử','1. Cấp quyền token','Kích hoạt dự án','Mở hoàn tiền gọi vốn','Nhận hoàn tiền','Reviewer duyệt','Reviewer từ chối','Xử lý quá hạn','Chốt milestone'];
+        await page.getByRole('alert').filter({hasText:'Không đọc được dữ liệu từ máy chủ RPC'}).waitFor();
+        const financial = ['Nhận 1.000 mUSDC thử','1. Cấp quyền token','Kích hoạt dự án','Mở hoàn tiền gọi vốn','Nhận hoàn tiền','Reviewer duyệt','Reviewer từ chối','Xử lý quá hạn','Chốt milestone'];
         for (const name of financial) {
           const button = page.getByRole('button', {name, exact:true});
           if (await button.count()) assert(await button.isDisabled(), `${name}: enabled offline`);
         }
-        assert((await page.locator('body').innerText()).includes('Creator withdrawn: 1000 mUSDC'), 'historical state did not load offline');
+        assert((await page.locator('body').innerText()).includes('Creator đã rút: 1.000 mUSDC'), 'historical state did not load offline');
         detailMs = Date.now() - detailBegan; detailCalls = requests.length - beforeDetailCalls;
       }
       // Return to list must perform a new live discovery attempt, without a redeploy.
@@ -87,8 +87,8 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         const reloadBegan = Date.now(); const beforeReloadCalls = requests.length;
         const beforeReloadLogs = requests.filter(r => r.method === 'eth_getLogs').length;
         await page.reload({waitUntil:'domcontentloaded'});
-        await page.getByText('Live from Sepolia · Registry verified', {exact:true}).waitFor();
-        await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Live from Sepolia · block/.test(p.textContent)), {timeout:30_000});
+        await page.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry', {exact:true}).waitFor();
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('p')).some(p => /Đọc trực tiếp từ Sepolia · block/.test(p.textContent)), {timeout:30_000});
         reloadMs = Date.now() - reloadBegan; reloadCalls = requests.length - beforeReloadCalls;
         assert(requests.filter(r => r.method === 'eth_getLogs').length === beforeReloadLogs, 'eager history after reload');
         assert((await page.locator('body').innerText()).toLowerCase().includes(snapshot.projects[1].record.escrow.toLowerCase()), 'wrong escrow after direct-link reload');
@@ -96,9 +96,9 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
         await page.getByRole('link', {name:/← Dự án/}).click();
         await page.waitForURL(`${origin}/sepolia/projects`);
         await page.getByRole('heading', {name:'Dự án Sepolia từ Registry', exact:true}).waitFor();
-        await page.getByRole('button', {name:'Refresh live Registry'}).waitFor();
+        await page.getByRole('button', {name:'Cập nhật dự án'}).waitFor();
         await page.waitForFunction(() => {
-          const button = Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Refresh live Registry');
+          const button = Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Cập nhật dự án');
           return button && !button.disabled;
         });
         assert(requests.length > before, 'return to list used stale discovery');

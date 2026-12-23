@@ -38,29 +38,29 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     await page.locator('#proposal-reviewer').fill(f.reviewer);
     await page.locator('#review').getByRole('button', {name: 'Mời reviewer', exact: true}).click();
     await page.getByRole('dialog').waitFor(); assert((await page.getByRole('dialog').textContent()).includes('Hạn chấp nhận dự kiến'), 'missing expiry summary');
-    await page.getByRole('button', {name: 'Gửi lời mời review', exact: true}).click();
-    await page.locator('#review').getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByRole('button', {name: 'Gửi lời mời đánh giá', exact: true}).click();
+    await page.locator('#review').getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await page.locator('#review').getByText('Đang chờ reviewer', {exact: true}).first().waitFor();
     const txLink = page.locator('#review a[href*="/tx/"]'); const submittedHash = await txLink.textContent();
-    await page.getByRole('button', {name: 'Refresh live Registry', exact: true}).click();
-    await page.getByText('Live from Sepolia · Registry verified', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
+    await page.getByRole('button', {name: 'Cập nhật dự án', exact: true}).click();
+    await page.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
     writes.push('proposeReview');
   }
-  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời reviewer'}).waitFor();}
+  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời đánh giáer'}).waitFor();}
   async function stake(amount) {
     await page.locator('#stake-amount').fill(amount);
-    const approval = page.getByRole('button', {name: '1. Approve mUSDC', exact: true});
+    const approval = page.getByRole('button', {name: '1. Cấp quyền mUSDC', exact: true});
     if (await approval.count()) {await approval.click(); await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).waitFor();}
     await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
   }
   async function accept(index) {
-    const card = page.getByRole('article', {name: 'Lời mời review'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
+    const card = page.getByRole('article', {name: 'Lời mời đánh giá'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
     await card.getByRole('button', {name: 'Nhận đánh giá', exact: true}).click();
     const confirm = page.getByRole('button', {name: 'Nhận đánh giá và khóa bảo đảm', exact: true});
     await confirm.focus(); await page.keyboard.press('Tab'); assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Đóng cửa sổ'), 'confirmation focus escaped'); await page.keyboard.press('Shift+Tab'); assert(await confirm.evaluate(node => node === document.activeElement), 'confirmation reverse focus escaped');
     await confirm.click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await page.getByRole('article', {name: 'Đánh giá milestone'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)}).getByText('Đang khóa 100 mUSDC bảo đảm · chưa chi tiêu.', {exact: true}).waitFor(); writes.push('acceptReview');
   }
   const {foundry} = require('viem/chains');
@@ -75,16 +75,16 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     client.readContract({address:f.token,abi:artifact('MockUSDC'),functionName:'balanceOf',args:[account],blockNumber})]);return {blockNumber,blockHash:(await client.getBlock({blockNumber})).hash,project,reward,compensation,token};}
   async function claim(kind,label,index,account,amount){
     const before=await balances(f.projects[index].projectId,account);
-    const scope=kind==='claimRewards'?page.locator('section[aria-label="Reviewer reward"]'):kind==='claimSlashCredit'?page.locator('section[aria-label="Inactivity compensation"]'):page.locator('section[aria-label="Project reviewer budget"]');
+    const scope=kind==='claimRewards'?page.locator('section[aria-label="Phần thưởng reviewer"]'):kind==='claimSlashCredit'?page.locator('section[aria-label="Bồi thường do reviewer quá hạn"]'):page.locator('section[aria-label="Ngân sách reviewer của dự án"]');
     const action=scope.getByRole('button',{name:label,exact:true});await action.waitFor();await action.click();
     const dialog=page.getByRole('dialog');assert((await dialog.textContent()).includes(amount+' mUSDC'),'amount absent in claim confirmation');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const confirm=dialog.getByRole('button',{name:'Xác nhận '+label,exact:true});await confirm.focus();await page.keyboard.press('Tab');assert(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')==='Đóng cửa sổ'),'claim focus escaped');await page.keyboard.press('Escape');assert(await action.evaluate(n=>n===document.activeElement),'claim focus return failed');
     await action.click();await confirm.click();
-    await page.waitForFunction(()=>document.body.textContent.includes('Confirmed — Đã xác nhận'));
+    await page.waitForFunction(()=>document.body.textContent.includes('Đã xác nhận'));
     const txHash=await page.evaluate(()=>JSON.parse(localStorage.getItem('step2-fixture-hashes')).at(-1));const [receipt,tx]=await Promise.all([client.getTransactionReceipt({hash:txHash}),client.getTransaction({hash:txHash})]);
     const decoded=decodeFunctionData({abi:artifact(kind==='claimSlashCredit'?'ReviewerStaking':'ReviewCoordinator'),data:tx.input});assert(decoded.functionName===kind&&receipt.status==='success','wrong claim call/receipt');
-    await page.waitForFunction(({kind})=>{const section=document.querySelector(kind==='claimRewards'?'section[aria-label="Reviewer reward"]':kind==='claimSlashCredit'?'section[aria-label="Inactivity compensation"]':'section[aria-label="Project reviewer budget"]');return kind==='closeProjectBudget'?section.textContent.includes('Ngân sách đã chốt'):section.querySelector('.text-2xl')?.textContent==='0 mUSDC' && section.querySelector('button')?.disabled;},{kind});
+    await page.waitForFunction(({kind})=>{const section=document.querySelector(kind==='claimRewards'?'section[aria-label="Phần thưởng reviewer"]':kind==='claimSlashCredit'?'section[aria-label="Bồi thường do reviewer quá hạn"]':'section[aria-label="Ngân sách reviewer của dự án"]');return kind==='closeProjectBudget'?section.textContent.includes('Ngân sách đã chốt'):section.querySelector('.text-2xl')?.textContent==='0 mUSDC' && section.querySelector('button')?.disabled;},{kind});
     const after=await balances(f.projects[index].projectId,account);
     if(kind==='claimRewards'){assert(before.reward===20000000n&&after.reward===0n&&after.token-before.token===20000000n,'reward accounting/token delta');}
     if(kind==='claimSlashCredit'){assert(before.compensation===10000000n&&after.compensation===0n&&after.token-before.token===10000000n,'compensation accounting/token delta');}
@@ -97,32 +97,32 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
       await page.goto(origin+'/sepolia/reviewer');await page.evaluate(creator=>window.__setWallet(creator),f.creator);await project(index);await invite();
       await page.evaluate(reviewer=>window.__setWallet(reviewer),f.reviewer);await dashboard();if(index===0)await stake('200');await accept(index);
       const review=page.getByRole('article',{name:'Đánh giá milestone'}).filter({has:page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
-      await review.getByRole('checkbox').check();await review.getByRole('textbox').fill('Financial claim fixture: valid evidence.');await review.getByRole('button',{name:'Approve milestone',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Approve milestone',exact:true}).click();await review.getByText('Đã chấp nhận milestone',{exact:true}).waitFor();
+      await review.getByRole('checkbox').check();await review.getByRole('textbox').fill('Financial claim fixture: valid evidence.');await review.getByRole('button',{name:'Duyệt milestone',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Duyệt milestone',exact:true}).click();await review.getByText('Đã chấp nhận milestone',{exact:true}).waitFor();
     }
     assert((await balances(f.projects[0].projectId,f.reviewer)).reward===20000000n,'global reward from two projects');
     const finalize=await write(f.creator,f.projects[0].escrow,'MilestoneEscrow','finalizeMilestone',[0n]);
     await page.evaluate(creator=>window.__setWallet(creator),f.creator);await page.goto(`${origin}/sepolia/projects/${f.projects[0].projectId}#review`);
     await claim('closeProjectBudget','Chốt ngân sách reviewer',0,f.creator,'10');
     assert((await balances(f.projects[0].projectId,f.reviewer)).reward===20000000n,'budget closure clawed back reviewer credit');
-    await claim('claimProjectRefund','Claim unused reviewer budget',0,f.creator,'10');
+    await claim('claimProjectRefund','Nhận lại ngân sách reviewer',0,f.creator,'10');
     for(const width of [320,375,768,1280]){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`budget overflow ${width}`);viewports.push(width);}
     await page.screenshot({path:'/tmp/trustlaunch-step5-budget.png',fullPage:true});
-    await page.evaluate(reviewer=>window.__setWallet(reviewer),f.reviewer);await dashboard();assert((await page.locator('section[aria-label="Reviewer reward"]').textContent()).includes('across Phase 3 projects'),'global reward label missing');
-    await claim('claimRewards','Claim reviewer reward',0,f.reviewer,'20');
+    await page.evaluate(reviewer=>window.__setWallet(reviewer),f.reviewer);await dashboard();assert((await page.locator('section[aria-label="Phần thưởng reviewer"]').textContent()).includes('across Phase 3 projects'),'global reward label missing');
+    await claim('claimRewards','Nhận phần thưởng reviewer',0,f.reviewer,'20');
     for(const width of viewports){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`reward overflow ${width}`);}
     await page.screenshot({path:'/tmp/trustlaunch-step5-reward.png',fullPage:true});
     await page.evaluate(creator=>window.__setWallet(creator),f.creator);await project(2);await invite();await page.evaluate(reviewer=>window.__setWallet(reviewer),f.reviewer);await dashboard();await accept(2);
     const active=await client.readContract({address:f.coordinator,abi:artifact('ReviewCoordinator'),functionName:'getProject',args:[f.projects[2].projectId]});const record=await client.readContract({address:f.coordinator,abi:artifact('ReviewCoordinator'),functionName:'getReview',args:[active.openReview]});
     await client.request({method:'evm_setNextBlockTimestamp',params:[Number(record.snapshot.deadline)+1]});await client.request({method:'evm_mine',params:[]});
-    await page.evaluate(observer=>window.__setWallet(observer),f.observer);await page.goto(`${origin}/sepolia/projects/${f.projects[2].projectId}#review`);await page.locator('#review').getByRole('button',{name:'Xử lý review quá hạn',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Xác nhận xử lý timeout',exact:true}).click();await page.locator('#review').getByText('Đã xử lý timeout',{exact:true}).first().waitFor();
-    assert(await page.getByRole('button',{name:'Claim inactivity compensation',exact:true}).count()===0,'observer compensation action');
+    await page.evaluate(observer=>window.__setWallet(observer),f.observer);await page.goto(`${origin}/sepolia/projects/${f.projects[2].projectId}#review`);await page.locator('#review').getByRole('button',{name:'Xử lý đánh giá quá hạn',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Xác nhận xử lý quá hạn',exact:true}).click();await page.locator('#review').getByText('Đã xử lý quá hạn',{exact:true}).first().waitFor();
+    assert(await page.getByRole('button',{name:'Nhận bồi thường quá hạn',exact:true}).count()===0,'observer compensation action');
     assert((await balances(f.projects[2].projectId,f.reviewer)).reward===0n,'timed out reviewer earned reward');
-    await page.evaluate(creator=>window.__setWallet(creator),f.creator);await page.locator('section[aria-label="Inactivity compensation"]').waitFor();
-    assert((await page.locator('section[aria-label="Inactivity compensation"]').textContent()).includes('Global wallet credit'),'global compensation label missing');
-    await claim('claimSlashCredit','Claim inactivity compensation',2,f.creator,'10');
+    await page.evaluate(creator=>window.__setWallet(creator),f.creator);await page.locator('section[aria-label="Bồi thường do reviewer quá hạn"]').waitFor();
+    assert((await page.locator('section[aria-label="Bồi thường do reviewer quá hạn"]').textContent()).includes('Global wallet credit'),'global compensation label missing');
+    await claim('claimSlashCredit','Nhận bồi thường quá hạn',2,f.creator,'10');
     for(const width of viewports){await page.setViewportSize({width,height:950});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`compensation overflow ${width}`);}
     await page.screenshot({path:'/tmp/trustlaunch-step5-compensation.png',fullPage:true});
-    await page.evaluate(creator=>window.__setWallet(creator,'0x1'),f.creator);await page.locator('#review').getByText(/Ví đang ở mạng khác/).waitFor();assert(await page.getByRole('button',{name:'Claim inactivity compensation',exact:true}).isDisabled(),'wrong network compensation action');
+    await page.evaluate(creator=>window.__setWallet(creator,'0x1'),f.creator);await page.locator('#review').getByText(/Ví đang ở mạng khác/).waitFor();assert(await page.getByRole('button',{name:'Nhận bồi thường quá hạn',exact:true}).isDisabled(),'wrong network compensation action');
     await page.waitForTimeout(500); // Let the explicit chainChanged read finish before measuring focus.
     const requests=await page.evaluate(()=>window.__walletRequests.length);await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(150);assert(await page.evaluate(()=>window.__walletRequests.length)===requests,'focus triggered RPC');
     assert(errors.length===0,errors.join('\n'));

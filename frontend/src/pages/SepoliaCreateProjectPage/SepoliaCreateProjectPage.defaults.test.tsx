@@ -83,10 +83,10 @@ it('says so when the periods cannot be read, instead of showing a guess as a cha
 
 it('offers another reviewer only in advanced mode, with the consequence next to the choice', async () => {
   await open('advanced');
-  expect(document.querySelector('[aria-label="Reviewer address"]')).toBeNull();
+  expect(document.querySelector('[aria-label="Địa chỉ ví reviewer"]')).toBeNull();
   const choice = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!; expect(choice.checked).toBe(false);
   await act(async () => choice.click());
-  expect(document.querySelector('[aria-label="Reviewer address"]')).not.toBeNull();
+  expect(document.querySelector('[aria-label="Địa chỉ ví reviewer"]')).not.toBeNull();
   expect(document.querySelector('[data-testid="other-reviewer-warning"]')?.textContent).toMatch(/khóa góp vốn.*không có khoản bảo đảm/s);
 });
 

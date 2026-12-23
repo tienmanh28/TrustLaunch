@@ -29,7 +29,7 @@ describe('contract error messages', () => {
     const reverted = new ContractFunctionRevertedError({abi: projectRegistryAbi, data, functionName: 'createProject'});
     expect(scheduleIssueFromError(new TransactionFlowError('simulation_failed', reverted))).toEqual(issue);
     expect(scheduleIssueFromError(new Error('RPC error', {cause: {data}}))).toEqual(issue);
-    expect(new TransactionFlowError('simulation_failed', reverted).message).toMatch(/Simulation thất bại; chưa yêu cầu ví gửi giao dịch\. Cột mốc 2 có hạn nộp quá sát/);
+    expect(new TransactionFlowError('simulation_failed', reverted).message).toMatch(/Chạy thử giao dịch thất bại; chưa yêu cầu ví gửi giao dịch\. Cột mốc 2 có hạn nộp quá sát/);
     const cases = [['FundingDurationTooLong', 'funding-too-long'], ['ProjectDurationTooLong', 'project-too-long'], ['ReviewPeriodTooLong', 'review-period-too-long'], ['RetryPeriodTooLong', 'retry-period-too-long']] as const;
     for (const [errorName, kind] of cases)
       expect(scheduleIssueFromError(new Error('x', {cause: {data: encodeErrorResult({abi: milestoneEscrowAbi, errorName, args: [5n, 6n]})}}))).toMatchObject({kind, actual: 6n});

@@ -158,7 +158,7 @@ export class RegistryGateway {
         return {project, hash: receipt.transactionHash};
       } catch (error) {
         onUpdate({phase: 'confirmation_unknown', hash: receipt.transactionHash,
-          message: `Receipt succeeded; project readback failed: ${readableError(error)}. Do not resend; inspect explorer and refresh.`});
+          message: `Giao dịch đã thành công nhưng chưa đọc lại được dự án: ${readableError(error)} Không gửi lại; mở explorer để kiểm tra rồi đọc lại trang.`});
         throw new TransactionFlowError('confirmation_unknown', error, receipt.transactionHash);
       }
     } finally {unwatch();}

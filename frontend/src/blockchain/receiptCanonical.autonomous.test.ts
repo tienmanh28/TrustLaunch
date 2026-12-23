@@ -4,6 +4,9 @@ import {SepoliaGateway} from './gateway';
 import {RegistryGateway} from './registryGateway';
 import {mockUSDCAbi} from './abi';
 import {projectRegistryAbi} from './registry';
+
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
 const account=`0x${'a'.repeat(40)}` as const,token=`0x${'2'.repeat(40)}` as const;
 const hash=`0x${'8'.repeat(64)}` as const,receiptHash=`0x${'b'.repeat(64)}` as const,canonicalHash=`0x${'c'.repeat(64)}` as const;
 function fakeWallet(){

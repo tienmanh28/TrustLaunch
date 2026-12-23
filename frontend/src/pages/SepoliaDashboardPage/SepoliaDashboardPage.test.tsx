@@ -43,7 +43,7 @@ it('clears live balances on wrong chain and does not read Demo or request wallet
   expect(document.body.textContent).not.toContain(first);expect(document.body.textContent).toContain('Ví cần ở mạng Sepolia');
   expect(readPortfolio).toHaveBeenCalledTimes(1);
 });
-it.each(['Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.', 'Chưa có account được cấp quyền. Kết nối ví rồi đọc lại.'])('treats disconnected wallet as an intentional state: %s', async message => {
+it.each(['Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.', 'Chưa có tài khoản được cấp quyền. Kết nối ví rồi đọc lại.'])('treats disconnected wallet as an intentional state: %s', async message => {
   vi.mocked(inspectSelectedWallet).mockRejectedValueOnce(new Error(message));
   await act(async()=>root.render(<MemoryRouter><SepoliaDashboardPage/></MemoryRouter>));
   expect(document.body.textContent).toContain('Kết nối ví để xem dự án của bạn');
@@ -93,7 +93,7 @@ describe('creator credential badge (CredentialNFT spec §12 step 5)', () => {
     expect(vi.mocked(readCredentialStatus).mock.calls[0].slice(1)).toEqual([credential, own, escrow, {blockNumber:123n, creator:first}]);
     expect(vi.mocked(readCredentialStatus).mock.calls[0][0]).toEqual({rpc:'portfolio'});
     expect(document.querySelectorAll('[data-testid="creator-credential-issued"]')).toHaveLength(1);
-    expect(document.body.textContent).toContain('Funding goal 1 mUSDC');
+    expect(document.body.textContent).toContain('Mục tiêu vốn 1 mUSDC');
   });
   it('without a CredentialNFT configured for this build there is no badge and no credential read', async () => {
     vi.mocked(readPortfolio).mockResolvedValue(portfolio() as never);

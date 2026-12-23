@@ -4,6 +4,9 @@ import {RegistryGateway} from './registryGateway';
 import {milestoneEscrowAbi} from './abi';
 import {coordinatorAbi} from './coordinatorAbi';
 import {reviewerBudget} from './reviewPolicy';
+
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
 const oldRegistry = '0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e';
 function configure() {
   vi.stubEnv('DEV', true); vi.stubEnv('VITE_ONCHAIN_CHAIN_ID', '11155111');

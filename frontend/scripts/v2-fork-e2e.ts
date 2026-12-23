@@ -18,7 +18,7 @@ const SIZES = [[1440, 900], [768, 1024], [390, 844]] as const;
 const IPFS = /(^|\.)(ipfs\.io|dweb\.link|ipfs\.filebase\.io|gateway\.pinata\.cloud)$/;
 const M = 1_000_000n, FILES = 'https://files.example.test/';
 const abi = (name: string) => readJson(resolve(ROOT, `contracts/out/${name}.sol/${name}.json`)).abi;
-const values = parseArgs(process.argv.slice(2), [], ['web', 'part', 'out']) as Record<'web' | 'part' | 'out', string>;
+const values = parseArgs(process.argv.slice(2), [], ['web', 'part', 'out', 'only']) as Record<'web' | 'part' | 'out' | 'only', string>;
 const f = readJson<ForkWeb>(values.web), out = resolve(values.out); mkdirSync(out, {recursive: true});
 if (new URL(f.anvil).hostname !== '127.0.0.1') throw new Error('Only a local fork may be driven');
 /** Like a wallet's own node: the page must see the original error code and revert data. */
@@ -86,22 +86,41 @@ async function open(browser: Browser, {inject = true, advanced = true, width = 1
   return site;
 }
 
-type Finding = {page: string; width: number; overflow: number; axe: {id: string; targets: string[]}[]; errors: string[]};
-/** Measures the page as it stands at all three widths and saves one full-page image per width. */
+type Finding = {page: string; width: number; theme: string; overflow: number; broken: string[]; axe: {id: string; targets: string[]}[]; errors: string[]};
+/** Words split over two lines and one-line labels cut off by their box: what a reader sees as broken text. Hashes, links and addresses may wrap. */
+const brokenText = () => {
+  const out = new Set<string>(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const box = node.parentElement!; if (!box.checkVisibility({visibilityProperty: true, opacityProperty: true}) || box.closest('[aria-hidden="true"],pre,option,.sr-only')) continue;
+    for (const word of (node.textContent ?? '').matchAll(/[\p{L}\p{N}]{2,20}/gu)) {
+      const range = document.createRange(); range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+      const tops = [...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top));
+      if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 6 && !/^(0x|baf)|[0-9a-f]{12}/i.test(word[0])) {
+        const text = node.textContent ?? '', from = text.lastIndexOf(' ', word.index) + 1, token = text.slice(from, (text.indexOf(' ', word.index) + 1 || text.length + 1) - 1); // the whole unspaced run, so the tail of a wrapped hash is not a word
+        if (!/0x[0-9a-f]|:\/\/|baf/i.test(token)) out.add(`split: ${text.slice(Math.max(0, word.index - 12), word.index + word[0].length + 12)}`);
+      }
+    }
+    const style = getComputedStyle(box); if (/hidden|clip/.test(style.overflowX) && box.scrollWidth > box.clientWidth + 1 && box.clientWidth > 1 && !/0x[0-9a-f]/i.test(box.textContent ?? '')) out.add(`cut: ${(box.textContent ?? '').slice(0, 60)}`);
+  }
+  return [...out];
+};
+/** Measures the page as it stands at all three widths, light and dark, and saves one full-page image each time. */
 async function measure(site: Site, name: string): Promise<Finding[]> {
   const {page} = site, found: Finding[] = [], before = page.viewportSize()!;
-  for (const [width, height] of SIZES) {
+  const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+  for (const look of ['light', 'dark']) for (const [width, height] of SIZES) {
+    await page.evaluate(value => {document.documentElement.dataset.theme = value; scrollTo(0, 0);}, look);
     await page.setViewportSize({width, height}); await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (!await page.evaluate(() => 'axe' in window)) await page.addScriptTag({content: axe.source});
     const violations = await page.evaluate(async () => (await (window as any).axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}})).violations.map((v: any) => ({id: v.id, targets: v.nodes.map((n: any) => String(n.target))})));
-    await page.screenshot({path: resolve(out, `${name}-${width}.png`), fullPage: true});
-    found.push({page: name, width, overflow, axe: violations, errors: [...site.errors]});
+    await page.screenshot({path: resolve(out, `${name}-${width}-${look}.png`), fullPage: true});
+    found.push({page: name, width, theme: look, overflow, broken: await page.evaluate(brokenText), axe: violations, errors: [...site.errors]});
   }
-  await page.setViewportSize(before);
+  await page.evaluate(value => {if (value) document.documentElement.dataset.theme = value; else delete document.documentElement.dataset.theme;}, theme); await page.setViewportSize(before);
   return found;
 }
-const bad = (list: Finding[]) => list.filter(x => x.overflow > 0 || x.axe.length || x.errors.length);
+const bad = (list: Finding[]) => list.filter(x => x.overflow > 0 || x.broken.length || x.axe.length || x.errors.length);
 
 async function flow(browser: Browser) {
   const site = await open(browser, {account: f.accounts.creator}), {page} = site, steps: Record<string, unknown>[] = [], measured: Finding[] = [];
@@ -120,7 +139,7 @@ async function flow(browser: Browser) {
   const wallet = 'Tiếp tục đến ví';
   const project = async (id: Hex, who?: Address) => {
     await site.use(who); await page.goto(`${f.full}/sepolia/projects/${id}`);
-    await page.getByText(/^Live from Sepolia · block/).first().waitFor({timeout: 20_000});
+    await page.getByText(/^Đọc trực tiếp từ Sepolia · block/).first().waitFor({timeout: 20_000});
     const connect = button(/^Kết nối (?!lại)/).first(); if (who && await connect.count() && await connect.isVisible()) await connect.click();
     // Connecting makes every panel read the wallet again and closes a dialog opened meanwhile; the header shows the address once that is over.
     if (who) {await page.locator('.topbar-wallet').filter({hasText: new RegExp(who.slice(0, 6), 'i')}).waitFor({timeout: 20_000}); await page.waitForTimeout(800);}
@@ -146,13 +165,18 @@ async function flow(browser: Browser) {
     await page.getByTestId('locked-periods').filter({hasText: '48 giờ'}).waitFor(); check(!await page.getByRole('checkbox', {name: /Dùng reviewer khác/}).count(), 'Beginner mode offers another reviewer');
     if (name.endsWith('-a')) measured.push(...await measure(site, 'create-reviewer')); await next();
     // The upload service does not exist on the fork, so the file goes through the manual route of the same step.
-    await page.getByText('Tùy chọn nâng cao · Lưu thông tin dự án').click();
+    // The wallet card above grows once the wallet has been read; a click made during that shift lands beside the control.
+    await page.waitForTimeout(800);
+    const storage = page.locator('details.create-storage-advanced'); const opened = () => storage.evaluate(node => (node as HTMLDetailsElement).open);
+    // Loading the same address again restores which panels were open, so a click here could close it.
+    if (!await opened()) await storage.locator('summary').click(); await page.waitForTimeout(300);
+    check(await opened(), 'The storage options closed by themselves');
     const [download] = await Promise.all([page.waitForEvent('download'), button('Tải file metadata').click()]);
     const uri = `${FILES}${name}.json`; site.files.set(uri, readFileSync((await download.path())!, 'utf8'));
     await fill('Metadata URI', uri); if (await button('Kết nối MetaMask').count()) await button('Kết nối MetaMask').click();
-    await page.getByText(`Detected account: ${creator}`).waitFor({state: 'attached'});
+    await page.getByText(`Tài khoản của ví: ${creator}`).waitFor({state: 'attached'});
     // Connecting makes the page read the wallet a second time; it shows "Đang đọc…" meanwhile and refuses to send if that read lands during a submit.
-    await page.getByText('Detected chain ID: 11155111').waitFor({state: 'attached'});
+    await page.getByText('Chain ID của ví: 11155111').waitFor({state: 'attached'});
     if (name.endsWith('-a')) measured.push(...await measure(site, 'create-confirm'));
     const receipt = await send(button('Tạo dự án'));
     await page.getByText('Đã xác minh dự án:').waitFor({timeout: 20_000});
@@ -165,15 +189,15 @@ async function flow(browser: Browser) {
   }
   async function enroll(id: Hex) {
     await project(id, creator);
-    if (await balance(creator) < 20n * M) say('faucet creator', {tx: (await send(button('Nhận 1,000 mUSDC thử'), wallet)).transactionHash});
-    const card = page.locator('section[aria-label="Đăng ký Phase 3"]');
-    await send(card.getByRole('button', {name: '1. Approve ngân sách reviewer', exact: true}), /Approve ngân sách reviewer|Tiếp tục đến ví/);
+    if (await balance(creator) < 20n * M) say('faucet creator', {tx: (await send(button('Nhận 1.000 mUSDC thử'), wallet)).transactionHash});
+    const card = page.locator('section[aria-label="Đăng ký hệ thống reviewer"]');
+    await send(card.getByRole('button', {name: '1. Cấp quyền ngân sách reviewer', exact: true}), /Cấp quyền ngân sách reviewer|Tiếp tục đến ví/);
     const receipt = await send(card.getByRole('button', {name: '2. Đăng ký hệ thống reviewer', exact: true}), /Đăng ký hệ thống reviewer|Tiếp tục đến ví/);
     check((await read(f.coordinator, 'ReviewCoordinator', 'getProject', [id])).exists, 'Not enrolled'); say('enroll', {id, tx: receipt.transactionHash});
   }
   async function contribute(id: Hex, escrow: Address, amount: bigint) {
     await project(id, contributor);
-    if (await balance(contributor) < amount * M) await send(button('Nhận 1,000 mUSDC thử'), wallet);
+    if (await balance(contributor) < amount * M) await send(button('Nhận 1.000 mUSDC thử'), wallet);
     await page.getByLabel('Số mUSDC', {exact: true}).fill(String(amount));
     await send(button('1. Cấp quyền token'), wallet); await page.getByLabel('Số mUSDC', {exact: true}).fill(String(amount));
     const receipt = await send(button('2. Đóng góp'), wallet), held = await balance(escrow);
@@ -196,28 +220,28 @@ async function flow(browser: Browser) {
     await site.use(reviewer); await page.goto(`${f.full}/sepolia/reviewer`); await button(/^Kết nối ví Reviewer/).first().click();
     await rpc('eth_sendTransaction', [{from: reviewer, to: f.token, data: '0xde5f72fd'}]).then(hash => chain.waitForTransactionReceipt({hash: hash as Hex})); // faucet(): the reviewer page has no faucet button
     await page.reload(); await page.waitForTimeout(500); if (await button(/^Kết nối ví Reviewer/).count()) await button(/^Kết nối ví Reviewer/).first().click();
-    await page.locator('#stake-amount').fill('200'); await send(button('1. Approve mUSDC'), wallet);
+    await page.locator('#stake-amount').fill('200'); await send(button('1. Cấp quyền mUSDC'), wallet);
     await button('2. Stake mUSDC').waitFor({timeout: 20_000}); receipt = await send(button('2. Stake mUSDC'), wallet);
     check(await read(f.staking, 'ReviewerStaking', 'availableStake', [reviewer]) === 200n * M, 'Stake'); say('stake', {tx: receipt.transactionHash});
 
     await project(a.id, creator); const evidence = `# Bằng chứng ${run}\nBản thử đã chạy trên fork.\n`; site.files.set(`${FILES}${run}.md`, evidence);
-    await page.getByLabel('Nạp file evidence gốc (UTF-8)').setInputFiles({name: 'evidence.md', mimeType: 'text/markdown', buffer: Buffer.from(evidence)});
-    await page.getByLabel('Evidence URI').fill(`${FILES}${run}.md`);
+    await page.getByLabel('Nạp file bằng chứng gốc (UTF-8)').setInputFiles({name: 'evidence.md', mimeType: 'text/markdown', buffer: Buffer.from(evidence)});
+    await page.getByLabel('Đường dẫn bằng chứng (URI)').fill(`${FILES}${run}.md`);
     receipt = await send(button('Nộp bằng chứng'), wallet); say('submit evidence', {tx: receipt.transactionHash});
     await project(a.id, creator); await page.locator('#proposal-reviewer').fill(reviewer);
-    receipt = await send(page.locator('#review').getByRole('button', {name: 'Mời reviewer', exact: true}), 'Gửi lời mời review'); say('invite reviewer', {tx: receipt.transactionHash});
+    receipt = await send(page.locator('#review').getByRole('button', {name: 'Mời reviewer', exact: true}), 'Gửi lời mời đánh giá'); say('invite reviewer', {tx: receipt.transactionHash});
 
     await site.use(reviewer); await page.goto(`${f.full}/sepolia/reviewer`); if (await button(/^Kết nối ví Reviewer/).count()) await button(/^Kết nối ví Reviewer/).first().click();
-    receipt = await send(page.getByRole('article', {name: 'Lời mời review'}).getByRole('button', {name: 'Nhận đánh giá', exact: true}), 'Nhận đánh giá và khóa bảo đảm'); say('accept review', {tx: receipt.transactionHash});
+    receipt = await send(page.getByRole('article', {name: 'Lời mời đánh giá'}).getByRole('button', {name: 'Nhận đánh giá', exact: true}), 'Nhận đánh giá và khóa bảo đảm'); say('accept review', {tx: receipt.transactionHash});
     const review = page.getByRole('article', {name: 'Đánh giá milestone'}); await review.getByRole('checkbox').check({timeout: 20_000});
     await review.getByRole('textbox').fill('Bằng chứng khớp tiêu chí.'); measured.push(...await measure(site, 'reviewer-decision'));
-    receipt = await send(review.getByRole('button', {name: 'Approve milestone', exact: true}), 'Approve milestone'); say('approve milestone', {tx: receipt.transactionHash});
+    receipt = await send(review.getByRole('button', {name: 'Duyệt milestone', exact: true}), 'Duyệt milestone'); say('approve milestone', {tx: receipt.transactionHash});
 
     await project(a.id, creator); receipt = await send(button('Chốt milestone'), wallet); check(await state(a.escrow) === 3, 'Not completed'); say('finalize', {tx: receipt.transactionHash});
     await project(a.id, creator); let before = await balance(creator);
     receipt = await send(button(/^Creator rút tiền/), wallet); check(await balance(creator) - before === 100n * M && await balance(a.escrow) === 0n, 'Withdrawal amount'); say('withdraw', {received: 100n * M, tx: receipt.transactionHash});
     await site.use(reviewer); await page.goto(`${f.full}/sepolia/reviewer`); if (await button(/^Kết nối ví Reviewer/).count()) await button(/^Kết nối ví Reviewer/).first().click();
-    before = await balance(reviewer); receipt = await send(page.locator('section[aria-label="Reviewer reward"]').getByRole('button', {name: 'Claim reviewer reward', exact: true}), 'Xác nhận Claim reviewer reward');
+    before = await balance(reviewer); receipt = await send(page.locator('section[aria-label="Phần thưởng reviewer"]').getByRole('button', {name: 'Nhận phần thưởng reviewer', exact: true}), 'Xác nhận: Nhận phần thưởng reviewer');
     check(await balance(reviewer) - before === 10n * M, 'Reward amount'); say('claim reward', {received: 10n * M, tx: receipt.transactionHash});
     // A wallet that has nothing to do with the project mints; the badge must still go to the creator.
     await project(a.id, visitor); receipt = await send(page.getByRole('region', {name: 'Credential hoàn tất dự án'}).getByRole('button', {name: 'Mint credential', exact: true}), 'Mint credential');
@@ -246,20 +270,32 @@ async function pages(browser: Browser) {
   const {projects, files} = readJson(resolve(out, 'flow.json')) as {projects: Record<string, {id: Hex}>; files: [string, string][]}, v1 = '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38';
   const shared = ['/', '/sepolia', '/sepolia?registry=v1', '/sepolia/projects', '/sepolia/projects?registry=v1', `/sepolia/projects/${projects.completed.id}`, `/sepolia/projects/${projects.refunded.id}`, `/sepolia/projects/${v1}?registry=v1`,
     '/sepolia/create', '/sepolia/create?registry=v1', '/sepolia/dashboard', '/sepolia/dashboard?registry=v1', '/sepolia/reviewer', '/sepolia/reviewer?registry=v1'];
-  const jobs = [...shared.map(path => ({site: 'full', path})), ...[...shared, '/credentials', '/credentials?registry=v1'].map(path => ({site: 'owner', path}))], results: (Finding & {settled: boolean; wallet: number; external: string[]})[] = [];
+  const jobs = [...shared.map(path => ({site: 'full', path, advanced: false})), ...[...shared, '/credentials', '/credentials?registry=v1'].map(path => ({site: 'owner', path, advanced: false})),
+    ...shared.filter(path => path !== '/' && !path.includes('registry=v1')).map(path => ({site: 'full', path, advanced: true}))], results: (Finding & {settled: boolean; wallet: number; external: string[]})[] = [];
+  if (values.only) jobs.splice(0, jobs.length, ...jobs.filter(job => `${job.site}${job.advanced ? '-advanced' : ''} ${job.path}`.includes(values.only))); // a rerun of some pages
   await Promise.all(Array.from({length: 4}, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const visit = await open(browser, {advanced: false}), name = `${job.site}${job.path.replace(/0x([0-9a-f]{6})[0-9a-f]+/, '$1').replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}`;
+      const visit = await open(browser, {advanced: job.advanced}), name = `${job.site}${job.advanced ? '-advanced' : ''}${job.path.replace(/0x([0-9a-f]{6})[0-9a-f]+/, '$1').replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}`;
       for (const [url, body] of files) visit.files.set(url, body);
+      const pending = new Map<object, [string, number]>(); // what the page still waits for, named when it does not settle
+      visit.page.on('request', request => {const body = request.postData(); pending.set(request, [`${new URL(request.url()).host} ${[...(body ?? '').matchAll(/"method":"(\w+)"/g)].map(x => x[1]).join(',')}`, Date.now()]);});
+      for (const event of ['requestfinished', 'requestfailed'] as const) visit.page.on(event as 'requestfinished', request => pending.delete(request));
       await visit.page.goto(`${job.site === 'full' ? f.full : f.owner}${job.path}`); await visit.page.locator('h1').first().waitFor({timeout: 20_000});
-      const settled = await visit.page.waitForLoadState('networkidle', {timeout: 20_000}).then(() => true, () => false); await visit.page.waitForTimeout(500);
+      const ready = async () => {
+        const idle = await visit.page.waitForLoadState('networkidle', {timeout: 20_000}).then(() => true, () => false), text = (await visit.page.locator('main').innerText()).match(/.*Đang (tải|đồng bộ).*/)?.[0];
+        if (!idle || text) console.log(`${name}: ${idle ? 'network idle' : `waiting for ${json([...pending.values()].map(([what, since]) => `${what} ${Date.now() - since} ms`))}`}; text: ${text ?? 'no loading text'}`);
+        return idle && !text;
+      };
+      let settled = await ready();
+      if (!settled) {console.log(`${name}: still loading after 20 s, opened once more`); await visit.page.reload(); settled = await ready();} // the fork waits for a public RPC now and then
+      await visit.page.waitForTimeout(500);
       for (const one of await measure(visit, name)) results.push({...one, settled, wallet: visit.wallet.length, external: [...new Set(visit.external)]});
       await visit.context.close();
     }
   }));
   writeFileSync(resolve(out, 'pages.json'), json(results));
-  const failing = results.filter(x => bad([x]).length || (x.wallet && x.page.startsWith('owner')));
-  console.log(json(failing)); console.log(`${results.length} views, ${failing.length} with a finding; still loading after 20 s: ${[...new Set(results.filter(x => !x.settled).map(x => x.page))].join(', ') || 'none'}; wallet requests: ${json(Object.fromEntries(results.filter(x => x.wallet).map(x => [x.page, x.wallet])))}`);
+  const failing = results.filter(x => !x.settled || bad([x]).length || (x.wallet && x.page.startsWith('owner')));
+  console.log(json(failing)); console.log(`${results.length} views, ${failing.length} with a finding; still loading after a second try: ${[...new Set(results.filter(x => !x.settled).map(x => x.page))].join(', ') || 'none'}; wallet requests: ${json(Object.fromEntries(results.filter(x => x.wallet).map(x => [x.page, x.wallet])))}`);
   if (failing.length) process.exitCode = 1;
 }
 

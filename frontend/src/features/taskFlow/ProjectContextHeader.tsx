@@ -27,6 +27,6 @@ export function ProjectContextHeader({title, origin = 'projects', network, snaps
     <div><dt>Dự án</dt><dd>{snapshot ? projectLabels[snapshot.projectState] ?? 'Chưa xác định' : 'Đang tải trạng thái'}</dd></div>
     <div><dt>Milestone</dt><dd>{snapshot ? milestone ? `${Number(snapshot.currentMilestoneId) + 1} (ID ${snapshot.currentMilestoneId}) · ${milestoneLabels[milestone.state] ?? 'Chưa xác định'}` : 'Không có milestone hiện tại' : 'Đang tải'}</dd></div>
     <div><dt>Vai trò của ví</dt><dd>{role === 'Viewer' ? 'Khách xem' : role ?? 'Đang xác minh'}</dd></div>
-    {snapshot?.account && <div className="task-context-wallet"><dt>Ví tại snapshot</dt><dd title={snapshot.account}>{snapshot.account.slice(0, 6)}…{snapshot.account.slice(-4)}</dd></div>}
-  </dl><div className="task-context-links"><ContextualBack fallback={releasePath(taskOrigins[origin].to)} label={taskOrigins[origin].label}/><a className="tl-action tl-action--secondary tl-link" href="#current-task">Việc hiện tại</a><a className="tl-action tl-action--secondary tl-link" href="#project-history">Lịch sử</a></div></header>;
+    {snapshot?.account && <div className="task-context-wallet"><dt>Ví đang xem</dt><dd title={snapshot.account}>{snapshot.account.slice(0, 6)}…{snapshot.account.slice(-4)}</dd></div>}
+  </dl><div className="task-context-links"><ContextualBack fallback={releasePath(taskOrigins[origin].to)} label={taskOrigins[origin].label} fallbackInBreadcrumb/><a className="tl-action tl-action--secondary tl-link" href="#current-task">Việc hiện tại</a><a className="tl-action tl-action--secondary tl-link" href="#project-history">Lịch sử</a></div></header>;
 }

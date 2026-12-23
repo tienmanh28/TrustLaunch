@@ -33,12 +33,12 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     expect(cards[0].querySelector('[role="status"]')?.textContent).toBe('Copied');
     expect(cards[0].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}?registry=legacy`);
     expect(cards[1].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}`);
-    expect(cards[0].querySelector('[aria-label="Open metadata in a new tab"]')?.getAttribute('href')).toBe(`https://gateway.pinata.cloud/ipfs/${record.metadataURI.slice(7)}`);
+    expect(cards[0].querySelector('[aria-label="Mở metadata trong thẻ mới"]')?.getAttribute('href')).toBe(`https://gateway.pinata.cloud/ipfs/${record.metadataURI.slice(7)}`);
     const details = host.querySelectorAll('details');
     expect(details[0].open).toBe(false); details[0].open = true; expect(details[1].open).toBe(false);
     for (const value of [record.projectId, record.creator, record.escrow, record.metadataURI]) expect(details[0].textContent).toContain(value);
     await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={{...record, metadataURI: 'javascript:alert(1)'}}/></MemoryRouter>));
-    expect(host.querySelector('[aria-label="Open metadata in a new tab"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Mở metadata trong thẻ mới"]')).toBeNull();
     await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={{projectId: 'demo-slug' as `0x${string}`}}/></MemoryRouter>));
     expect(host.querySelector('.registry-view-project')).toBeNull();
     await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={record}/></MemoryRouter>));
@@ -72,12 +72,12 @@ it('keeps fixture values and full technical prose while simplifying Beginner car
       expect(panel.querySelector('.description-fields dt')?.textContent).toBe('Registry');
       expect(panel.querySelector('.description-fields dd details code')?.textContent).toBe(record.creator);
       expect(panel.textContent).toContain(record.creator!);
-      expect(panel.textContent).toContain('0.000001');
+      expect(panel.textContent).toContain('0,000001');
       expect(card.querySelector('.project-card-status')?.textContent).toBe(['Đang gọi vốn','Đang thực hiện','Đã mở hoàn tiền','Đã hoàn tất'][projectState]);
       expect(card.querySelector('.project-card-progress')?.textContent).toContain(`${projectState === 3 ? 1 : 0} / 1 hoàn thành`);
       if (projectState !== 0) expect(card.querySelector('.project-card-progress')?.textContent).toContain('Đã gọi đủ vốn');
       await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Nâng cao')!.click());
-      expect(card.querySelector('.project-card-progress')?.textContent).toContain('0.000001 mUSDC');
+      expect(card.querySelector('.project-card-progress')?.textContent).toContain('0,000001 mUSDC');
       expect(JSON.stringify(fixture, (_, value) => typeof value === 'bigint' ? value.toString() : value)).toBe(before);
       localStorage.setItem('trustlaunch.presentation', 'guided');
     }
@@ -86,8 +86,8 @@ it('keeps fixture values and full technical prose while simplifying Beginner car
 
 
 it.each([
-  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'Phase 3 / D2', 'Tài trợ theo từng cột mốc với bằng chứng có thể kiểm chứng, hỗ trợ các dự án nghiên cứu và phát triển ý tưởng mới.'],
-  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'Phase 3 / D2-M', 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với Reviewer đánh giá theo tiêu chí từng cột mốc; khác địa chỉ không bảo đảm độc lập danh tính.'],
+  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'D2', 'Tài trợ theo từng cột mốc với bằng chứng có thể kiểm chứng, hỗ trợ các dự án nghiên cứu và phát triển ý tưởng mới.'],
+  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'D2-M', 'Hỗ trợ các ý tưởng và dự án đổi mới từ cộng đồng, với Reviewer đánh giá theo tiêu chí từng cột mốc; khác địa chỉ không bảo đảm độc lập danh tính.'],
 ])('uses display copy for %s while preserving provenance, routes and changing real states', async (id, title, fixtureLabel, displayDescription) => {
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);

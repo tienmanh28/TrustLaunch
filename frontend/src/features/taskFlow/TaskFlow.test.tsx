@@ -91,7 +91,7 @@ it('waiting state has one read-only tracking action without inventing a transact
 it.each([2,3])('observed terminal project state %s does not promise future completion steps', async projectState => {
   const s = {...state(), projectState}; await mount(<ObservedProgress snapshot={s}/>);
   expect(document.querySelectorAll('li')).toHaveLength(3);expect(document.querySelector('progress')).toBeNull();
-  expect(observedProgress(s)[0].value).toBe(projectState === 2 ? 'Đã mở hoàn tiền' : 'Các milestone đã hoàn tất');
+  expect(observedProgress(s)[0].value).toBe(projectState === 2 ? 'Đã mở hoàn tiền' : 'Đã hoàn tất');
 });
 it('rejection is an observed branch, not a claim of retry entitlement', () => {
   const s = state();s.milestones[0].state=4;s.milestones[0].rejectionCount=1;
@@ -149,9 +149,15 @@ it('escrow entry with prior app history retains contextual Back and its breadcru
     expect(document.querySelectorAll('a[href="/"]')).toHaveLength(1);
   } finally {window.history.replaceState({}, '');}
 });
-it.each([['/sepolia/projects', '/'], ['/demo/journey', '/#smart-contract-escrow']])('keeps direct route %s fallback %s', async (path, fallback) => {
-  await mount(<RouteTaskNavigation/>, path);
-  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe(fallback);
+it('keeps the direct journey route falling back to the escrow explanation', async () => {
+  await mount(<RouteTaskNavigation/>, '/demo/journey');
+  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/#smart-contract-escrow');
+});
+it('offers one single way back home on the project list, not a button and a breadcrumb', async () => {
+  await mount(<RouteTaskNavigation/>, '/sepolia/projects');
+  const home = [...document.querySelectorAll('a[href="/"]')];
+  expect(home).toHaveLength(1);
+  expect(home[0].closest('nav')).not.toBeNull();
 });
 it('on the published website the journey returns to the escrow explanation on /about', async () => {
   vi.stubEnv('VITE_APP_PRESENTATION', 'owner-review');

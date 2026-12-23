@@ -1,5 +1,6 @@
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {HeaderPopover} from '../../components/layout/HeaderPopovers';
+import {Info} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {chainLabel, configuredChainId} from '../../blockchain/config';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, type WalletDiagnostic, type SelectedWalletProvider} from '../../blockchain/walletProvider';
@@ -42,10 +43,10 @@ export function OnchainWalletControl() {
   };
   return <div className="wallet-control relative flex items-center gap-1">
     <button className="tl-action tl-action--wallet topbar-wallet min-h-11 rounded-lg border px-3 text-sm" disabled={pending} onClick={() => void connect()}>
-      {pending ? 'Đang chờ MetaMask…' : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : 'Kết nối ví'}
+      {pending ? <>Đang chờ<span className="wallet-pending-name"> MetaMask</span>…</> : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : 'Kết nối ví'}
     </button>
     <HeaderPopover name="wallet-status" className="wallet-status-menu wallet-status-popover relative text-sm">
-      <summary aria-label="Trạng thái ví" className="tl-action tl-action--navigation wallet-status-heading"><span className="wallet-status-label">Trạng thái ví</span></summary><div className="wallet-status-content">
+      <summary aria-label="Trạng thái ví" className="tl-action tl-action--navigation wallet-status-heading"><Info size={16} aria-hidden="true" className="wallet-status-icon"/><span className="wallet-status-label">Trạng thái ví</span></summary><div className="wallet-status-content">
       <p>{wallet ? wallet.account ? 'Đã cấp quyền tài khoản.' : 'Đã tìm thấy ví; chưa cấp quyền tài khoản.' : 'Đang kiểm tra ví trong trình duyệt.'}</p>
       <p>Mạng ứng dụng: {chainLabel(chain)} ({chain}). Mạng ví hiện tại: {wallet?.detectedChainId !== undefined ? `${walletChainLabel(wallet.detectedChainId)} (${wallet.detectedChainId})` : 'Chưa xác minh'}.</p>
       {wallet && wallet.detectedChainId !== chain && <p>Ví đang ở mạng khác. Mở MetaMask và chuyển sang Sepolia rồi đọc lại ví.</p>}

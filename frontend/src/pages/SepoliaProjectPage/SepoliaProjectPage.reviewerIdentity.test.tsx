@@ -160,7 +160,7 @@ describe('project reviewer identity during Registry hydration', () => {
   it('keeps distinct historical activity and canonical history without orphaning a pending reviewer panel', async () => {
     writeCachedProject(reviewConfig, project()); await render();
     onePanel(); expect(document.querySelector('[data-testid="historical-activity"]')).not.toBeNull();
-    expect(panel().textContent).toContain('Đang đồng bộ đánh giá với snapshot escrow');
+    expect(panel().textContent).toContain('Đang đồng bộ đánh giá với trạng thái escrow');
     await verify(); await settleReview();
     ready(); expect(document.querySelectorAll('[data-testid="historical-activity"]')).toHaveLength(1);
     expect(document.querySelectorAll('[data-testid="financial-history"]')).toHaveLength(1);
@@ -169,7 +169,7 @@ describe('project reviewer identity during Registry hydration', () => {
 
   it('keeps one reviewer through a cold Registry read and canonical history insertion', async () => {
     await render(); onePanel();
-    expect(panel().textContent).toContain('Đang đồng bộ đánh giá với snapshot escrow');
+    expect(panel().textContent).toContain('Đang đồng bộ đánh giá với trạng thái escrow');
     expect(mocks.readReview).not.toHaveBeenCalled();
     expect(document.querySelector('[aria-label="Đang tải bố cục dự án"]')).not.toBeNull();
     await verify(); await settleReview(); ready(); noKeyWarnings();
@@ -190,7 +190,7 @@ describe('project reviewer identity during Registry hydration', () => {
     expect(existing.querySelector('textarea')).toBeNull();
     await verify(); ready();
     expect(panel()).toBe(existing);
-    expect(panel().textContent).toContain('Lý do quyết định (off-chain)');
+    expect(panel().textContent).toContain('Lý do quyết định (không ghi lên blockchain)');
     expect(panel().querySelector('textarea')?.disabled).toBe(false); noKeyWarnings();
   });
 
@@ -200,7 +200,7 @@ describe('project reviewer identity during Registry hydration', () => {
     const existing = panel();
     expect(existing.querySelector('textarea')?.value).toBe('Evidence checked; keep this review rationale.');
     for (let iteration = 0; iteration < 2; iteration++) {
-      await click('Refresh live Registry'); onePanel();
+      await click('Cập nhật dự án'); onePanel();
       expect(panel()).toBe(existing); expect(panel().querySelector('textarea')?.disabled).toBe(true);
       expect(panel().querySelector('textarea')?.value).toBe('');
       await verify(); ready(); expect(panel()).toBe(existing);
@@ -290,8 +290,8 @@ describe('project reviewer identity during Registry hydration', () => {
 
 
 it.each([
-  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'Phase 3 / D2'],
-  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'Phase 3 / D2-M'],
+  ['0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38', 'Chương trình tài trợ nghiên cứu', 'D2'],
+  ['0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840', 'Quỹ đổi mới cộng đồng', 'D2-M'],
 ])('keeps %s display headings separate from verified raw metadata and route identity', async (id, title, fixture) => {
   const canonical = {version: 1 as const, title: 'Original fixture title', description: 'Canonical metadata description.', milestones: [{criteria: 'Canonical criterion'}]};
   vi.mocked(mocks.registry.readVerifiedMetadata).mockResolvedValue(canonical);

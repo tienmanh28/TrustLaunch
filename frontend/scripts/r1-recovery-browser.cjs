@@ -90,18 +90,18 @@ fs.mkdirSync(out, {recursive: true});
     }
     async function faucet(p) {
       if (!await p.getByRole('region', {name: 'Thông tin ví demo'}).count()) await p.locator('button.topbar-wallet').click();
-      await p.getByRole('button', {name: 'Nhận 1,000 Mock USDC (Faucet)', exact: true}).click();
+      await p.getByRole('button', {name: 'Nhận 1.000 Mock USDC (Faucet)', exact: true}).click();
     }
     c = await context(); p = await c.newPage(); observe(p); await p.goto(origin); await p.getByRole('heading', {level: 1}).waitFor();
     const beforeQuota = await p.evaluate(() => window.__r1Raw('trustlaunch_wallet'));
     await p.evaluate(() => {window.__r1.writes = []; window.__r1Quota = 'trustlaunch_wallet';});
     await faucet(p); await faucet(p);
-    assert((await p.getByRole('region', {name: 'Thông tin ví demo'}).innerText()).includes('7,000'));
+    assert((await p.getByRole('region', {name: 'Thông tin ví demo'}).innerText()).includes('7.000'));
     assert.equal(await p.evaluate(() => window.__r1.writes.filter(k => k === 'trustlaunch_wallet').length), 1);
     assert.equal(await p.evaluate(() => window.__r1Raw('trustlaunch_wallet')), beforeQuota);
     await p.keyboard.press('Escape'); await p.locator('a[href="/research"]').last().click();
     await p.getByRole('heading', {name: 'Nghiên cứu kinh doanh', exact: true}).waitFor();
-    await faucet(p); assert((await p.getByRole('region', {name: 'Thông tin ví demo'}).innerText()).includes('8,000'));
+    await faucet(p); assert((await p.getByRole('region', {name: 'Thông tin ví demo'}).innerText()).includes('8.000'));
     assert.equal(await p.evaluate(() => window.__r1.writes.filter(k => k === 'trustlaunch_wallet').length), 1);
     results.push({scenario: 'quota', attempts: 1, memoryValue: 8000, navigationPreservedMemory: true, rawPreserved: true}); await c.close();
 

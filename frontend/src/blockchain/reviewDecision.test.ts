@@ -14,7 +14,7 @@ it('old reviewer with replaced review and observers remain read only', () => {
   s.milestone.rejectionCount = 1; expect(decisionReasons(s, s.account!.account)).not.toEqual([]);
 });
 it('labels distinguish accepted, approved, rejected and overdue from processed timeout', () => {
-  const s = activeReviewFixture(); expect(reviewStatus(s)).toContain('Đang chờ'); s.timestamp = s.review.snapshot.deadline + 1n; expect(reviewStatus(s)).toBe('Quá hạn — chưa xử lý timeout');
+  const s = activeReviewFixture(); expect(reviewStatus(s)).toContain('Đang chờ'); s.timestamp = s.review.snapshot.deadline + 1n; expect(reviewStatus(s)).toBe('Quá hạn, chưa xử lý');
   s.review.state = 2; expect(reviewStatus(s)).toBe('Đã chấp nhận milestone'); s.review.state = 3; expect(reviewStatus(s)).toBe('Đã từ chối milestone');
 });
 it('browser clock ahead cannot disable a protocol-valid decision', () => {

@@ -20,7 +20,7 @@ it('only Creator gets proposal controls; valid reviewer has explicit confirmatio
   const s = proposalFixture(); await mountProposal(s, reviewConfig.registryAddress as typeof creator); expect(button('Mời reviewer')).toBeUndefined();
   await mountProposal(s); expect(button('Mời reviewer')!.disabled).toBe(true); await input('bad'); expect(button('Mời reviewer')!.disabled).toBe(true);
   await input(s.proposal.proposedReviewer); await click('Mời reviewer'); expect(document.querySelector('[role="dialog"]')).not.toBeNull(); expect(body()).toContain('Hạn chấp nhận dự kiến'); expect(body()).toContain(s.projectId); expect(body()).toContain('Milestone 1 (ID 0)'); expect(body()).toContain('Lần đánh giá 1 / 2');
-  await click('Gửi lời mời review'); expect(execute).toHaveBeenCalledWith({kind: 'proposeReview', projectId: s.projectId, milestoneId: 0n, reviewer: expect.stringMatching(/^0x/i), snapshot: expect.objectContaining({attempt: 1})});
+  await click('Gửi lời mời đánh giá'); expect(execute).toHaveBeenCalledWith({kind: 'proposeReview', projectId: s.projectId, milestoneId: 0n, reviewer: expect.stringMatching(/^0x/i), snapshot: expect.objectContaining({attempt: 1})});
 });
 it('unstaked candidate can be proposed; active conflicting slot and zero address disable', async () => {
   const s = proposalFixture(); Object.assign(s.account!, {principal: 0n, available: 0n, capacity: 0n, eligible: false}); await mountProposal(s); await input(s.proposal.proposedReviewer); expect(button('Mời reviewer')!.disabled).toBe(false); expect(body()).toContain('Không cần stake');

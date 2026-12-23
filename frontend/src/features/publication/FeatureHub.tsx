@@ -38,11 +38,11 @@ export function FeatureHub() {
         <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={href}>Mở {title}</Link>
       </article>)}</div>
     </section>)}
-    <aside aria-label="Giới hạn công bố" className="space-y-3 rounded-xl border p-4 text-sm"><h2 className="flex items-center gap-2 font-semibold"><Lock size={16} aria-hidden="true"/>RESTRICTED: những phần không mở trên website</h2>
+    <aside aria-label="Giới hạn công bố" className="space-y-3 rounded-xl border border-[color:var(--tl-border)] p-4 text-sm"><h2 className="flex items-center gap-2 font-semibold"><Lock size={16} className="shrink-0" aria-hidden="true"/>RESTRICTED: những phần không mở trên website</h2>
       <ul className="grid gap-2 sm:grid-cols-2">{restrictedCapabilities.map(x => <li key={x.title}><KindBadge kind="RESTRICTED"/> <strong>{x.title}.</strong> {x.detail}</li>)}</ul>
       <p>Theo hồ sơ nghiệm thu: Phase 3 phạm vi gốc PARTIAL (G1/G7 BLOCKED), Phase 4 PARTIAL; các LIVE scenario Phase 4 còn deferred không được chuyển thành PASS. Smart contract chưa được audit độc lập. PROD-REPUTATION-001 OPEN: cảnh báo MetaMask cho domain này chưa được xác minh xử lý; kết nối ví luôn là tùy chọn và không cần để xem bất kỳ trang nào.</p>
       <p>Khi RPC không phản hồi, trang đọc dữ liệu báo lỗi hoặc ghi rõ snapshot lịch sử; không thay số liệu on-chain bằng dữ liệu Demo.</p>
-      <Link className="tl-link tl-link--navigation" to="/docs">Đọc kiến trúc, bảo mật và giới hạn</Link>
+      <Link className="tl-action tl-action--inline tl-link tl-link--inline" to="/docs">Đọc kiến trúc, bảo mật và giới hạn</Link>
     </aside>
   </section>;
 }

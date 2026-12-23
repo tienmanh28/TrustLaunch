@@ -450,7 +450,7 @@ Toàn bộ số tiền còn lại trong hợp đồng ký quỹ escrow (4,800 Mo
       {
         id: 'tutor-ms-1',
         order: 1,
-        title: 'Cột mốc 1: Khảo sát 1,000 sinh viên & thiết kế hệ thống xếp hạng uy tín',
+        title: 'Cột mốc 1: Khảo sát 1.000 sinh viên & thiết kế hệ thống xếp hạng uy tín',
         description: 'Báo cáo nghiên cứu nhu cầu học kèm và thuật toán chấm điểm tín nhiệm phi tập trung.',
         deadline: '2026-06-30',
         releasePercentage: 40,

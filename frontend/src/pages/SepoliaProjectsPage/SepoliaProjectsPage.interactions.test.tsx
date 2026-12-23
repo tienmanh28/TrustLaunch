@@ -5,11 +5,15 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {SepoliaProjectsPage} from './SepoliaProjectsPage';
 
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('../../blockchain/deploymentBundle.json', async () => ({default: (await import('../../blockchain/deployments.test-support')).v1TestBundle()}));
+
 const mocks = vi.hoisted(() => ({total: 41n, starts: [] as bigint[], pending: undefined as Promise<void> | undefined, snapshotTotal: undefined as bigint | undefined, failure: false}));
 vi.mock('../../blockchain/config', async original => ({...await original<typeof import('../../blockchain/config')>(), readRegistryConfig: () => ({chainId:11155111})}));
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {config = {chainId:11155111};}}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: async () => {if (mocks.snapshotTotal !== undefined) return {total:mocks.snapshotTotal}; throw Error('No snapshot fixture');}}));
 vi.mock('../../blockchain/readModel', () => ({
+  LIVE_NOTICE: 'Đọc trực tiếp từ Sepolia',
   discoverProjects: async (_gateway: unknown, start: bigint) => {
     mocks.starts.push(start);
     await mocks.pending;

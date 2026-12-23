@@ -30,7 +30,7 @@ const button = (label: string) => [...document.querySelectorAll('button')].find(
 
 it('issued: shows the badge with funding goal, milestone count and the scale caveat; no Mint button', async () => {
   await render({read: vi.fn().mockResolvedValue(issued)});
-  expect(text()).toContain('✓ Project Completed — Credential Issued');
+  expect(text()).toContain('✓ Dự án đã hoàn tất · Credential đã cấp');
   expect(text()).toContain('100 mUSDC');
   expect(text()).toMatch(/Số milestone\s*2/);
   expect(text()).toContain('không chứng minh chất lượng');
@@ -63,7 +63,7 @@ it('eligible: Mint connects only on click, confirms recipient and caller, runs i
   expect(issue).toHaveBeenCalledTimes(1);
   expect(issue.mock.calls[0][0]).toMatchObject({account: CALLER});
   expect(read).toHaveBeenCalledTimes(2);
-  expect(text()).toContain('✓ Project Completed — Credential Issued');
+  expect(text()).toContain('✓ Dự án đã hoàn tất · Credential đã cấp');
 });
 
 it('eligible: a failed connect shows an error and never opens the confirmation', async () => {
@@ -82,8 +82,8 @@ it('unbound (address is not a CredentialNFT for this Registry/Coordinator): rend
 });
 
 it.each<[string, CredentialStatus, string]>([
-  ['Funding', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 0}, 'Funding · đang huy động'],
-  ['Active', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 1}, 'Active · đang thực hiện milestone'],
+  ['Funding', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 0}, 'Đang gọi vốn'],
+  ['Active', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 1}, 'Đang thực hiện'],
   ['Refundable', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 2}, 'không bao giờ đủ điều kiện'],
   ['non-Coordinator reviewer', {kind: 'ineligible', blockNumber: 1n, reason: 'reviewer-not-coordinator', projectState: 3}, 'không phải ReviewCoordinator'],
 ])('ineligible (%s): states "Không đủ điều kiện" with the reason (spec §12 step 5); no Mint, no badge', async (_label, value, reason) => {
@@ -92,7 +92,7 @@ it.each<[string, CredentialStatus, string]>([
   expect(note.textContent).toContain('Không đủ điều kiện.');
   expect(note.textContent).toContain(reason);
   expect(button('Mint credential')).toBeUndefined();
-  expect(text()).not.toContain('Credential Issued');
+  expect(text()).not.toContain('Credential đã cấp');
 });
 
 it('reads with the Registry creator so an issued snapshot for anyone else is never shown', async () => {

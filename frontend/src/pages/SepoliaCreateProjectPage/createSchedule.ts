@@ -39,6 +39,9 @@ export function draftScheduleIssue(draft: DraftSchedule, now?: bigint): {field: 
 export const SIGNING_MARGIN = 1800n;
 const ceilMinute = (value: bigint) => (value + 59n) / 60n * 60n;
 const floorMinute = (value: bigint) => value / 60n * 60n;
+/** The latest date a message offers is the same one the field offers, so following the message always works. */
+export const withSigningMargin = (issue: ScheduleIssue): ScheduleIssue =>
+  issue.kind === 'funding-too-long' || issue.kind === 'project-too-long' ? {...issue, latest: issue.latest - SIGNING_MARGIN} : issue;
 export interface DeadlineRange {earliest?: bigint; latest: bigint}
 
 /** Accepted range of every date in the form, on whole minutes because that is what the form can enter. */

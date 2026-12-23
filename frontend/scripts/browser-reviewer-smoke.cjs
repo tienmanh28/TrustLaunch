@@ -71,8 +71,8 @@ function call(to,data) {
       const criticalRpc=rpc.slice(0,canonicalRead.index+1);
       const coldRequests=criticalRpc.length;const coldGroupedCalls=criticalRpc.filter(method=>method==='eth_call').length;
       assert(coldRequests<=12 && coldGroupedCalls===1,'cold snapshot not batched within budget');
-      await page.locator('#stake-amount').fill('12.345678');assert(await page.getByRole('button',{name:'1. Approve mUSDC'}).isEnabled(),'approval missing');
-      await page.locator('#withdraw-amount').fill('201');assert(await page.getByRole('button',{name:'Request withdrawal'}).isDisabled(),'invalid withdrawal enabled');
+      await page.locator('#stake-amount').fill('12.345678');assert(await page.getByRole('button',{name:'1. Cấp quyền mUSDC'}).isEnabled(),'approval missing');
+      await page.locator('#withdraw-amount').fill('201');assert(await page.getByRole('button',{name:'Yêu cầu rút'}).isDisabled(),'invalid withdrawal enabled');
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'horizontal overflow: '+JSON.stringify(await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(node=>node.getBoundingClientRect().right>innerWidth+1).slice(-12).map(node=>({tag:node.tagName,class:node.className,text:node.textContent.slice(0,60),width:node.getBoundingClientRect().width})))));
       await page.getByText('Danh sách có thể chưa đầy đủ.',{exact:true}).waitFor();
       const discoveryCalls=rpc.filter(method=>method==='eth_getLogs').length;
