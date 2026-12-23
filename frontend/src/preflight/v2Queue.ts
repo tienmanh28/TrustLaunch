@@ -6,6 +6,7 @@
  *   ARMED   -> PENDING    only if the wallet said "rejected" and both RPCs show an untouched nonce
  *   SENT    -> CONFIRMED  identical receipt on both RPCs, reviewed content, expected state
  *   SENT    -> REVERTED   queue locked
+ *   PENDING, REVERTED -> CONFIRMED (external)  only for a call open to anyone, when both RPCs show that its result already exists
  * Leaving ARMED/SENT/REVERTED without chain evidence needs the Owner's command-line release. */
 import {encodeFunctionData, type Address, type Hex} from 'viem';
 import {contentDigest, decodeRead, eth, fees, GAS_FACTORS, hex, meets, sameTransaction, scaleGas, STEPS, VERIFY_AFTER,
@@ -17,6 +18,8 @@ export type Receipt = {status: Hex; blockHash: Hex; blockNumber: Hex; gasUsed: H
 export type Armed = {armId: string; tx: WalletTransaction; at: number; block: number; gasEstimate: string; note?: string};
 export type StepRecord = {id: string; status: StepStatus; armed?: Armed; hash?: Hex; note?: string;
   receipt?: {blockNumber: number; blockHash: Hex; gasUsed: string; effectiveGasPrice: string; contractAddress?: string | null};
+  /** Someone else made this open call. No signature and no nonce of ours was used for it. */
+  external?: {blockNumber: number; blockHash: Hex};
   attempts: {armed: Armed; hash?: Hex; outcome: 'REJECTED' | 'RELEASED' | 'REVERTED'}[]};
 export type Verification = {status: 'WAITING' | 'OK' | 'FAILED'; detail?: string};
 export type Session = {schemaVersion: 1; id: string; mode: Mode; chainId: number; createdAt: string; gitCommit: string; planDigest: Hex;
@@ -86,7 +89,7 @@ export class V2Queue {
   expectedNonce(r: Role): number {
     return STEPS.reduce((n, step, i) => {
       const record = this.session.steps[i];
-      return step.role !== r ? n : n + (record.status === 'CONFIRMED' || record.status === 'REVERTED' ? 1 : 0) + record.attempts.filter(a => a.outcome === 'REVERTED').length;
+      return step.role !== r ? n : n + (record.status === 'CONFIRMED' && !record.external || record.status === 'REVERTED' ? 1 : 0) + record.attempts.filter(a => a.outcome === 'REVERTED').length;
     }, this.session.startNonces[r]);
   }
   private context(timestamp: number): PlanContext {return {chain: this.d.chain, artifacts: this.d.artifacts, demo: this.d.demo, values: this.session.values, timestamp};}
@@ -283,7 +286,32 @@ export class V2Queue {
       if (!now) return;
       if (now.record.status === 'ARMED') await this.resolveByNonce(now.definition.role, now.record);
       else if (now.record.status === 'SENT') await this.resolveSent(now.definition, now.record);
+      else await this.acceptExternal(now.definition, now.record);
     });
+  }
+  /** An unsigned (or reverted) step whose call is open to anyone: if its result is already on chain, signing would only revert, so
+   * move on. Needs the same block, `confirmations` deep, on both RPCs, and a wallet nonce that proves our own attempt is not the cause. */
+  private async acceptExternal(step: (typeof STEPS)[number], record: StepRecord) {
+    if (!step.anyone) return;
+    const c = this.context(0);
+    if ((await this.mismatches(step.anyone.reached(c), 'latest')).length) return;
+    if (!(await this.untouched(step.role)).ok) return this.note(record, 'Trạng thái đã đạt nhưng nonce của ví ký khác dự kiến. Chạy lại server với --reconcile.');
+    const block = Math.min(...(await this.both<Hex>('eth_blockNumber')).map(num)) - this.d.chain.limits.confirmations, tag = hex(block);
+    const [a, b] = await this.both<{hash: Hex} | null>('eth_getBlockByNumber', [tag, false]);
+    if (!a || !b || a.hash !== b.hash || (await this.mismatches(step.anyone.reached(c), tag)).length)
+      return this.note(record, `Người khác đã gọi hàm này. Không ký; chờ ${this.d.chain.limits.confirmations} xác nhận.`);
+    const values = {...this.session.values};
+    if (step.anyone.value) {
+      const {key, read} = step.anyone.value(c), data = encodeFunctionData({abi: this.d.artifacts[read.contract].abi, functionName: read.fn, args: read.args ?? []});
+      const seen = (await this.both<Hex>('eth_call', [{to: read.to, data}, tag])).map(raw => decodeRead(this.d.artifacts, read, raw));
+      if (seen[0] !== seen[1]) return this.note(record, `Hai RPC trả ${read.label} khác nhau, chờ thống nhất.`);
+      values[key] = seen[0];
+    }
+    const wrong = await this.mismatches(step.after?.({...c, values}) ?? [], tag);
+    if (wrong.length) return this.halt(`Bước ${record.id} đã được người khác gọi nhưng trạng thái sai: ${wrong.join('; ')}`);
+    if (record.status === 'REVERTED') this.reset(record, 'REVERTED');
+    this.session.values = values; record.status = 'CONFIRMED'; record.external = {blockNumber: block, blockHash: a.hash}; delete record.note;
+    this.save({event: 'done-by-someone-else', step: record.id, block, blockHash: a.hash, values});
   }
   private note(record: StepRecord, text: string) {if (record.note !== text) {record.note = text; this.d.store.save(this.session);}}
   /** The wallet nonce moved on both RPCs: exactly one mined transaction used it. Find it and compare it with what was armed. */
@@ -405,7 +433,7 @@ export class V2Queue {
       steps: STEPS.map((step, i) => {
         const r = s.steps[i];
         return {n: i + 1, id: step.id, title: step.title, role: step.role, signer: this.address(step.role), optional: !!step.optional, call: `${step.contract}.${step.fn}`, status: r.status, note: r.note, hash: r.hash,
-          armId: r.armed?.armId, gasUsed: r.receipt?.gasUsed, block: r.receipt?.blockNumber};
+          external: !!r.external, armId: r.armed?.armId, gasUsed: r.receipt?.gasUsed, block: r.receipt?.blockNumber ?? r.external?.blockNumber};
       })};
   }
 }

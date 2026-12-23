@@ -17,7 +17,7 @@ export type Demo = {
   slug: string; goal: string; fundingDays: number; firstDeadlineDaysAfterFunding: number; reviewPeriodSeconds: number; retryPeriodSeconds: number;
   reviewBudget: string; stake: string; metadataHash: Hex; metadataURI: string; criteriaHash: Hex; evidenceHash: Hex; evidenceURI: string; rationaleHash: Hex;
 };
-/** Addresses and ids learned from receipts, never predicted. */
+/** Addresses and ids learned from receipts (or read from chain when someone else made an open call), never predicted. */
 export type ValueKey = 'helper' | 'registry' | 'coordinator' | 'staking' | 'nft' | 'projectId' | 'escrow' | 'proposalId' | 'reviewId' | 'tokenId';
 export type Values = Partial<Record<ValueKey, string>>;
 export type PlanContext = {chain: ChainConfig; artifacts: Artifacts; demo: Demo; values: Values; timestamp: number};
@@ -31,6 +31,9 @@ export type StepDefinition = {
   before?: (c: PlanContext) => Expectation[];
   after?: (c: PlanContext) => Expectation[];
   learn?: (c: PlanContext, receipt: {contractAddress?: string | null; logs: Log[]}) => Values;
+  /** Set only where the contract lets any account make the call. `reached` proves that someone already did; `value` is read from
+   * chain when the result carries one. The queue then moves on without a signature. */
+  anyone?: {reached: (c: PlanContext) => Expectation[]; value?: (c: PlanContext) => {key: ValueKey; read: Expectation}};
 };
 
 export const PORT = 4339;
@@ -135,7 +138,8 @@ export const STEPS: readonly StepDefinition[] = [
       return {projectId: String(event.projectId), escrow: String(event.escrow)};
     },
     after: c => [escrow(c, 'reviewer', at(c, 'coordinator')), escrow(c, 'enrollmentRegistry', at(c, 'registry')), escrow(c, 'creator', role(c, 'creator')),
-      escrow(c, 'fundingToken', usdc(c)), escrow(c, 'fundingGoal', goal(c)), escrow(c, 'projectState', 0)]},
+      escrow(c, 'fundingToken', usdc(c)), escrow(c, 'fundingGoal', goal(c)), escrow(c, 'projectState', 0),
+      read(c, 'ProjectRegistry', 'registry', 'getProject', at(c, 'escrow'), [projectIdOf(c)], 'escrow'), read(c, 'ProjectRegistry', 'registry', 'getProject', role(c, 'creator'), [projectIdOf(c)], 'creator')]},
   approve('approve-budget', 'creator', 'coordinator', 'ReviewCoordinator', c => BigInt(c.demo.reviewBudget)),
   {id: 'register-project', role: 'creator', title: 'Đăng ký dự án với ReviewCoordinator và nạp ngân sách review', contract: 'ReviewCoordinator', fn: 'registerProject',
     build: c => call(c, 'ReviewCoordinator', at(c, 'coordinator'), 'registerProject', [['projectId', projectIdOf(c)]]),
@@ -150,7 +154,8 @@ export const STEPS: readonly StepDefinition[] = [
   {id: 'activate-project', role: 'deployer', title: 'Kích hoạt dự án', contract: 'MilestoneEscrow', fn: 'activateProject',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'activateProject', []),
     before: c => [escrow(c, 'projectState', 0), escrow(c, 'totalContributed', goal(c)), read(c, 'ReviewCoordinator', 'coordinator', 'isEnrolledEscrow', true, [at(c, 'escrow')])],
-    after: c => [escrow(c, 'projectState', 1)]},
+    after: c => [escrow(c, 'projectState', 1)],
+    anyone: {reached: c => [escrow(c, 'projectState', 1)]}},
   faucet('faucet-reviewer', 'reviewer', c => BigInt(c.demo.stake)),
   approve('approve-stake', 'reviewer', 'staking', 'ReviewerStaking', c => BigInt(c.demo.stake)),
   {id: 'stake', role: 'reviewer', title: 'Reviewer đặt cọc', contract: 'ReviewerStaking', fn: 'stake',
@@ -181,13 +186,16 @@ export const STEPS: readonly StepDefinition[] = [
   {id: 'finalize-milestone', role: 'deployer', title: 'Chốt milestone 1, dự án hoàn thành', contract: 'MilestoneEscrow', fn: 'finalizeMilestone',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'finalizeMilestone', [['milestoneId', 0n]]),
     before: c => [escrow(c, 'projectState', 1), escrow(c, 'getMilestone', 3, [0n], 'state')],
-    after: c => [escrow(c, 'projectState', 3)]},
+    after: c => [escrow(c, 'projectState', 3)],
+    anyone: {reached: c => [escrow(c, 'projectState', 3)]}},
   {id: 'issue-credential', role: 'deployer', title: 'Mint CredentialNFT cho creator', contract: 'CredentialNFT', fn: 'issue',
     build: c => call(c, 'CredentialNFT', at(c, 'nft'), 'issue', [['projectId', projectIdOf(c)]]),
     before: c => [escrow(c, 'projectState', 3), read(c, 'CredentialNFT', 'nft', 'isIssued', false, [projectIdOf(c)])],
     learn: (c, receipt) => ({tokenId: String(eventFrom(c, 'CredentialNFT', at(c, 'nft'), 'CredentialIssued', receipt.logs).tokenId)}),
     after: c => [read(c, 'CredentialNFT', 'nft', 'tokenIdFor', need(c, 'tokenId'), [projectIdOf(c)]), read(c, 'CredentialNFT', 'nft', 'ownerOf', role(c, 'creator'), [BigInt(need(c, 'tokenId'))]),
-      read(c, 'CredentialNFT', 'nft', 'locked', true, [BigInt(need(c, 'tokenId'))])]},
+      read(c, 'CredentialNFT', 'nft', 'locked', true, [BigInt(need(c, 'tokenId'))])],
+    anyone: {reached: c => [read(c, 'CredentialNFT', 'nft', 'isIssued', true, [projectIdOf(c)])],
+      value: c => ({key: 'tokenId', read: read(c, 'CredentialNFT', 'nft', 'tokenIdFor', '', [projectIdOf(c)])})}},
   {id: 'withdraw-funds', role: 'creator', optional: true, title: 'Tuỳ chọn: creator rút tiền đã giải ngân', contract: 'MilestoneEscrow', fn: 'withdrawReleasedFunds',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'withdrawReleasedFunds', []),
     before: c => [escrow(c, 'creatorWithdrawable', goal(c))],
@@ -257,9 +265,9 @@ export function acceptsWallet(mode: Mode, detail: unknown): detail is {info: {rd
 }
 export const isLoopback = (url: string) => {const u = new URL(url); return u.protocol === 'http:' && u.hostname === '127.0.0.1';};
 export const GET_ROUTES = ['/', '/client.js'], POST_ROUTES = ['/api/state', '/api/check', '/api/arm', '/api/sent', '/api/rejected', '/api/unknown'];
-export function boundary(mode: Mode, port: number, r: {method?: string; host?: string; origin?: string; path?: string; contentType?: string; site?: string}) {
+export function boundary(mode: Mode, port: number, r: {method?: string; host?: string; origin?: string; path?: string; contentType?: string; site?: string}, routes = {get: GET_ROUTES, post: POST_ROUTES}) {
   const host = `127.0.0.1:${port}`, origin = `http://${host}`;
-  const get = mode === 'FORK' ? [...GET_ROUTES, '/fork-wallet.js'] : GET_ROUTES, post = mode === 'FORK' ? [...POST_ROUTES, '/api/fork-wallet'] : POST_ROUTES;
+  const get = mode === 'FORK' ? [...routes.get, '/fork-wallet.js'] : routes.get, post = mode === 'FORK' ? [...routes.post, '/api/fork-wallet'] : routes.post;
   if (r.host !== host || r.origin !== undefined && r.origin !== origin || r.site === 'cross-site') throw Error('Chỉ nhận yêu cầu từ trang trên 127.0.0.1');
   if (r.method === 'GET' ? !get.includes(r.path ?? '') : r.method !== 'POST' || !post.includes(r.path ?? '') || r.origin !== origin || !/^application\/json(?:;.*)?$/.test(r.contentType ?? ''))
     throw Error('Đường dẫn hoặc phương thức không được phép');

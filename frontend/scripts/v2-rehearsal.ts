@@ -1,19 +1,19 @@
 /** Full rehearsal of the v2 signing queue on a private Sepolia fork, through the real page, with a fake wallet and injected faults.
- *   LD_LIBRARY_PATH=<browser libs> bun run v2:rehearsal -- --chain <id> --out <dir> [--part main|second]
- * The two parts use separate forks and may run at the same time; without --part both run, one after the other.
+ *   LD_LIBRARY_PATH=<browser libs> bun run v2:rehearsal -- --chain <id> --out <dir> [--part main|second|strangers]
+ * The parts use separate forks and may run at the same time; without --part all run, one after the other.
  * Nothing leaves the machine except the read-only requests of the Anvil fork. */
 import {spawn, type ChildProcess} from 'node:child_process';
 import {createServer} from 'node:http';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {chromium, type Page} from 'playwright';
-import {encodeFunctionData, encodeAbiParameters, getAddress, keccak256, type Hex} from 'viem';
-import {STEPS, type Role} from '../src/preflight/v2Deploy';
+import {encodeFunctionData, encodeAbiParameters, getAddress, getContractAddress, keccak256, decodeFunctionResult, type Hex} from 'viem';
+import {STEPS, type ContractName, type PlanContext, type Role} from '../src/preflight/v2Deploy';
 import type {Session, StepStatus} from '../src/preflight/v2Queue';
-import {freePort, httpRpc, json, loadArtifacts, loadChain, parseArgs, readJson, startAnvil} from './v2-common';
+import {freePort, httpRpc, json, loadArtifacts, loadChain, loadDemo, parseArgs, readJson, startAnvil} from './v2-common';
 
 const args = parseArgs(process.argv.slice(2), ['smoke'], ['chain', 'out', 'part']), {chainId, chain} = loadChain(args.chain), artifacts = loadArtifacts();
-if (args.part !== undefined && args.part !== 'main' && args.part !== 'second') throw Error('--part phải là main hoặc second');
+if (args.part !== undefined && !['main', 'second', 'strangers'].includes(String(args.part))) throw Error('--part phải là main, second hoặc strangers');
 if (typeof args.out !== 'string') throw Error('--out <thư mục> là bắt buộc');
 const out = resolve(args.out); mkdirSync(out, {recursive: true});
 const sleep = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -166,6 +166,49 @@ async function secondSession(dir: string) {
   await sleep(2500); record('Ví gửi nội dung khác bản đã duyệt', 'ví đổi calldata', 'dừng hẳn phiên', desk.session().halted!.slice(0, 160), await desk.locked() && existsSync(resolve(dir, 'session.json')));
   await desk.kill(); await page.close();
 }
+/** A third session: other accounts use the new contracts before and between our own signatures. */
+async function strangerSession(dir: string) {
+  const stranger = getAddress('0x00000000000000000000000000000000057a49e5'), page = await browser.newPage(), desk = new Desk(dir, page), id = (x: string) => STEPS.findIndex(s => s.id === x);
+  await rpc.call('anvil_impersonateAccount', [stranger]); await rpc.call('anvil_setBalance', [stranger, '0x56bc75e2d63100000']);
+  const send = async (to: string, data: Hex, tip: Hex = '0x3b9aca00') => rpc.call<Hex>('eth_sendTransaction', [{from: stranger, to, data, gas: '0x1c9c380', maxFeePerGas: '0x174876e800', maxPriorityFeePerGas: tip}]);
+  const succeeded = (hash: Hex) => deadline('giao dịch của người lạ', async () => {const r = await rpc.call<{status: Hex} | null>('eth_getTransactionReceipt', [hash]); return r && (r.status === '0x1' || Promise.reject(Error('revert')));});
+  const plan = (slug?: string): PlanContext => {const {demo} = loadDemo(); return {chain, artifacts, demo: slug ? {...demo, slug} : demo, values: desk.session().values, timestamp: Math.floor(Date.now() / 1000)};};
+  const read = async (contract: ContractName, to: string, functionName: string, a: unknown[] = []) => decodeFunctionResult({abi: artifacts[contract].abi, functionName, data: await rpc.call<Hex>('eth_call', [{to, data: encodeFunctionData({abi: artifacts[contract].abi, functionName, args: a})}, 'latest'])});
+  const count = () => Promise.all((['deployer', 'creator', 'reviewer'] as Role[]).map(nonce)), start = await count();
+  const external = async (step: string) => deadline(`${step} do người khác`, async () => {const s = desk.session().steps[id(step)]; return s.status === 'CONFIRMED' && s.external && !s.receipt ? s : false;});
+
+  await desk.start(); await desk.open(); await desk.sign('deploy-core');
+  const foreign = STEPS[id('create-project')].build(plan('du-an-cua-nguoi-la')); await succeeded(await send(foreign.to!, foreign.data));
+  await desk.sign('deploy-nft');
+  const failed = await deadline('kiểm sau deploy báo dự án lạ', async () => {const v = desk.session().verification; return v.status === 'FAILED' && v.detail!;}), closed = await desk.blocked(/Chờ kiểm contract/);
+  await desk.kill(); await desk.start(['--allow-projects']); await desk.open(); await desk.sign('create-project');
+  const v = desk.session().values, predicted = getContractAddress({from: getAddress(v.registry!), nonce: 1n}), actual = getAddress(v.escrow!), recorded = await read('ProjectRegistry', v.registry!, 'getProject', [v.projectId]) as {escrow: string; creator: string};
+  const [first] = [await read('ProjectRegistry', v.registry!, 'getProject', [await read('ProjectRegistry', v.registry!, 'projectIdAt', [0n])])] as [{escrow: string; creator: string}];
+  record('Dự án lạ sau deploy, chạy --allow-projects', 'người lạ tạo dự án ngay sau bước 1', 'khoá khi chưa có cờ; có cờ thì địa chỉ Escrow lấy từ chain, không phải địa chỉ dự đoán',
+    `${failed} → ${closed ? 'khoá' : ''}; dự đoán ${predicted} là Escrow của người lạ; đã ghi ${actual}`,
+    /projectCount/.test(failed) && getAddress(first.escrow) === predicted && getAddress(first.creator) === stranger && actual !== predicted && getAddress(recorded.escrow) === actual && getAddress(recorded.creator) === getAddress(chain.roles.creator.address));
+
+  for (const s of STEPS.slice(id('approve-budget'), id('activate-project'))) await desk.sign(s.id);
+  await desk.ready('activate-project'); let before = await count();
+  await succeeded(await send(actual, STEPS[id('activate-project')].build(plan()).data)); await external('activate-project'); await desk.ready('faucet-reviewer');
+  record('Người lạ gọi trước bước 9', 'người lạ kích hoạt dự án khi trang đang chờ ký', 'sang bước 10, không ký, không tính nonce', `bước 9 xong ở block ${desk.session().steps[8].external!.blockNumber}; nonce deployer ${before[0]} → ${await nonce('deployer')}`, await nonce('deployer') === before[0]);
+
+  for (const s of STEPS.slice(id('faucet-reviewer'), id('finalize-milestone'))) await desk.sign(s.id);
+  await desk.ready('finalize-milestone'); before = await count(); await pauseMining(); await desk.click(); await desk.reach('finalize-milestone', 'SENT');
+  const fast = await send(actual, STEPS[id('finalize-milestone')].build(plan()).data, '0x174876e800'); await resumeMining(); await succeeded(fast); const done = await external('finalize-milestone');
+  record('Người lạ chen trước bước 17 đã ký', 'cùng block, người lạ trả phí cao hơn nên giao dịch của ta revert', 'sang bước 18, nonce đã dùng được tính đúng một lần', `lần gửi của ta: ${done.attempts.map(a => a.outcome).join()}; nonce deployer ${before[0]} → ${await nonce('deployer')}`,
+    done.attempts.length === 1 && done.attempts[0].outcome === 'REVERTED' && await nonce('deployer') === before[0] + 1);
+
+  await desk.ready('issue-credential'); before = await count(); await desk.kill(); // the stranger acts while the server is down
+  await succeeded(await send(v.nft!, STEPS[id('issue-credential')].build(plan()).data)); await desk.start(['--allow-projects']); await desk.open(); await external('issue-credential');
+  const token = desk.session().values.tokenId!, owner = getAddress(await read('CredentialNFT', v.nft!, 'ownerOf', [BigInt(token)]) as string);
+  record('Người lạ gọi trước bước 18, server đang tắt', 'người lạ mint credential', 'sang bước 19, tokenId đọc từ chain, NFT vẫn thuộc creator', `tokenId ${token.slice(0, 12)}…, ownerOf ${owner}`,
+    String(await read('CredentialNFT', v.nft!, 'tokenIdFor', [v.projectId])) === token && owner === getAddress(chain.roles.creator.address) && await nonce('deployer') === before[0]);
+  await desk.sign('withdraw-funds'); await desk.sign('claim-rewards');
+  const used = (await count()).map((n, i) => n - start[i]), wanted = (['deployer', 'creator', 'reviewer'] as Role[]).map(r => desk.session().steps.filter((s, i) => STEPS[i].role === r && !s.external).length + desk.session().steps.filter((_, i) => STEPS[i].role === r).flatMap(s => s.attempts).filter(a => a.outcome === 'REVERTED').length);
+  record('Trọn hàng đợi khi có người lạ', '', 'mọi bước xong, số giao dịch của ba ví đúng', `deployer, creator, reviewer: ${used.join(', ')} giao dịch, cần ${wanted.join(', ')}`, used.join() === wanted.join() && desk.session().steps.every(s => s.status === 'CONFIRMED'));
+  await page.screenshot({path: resolve(out, 'page-strangers.png'), fullPage: true}); await desk.kill(); await page.close();
+}
 async function mainSession() {
   const start = {deployer: await nonce('deployer'), creator: await nonce('creator'), reviewer: await nonce('reviewer')};
   const page = await browser.newPage(), consoleErrors: string[] = []; page.on('pageerror', e => consoleErrors.push(e.message));
@@ -197,8 +240,9 @@ async function mainSession() {
 }
 let failed: unknown;
 try {
-  if (args.part !== 'second') await mainSession();
-  if (args.part !== 'main' && !args.smoke) await secondSession(resolve(out, 'state-2'));
+  if (!args.part || args.part === 'main') await mainSession();
+  if (!args.smoke && (!args.part || args.part === 'second')) await secondSession(resolve(out, 'state-2'));
+  if (!args.smoke && (!args.part || args.part === 'strangers')) await strangerSession(resolve(out, 'state-3'));
 } catch (cause) {failed = cause; console.error(cause instanceof Error ? cause.stack : cause);}
 writeFileSync(resolve(out, 'scenarios.json'), json(rows));
 await browser.close(); A.close(); B.close();

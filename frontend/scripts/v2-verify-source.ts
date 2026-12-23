@@ -115,7 +115,7 @@ async function main() {
     }
     writeAtomic(resolve(out, 'report.json'), `${json({chainId, target: args.target, compiler: COMPILER, submitted: !!args.submit, contracts: report})}\n`);
     console.log(json({files: out, submitted: !!args.submit, contracts: report.map(({constructorArguments: _, ...r}) => r)}));
-    if (report.some(r => r.runtimeMatch === false || r.creationMatch === false)) process.exitCode = 1;
+    if (report.some(r => r.runtimeMatch === false || r.creationMatch === false || args.submit && !/exact_match/.test(String(r.sourcify)))) process.exitCode = 1;
   } finally {if (temporary) rmSync(temporary, {recursive: true, force: true});}
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(cause => {console.error(`DỪNG: ${cause instanceof Error ? cause.message : cause}`); process.exit(1);});

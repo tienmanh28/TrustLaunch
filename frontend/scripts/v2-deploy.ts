@@ -136,7 +136,7 @@ ${p.mode === 'FORK' ? '<script src="/fork-wallet.js"></script>' : ''}<script src
         try {
           await q.tick(); serverNote = '';
           if (!demoWritten && q.session.steps[STEPS.findIndex(x => x.id === 'issue-credential')].status === 'CONFIRMED') {
-            writeAtomic(resolve(out, `${p.chainId}/v2-demo.json`), `${json({schemaVersion: 1, chainId: p.chainId, mode: p.mode, values: q.session.values, demo, steps: q.session.steps.filter(x => x.receipt).map(x => ({id: x.id, hash: x.hash, ...x.receipt}))})}\n`); demoWritten = true;
+            writeAtomic(resolve(out, `${p.chainId}/v2-demo.json`), `${json({schemaVersion: 1, chainId: p.chainId, mode: p.mode, values: q.session.values, demo, steps: q.session.steps.filter(x => x.receipt || x.external).map(x => x.external ? {id: x.id, external: true, ...x.external} : {id: x.id, hash: x.hash, ...x.receipt})})}\n`); demoWritten = true;
           }
         } catch (cause) {serverNote = `Chưa đối chiếu được với chain: ${cause instanceof Error ? cause.message : cause}`;}
         await new Promise(done => setTimeout(done, p.mode === 'LIVE' ? 4000 : 700));

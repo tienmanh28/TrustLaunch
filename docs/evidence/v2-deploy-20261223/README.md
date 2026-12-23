@@ -77,9 +77,34 @@ LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 111
 LD_LIBRARY_PATH=<thư viện trình duyệt> bun run v2:rehearsal -- --chain 11155111 --part second --out <thư mục khác>
 ```
 
-## 4. Verify source (chưa gửi)
+### Người lạ gọi trước (bổ sung ở V2-B3, 2026-12-23)
 
-- v1: 7 contract, biên dịch lại từ tag `v1-sepolia-final`, khớp runtime (gồm metadata) và mã tạo contract trên Sepolia.
+`activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Trước đây, nếu người lạ gọi trước thì hàng đợi khoá. Giờ hàng đợi nhận kết quả đó khi cả hai RPC cùng thấy trạng thái đã đạt, đủ số xác nhận, và mọi phép kiểm sau bước đều đúng. Bước đó được ghi là "người khác đã gọi", ví của ta không ký gì. Dữ liệu: [`rehearsal-strangers.json`](./rehearsal-strangers.json).
+
+| # | Tình huống | Kỳ vọng | Kết quả |
+|---:|---|---|---|
+| 19 | Người lạ tạo dự án ngay sau bước 1 | khoá; chạy lại với `--allow-projects` thì địa chỉ Escrow đọc từ chain, không dùng địa chỉ dự đoán (địa chỉ đó đã thuộc về người lạ) | Đạt |
+| 20 | Người lạ kích hoạt dự án trước bước 9 | sang bước 10, nonce không đổi | Đạt |
+| 21 | Người lạ chốt milestone trước, cùng block với giao dịch bước 17 đã ký | giao dịch của ta revert, nonce tính đúng một lần, sang bước 18 | Đạt |
+| 22 | Người lạ mint credential khi server đang tắt (bước 18) | sang bước 19, `tokenId` đọc từ chain, NFT vẫn thuộc creator | Đạt |
+| 23 | Trọn hàng đợi với cả bốn việc trên | ba ví đúng 6, 6, 6 giao dịch | Đạt |
+
+Giới hạn còn lại: `contribute` (bước 8) cũng mở cho mọi người. Nếu người lạ góp vào dự án demo trước, điều kiện "chưa ai góp" của bước 8 sai và hàng đợi dừng; không mất tiền, nhưng phải tạo dự án demo khác.
+
+## 4. Verify source
+
+- v1: 7 contract, biên dịch lại từ tag `v1-sepolia-final`, khớp runtime (gồm metadata) và mã tạo contract trên Sepolia. Đã gửi lên Sourcify ngày 2026-12-23, Owner cho phép. Cả 7 đều `exact_match` (mã tạo và runtime). Chưa gửi Etherscan.
+
+| Contract | Địa chỉ, link Sourcify | Kết quả |
+|---|---|---|
+| MockUSDC | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://repo.sourcify.dev/11155111/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609) | `exact_match` |
+| ProjectRegistry | [`0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`](https://repo.sourcify.dev/11155111/0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547) | `exact_match` |
+| ReviewCoordinator | [`0x7526bDd1F33f98fb30FA60eaeA404A2023713555`](https://repo.sourcify.dev/11155111/0x7526bDd1F33f98fb30FA60eaeA404A2023713555) | `exact_match` |
+| ReviewerStaking | [`0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318`](https://repo.sourcify.dev/11155111/0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318) | `exact_match` |
+| CredentialNFT | [`0xF4AC81A27e1112130D11d332b80D065742deC9a5`](https://repo.sourcify.dev/11155111/0xF4AC81A27e1112130D11d332b80D065742deC9a5) | `exact_match` |
+| ProjectToken | [`0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E`](https://repo.sourcify.dev/11155111/0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E) | `exact_match` |
+| TimelockedProtocolGovernor | [`0x43610ABE7d42957A1739FCEa7b02209fF6Aced85`](https://repo.sourcify.dev/11155111/0x43610ABE7d42957A1739FCEa7b02209fF6Aced85) | `exact_match` |
+
 - v2: 5 contract, khớp runtime và mã tạo contract trên fork. Phải chạy lại với địa chỉ thật sau khi deploy.
 
 ## 5. Kiểm tra

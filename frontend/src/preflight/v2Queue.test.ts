@@ -44,7 +44,7 @@ class Chain {
       case 'eth_getTransactionReceipt': return this.receipts[params[0]] ?? null;
       case 'eth_call': {
         if (params[0].from) {if (params[0].gas && BigInt(params[0].gas) < this.minimumGas) throw Error('out of gas'); return '0x';}
-        for (const name of ['MockUSDC', 'V2CoreDeployment', 'ReviewCoordinator', 'ReviewerStaking', 'CredentialNFT', 'ProjectRegistry'] as ContractName[]) {
+        for (const name of ['MockUSDC', 'V2CoreDeployment', 'ReviewCoordinator', 'ReviewerStaking', 'CredentialNFT', 'ProjectRegistry', 'MilestoneEscrow'] as ContractName[]) {
           const f = artifacts[name].abi.find(x => x.type === 'function' && toFunctionSelector(x as AbiFunction) === params[0].data.slice(0, 10)) as AbiFunction | undefined;
           if (f) {const {functionName} = decodeFunctionData({abi: [f], data: params[0].data}); return encodeFunctionResult({abi: [f], functionName, result: this.reads[functionName] as never});}
         }
@@ -177,5 +177,59 @@ describe('results', () => {
     await q.tick(); expect(verified).toBe(1); expect(failing(await q.check(who))).toBe('');
     net.nonces[deployer.toLowerCase()]--; expect(failing(await q.check(who))).toMatch(/Nonce của deployer/);
     expect(q.view().steps).toHaveLength(STEPS.length);
+  });
+});
+
+describe('a stranger makes an open call first', () => {
+  const ESCROW = address(6), PROJECT = word(0x77), at = (id: string) => STEPS.findIndex(x => x.id === id);
+  /** A live session whose steps before `id` are signed and confirmed. */
+  const upTo = async (id: string) => {
+    const q = await make();
+    STEPS.slice(0, at(id)).forEach((step, i) => {q.session.steps[i].status = 'CONFIRMED'; net.nonces[chain.roles[step.role].address.toLowerCase()]++;});
+    q.session.verification = {status: 'OK'}; q.session.values = {helper: HELPER, registry: REGISTRY, coordinator: COORDINATOR, staking: STAKING, nft: NFT, projectId: PROJECT, escrow: ESCROW};
+    Object.assign(net.reads, {projectState: 0, totalContributed: BigInt(demo.goal), isEnrolledEscrow: true, isIssued: false, tokenIdFor: 99n, ownerOf: creator, locked: true,
+      getMilestone: {allocation: 0n, submissionDeadline: 0n, reviewDeadline: 0n, retryDeadline: 0n, rejectionCount: 0, criteriaHash: word(0), evidenceHash: word(0), evidenceURI: '', state: 3}});
+    return q;
+  };
+  const nonce = (q: V2Queue) => q.expectedNonce('deployer');
+  it('offers the three open calls only, and signs normally while nobody called them', async () => {
+    expect(STEPS.filter(x => x.anyone).map(x => x.id)).toEqual(['activate-project', 'finalize-milestone', 'issue-credential']);
+    const q = await upTo('activate-project'); await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect((await arm(q)).tx.nonce).toBe(hex(nonce(q)));
+  });
+  it('step 9: moves on without a signature and without counting a nonce, also after a restart', async () => {
+    const q = await upTo('activate-project'), before = nonce(q); net.reads.projectState = 1;
+    expect(failing(await q.check(wallet))).toMatch(/projectState = 1/); await q.tick();
+    expect(q.session.steps[8]).toMatchObject({status: 'CONFIRMED', external: {blockNumber: net.head - chain.limits.confirmations}}); expect(q.session.steps[8].hash).toBeUndefined();
+    expect(nonce(q)).toBe(before); expect(q.currentIndex()).toBe(9); expect(q.view().steps[8]).toMatchObject({external: true}); expect(nonce(await make())).toBe(before);
+    expect(journal.at(-1)).toMatchObject({event: 'done-by-someone-else', step: 'activate-project'});
+  });
+  it('step 17: moves on', async () => {const q = await upTo('finalize-milestone'); net.reads.projectState = 3; await q.tick(); expect(q.currentIndex()).toBe(at('issue-credential'));});
+  it('step 18: reads the token id from chain', async () => {
+    const q = await upTo('issue-credential'); net.reads.projectState = 3; await q.tick(); expect(status(q, 17)).toBe('PENDING');
+    net.reads.isIssued = true; await q.tick(); expect(status(q, 17)).toBe('CONFIRMED'); expect(q.session.values.tokenId).toBe('99');
+  });
+  it('step 18: stops when the token belongs to someone else', async () => {
+    const q = await upTo('issue-credential'); Object.assign(net.reads, {projectState: 3, isIssued: true, ownerOf: deployer}); await q.tick();
+    expect(q.session.halted).toMatch(/ownerOf/); expect(status(q, 17)).toBe('PENDING');
+  });
+  it('waits while only one RPC sees the result, or the common block differs', async () => {
+    const q = await upTo('activate-project'), stale = net.answer('eth_call', [{data: toFunctionSelector('projectState()')}]); net.reads.projectState = 1;
+    net.overrides.B = (m, params) => m === 'eth_call' && params[0].data === toFunctionSelector('projectState()') ? stale : undefined; await q.tick(); expect(status(q, 8)).toBe('PENDING');
+    net.overrides.B = m => m === 'eth_getBlockByNumber' ? {hash: word(9)} : undefined; await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect(q.session.steps[8].note).toMatch(/Người khác/);
+    net.overrides = {}; await q.tick(); expect(status(q, 8)).toBe('CONFIRMED');
+  });
+  it('waits for confirmations', async () => {
+    const q = await upTo('activate-project'), old = net.answer('eth_call', [{data: toFunctionSelector('projectState()')}]); net.reads.projectState = 1;
+    net.overrides.A = net.overrides.B = (m, params) => m === 'eth_call' && params[1] !== 'latest' && params[0].data === toFunctionSelector('projectState()') ? old : undefined;
+    await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect(q.session.steps[8].note).toMatch(/xác nhận/);
+  });
+  it('our own call lost the race and reverted: the used nonce is counted once, no release needed', async () => {
+    const q = await upTo('activate-project'), before = nonce(q), a = await arm(q), hash = net.send(a.tx, 9); await q.sent('activate-project', a.armId, hash);
+    net.reads.projectState = 1; net.mine(hash, '0x0', null); await q.tick(); expect(status(q, 8)).toBe('REVERTED');
+    await q.tick(); expect(status(q, 8)).toBe('CONFIRMED'); expect(q.session.steps[8].attempts.map(x => x.outcome)).toEqual(['REVERTED']); expect(nonce(q)).toBe(before + 1);
+  });
+  it('never skips a step the wallet may still send, and leaves an unexplained nonce to --reconcile', async () => {
+    const q = await upTo('activate-project'), a = await arm(q); net.reads.projectState = 1; await q.tick(); expect(status(q, 8)).toBe('ARMED');
+    await q.rejected('activate-project', a.armId, 4001); net.nonces[deployer.toLowerCase()]++; await q.tick(); expect(status(q, 8)).toBe('PENDING'); expect(q.session.steps[8].note).toMatch(/--reconcile/);
   });
 });

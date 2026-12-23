@@ -59,7 +59,7 @@ function render() {
   const table = $('steps'); table.replaceChildren();
   for (const s of v.steps) {
     const row = document.createElement('tr'); row.dataset.status = s.status; if (s.n - 1 === v.current) row.className = 'now';
-    cell(row, String(s.n)); cell(row, s.title); cell(row, s.role); cell(row, s.call); cell(row, {PENDING: 'chưa ký', ARMED: 'đã đưa cho ví', SENT: 'đã gửi', CONFIRMED: 'xong', REVERTED: 'REVERT'}[s.status]);
+    cell(row, String(s.n)); cell(row, s.title); cell(row, s.role); cell(row, s.call); cell(row, s.external ? 'xong (người khác đã gọi)' : {PENDING: 'chưa ký', ARMED: 'đã đưa cho ví', SENT: 'đã gửi', CONFIRMED: 'xong', REVERTED: 'REVERT'}[s.status]);
     const td = cell(row, ''); if (s.hash) {const a = document.createElement('a'); a.href = `${v.explorer}/tx/${s.hash}`; a.textContent = `${s.hash.slice(0, 10)}…`; a.target = '_blank'; a.rel = 'noreferrer'; if (v.mode === 'LIVE') td.append(a); else td.textContent = `${s.hash.slice(0, 10)}…`;}
     table.append(row);
   }

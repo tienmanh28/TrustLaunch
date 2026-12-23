@@ -348,7 +348,8 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 
 ### 3.3 Verify trên Etherscan và Sourcify
 
-- Hiện trạng (đọc API Sourcify v2 ngày 2026-12-18): 7 contract v1 đều chưa verify. Danh sách: MockUSDC, Registry, Coordinator, Staking, CredentialNFT, ProjectToken, TimelockedGovernor.
+- Cập nhật 2026-12-23: cả 7 contract v1 đã `exact_match` trên Sourcify; link ở [bằng chứng V2-B2](./evidence/v2-deploy-20261223/README.md).
+- Hiện trạng lúc viết spec (đọc API Sourcify v2 ngày 2026-12-18): 7 contract v1 đều chưa verify. Danh sách: MockUSDC, Registry, Coordinator, Staking, CredentialNFT, ProjectToken, TimelockedGovernor.
 - Không kiểm được Etherscan vì API trả 429 (vượt giới hạn mỗi giờ). V2-C cần kiểm lại.
 - **Sourcify:** không cần key: `forge verify-contract --verifier sourcify`. Ưu tiên chạy trước.
 - **Etherscan:** cần API key miễn phí do Owner tự tạo.
@@ -599,7 +600,8 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
 - Mất hash thì server tìm giao dịch theo nonce trên chain rồi so nội dung với bản đã duyệt. Khác nội dung thì dừng hẳn phiên.
 - Ví từ chối (mã 4001) chỉ mở lại bước khi nonce chưa đổi trên cả hai RPC.
 - Hai lối thoát chỉ có ở dòng lệnh, do Owner chạy: `--release <n> --i-checked-wallet-activity` (đã tự xem mục Activity của ví và chắc rằng giao dịch không có ở đó; phải qua 15 phút và nonce chưa đổi), và `--reconcile` (ví đã gửi giao dịch ngoài hàng đợi).
-- Giới hạn: `activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Nếu người lạ gọi trước thì bước đó khoá vì trạng thái không còn như mong đợi; không mất tiền, nhưng phiên không tự đi tiếp.
+- `activateProject`, `finalizeMilestone` và `issue` ai cũng gọi được. Nếu người lạ gọi trước, hàng đợi nhận kết quả đó và sang bước kế khi cả hai RPC thấy cùng trạng thái, đủ số xác nhận và mọi phép kiểm sau bước đều đúng (V2-B3).
+- Giới hạn: `contribute` (bước 8) cũng mở cho mọi người. Nếu người lạ góp vào dự án demo trước, hàng đợi dừng ở bước 8; không mất tiền.
 
 ### 5.6 Script deploy và manifest theo chain id (đổi testnet bằng một lệnh)
 
@@ -611,6 +613,7 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <chainId> # mạng thật, chỉ MetaMask, cần Owner cho phép
   bun run v2:verify-deployment -- --chain <chainId>       # kiểm lại contract đã deploy theo manifest
   bun run v2:verify-source -- --chain <chainId> --target v1|v2   # tạo hồ sơ verify; chỉ gửi khi có --submit
+  bun run v2:wallet-test -- --chain <chainId> --live      # thử ví trước khi deploy: 0 ETH tới chính ví đó, gas limit của bước 1
   ```
 - Fork và mạng thật chạy **cùng** kế hoạch và cùng trang. Hai chế độ nhận hai loại ví loại trừ nhau: fork không nhận MetaMask, mạng thật chỉ nhận MetaMask.
 - Chế độ thật từ chối chạy nếu source, bytecode ghim, `chains.json`, nội dung demo hoặc script ký khác bản đã commit, hoặc nonce ví khác số đã duyệt.

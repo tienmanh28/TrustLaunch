@@ -1,0 +1,37 @@
+[
+  {
+    "scenario": "Dự án lạ sau deploy, chạy --allow-projects",
+    "injected": "người lạ tạo dự án ngay sau bước 1",
+    "expected": "khoá khi chưa có cờ; có cờ thì địa chỉ Escrow lấy từ chain, không phải địa chỉ dự đoán",
+    "observed": "projectCount() = 1 và 1 → khoá; dự đoán 0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6 là Escrow của người lạ; đã ghi 0x470b0F62cebd2b1Ca0A81Bd1f2454Ef48CeF2b96",
+    "ok": true
+  },
+  {
+    "scenario": "Người lạ gọi trước bước 9",
+    "injected": "người lạ kích hoạt dự án khi trang đang chờ ký",
+    "expected": "sang bước 10, không ký, không tính nonce",
+    "observed": "bước 9 xong ở block 12394177; nonce deployer 21 → 21",
+    "ok": true
+  },
+  {
+    "scenario": "Người lạ chen trước bước 17 đã ký",
+    "injected": "cùng block, người lạ trả phí cao hơn nên giao dịch của ta revert",
+    "expected": "sang bước 18, nonce đã dùng được tính đúng một lần",
+    "observed": "lần gửi của ta: REVERTED; nonce deployer 21 → 22",
+    "ok": true
+  },
+  {
+    "scenario": "Người lạ gọi trước bước 18, server đang tắt",
+    "injected": "người lạ mint credential",
+    "expected": "sang bước 19, tokenId đọc từ chain, NFT vẫn thuộc creator",
+    "observed": "tokenId 384543476764…, ownerOf 0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce",
+    "ok": true
+  },
+  {
+    "scenario": "Trọn hàng đợi khi có người lạ",
+    "injected": "",
+    "expected": "mọi bước xong, số giao dịch của ba ví đúng",
+    "observed": "deployer, creator, reviewer: 6, 6, 6 giao dịch, cần 6, 6, 6",
+    "ok": true
+  }
+]
