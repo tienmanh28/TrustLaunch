@@ -7,14 +7,15 @@
  *   ... --recheck                                          after CẦN KIỂM: compare every signed transaction and the state with the finalized chain
  *   ... --rpc tenderly,thirdweb                            use these approved providers (chains.json), in this order; the session continues
  * This process never holds a key and never sends a transaction to a real network. */
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {createServer} from 'node:http';
+import {createServer, type IncomingMessage, type ServerResponse} from 'node:http';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildSync} from 'esbuild';
 import {boundary, ESTIMATED_GAS, eth, fees, GAS_FACTORS, hex, isLoopback, PORT, resolveMode, scaleGas, STEPS, type Mode, type Role} from '../src/preflight/v2Deploy';
 import {V2Queue, type PublicFile, type QueueDeps, type Rpc, type Session, type Verification} from '../src/preflight/v2Queue';
+import {RpcDown} from '../src/preflight/v2Rpc';
 import {chooseRpcs, DEPLOYMENTS, fileStore, git, httpRpc, json, loadArtifacts, loadChain, loadDemo, parseArgs, planDigest, requirePins, startAnvil, STATE_ROOT, writeAtomic} from './v2-common';
 import {buildManifest, writeManifest} from './v2-manifest';
 import {publishedCheck} from './v2-published';
@@ -67,7 +68,7 @@ async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, '
 
 const STYLE = `body{font:15px/1.5 system-ui;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:#18181b;background:#fff}h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;margin:.5rem 0}
 td,th{border:1px solid #d4d4d8;padding:.3rem .5rem;text-align:left;vertical-align:top;overflow-wrap:break-word}#details td,#steps td:nth-child(4){overflow-wrap:anywhere}#steps td:not(:nth-child(2)):not(:nth-child(4)){white-space:nowrap}#details th{width:11rem;white-space:pre-wrap;font-weight:600}
-tr.now{background:#fef9c3}tr[data-status=CONFIRMED]{color:#166534}tr[data-status=REVERTED],#error,#halted,li[data-ok=false]{color:#b91c1c;font-weight:600}
+tr.now{background:#fef9c3}tr[data-status=CONFIRMED]{color:#166534}tr[data-status=REVERTED],#error,#halted,#review,#stale,li[data-ok=false]{color:#b91c1c;font-weight:600}
 button{font:inherit;padding:.6rem 1rem;margin:.3rem .3rem .3rem 0}#sign:not(:disabled){background:#166534;color:#fff;border-color:#166534}#checks{list-style:none;padding:0;overflow-wrap:anywhere}.mode{padding:.5rem;border:2px solid #18181b;font-weight:700}`;
 
 export async function startV2Deploy(argv: string[], env: Record<string, string | undefined> = process.env) {
@@ -80,8 +81,19 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
     ...(p.mode === 'LIVE' || p.args.check ? {published: publishedCheck(files)} : p.gateways ? {published: publishedCheck(files, p.gateways)} : {})};
   if (p.args.check) {await readOnlyCheck(p, {...base, chain, verify: async () => ({status: 'WAITING'})}); return;}
 
-  // Bind first: the port is the lock that keeps a second server away from the same session file.
-  const server = createServer(), origin = `http://127.0.0.1:${p.port}`;
+  // Bind first: the port is the lock that keeps a second server away from the same session file. Until the session is read and compared with
+  // the chain, every request gets an immediate "starting" answer: a page left open must never wait on a port that nobody serves.
+  const origin = `http://127.0.0.1:${p.port}`, boot = randomUUID();
+  let serve: ((req: IncomingMessage, res: ServerResponse) => Promise<void>) | undefined;
+  const server = createServer((req, res) => {
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('Content-Security-Policy', "default-src 'none'");
+    const send = (code: number, v: unknown) => {res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(json(v));};
+    try {
+      boundary(p.mode, p.port, {method: req.method, host: req.headers.host, origin: req.headers.origin, path: req.url, contentType: req.headers['content-type'], site: req.headers['sec-fetch-site'] as string | undefined});
+      if (!serve) return send(503, {error: 'Server đang khởi động. Đợi dòng lệnh in LISTENING rồi tải lại trang'});
+    } catch (cause) {return send(400, {error: cause instanceof Error ? cause.message : String(cause)});}
+    void serve(req, res).catch(cause => send(400, {error: cause instanceof Error ? cause.message : String(cause)}));
+  });
   await new Promise<void>((done, fail) => {server.once('error', cause => fail(Error(`Không mở được ${origin}: ${cause.message}. Có thể một server khác đang chạy.`))); server.listen(p.port, '127.0.0.1', done);});
   try {
     let urls = p.rpcs;
@@ -111,44 +123,45 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
     if (p.release !== undefined) {await queue.release(p.release); console.log(`Đã mở khoá bước ${p.release}.`);}
 
     if (p.args.reconcile) for (const line of await queue.reconcile()) console.log(line);
-    if (p.args.recheck) for (const line of await queue.recheck()) console.log(line);
+    if (p.args.recheck) for (const line of await queue.recheck().catch((cause: Error) => {throw Error(`CHƯA QUA --recheck: ${cause.message}`);})) console.log(line);
 
     const q = queue, bundle = (name: string) => buildSync({entryPoints: [resolve(import.meta.dirname, `../src/preflight/${name}.ts`)], bundle: true, write: false, platform: 'browser', format: 'iife', target: 'es2022'}).outputFiles[0].text;
     const scripts: Record<string, string> = {'/client.js': bundle('v2DeployClient'), ...(p.mode === 'FORK' ? {'/fork-wallet.js': bundle('v2ForkWallet')} : {})};
     const wallets = (Object.keys(chain.roles) as Role[]).map(r => `<option value="${chain.roles[r].address}">${r} ${chain.roles[r].address}</option>`).join('');
     const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TrustLaunch v2: hàng đợi ký</title><style>${STYLE}</style></head>
-<body data-mode="${p.mode}" data-chain="${hex(p.chainId)}"><h1>TrustLaunch v2: hàng đợi ký</h1>
+<body data-mode="${p.mode}" data-chain="${hex(p.chainId)}" data-boot="${boot}"><h1>TrustLaunch v2: hàng đợi ký</h1>
 <p class="mode">${p.mode === 'LIVE' ? `MẠNG THẬT: ${chain.name} (${p.chainId}). Mỗi chữ ký gửi một giao dịch thật.` : `DIỄN TẬP trên fork ${chain.name}. Không có giao dịch nào ra mạng thật; MetaMask bị từ chối ở chế độ này.`}</p>
 ${p.mode === 'FORK' ? `<p><label>Ví diễn tập: <select id="fork-account">${wallets}</select></label></p>` : ''}
-<p id="wallet">Đang tìm ví…</p><p id="account"></p><button id="connect" disabled>Kết nối ví</button><button id="recheck">Kiểm lại</button> <span id="checking"></span>
-<p id="halted" role="alert"></p><p id="error" role="alert"></p><p id="server"></p><h2>Bước hiện tại</h2><p id="status">Đang tải…</p><table><tbody id="details"></tbody></table><ul id="checks"></ul><button id="sign" disabled>Ký</button>
+<p id="stale" role="alert"></p><button id="reload" hidden>Tải lại trang</button><p id="wallet">Đang tìm ví…</p><p id="account"></p><button id="connect" disabled>Kết nối ví</button><button id="recheck">Kiểm lại</button> <span id="checking"></span>
+<p id="halted" role="alert"></p><p id="review" role="alert"></p><p id="error" role="alert"></p><p id="server"></p><p id="rpcs"></p><h2>Bước hiện tại</h2><p id="status">Đang tải…</p><table><tbody id="details"></tbody></table><ul id="checks"></ul><button id="sign" disabled>Ký</button>
 <p id="verification"></p><h2>Toàn bộ hàng đợi</h2><table><thead><tr><th>#</th><th>Việc</th><th>Ví</th><th>Hàm</th><th>Trạng thái</th><th>Hash</th></tr></thead><tbody id="steps"></tbody></table>
 ${p.mode === 'FORK' ? '<script src="/fork-wallet.js"></script>' : ''}<script src="/client.js"></script></body></html>`;
     const csp = `default-src 'none'; script-src 'self'; style-src 'sha256-${createHash('sha256').update(STYLE).digest('base64')}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`;
 
-    server.on('request', async (req, res) => {
-      res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('Content-Security-Policy', csp);
-      const send = (code: number, v: unknown) => {res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(json(v));};
-      try {
-        boundary(p.mode, p.port, {method: req.method, host: req.headers.host, origin: req.headers.origin, path: req.url, contentType: req.headers['content-type'], site: req.headers['sec-fetch-site'] as string | undefined});
-        if (req.url === '/') {res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html); return;}
-        if (req.method === 'GET') {res.setHeader('Content-Type', 'text/javascript; charset=utf-8'); res.end(scripts[req.url!]); return;}
-        let raw = ''; for await (const chunk of req) {raw += chunk; if (raw.length > 200_000) throw Error('Yêu cầu quá lớn');}
-        const b = JSON.parse(raw) as Record<string, unknown>, s = (k: string) => {if (typeof b[k] !== 'string') throw Error(`Thiếu ${k}`); return b[k] as string;};
-        const wallet = () => ({account: s('account'), chainId: s('chainId')});
-        if (req.url === '/api/state') return send(200, {...q.view(), serverNote});
-        if (req.url === '/api/check') return send(200, await q.check(wallet()));
-        if (req.url === '/api/arm') return send(200, await q.arm(s('step'), wallet(), s('digest')));
-        if (req.url === '/api/sent') return send(200, {status: await q.sent(s('step'), s('armId'), s('hash'))});
-        if (req.url === '/api/rejected') return send(200, {status: await q.rejected(s('step'), s('armId'), b.code)});
-        if (req.url === '/api/unknown') return send(200, {status: await q.unknown(s('step'), s('armId'), s('detail'))});
-        if (req.url === '/api/fork-wallet' && p.mode === 'FORK' && urls.every(isLoopback)) {
-          const [tx] = b.params as [{from: string}]; if (b.method !== 'eth_sendTransaction') throw Error('Phương thức không được phép');
-          await rpcs[0].call('anvil_impersonateAccount', [tx.from]); return send(200, {result: await rpcs[0].call('eth_sendTransaction', [tx])});
-        }
-        send(404, {error: 'Không có đường dẫn này'});
-      } catch (cause) {send(400, {error: cause instanceof Error ? cause.message : String(cause)});}
-    });
+    serve = async (req, res) => {
+      res.setHeader('Content-Security-Policy', csp);
+      const send = (code: number, v: unknown) => {res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(json(v));};
+      if (req.url === '/') {res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html); return;}
+      if (req.method === 'GET') {res.setHeader('Content-Type', 'text/javascript; charset=utf-8'); res.end(scripts[req.url!]); return;}
+      let raw = ''; for await (const chunk of req) {raw += chunk; if (raw.length > 200_000) throw Error('Yêu cầu quá lớn');}
+      const b = JSON.parse(raw) as Record<string, unknown>, s = (k: string) => {if (typeof b[k] !== 'string') throw Error(`Thiếu ${k}`); return b[k] as string;};
+      const wallet = () => ({account: s('account'), chainId: s('chainId')});
+      if (req.url === '/api/state') return send(200, {...q.view(), serverNote, boot});
+      if (req.url === '/api/check') return send(200, await q.check(wallet()));
+      // A page from before a restart may still report what its wallet did, but it never gets a new transaction.
+      if (req.url === '/api/arm' && b.boot !== boot) throw Error('Trang này mở từ trước khi server chạy lại. Bấm "Tải lại trang"');
+      if (req.url === '/api/arm') return send(200, await q.arm(s('step'), wallet(), s('digest')));
+      if (req.url === '/api/sent') return send(200, {status: await q.sent(s('step'), s('armId'), s('hash'))});
+      if (req.url === '/api/rejected') return send(200, {status: await q.rejected(s('step'), s('armId'), b.code)});
+      if (req.url === '/api/unknown') return send(200, {status: await q.unknown(s('step'), s('armId'), s('detail'))});
+      if (req.url === '/api/fork-wallet' && p.mode === 'FORK' && urls.every(isLoopback)) {
+        const [tx] = b.params as [{from: string}]; if (b.method !== 'eth_sendTransaction') throw Error('Phương thức không được phép');
+        // The rehearsal wallet has its own way to the fork, like MetaMask: a dead provider of the tool does not stop it.
+        for (const rpc of rpcs) try {await rpc.call('anvil_impersonateAccount', [tx.from]); return send(200, {result: await rpc.call('eth_sendTransaction', [tx])});}
+          catch (cause) {if (!(cause instanceof RpcDown) || rpc === rpcs.at(-1)) throw cause;}
+      }
+      send(404, {error: 'Không có đường dẫn này'});
+    };
     let stopped = false, demoWritten = existsSync(resolve(out, `${p.chainId}/v2-demo.json`));
     const loop = async () => {
       while (!stopped) {

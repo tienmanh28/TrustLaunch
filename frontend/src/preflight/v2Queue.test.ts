@@ -1,7 +1,8 @@
 // @vitest-environment node
-import {decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionResult, getAddress, keccak256, toBytes, toFunctionSelector, type AbiFunction, type Hex} from 'viem';
+import {decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionData, encodeFunctionResult, getAddress, keccak256, toBytes, toFunctionSelector, type AbiFunction, type Hex} from 'viem';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {loadArtifacts, loadChain, loadDemo} from '../../scripts/v2-common';
+import {differences, LIVE, NONCES, reviewIds, SIGNERS, WALLETS} from '../../scripts/v2-expected';
 import {hex, STEPS, type ContractName, type Mode, type WalletTransaction} from './v2Deploy';
 import {V2Queue, type QueueDeps, type Rpc, type Session} from './v2Queue';
 import {RpcDown} from './v2Rpc';
@@ -426,4 +427,46 @@ describe('approved RPCs', () => {
     const again = await make(); expect(again.session.id).toBe(q.session.id); await again.tick(); expect(status(again)).toBe('CONFIRMED');
   });
   it('needs two different providers', async () => {deps.rpcs = [net.provider('A'), net.provider('A')]; await expect(make()).rejects.toThrow(/hai RPC/); deps.rpcs = [net.provider('A')]; await expect(make()).rejects.toThrow(/hai RPC/);});
+});
+
+describe('the 20 transactions, field by field, against the hand-written table in scripts/v2-expected.ts', () => {
+  const live = {...LIVE, now: T0};
+  /** Contract state in which step `n` may be signed: exactly what the step itself says it needs. */
+  const ready = async (n: number, raised = 0n) => {
+    const q = await make(), step = STEPS[n - 1];
+    STEPS.slice(0, n - 1).forEach((s, i) => {q.session.steps[i].status = 'CONFIRMED'; net.nonces[chain.roles[s.role].address.toLowerCase()]++;});
+    const {raised: _, projectId, ...addresses} = LIVE; q.session.verification = {status: 'OK'}; q.session.values = {helper: '0x5fB25D66298be8F610F0f00Dc638C8357155BFEb', projectId, ...addresses, ...reviewIds(live)};
+    const context = {chain, artifacts, demo, values: q.session.values, timestamp: T0, observed: {totalContributed: String(raised)}}, needs = [...step.before?.(context) ?? [], ...step.observe?.(context).map(e => ({...e, expected: String(raised)})) ?? []];
+    net.overrides.A = net.overrides.B = (method, params) => {
+      if (method !== 'eth_call' || params[0].from) return undefined;
+      const own = needs.filter(e => e.to.toLowerCase() === params[0].to.toLowerCase() && encodeFunctionData({abi: artifacts[e.contract].abi, functionName: e.fn, args: e.args ?? []}) === params[0].data);
+      if (!own.length) throw Error(`step ${n} reads something it does not name: ${params[0].data}`);
+      const f = artifacts[own[0].contract].abi.find(x => x.type === 'function' && x.name === own[0].fn) as AbiFunction, out = f.outputs[0] as any;
+      const typed = (type: string, v: string) => type === 'bool' ? v === 'true' : /^uint(8|16|32|48)$/.test(type) ? Number(v) : /^uint/.test(type) ? BigInt(v) : v;
+      const result = own[0].field ? {...blank(out) as object, ...Object.fromEntries(own.map(e => [e.field, typed(out.components.find((c: any) => c.name === e.field).type, e.expected)]))} : typed(out.type, own[0].expected);
+      return encodeFunctionResult({abi: [f], functionName: f.name, result: result as never});
+    };
+    return q;
+  };
+  const account = (n: number) => ({account: WALLETS[SIGNERS[n - 1]], chainId: hex(chainId)});
+  // estimate 1,000,001 × 1.3 rounded up; base fee 10 × 2 + the minimum tip of 0.1 gwei
+  const money = {gas: [1_300_002n, 1_300_002n], maxFeePerGas: [100_000_020n, 100_000_020n], maxPriorityFeePerGas: [100_000_000n, 100_000_000n]} as Record<'gas' | 'maxFeePerGas' | 'maxPriorityFeePerGas', [bigint, bigint]>;
+  beforeEach(() => {net.gasEstimate = 1_000_001n;});
+  it('has 20 steps with the signers of the table', () => {expect(STEPS.map(s => s.role)).toEqual(SIGNERS); expect(NONCES).toHaveLength(20);});
+  for (let n = 1; n <= 20; n++) it(`step ${n}: ${STEPS[n - 1].id}`, async () => {
+    const q = await ready(n), {tx} = await arm(q, account(n)); expect(differences(n, tx, live, NONCES[n - 1], money)).toEqual([]);
+    expect((JSON.parse(disk!) as Session).steps[n - 1].armed!.tx).toEqual(tx); // the record on disk is the transaction that was handed out
+  });
+  it('step 8 after a stranger gave 1 unit: only the amount is lower', async () => {
+    const q = await ready(8, 1n), {tx} = await arm(q, account(8)); expect(differences(8, tx, {...live, raised: 1n}, 20, money)).toEqual([]); expect(differences(8, tx, live, 20, money)).toHaveLength(1);
+  });
+  it('the table itself notices a change of every single field', async () => {
+    const {tx} = await arm(await ready(4), account(4)), changes: Record<string, unknown> = {type: '0x0', chainId: '0x1', from: deployer, to: COORDINATOR, nonce: '0x5b', gas: '0x1', maxFeePerGas: '0x1', maxPriorityFeePerGas: '0x1', value: '0x1', data: `${tx.data}00`};
+    expect(Object.keys(changes).sort()).toEqual(Object.keys(tx).sort());
+    for (const [field, v] of Object.entries(changes)) {
+      expect(differences(4, {...tx, [field]: v}, live, 90, money).join(), field).toContain(`${field}:`);
+      const without: Record<string, unknown> = {...tx}; delete without[field]; expect(differences(4, without, live, 90, money).length, field).toBeGreaterThan(0);
+    }
+    expect(differences(4, {...tx, accessList: []}, live, 90, money)).toHaveLength(1);
+  });
 });

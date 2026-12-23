@@ -40,6 +40,7 @@ describe('mode, wallet and HTTP boundary', () => {
     for (const change of [{host: `localhost:${PORT}`}, {origin: 'https://evil.example'}, {origin: undefined}, {site: 'cross-site'}, {contentType: 'text/plain'}, {path: '/api/fork-wallet'}, {method: 'PUT'}, {path: '/etc/passwd'}])
       expect(() => boundary('LIVE', PORT, {...post, ...change})).toThrow();
     boundary('FORK', PORT, {...post, path: '/api/fork-wallet'});
+    for (const path of ['/', '/client.js']) expect(() => boundary('LIVE', PORT, {method: 'GET', host, path, origin: 'https://evil.example'})).toThrow(/127\.0\.0\.1/); // a foreign Origin is refused on reads too
   });
 });
 
