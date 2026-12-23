@@ -10,7 +10,8 @@ export type Artifact = {abi: Abi; bytecode: Hex};
 export type Artifacts = Record<ContractName, Artifact>;
 export type ChainConfig = {
   name: string; explorer: string; rpcs: string[]; fundingToken: Address; v1Manifest?: string;
-  roles: Record<Role, {address: Address; startNonce: number}>;
+  /** `code`: what eth_getCode must return for the wallet, `0x` or its reviewed EIP-7702 delegation. */
+  roles: Record<Role, {address: Address; startNonce: number; code: Hex}>;
   limits: {minTipWei: string; maxFeePerGasWei: string; confirmations: number; maxHeadLagBlocks: number; maxHeadAgeSeconds: number; releaseAfterSeconds: number};
 };
 export type Demo = {
@@ -22,8 +23,9 @@ export type ValueKey = 'helper' | 'registry' | 'coordinator' | 'staking' | 'nft'
 export type Values = Partial<Record<ValueKey, string>>;
 /** `observed` holds the reads a step asks for with `observe`, by function name: values the calldata depends on, identical on both RPCs. */
 export type PlanContext = {chain: ChainConfig; artifacts: Artifacts; demo: Demo; values: Values; timestamp: number; observed?: Record<string, string>};
-/** One public read whose decoded result must equal `expected` on both RPCs. `min` means "at least". */
-export type Expectation = {label: string; contract: ContractName; to: string; fn: string; args?: unknown[]; field?: string; expected: string; min?: boolean};
+/** One public read whose decoded result must equal `expected` on both RPCs. `min` means "at least". `orLater` lists the states that an
+ * open call by a stranger can reach from `expected`. `fixed` marks a value no transaction can change: a wrong one means wrong bytecode. */
+export type Expectation = {label: string; contract: ContractName; to: string; fn: string; args?: unknown[]; field?: string; expected: string; min?: boolean; orLater?: string[]; fixed?: boolean};
 export type Log = {address: string; topics: Hex[]; data: Hex};
 export type Built = {to: Address | null; data: Hex; args: [string, string][]};
 export type StepDefinition = {
@@ -93,8 +95,13 @@ const escrow = (c: PlanContext, fn: string, expected: unknown, args: unknown[] =
 const read = (c: PlanContext, contract: ContractName, key: ValueKey, fn: string, expected: unknown, args: unknown[] = [], field?: string): Expectation =>
   ({label: `${contract}.${fn}${field ? `.${field}` : ''}`, contract, to: at(c, key), fn, args, field, expected: String(expected)});
 
+const fixed = (list: Expectation[]): Expectation[] => list.map(e => ({...e, fixed: true}));
+/** Active, or already Completed by later steps. */
+const active = (c: PlanContext): Expectation => ({...escrow(c, 'projectState', 1), orLater: ['3']});
+/** The Escrow this session recorded is still the one the Registry knows. A deep reorg can give our slug another Escrow address. */
+const ownEscrow = (c: PlanContext) => read(c, 'ProjectRegistry', 'registry', 'getProject', at(c, 'escrow'), [projectIdOf(c)], 'escrow');
 /** The seven links between the v2 contracts, plus the helper's own record. */
-export const coreLinks = (c: PlanContext): Expectation[] => [
+export const coreLinks = (c: PlanContext): Expectation[] => fixed([
   read(c, 'ProjectRegistry', 'registry', 'fundingToken', usdc(c)),
   read(c, 'ReviewCoordinator', 'coordinator', 'registry', at(c, 'registry')),
   read(c, 'ReviewCoordinator', 'coordinator', 'token', usdc(c)),
@@ -104,16 +111,16 @@ export const coreLinks = (c: PlanContext): Expectation[] => [
   read(c, 'V2CoreDeployment', 'helper', 'registry', at(c, 'registry')),
   read(c, 'V2CoreDeployment', 'helper', 'coordinator', at(c, 'coordinator')),
   read(c, 'V2CoreDeployment', 'helper', 'staking', at(c, 'staking')),
-];
-export const nftLinks = (c: PlanContext): Expectation[] => [
+]);
+export const nftLinks = (c: PlanContext): Expectation[] => fixed([
   read(c, 'CredentialNFT', 'nft', 'coordinator', at(c, 'coordinator')),
   read(c, 'CredentialNFT', 'nft', 'registry', at(c, 'registry')),
-];
+]);
 
-const approve = (id: string, who: Role, spender: ValueKey, spenderName: string, amount: (c: PlanContext) => bigint): StepDefinition => ({
+const approve = (id: string, who: Role, spender: ValueKey, spenderName: string, amount: (c: PlanContext) => bigint, first: (c: PlanContext) => Expectation[] = () => []): StepDefinition => ({
   id, role: who, title: `Cho ${spenderName} dùng mUSDC`, contract: 'MockUSDC', fn: 'approve',
   build: c => call(c, 'MockUSDC', usdc(c), 'approve', [['spender', at(c, spender)], ['amount', amount(c)]]),
-  before: c => [balance(c, who, amount(c))],
+  before: c => [...first(c), balance(c, who, amount(c))],
   after: c => [allowance(c, who, spender, amount(c))],
 });
 const faucet = (id: string, who: Role, atLeast: (c: PlanContext) => bigint): StepDefinition => ({
@@ -154,24 +161,24 @@ export const STEPS: readonly StepDefinition[] = [
     after: c => [escrow(c, 'reviewer', at(c, 'coordinator')), escrow(c, 'enrollmentRegistry', at(c, 'registry')), escrow(c, 'creator', role(c, 'creator')),
       escrow(c, 'fundingToken', usdc(c)), escrow(c, 'fundingGoal', goal(c)), escrow(c, 'projectState', 0),
       read(c, 'ProjectRegistry', 'registry', 'getProject', at(c, 'escrow'), [projectIdOf(c)], 'escrow'), read(c, 'ProjectRegistry', 'registry', 'getProject', role(c, 'creator'), [projectIdOf(c)], 'creator')]},
-  approve('approve-budget', 'creator', 'coordinator', 'ReviewCoordinator', c => BigInt(c.demo.reviewBudget)),
+  approve('approve-budget', 'creator', 'coordinator', 'ReviewCoordinator', c => BigInt(c.demo.reviewBudget), c => [ownEscrow(c)]),
   {id: 'register-project', role: 'creator', title: 'Đăng ký dự án với ReviewCoordinator và nạp ngân sách review', contract: 'ReviewCoordinator', fn: 'registerProject',
     build: c => call(c, 'ReviewCoordinator', at(c, 'coordinator'), 'registerProject', [['projectId', projectIdOf(c)]]),
-    before: c => [allowance(c, 'creator', 'coordinator', BigInt(c.demo.reviewBudget)), escrow(c, 'projectState', 0)],
+    before: c => [ownEscrow(c), allowance(c, 'creator', 'coordinator', BigInt(c.demo.reviewBudget)), escrow(c, 'projectState', 0)],
     after: c => [read(c, 'ReviewCoordinator', 'coordinator', 'isEnrolledEscrow', true, [at(c, 'escrow')])]},
   faucet('faucet-contributor', 'deployer', goal),
-  approve('approve-contribution', 'deployer', 'escrow', 'Escrow', goal),
+  approve('approve-contribution', 'deployer', 'escrow', 'Escrow', goal, c => [ownEscrow(c)]),
   {id: 'contribute', role: 'deployer', title: 'Góp đủ vốn cho dự án', contract: 'MilestoneEscrow', fn: 'contribute',
     observe: c => [escrow(c, 'totalContributed', '')],
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'contribute', [['requestedAmount', missing(c)]]),
-    before: c => [balance(c, 'deployer', missing(c)), allowance(c, 'deployer', 'escrow', missing(c)), escrow(c, 'projectState', 0), escrow(c, 'totalContributed', contributed(c))],
+    before: c => [ownEscrow(c), balance(c, 'deployer', missing(c)), allowance(c, 'deployer', 'escrow', missing(c)), escrow(c, 'projectState', 0), escrow(c, 'totalContributed', contributed(c))],
     after: c => [escrow(c, 'totalContributed', goal(c))],
     anyone: {reached: c => [escrow(c, 'totalContributed', goal(c))]}},
   {id: 'activate-project', role: 'deployer', title: 'Kích hoạt dự án', contract: 'MilestoneEscrow', fn: 'activateProject',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'activateProject', []),
     before: c => [escrow(c, 'projectState', 0), escrow(c, 'totalContributed', goal(c)), read(c, 'ReviewCoordinator', 'coordinator', 'isEnrolledEscrow', true, [at(c, 'escrow')])],
-    after: c => [escrow(c, 'projectState', 1)],
-    anyone: {reached: c => [escrow(c, 'projectState', 1)]}},
+    after: c => [active(c)],
+    anyone: {reached: c => [active(c)]}},
   faucet('faucet-reviewer', 'reviewer', c => BigInt(c.demo.stake)),
   approve('approve-stake', 'reviewer', 'staking', 'ReviewerStaking', c => BigInt(c.demo.stake)),
   {id: 'stake', role: 'reviewer', title: 'Reviewer đặt cọc', contract: 'ReviewerStaking', fn: 'stake',
@@ -198,7 +205,8 @@ export const STEPS: readonly StepDefinition[] = [
   {id: 'record-decision', role: 'reviewer', title: 'Reviewer duyệt milestone 1', contract: 'ReviewCoordinator', fn: 'recordDecision',
     build: c => call(c, 'ReviewCoordinator', at(c, 'coordinator'), 'recordDecision', [['reviewId', need(c, 'reviewId')], ['approved', true], ['rationaleHash', c.demo.rationaleHash]]),
     before: c => [read(c, 'ReviewCoordinator', 'coordinator', 'getReview', 1, [need(c, 'reviewId')], 'state'), escrow(c, 'getMilestone', c.demo.evidenceHash, [0n], 'evidenceHash')],
-    after: c => [read(c, 'ReviewCoordinator', 'coordinator', 'getReview', 2, [need(c, 'reviewId')], 'state'), escrow(c, 'getMilestone', 3, [0n], 'state')]},
+    after: c => [read(c, 'ReviewCoordinator', 'coordinator', 'getReview', 2, [need(c, 'reviewId')], 'state'),
+      {...escrow(c, 'getMilestone', 3, [0n], 'state'), orLater: ['5']}]}, // Approved, or already Released: finalizeMilestone is open to anyone
   {id: 'finalize-milestone', role: 'deployer', title: 'Chốt milestone 1, dự án hoàn thành', contract: 'MilestoneEscrow', fn: 'finalizeMilestone',
     build: c => call(c, 'MilestoneEscrow', at(c, 'escrow'), 'finalizeMilestone', [['milestoneId', 0n]]),
     before: c => [escrow(c, 'projectState', 1), escrow(c, 'getMilestone', 3, [0n], 'state')],
@@ -208,7 +216,7 @@ export const STEPS: readonly StepDefinition[] = [
     build: c => call(c, 'CredentialNFT', at(c, 'nft'), 'issue', [['projectId', projectIdOf(c)]]),
     before: c => [escrow(c, 'projectState', 3), read(c, 'CredentialNFT', 'nft', 'isIssued', false, [projectIdOf(c)])],
     learn: (c, receipt) => ({tokenId: String(eventFrom(c, 'CredentialNFT', at(c, 'nft'), 'CredentialIssued', receipt.logs).tokenId)}),
-    after: c => [read(c, 'CredentialNFT', 'nft', 'tokenIdFor', need(c, 'tokenId'), [projectIdOf(c)]), read(c, 'CredentialNFT', 'nft', 'ownerOf', role(c, 'creator'), [BigInt(need(c, 'tokenId'))]),
+    after: c => [read(c, 'CredentialNFT', 'nft', 'tokenIdFor', need(c, 'tokenId'), [projectIdOf(c)]), ...fixed([read(c, 'CredentialNFT', 'nft', 'ownerOf', role(c, 'creator'), [BigInt(need(c, 'tokenId'))])]),
       read(c, 'CredentialNFT', 'nft', 'locked', true, [BigInt(need(c, 'tokenId'))])],
     anyone: {reached: c => [read(c, 'CredentialNFT', 'nft', 'isIssued', true, [projectIdOf(c)])],
       value: c => ({key: 'tokenId', read: read(c, 'CredentialNFT', 'nft', 'tokenIdFor', '', [projectIdOf(c)])})}},
@@ -234,7 +242,7 @@ export function decodeRead(artifacts: Artifacts, e: Expectation, data: Hex): str
   if (value === undefined || value !== null && typeof value === 'object') throw Error(`${e.label}: kết quả không đọc được`);
   return String(value);
 }
-export const meets = (e: Expectation, actual: string) => e.min ? BigInt(actual) >= BigInt(e.expected) : actual.toLowerCase() === e.expected.toLowerCase();
+export const meets = (e: Expectation, actual: string) => e.min ? BigInt(actual) >= BigInt(e.expected) : [e.expected, ...e.orLater ?? []].some(x => actual.toLowerCase() === x.toLowerCase());
 
 // ---- gas and fees -------------------------------------------------------------------------------------------
 export const GAS_FACTORS = [[13n, 10n], [15n, 10n]] as const;
@@ -252,12 +260,15 @@ export const hex = (n: bigint | number) => `0x${n.toString(16)}` as Hex;
 /** What the Owner reviews: target and calldata. Gas and fees are refreshed on every check and are not part of it. */
 export const contentDigest = (from: string, to: string | null | undefined, data: Hex) => keccak256(toBytes(`${from.toLowerCase()}|${(to ?? 'create').toLowerCase()}|${keccak256(data)}`));
 export type ChainTransaction = {hash?: string; from?: string; to?: string | null; nonce?: string; gas?: string; value?: string; input?: string; chainId?: string; blockNumber?: string | null};
+/** A provider that leaves out a field we compare has told us nothing about it. */
+export const isComplete = (t: ChainTransaction | null): t is ChainTransaction => !!t && [t.from, t.input, t.value, t.nonce].every(v => typeof v === 'string') && t.to !== undefined;
 export function sameTransaction(sent: WalletTransaction, mined: ChainTransaction): string | null {
   if (mined.from?.toLowerCase() !== sent.from.toLowerCase()) return 'ví gửi khác';
   if ((mined.to ?? '').toLowerCase() !== (sent.to ?? '').toLowerCase()) return 'địa chỉ nhận khác';
   if (mined.input?.toLowerCase() !== sent.data.toLowerCase()) return 'dữ liệu gọi khác';
   if (BigInt(mined.value ?? -1) !== 0n) return 'có kèm ETH';
   if (mined.chainId !== undefined && BigInt(mined.chainId) !== BigInt(sent.chainId)) return 'chain khác';
+  if (mined.nonce !== undefined && BigInt(mined.nonce) !== BigInt(sent.nonce)) return 'nonce khác';
   return null;
 }
 export const eth = (wei: bigint) => formatEther(wei);

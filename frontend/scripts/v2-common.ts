@@ -7,7 +7,8 @@ import {homedir} from 'node:os';
 import {dirname, resolve} from 'node:path';
 import {getAddress, keccak256, toBytes, type Hex} from 'viem';
 import type {Artifacts, ChainConfig, ContractName, Demo} from '../src/preflight/v2Deploy';
-import type {Rpc, Session, Store} from '../src/preflight/v2Queue';
+import type {Session, Store} from '../src/preflight/v2Queue';
+import {RpcDown, type Rpc} from '../src/preflight/v2Rpc';
 
 export const ROOT = resolve(import.meta.dirname, '../..');
 export const DEPLOYMENTS = resolve(ROOT, 'contracts/deployments');
@@ -31,8 +32,8 @@ export function loadChain(chain: unknown): {chainId: number; chain: ChainConfig}
   const all = readJson<{schemaVersion: number; chains: Record<string, ChainConfig>}>(resolve(DEPLOYMENTS, 'chains.json'));
   if (typeof chain !== 'string' || !/^[1-9]\d*$/.test(chain) || !Object.hasOwn(all.chains, chain)) throw Error(`--chain phải là một trong: ${Object.keys(all.chains).join(', ')}`);
   const c = all.chains[chain];
-  if (c.rpcs.length !== 2 || new Set(c.rpcs.map(u => new URL(u).host)).size !== 2) throw Error('chains.json phải có đúng hai RPC khác nhà cung cấp');
-  getAddress(c.fundingToken); for (const r of Object.values(c.roles)) getAddress(r.address);
+  if (c.rpcs.length < 2 || new Set(c.rpcs.map(u => new URL(u).host)).size !== c.rpcs.length) throw Error('chains.json phải có ít nhất hai RPC, mỗi RPC một nhà cung cấp');
+  getAddress(c.fundingToken); for (const r of Object.values(c.roles)) {getAddress(r.address); if (!/^0x(?:ef0100[0-9a-f]{40})?$/.test(r.code)) throw Error('chains.json: `code` của ví phải là 0x hoặc 0xef0100 + địa chỉ');}
   return {chainId: Number(chain), chain: c};
 }
 
@@ -71,20 +72,38 @@ export function loadDemo(): {demo: Demo; files: {name: string; bytes: Uint8Array
   return {files, demo: {...project, metadataHash: keccak256(files[0].bytes), metadataURI: `ipfs://${files[0].cid}`, criteriaHash: keccak256(toBytes(metadata.milestones[0].criteria)),
     evidenceHash: keccak256(files[1].bytes), evidenceURI: `ipfs://${files[1].cid}`, rationaleHash: keccak256(files[2].bytes)}};
 }
-export const planDigest = (chainId: number, chain: ChainConfig, artifacts: Artifacts, demo: Demo): Hex => keccak256(toBytes(JSON.stringify([chainId, chain, bytecodePins(artifacts), demo])));
+/** Everything that decides what is signed. The RPC list is left out: it only decides whom we ask, and the Owner may change it mid-session. */
+export const planDigest = (chainId: number, {rpcs: _, ...chain}: ChainConfig, artifacts: Artifacts, demo: Demo): Hex => keccak256(toBytes(JSON.stringify([chainId, chain, bytecodePins(artifacts), demo])));
+/** `--rpc tenderly,thirdweb`: picks providers out of the approved list by a part of their host name. Nothing outside the list is accepted. */
+export function chooseRpcs(approved: string[], choice: unknown): string[] {
+  if (choice === undefined) return approved;
+  const hosts = approved.map(u => new URL(u).host), names = String(choice).split(',').map(x => x.trim().toLowerCase());
+  const picked = names.map(name => {
+    const found = /^[a-z0-9.-]+$/.test(name) ? approved.filter((_, i) => hosts[i].includes(name)) : [];
+    if (found.length !== 1) throw Error(`--rpc: "${name}" không chỉ đúng một RPC đã duyệt. Danh sách: ${hosts.join(', ')}`);
+    return found[0];
+  });
+  if (picked.length < 2 || new Set(picked).size !== picked.length) throw Error(`--rpc cần ít nhất hai nhà cung cấp khác nhau. Danh sách: ${hosts.join(', ')}`);
+  return picked;
+}
+/** Slowest approved provider on the 82,281,202 gas simulation of step 1, 2026-12-23: 1.3 s. */
+export const HANG_MS = 3_000;
 
-/** JSON-RPC over fetch. A JSON-RPC error (for example a revert) is final; a transport failure is retried, because every caller only reads. */
-export function httpRpc(url: string, name = new URL(url).host): Rpc {
+/** JSON-RPC over fetch. A JSON-RPC error (for example a revert) is an answer. No answer (timeout, connection, HTTP error, rate limit) is retried,
+ * because every caller only reads, and then thrown as RpcDown. With another provider in reserve, use `quick`: one try of 3 seconds. */
+export function httpRpc(url: string, name = new URL(url).host, quick = false): Rpc {
+  const timeout = quick ? HANG_MS : 20_000, retries = quick ? 0 : 2;
   return {name, call: async <T>(method: string, params: unknown[] = []) => {
     for (let attempt = 0; ; attempt++) {
-      let body: {result?: T; error?: {message: string; data?: unknown}};
+      let body: {result?: T; error?: {code?: number; message: string; data?: unknown}};
       try {
-        const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method, params}), signal: AbortSignal.timeout(20_000)});
+        const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method, params}), signal: AbortSignal.timeout(timeout)});
         if (r.status === 429 || r.status >= 500) throw Error(`HTTP ${r.status}`);
         body = await r.json();
+        if (body.error && ([-32005, -32029, 429].includes(body.error.code ?? 0) || /rate.?limit|too many requests/i.test(body.error.message ?? ''))) throw Error(body.error.message);
       } catch (cause) {
-        if (attempt < 2 && !/^(?:anvil_|evm_|eth_send)/.test(method)) {await new Promise(done => setTimeout(done, 400 * (attempt + 1))); continue;}
-        throw Error(`${name} không trả lời ${method}: ${cause instanceof Error ? cause.message : cause}`);
+        if (attempt < retries && !/^(?:anvil_|evm_|eth_send)/.test(method)) {await new Promise(done => setTimeout(done, 400 * (attempt + 1))); continue;}
+        throw new RpcDown(name, `${method}: ${cause instanceof Error ? cause.message : cause}`);
       }
       if (body.error || !('result' in body)) throw Error(`${name} ${method}: ${body.error?.message ?? 'không có kết quả'}`);
       return body.result as T;

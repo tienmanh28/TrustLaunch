@@ -12,7 +12,7 @@ import {httpRpc, json, loadChain, parseArgs, startAnvil, STATE_ROOT, writeAtomic
 
 const args = parseArgs(process.argv.slice(2), ['live'], ['chain', 'port']), {chainId, chain} = loadChain(args.chain), mode: Mode = args.live ? 'LIVE' : 'FORK', port = args.port ? Number(args.port) : WALLET_TEST_PORT;
 const TEST_WALLET = '0x00000000000000000000000000000000007e57a1', EMPTY_WALLET = '0x00000000000000000000000000000000000e3a57';
-let urls = chain.rpcs;
+let urls = chain.rpcs.slice(0, 2);
 if (mode === 'FORK') {
   const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--no-storage-caching']); process.once('exit', anvil.stop);
   urls = [anvil.url, anvil.url]; for (const [a, v] of [[TEST_WALLET, '0x56bc75e2d63100000'], [EMPTY_WALLET, '0x1']]) await httpRpc(anvil.url).call('anvil_setBalance', [a, v]);

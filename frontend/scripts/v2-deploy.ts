@@ -4,6 +4,8 @@
  *   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <id>    real network, MetaMask only, needs the Owner's approval
  *   ... --release <n> --i-checked-wallet-activity         unlock step n after the Owner checked the wallet's activity list
  *   ... --reconcile                                        after the wallet sent something outside the queue: look it up and go on
+ *   ... --recheck                                          after CẦN KIỂM: compare every signed transaction and the state with the finalized chain
+ *   ... --rpc tenderly,thirdweb                            use these approved providers (chains.json), in this order; the session continues
  * This process never holds a key and never sends a transaction to a real network. */
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
@@ -12,13 +14,13 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildSync} from 'esbuild';
 import {boundary, ESTIMATED_GAS, eth, fees, GAS_FACTORS, hex, isLoopback, PORT, resolveMode, scaleGas, STEPS, type Mode, type Role} from '../src/preflight/v2Deploy';
-import {V2Queue, type PublicFile, type QueueDeps, type Session, type Verification} from '../src/preflight/v2Queue';
-import {DEPLOYMENTS, fileStore, git, httpRpc, json, loadArtifacts, loadChain, loadDemo, parseArgs, planDigest, requirePins, startAnvil, STATE_ROOT, writeAtomic} from './v2-common';
+import {V2Queue, type PublicFile, type QueueDeps, type Rpc, type Session, type Verification} from '../src/preflight/v2Queue';
+import {chooseRpcs, DEPLOYMENTS, fileStore, git, httpRpc, json, loadArtifacts, loadChain, loadDemo, parseArgs, planDigest, requirePins, startAnvil, STATE_ROOT, writeAtomic} from './v2-common';
 import {buildManifest, writeManifest} from './v2-manifest';
 import {publishedCheck} from './v2-published';
 import {verifyDeployment} from './v2-verify-deployment';
 
-const FLAGS = ['fork', 'check', 'i-checked-wallet-activity', 'allow-projects', 'reconcile'], VALUES = ['chain', 'port', 'fork-rpc', 'state', 'release', 'gateways'];
+const FLAGS = ['fork', 'check', 'i-checked-wallet-activity', 'allow-projects', 'reconcile', 'recheck'], VALUES = ['chain', 'port', 'fork-rpc', 'state', 'release', 'gateways', 'rpc'];
 /** Inputs that decide what gets signed. In live mode they must be exactly what is committed. */
 const REVIEWED = ['contracts/src', 'contracts/lib', 'contracts/foundry.toml', 'contracts/remappings.txt', 'contracts/deployments/chains.json', 'contracts/deployments/v2-bytecode.json', 'contracts/deployments/demo-v2',
   'frontend/src/preflight', 'frontend/scripts', 'frontend/bun.lock'];
@@ -27,18 +29,21 @@ export function plan(argv: string[], env: Record<string, string | undefined>) {
   const args = parseArgs(argv, FLAGS, VALUES), {chainId, chain} = loadChain(args.chain), mode: Mode = resolveMode(env, !!args.fork);
   if (mode === 'LIVE' && ['port', 'fork-rpc', 'state', 'gateways'].some(k => k in args)) throw Error('--port, --fork-rpc, --state và --gateways chỉ dùng cho diễn tập');
   const forkRpcs = typeof args['fork-rpc'] === 'string' ? args['fork-rpc'].split(',') : undefined;
-  if (forkRpcs && (forkRpcs.length !== 2 || !forkRpcs.every(isLoopback))) throw Error('--fork-rpc cần hai địa chỉ http://127.0.0.1:<cổng>, cách nhau bằng dấu phẩy');
+  if (forkRpcs && (forkRpcs.length < 2 || !forkRpcs.every(isLoopback))) throw Error('--fork-rpc cần ít nhất hai địa chỉ http://127.0.0.1:<cổng>, cách nhau bằng dấu phẩy');
   if (forkRpcs && !args.state) throw Error('--fork-rpc cần --state <thư mục> để có thể chạy tiếp');
   const gateways = typeof args.gateways === 'string' ? args.gateways.split(',') : undefined;
   if (gateways && !gateways.every(g => g.endsWith('/ipfs/') && isLoopback(g.slice(0, -5)))) throw Error('--gateways cần địa chỉ http://127.0.0.1:<cổng>/ipfs/');
+  if (mode === 'FORK' && args.rpc !== undefined && !args.check) throw Error('--rpc chỉ dùng cho mạng thật hoặc --check; diễn tập dùng --fork-rpc');
+  if (['release', 'reconcile', 'recheck'].filter(k => k in args).length > 1) throw Error('Mỗi lần chỉ dùng một trong --release, --reconcile, --recheck');
+  const rpcs = chooseRpcs(chain.rpcs, args.rpc);
   const release = args.release === undefined ? undefined : Number(args.release);
   if (release !== undefined && (!Number.isInteger(release) || !args['i-checked-wallet-activity'])) throw Error('--release <số bước> cần kèm --i-checked-wallet-activity: Owner phải tự xem mục Activity của ví và chắc rằng giao dịch đó không có ở đấy');
-  return {args, mode, chainId, chain, forkRpcs, gateways, release, port: args.port ? Number(args.port) : PORT};
+  return {args, mode, chainId, chain, rpcs, forkRpcs, gateways, release, port: args.port ? Number(args.port) : PORT};
 }
 
 async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, 'store' | 'rpcs' | 'mode'>) {
   let memory: Session | null = null;
-  const rpcs = p.chain.rpcs.map(u => httpRpc(u)), store = {load: () => memory, save: (s: Session) => {memory = s;}, journal: () => undefined};
+  const rpcs = p.rpcs.slice(0, 2).map(u => httpRpc(u)), store = {load: () => memory, save: (s: Session) => {memory = s;}, journal: () => undefined};
   const q = await V2Queue.open({...deps, mode: 'LIVE', rpcs, store});
   const check = await q.check({account: p.chain.roles.deployer.address, chainId: hex(p.chainId)});
   const block = await rpcs[0].call<{baseFeePerGas: `0x${string}`}>('eth_getBlockByNumber', ['latest', false]);
@@ -50,8 +55,14 @@ async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, '
   }));
   const files = await Promise.all(loadDemo().files.map(async f => ({name: f.name, cid: f.cid, ...await deps.published!(f.name as PublicFile).then(detail => ({ok: true, detail}), (e: Error) => ({ok: false, detail: e.message}))})));
   const {tx, ...rest} = check;
-  console.log(json({mode: 'READ_ONLY', chain: p.chain.name, maxFeePerGasWei: fee.maxFeePerGas, wallets, files, step1: {...rest, dataBytes: tx ? (tx.data.length - 2) / 2 : undefined}}));
-  if (!check.ok || wallets.some(w => !w.enough) || files.some(f => !f.ok)) process.exitCode = 1;
+  // Every approved provider must be able to stand in, so each one simulates step 1 with the gas limit that will be signed.
+  const providers = await Promise.all(p.rpcs.map(async url => {
+    const rpc = httpRpc(url, undefined, true), start = Date.now(); if (!tx) return {rpc: rpc.name, ok: false, detail: 'chưa có giao dịch bước 1 để mô phỏng'};
+    const request = {from: tx.from, data: tx.data, value: tx.value, gas: tx.gas};
+    return Promise.all([rpc.call<string>('eth_estimateGas', [request]), rpc.call('eth_call', [request, 'latest'])]).then(([gas]) => ({rpc: rpc.name, ok: BigInt(gas) <= BigInt(tx.gas), gas: String(BigInt(gas)), ms: Date.now() - start}), (e: Error) => ({rpc: rpc.name, ok: false, detail: e.message}));
+  }));
+  console.log(json({mode: 'READ_ONLY', chain: p.chain.name, maxFeePerGasWei: fee.maxFeePerGas, providers, wallets, files, step1: {...rest, dataBytes: tx ? (tx.data.length - 2) / 2 : undefined}}));
+  if (!check.ok || providers.filter(x => x.ok).length < 2 || wallets.some(w => !w.enough) || files.some(f => !f.ok)) process.exitCode = 1;
 }
 
 const STYLE = `body{font:15px/1.5 system-ui;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:#18181b;background:#fff}h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;margin:.5rem 0}
@@ -73,7 +84,7 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
   const server = createServer(), origin = `http://127.0.0.1:${p.port}`;
   await new Promise<void>((done, fail) => {server.once('error', cause => fail(Error(`Không mở được ${origin}: ${cause.message}. Có thể một server khác đang chạy.`))); server.listen(p.port, '127.0.0.1', done);});
   try {
-    let urls = p.chain.rpcs;
+    let urls = p.rpcs;
     if (p.mode === 'LIVE') {
       const dirty = git('status', '--porcelain', '--', ...REVIEWED); if (dirty) throw Error(`File quyết định nội dung ký khác bản đã commit:\n${dirty}\nDỪNG`);
       dir = resolve(STATE_ROOT, `${p.chainId}/live`); out = DEPLOYMENTS;
@@ -86,11 +97,11 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
         urls = [anvil.url, anvil.url]; process.once('exit', anvil.stop);
       }
     }
-    const rpcs = urls.map((u, i) => httpRpc(u, p.mode === 'FORK' ? `fork-${'AB'[i]}` : undefined));
+    const rpcs = urls.map((u, i) => httpRpc(u, p.mode === 'FORK' ? `fork-${'ABCDEFGH'[i]}` : undefined, urls.length > 2));
     let lastFailure = 0;
-    const verify = async (s: Session): Promise<Verification> => {
+    const verify = async (s: Session, pair: Rpc[]): Promise<Verification> => {
       if (s.verification.status === 'FAILED' && Date.now() - lastFailure < 60_000) return s.verification;
-      const manifest = buildManifest(s, chain, artifacts), report = await verifyDeployment({chainId: p.chainId, chain, rpcs, artifacts, manifest, allowProjects: !!p.args['allow-projects']});
+      const manifest = buildManifest(s, chain, artifacts), report = await verifyDeployment({chainId: p.chainId, chain, rpcs: pair, artifacts, manifest, allowProjects: !!p.args['allow-projects']});
       if (report.status === 'FAILED') lastFailure = Date.now();
       if (report.status === 'OK') {writeAtomic(resolve(dir, 'verify-deployment.json'), `${json(report)}\n`); writeManifest(out, manifest, chain, artifacts);
         if (s.verification.status !== 'OK') console.log(p.mode === 'LIVE' ? 'Đã ghi manifest v2. Để web dùng v2: chạy `bun run deployments:sync` trong frontend rồi commit deploymentBundle.json.' : `Đã ghi manifest diễn tập vào ${out}`);}
@@ -100,6 +111,7 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
     if (p.release !== undefined) {await queue.release(p.release); console.log(`Đã mở khoá bước ${p.release}.`);}
 
     if (p.args.reconcile) for (const line of await queue.reconcile()) console.log(line);
+    if (p.args.recheck) for (const line of await queue.recheck()) console.log(line);
 
     const q = queue, bundle = (name: string) => buildSync({entryPoints: [resolve(import.meta.dirname, `../src/preflight/${name}.ts`)], bundle: true, write: false, platform: 'browser', format: 'iife', target: 'es2022'}).outputFiles[0].text;
     const scripts: Record<string, string> = {'/client.js': bundle('v2DeployClient'), ...(p.mode === 'FORK' ? {'/fork-wallet.js': bundle('v2ForkWallet')} : {})};

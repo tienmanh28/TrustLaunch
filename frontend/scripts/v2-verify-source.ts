@@ -93,7 +93,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2), ['submit'], ['chain', 'target', 'manifest', 'fork-rpc']), {chainId, chain} = loadChain(args.chain), fork = args['fork-rpc'] as string | undefined;
   if (args.target !== 'v1' && args.target !== 'v2') throw Error('--target phải là v1 hoặc v2');
   if (fork && (!isLoopback(fork) || args.submit)) throw Error('--fork-rpc phải là http://127.0.0.1:<cổng> và không đi cùng --submit');
-  const rpcs = (fork ? [fork, fork] : chain.rpcs).map(u => httpRpc(u)), out = resolve(STATE_ROOT, `verify-source/${chainId}-${args.target}`);
+  const rpcs = (fork ? [fork, fork] : chain.rpcs.slice(0, 2)).map(u => httpRpc(u)), out = resolve(STATE_ROOT, `verify-source/${chainId}-${args.target}`);
   let root = resolve(ROOT, 'contracts'), targets: Target[], temporary: string | undefined;
   try {
     if (args.target === 'v1') {

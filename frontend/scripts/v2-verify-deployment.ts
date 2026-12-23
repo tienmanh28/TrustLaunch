@@ -82,7 +82,7 @@ async function main() {
   requirePins(artifacts);
   const fork = args['fork-rpc'] as string | undefined; if (fork && !isLoopback(fork)) throw Error('--fork-rpc phải là http://127.0.0.1:<cổng>');
   const manifest = readJson<Manifest>(resolve((args.manifest as string | undefined) ?? resolve(DEPLOYMENTS, `${chainId}/v2.json`)));
-  const report = await verifyDeployment({chainId, chain, artifacts, manifest, rpcs: (fork ? [fork, fork] : chain.rpcs).map(u => httpRpc(u)), allowProjects: !!args['allow-projects']});
+  const report = await verifyDeployment({chainId, chain, artifacts, manifest, rpcs: (fork ? [fork, fork] : chain.rpcs.slice(0, 2)).map(u => httpRpc(u)), allowProjects: !!args['allow-projects']});
   console.log(json(report)); if (report.status !== 'OK') process.exitCode = 1;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(cause => {console.error(`DỪNG: ${cause instanceof Error ? cause.message : cause}`); process.exit(1);});

@@ -1,9 +1,10 @@
 // @vitest-environment node
-import {decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionResult, getAddress, toFunctionSelector, type AbiFunction, type Hex} from 'viem';
+import {decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionResult, getAddress, keccak256, toBytes, toFunctionSelector, type AbiFunction, type Hex} from 'viem';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {loadArtifacts, loadChain, loadDemo} from '../../scripts/v2-common';
 import {hex, STEPS, type ContractName, type Mode, type WalletTransaction} from './v2Deploy';
 import {V2Queue, type QueueDeps, type Rpc, type Session} from './v2Queue';
+import {RpcDown} from './v2Rpc';
 
 const {chain, chainId} = loadChain('11155111'), artifacts = loadArtifacts(), {demo} = loadDemo();
 const address = (n: number) => getAddress(`0x${n.toString(16).padStart(40, '0')}`), word = (n: number) => `0x${n.toString(16).padStart(64, '0')}` as Hex;
@@ -13,7 +14,7 @@ const T0 = 1_800_000_000;
 
 /** One chain, seen through two providers that can be made to fail separately. */
 class Chain {
-  head = 100; nonces: Record<string, number> = {}; pendingNonces: Record<string, number> = {}; txs: Record<string, any> = {}; receipts: Record<string, any> = {}; history: {block: number; from: string; nonce: number; hash: string}[] = [];
+  head = 100; finalized?: number; nonces: Record<string, number> = {}; pendingNonces: Record<string, number> = {}; txs: Record<string, any> = {}; receipts: Record<string, any> = {}; history: {block: number; from: string; nonce: number; hash: string}[] = [];
   baseFee = 10n; balance = 10n ** 18n; gasEstimate = 1_000_000n; minimumGas = 0n; reads: Record<string, unknown> = {};
   overrides: Record<string, (method: string, params: any[]) => unknown> = {}; calls: string[] = [];
   constructor() {
@@ -34,17 +35,18 @@ class Chain {
     switch (method) {
       case 'eth_chainId': return hex(chainId);
       case 'eth_blockNumber': return hex(this.head);
-      case 'eth_getBlockByNumber': {const n = Number(params[0]); return {hash: word(n), timestamp: hex(T0), baseFeePerGas: hex(this.baseFee), gasLimit: hex(200_000_000), transactions: this.history.filter(h => h.block === n).map(h => this.txs[h.hash])};}
+      case 'eth_getBlockByNumber': {const n = params[0] === 'finalized' ? this.finalized ?? this.head : Number(params[0]); return {number: hex(n), hash: word(n), timestamp: hex(T0), baseFeePerGas: hex(this.baseFee), gasLimit: hex(200_000_000), transactions: this.history.filter(h => h.block === n).map(h => this.txs[h.hash])};}
       case 'eth_getTransactionCount': return hex(nonce(params[0], params[1]));
       case 'eth_getBalance': return hex(this.balance);
-      case 'eth_getCode': return '0x60';
+      case 'eth_getCode': return Object.values(chain.roles).find(r => r.address.toLowerCase() === params[0].toLowerCase())?.code ?? '0x60';
       case 'eth_maxPriorityFeePerGas': return '0x1';
       case 'eth_estimateGas': if (params[0].gas && BigInt(params[0].gas) < this.minimumGas) throw Error('out of gas'); return hex(this.gasEstimate);
       case 'eth_getTransactionByHash': return this.txs[params[0]] ?? null;
       case 'eth_getTransactionReceipt': return this.receipts[params[0]] ?? null;
       case 'eth_call': {
         if (params[0].from) {if (params[0].gas && BigInt(params[0].gas) < this.minimumGas) throw Error('out of gas'); return '0x';}
-        for (const name of ['MockUSDC', 'V2CoreDeployment', 'ReviewCoordinator', 'ReviewerStaking', 'CredentialNFT', 'ProjectRegistry', 'MilestoneEscrow'] as ContractName[]) {
+        const registry = params[0].to?.toLowerCase() === REGISTRY.toLowerCase(); // getProject(bytes32) exists in the Registry and in the Coordinator
+        for (const name of [...registry ? ['ProjectRegistry'] : [], 'MockUSDC', 'V2CoreDeployment', 'ReviewCoordinator', 'ReviewerStaking', 'CredentialNFT', 'ProjectRegistry', 'MilestoneEscrow'] as ContractName[]) {
           const f = artifacts[name].abi.find(x => x.type === 'function' && toFunctionSelector(x as AbiFunction) === params[0].data.slice(0, 10)) as AbiFunction | undefined;
           if (f) {const {functionName} = decodeFunctionData({abi: [f], data: params[0].data}); return encodeFunctionResult({abi: [f], functionName, result: this.reads[functionName] as never});}
         }
@@ -65,6 +67,10 @@ class Chain {
     this.head += 3;
   }
 }
+/** The zero value of an ABI output, so that a test names only the fields it is about. */
+const blank = (p: any): unknown => /\]$/.test(p.type) ? [] : p.type === 'tuple' ? Object.fromEntries(p.components.map((c: any) => [c.name, blank(c)])) : p.type === 'bool' ? false : p.type === 'string' ? '' : p.type === 'address' ? address(0)
+  : /^bytes\d/.test(p.type) ? `0x${'0'.repeat(2 * Number(p.type.slice(5)))}` : p.type === 'bytes' ? '0x' : /^uint(8|16|32|48)$/.test(p.type) ? 0 : 0n;
+const struct = (contract: ContractName, fn: string, values: object) => ({...blank((artifacts[contract].abi.find(x => x.type === 'function' && x.name === fn) as AbiFunction).outputs[0]) as object, ...values});
 let net: Chain, disk: string | null, journal: any[], clock: number, ids: number, verified: number, deps: QueueDeps;
 const make = (mode: Mode = 'LIVE') => V2Queue.open({...deps, mode});
 const status = (q: V2Queue, i = 0) => q.session.steps[i].status;
@@ -187,7 +193,7 @@ describe('a stranger makes an open call first', () => {
     const q = await make();
     STEPS.slice(0, at(id)).forEach((step, i) => {q.session.steps[i].status = 'CONFIRMED'; net.nonces[chain.roles[step.role].address.toLowerCase()]++;});
     q.session.verification = {status: 'OK'}; q.session.values = {helper: HELPER, registry: REGISTRY, coordinator: COORDINATOR, staking: STAKING, nft: NFT, projectId: PROJECT, escrow: ESCROW};
-    Object.assign(net.reads, {projectState: 0, totalContributed: BigInt(demo.goal), isEnrolledEscrow: true, isIssued: false, tokenIdFor: 99n, ownerOf: creator, locked: true,
+    Object.assign(net.reads, {projectState: 0, totalContributed: BigInt(demo.goal), isEnrolledEscrow: true, isIssued: false, tokenIdFor: 99n, ownerOf: creator, locked: true, getProject: struct('ProjectRegistry', 'getProject', {creator, escrow: ESCROW}),
       getMilestone: {allocation: 0n, submissionDeadline: 0n, reviewDeadline: 0n, retryDeadline: 0n, rejectionCount: 0, criteriaHash: word(0), evidenceHash: word(0), evidenceURI: '', state: 3}});
     return q;
   };
@@ -293,4 +299,131 @@ describe('files behind a hash on chain', () => {
   it('asks for no file at the other steps', async () => {
     deps.published = async () => {throw Error('not needed');}; expect(failing(await (await make()).check(wallet))).toBe('');
   });
+});
+
+describe('independent review 3: a session never stops for good without a real fault', () => {
+  const ESCROW = address(6), at = (id: string) => STEPS.findIndex(x => x.id === id), reviewer = chain.roles.reviewer.address;
+  const project = () => keccak256(encodeAbiParameters([{type: 'address'}, {type: 'bytes32'}], [creator, keccak256(toBytes(demo.slug))]));
+  const upTo = async (id: string) => {
+    const q = await make();
+    STEPS.slice(0, at(id)).forEach((step, i) => {q.session.steps[i].status = 'CONFIRMED'; net.nonces[chain.roles[step.role].address.toLowerCase()]++;});
+    q.session.verification = {status: 'OK'}; q.session.values = {helper: HELPER, registry: REGISTRY, coordinator: COORDINATOR, staking: STAKING, nft: NFT, projectId: project(), escrow: ESCROW, proposalId: word(0x87), reviewId: word(0x88)};
+    milestone(2, 1); return q;
+  };
+  /** Milestone and review state on chain, as a reader of any block sees them. */
+  const milestone = (state: number, review: number) => {net.reads.getMilestone = struct('MilestoneEscrow', 'getMilestone', {state, evidenceHash: demo.evidenceHash}); net.reads.getReview = struct('ReviewCoordinator', 'getReview', {state: review});};
+  const decide = async () => {
+    const q = await upTo('record-decision'), a = await arm(q, {account: reviewer, chainId: wallet.chainId}), hash = net.send(a.tx, 16); await q.sent('record-decision', a.armId, hash); return {q, a, hash};
+  };
+  it('H3: a stranger finalizes the milestone in the block of our decision', async () => {
+    const {q, hash} = await decide(); milestone(5, 2); net.mine(hash, '0x1', null); await q.tick();
+    expect(q.session.halted).toBeUndefined(); expect(status(q, 15)).toBe('CONFIRMED');
+  });
+  it('H4: an RPC without the receipt block waits; it never answers from an older state', async () => {
+    const {q, hash} = await decide(), stale = {...net.reads}; milestone(3, 2); net.mine(hash, '0x1', null); const mined = Number(net.receipts[hash].blockNumber);
+    net.overrides.B = (m, params) => {
+      if (m !== 'eth_call') return undefined;
+      if (params[1] !== 'latest') throw Error('header not found');
+      const now = net.reads; net.reads = stale; try {return net.answer(m, params);} finally {net.reads = now;}
+    };
+    await q.tick().catch(() => undefined); expect(q.session.halted).toBeUndefined(); expect(status(q, 15)).toBe('SENT');
+    net.overrides.B = (m, params) => {if (m === 'eth_call' && params[1] === hex(mined)) throw Error('header not found'); return undefined;}; // it lost that one block, but has a later one
+    await q.tick(); expect(status(q, 15)).toBe('CONFIRMED');
+  });
+  it('H4: two RPCs that disagree on the state of one block are waited for', async () => {
+    const {q, hash} = await decide(); milestone(3, 2); net.mine(hash, '0x1', null); const right = net.reads; net.reads = {...right}; milestone(2, 1); const wrong = net.reads; net.reads = right;
+    net.overrides.A = (m, params) => {if (m !== 'eth_call') return undefined; net.reads = wrong; try {return net.answer(m, params);} finally {net.reads = right;}};
+    await q.tick(); expect(q.session.halted).toBeUndefined(); expect(q.session.review).toBeUndefined(); expect(status(q, 15)).toBe('SENT'); expect(q.session.steps[15].note).toMatch(/khác nhau/);
+    net.overrides = {}; await q.tick(); expect(status(q, 15)).toBe('CONFIRMED');
+  });
+  it('H7: a mined hash of somebody else, posted by local software, is dropped and our own transaction is found', async () => {
+    const q = await make(), a = await arm(q), foreign = word(0xdead); net.txs[foreign] = {hash: foreign, from: address(77).toLowerCase(), to: null, nonce: '0x1', input: '0x00', value: '0x0'}; net.nonces[address(77).toLowerCase()] = 1; net.mine(foreign);
+    await q.sent('deploy-core', a.armId, foreign); await q.tick(); expect(q.session.halted).toBeUndefined(); expect(status(q)).toBe('ARMED'); expect((await q.check(wallet)).ok).toBe(false);
+    const hash = net.send(a.tx, 1); net.mine(hash); await q.tick(); await q.tick(); expect(q.session.steps[0]).toMatchObject({status: 'CONFIRMED', hash});
+  });
+  it('H7: an older transaction of our own wallet is not this step either', async () => {
+    const q = await make(), a = await arm(q), old = word(0xdad); net.txs[old] = {hash: old, from: deployer.toLowerCase(), to: null, nonce: '0x1', input: '0x00', value: '0x0'}; net.receipts[old] = {status: '0x1', blockHash: word(50), blockNumber: hex(50), gasUsed: '0x5', transactionHash: old, logs: []};
+    await q.sent('deploy-core', a.armId, old); await q.tick(); expect(q.session.halted).toBeUndefined(); expect(status(q)).toBe('ARMED');
+  });
+  it('H6: after a deep reorg the recorded Escrow is not the one in the Registry, so the budget steps lock', async () => {
+    for (const id of ['approve-budget', 'register-project', 'approve-contribution', 'contribute']) {
+      net = new Chain(); disk = null; deps.rpcs = [net.provider('A'), net.provider('B')]; const q = await upTo(id);
+      Object.assign(net.reads, {projectState: 0, totalContributed: 0n, allowance: 10n ** 12n, balanceOf: 10n ** 12n, getProject: struct('ProjectRegistry', 'getProject', {creator, escrow: address(0xbad)})});
+      const r = await q.check({account: chain.roles[STEPS[at(id)].role].address, chainId: wallet.chainId}); expect(r.ok, id).toBe(false); expect(failing(r), id).toMatch(/getProject\.escrow/); expect(q.session.halted).toBeUndefined();
+    }
+  });
+  it('an unexpected state on both RPCs needs a look (CẦN KIỂM), is not a permanent stop, and locks everything', async () => {
+    const {q, hash} = await decide(); milestone(4, 2); net.mine(hash, '0x1', null); await q.tick();
+    expect(q.session.halted).toBeUndefined(); expect(q.session.review).toMatchObject({step: 'record-decision'}); expect(status(q, 15)).toBe('SENT');
+    milestone(3, 2); await q.tick(); expect(status(q, 15)).toBe('SENT'); // no automatic way out
+    expect(failing(await q.check(wallet))).toMatch(/CẦN KIỂM.*--recheck/); await expect(q.release(16)).rejects.toThrow(/--recheck/); await expect(q.reconcile()).rejects.toThrow();
+    expect((await make()).session.review).toBeTruthy(); // also after a restart
+  });
+  /** A session that really signed step 1, then met an unexpected state at step 1's result. */
+  const underReview = async () => {
+    const q = await make(), a = await arm(q), hash = net.send(a.tx, 1); await q.sent('deploy-core', a.armId, hash); net.mine(hash);
+    q.session.review = {step: 'deploy-core', reason: 'test', at: ''}; return {q, a, hash};
+  };
+  it('--recheck goes on only from the finalized chain, reads the values again, and sends nothing', async () => {
+    const {q, hash} = await underReview(), mined = Number(net.receipts[hash].blockNumber); net.calls = [];
+    net.finalized = mined - 1; await expect(q.recheck()).rejects.toThrow(/chưa finalized/); expect(q.session.review).toBeTruthy(); expect(status(q)).toBe('SENT');
+    net.finalized = mined; expect((await q.recheck()).join('\n')).toMatch(/Bước 1 deploy-core: đúng từng byte/);
+    expect(q.session.review).toBeUndefined(); expect(q.session.steps[0]).toMatchObject({status: 'CONFIRMED', hash}); expect(q.session.values).toMatchObject({registry: REGISTRY, helper: HELPER});
+    expect(net.calls.filter(m => /send|sign/i.test(m))).toEqual([]); expect(q.expectedNonce('deployer')).toBe(chain.roles.deployer.startNonce + 1);
+  });
+  it('--recheck stays locked when the state is still unexpected, a receipt is missing or the RPCs disagree', async () => {
+    const {q, hash} = await underReview(), stays = async (reason: RegExp) => {await expect(q.recheck()).rejects.toThrow(reason); expect(q.session.review).toBeTruthy(); expect(q.session.halted).toBeUndefined(); expect(status(q)).toBe('SENT');};
+    net.overrides.B = (m, params) => m === 'eth_getTransactionReceipt' && params[0] === hash ? null : undefined; await stays(/chưa trả đủ/);
+    net.overrides.B = m => m === 'eth_getBlockByNumber' ? {number: hex(net.head), hash: word(1)} : undefined; await stays(/khác nhau/);
+    net.overrides.B = (m, params) => m === 'eth_getTransactionByHash' ? {...net.txs[params[0]], input: '0x00'} : undefined; await stays(/nội dung giao dịch khác nhau/);
+    net.overrides = {}; net.receipts[hash].status = '0x0'; await stays(/status/); net.receipts[hash].status = '0x1'; await q.recheck(); expect(q.session.review).toBeUndefined();
+  });
+  it('--recheck stops for good on other transaction content or wrong immutable links', async () => {
+    const one = await underReview(); net.txs[one.hash].input = '0x00'; await expect(one.q.recheck()).rejects.toThrow(/khác nội dung/); expect(one.q.session.halted).toBeTruthy();
+    net = new Chain(); disk = null; deps.rpcs = [net.provider('A'), net.provider('B')]; const two = await underReview(); net.reads.staking = address(99); await expect(two.q.recheck()).rejects.toThrow(/không đổi được/); expect(two.q.session.halted).toBeTruthy();
+  });
+  it('--recheck rejects a confirmed step without a hash', async () => {const q = await upTo('record-decision'); await expect(q.recheck()).rejects.toThrow(/không có hash/);});
+  it('wrong immutable links after a deployment still stop for good', async () => {
+    const q = await make(), a = await arm(q), hash = net.send(a.tx, 1); await q.sent('deploy-core', a.armId, hash); net.mine(hash); net.reads.token = address(99); await q.tick(); expect(q.session.halted).toMatch(/không đổi được/);
+  });
+  it('a cancel in the wallet stops for good, but only once it is `confirmations` deep on both RPCs', async () => {
+    const q = await make(), a = await arm(q), hash = net.send(a.tx, 1); await q.sent('deploy-core', a.armId, hash); delete net.txs[hash];
+    const cancel = net.send(a.tx, 2, {to: deployer, input: '0x'}); net.mine(cancel, '0x1', null); net.head = Number(net.receipts[cancel].blockNumber);
+    await q.tick(); expect(q.session.halted).toBeUndefined(); net.head += chain.limits.confirmations; await q.tick(); expect(q.session.halted).toMatch(/giao dịch khác dùng/);
+  });
+  it('any change of an EIP-7702 delegation, on one RPC, locks every wallet', async () => {
+    const q = await make();
+    for (const [who, code] of [[creator, '0x'], [reviewer, `0xef0100${'11'.repeat(20)}`], [deployer, chain.roles.creator.code]]) {
+      net.overrides.B = (m, params) => m === 'eth_getCode' && params[0].toLowerCase() === who.toLowerCase() ? code : undefined; const r = await q.check(wallet);
+      expect(r.ok).toBe(false); expect(r.tx).toBeUndefined(); expect(failing(r)).toMatch(/code của/);
+    }
+    net.overrides = {}; expect((await q.check(wallet)).ok).toBe(true);
+  });
+});
+
+describe('approved RPCs', () => {
+  const down = (name: string) => {net.overrides[name] = () => {throw new RpcDown(name, 'eth_call: timeout');};};
+  beforeEach(() => {deps.rpcs = ['A', 'B', 'C', 'D'].map(n => net.provider(n));});
+  it('replaces a provider that hangs, keeps the session, and still needs two answers', async () => {
+    const q = await make(); down('B'); const r = await q.check(wallet); expect(failing(r)).toBe(''); expect(q.view()).toMatchObject({rpcs: ['A', 'C'], standby: ['B', 'D']}); expect(journal.find(e => e.event === 'rpc-replaced')).toMatchObject({from: 'B', to: 'C'});
+    down('A'); expect((await q.check(wallet)).ok).toBe(true); expect(q.view().rpcs).toEqual(['D', 'C']);
+    down('C'); const alone = await q.check(wallet); expect(alone.ok).toBe(false); expect(failing(alone)).toMatch(/không trả lời/); // one provider is not enough
+    net.overrides = {}; expect((await q.check(wallet)).ok).toBe(true);
+  });
+  it('never outvotes a provider that answers differently', async () => {
+    const q = await make(); net.overrides.B = m => m === 'eth_getTransactionCount' ? '0x1' : undefined; const r = await q.check(wallet);
+    expect(r.ok).toBe(false); expect(failing(r)).toMatch(/Nonce của/); expect(q.view().rpcs).toEqual(['A', 'B']); await q.tick(); expect(q.view().rpcs).toEqual(['A', 'B']);
+  });
+  it('a revert is an answer, not a dead provider', async () => {
+    const q = await make(); net.overrides.B = m => {if (m === 'eth_estimateGas') throw Error('execution reverted'); return undefined;}; expect((await q.check(wallet)).ok).toBe(false); expect(q.view().rpcs).toEqual(['A', 'B']);
+  });
+  it('a hang in the middle of a confirmation is retried on another pair with the same result', async () => {
+    const q = await make(), a = await arm(q), hash = net.send(a.tx, 1); await q.sent('deploy-core', a.armId, hash); net.mine(hash);
+    net.overrides.A = m => {if (m === 'eth_call') throw new RpcDown('A', 'eth_call: timeout'); return undefined;}; await q.tick(); expect(q.session.steps[0]).toMatchObject({status: 'CONFIRMED', hash}); expect(q.view().rpcs).toEqual(['C', 'B']);
+  });
+  it('another choice of RPCs continues the same session', async () => {
+    const q = await make(), a = await arm(q), hash = net.send(a.tx, 1); await q.sent('deploy-core', a.armId, hash); net.mine(hash); deps.rpcs = [net.provider('D'), net.provider('C')];
+    const again = await make(); expect(again.session.id).toBe(q.session.id); await again.tick(); expect(status(again)).toBe('CONFIRMED');
+  });
+  it('needs two different providers', async () => {deps.rpcs = [net.provider('A'), net.provider('A')]; await expect(make()).rejects.toThrow(/hai RPC/); deps.rpcs = [net.provider('A')]; await expect(make()).rejects.toThrow(/hai RPC/);});
 });
