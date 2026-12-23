@@ -176,8 +176,10 @@ async function faults(desk: Desk, page: Page, sign: (id: string) => Promise<void
 /** A second, separate session on the same fork: situations that end or shift a session. */
 async function secondSession(dir: string) {
   const page = await browser.newPage(), desk = new Desk(dir, page), from = chain.roles.deployer.address; await desk.start(); await desk.open(); await desk.ready('deploy-core');
-  await rpc.call('anvil_impersonateAccount', [from]); await rpc.call('eth_sendTransaction', [{from, to: from, value: '0x0'}]);
-  const why = await desk.blocked(/Nonce của deployer/); await desk.kill(); await desk.start(['--reconcile']); await desk.open(); await desk.ready('deploy-core');
+  await rpc.call('anvil_impersonateAccount', [from]); const outside = await rpc.call<Hex>('eth_sendTransaction', [{from, to: from, value: '0x0'}]);
+  const why = await desk.blocked(/Nonce của deployer/); await desk.kill();
+  await deadline('giao dịch ngoài hàng đợi vào block', () => rpc.call('eth_getTransactionReceipt', [outside])); // the tool rightly refuses to start while it is pending
+  await desk.start(['--reconcile']); await desk.open(); await desk.ready('deploy-core');
   record('Ví gửi giao dịch ngoài hàng đợi', 'deployer tự chuyển 0 ETH', 'khoá; --reconcile tra trên chain rồi đi tiếp', why, true);
   await desk.faults({data: `${encodeFunctionData({abi: artifacts.MockUSDC.abi, functionName: 'faucet'})}00`}); await desk.click(); await deadline('dừng', async () => desk.session().halted);
   await sleep(2500); record('Ví gửi nội dung khác bản đã duyệt', 'ví đổi calldata', 'dừng hẳn phiên', desk.session().halted!.slice(0, 160), await desk.locked() && existsSync(resolve(dir, 'session.json')));
