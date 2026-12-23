@@ -42,10 +42,10 @@ async function open(browser: Browser, {inject = true, advanced = true, width = 1
     const request = route.request(), url = request.url();
     if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers: cors});
     if (SEPOLIA_RPC_ENDPOINTS.some(endpoint => url.replace(/\/$/, '') === endpoint.replace(/\/$/, ''))) {
-      site.waiting.set(route, ['page read', Date.now()]);
+      const asked = Date.now(); site.waiting.set(route, ['page read', asked]);
       const reply = await fetch(f.anvil, {method: 'POST', headers: {'content-type': 'application/json'}, body: request.postData()}), body = await reply.text().finally(() => site.waiting.delete(route));
       // Reverts are normal answers; anything else (the fork's upstream refusing, for example) explains a later failure.
-      for (const item of [JSON.parse(body)].flat()) if (item.error && item.error.code !== 3) console.log(`fork RPC error: ${JSON.stringify(item.error).slice(0, 300)}`);
+      for (const item of [JSON.parse(body)].flat()) if (item.error && item.error.code !== 3) console.log(`fork RPC error after ${Date.now() - asked} ms: ${JSON.stringify(item.error).slice(0, 900)}`);
       return route.fulfill({status: reply.status, headers: {...cors, 'content-type': 'application/json'}, body});
     }
     if (site.files.has(url)) return route.fulfill({status: 200, headers: {...cors, 'content-type': 'application/json'}, body: site.files.get(url)});

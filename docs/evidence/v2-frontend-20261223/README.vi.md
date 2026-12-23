@@ -16,6 +16,8 @@ trang báo lỗi đọc và khoá thao tác, còn script dừng với dòng `his
 
 Mỗi lần đào một block, Anvil đọc RPC công khai ít nhất một lần, và RPC đó thỉnh thoảng không trả lời. Khi ấy cả fork đứng lại, hoặc giao dịch đang gửi bị báo lỗi. Ba lần chạy E2E ngày 2026-12-23 đã hỏng vì fork không trả lời ví giả: ở bước mời, bước nhận đánh giá và bước enroll. Log của lần thứ ba ghi rõ `failed to get storage … operation timed out`; hai lần đầu chưa có log, nhưng cố ý treo một yêu cầu thì ra đúng dấu hiệu của chúng. Từ đó fork đọc qua `scripts/v2-fork-source.ts`: quá 3 giây hoặc bị từ chối thì hỏi RPC tiếp theo trong `chains.json`.
 
+Lần hỏng thứ tư (commit `1e3bd2ad`, sau bước nhận thưởng) xảy ra ngay giữa Anvil và trình đọc này: Anvil báo không nhận được trả lời, còn trình đọc không ghi lỗi nào. Nguyên nhân chính xác **chưa chứng minh được**; 2005 lượt đọc thật sau đó đều sạch. Trình đọc đã được chặn ở cả hai chỗ có thể hỏng: giới hạn thời gian không còn phụ thuộc vào việc lệnh đọc có chịu ngắt hay không, và mỗi yêu cầu dùng một kết nối mới. Nếu còn xảy ra, log của `v2-fork-web.ts` có dòng `fork read … dropped by Anvil` hoặc `answered after … ms`. Trong cả bốn lần, website báo không đọc được chain hoặc chưa rõ kết quả và khoá thao tác, không gửi lại giao dịch.
+
 Khi E2E báo "No transaction after the click", đọc phần "Waiting for the fork". Có tên yêu cầu và số mili giây nghĩa là fork chưa trả lời; "nothing" nghĩa là không còn yêu cầu nào đang chờ, hãy kiểm tra cảnh báo trên trang.
 
 Thêm `--only <chuỗi>` để chỉ đo những trang có đường dẫn chứa chuỗi đó.
