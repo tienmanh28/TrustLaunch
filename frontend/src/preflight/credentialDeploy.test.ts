@@ -1,20 +1,29 @@
 import {readFileSync} from 'node:fs';
-import {getContractAddress, type Hex} from 'viem';
+import {getContractAddress, keccak256, type Hex} from 'viem';
 import {describe, expect, it} from 'vitest';
 import {boundary, buildDeployTransaction, DEPLOYER, deployFees, GAS_LIMIT, INITCODE_KECCAK, isMetaMaskAnnouncement, PREDICTED_ADDRESS,
   requireReviewedNonce, verifyDeployReceipt, verifyInitcode, ORIGIN, HOST} from './credentialDeploy';
 import {resolveMode} from '../../scripts/serve-credential-deploy';
 
-// Same bytes the deploy plan reviewed: CredentialNFT creation code ++ abi.encode(ReviewCoordinator).
-const artifact = JSON.parse(readFileSync(new URL('../../../contracts/out/CredentialNFT.sol/CredentialNFT.json', import.meta.url), 'utf8'));
-const INITCODE = `${artifact.bytecode.object}0000000000000000000000007526bdd1f33f98fb30fa60eaea404a2023713555` as Hex;
+// v1: the bytes the deploy plan reviewed and Sepolia holds, i.e. CredentialNFT creation code of tag v1-sepolia-final ++ abi.encode(ReviewCoordinator).
+// They are a stored copy because the v2 source no longer compiles to them; `check:sepolia-bytecode` rebuilds the tag and compares it with the chain.
+const coordinatorWord = '0000000000000000000000007526bdd1f33f98fb30fa60eaea404a2023713555';
+const INITCODE = `${readFileSync(new URL('../../../contracts/deployments/sepolia/bytecode/CredentialNFT.creation.hex', import.meta.url), 'utf8').trim()}${coordinatorWord}` as Hex;
+// v2: what this source tree compiles to, against the pins reviewed for the v2 deployment.
+const compiled = JSON.parse(readFileSync(new URL('../../../contracts/out/CredentialNFT.sol/CredentialNFT.json', import.meta.url), 'utf8')).bytecode.object as Hex;
+const pins = JSON.parse(readFileSync(new URL('../../../contracts/deployments/v2-bytecode.json', import.meta.url), 'utf8')).contracts;
 
 describe('initcode guard', () => {
-  it('accepts exactly the reviewed initcode and rejects any change', () => {
+  it('accepts exactly the reviewed v1 initcode and rejects any change', () => {
     expect(verifyInitcode(`${INITCODE}\n`)).toBe(INITCODE);
     expect(() => verifyInitcode(`${INITCODE.slice(0, -2)}00`)).toThrow(/keccak .* != reviewed/);
     expect(() => verifyInitcode('0x12345')).toThrow(/even-length/);
     expect(() => verifyInitcode('not hex')).toThrow(/even-length/);
+  });
+  it('the current source compiles to the reviewed v2 bytecode, which the v1 deploy page refuses', () => {
+    expect(keccak256(compiled)).toBe(pins.CredentialNFT.initcodeKeccak256);
+    expect((compiled.length - 2) / 2).toBe(pins.CredentialNFT.initcodeBytes);
+    expect(() => verifyInitcode(`${compiled}${coordinatorWord}`)).toThrow(/keccak .* != reviewed/);
   });
 });
 

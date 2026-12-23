@@ -137,7 +137,7 @@ rm remappings.txt
 FOUNDRY_AUTO_DETECT_REMAPPINGS=false forge build src/ProjectRegistry.sol src/ReviewCoordinator.sol src/ReviewerStaking.sol
 ```
 
-The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) has already been stale on `main` since the Phase 3 contract change `a5e7f7c0`. That is unrelated to this item.
+The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) has already been stale on `main` since the Phase 3 contract change `a5e7f7c0`. That is unrelated to this item. On the v2 branch (2026-12-23) the command was corrected: it compiles Phase 1 and v1 from the commit or tag recorded for them, and checks the v2 build against `contracts/deployments/v2-bytecode.json` and, once deployed, against the chain.
 
 ## 7. Final publication release (2026-11-13)
 

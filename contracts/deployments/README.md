@@ -32,10 +32,11 @@ The exporter reads the one-transaction Foundry broadcast and Phase 1 MockUSDC ad
 |---|---|
 | `chains.json` | Input. RPC pair, funding token, wallets with their reviewed nonces, fee limits. |
 | `v2-bytecode.json` | Input. Reviewed initcode hashes. `bun run check:v2-bytecode` compares them with the local build. |
+| `sepolia/bytecode/CredentialNFT.creation.hex` | Record. v1 creation code from tag `v1-sepolia-final`, used by the v1 initcode guard test. |
 | `demo-v2/` | Input. Demo project, evidence and rationale. Their hashes and CIDs go on chain, so any edit changes the plan. |
 | `verify-v1.json` | Input. The seven v1 contracts for source verification. |
 | `<chainId>/v2.json`, `<chainId>/abi/` | Output. Written by the signing queue from confirmed receipts, only after the deployment check succeeds on both RPCs. Absent until a real deployment. |
 | `<chainId>/v2-demo.json` | Output. Ids and transactions of the demo project. |
 | `index.json` | Which manifest is current for each chain. |
 
-`sepolia/` stays the v1 record and is never rewritten. Commands and rules are in `docs/V2_SPEC.vi.md` §5.5 and §5.6.
+`sepolia/` stays the v1 record and is never rewritten. `bun run check:sepolia-bytecode` compares Phase 1, v1 and v2 with the chain, each from its own source. Commands and rules are in `docs/V2_SPEC.vi.md` §5.5 and §5.6.

@@ -16,7 +16,7 @@ import {DEPLOYMENTS, foundry, httpRpc, json, loadChain, parseArgs, readJson, ROO
 import {CONTRACT_KEYS, type Manifest} from './v2-manifest';
 
 export const COMPILER = '0.8.30+commit.73712a01';
-type Target = {name: string; source: string; address?: string; transactionHash?: string; createdBy?: string; constructorArguments: string[]};
+export type Target = {name: string; source: string; address?: string; transactionHash?: string; createdBy?: string; constructorArguments: string[]};
 type References = Record<string, {start: number; length: number}[]>;
 type StandardJson = {language: string; sources: Record<string, {content: string}>; settings: Record<string, unknown>};
 
@@ -40,10 +40,19 @@ export function maskImmutables(code: string, references: References): string {
   for (const {start, length} of Object.values(references).flat()) out = out.slice(0, start * 2) + '0'.repeat(length * 2) + out.slice((start + length) * 2);
   return out;
 }
+/** Compile contracts from a recorded commit or tag in a temporary folder, away from the working tree. The caller removes `temporary`. */
+export function buildAt(ref: string, sources: string[]): {temporary: string; root: string} {
+  const temporary = mkdtempSync(resolve(tmpdir(), 'trustlaunch-v1-source-')), root = resolve(temporary, 'contracts');
+  try {
+    execFileSync('tar', ['-x', '-C', temporary], {input: execFileSync('git', ['archive', ref, 'contracts'], {cwd: ROOT, maxBuffer: 1 << 30})});
+    execFileSync(foundry('forge'), ['build', '--root', root, ...sources], {stdio: ['ignore', 'ignore', 'inherit']});
+  } catch (cause) {rmSync(temporary, {recursive: true, force: true}); throw cause;}
+  return {temporary, root};
+}
 /** Metadata records the remappings, so a payload matches exactly only with the remappings of the original build. */
 const REMAPPINGS: (string[] | undefined)[] = [undefined, []];
 
-async function prepare(root: string, t: Target, rpcs: Rpc[]) {
+export async function prepare(root: string, t: Target, rpcs: Rpc[]) {
   const original = standardJson(root, t), codes = t.address ? await Promise.all(rpcs.map(r => r.call<Hex>('eth_getCode', [t.address, 'latest']))) : [];
   if (codes.some(c => c === '0x' || c !== codes[0])) throw Error(`${t.name}: hai RPC không cùng trả code tại ${t.address}`);
   let input = original, built = compile(input, t), runtimeMatch: boolean | undefined;
@@ -89,9 +98,7 @@ async function main() {
   try {
     if (args.target === 'v1') {
       const list = readJson(resolve(DEPLOYMENTS, 'verify-v1.json')); targets = list.chains[chainId]; if (!targets) throw Error('Chain này không có contract v1');
-      temporary = mkdtempSync(resolve(tmpdir(), 'trustlaunch-v1-source-')); root = resolve(temporary, 'contracts');
-      execFileSync('tar', ['-x', '-C', temporary], {input: execFileSync('git', ['archive', list.sourceTag, 'contracts'], {cwd: ROOT, maxBuffer: 1 << 30})});
-      execFileSync(foundry('forge'), ['build', '--root', root, ...targets.map(t => t.source)], {stdio: ['ignore', 'ignore', 'inherit']});
+      ({temporary, root} = buildAt(list.sourceTag, targets.map(t => t.source)));
     } else {
       const path = resolve((args.manifest as string | undefined) ?? resolve(DEPLOYMENTS, `${chainId}/v2.json`)), manifest = existsSync(path) ? readJson<Manifest>(path) : undefined;
       if (!manifest && (args.submit || args.manifest)) throw Error(`Chưa có ${path}`);
