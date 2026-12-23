@@ -14,7 +14,7 @@ bun run v2:fork-e2e -- --web <thư mục>/fork-web.json --part pages --out <thư
 Dựng fork xong thì chạy ngay. Sau khoảng 25 phút, RPC công khai không còn giữ trạng thái của block mà fork bám vào:
 trang báo lỗi đọc và khoá thao tác, còn script dừng với dòng `historical state … not available`.
 
-Mỗi lần đào một block, Anvil đọc RPC công khai một lần. Nếu một yêu cầu bị treo, cả fork đứng lại theo thời gian chờ của Anvil (mặc định 45 giây). Hai lần chạy E2E ngày 2026-12-23 đã hỏng ở bước mời và bước nhận đánh giá với dấu hiệu này. Cố ý treo một yêu cầu thì ra đúng dấu hiệu đó; nguyên nhân của hai lần hỏng gốc là suy ra từ đây, vì lúc ấy chưa có log. Fork nay dùng `--timeout 5000`: cũng một yêu cầu bị treo như vậy, giao dịch có hash sau khoảng 6 giây và ví chỉ được gọi một lần.
+Mỗi lần đào một block, Anvil đọc RPC công khai ít nhất một lần, và RPC đó thỉnh thoảng không trả lời. Khi ấy cả fork đứng lại, hoặc giao dịch đang gửi bị báo lỗi. Ba lần chạy E2E ngày 2026-12-23 đã hỏng vì fork không trả lời ví giả: ở bước mời, bước nhận đánh giá và bước enroll. Log của lần thứ ba ghi rõ `failed to get storage … operation timed out`; hai lần đầu chưa có log, nhưng cố ý treo một yêu cầu thì ra đúng dấu hiệu của chúng. Từ đó fork đọc qua `scripts/v2-fork-source.ts`: quá 3 giây hoặc bị từ chối thì hỏi RPC tiếp theo trong `chains.json`.
 
 Khi E2E báo "No transaction after the click", đọc phần "Waiting for the fork". Có tên yêu cầu và số mili giây nghĩa là fork chưa trả lời; "nothing" nghĩa là không còn yêu cầu nào đang chờ, hãy kiểm tra cảnh báo trên trang.
 

@@ -13,6 +13,7 @@ import {keccak256, toBytes, getAddress, type Address} from 'viem';
 import {STEPS} from '../src/preflight/v2Deploy';
 import type {Session} from '../src/preflight/v2Queue';
 import {freePort, httpRpc, json, loadChain, parseArgs, readJson, startAnvil} from './v2-common';
+import {forkSource} from './v2-fork-source';
 
 export type ForkWeb = {chainId: number; anvil: string; full: string; owner: string; accounts: Record<'creator' | 'contributor' | 'reviewer' | 'visitor', Address>; startBlock: number;
   registry: Address; coordinator: Address; staking: Address; nft: Address; token: Address};
@@ -35,8 +36,7 @@ if (import.meta.main) {
   if (typeof args.out !== 'string') throw Error('--out <thư mục> là bắt buộc');
   const out = resolve(args.out); mkdirSync(out, {recursive: true});
   if (existsSync(resolve(out, 'state'))) throw Error(`${out}/state đã có; dùng thư mục mới`);
-  // Anvil reads the public RPC for every block it mines. One hung request would freeze the fork for its default 45 s; give up after 5 s and retry.
-  const anvil = await startAnvil(['--fork-url', chain.rpcs[0], '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching', '--timeout', '5000']);
+  const anvil = await startAnvil(['--fork-url', (await forkSource(chain.rpcs)).url, '--chain-id', String(chainId), '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']);
   process.once('exit', () => anvil.stop()); for (const s of ['SIGINT', 'SIGTERM'] as const) process.once(s, () => process.exit(0));
   const rpc = httpRpc(anvil.url), startBlock = Number(BigInt(await rpc.call<string>('eth_blockNumber'))), port = await freePort(), state = resolve(out, 'state');
 
