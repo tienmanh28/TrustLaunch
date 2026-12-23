@@ -1,7 +1,8 @@
 import type {TransactionPhase} from '../../blockchain/types';
 /** Copy only; all validation and transaction gates remain with the existing flow. */
 export function humanCreateError(raw: string): string {
-  if (/hạn nộp quá sát/.test(raw)) return raw; // Precise deadline-spacing guidance with required/actual values.
+  // Already plain Vietnamese with the accepted limits (v2 schedule rules, Coordinator binding, superseded release).
+  if (/hạn nộp quá s(át|ớm)|Hạn góp vốn (quá xa|đã qua)|Thời gian (đánh giá|nộp lại) quá dài|Dự án kéo dài quá lâu|đã được thay thế|gắn đúng với Registry|đúng 48 giờ/.test(raw)) return raw;
   if (/6 chữ số/.test(raw)) return 'Số tiền chỉ hỗ trợ tối đa 6 chữ số sau dấu thập phân. Hãy sửa số đã nhập.';
   if (/Tổng allocation/.test(raw)) return 'Tổng tiền của các cột mốc cần bằng mục tiêu huy động. Hãy kiểm tra lại số tiền.';
   if (/Milestone \d+ có allocation hoặc deadline/.test(raw)) return 'Hãy kiểm tra số tiền và hạn nộp bằng chứng của từng cột mốc. Các hạn cần theo thứ tự sau hạn gọi vốn.';

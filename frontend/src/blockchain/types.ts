@@ -31,9 +31,13 @@ export interface OnchainSnapshot {
   blockTimestamp: bigint;
   creator: Address;
   reviewer: Address;
+  /** Registry the escrow is bound to (zero address = none). null = no such getter; undefined = not read. */
+  enrollmentRegistry?: Address | null;
   fundingToken: Address;
   fundingGoal: bigint;
   fundingDeadline: bigint;
+  /** Contract v2 only. null = this bytecode has no such getter (v1 and older); undefined = not read. */
+  activationDeadline?: bigint | null;
   reviewPeriod: bigint;
   retryPeriod: bigint;
   projectState: number;

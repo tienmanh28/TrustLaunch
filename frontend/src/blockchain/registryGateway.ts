@@ -5,6 +5,7 @@ import {createPublicClient, createWalletClient, custom, decodeEventLog, keccak25
 import {milestoneEscrowAbi} from './abi';
 import {ANVIL_CHAIN_ID, chainForId, type RegistryConfig} from './config';
 import {projectRegistryAbi} from './registry';
+import {releaseInfo, SUPERSEDED_CREATE_TEXT} from './releases';
 import {fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata, type RegistryCreateInput} from './registry';
 import {simulateBeforeSubmission, runTransaction, readableError, TransactionFlowError, isMinedReceiptForSubmission} from './transactions';
 import type {TransactionUpdate} from './types';
@@ -56,6 +57,7 @@ export class RegistryGateway {
 
   async createProject(account: Address, input: RegistryCreateInput, onUpdate: (update: TransactionUpdate) => void, provider?: EIP1193Provider, sessionValid: () => boolean = () => true): Promise<{project: RegistryProject; hash: Hash}> {
     if (this.config.readOnly) throw new Error('LEGACY REGISTRY is read-only.');
+    if (releaseInfo(this.config).superseded) throw new Error(SUPERSEDED_CREATE_TEXT);
     const selectedProvider = provider ?? window.ethereum;
     if (!selectedProvider) throw new Error('Không tìm thấy ví EIP-1193.');
     let invalidated = false;

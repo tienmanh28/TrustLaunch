@@ -50,13 +50,15 @@ it('supports mobile digit entry, paste and deletion without requiring separator 
 it('produces byte-identical creation calldata for equivalent user dates', () => {
   const creator = getAddress('0x' + 'a'.repeat(40)), reviewer = getAddress('0x' + 'b'.repeat(40));
   const metadata = {version: 1 as const, title: 'Example project', description: 'Example description', milestones: [{criteria: 'Verified delivery'}]};
+  // v2 caps funding at 90 days from the block time, so `now` has to be realistic.
+  const now = BigInt(Math.floor(new Date('2026-10-11T12:00').getTime() / 1000));
   const terms = {slug: 'example-project', reviewer, fundingGoal: 1_000_001n, reviewPeriod: 172800n, retryPeriod: 259200n};
   const baseline = buildRegistryCreateInput(creator, {...terms,
     fundingDeadline: BigInt(Math.floor(new Date('2026-11-01T23:59').getTime() / 1000)),
-    milestones: [{allocation: terms.fundingGoal, submissionDeadline: BigInt(Math.floor(new Date('2026-12-01T17:00').getTime() / 1000))}]}, metadata, 'https://example.com/metadata.json', 1n);
+    milestones: [{allocation: terms.fundingGoal, submissionDeadline: BigInt(Math.floor(new Date('2026-12-01T17:00').getTime() / 1000))}]}, metadata, 'https://example.com/metadata.json', now);
   const adapted = buildRegistryCreateInput(creator, {...terms,
     fundingDeadline: BigInt(localDeadline('01/11/2026', '23:59')),
-    milestones: [{allocation: terms.fundingGoal, submissionDeadline: BigInt(localDeadline('01/12/2026', '17:00'))}]}, metadata, 'https://example.com/metadata.json', 1n);
+    milestones: [{allocation: terms.fundingGoal, submissionDeadline: BigInt(localDeadline('01/12/2026', '17:00'))}]}, metadata, 'https://example.com/metadata.json', now);
   expect(adapted).toEqual(baseline);
   const encode = (input: typeof adapted) => encodeFunctionData({abi: projectRegistryAbi, functionName: 'createProject', args: [input]});
   expect(encode(adapted)).toBe(encode(baseline));

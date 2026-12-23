@@ -184,14 +184,16 @@ describe('SepoliaGateway pinned snapshot', () => {
       totalReleaseCredited: 0n, creatorWithdrawable: 0n, totalCreatorWithdrawn: 0n,
       remainingRefundPool: 0n, totalRefunded: 0n, milestoneCount: 2n,
       balanceOf: 9n, allowance: 0n, contributions: 0n, refundClaimed: false,
+      enrollmentRegistry: `0x${'c'.repeat(40)}`, activationDeadline: 605_000n,
       getMilestone: {state: 0, allocation: 50n}};
     const readContract = vi.spyOn(gateway.publicClient, 'readContract').mockImplementation(async request =>
       responses[request.functionName] as never);
     const result = await gateway.read(account);
     expect(result).toMatchObject({blockNumber: 123n, blockTimestamp: 999n, account,
-      accountEthBalance: 5n, totalContributed: 100n});
+      accountEthBalance: 5n, totalContributed: 100n, enrollmentRegistry: `0x${'c'.repeat(40)}`, activationDeadline: 605_000n});
     expect(result.milestones).toHaveLength(2);
-    expect(readContract.mock.calls).toHaveLength(22);
+    // 22 fields before v2, plus enrollmentRegistry (F8) and activationDeadline, all at the same block.
+    expect(readContract.mock.calls).toHaveLength(24);
     expect(readContract.mock.calls.every(([request]) => request.blockNumber === 123n)).toBe(true);
   });
 });

@@ -1,5 +1,7 @@
+import {manifestChainId} from './config';
+import {manifestAbi} from './deployments';
 // Derived from compiled ReviewerStaking.sol; source signatures/getters/error names checked in tests (no build-artifact dependency).
-export const reviewerStakingAbi = [
+export const typedReviewerStakingAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -768,3 +770,4 @@ export const reviewerStakingAbi = [
     "inputs": []
   }
 ] as const;
+export const reviewerStakingAbi = manifestAbi(manifestChainId(), 'ReviewerStaking', typedReviewerStakingAbi);

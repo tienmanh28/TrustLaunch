@@ -68,6 +68,9 @@ __pycache__/
 # Full DApp regression artifact; public deployment uses frontend/dist only.
 frontend/dist-full/
 frontend/dist-owner/
+# Local fork rehearsal builds (V2_DEPLOYMENTS_BUNDLE); never published.
+frontend/dist-fork/
+frontend/dist-full-fork/
 
 # graphify knowledge graph (generated locally by `graphify update .`; not committed)
 graphify-out/

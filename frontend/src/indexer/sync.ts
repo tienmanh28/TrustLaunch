@@ -1,6 +1,6 @@
 import {decodeEventLog, type Address, type Hex} from 'viem';
 import {projectRegistryAbi} from '../blockchain/registry';
-import {IndexStore, type ChainLog} from './store';
+import {IndexStore, type ChainLog, type ReviewerBinding} from './store';
 
 /**
  * Requires complete log responses from one coherent canonical chain view and a
@@ -14,6 +14,8 @@ export interface IndexSource {
   registryEvents(from: bigint, to: bigint): Promise<ChainLog[]>;
   escrowEvents(addresses: Address[], from: bigint, to: bigint): Promise<ChainLog[]>;
   reviewerEvents?(from: bigint, to: bigint): Promise<ChainLog[]>;
+  /** F8: reviewer and enrollmentRegistry of one escrow. Without it the API reports the reviewer as unknown. */
+  reviewerBinding?(escrow: Address): Promise<ReviewerBinding>;
 }
 
 export async function syncIndex(store: IndexStore, source: IndexSource, deploymentBlock: bigint): Promise<{head: bigint; indexedBlock: bigint | null}> {
@@ -83,5 +85,7 @@ export async function syncIndex(store: IndexStore, source: IndexSource, deployme
     store.applyPage(logs, end, endHash);
     next = end + 1n;
   }
+  // After the event pages: a failed read leaves the row missing ('unknown' in the API) and the next sync retries it.
+  if (source.reviewerBinding) for (const {projectId, escrow} of store.projectsWithoutReviewer()) store.saveReviewer(projectId, await source.reviewerBinding(escrow));
   return {head, indexedBlock: store.cursor()?.block ?? null};
 }

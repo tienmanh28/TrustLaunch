@@ -2,7 +2,8 @@ import {BaseError, ContractFunctionRevertedError, ContractFunctionZeroDataError,
 import {coordinatorAbi} from './coordinatorAbi';
 import {ReviewerGateway} from './reviewerGateway';
 import {readProjectReview} from './reviewGateway';
-import {readReviewerConfig} from './config';
+import {reviewerConfigFor} from './releases';
+import {activationOverdue} from './actionAvailability';
 import type {OnchainSnapshot} from './types';
 import type {CoordinatorProject} from './reviewModel';
 import {sameAddress} from './reviewModel';
@@ -22,7 +23,8 @@ export async function guardActivation(gateway: SepoliaGateway, account: Address)
   const s = await gateway.read(account);
   if (!sameAddress(s.creator, account)) throw new Error('Chỉ Creator có thể kích hoạt trong giao diện.');
   if (s.projectState !== 0 || s.totalContributed !== s.fundingGoal) throw new Error('Dự án chưa ở Funding hoặc chưa đủ vốn.');
-  const config = readReviewerConfig();
+  if (activationOverdue(s)) throw new Error('Đã quá hạn kích hoạt. Dự án không kích hoạt được nữa; hãy mở hoàn tiền.');
+  const config = reviewerConfigFor(gateway.config);
   if (config && sameAddress(s.reviewer, config.coordinatorAddress)) {
     if (config.chainId !== gateway.config.chainId || !sameAddress(config.mockUSDCAddress, s.fundingToken)) throw new Error('Cấu hình Phase 3 không khớp escrow.');
     const client = gateway.publicClient, blockNumber = s.blockNumber;

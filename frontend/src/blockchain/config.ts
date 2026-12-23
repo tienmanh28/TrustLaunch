@@ -3,6 +3,7 @@ import registryManifest from '../../../contracts/deployments/sepolia/registry-ma
 import phase1Manifest from '../../../contracts/deployments/sepolia/manifest.json';
 import {getAddress, isAddress, type Address} from 'viem';
 import {foundry, sepolia} from 'viem/chains';
+import {currentRelease, v2Deployment, type Release} from './deployments';
 
 export const SEPOLIA_CHAIN_ID = sepolia.id;
 export const ANVIL_CHAIN_ID = 31337 as const;
@@ -13,6 +14,11 @@ export function configuredChainId(): typeof SEPOLIA_CHAIN_ID | typeof ANVIL_CHAI
   if (!configured || configured === String(SEPOLIA_CHAIN_ID)) return SEPOLIA_CHAIN_ID;
   if (configured === String(ANVIL_CHAIN_ID) && import.meta.env.DEV) return ANVIL_CHAIN_ID;
   return null;
+}
+
+/** Chain whose manifest ABIs this build uses. Unlike configuredChainId it is safe at module load outside Vite. */
+export function manifestChainId(): number | null {
+  return import.meta.env?.DEV ? configuredChainId() : SEPOLIA_CHAIN_ID;
 }
 
 export function chainForId(chainId: number) {
@@ -31,6 +37,8 @@ export interface OnchainConfig {
   mockUSDCAddress: Address;
   escrowAddress: Address;
   escrowDeploymentBlock: bigint;
+  /** Registry that created the escrow; absent for the standalone Phase 1 escrow. Decides its release, see releases.ts. */
+  registryAddress?: Address;
 }
 
 export interface RegistryConfig {
@@ -50,11 +58,19 @@ export function escrowConfigForProject(registry: RegistryConfig, escrowAddress: 
     escrowAddress,
     // Registry predates every escrow it creates. This is a safe lower bound for event paging.
     escrowDeploymentBlock: registry.registryDeploymentBlock,
+    registryAddress: registry.registryAddress,
   };
 }
 
-export function readRegistryConfig(): RegistryConfig | null {
+const rpcOverride = () => import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_RPC_URL?.trim() || undefined : undefined;
+
+/** Defaults to the release the chain index marks as current; pass 'v1' to keep reading a superseded deployment. */
+export function readRegistryConfig(release: Release = currentRelease(configuredChainId())): RegistryConfig | null {
   const chainId = configuredChainId();
+  if (release === 'v2') {
+    const v2 = v2Deployment(chainId);
+    return chainId && v2 ? {chainId, rpcUrl: rpcOverride(), registryAddress: v2.registry, registryDeploymentBlock: v2.registryBlock, mockUSDCAddress: v2.fundingToken} : null;
+  }
   const registry = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_ADDRESS?.trim() : canonicalDeployment.registry.address;
   const deploymentBlock = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REGISTRY_DEPLOYMENT_BLOCK?.trim() : String(canonicalDeployment.registry.blockNumber);
   const token = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_MOCK_USDC_ADDRESS?.trim() : canonicalDeployment.fundingToken;
@@ -102,8 +118,12 @@ export interface ReviewerConfig extends RegistryConfig {
 }
 
 // Production uses one verified post-HIGH-1 deployment; environment overrides are local only.
-export function readReviewerConfig(): ReviewerConfig | null {
-  const registry = readRegistryConfig();
+export function readReviewerConfig(release: Release = currentRelease(configuredChainId())): ReviewerConfig | null {
+  const registry = readRegistryConfig(release);
+  if (release === 'v2') {
+    const v2 = v2Deployment(registry?.chainId);
+    return registry && v2 ? {...registry, stakingAddress: v2.staking, coordinatorAddress: v2.coordinator, coordinatorDeploymentBlock: v2.coordinatorBlock} : null;
+  }
   const staking = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEWER_STAKING_ADDRESS?.trim() : canonicalDeployment.reviewerStaking.address;
   const coordinator = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_ADDRESS?.trim() : canonicalDeployment.reviewCoordinator.address;
   const block = import.meta.env.DEV ? import.meta.env.VITE_SEPOLIA_REVIEW_COORDINATOR_DEPLOYMENT_BLOCK?.trim() : String(canonicalDeployment.reviewCoordinator.blockNumber);

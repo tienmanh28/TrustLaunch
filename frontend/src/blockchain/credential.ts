@@ -1,6 +1,7 @@
 import {createWalletClient, getAddress, isAddress, keccak256, parseAbi, zeroAddress, type Address, type Hash, type PublicClient} from 'viem';
-import {isPortfolioPublic} from '../app/presentation';
-import {chainForId, readReviewerConfig, type ReviewerConfig} from './config';
+import {isPortfolioPublic, presentationMode} from '../app/presentation';
+import {chainForId, configuredChainId, manifestChainId, readReviewerConfig, type ReviewerConfig} from './config';
+import {currentRelease, manifestAbi, v2Deployment, type Release} from './deployments';
 import {sameAddress} from './reviewModel';
 import {runTransaction, simulateBeforeSubmission, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
@@ -8,7 +9,7 @@ import {inspectProvider, selectWalletProvider, sessionWalletTransport, type Sele
 import {reconnectWallet} from './walletReconnect';
 
 // Mirrors contracts/src/CredentialNFT.sol (checked against the source by credential.test.ts).
-export const credentialNftAbi = parseAbi([
+export const typedCredentialNftAbi = parseAbi([
   'function coordinator() view returns (address)',
   'function registry() view returns (address)',
   'function isIssued(bytes32 projectId) view returns (bool)',
@@ -23,6 +24,7 @@ export const credentialNftAbi = parseAbi([
   'error CredentialNonTransferable()',
   'error ERC721InvalidSender(address sender)',
 ]);
+export const credentialNftAbi = manifestAbi(manifestChainId(), 'CredentialNFT', typedCredentialNftAbi);
 const escrowCredentialAbi = parseAbi([
   'function projectState() view returns (uint8)',
   'function reviewer() view returns (address)',
@@ -34,7 +36,7 @@ export type CredentialConfig = Readonly<{chainId: number; credentialAddress: Add
 
 /**
  * CredentialNFT v1 is deployed on Sepolia (0xF4AC81A27e1112130D11d332b80D065742deC9a5, see .env.example), but no
- * mint-enabled production build wires this configuration. Outside development with an explicit
+ * mint-enabled production build wires this v1 configuration. Outside development with an explicit
  * VITE_CREDENTIAL_NFT_ADDRESS it stays null. Owner review reads use a separately verified read-only profile.
  */
 export function credentialConfigFrom(env: {dev: boolean; portfolio: boolean; address?: string}, reviewer: ReviewerConfig | null): CredentialConfig | null {
@@ -44,8 +46,16 @@ export function credentialConfigFrom(env: {dev: boolean; portfolio: boolean; add
   return Object.freeze({chainId: reviewer.chainId, credentialAddress: getAddress(value), registryAddress: reviewer.registryAddress, coordinatorAddress: reviewer.coordinatorAddress});
 }
 
-export function readCredentialConfig(): CredentialConfig | null {
-  return credentialConfigFrom({dev: import.meta.env.DEV, portfolio: isPortfolioPublic(), address: import.meta.env.VITE_CREDENTIAL_NFT_ADDRESS}, readReviewerConfig());
+/** v2 comes from the deployment manifest, bound to the v2 Registry and Coordinator. The public website never gets this mint config. */
+function v2CredentialConfig(): CredentialConfig | null {
+  const v2 = v2Deployment(configuredChainId());
+  if (!v2 || presentationMode() !== 'full-dapp') return null;
+  return Object.freeze({chainId: v2.chainId, credentialAddress: v2.credential, registryAddress: v2.registry, coordinatorAddress: v2.coordinator});
+}
+
+export function readCredentialConfig(release: Release = currentRelease(configuredChainId())): CredentialConfig | null {
+  if (release === 'v2') return v2CredentialConfig();
+  return credentialConfigFrom({dev: import.meta.env.DEV, portfolio: isPortfolioPublic(), address: import.meta.env.VITE_CREDENTIAL_NFT_ADDRESS}, readReviewerConfig('v1'));
 }
 
 export type CredentialSnapshot = {projectId: Hash; escrow: Address; creator: Address; fundingGoal: bigint; milestoneCount: number; issuedAtBlock: bigint};

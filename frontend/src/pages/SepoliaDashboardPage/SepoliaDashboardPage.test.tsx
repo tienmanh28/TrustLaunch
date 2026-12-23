@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({change: undefined as (() => void) | undefined, 
 vi.mock('../../blockchain/portfolio', () => ({readPortfolio:vi.fn()}));
 vi.mock('../../blockchain/walletProvider', () => ({inspectSelectedWallet:vi.fn(), selectWalletProvider:async()=>({provider:{}}), inspectProvider:async()=> (await import('../../blockchain/walletProvider')).inspectSelectedWallet(11155111).then(r=>r.diagnostic), watchProviderChanges: (_provider:unknown, change:()=>void) => {mocks.change = change; return mocks.unwatch;}}));
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {config={chainId:11155111}; publicClient={rpc:'portfolio'};}}));
-vi.mock('../../blockchain/config', () => ({readRegistryConfig:()=>({chainId:11155111, registryAddress:'0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547'}), readLegacyRegistryConfig:()=>null}));
+vi.mock('../../blockchain/config', async importOriginal => ({...await importOriginal<typeof import('../../blockchain/config')>(), readRegistryConfig:()=>({chainId:11155111, registryAddress:'0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547'}), readLegacyRegistryConfig:()=>null}));
 vi.mock('../../blockchain/credential', () => ({readCredentialConfig:()=>mocks.credentialConfig, readCredentialStatus:vi.fn()}));
 const first = `0x${'a'.repeat(40)}` as const;
 const second = `0x${'b'.repeat(40)}` as const;

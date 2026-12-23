@@ -14,7 +14,10 @@ import {useCallback, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {createWalletClient, custom, formatUnits, getAddress, isAddress, type Address} from 'viem';
 import {Link} from 'react-router-dom';
 import {ANVIL_CHAIN_ID, chainForId, chainLabel, explorerTransaction, readReviewerConfig, readRegistryConfig, SEPOLIA_CHAIN_ID} from '../../blockchain/config';
-import {buildRegistryCreateInput, DeadlineSpacingError, deadlineSpacingMessage, decodeDeadlineSpacingError, fetchVerifiedProjectMetadata, findDeadlineSpacingIssue, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
+import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
+import {draftScheduleIssue, type ScheduleField} from './createSchedule';
+import {activationDeadlineFor, formatLimit, minimumFirstMilestoneDeadline, ScheduleError, scheduleIssueMessage} from '../../blockchain/v2Rules';
+import {scheduleIssueFromError} from '../../blockchain/contractErrors';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {REVIEW_REWARD, reviewerBudget} from '../../blockchain/reviewPolicy';
 import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
@@ -151,13 +154,15 @@ export function SepoliaCreateProjectPage() {
     finally { setUploadingMetadata(false); }
   };
 
-  // Same periods the submit path sends (Phase 3 forces the Coordinator policy), checked before any wallet/RPC call.
-  const spacingIssue = useMemo(() => {
-    if (!milestones.every(item => /^\d+$/.test(item.submissionDeadline))) return undefined;
-    const periods = phase3 ? [172800n, 172800n] : [reviewPeriod, retryPeriod].map(value => /^\d+$/.test(value) ? BigInt(value) : undefined);
-    if (periods.some(value => value === undefined)) return undefined;
-    return findDeadlineSpacingIssue(milestones.map(item => BigInt(item.submissionDeadline)), periods[0]!, periods[1]!);
-  }, [milestones, phase3, reviewPeriod, retryPeriod]);
+  // Same periods the submit path sends (Phase 3 forces the Coordinator policy). This early hint uses the
+  // machine clock; submit checks again with the timestamp of the latest block before any signature.
+  const [clock, setClock] = useState(() => BigInt(Math.floor(Date.now() / 1000)));
+  useEffect(() => {const timer = setInterval(() => setClock(BigInt(Math.floor(Date.now() / 1000))), 30_000); return () => clearInterval(timer);}, []);
+  const draftSchedule = useMemo(() => ({fundingDeadline, deadlines: milestones.map(item => item.submissionDeadline),
+    reviewPeriod: phase3 ? '172800' : reviewPeriod, retryPeriod: phase3 ? '172800' : retryPeriod}), [fundingDeadline, milestones, phase3, reviewPeriod, retryPeriod]);
+  const scheduleIssue = useMemo(() => draftScheduleIssue(draftSchedule, clock), [draftSchedule, clock]);
+  const scheduleNotice = (...fields: ScheduleField[]) => scheduleIssue && fields.includes(scheduleIssue.field) && scheduleIssue.issue.kind !== 'funding-deadline-past' // the field itself says so
+    ? <p role="alert" className="text-sm text-rose-700">{scheduleIssueMessage(scheduleIssue.issue)}</p> : null;
 
   const submit = async () => {
     if (!gateway || !config) return;
@@ -177,7 +182,9 @@ export function SepoliaCreateProjectPage() {
       const fundingGoal = parseTokenAmount(goal, UINT128_MAX);
       const allocations = milestones.map(item => parseTokenAmount(item.allocation, UINT128_MAX));
       if (!draftAccepted) throw new Error('Khôi phục đúng bản nháp hoặc xóa bản nháp trước khi tạo.');
-      if (spacingIssue) throw new DeadlineSpacingError(spacingIssue);
+      // Rules that do not depend on the clock are refused before the wallet is contacted at all.
+      const fixedIssue = draftScheduleIssue(draftSchedule);
+      if (fixedIssue) throw new ScheduleError(fixedIssue.issue);
       const selected = await selectWalletProvider(config.chainId);
       const wallet = createWalletClient({chain: chainForId(config.chainId), transport: custom(selected.provider)});
       const {account} = await inspectProvider(selected, config.chainId);
@@ -241,8 +248,8 @@ Tiếp tục tới ví?`;
         const cleared = clearCreateDraft(); setDraftCleared(true); setDraftNotice(cleared ? 'Dự án đã được xác minh; đã xóa bản nháp đã gửi.' : 'Dự án đã được xác minh nhưng trình duyệt không xóa được bản nháp. Xóa bản nháp trước khi tạo lại.');
       } else setDraftNotice('Dự án đã được xác minh. Đã giữ lại các thay đổi chưa gửi trong bản nháp.');
     } catch (cause) {
-      const spacing = decodeDeadlineSpacingError(cause);
-      setError(spacing ? deadlineSpacingMessage(spacing) : readableError(cause));
+      const issue = scheduleIssueFromError(cause);
+      setError(issue && !(cause instanceof ScheduleError) ? scheduleIssueMessage(issue) : readableError(cause));
     }
     finally { setBusy(false); }
   };
@@ -267,8 +274,10 @@ Tiếp tục tới ví?`;
       {!phase3 && <Field hidden={!advanced && step !== 3} label={advanced ? "Reviewer address" : "Địa chỉ ví Reviewer"} helper="Reviewer là người kiểm tra bằng chứng của dự án. Nhập địa chỉ ví của người bạn muốn mời." value={reviewer} onChange={setReviewer} />}
       <Field hidden={!advanced && step !== 1} label={advanced ? "Goal (mUSDC)" : "Mục tiêu huy động (mUSDC)"} helper="Đây là số tiền bạn muốn huy động từ cộng đồng." monetary value={goal} onChange={setGoal} />
       <Field hidden={!advanced && step !== 1} label={advanced ? "Funding deadline (Unix seconds)" : "Hạn huy động"} deadline value={fundingDeadline} onChange={setFundingDeadline} />
+      <div className="sm:col-span-2" hidden={!advanced && step !== 1}>{scheduleNotice('funding')}{!scheduleNotice('funding') && /^\d+$/.test(fundingDeadline) && <p className="create-field-help">Góp đủ vốn rồi thì phải kích hoạt trước {formatLimit(activationDeadlineFor(BigInt(fundingDeadline)))}. Cột mốc đầu tiên nộp sớm nhất {formatLimit(minimumFirstMilestoneDeadline(BigInt(fundingDeadline)), 'up')}; nên chọn muộn hơn vài ngày.</p>}</div>
       {!phase3 && <Field hidden={!advanced && step !== 3} label={advanced ? "Review period (seconds)" : "Thời gian đánh giá (seconds)"} helper="Khoảng thời gian Reviewer có để đánh giá bằng chứng." value={reviewPeriod} onChange={setReviewPeriod} />}
       {!phase3 && <Field hidden={!advanced && step !== 3} label={advanced ? "Retry period (seconds)" : "Thời gian nộp lại (seconds)"} helper="Khoảng thời gian bạn có để sửa và gửi lại bằng chứng sau lần đầu bị từ chối." value={retryPeriod} onChange={setRetryPeriod} />}
+      {!phase3 && <div className="sm:col-span-2" hidden={!advanced && step !== 3}>{scheduleNotice('periods')}</div>}
     </div>
     <label hidden={!advanced && step !== 0} className="block text-sm font-medium">Mô tả dự án<textarea className={`${textField} mt-1 min-h-24`} value={description} onChange={event => setDescription(event.target.value)} /></label>
     <section hidden={!advanced && step !== 2} className="space-y-4">
@@ -279,7 +288,7 @@ Tiếp tục tới ví?`;
         <div className="sm:col-span-2"><Field label="Tiêu chí hoàn thành" value={item.criteria} onChange={value => setMilestones(current => current.map((entry, i) => i === index ? {...entry, criteria: value} : entry))} /></div>
         <button type="button" disabled={milestones.length === 1 || busy || hasSubmittedTransaction} onClick={() => setMilestones(current => current.filter((_, i) => i !== index))} className="tl-action tl-action--destructive">{advanced ? 'Xóa milestone' : 'Xóa cột mốc'} {index + 1}</button>
       </div>)}
-      {spacingIssue && <p role="alert" className="text-sm text-rose-700">{deadlineSpacingMessage(spacingIssue)}</p>}
+      {scheduleNotice('milestones')}
       <button type="button" disabled={busy || hasSubmittedTransaction} className="tl-action tl-action--secondary text-sm text-teal-700" onClick={() => setMilestones(current => [...current, {allocation: '', submissionDeadline: '', criteria: ''}])}>{advanced ? '+ Thêm milestone' : '+ Thêm cột mốc'}</button>
     </section>
     <div hidden={!advanced && step !== 4}><ActionExplanation task="Tạo dự án và hợp đồng giữ vốn riêng." money="Không chuyển mUSDC vào dự án ở bước tạo. Ví trả phí mạng để tạo hợp đồng." next={phase3 ? "Thiết lập ngân sách reviewer trên trang dự án, huy động đủ vốn rồi kích hoạt; mỗi bước cần xác nhận riêng." : "Huy động đủ vốn rồi kích hoạt dự án; đóng góp là giao dịch riêng."}/><BeginnerTooltip term="Escrow"/><AdvancedDetails><p className="break-all">Hợp đồng Registry: {config.registryAddress} · Ví: {identity.account ?? 'Chưa kết nối'}</p><p>Mạng: {chainLabel(config.chainId)} · Chain ID: {config.chainId} · Method: createProject · Native value: 0 wei</p><p>Mục tiêu raw: {(() => {try{return parseTokenAmount(goal,UINT128_MAX).toString();}catch{return 'Chưa hợp lệ';}})()}</p><pre>{JSON.stringify(unsentFields,null,2)}</pre></AdvancedDetails><section className="guided-card create-review" aria-label="Tóm tắt dự án"><h2>Kiểm tra trước khi tới ví</h2><dl><dt>Dự án</dt><dd>{title || 'Chưa có tên'}</dd><dt>Mục tiêu gọi vốn</dt><dd>{goal} mUSDC · {milestones.length} cột mốc</dd><dt>Hạn gọi vốn</dt><dd>{formatDeadline(fundingDeadline)}</dd><dt>Reviewer</dt><dd className="break-all">{phase3 ? 'Reviewer có khoản bảo đảm · 48 giờ đánh giá / nộp lại' : reviewer || 'Chưa chọn'}</dd><dt>Ngân sách reviewer</dt><dd>{phase3 ? `${formatUnits(reviewerBudget(milestones.length), 6)} mUSDC · tách biệt vốn dự án` : 'Theo thiết lập reviewer của dự án'}</dd></dl><p>Bước này cần 1 giao dịch tạo dự án. {phase3 && 'Sau đó, trên trang dự án: cho phép sử dụng mUSDC, đăng ký reviewer, rồi kích hoạt khi đủ vốn và đăng ký được xác minh. Mỗi thao tác yêu cầu xác nhận riêng.'} Kiểm tra thông tin lưu trữ trước khi tiếp tục.</p><dl><dt>Mạng</dt><dd>{chainLabel(config.chainId)} · Môi trường thử nghiệm, dùng token thử nghiệm.</dd><dt>Thời gian đánh giá</dt><dd>{phase3 ? 48 : Number(reviewPeriod) / 3600} giờ</dd><dt>Thời gian nộp lại</dt><dd>{phase3 ? 48 : Number(retryPeriod) / 3600} giờ</dd></dl><ul>{milestones.map((item, index) => <li key={index}><strong>Cột mốc {index + 1}: {item.allocation} mUSDC</strong><p>Hạn nộp bằng chứng: {formatDeadline(item.submissionDeadline)}</p><p>Tiêu chí: {item.criteria || 'Chưa nhập'}</p></li>)}</ul></section>

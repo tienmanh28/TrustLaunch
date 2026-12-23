@@ -23,6 +23,22 @@ describe('funding action availability', () => {
     });
   });
 
+  it('v2: a fully funded project can activate up to the activation deadline and refund only after it', () => {
+    const full = {...funding, totalContributed: 1_000n, activationDeadline: 200n};
+    expect(fundingActionAvailability({...full, blockTimestamp: 150n})).toMatchObject({canActivate: true, canTriggerRefund: false});
+    expect(fundingActionAvailability({...full, blockTimestamp: 200n})).toMatchObject({canActivate: true, canTriggerRefund: false});
+    expect(fundingActionAvailability({...full, blockTimestamp: 201n})).toMatchObject({canActivate: false, canTriggerRefund: true});
+  });
+
+  it('v2: an underfunded project refunds right after the funding deadline, without waiting for the activation window', () => {
+    expect(fundingActionAvailability({...funding, blockTimestamp: 101n, activationDeadline: 200n})).toMatchObject({canActivate: false, canTriggerRefund: true});
+  });
+
+  it('v1: a fully funded project has no activation deadline and no refund through this path', () => {
+    for (const activationDeadline of [null, undefined])
+      expect(fundingActionAvailability({...funding, totalContributed: 1_000n, blockTimestamp: 10_000n, activationDeadline})).toMatchObject({canActivate: true, canTriggerRefund: false});
+  });
+
   it('only activates a fully funded project', () => {
     expect(fundingActionAvailability({...funding, totalContributed: 1_000n}).canActivate).toBe(true);
     expect(fundingActionAvailability(funding).canActivate).toBe(false);

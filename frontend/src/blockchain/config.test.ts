@@ -34,6 +34,7 @@ describe('Registry project escrow configuration', () => {
       mockUSDCAddress: token,
       escrowAddress: escrow,
       escrowDeploymentBlock: 100n,
+      registryAddress: `0x${'3'.repeat(40)}`,
     });
   });
 });

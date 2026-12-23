@@ -2,6 +2,7 @@ import {expect, test} from 'bun:test';
 import {Database} from 'bun:sqlite';
 import {encodeAbiParameters, encodeEventTopics, parseAbiItem, type Address, type Hex} from 'viem';
 import {IndexStore, type ChainLog} from './store';
+import {readIndexerResponse} from './apiResponse';
 import {syncIndex, type IndexSource} from './sync';
 import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -183,4 +184,37 @@ for (const transactionHash of ['0x', 'not-a-hash', `0x${'z'.repeat(64)}`]) test(
     registryEvents:async()=>[{...registryLog, transactionHash:transactionHash as Hex}],escrowEvents:async()=>[]};
   await expect(syncIndex(store,source,5n)).rejects.toThrow();
   expect(store.cursor()).toBeNull(); expect(store.projectCount()).toBe(0);
+});
+
+test('F8: stores reviewer and enrollmentRegistry once, retries a failed read, and the API applies the website rule', async () => {
+  const v1 = '0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547' as Address, coordinator = '0x7526bDd1F33f98fb30FA60eaeA404A2023713555' as Address;
+  const run = async (binding: () => Promise<{reviewer: Address; enrollmentRegistry: Address | null}>) => {
+    const store = new IndexStore(new Database(':memory:'), 11155111, v1);
+    let reads = 0;
+    const source: IndexSource = {head: async () => 5n, blockHash: async () => hash5, registryEvents: async () => [{...registryLog, address: v1}], escrowEvents: async () => [],
+      reviewerBinding: async () => {reads++; return binding();}};
+    const row = () => (readIndexerResponse(store, new URL('http://localhost/api/indexer/projects')).body as {projects: Record<string, unknown>[]}).projects[0]!;
+    return {store, source, row, reads: () => reads};
+  };
+  const good = await run(async () => ({reviewer: coordinator, enrollmentRegistry: v1}));
+  await syncIndex(good.store, good.source, 5n);
+  await syncIndex(good.store, good.source, 5n);
+  expect(good.reads()).toEqual(1);
+  expect(good.row().reviewer).toEqual(coordinator.toLowerCase());
+  expect(good.row().enrollment_registry).toEqual(v1.toLowerCase());
+  expect(good.row().reviewer_trust).toEqual('trusted');
+
+  const wallet = await run(async () => ({reviewer: coordinator, enrollmentRegistry: null}));
+  await syncIndex(wallet.store, wallet.source, 5n);
+  expect(wallet.row().reviewer_trust).toEqual('untrusted');
+
+  let down = true;
+  const flaky = await run(async () => {if (down) throw new Error('RPC timeout'); return {reviewer: coordinator, enrollmentRegistry: v1};});
+  let failed = false;
+  try { await syncIndex(flaky.store, flaky.source, 5n); } catch { failed = true; }
+  expect(failed).toEqual(true);
+  expect(flaky.row().reviewer_trust).toEqual('unknown');
+  down = false;
+  await syncIndex(flaky.store, flaky.source, 5n);
+  expect(flaky.row().reviewer_trust).toEqual('trusted');
 });

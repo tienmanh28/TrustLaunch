@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import {snapshotDigest} from '../src/blockchain/historicalSnapshot';
 import pin from '../src/blockchain/snapshotPin.json';
 import canonical from '../src/blockchain/phase3Deployment.json';
+import {v2Deployment} from '../src/blockchain/deployments';
 let bundles = '';
 // Default: the published website in dist. --full: the local-only Full DApp regression build.
 const full = process.argv.includes('--full');
@@ -23,7 +24,9 @@ if (existsSync(resolve(dist, '_worker.js'))) throw new Error('Unexpected server 
 console.log('PASS: no local API/Anvil RPC in production assets; pinned static snapshot shipped; no server worker.');
 
 // The website also keeps the read-only legacy Registry used by Project B history.
-const required = [canonical.registry.address, canonical.reviewCoordinator.address, canonical.reviewerStaking.address, canonical.fundingToken, ...(full ? [] : ['0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e'])];
+// Once the chain index has a v2 manifest its four contracts must ship too; the v1 stack stays for the read-only release.
+const v2 = v2Deployment(11155111);
+const required = [...(v2 ? [v2.registry, v2.coordinator, v2.staking, v2.credential] : []), canonical.registry.address, canonical.reviewCoordinator.address, canonical.reviewerStaking.address, canonical.fundingToken, ...(full ? [] : ['0xD41e0f22C003F6df0F6ff6A69b279A6d29dc2c3e'])];
 for (const address of required) {
   if (!bundles.toLowerCase().includes(address.toLowerCase())) throw new Error(`Canonical deployment missing from production bundle: ${address}`);
 }

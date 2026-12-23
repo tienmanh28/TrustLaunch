@@ -1,6 +1,7 @@
 import type {Hash, TransactionReceipt} from 'viem';
 import type {TransactionPhase, TransactionUpdate} from './types';
 import {requireTransactionAccess} from '../app/presentation';
+import {contractErrorMessage} from './contractErrors';
 
 export class WrongNetworkError extends Error {
   constructor(public readonly expected: number, public readonly actual: number) {
@@ -48,6 +49,9 @@ export async function simulateBeforeSubmission<T>(simulate: () => Promise<T>): P
 }
 
 export function readableError(error: unknown): string {
+  // A flow error already carries the readable text of its cause plus what happened to the transaction.
+  const known = error instanceof TransactionFlowError || error instanceof WrongNetworkError ? undefined : contractErrorMessage(error);
+  if (known) return known;
   if (error instanceof Error) {
     const details = error as Error & {shortMessage?: string};
     return details.shortMessage || error.message;

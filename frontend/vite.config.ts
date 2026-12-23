@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import targets from './presentation.targets.json' with {type: 'json'};
 import {resolvePresentationTarget} from './presentation.config.ts';
@@ -16,15 +17,21 @@ export default defineConfig(({mode, command}) => {
     if (u.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(u.hostname) || u.username || u.password || u.search || u.hash || u.pathname !== '/') throw new Error('Governance proxy must be credential-free local HTTP');
     governanceApiTarget = u.href;
   }
+  // Fork rehearsal only: read another deployment bundle (scripts/sync-deployments.ts --out). Such a build never
+  // lands in dist or dist-full, so a fork address cannot reach the published site or its checks.
+  const rehearsalBundle = process.env.V2_DEPLOYMENTS_BUNDLE?.trim();
+  const outDir = rehearsalBundle ? `${target.outDir}-fork` : target.outDir;
   return {
     // One published website at the domain root; legacy /owner/* links are canonicalised client-side.
     base: '/',
-    plugins: [react(), tailwindcss(), {name: 'presentation-target', generateBundle() {
-      this.emitFile({type: 'asset', fileName: 'presentation.json', source: JSON.stringify({presentation: target.presentation, outDir: target.outDir})});
+    plugins: [react(), tailwindcss(), ...(rehearsalBundle ? [{name: 'rehearsal-deployments', enforce: 'pre' as const, load(id: string) {
+      return id.split('?')[0].endsWith('/src/blockchain/deploymentBundle.json') ? readFileSync(resolve(rehearsalBundle), 'utf8') : null;
+    }}] : []), {name: 'presentation-target', generateBundle() {
+      this.emitFile({type: 'asset', fileName: 'presentation.json', source: JSON.stringify({presentation: target.presentation, outDir})});
     }}],
     define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation),
       'import.meta.env.VITE_GOVERNANCE_API_AVAILABLE': JSON.stringify(governanceApiTarget ? '1' : '0')},
-    build: {outDir: target.outDir},
+    build: {outDir},
     // Merkle computation runs in a module Worker; its dependency graph may split into chunks.
     worker: {format: 'es'},
     resolve: {

@@ -86,7 +86,8 @@ export async function startV2Deploy(argv: string[], env: Record<string, string |
       if (s.verification.status === 'FAILED' && Date.now() - lastFailure < 60_000) return s.verification;
       const manifest = buildManifest(s, chain, artifacts), report = await verifyDeployment({chainId: p.chainId, chain, rpcs, artifacts, manifest, allowProjects: !!p.args['allow-projects']});
       if (report.status === 'FAILED') lastFailure = Date.now();
-      if (report.status === 'OK') {writeAtomic(resolve(dir, 'verify-deployment.json'), `${json(report)}\n`); writeManifest(out, manifest, chain, artifacts);}
+      if (report.status === 'OK') {writeAtomic(resolve(dir, 'verify-deployment.json'), `${json(report)}\n`); writeManifest(out, manifest, chain, artifacts);
+        if (s.verification.status !== 'OK') console.log(p.mode === 'LIVE' ? 'Đã ghi manifest v2. Để web dùng v2: chạy `bun run deployments:sync` trong frontend rồi commit deploymentBundle.json.' : `Đã ghi manifest diễn tập vào ${out}`);}
       return {status: report.status, detail: report.detail};
     };
     queue = await V2Queue.open({...base, chain, mode: p.mode, rpcs, store: fileStore(dir), verify});

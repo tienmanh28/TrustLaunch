@@ -113,7 +113,7 @@ beforeEach(() => {
   window.addEventListener('eip6963:requestProvider', announce);
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network request'); }));
   vi.stubGlobal('confirm', vi.fn(() => true));
-  mocks.block.mockResolvedValue({timestamp: 1900000000n, number: 321n});
+  mocks.block.mockResolvedValue({timestamp: 1999000000n, number: 321n});
   mocks.code.mockResolvedValue('0x');
   mocks.verify.mockResolvedValue({metadata: {milestones: [{criteria: 'First milestone'}, {criteria: 'Second milestone'}]}});
   mocks.create.mockResolvedValue({project: {projectId: 'test-created-id'}});
@@ -333,6 +333,7 @@ it('Phase 3 starts with one milestone and updates its protocol budget when addin
   noSideEffects();
 });
 
+// Project D's texts and hashes, with the milestone one day later: v2 requires funding deadline + 8 days.
 it('serializes canonical Project D with allocation 1 mUSDC and exactly one calldata milestone', async () => {
   mocks.phase3Config = reviewConfig;
   mocks.block.mockResolvedValue({timestamp: 1791238320n});
@@ -341,7 +342,7 @@ it('serializes canonical Project D with allocation 1 mUSDC and exactly one calld
   await render();
   await act(async () => document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
   const values = ['phase3-sepolia-d', 'TrustLaunch Phase 3 Sepolia D', '1', '1791843120',
-    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', '1792447920', criteria];
+    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', '1792534320', criteria];
   await act(async () => {
     const labels = ['Slug', 'Tiêu đề', 'Goal (mUSDC)', 'Funding deadline (Unix seconds)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
@@ -361,7 +362,7 @@ it('serializes canonical Project D with allocation 1 mUSDC and exactly one calld
   expect(input).toMatchObject({slug: 'phase3-sepolia-d', fundingGoal: 1000000n,
     fundingDeadline: 1791843120n, reviewer: getAddress(reviewConfig.coordinatorAddress),
     metadataURI: values[4], metadataHash: '0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9'});
-  expect(input.milestones).toEqual([{allocation: 1000000n, submissionDeadline: 1792447920n,
+  expect(input.milestones).toEqual([{allocation: 1000000n, submissionDeadline: 1792534320n,
     criteriaHash: '0xd92e53ad8345af4cd9ea5e2bbfb580ba982ff23d59ea6a35e000ea3e79468dda'}]);
   const data = encodeFunctionData({abi: projectRegistryAbi, functionName: 'createProject', args: [input]});
   const decoded = decodeFunctionData({abi: projectRegistryAbi, data});
