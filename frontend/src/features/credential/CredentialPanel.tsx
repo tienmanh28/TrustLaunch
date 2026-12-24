@@ -55,7 +55,7 @@ export function CredentialPanel({config, client, projectId, escrow, creator, ref
     let cancelled = false;
     read(client, config, projectId, escrow, {creator})
       .then(value => {if (!cancelled) setStatus(value);})
-      .catch(() => {if (!cancelled) setStatus(undefined);}); // read failure: show nothing rather than a guess
+      .catch(() => {}); // first read fails: show nothing rather than a guess; later ones keep the last answer (issue() reads the chain again before signing)
     return () => {cancelled = true;};
   }, [config, client, projectId, escrow, creator, refreshVersion, readVersion, read]);
   useEffect(() => () => {++session.current;}, []);

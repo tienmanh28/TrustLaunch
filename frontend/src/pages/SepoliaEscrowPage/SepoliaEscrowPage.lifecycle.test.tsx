@@ -7,6 +7,7 @@ import type {OnchainSnapshot} from '../../blockchain/types';
 import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {REMEDIATED_STACK} from '../../blockchain/config';
 import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import {GuidedModeProvider} from '../../features/guided/GuidedMode';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
 // These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
@@ -443,4 +444,89 @@ it.each([[creator, true], [reviewer, false]])('offers activation only to the wal
   await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
   expect(button('Kích hoạt dự án').disabled).toBe(!allowed);
   expect(document.body.textContent!.includes('Trang này chỉ cho ví Creator kích hoạt dự án')).toBe(!allowed);
+});
+
+describe('a background re-read never interrupts what the visitor is doing', () => {
+  const inProgress = (block: bigint, patch: Partial<OnchainSnapshot['milestones'][number]> = {}) => {
+    const base = snapshot(creator, block);
+    return {...base, milestones: base.milestones.map((m, i) => i === 0 ? {...m, state: 1, evidenceURI: '', ...patch} : m)} as OnchainSnapshot;
+  };
+  const type = async (label: string, next: string) => {
+    const input = [...document.querySelectorAll<HTMLInputElement>('input')].find(i => i.labels?.[0]?.textContent?.includes(label))!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, next);
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    return input;
+  };
+  const slowRead = async () => {
+    let finish!: (value: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => {finish = done;}));
+    await click('Đọc lại từ chain');
+    return (value: OnchainSnapshot) => act(async () => finish(value));
+  };
+  async function renderEvidence(guided: boolean) {
+    await act(async () => root.unmount());
+    view.gateway.read.mockImplementation(async () => inProgress(11800190n));
+    root = createRoot(document.getElementById('root')!);
+    const page = <SepoliaEscrowPage projectConfig={config}/>;
+    await act(async () => root.render(guided ? <GuidedModeProvider>{page}</GuidedModeProvider> : page));
+  }
+  const fileInput = () => document.querySelector<HTMLInputElement>('input[type=file]')!;
+  async function fillEvidence() {
+    Object.defineProperty(fileInput(), 'files', {configurable: true, value: [new File(['# Bằng chứng\n'], 'evidence.md')]});
+    await act(async () => {fileInput().dispatchEvent(new Event('change', {bubbles: true}));});
+    await act(async () => {await new Promise(done => setTimeout(done, 10));});
+    return type('Đường dẫn bằng chứng', 'ipfs://bafy-draft');
+  }
+
+  it.each([false, true])('evidence: file and link stay usable while reading and after a newer block (guided %s)', async guided => {
+    await renderEvidence(guided);
+    if (guided) await act(async () => {document.querySelector<HTMLButtonElement>('.task-primary')!.click();});
+    const link = await fillEvidence();
+    expect(button('Nộp bằng chứng').disabled).toBe(false);
+    const finish = await slowRead();
+    expect(link.isConnected).toBe(true);
+    expect(link.disabled).toBe(false);
+    expect(fileInput().disabled).toBe(false);
+    expect(button('Nộp bằng chứng').disabled).toBe(true);
+    expect(document.body.textContent).toContain('Đang cập nhật, chờ vài giây');
+    await type('Đường dẫn bằng chứng', 'ipfs://bafy-draft-2');
+    await finish(inProgress(11800210n));
+    expect(link.isConnected).toBe(true);
+    expect(link.value).toBe('ipfs://bafy-draft-2');
+    expect(document.body.textContent).toContain('evidence.md');
+    expect(button('Nộp bằng chứng').disabled).toBe(false);
+    expect(document.body.textContent).not.toContain('Đang cập nhật, chờ vài giây');
+  });
+
+  it('the confirmation dialog survives a newer block, waits to send, and closes with a reason when the milestone changes', async () => {
+    await renderEvidence(false);
+    await fillEvidence();
+    await click('Nộp bằng chứng');
+    const dialog = () => document.querySelector('[role="dialog"]');
+    expect(dialog()).not.toBeNull();
+    let finish = await slowRead();
+    expect(dialog()).not.toBeNull();
+    expect(button('Tiếp tục đến ví').disabled).toBe(true);
+    expect(dialog()!.textContent).toContain('Đang cập nhật, chờ vài giây');
+    await finish(inProgress(11800210n));
+    expect(dialog()).not.toBeNull();
+    expect(button('Tiếp tục đến ví').disabled).toBe(false);
+    finish = await slowRead();
+    await finish(inProgress(11800220n, {state: 2}));
+    expect(dialog()).toBeNull();
+    expect(document.body.textContent).toContain('Dữ liệu trên chain đã đổi nên cửa sổ xác nhận đã đóng');
+    expect(view.gateway.execute).not.toHaveBeenCalled();
+  });
+
+  it('a wallet change closes the confirmation dialog', async () => {
+    await renderEvidence(false);
+    await fillEvidence();
+    await click('Nộp bằng chứng');
+    view.setAccount(reviewer);
+    await act(async () => {view.emit('accountsChanged', [reviewer]);});
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(view.gateway.execute).not.toHaveBeenCalled();
+  });
 });

@@ -1,4 +1,5 @@
-import {useCallback, useEffect, useId, useState} from 'react';
+import {useId} from 'react';
+import {TERMS_CHANGED, usePrepared} from './usePrepared';
 import type {Address} from 'viem';
 import {budgetCloseReasons, budgetRefundReasons, financialLabels, type FinancialAction} from '../../blockchain/financialClaims';
 import {sameAddress, type ProjectReviewSnapshot} from '../../blockchain/reviewModel';
@@ -7,24 +8,22 @@ import {ReviewConfirmation} from './ReviewConfirmation';
 import {Term} from '../../components/ui/Term';
 const card = 'space-y-3 rounded-2xl border p-5 min-w-0';
 const button = 'min-h-11 w-full rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50';
-type Controls = {blocked: boolean; execute: (action: ReviewerAction) => Promise<void>};
-function ClaimControl({action, account, blocked, execute, reason = ''}: Controls & {action: FinancialAction; account: Address; reason?: string}) {
+type Controls = {blocked: boolean; updating?: boolean; execute: (action: ReviewerAction) => Promise<void>};
+function ClaimControl({action, account, blocked, updating = false, execute, reason = ''}: Controls & {action: FinancialAction; account: Address; reason?: string}) {
   const reasonId = useId();
-  const close = useCallback(() => setPrepared(undefined), []);
-  const [prepared, setPrepared] = useState<FinancialAction>();
   const projectId = 'projectId' in action ? action.projectId : undefined;
-  useEffect(() => {setPrepared(undefined);}, [account, blocked, action.amount, action.kind, projectId, reason]);
+  const {prepared, prepare, close, changed} = usePrepared<FinancialAction>(`${account}:${action.amount}:${action.kind}:${projectId}:${reason}`);
   const label = financialLabels[action.kind];
   const description = action.kind === 'claimRewards' ? 'phần thưởng reviewer' : action.kind === 'claimSlashCredit' ? 'bồi thường quá hạn' : 'ngân sách reviewer chưa dùng';
-  return <><button className={`tl-action tl-action--primary ${button}`} aria-describedby={reason ? reasonId : undefined} disabled={blocked || !!reason} onClick={() => setPrepared(action)}>{label}</button>
-    {reason && <p id={reasonId}>{reason}</p>}
-    <ReviewConfirmation intent={prepared} wallet={account} isOpen={!!prepared} onClose={close} title={label}>
+  return <><button className={`tl-action tl-action--primary ${button}`} aria-describedby={reason ? reasonId : undefined} disabled={blocked && !updating || !!reason} onClick={() => prepare(action)}>{label}</button>
+    {reason && <p id={reasonId}>{reason}</p>}{changed && <p role="alert">{TERMS_CHANGED}</p>}
+    <ReviewConfirmation intent={prepared} wallet={account} blocked={blocked} updating={updating} isOpen={!!prepared} onClose={close} title={label}>
       <div className="space-y-3 break-words">
         <p>{action.kind === 'closeProjectBudget' ? `Bạn đang chốt ${musdc(action.amount)} ngân sách reviewer chưa dùng. Bước này chưa chuyển token; sau khi giao dịch được xác nhận, nhận lại bằng một giao dịch riêng.` : `Bạn sẽ nhận ${musdc(action.amount)} từ khoản ${description}.`}</p>
         <p className="break-all">Ví nhận: {account}</p>
         {projectId ? <p className="break-all">Dự án: {projectId}</p> : <p>Toàn bộ khoản ghi có của ví trên mọi dự án, không thuộc riêng dự án đang mở.</p>}
         <p>Không cần cấp quyền token. Số tiền và quyền sẽ được đọc lại ngay trước ký.</p>
-        <button className={`tl-action tl-action--primary ${button}`} disabled={blocked || !!reason} onClick={() => {const value = prepared; setPrepared(undefined); if (value) void execute(value);}}>Xác nhận: {label}</button>
+        <button className={`tl-action tl-action--primary ${button}`} disabled={blocked || !!reason} onClick={() => {const value = prepared; close(); if (value) void execute(value);}}>Xác nhận: {label}</button>
       </div>
     </ReviewConfirmation></>;
 }

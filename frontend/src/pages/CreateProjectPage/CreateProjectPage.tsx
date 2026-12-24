@@ -650,7 +650,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Ví người khởi tạo đã kết nối ({wallet.isConnected ? wallet.address : 'Chưa kết nối'})</span>
+                  <span>Ví demo của người khởi tạo ({wallet.isConnected ? `${wallet.address}, địa chỉ mô phỏng` : 'chưa kết nối'})</span>
                 </div>
 
                 <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg">

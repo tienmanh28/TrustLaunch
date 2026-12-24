@@ -88,7 +88,7 @@ export const DashboardPage: React.FC = () => {
         {/* User wallet indicator */}
         <div className="flex items-center gap-2 text-xs font-mono bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
           <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span className="text-slate-600 dark:text-slate-400">Ví:</span>
+          <span className="text-slate-600 dark:text-slate-400">Ví demo:</span>
           <span className="font-semibold text-slate-900 dark:text-slate-100">
             {truncateAddress(wallet.address, 6, 4)}
           </span>
@@ -358,7 +358,7 @@ export const DashboardPage: React.FC = () => {
         title="Xác nhận nhận hoàn tiền mô phỏng"
         isLoading={isClaiming}
         consequences={[
-          `Demo ghi khoản hoàn ${formatUSDC(selectedRefundRecord?.eligibleRefundUSDC || 0)} Mock USDC và cập nhật số dư ví mô phỏng (${truncateAddress(wallet.address, 6, 4)}); không chuyển token thật.`,
+          `Demo ghi khoản hoàn ${formatUSDC(selectedRefundRecord?.eligibleRefundUSDC || 0)} Mock USDC và cập nhật số dư Ví demo (${truncateAddress(wallet.address, 6, 4)}); không chuyển token thật.`,
           'Bản ghi khoản hoàn demo chuyển sang "Đã nhận"; không phải xác nhận quyền hoặc số dư on-chain.',
           'Thay đổi chỉ được lưu trong trình duyệt khi lưu trữ khả dụng; không có giao dịch Sepolia.'
         ]}

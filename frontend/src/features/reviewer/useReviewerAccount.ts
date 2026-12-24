@@ -5,7 +5,7 @@ import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
-import {inspectProvider, selectWalletProvider, watchProviderChanges, walletRequestWithTimeout, type SelectedWalletProvider, type WalletDiagnostic} from '../../blockchain/walletProvider';
+import {inspectProvider, selectWalletProvider, watchProviderChanges, walletRequestWithTimeout, type SelectedWalletProvider, type WalletDiagnostic, type WalletProviderChange} from '../../blockchain/walletProvider';
 import {reviewerError, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import {NOT_EXECUTED, TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
@@ -18,6 +18,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [diagnostic, setDiagnostic] = useState('');
+  const [notice, setNotice] = useState('');
   const [tx, setTx] = useState<Omit<TransactionUpdate, 'phase'> & {phase: TransactionUpdate['phase'] | 'preparing'; sender?: Address; action?: ReviewerAction; chainId?: number}>({phase: 'idle'});
   const [history, setHistory] = useState<{hash: Hash; sender: Address; action: ReviewerAction}[]>([]);
   const selected = useRef<SelectedWalletProvider | undefined>(undefined);
@@ -28,6 +29,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const operation = useRef(false);
   const unresolved = useRef<Hash | true | undefined>(undefined);
   const mounted = useRef(true);
+  const lastWallet = useRef<{account?: string; chainId?: number}>({});
   const fail = useCallback((cause: unknown, read = false, action?: ReviewerAction) => {
     setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause, action));
     // Viem shortMessage hides the RPC request, endpoint and underlying details.
@@ -46,6 +48,13 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
         const result = await Promise.race([(async () => {
           const diagnostic = await inspectProvider(provider, gateway.config.chainId);
           if (generation.current !== version) return;
+          const before = lastWallet.current, account = diagnostic.account?.toLowerCase();
+          if (before.account && account && before.account !== account) setNotice(walletSwitched(diagnostic.account!));
+          else if (before.account && !account) setNotice('Ví đã ngắt kết nối, nên phần đang nhập của ví đó đã được xoá. Kết nối lại để tiếp tục.');
+          else if (before.account && diagnostic.detectedChainId !== gateway.config.chainId) setNotice('Ví đang ở mạng khác, nên phần đang nhập đã được xoá. Chuyển ví về đúng mạng để tiếp tục.');
+          else if (diagnostic.detectedChainId !== before.chainId) setNotice('');
+          if (before.account !== account) setSnapshot(previous => previous?.account.toLowerCase() === account ? previous : undefined);
+          lastWallet.current = {account: account ?? before.account, chainId: account ? diagnostic.detectedChainId : undefined};
           setWallet(diagnostic);
           if (!diagnostic.account || diagnostic.detectedChainId !== gateway.config.chainId) {
             setSnapshot(undefined);
@@ -72,9 +81,13 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     inFlight.current = {generation: version, promise};
     return promise;
   }, [gateway, fail]);
-  const invalidate = useCallback(() => {
+  const invalidate = useCallback((change?: WalletProviderChange) => {
     ++generation.current;
-    setSnapshot(undefined); setWallet(undefined); setStale(true);
+    setStale(true);
+    // Wallets repeat events for the account and chain already in use. That is only a
+    // reason to read again: the re-read below still replaces the wallet if it differs.
+    if (sameWalletEvent(change, lastWallet.current)) {void refresh(false); return;}
+    setSnapshot(undefined); setWallet(undefined);
     // Unsigned/prepared actions are invalidated; submitted hashes retain original sender.
     setTx(previous => previous.hash || previous.phase === 'submission_unknown' || previous.phase === 'awaiting_signature' ? previous : {phase: 'idle'});
     void refresh();
@@ -93,6 +106,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   }, [gateway, invalidate, refresh]);
   const connect = async () => {
     if (!gateway || operation.current) return;
+    setNotice('');
     authorizeOwnerWalletReads();
     operation.current = true; setBusy(true); setError('');
     try {
@@ -109,7 +123,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     if (!gateway || !selected.current || !wallet?.account || operation.current || unresolved.current || stale || loading) return;
     const sender = wallet.account;
     const version = generation.current;
-    operation.current = true; setBusy(true); setError(''); setStale(true);
+    operation.current = true; setBusy(true); setError(''); setNotice(''); setStale(true);
     const context = {sender, action, chainId: gateway.config.chainId};
     setTx({...context, phase: 'preparing'});
     try {
@@ -175,6 +189,16 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     }
     finally {operation.current = false; setBusy(false);}
   };
-  return {wallet, snapshot, loading, stale, busy, error, diagnostic, tx, refresh, connect, execute, recheck,
-    history, blocked: isOwnerReview() || busy || loading || stale || tx.phase === 'confirmation_unknown' || tx.phase === 'submission_unknown' || tx.phase === 'pending' || tx.phase === 'awaiting_signature'};
+  const settling = isOwnerReview() || busy || tx.phase === 'confirmation_unknown' || tx.phase === 'submission_unknown' || tx.phase === 'pending' || tx.phase === 'awaiting_signature';
+  // `blocked` keeps the send-to-wallet buttons waiting. `updating` is the harmless part of it:
+  // a background read is running, so fields, ticks and dialogs stay usable.
+  return {wallet, snapshot, loading, stale, busy, error, diagnostic, notice, tx, refresh, connect, execute, recheck,
+    history, updating: !settling && loading, blocked: settling || loading || stale};
+}
+const walletSwitched = (account: string) => `Ví đã đổi sang ${account.slice(0, 6)}…${account.slice(-4)}, nên phần đang nhập của ví trước đã được xoá.`;
+/** True only when the event proves that nothing changed; anything unclear is treated as a change. */
+function sameWalletEvent(change: WalletProviderChange | undefined, current: {account?: string; chainId?: number}) {
+  if (!current.account) return false;
+  if (change?.kind === 'accountsChanged') return Array.isArray(change.value) && typeof change.value[0] === 'string' && change.value[0].toLowerCase() === current.account;
+  return change?.kind === 'chainChanged' && typeof change.value === 'string' && Number.parseInt(change.value, 16) === current.chainId;
 }

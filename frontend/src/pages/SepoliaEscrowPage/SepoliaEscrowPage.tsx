@@ -15,6 +15,8 @@ import {resourceLink} from '../../utils/resourceLink';
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {GuidedProject} from '../../features/guided/GuidedProject';
+import {SendStatus} from '../../components/ui/SendStatus';
+import {TERMS_CHANGED, usePrepared} from '../../features/reviewer/usePrepared';
 import {TransactionPreviewDialog} from '../../features/guided/TransactionPreview';
 import {EvidenceIntegrityCard} from '../../components/ui/EvidenceIntegrityCard';
 import {ProjectFundingOverview} from '../../components/ui/ProjectFundingOverview';
@@ -80,13 +82,12 @@ function phaseText(phase: TransactionPhase): string {
   }[phase];
 }
 
-export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSnapshotReady, onSnapshotInvalidated, refreshVersion = 0, currentReview, evidenceContext}: {
+export function SepoliaEscrowPage({projectConfig, registryVerified = true, registryUpdating = false, onSnapshotReady, onSnapshotInvalidated, onSnapshotFailed, refreshVersion = 0, currentReview, evidenceContext}: {
   projectConfig?: OnchainConfig; registryVerified?: boolean; onSnapshotReady?: (snapshot: OnchainSnapshot) => void;
-  onSnapshotInvalidated?: () => void; refreshVersion?: number; currentReview?: ProjectReviewSnapshot;
+  onSnapshotInvalidated?: () => void; onSnapshotFailed?: () => void; registryUpdating?: boolean; refreshVersion?: number; currentReview?: ProjectReviewSnapshot;
   evidenceContext?: EvidenceContext;
 }) {
   const {advanced} = useGuidedMode(), releasePath = useReleasePath();
-  const [previewAction, setPreviewAction] = useState<ContractAction>();
   const [guidedForm, setGuidedForm] = useState<string>();
   const config = useMemo(() => projectConfig ?? readOnchainConfig(), [projectConfig]);
   const gateway = useMemo(() => config ? new SepoliaGateway(config) : null, [config]);
@@ -154,7 +155,11 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const contributionGuard: ContributionGuard = contributionGuardState && contributionGuardState.key === enrollmentKey ? contributionGuardState.guard : {status: 'checking'};
   const contributionBlocked = contributionGuard.status !== 'allowed';
   useEffect(() => { snapshotRef.current = snapshot; }, [snapshot]);
-  useEffect(() => {setPreviewAction(undefined); setGuidedForm(undefined);}, [account, chainId, snapshot?.blockNumber]);
+  // A newer block alone must not interrupt the visitor: only a different wallet, network or project step closes a form or dialog.
+  const openMilestone = snapshot?.milestones[Number(snapshot.currentMilestoneId)];
+  const step = [account, chainId, snapshot?.projectState, snapshot?.currentMilestoneId, openMilestone?.state, openMilestone?.rejectionCount].join(':');
+  const {prepared: previewAction, prepare: setPreviewAction, close: closePreview, changed: previewChanged} = usePrepared<ContractAction>(`${step}:${snapshot?.creatorWithdrawable}`);
+  useEffect(() => {setGuidedForm(undefined);}, [step]);
 
   const clearAccount = useCallback(() => {
     walletRef.current = {};
@@ -228,6 +233,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
         onSnapshotReady?.(next);
       } catch (cause) {
         if (request === snapshotRequest.current) {
+          onSnapshotFailed?.();
           if (walletMismatch && walletVersion === walletSyncVersion.current) clearAccount();
           if (walletVersion === walletSyncVersion.current) setError(readableError(cause));
         }
@@ -247,7 +253,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     });
     readPromise.current = {gateway, promise};
     return promise;
-  }, [gateway, clearAccount, config, onSnapshotReady, onSnapshotInvalidated]);
+  }, [gateway, clearAccount, config, onSnapshotReady, onSnapshotInvalidated, onSnapshotFailed]);
 
   const syncWallet = useCallback(() => {
     if (!gateway || reconnecting.current) return Promise.resolve();
@@ -482,7 +488,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   };
   const execute = (action: ContractAction) => {try {validateAmountAction(action); setPreviewAction(action);} catch (cause) {setError(readableError(cause));}};
   const executeConfirmed = async (action: ContractAction) => {
-    setPreviewAction(undefined);
+    closePreview();
     if (!gateway || !account || tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending') return;
     setBusy(true);
     setError('');
@@ -490,6 +496,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     try {
       validateAmountAction(action);
       await gateway.execute(account, action, setTx);
+      setGuidedForm(undefined);
       await refresh();
     } catch (cause) {
       // The chain moved on without this action, so the page must show the current state next to the failure.
@@ -528,6 +535,10 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
   const actionDisabled = isOwnerReview() || tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown' || tx.phase === 'pending' || mountedGateway.current !== gateway || !registryVerified || !snapshotVerified || !account || !correctNetwork || busy || loading || accountReading || Boolean(error) || !snapshot
     || snapshot.account?.toLowerCase() !== account.toLowerCase();
   const fundingActions = snapshot ? fundingActionAvailability(snapshot) : undefined;
+  // Waiting only because a read is in flight: every other blocker keeps its own message.
+  const updating = !busy && !error && Boolean(account && correctNetwork && snapshot) && !isOwnerReview()
+    && !['submission_unknown', 'confirmation_unknown', 'pending'].includes(tx.phase)
+    && (loading || accountReading || registryUpdating || Boolean(fundingActions?.canFund) && contributionGuard.status === 'checking');
   const ContextHeading = projectConfig ? 'h2' : 'h1';
   const trustWarning = snapshot && release ? reviewerWarning(snapshot, release) : undefined;
   const deadline = snapshot ? keyDeadline(snapshot) : undefined;
@@ -536,8 +547,9 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
     <div className="tl-page-surface escrow-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {advanced && <ModeBanner chainId={config.chainId} />}
       {!projectConfig && release && <ReleaseNotice info={release}/>}
-      {!advanced && loading && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
-      <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} onCancel={() => setPreviewAction(undefined)} onContinue={action => void executeConfirmed(action)}/>
+      {!advanced && loading && !snapshot && <DataStateGuide state="loading"/>}{!advanced && error && <DataStateGuide state="error" detail={recoveryMessage(error)} onRetry={() => void refresh()}/>}
+      {previewChanged && !previewAction && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">{account ? TERMS_CHANGED : 'Ví đã ngắt kết nối nên cửa sổ xác nhận đã đóng. Chưa có gì được gửi đi.'}</p>}
+      <TransactionPreviewDialog action={previewAction} snapshot={snapshot} wallet={account} network={chainLabel(config.chainId)} target={previewAction?.kind === 'approve' || previewAction?.kind === 'faucet' ? config.mockUSDCAddress : config.escrowAddress} spender={config.escrowAddress} disabled={actionDisabled} updating={updating} onCancel={closePreview} onContinue={action => void executeConfirmed(action)}/>
       {!advanced && snapshot && <details><summary className="tl-action tl-action--disclosure">Hiểu khoản đóng góp và hoàn tiền</summary><ContributorGuide source={config.escrowAddress} readRefundPrincipal={() => gateway!.publicClient.readContract({address:config.escrowAddress,abi:milestoneEscrowAbi,functionName:'remainingRefundPrincipal',blockNumber:snapshot.blockNumber}) as Promise<bigint>} snapshot={snapshot} amount={requestedAmount} approvalNeeded={nextContributionStep === 'approve'}/></details>}
       {!isOwnerReview() && !advanced && snapshot && <GuidedProject actionOpen={!!guidedForm} review={currentReview} snapshot={snapshot} wallet={account} correctNetwork={correctNetwork} verified={!actionDisabled && !(fundingActions?.canActivate && needsEnrollment && enrollmentVerified !== enrollmentKey)} fundBlocked={fundingActions?.canFund && contributionBlocked ? <ContributionGuardNotice guard={contributionGuard}/> : undefined} onAction={type => {
         if (type === 'assignedReview') document.getElementById('review')?.scrollIntoView({behavior:'auto'});
@@ -630,7 +642,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
 
           {(advanced || guidedForm === 'fund') && <div id="guided-form"><Panel title="Thao tác gọi vốn">
             {!advanced && <p role="status">{nextContributionStep === 'approve' ? 'Bước 1 / 2 · Cấp quyền token trước; đóng góp cần xác nhận riêng sau đó.' : 'Bước đóng góp · Quyền token đã đủ. Tiền sẽ chuyển vào escrow.'}</p>}
-            {actionDisabled && <p>Đang chờ xác minh chain hoặc ví/mạng, hoặc giao dịch trước chưa hoàn tất. Chưa thể tiếp tục.</p>}
+            {!updating && actionDisabled && <p>Đang chờ xác minh chain hoặc ví/mạng, hoặc giao dịch trước chưa hoàn tất. Chưa thể tiếp tục.</p>}
             {needsEnrollment && snapshot.projectState === 0 && <p className="mt-2 text-sm">Trước khi kích hoạt, Creator cần cấp quyền và nạp ngân sách reviewer bằng giao dịch riêng. Hợp đồng kiểm tra đăng ký và đủ vốn.</p>}
             <div className="contribution-controls mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-end">
               <Input label="Số mUSDC" errorMessage={tokenAmountError(contributionAmount)} value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} inputMode="decimal" />
@@ -641,6 +653,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
                 <Button disabled={actionDisabled || contributionBlocked || !fundingActions?.canFund || requestedAmount <= 0n} onClick={() => execute({kind: 'contribute', amount: requestedAmount})} className="tl-action tl-action--primary">2. Đóng góp</Button>
               )}
             </div>
+            <SendStatus blocked={updating} updating/>
             <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Cấp quyền token <span className="whitespace-nowrap">(<Term termKey="approve"/>)</span> chỉ cho phép escrow dùng tối đa số <Term termKey="musdc"/> bạn nhập; đóng góp là giao dịch riêng sau đó.</p>
             {advanced && <p className="mt-4 text-xs text-slate-600 dark:text-slate-400">Hoàn tiền chỉ mở khi dự án chuyển sang trạng thái <Term termKey="refundable"/>: gọi vốn không đủ, quá <Term termKey="activation-window">hạn kích hoạt</Term>, hoặc một milestone không hoàn thành. Mỗi ví chỉ nhận hoàn tiền một lần.</p>}
             {advanced && <div className="mt-2 flex flex-wrap gap-2">
@@ -682,6 +695,7 @@ export function SepoliaEscrowPage({projectConfig, registryVerified = true, onSna
                   <Input label="Đường dẫn bằng chứng (URI)" value={evidenceURI} onChange={event => setEvidenceURI(event.target.value)} placeholder="ipfs://... hoặc https://..." />
                 </div>}
                 {!advanced && guidedForm === 'evidence' && (!evidenceFile || !evidenceURI.trim()) && <p>Nạp file gốc và đường dẫn công bố để có thể nộp bằng chứng.</p>}
+                <SendStatus blocked={updating} updating/>
                 <div className="flex flex-wrap gap-2">
                   {(advanced || guidedForm === 'evidence') && <Button disabled={actionDisabled || !milestoneActions?.canSubmitEvidence || !evidenceFile || !evidenceURI.trim()} onClick={() => evidenceFile && execute({
                     kind: 'submitEvidence',

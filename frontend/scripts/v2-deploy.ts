@@ -1,7 +1,7 @@
 /** v2 deployment and demo: one command, one local signing page, one signature at a time.
  *   bun run v2:deploy -- --chain <id> [--fork]            rehearsal on a private Anvil fork (default)
  *   bun run v2:deploy -- --chain <id> --check             read-only: balances, nonces, step 1 checks on the real RPCs, demo files on public IPFS gateways
- *   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <id>    real network, MetaMask only, needs the Owner's approval
+ *   V2_DEPLOY_LIVE=1 bun run v2:deploy -- --chain <id>    real network, MetaMask only, needs the Owner's approval; shut for a finished deployment (FINISHED)
  *   ... --release <n> --i-checked-wallet-activity         unlock step n after the Owner checked the wallet's activity list
  *   ... --reconcile                                        after the wallet sent something outside the queue: look it up and go on
  *   ... --recheck                                          after CẦN KIỂM: compare every signed transaction and the state with the finalized chain
@@ -42,6 +42,16 @@ export function plan(argv: string[], env: Record<string, string | undefined>) {
   return {args, mode, chainId, chain, rpcs, forkRpcs, gateways, release, port: args.port ? Number(args.port) : PORT};
 }
 
+/** Deployments whose signing is over. The live desk stays shut for them: every step is signed and checked against the finalized chain
+ * (docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), and finding R4-1 is still open: when two providers disagree about a transaction,
+ * --reconcile can take a step that was sent for one that was not and offer it for a second signature. Fix R4-1 before any other live deployment. */
+export const FINISHED: Record<number, string> = {11155111: '0x5fB25D66298be8F610F0f00Dc638C8357155BFEb'};
+export function refuseFinished(p: {mode: Mode; chainId: number; args: Record<string, unknown>}) {
+  const core = FINISHED[p.chainId]; if (p.mode !== 'LIVE' || !core || p.args.check) return;
+  throw Error(`Bản deploy v2 trên chain ${p.chainId} (V2CoreDeployment ${core}) đã ký xong và đã đối chiếu trên chain, nên chế độ live đã khoá. Không còn bước nào cần ký. `
+    + 'Công cụ còn lỗi R4-1 chưa sửa: --reconcile có thể hiểu nhầm một giao dịch đã gửi là chưa gửi và cho ký lại lần hai. Vẫn dùng được: --check (chỉ đọc) và diễn tập trên fork.');
+}
+
 async function readOnlyCheck(p: ReturnType<typeof plan>, deps: Omit<QueueDeps, 'store' | 'rpcs' | 'mode'>) {
   let memory: Session | null = null;
   const rpcs = p.rpcs.slice(0, 2).map(u => httpRpc(u)), store = {load: () => memory, save: (s: Session) => {memory = s;}, journal: () => undefined};
@@ -72,7 +82,8 @@ tr.now{background:#fef9c3}tr[data-status=CONFIRMED]{color:#166534}tr[data-status
 button{font:inherit;padding:.6rem 1rem;margin:.3rem .3rem .3rem 0}#sign:not(:disabled){background:#166534;color:#fff;border-color:#166534}#checks{list-style:none;padding:0;overflow-wrap:anywhere}.mode{padding:.5rem;border:2px solid #18181b;font-weight:700}`;
 
 export async function startV2Deploy(argv: string[], env: Record<string, string | undefined> = process.env) {
-  const p = plan(argv, env), artifacts = loadArtifacts(), {demo, files} = loadDemo();
+  const p = plan(argv, env); refuseFinished(p);
+  const artifacts = loadArtifacts(), {demo, files} = loadDemo();
   requirePins(artifacts);
   const digest = planDigest(p.chainId, p.chain, artifacts, demo), gitCommit = git('rev-parse', 'HEAD');
   let queue: V2Queue | undefined, anvil: Awaited<ReturnType<typeof startAnvil>> | undefined, serverNote = '', dir = '', out = '', chain = p.chain;

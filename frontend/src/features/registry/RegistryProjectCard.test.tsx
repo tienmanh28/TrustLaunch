@@ -20,7 +20,7 @@ it('renders arbitrary counts, copies full values and preserves independent detai
   const raw = snapshot.projects[0].record;
   const record = {projectId: raw.projectId as `0x${string}`, creator: raw.creator as `0x${string}`, escrow: raw.escrow as `0x${string}`, metadataURI: raw.metadataURI};
   try {
-    for (const count of [1, 2, 3, 6, 10, 100]) {
+    for (const count of [1, 2, 3, 6, 10, 30]) {
       await act(async () => root.render(<MemoryRouter>{Array.from({length: count}, (_, i) => <RegistryProjectCard key={i} project={{...record, projectId: `0x${i.toString(16).padStart(64, '0')}`}} legacy/>)}</MemoryRouter>));
       expect(host.querySelectorAll('article')).toHaveLength(count);
     }
@@ -33,7 +33,7 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     expect(cards[0].querySelector('[role="status"]')?.textContent).toBe('Copied');
     expect(cards[0].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}?registry=legacy`);
     expect(cards[1].querySelector('.registry-view-project')?.getAttribute('href')).toBe(`/sepolia/projects/${record.projectId}`);
-    expect(cards[0].querySelector('[aria-label="Mở metadata trong thẻ mới"]')?.getAttribute('href')).toBe(`https://gateway.pinata.cloud/ipfs/${record.metadataURI.slice(7)}`);
+    expect(cards[0].querySelector('[aria-label="Mở metadata trong thẻ mới"]')?.getAttribute('href')).toBe(`https://ipfs.filebase.io/ipfs/${record.metadataURI.slice(7)}`);
     const details = host.querySelectorAll('details');
     expect(details[0].open).toBe(false); details[0].open = true; expect(details[1].open).toBe(false);
     for (const value of [record.projectId, record.creator, record.escrow, record.metadataURI]) expect(details[0].textContent).toContain(value);

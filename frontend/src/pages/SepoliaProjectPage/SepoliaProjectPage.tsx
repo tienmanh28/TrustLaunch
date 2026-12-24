@@ -60,6 +60,7 @@ function ActiveSepoliaProjectPage() {
   // transaction (connecting a wallet triggers a re-read). Cleared when a read fails.
   const [verifiedProject, setVerifiedProject] = useState<RegistryProject>();
   const [criticalReady, setCriticalReady] = useState(false);
+  const [escrowReading, setEscrowReading] = useState(false);
   const [currentReview, setCurrentReview] = useState<ProjectReviewSnapshot>();
   const onReviewSnapshotReady = useCallback((value: ProjectReviewSnapshot) => setCurrentReview(previous => previous && previous.blockNumber > value.blockNumber ? previous : value), []);
   const [currentSnapshot, setCurrentSnapshot] = useState<OnchainSnapshot>();
@@ -72,8 +73,10 @@ function ActiveSepoliaProjectPage() {
   const onSnapshotReady = useCallback((snapshot: OnchainSnapshot) => {
     setCurrentSnapshot(previous => previous && previous.blockNumber > snapshot.blockNumber ? previous : snapshot);
     setCriticalReady(true);
+    setEscrowReading(false);
   }, []);
-  const onSnapshotInvalidated = useCallback(() => setCriticalReady(false), []);
+  const onSnapshotInvalidated = useCallback(() => {setCriticalReady(false); setEscrowReading(true);}, []);
+  const onSnapshotFailed = useCallback(() => setEscrowReading(false), []);
   const refreshLiveState = useCallback(() => {
     setCriticalReady(false);
     setRefreshVersion(v => v + 1);
@@ -97,7 +100,7 @@ function ActiveSepoliaProjectPage() {
       if (!liveResolved && archived) setProject(previous => previous ?? archived.record);
     }).catch(() => {});
     setLoading(true);
-    setProject(readCachedProject(config, projectId));
+    setProject(previous => previous?.projectId === projectId ? previous : readCachedProject(config, projectId));
     setProjectVerified(false);
     setCriticalReady(false);
     setMetadata(undefined);
@@ -168,8 +171,9 @@ function ActiveSepoliaProjectPage() {
         <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">DỰ ÁN ON-CHAIN / {config ? chainLabel(config.chainId) : 'CHƯA CẤU HÌNH MẠNG'}</div>
         <h1 className="text-2xl font-bold">{display.displayTitle} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
         {config && <ReleaseNotice info={releaseInfo(config)}/>}
-        {loading && <p className="mt-4 text-sm text-slate-500" role="status">{project ? 'Đang xác minh dữ liệu dự án…' : 'Đang tải dữ liệu dự án…'}</p>}
-        {projectVerified && <p role="status" className="project-verified-badge my-3 text-sm text-emerald-700">{advanced ? 'Đọc trực tiếp từ Sepolia · đã xác minh trong Registry' : '✓ Đã xác minh on-chain'}</p>}
+        {loading && !project && <p className="mt-4 text-sm text-slate-500" role="status">Đang tải dữ liệu dự án…</p>}
+        {/* One line in one place: a background read swaps the words and moves nothing below it. */}
+        {(projectVerified || loading && project) && <p role="status" className={`project-verified-badge my-3 text-sm ${projectVerified ? 'text-emerald-700' : 'text-slate-600 dark:text-slate-300'}`}>{!projectVerified ? 'Đang cập nhật dữ liệu dự án…' : advanced ? 'Đọc trực tiếp từ Sepolia · đã xác minh trong Registry' : '✓ Đã xác minh on-chain'}</p>}
         {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Tạm không đọc được Sepolia'} · {/[.!?]$/.test(error) ? error : `${error}.`} Các thao tác đang khóa.</p>}
         {unknownProject && release === 'v2' && <p className="mt-2">Dự án này không có trên bản v2. Nếu bạn mở từ một liên kết cũ, hãy <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={withRelease(`/sepolia/projects/${projectId}`, 'v1')}>tìm trên bản v1</Link>.</p>}
         <button disabled={loading} className="tl-action tl-action--utility tl-action--refresh mt-3 text-sm disabled:text-slate-400" onClick={refreshLiveState}><ActionIcon kind="refresh"/>Cập nhật dự án</button>
@@ -206,11 +210,11 @@ function ActiveSepoliaProjectPage() {
         <div className="h-96 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
       </section>}
 
-      <div id="current-task">{escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} onSnapshotReady={onSnapshotReady}
+      <div id="current-task">{escrowConfig && <SepoliaEscrowPage projectConfig={escrowConfig} registryVerified={projectVerified} registryUpdating={loading} onSnapshotReady={onSnapshotReady}
         evidenceContext={{projectId: project?.projectId, projectTitle: metadata?.title, back: releasePath(`/sepolia/projects/${projectId}`)}}
-        onSnapshotInvalidated={onSnapshotInvalidated} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}</div>
+        onSnapshotInvalidated={onSnapshotInvalidated} onSnapshotFailed={onSnapshotFailed} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}</div>
       {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified} escrowAddress={project?.escrow}
-        currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
+        currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} currentStateUpdating={loading || escrowReading} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
       <section id="project-history" className="task-history-section" aria-label="Lịch sử dự án"><h2 className="text-lg font-semibold">Lịch sử dự án · chỉ đọc</h2>
       {config && project && <details className="spaced-details my-3"><summary>Hoạt động trước đây · dữ liệu lịch sử</summary><HistoricalActivity key={`activity:${project.projectId}`} config={config} projectId={project.projectId}/></details>}
       {historical && projectId && <HistoricalProject snapshot={historical} projectId={projectId} liveAvailable={projectVerified && criticalReady} />}

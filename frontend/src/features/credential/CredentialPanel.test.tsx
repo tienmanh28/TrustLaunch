@@ -140,3 +140,14 @@ it('says so when the wallet transaction succeeded but the contract did not mint,
   expect(text()).toContain(hash); expect(text()).not.toContain('✓'); expect(text()).not.toContain('Đã xác nhận');
   expect(button('Mint credential')!.disabled).toBe(false);
 });
+
+it('a failed background re-read keeps the open mint confirmation', async () => {
+  const read = vi.fn().mockResolvedValueOnce(eligible).mockRejectedValue(new Error('HTTP 503'));
+  const connect = vi.fn().mockResolvedValue({selected: {} as SelectedWalletProvider, account: CALLER});
+  await render({read, connect, refreshVersion: 0});
+  await act(async () => button('Mint credential')!.click());
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  await render({read, connect, refreshVersion: 1});
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+});

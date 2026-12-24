@@ -3,6 +3,7 @@ import {milestoneEscrowErrors} from './abi';
 import {manifestChainId} from './config';
 import {manifestAbi} from './deployments';
 import {findScheduleIssue, ScheduleError} from './v2Rules';
+import {PUBLIC_IPFS_GATEWAYS} from '../utils/ipfs';
 
 export const typedProjectRegistryAbi = parseAbi([
   'function fundingToken() view returns (address)',
@@ -152,8 +153,7 @@ export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: He
     }
     if (privateHost && !localHttp) throw new Error('Metadata URI Sepolia không được trỏ tới localhost hoặc mạng riêng.');
   }
-  const urls = cid ? [`https://gateway.pinata.cloud/ipfs/${cid}`, `https://ipfs.filebase.io/ipfs/${cid}`,
-    `https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
+  const urls = cid ? PUBLIC_IPFS_GATEWAYS.map(base => `${base}${cid}`) : [uri];
   let lastError: Error | undefined;
   for (const url of urls) {
     try {

@@ -126,7 +126,7 @@ export const Header: React.FC = () => {
               size="sm"
               leftIcon={<Wallet className="w-4 h-4" />}
              className="tl-action tl-action--wallet">
-              {isOwnerReview() ? 'Kết nối ví Demo' : 'Kết nối ví'}
+              Kết nối ví demo
             </Button>
           ) : (
             <div className="relative" ref={dropdownRef}>
@@ -148,7 +148,7 @@ export const Header: React.FC = () => {
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="font-mono">{truncateAddress(wallet.address, 4, 4)}</span>
+                  <span className="whitespace-nowrap">Ví demo <span className="demo-wallet-address font-mono">{truncateAddress(wallet.address, 4, 4)}</span></span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
               </button>
@@ -162,7 +162,7 @@ export const Header: React.FC = () => {
                 >
                   <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                     <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                      Ví mô phỏng (Testnet)
+                      Ví demo · mô phỏng, không phải ví thật
                     </p>
                     <div className="flex items-center justify-between mt-1">
                       <span className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -172,7 +172,7 @@ export const Header: React.FC = () => {
                         onClick={handleCopy}
                         className="tl-action tl-action--utility tl-action--copy text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
                         title="Sao chép địa chỉ"
-                        aria-label="Sao chép địa chỉ ví"
+                        aria-label="Sao chép địa chỉ ví demo"
                       >
                         {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>

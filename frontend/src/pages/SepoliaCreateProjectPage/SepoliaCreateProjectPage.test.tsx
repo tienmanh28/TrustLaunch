@@ -47,15 +47,17 @@ let announce: () => void;
 let provider: {request: ReturnType<typeof vi.fn>};
 const button = (text: string) => [...document.querySelectorAll('button')].find(node => node.textContent === text)!;
 const methods = () => request.mock.calls.map(([arg]) => arg.method);
+/** The page waits 80 ms for wallets to announce themselves. Virtual time: a busy machine cannot make these waits add up to the test limit. */
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 async function click(text: string) {
-  await act(async () => { button(text).click(); await new Promise(resolve => setTimeout(resolve, 100)); });
-  if (text === 'Kết nối MetaMask') await act(async () => {await new Promise(resolve => setTimeout(resolve, 100));});
+  await act(async () => { button(text).click(); await pass(100); });
+  if (text === 'Kết nối MetaMask') await act(async () => {await pass(100);});
 }
 async function render() {
   await act(async () => {
     root.render(<MemoryRouter><SepoliaCreateProjectPage /></MemoryRouter>);
   });
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)); });
+  await act(async () => { await pass(100); });
 }
 /** Dates are typed as DD/MM/YYYY and HH:MM in local time; the form keeps the same Unix value as before. */
 async function setDate(label: string, value: string) {
@@ -67,7 +69,9 @@ async function fill() {
   const values = ['test-project', 'Project draft', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
     '1000', '48', '72', 'https://example.com/metadata.json',
     '400', 'First milestone', '600', 'Second milestone'];
-  await setDate('Hạn huy động', '2000000040'); await setDate('Cột mốc 1 · Hạn nộp bằng chứng', '2001000000'); await setDate('Cột mốc 2 · Hạn nộp bằng chứng', '2002000020');
+  // All dates, then all times: two renders of the whole form instead of six.
+  const dates = ([['Hạn huy động', '2000000040'], ['Cột mốc 1 · Hạn nộp bằng chứng', '2001000000'], ['Cột mốc 2 · Hạn nộp bằng chứng', '2002000020']] as const).map(([label, value]) => ({label, ...deadlineParts(value)}));
+  await setTexts(dates.map(d => [`${d.label} · Ngày kết thúc`, d.date])); await setTexts(dates.map(d => [`${d.label} · Giờ kết thúc`, d.time]));
   await act(async () => {
     const labels = ['Định danh (slug)', 'Tiêu đề', 'Địa chỉ ví reviewer', 'Mục tiêu (mUSDC)', 'Thời gian đánh giá (giờ)', 'Thời gian nộp lại (giờ)', 'Metadata URI', 'Milestone 1: phân bổ (mUSDC)', 'Tiêu chí hoàn thành', 'Milestone 2: phân bổ (mUSDC)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
@@ -93,6 +97,7 @@ function noSideEffects() {
   expect(methods().every(method => ['eth_accounts', 'eth_chainId', 'eth_requestAccounts'].includes(method))).toBe(true);
 }
 beforeEach(() => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
   // Each case represents a fresh browser tab. Runtime provider continuity is
   // intentionally keyed by Window identity and survives component remounts.
   vi.stubGlobal('window', new Proxy(window, {}));
@@ -132,6 +137,7 @@ afterEach(async () => {
   delete window.ethereum;
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 it.each(['0xaa36a7', '0x1'])('connects once on selected EIP-6963 provider and reads back diagnostic without switching chain %s', async currentChain => {
@@ -397,10 +403,10 @@ it('Guided creation reveals planning stages before wallet review and preserves e
   expect(methods()).not.toContain('eth_requestAccounts');
 });
 
-async function setText(label:string,value:string) {
-  const node=document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
-  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));});
+async function setTexts(values:[label:string,value:string][]) {
+  await act(async()=>{for(const [label,value] of values){const node=document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));}});
 }
+const setText=(label:string,value:string)=>setTexts([[label,value]]);
 it.each(['1000.0000005','1e3','-1','1,000','NaN','Infinity','', '9'.repeat(80)])('rejects invalid goal %j before wallet/preflight',async value=>{
   await render();await fill();await setText('Mục tiêu (mUSDC)',value);request.mockClear();
   await click('Tạo dự án');expect(request).not.toHaveBeenCalled();noSideEffects();
@@ -481,18 +487,18 @@ it('does not erase edits made while submitted creation awaits verification',asyn
 it('disables creation until wallet identity is verified on the configured chain',async()=>{
   await render();expect(button('Tạo dự án').disabled).toBe(true);
   authorized=true;chain='0x1';await click('Đọc lại ví');
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   expect(button('Tạo dự án').disabled).toBe(true);
   chain='0xaa36a7';await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
   expect(button('Tạo dự án').disabled).toBe(true);
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   expect(button('Tạo dự án').disabled).toBe(false);expect(mocks.create).not.toHaveBeenCalled();
 });
 it('invalidates asynchronous creation preflight after a wallet session event even if the same identity returns',async()=>{
   let resolve!:(value:unknown)=>void;mocks.verify.mockImplementationOnce(()=>new Promise(done=>{resolve=done;}));
   await render();await fill();await click('Kết nối MetaMask');await click('Tạo dự án');
   await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   await act(async()=>resolve({metadata:{milestones:[{criteria:'First'},{criteria:'Second'}]}}));
   expect(mocks.create).not.toHaveBeenCalled();expect(document.body.textContent).toContain('Ví đã đổi phiên');
   expect(sessionStorage.getItem('trustlaunch:create-draft:v1')).not.toBeNull();
@@ -503,7 +509,7 @@ it('does not clear a submitted wallet draft after identity changes while verific
   const submitted=sessionStorage.getItem('trustlaunch:create-draft:v1');
   request.mockImplementation(async({method}:{method:string})=>method==='eth_accounts'?['0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']:chain);
   await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   await act(async()=>resolve({project:{projectId:'verified-original-wallet-id'}}));
   expect(sessionStorage.getItem('trustlaunch:create-draft:v1')).toBe(submitted);
   expect(document.body.textContent).toContain('Đã giữ lại các thay đổi chưa gửi');

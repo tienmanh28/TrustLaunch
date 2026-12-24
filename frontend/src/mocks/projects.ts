@@ -156,7 +156,7 @@ Khoản vốn huy động được quản lý trực tiếp bằng smart contrac
         id: 'act-3',
         type: 'CONTRIBUTION_RECEIVED',
         titleVi: 'Góp vốn mới: 500 Mock USDC',
-        description: 'Ví 0x19D4...20A7 đã đóng góp 500 Mock USDC vào quỹ ký quỹ escrow.',
+        description: 'Ví demo 0x19D4...20A7 đã đóng góp 500 Mock USDC vào quỹ ký quỹ escrow.',
         timestamp: '15/08/2026 16:42',
         txHash: '0x9910ab38472910faecb937402947192840192849102830192840192849102830',
         actorAddress: '0x19D4e2b82C317187c3e5C0b784E07b87e24820A7',

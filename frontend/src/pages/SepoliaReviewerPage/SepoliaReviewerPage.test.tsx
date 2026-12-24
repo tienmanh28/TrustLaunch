@@ -10,6 +10,7 @@ import {inspectProvider, selectWalletProvider} from '../../blockchain/walletProv
 import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
 import type {ReviewerAction, ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import type {TransactionUpdate} from '../../blockchain/types';
+import {router} from '../../app/router';
 vi.mock('../../blockchain/reviewDiscovery', () => ({discoverInvitations: vi.fn(async (_gateway, account) => ({cursor: {account, next: 101n, through: 100n, candidates: []}, cards: [], complete: true, total: 0, page: 0}))}));
 const mocks = vi.hoisted(() => ({read:vi.fn(), execute:vi.fn(), recheck:vi.fn(), change:undefined as (()=>void)|undefined, request:vi.fn(), configured:true}));
 vi.mock('../../components/layout/AppLayout', () => ({AppLayout: () => <Outlet/>}));
@@ -46,11 +47,11 @@ beforeEach(()=>{
   });
 });
 afterEach(async()=>{await act(async()=>root.unmount());});
+// The router pulls in every page; loading it here keeps that work out of the test's own time limit.
 it('loads the actual lazy /sepolia/reviewer route with the dashboard',async()=>{
-  const {router}=await import('../../app/router');
   const memory=createMemoryRouter(router.routes,{initialEntries:['/sepolia/reviewer']});
-  await act(async()=>{root.render(<RouterProvider router={memory}/>);await new Promise(resolve=>setTimeout(resolve,20));});
-  expect(body()).toContain('Nhiệm vụ Reviewer');memory.dispose();
+  await act(async()=>root.render(<RouterProvider router={memory}/>));
+  await vi.waitFor(async()=>{await act(async()=>{});expect(body()).toContain('Nhiệm vụ Reviewer');},4000);memory.dispose();
 });
 it('shows public disconnected state without prompting or false balances; connect is explicit',async()=>{
   vi.mocked(inspectProvider).mockResolvedValue({detectedChainId:11155111} as never);
@@ -128,7 +129,7 @@ it('invalidates prepared amount and balances on chain change and never writes on
 });
 it('keeps prior confirmed state during refresh, disables uncertain actions on RPC failure, and retries manually',async()=>{
   await mount();let reject!:(e:Error)=>void;mocks.read.mockImplementationOnce(()=>new Promise((_,fail)=>{reject=fail;}));
-  await act(async()=>button('Cập nhật dữ liệu').click());expect(body()).toContain('300 mUSDC');expect(body()).toContain('Đang đọc lại');
+  await act(async()=>button('Cập nhật dữ liệu').click());expect(body()).toContain('300 mUSDC');expect(body()).toContain('Đang cập nhật, chờ vài giây');
   await act(async()=>reject(new Error('RPC read failure')));expect(body()).toContain('Chưa đọc được chain');expect(body()).toContain('300 mUSDC');
   await input('stake-amount','100');expect(button('Cấp quyền mUSDC').disabled).toBe(true);
   // History availability is independent of the current staking RPC snapshot.

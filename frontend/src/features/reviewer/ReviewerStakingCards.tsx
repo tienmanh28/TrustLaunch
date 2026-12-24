@@ -1,17 +1,19 @@
 import {BeginnerTooltip} from '../guided/Guidance';
 import {ReviewConfirmation} from './ReviewConfirmation';
 import {useGuidedMode} from '../guided/GuidedMode';
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
+import {SendStatus} from '../../components/ui/SendStatus';
+import {TERMS_CHANGED, usePrepared} from './usePrepared';
 import {capacityReasons, musdc, parseStakeAmount, reviewerTime, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import {formatWait} from '../../utils/duration';
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900';
 const button = 'min-h-11 rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50';
-function useStakingPreview(s: ReviewerSnapshot, blocked: boolean, execute: (a: ReviewerAction)=>Promise<void>) {
-  const [prepared, setPrepared] = useState<ReviewerAction>();
-  useEffect(() => {setPrepared(undefined);}, [s.account, s.blockHash, blocked]);
-  const dialog = <ReviewConfirmation intent={prepared} wallet={s.account} isOpen={!!prepared} onClose={()=>setPrepared(undefined)} title="Kiểm tra thao tác bảo đảm" footer={<button className={`tl-action tl-action--primary ${button}`} disabled={blocked} onClick={()=>{const action=prepared;setPrepared(undefined);if(action && !blocked)void execute(action);}}>Tiếp tục đến ví</button>}><p>Stake khả dụng hiện tại: {musdc(s.available)} · Đang khóa: {musdc(s.locked)} · Số dư ví: {musdc(s.balance)}</p></ReviewConfirmation>;
-  return {prepare:setPrepared, dialog};
+type Controls = {blocked: boolean; updating?: boolean; execute: (action: ReviewerAction) => Promise<void>};
+function useStakingPreview(s: ReviewerSnapshot, terms: string, {blocked, updating, execute}: Controls) {
+  const {prepared, prepare, close, changed} = usePrepared<ReviewerAction>(`${s.account}:${terms}`);
+  const dialog = <>{changed && <p role="alert">{TERMS_CHANGED}</p>}<SendStatus blocked={blocked} updating={updating}/><ReviewConfirmation intent={prepared} wallet={s.account} blocked={blocked} updating={updating} isOpen={!!prepared} onClose={close} title="Kiểm tra thao tác bảo đảm" footer={<button className={`tl-action tl-action--primary ${button}`} disabled={blocked} onClick={()=>{const action=prepared;close();if(action && !blocked)void execute(action);}}>Tiếp tục đến ví</button>}><p>Stake khả dụng hiện tại: {musdc(s.available)} · Đang khóa: {musdc(s.locked)} · Số dư ví: {musdc(s.balance)}</p></ReviewConfirmation></>;
+  return {prepare, dialog};
 }
 export function ReviewerStakingSummary({snapshot: s}: {snapshot: ReviewerSnapshot}) {
   const {advanced} = useGuidedMode();
@@ -33,27 +35,27 @@ export function ReviewerCapacityCard({snapshot: s}: {snapshot: ReviewerSnapshot}
   </section>;
 }
 function amountOrZero(input: string) {try {return parseStakeAmount(input);} catch {return 0n;}}
-export function ReviewerStakeForm({snapshot: s, blocked, execute}: {snapshot: ReviewerSnapshot; blocked: boolean; execute: (action: ReviewerAction) => Promise<void>}) {
+export function ReviewerStakeForm({snapshot: s, blocked, updating = false, execute}: Controls & {snapshot: ReviewerSnapshot}) {
   const [input, setInput] = useState('');
-  const preview = useStakingPreview(s, blocked, execute);
   const amount = amountOrZero(input);
   const approve = s.allowance < amount;
-  const valid = amount > 0n && amount <= s.balance;
+  const valid = amount > 0n && amount <= s.balance, locked = blocked && !updating;
+  const preview = useStakingPreview(s, `${valid}:${approve}`, {blocked, updating, execute});
   const reason = !input ? 'Nhập số mUSDC lớn hơn 0.' : !amount ? 'Nhập số hợp lệ, tối đa 6 chữ số thập phân.' : amount > s.balance ? 'Số dư mUSDC không đủ' : '';
   return <section className={card}><h2 className="text-lg font-semibold">Stake mUSDC</h2>
     <p>Số dư: {musdc(s.balance)} · Quyền dùng: {musdc(s.allowance)}</p>
     <label className="mt-3 block" htmlFor="stake-amount">Số mUSDC muốn stake</label>
-    <input id="stake-amount" className="my-2 min-h-11 w-full rounded-lg border p-3" inputMode="decimal" value={input} onChange={e => setInput(e.target.value)} aria-invalid={!valid} aria-describedby="stake-reason" disabled={blocked}/>
+    <input id="stake-amount" className="my-2 min-h-11 w-full rounded-lg border p-3" inputMode="decimal" value={input} onChange={e => setInput(e.target.value)} aria-invalid={!valid} aria-describedby="stake-reason"/>
     <p id="stake-reason">{reason || (approve ? `Bước 1: cho phép dùng đúng ${musdc(amount)}. Cấp quyền chưa stake tiền; sau xác nhận, thực hiện bước 2.` : 'Bước 2: Stake mUSDC. Không cần cấp quyền thêm.')}</p>
-    <button aria-describedby="stake-reason" className={`tl-action tl-action--primary ${button + ' mt-3'}`} disabled={blocked || !valid} onClick={() => {try {const exact = parseStakeAmount(input); if (!blocked && exact <= s.balance) preview.prepare({kind: s.allowance < exact ? 'approve' : 'stake', amount: exact});} catch {}}}>{approve ? '1. Cấp quyền mUSDC' : '2. Stake mUSDC'}</button>
-    <p className="mt-2 text-sm">Có thể stake dưới {musdc(s.minimum)}; đây là ngưỡng nhận đánh giá, không phải mức nạp tối thiểu.</p>{blocked && <p>Đang xác minh ví, mạng hoặc giao dịch trước. Chưa thể tiếp tục.</p>}{preview.dialog}
+    <button aria-describedby="stake-reason" className={`tl-action tl-action--primary ${button + ' mt-3'}`} disabled={locked || !valid} onClick={() => {try {const exact = parseStakeAmount(input); if (!locked && exact <= s.balance) preview.prepare({kind: s.allowance < exact ? 'approve' : 'stake', amount: exact});} catch {}}}>{approve ? '1. Cấp quyền mUSDC' : '2. Stake mUSDC'}</button>
+    <p className="mt-2 text-sm">Có thể stake dưới {musdc(s.minimum)}; đây là ngưỡng nhận đánh giá, không phải mức nạp tối thiểu.</p>{preview.dialog}
   </section>;
 }
-export function ReviewerWithdrawalCard({snapshot: s, blocked, execute}: {snapshot: ReviewerSnapshot; blocked: boolean; execute: (action: ReviewerAction) => Promise<void>}) {
+export function ReviewerWithdrawalCard({snapshot: s, blocked, updating = false, execute}: Controls & {snapshot: ReviewerSnapshot}) {
   const [input, setInput] = useState('');
-  const preview = useStakingPreview(s, blocked, execute);
   const amount = amountOrZero(input);
-  const mature = s.pending > 0n && s.timestamp >= s.readyAt;
+  const mature = s.pending > 0n && s.timestamp >= s.readyAt, locked = blocked && !updating;
+  const preview = useStakingPreview(s, `${s.pending}:${mature}:${amount <= s.available}`, {blocked, updating, execute});
   return <section className={card}><h2 className="text-lg font-semibold">Rút bảo đảm</h2>
     <p>Có thể yêu cầu rút: {musdc(s.available)}</p>
     <p>Thời gian chờ: {Number(s.delay / 3600n)} giờ. Khoản yêu cầu không thể dùng làm bảo đảm mới ngay lập tức; tiền chỉ ra khỏi hợp đồng khi rút đến hạn.</p>
@@ -62,14 +64,14 @@ export function ReviewerWithdrawalCard({snapshot: s, blocked, execute}: {snapsho
       <p>Thời điểm yêu cầu: {reviewerTime(s.readyAt - s.delay)}</p>
       <p>Đến hạn: {reviewerTime(s.readyAt, 'up')}</p>
       <p id="withdraw-reason">{mature ? 'Đã đến hạn, có thể rút về ví.' : `Còn ${formatWait(s.readyAt - s.timestamp)} nữa. Đọc lại dữ liệu khi đến hạn.`}</p>
-      <button className={`tl-action tl-action--primary ${button}`} disabled={blocked} onClick={() => preview.prepare({kind: 'cancelWithdraw'})}>Hủy yêu cầu rút</button>
+      <button className={`tl-action tl-action--primary ${button}`} disabled={locked} onClick={() => preview.prepare({kind: 'cancelWithdraw'})}>Hủy yêu cầu rút</button>
       <p>Hủy yêu cầu không chuyển token; yêu cầu mới sẽ chờ 48 giờ lại.</p>
-      <button className={`tl-action tl-action--primary ${button}`} aria-describedby="withdraw-reason" disabled={blocked || !mature} onClick={() => preview.prepare({kind: 'withdraw'})}>Rút về ví</button>
+      <button className={`tl-action tl-action--primary ${button}`} aria-describedby="withdraw-reason" disabled={locked || !mature} onClick={() => preview.prepare({kind: 'withdraw'})}>Rút về ví</button>
     </div> : <div className="mt-3">
       <label htmlFor="withdraw-amount">Số mUSDC yêu cầu rút</label>
-      <input id="withdraw-amount" className="my-2 min-h-11 w-full rounded-lg border p-3" inputMode="decimal" value={input} onChange={e => setInput(e.target.value)} disabled={blocked} aria-invalid={amount <= 0n || amount > s.available} aria-describedby="request-reason"/>
+      <input id="withdraw-amount" className="my-2 min-h-11 w-full rounded-lg border p-3" inputMode="decimal" value={input} onChange={e => setInput(e.target.value)} aria-invalid={amount <= 0n || amount > s.available} aria-describedby="request-reason"/>
       <p id="request-reason">{amount > s.available ? `Stake khả dụng không đủ: cần ${musdc(amount)}, hiện có ${musdc(s.available)}.` : !amount ? 'Nhập số mUSDC lớn hơn 0, tối đa 6 chữ số thập phân.' : `Sau yêu cầu còn ${musdc(s.available - amount)} khả dụng. Thời gian chờ tính từ block xác nhận.`}</p>
-      <button className={`tl-action tl-action--primary ${button + ' mt-3'}`} disabled={blocked || amount <= 0n || amount > s.available} onClick={() => {try {const exact = parseStakeAmount(input); if (!blocked && exact <= s.available) preview.prepare({kind: 'requestWithdraw', amount: exact});} catch {}}}>Yêu cầu rút</button>
-    </div>}{blocked && <p>Đang xác minh ví, mạng hoặc giao dịch trước. Chưa thể tiếp tục.</p>}{preview.dialog}
+      <button className={`tl-action tl-action--primary ${button + ' mt-3'}`} disabled={locked || amount <= 0n || amount > s.available} onClick={() => {try {const exact = parseStakeAmount(input); if (!locked && exact <= s.available) preview.prepare({kind: 'requestWithdraw', amount: exact});} catch {}}}>Yêu cầu rút</button>
+    </div>}{preview.dialog}
   </section>;
 }

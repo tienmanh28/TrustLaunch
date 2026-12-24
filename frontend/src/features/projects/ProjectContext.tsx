@@ -65,7 +65,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         id: `act-${Date.now()}`,
         type: 'CONTRIBUTION_RECEIVED',
         titleVi: `Đóng góp mới: ${amount} Mock USDC`,
-        description: `Ví ${contributorAddress.slice(0, 6)}...${contributorAddress.slice(-4)} đã góp ${amount} Mock USDC vào escrow.`,
+        description: `Ví demo ${contributorAddress.slice(0, 6)}...${contributorAddress.slice(-4)} đã góp ${amount} Mock USDC vào escrow.`,
         timestamp: 'Vừa xong',
         txHash,
         actorAddress: contributorAddress,

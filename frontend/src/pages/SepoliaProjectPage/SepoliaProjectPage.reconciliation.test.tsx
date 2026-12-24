@@ -141,13 +141,15 @@ it('finalization receipt readback updates both sections without another reviewer
   expect(escrow.execute).toHaveBeenCalledTimes(1);
 });
 
-it('hides stale budget eligibility and fails closed when the shared escrow refresh fails', async () => {
+it('keeps the last review data on screen but fails closed when the shared escrow refresh fails', async () => {
   await mount();
   const read = (mocks.escrow as {read: ReturnType<typeof vi.fn>}).read;
   read.mockRejectedValueOnce(new Error('RPC unavailable'));
   await click('Đọc lại từ chain', true);
   expect(text()).toContain('Tạm không đọc được Sepolia');
-  expect(document.querySelector('[aria-label="Ngân sách reviewer của dự án"]')).toBeNull();
+  // The last read stays visible so a half-typed form is not lost, but nothing in the review panel can be sent.
+  expect(text()).toContain('Chưa đọc được trạng thái escrow mới nên chưa thể ký');
+  for (const send of document.querySelectorAll<HTMLButtonElement>('[aria-label="Ngân sách reviewer của dự án"] button')) expect(send.disabled).toBe(true);
   expect(button('Chốt milestone').disabled).toBe(true);
   completed();
   await click('Thử lại');

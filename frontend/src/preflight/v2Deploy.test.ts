@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {decodeFunctionData, encodeAbiParameters, getAddress, keccak256, toBytes, type Hex} from 'viem';
 import {describe, expect, it} from 'vitest';
 import {bytecodePins, loadArtifacts, loadChain, loadDemo, parseArgs, rawCid, requirePins} from '../../scripts/v2-common';
-import {plan} from '../../scripts/v2-deploy';
+import {FINISHED, plan, refuseFinished, startV2Deploy} from '../../scripts/v2-deploy';
 import {maskImmutables} from '../../scripts/v2-verify-source';
 import {acceptsWallet, boundary, contentDigest, ESTIMATED_GAS, fees, FORK_WALLET, METAMASK, PORT, projectInput, REQUIRED_STEPS, resolveMode, sameTransaction, scaleGas, STEPS, type PlanContext, type WalletTransaction} from './v2Deploy';
 
@@ -18,6 +18,12 @@ describe('mode, wallet and HTTP boundary', () => {
     expect(resolveMode({}, false)).toBe('FORK'); expect(resolveMode({V2_DEPLOY_LIVE: ''}, true)).toBe('FORK'); expect(resolveMode({V2_DEPLOY_LIVE: '1'}, false)).toBe('LIVE');
     for (const v of ['true', '0', 'yes', ' 1']) expect(() => resolveMode({V2_DEPLOY_LIVE: v}, false)).toThrow();
     expect(() => resolveMode({V2_DEPLOY_LIVE: '1'}, true)).toThrow();
+  });
+  it('keeps the live desk shut for the finished Sepolia deployment, whatever the option, and says why', async () => {
+    const live = {V2_DEPLOY_LIVE: '1'}, base = ['--chain', '11155111'];
+    for (const extra of [[], ['--reconcile'], ['--recheck'], ['--release', '3', '--i-checked-wallet-activity']]) await expect(startV2Deploy([...base, ...extra], live)).rejects.toThrow(/đã ký xong[\s\S]*R4-1/);
+    expect(() => refuseFinished(plan([...base, '--check'], live))).not.toThrow(); expect(() => refuseFinished(plan(base, {}))).not.toThrow();
+    const manifest = JSON.parse(readFileSync(resolve('../contracts/deployments/11155111/v2.json'), 'utf8')); expect(FINISHED[11155111]).toBe(manifest.contracts.v2CoreDeployment.address);
   });
   it('refuses rehearsal options in live mode, remote fork RPCs, and release without the wallet check', () => {
     const live = {V2_DEPLOY_LIVE: '1'}, base = ['--chain', '11155111'];

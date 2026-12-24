@@ -473,7 +473,7 @@ export const FounderDashboardPage: React.FC = () => {
                 ]
               : confirmAction.type === 'RELEASE_FUNDS'
               ? [
-                  `Demo tăng số dư ví mô phỏng (${truncateAddress(wallet.address, 6, 4)}) thêm ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC; không chuyển token thật.`,
+                  `Demo tăng số dư Ví demo (${truncateAddress(wallet.address, 6, 4)}) thêm ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC; không chuyển token thật.`,
                   'Cột mốc demo chuyển thành "Đã giải ngân" (RELEASED).',
                   'Protocol Sepolia ghi khoản có thể rút; người tạo cần rút bằng giao dịch riêng. Demo không thực hiện quy trình đó.'
                 ]

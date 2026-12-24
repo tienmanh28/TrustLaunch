@@ -1,5 +1,9 @@
-/** IPFS identity and transport configuration. No credentials or upload configuration. */
-const defaults = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.filebase.io/ipfs/', 'https://ipfs.4everland.io/ipfs/', 'https://ipfs.io/ipfs/'];
+/** IPFS identity and transport configuration. No credentials or upload configuration.
+ * Checked on 2026-12-24 from a browser with the three pinned v2 files (bytes and CORS): filebase and orbitor answered in about 1 s, pinata in 4 to 7 s.
+ * ipfs.io, dweb.link, w3s.link (HTTP 429, no CORS header) and 4everland.io (timeout) no longer serve plain downloads, so they are never fetched. */
+export const PUBLIC_IPFS_GATEWAYS = ['https://ipfs.filebase.io/ipfs/', 'https://ipfs.orbitor.dev/ipfs/', 'https://gateway.pinata.cloud/ipfs/'];
+/** Links people may still paste from the retired gateways: the CID is read from them, the bytes come from the list above. */
+const LINK_ONLY_HOSTS = ['ipfs.io', 'dweb.link', 'w3s.link', 'ipfs.4everland.io'];
 function gateway(value: string): string {
   const u = new URL(value);
   if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash || u.pathname !== '/ipfs/'
@@ -8,7 +12,7 @@ function gateway(value: string): string {
   return u.href;
 }
 export function ipfsGateways(): string[] {
-  return [...new Set([import.meta.env.VITE_IPFS_PRIMARY_GATEWAY || defaults[0], import.meta.env.VITE_IPFS_SECONDARY_GATEWAY || defaults[1], import.meta.env.VITE_IPFS_FALLBACK_GATEWAY || defaults[2], defaults[3]].map(gateway))];
+  return [...new Set([import.meta.env.VITE_IPFS_PRIMARY_GATEWAY || PUBLIC_IPFS_GATEWAYS[0], import.meta.env.VITE_IPFS_SECONDARY_GATEWAY || PUBLIC_IPFS_GATEWAYS[1], import.meta.env.VITE_IPFS_FALLBACK_GATEWAY || PUBLIC_IPFS_GATEWAYS[2]].map(gateway))];
 }
 export function ipfsTimeout(): number {
   const configured = Number(import.meta.env.VITE_IPFS_TIMEOUT_MS || 8000);
@@ -37,7 +41,7 @@ export function resolveIpfs(uri: string): IpfsAddress | undefined {
   else {
     let u: URL; try {u = new URL(uri);} catch {return;}
     if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return;
-    const bases = [...ipfsGateways().map(x => new URL(x).hostname), 'dweb.link', 'w3s.link'];
+    const bases = [...ipfsGateways().map(x => new URL(x).hostname), ...LINK_ONLY_HOSTS];
     if (bases.includes(u.hostname) && u.pathname.startsWith('/ipfs/')) address = uri.slice(uri.indexOf('/ipfs/') + 6);
     else {const match = u.hostname.match(/^([a-z2-7]+)\.ipfs\.(.+)$/); if (!match || !bases.includes(match[2])) return; address = match[1] + (uri.match(/^https:\/\/[^/]+(\/[^?#]*)?$/)?.[1] ?? '');}
   }
@@ -61,7 +65,7 @@ export function clearIpfsTransportHints() {selected.clear();}
 export function selectedIpfsRawUrl(uri: string): string | undefined {const address = resolveIpfs(uri); return address && selected.get(address.canonicalUri);}
 
 export function isIpfsGatewayUrl(uri: string): boolean {
-  try {const u = new URL(uri); const hosts = [...ipfsGateways().map(base => new URL(base).hostname), 'dweb.link', 'w3s.link'];
+  try {const u = new URL(uri); const hosts = [...ipfsGateways().map(base => new URL(base).hostname), ...LINK_ONLY_HOSTS];
     return hosts.includes(u.hostname) && u.pathname.startsWith('/ipfs/') || hosts.some(host => u.hostname.endsWith('.ipfs.' + host));
   } catch {return false;}
 }

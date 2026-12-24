@@ -37,8 +37,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         {/* Category & Founder metadata */}
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
           <span className="font-medium text-teal-700 dark:text-teal-400">{project.category}</span>
-          <span className="font-mono text-[11px] truncate max-w-[120px]" title={project.founderName}>
-            {truncateAddress(project.founderAddress, 4, 4)}
+          <span className="text-[11px] whitespace-nowrap" title={project.founderName}>
+            Ví demo <span className="font-mono">{truncateAddress(project.founderAddress, 4, 4)}</span>
           </span>
         </div>
 

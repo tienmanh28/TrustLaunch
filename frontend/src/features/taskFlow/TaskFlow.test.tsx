@@ -109,7 +109,7 @@ async function invitations(cards: ReturnType<typeof reviewFixture>[], blocked = 
   const snapshot = cards[0]?.account ?? reviewFixture().account!;
   mocks.discover.mockResolvedValue({cursor:{account:snapshot.account,next:101n,through:100n,candidates:[]},cards,complete:!historyDegraded,historyDegraded,historyError:historyDegraded?'pruned history unavailable':undefined,total:cards.length,page:0});
   const execute = vi.fn(), refresh = vi.fn();
-  const state = {wallet:{account:snapshot.account,detectedChainId:11155111},snapshot,stale:false,loading:false,blocked,execute,refresh};
+  const state = {wallet:{account:snapshot.account,detectedChainId:11155111},snapshot,stale:false,loading:false,updating:false,blocked,tx:{},execute,refresh};
   await mount(<ReviewerInvitations gateway={{config:reviewConfig} as never} state={state as never}/>, '/sepolia/reviewer');
   return execute;
 }

@@ -281,7 +281,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               Kết nối ví mô phỏng để thử quy trình góp vốn; không yêu cầu quyền truy cập ví thật.
             </p>
             <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }} className="tl-action tl-action--wallet">
-              Kết nối ví ngay
+              Kết nối ví demo
             </Button>
           </div>
         )}

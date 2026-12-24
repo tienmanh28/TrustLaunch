@@ -103,8 +103,8 @@ it('upgrades an old untouched draft to the default reviewer but keeps a reviewer
 });
 
 it.each(['guided', 'advanced'] as const)('%s: dates are picked in local time with the accepted range shown; Unix seconds are read-only', async mode => {
+  const now = Math.floor(Date.now() / 1000); // before the page reads its own clock, or a second passing between the two fails the range check
   await open(mode);
-  const now = Math.floor(Date.now() / 1000);
   const funding = document.querySelector('[data-testid="deadline-range"]')!;
   const [earliest, latest] = ['earliest', 'latest'].map(key => Number(funding.getAttribute('data-' + key)));
   expect(earliest - now).toBeGreaterThanOrEqual(30 * 60); expect(earliest - now).toBeLessThan(2 * 3600); // room to read and sign
@@ -140,4 +140,14 @@ it('moves suggested milestone dates with the funding deadline and never one the 
   const mine = saved().milestones[0].submissionDeadline; expect(deadlineParts(mine).date).toBe(chosen.date);
   expect(Number(saved().milestones[1].submissionDeadline)).toBeGreaterThanOrEqual(Number(mine) + 7 * DAY);
   await click('+14 ngày'); expect(saved().milestones[0].submissionDeadline).toBe(mine);
+});
+
+it('keeps every typed field when the visitor leaves the tab and comes back, and when the page clock ticks', async () => {
+  await open('advanced');
+  await type('Tiêu đề', 'Dự án đang gõ dở'); await type('Metadata URI', 'ipfs://bafy-draft');
+  const title = document.querySelector<HTMLInputElement>('[aria-label="Tiêu đề"]')!;
+  for (const event of ['blur', 'focus', 'pageshow']) await act(async () => {window.dispatchEvent(new Event(event));});
+  await act(async () => {document.dispatchEvent(new Event('visibilitychange'));}); await settle();
+  expect(title.isConnected).toBe(true); expect(title.disabled).toBe(false); expect(title.value).toBe('Dự án đang gõ dở');
+  expect(document.querySelector<HTMLInputElement>('[aria-label="Metadata URI"]')!.value).toBe('ipfs://bafy-draft');
 });
