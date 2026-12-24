@@ -4,7 +4,7 @@ import {Link, useLocation} from 'react-router-dom';
 export function siteNotice(pathname: string): {label: string; text: string} {
   if (pathname === '/sepolia/create') return {label: 'RESTRICTED', text: 'Chức năng ghi on-chain bị khóa trên website công khai. Muốn thực hành, dùng bản mô phỏng.'};
   if (pathname === '/credentials' || pathname === '/sepolia' || pathname.startsWith('/sepolia/'))
-    return {label: 'SEPOLIA READ-ONLY', text: 'Đọc dữ liệu Sepolia. Chỉ kết nối ví khi bạn bấm Kết nối; website không ký, gửi giao dịch hoặc mint.'};
+    return {label: 'SEPOLIA READ-ONLY', text: 'Dữ liệu thật trên mạng thử Sepolia, chỉ để xem. Bạn không cần ví. Trang chỉ kết nối ví khi bạn bấm Kết nối, và không ký, gửi giao dịch hoặc mint.'};
   if (pathname === '/phase5' || pathname === '/demo/journey')
     return {label: 'SEPOLIA READ-ONLY · LỊCH SỬ', text: 'Bằng chứng tại block/ngày đã ghi, không phải số dư hoặc trạng thái mới nhất.'};
   if (pathname === '/' || pathname === '/features') return {label: 'TRẢI NGHIỆM CHỨC NĂNG', text: 'Mỗi chức năng ghi rõ DEMO / SIMULATION, SEPOLIA READ-ONLY hoặc RESTRICTED.'};

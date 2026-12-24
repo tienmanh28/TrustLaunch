@@ -83,7 +83,7 @@ export async function readCanonicalReviewerHistory(gateway: ReviewerGateway, sig
 
 export function projectFinancialHistory(history: ReviewerHistoryRead, projectId: Hex, escrow: Address, logs: ReviewerHistoryLog[]): ReviewerHistoryEntry[] {
   const enrolled = history.entries.find(e => e.event === 'ProjectRegistered' && e.projectId && same(e.projectId, projectId));
-  if (!enrolled) throw new HistoryUnavailable(`Đến block ${history.snapshot.throughBlock} dự án chưa đăng ký hệ thống reviewer, nên chưa có lịch sử tài chính để hiển thị.`);
+  if (!enrolled) throw new HistoryUnavailable(`Lịch sử mới đọc tới block ${history.snapshot.throughBlock}. Lúc đó dự án chưa đăng ký hệ thống reviewer, nên chưa có gì để hiển thị ở đây. Trạng thái hiện tại xem ở phần trên.`);
   if (!enrolled.escrow || !same(enrolled.escrow, escrow)) throw new Error('Không có liên kết escrow/dự án đã xác minh.');
   const rows = new Map(history.entries.filter(e => e.projectId && same(e.projectId, projectId)).map(e => [e.id, e]));
   const seen = new Map<string, string>(), positions = new Map(history.entries.map(e => [`${e.blockNumber}:${e.logIndex}`, e.id]));

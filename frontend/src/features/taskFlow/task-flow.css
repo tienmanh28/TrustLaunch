@@ -28,7 +28,7 @@
 .reviewer-workspace .tl-action--primary:not(.task-primary) {background:white!important;color:#183578!important;border:1px solid #cbd5e1!important;box-shadow:none!important;}
 .task-history-section {border-top:1px solid var(--tl-border);padding-top:1rem;}
 .task-project-surface > * {order:0!important;}
-@media(max-width:640px){.task-project-context{top:4rem;padding:.6rem .75rem;}.task-context-facts{gap:.4rem .75rem;}.task-context-wallet{display:none!important;}.task-context-links a:not(:first-child){display:none;}.task-breadcrumbs li{font-size:.78rem;}#current-task,#review,#project-history,#reviewer-current,#reviewer-invitations{scroll-margin-top:18rem;}}
+@media(max-width:640px){.task-project-context{position:static;padding:.6rem .75rem;}.task-context-facts{gap:.4rem .75rem;}.task-context-wallet{display:none!important;}.task-context-links a:not(:first-child){display:none;}.task-breadcrumbs li{font-size:.78rem;}#current-task,#review,#project-history,#reviewer-current,#reviewer-invitations{scroll-margin-top:6rem;}}
 @media(max-height:650px){.task-project-context{position:static;}}
 
 .workspace .tl-action.task-primary {display:inline-flex;align-items:center;min-height:44px;background:#2455db!important;color:white!important;padding:.5rem 1rem;border-radius:.7rem;}

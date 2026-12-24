@@ -8,7 +8,7 @@ import type {BeginnerFacts} from '../guided/model';
 export type Role = BeginnerFacts['intent'];
 export interface ProjectInfo {id: Hash; escrow: Address; creator: Address; title?: string; description?: string; criteria: string[]; metadataURI: string; metadataHash: Hash}
 /** Everything the screens show, read at one block. */
-export interface World {project?: OnchainSnapshot; review?: ProjectReviewSnapshot; me?: ReviewerSnapshot; badge?: BeginnerFacts['badge']; info?: ProjectInfo}
+export interface World {project?: OnchainSnapshot; review?: ProjectReviewSnapshot; me?: ReviewerSnapshot; badge?: BeginnerFacts['badge']; info?: ProjectInfo; /** Words of the last refusal. Only the simulation knows them; the chain keeps a hash. */ refusal?: string}
 export interface ProjectItem {id: Hash; title: string; state: OnchainSnapshot}
 export interface CreateDraft {
   title: string; description: string; fundingDays: number;

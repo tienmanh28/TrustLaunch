@@ -60,7 +60,7 @@ export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt
     async loadText(uri) {const bytes = sim.file(uri); if (!bytes) throw new Error('Chưa thấy file.'); return {text: bytesToString(bytes), hash: keccak256(bytes)};},
     publish: bytes => sim.publish(bytes), helpers: (as, task) => sim.helpers(as, task), reviewerState: async address => sim.chain.accountSnapshot(address),
     suggestedReviewer: PEOPLE.reviewer, transactionUrl: () => undefined, projectPath: () => undefined,
-    note: sim.acted.has(role) ? 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm "Làm lại từ đầu".' : undefined,
+    note: sim.acted.has(role) ? 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm nút làm lại từ đầu ở góc trên.' : undefined,
   };
   return {backend, prompt, now: sim.chain.now};
 }

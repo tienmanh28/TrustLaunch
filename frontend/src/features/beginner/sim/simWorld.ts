@@ -1,4 +1,4 @@
-import {keccak256, stringToBytes, zeroHash, type Address, type Hash} from 'viem';
+import {bytesToString, keccak256, stringToBytes, zeroHash, type Address, type Hash} from 'viem';
 import {buildRegistryCreateInput, prepareProjectMetadata, projectIdFor, type ProjectMetadata} from '../../../blockchain/registry';
 import {invitationStatus, sameAddress} from '../../../blockchain/reviewModel';
 import {rawCid} from '../../../utils/cid';
@@ -38,6 +38,7 @@ export class SimWorld {
   version = 0;
   private files = new Map<string, Uint8Array>();
   private details = new Map<Hash, ProjectMetadata>();
+  private refusals = new Map<Hash, string>();
   private samples = 0;
   /** Roles whose wallet the simulation has used for the visitor since they last signed with it. */
   acted = new Set<Role>();
@@ -47,14 +48,14 @@ export class SimWorld {
   getVersion = () => this.version;
   private changed() {++this.version; for (const listener of this.listeners) listener();}
   change(run: () => void) {run(); this.changed();}
-  save(): string {const {chain, current, files, details, samples, acted} = this; return pack({chain: {...chain}, current: current ?? null, files, details, samples, acted});}
+  save(): string {const {chain, current, files, details, refusals, samples, acted} = this; return pack({chain: {...chain}, current: current ?? null, files, details, refusals, samples, acted});}
   /** The saved world, or undefined when the text is not one that this version can continue. */
   static restore(text: string): SimWorld | undefined {
     try {
       const saved = unpack(text) as {chain: unknown; current: Hash | null}, sim = new SimWorld(0n);
       restoreFields(sim.chain, saved.chain);
-      const {files, details, samples, acted} = restoreFields({files: sim.files, details: sim.details, samples: sim.samples, acted: sim.acted}, saved);
-      Object.assign(sim, {files, details, samples, acted, current: saved.current ?? undefined});
+      const {files, details, refusals, samples, acted} = restoreFields({files: sim.files, details: sim.details, refusals: sim.refusals, samples: sim.samples, acted: sim.acted}, saved);
+      Object.assign(sim, {files, details, refusals, samples, acted, current: saved.current ?? undefined});
       for (const role of Object.keys(PEOPLE) as Role[]) {sim.world(role); sim.mine(role);}
       return sim;
     } catch {return undefined;}
@@ -66,14 +67,16 @@ export class SimWorld {
     return uri;
   }
   file(uri: string) {return this.files.get(uri);}
+  /** The words behind a hash, if they were ever put online here. */
+  private words(hash: Hash) {const bytes = [...this.files.values()].find(item => keccak256(item) === hash); return bytes && bytesToString(bytes);}
 
   /** Pass null to read the wallet alone. */
   world(role: Role, id: Hash | null | undefined = this.current): World {
     const account = PEOPLE[role], me = this.chain.accountSnapshot(account);
     if (!id) return {me};
-    const project = this.chain.projectSnapshot(id, account), input = this.chain.inputOf(id), details = this.details.get(id);
+    const project = this.chain.projectSnapshot(id, account), refused = this.refusals.get(id), input = this.chain.inputOf(id), details = this.details.get(id);
     const info: ProjectInfo = {id, escrow: this.chain.escrowOf(id), creator: project.creator, title: details?.title, description: details?.description, criteria: details?.milestones.map(item => item.criteria) ?? [], metadataURI: input.metadataURI, metadataHash: input.metadataHash};
-    return {me, project, review: this.chain.reviewSnapshot(id, account), info, badge: this.chain.badgeIssued(id) ? 'issued' : project.projectState === 3 ? 'eligible' : 'none'};
+    return {me, project, review: this.chain.reviewSnapshot(id, account), info, refusal: refused, badge: this.chain.badgeIssued(id) ? 'issued' : project.projectState === 3 ? 'eligible' : 'none'};
   }
   private items(keep: (item: ProjectItem) => boolean): ProjectItem[] {
     return this.chain.projectIds().map(id => ({id, title: this.details.get(id)?.title ?? 'Dự án', state: this.chain.projectSnapshot(id, PEOPLE.contributor)})).filter(keep).reverse();
@@ -140,7 +143,7 @@ export class SimWorld {
       case 'cancelProposal': chain.cancelProposal(from, act.action.projectId); break;
       case 'expireProposal': chain.expireProposal(from, act.action.projectId); break;
       case 'acceptReview': chain.acceptReview(from, act.action.projectId); break;
-      case 'recordDecision': chain.recordDecision(from, act.action.projectId, act.action.approved, act.action.rationaleHash); break;
+      case 'recordDecision': chain.recordDecision(from, act.action.projectId, act.action.approved, act.action.rationaleHash); this.refuse(id, act.action.approved ? undefined : this.words(act.action.rationaleHash)); break;
       case 'settleTimeout': chain.settleTimeout(from, act.action.projectId); break;
       case 'claimRewards': chain.claimRewards(from); break;
       case 'claimSlashCredit': chain.claimSlashCredit(from); break;
@@ -184,7 +187,8 @@ export class SimWorld {
     this.need(reviewer, BOND); this.chain.approve(reviewer, SIM.staking, BOND); this.chain.stake(reviewer, BOND);
   }
   private accept(id: Hash) {const {review} = this.snapshot(id), reviewer = review.proposal.proposedReviewer; this.noteReviewer(id, reviewer); this.stakeFor(reviewer); this.chain.acceptReview(reviewer, id);}
-  private decide(id: Hash, approved: boolean) {const reviewer = this.snapshot(id).review.review.assignedReviewer; this.noteReviewer(id, reviewer); this.chain.recordDecision(reviewer, id, approved, keccak256(stringToBytes(approved ? 'Đủ bằng chứng.' : 'Thiếu ảnh chụp.')));}
+  private decide(id: Hash, approved: boolean) {const reviewer = this.snapshot(id).review.review.assignedReviewer, reason = approved ? 'Đủ bằng chứng.' : 'Ảnh chụp chưa đủ so với lời hứa. Bạn bổ sung ảnh và hoá đơn nhé.'; this.noteReviewer(id, reviewer); this.chain.recordDecision(reviewer, id, approved, keccak256(stringToBytes(reason))); this.refuse(id, approved ? undefined : reason);}
+  private refuse(id: Hash, reason?: string) {if (reason) this.refusals.set(id, reason); else this.refusals.delete(id);}
 
   /** The next thing anyone but the visitor would do for this project. */
   nextByOthers(id: Hash, reviewer: Address = OTHER_REVIEWER): {label: string; run(): void} | undefined {

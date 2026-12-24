@@ -5,7 +5,8 @@ import {createRoot, type Root} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {amountText, parseAmount, amountError} from './amount';
 import {BeginnerFlow} from './BeginnerFlow';
-import {currentTask, doneView, FLOWS, stepOf, stepStates, taskView, type Position} from './steps';
+import {keccak256, stringToBytes} from 'viem';
+import {currentTask, doneView, FLOWS, milestoneText, settled, stepOf, stepStates, taskView, type Position} from './steps';
 import {PEOPLE, SimWorld} from './sim/simWorld';
 import type {Backend, CreateDraft, Role} from './types';
 
@@ -69,6 +70,61 @@ describe('what the cards promise', () => {
   });
 });
 
+describe('a project with two milestones', () => {
+  const two: CreateDraft = {...draft, milestones: [draft.milestones[0], {criteria: 'Triển lãm tranh.', amount: '40', days: 14}]};
+  const start = () => {const sim = fresh(); sim.execute('creator', {via: 'create', draft: two, uri: sim.publish(new Uint8Array([1]))}); return sim;};
+  it('celebrates money only when it has arrived, and names the milestone it belongs to', () => {
+    const sim = start(); reach(sim, 'creator', 'finalize');
+    const approved = at(sim, 'creator'); reach(sim, 'creator', 'withdraw');
+    const closed = at(sim, 'creator');
+    expect(closed.world.project!.currentMilestoneId).toBe(1n);
+    expect(doneView('creator', approved, closed)).toBeUndefined();
+    expect(settled(closed)).toBe(settled(approved));
+    expect([milestoneText(approved), milestoneText(closed)]).toEqual(['Cột mốc 1 trên 2', 'Cột mốc 1 trên 2']);
+    reach(sim, 'creator', 'evidence');
+    const view = doneView('creator', closed, at(sim, 'creator'))!;
+    expect(view.title).toBe('60 mUSDC đã về ví!'); expect(view.text).toContain('Xong cột mốc 1.');
+    expect(milestoneText(at(sim, 'creator'))).toBe('Cột mốc 2 trên 2');
+  });
+  it('still names the last milestone while its money waits', () => {
+    const sim = start(); reach(sim, 'creator', 'withdraw'); reach(sim, 'creator', 'evidence'); reach(sim, 'creator', 'withdraw');
+    expect(milestoneText(at(sim, 'creator'))).toBe('Cột mốc 2 trên 2');
+  });
+});
+
+describe('money that has not moved', () => {
+  it('does not celebrate an uncollected reward when a new invitation takes its place', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision'); help(sim, 'creator', 'next');
+    const waiting = at(sim, 'reviewer'); expect(waiting.task).toBe('reward');
+    const collected = {...waiting.world, me: {...waiting.world.me!, rewardAvailable: 0n}};
+    expect(doneView('reviewer', waiting, {...waiting, task: 'accept', step: 'invitation'})).toBeUndefined();
+    expect(doneView('reviewer', waiting, {task: 'waitInvitation', step: 'invitation', world: collected})!.title).toBe('10 mUSDC đã về ví!');
+  });
+  it('does not celebrate a deposit that is still in the contract', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision'); help(sim, 'creator', 'next');
+    const {world} = at(sim, 'reviewer'), leaving: Position = {task: 'waitStake', step: 'leave', world};
+    expect(world.me!.principal).toBe(100_000_000n);
+    expect(doneView('reviewer', leaving, {task: 'accept', step: 'invitation', world})).toBeUndefined();
+    expect(doneView('reviewer', leaving, {task: 'stake', step: 'stake', world: {...world, me: {...world.me!, principal: 0n}}})!.title).toBe('Tiền cọc đã về ví!');
+  });
+});
+
+describe('a refusal', () => {
+  it('shows the creator the reason that the reviewer wrote in the simulation', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision');
+    const reason = 'Ảnh chỉ có 5 buổi.', review = sim.world('reviewer').review!;
+    sim.publish(new TextEncoder().encode(reason));
+    sim.execute('reviewer', {via: 'review', action: {kind: 'recordDecision', projectId: review.projectId, reviewId: review.reviewId, snapshot: review.review.snapshot, approved: false, rationaleHash: keccak256(stringToBytes(reason))}});
+    expect(at(sim, 'creator').task).toBe('evidence'); expect(sim.world('creator').refusal).toBe(reason);
+  });
+  it('tells the reviewer when no other try is left', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision');
+    const text = () => taskView('reviewer', 'decide', sim.world('reviewer')).facts.map(item => item.text).join(' ');
+    expect(text()).not.toContain('lần nộp cuối'); help(sim, 'creator', 'reject'); reach(sim, 'creator', 'waitDecision');
+    expect(text()).toContain('lần nộp cuối');
+  });
+});
+
 describe('ticks in the list of steps', () => {
   it('never says a refund happened when the project was completed', () => {
     const sim = fresh(); reach(sim, 'creator', 'waitFunding'); sim.execute('contributor', {via: 'escrow', action: {kind: 'faucet'}}); reach(sim, 'contributor', 'track'); help(sim, 'contributor', 'finish');
@@ -123,6 +179,12 @@ describe('the create form on the full site', () => {
   it('keeps the draft when the wallet refuses', async () => {
     localStorage.setItem('trustlaunch:beginner:create:v1', JSON.stringify(draft)); await show({run: vi.fn(async () => false)});
     await press('Xem lại và tiếp tục'); await press('Kiểm tra file'); await press('Tạo dự án'); expect(localStorage.getItem('trustlaunch:beginner:create:v1')).toContain('Lớp vẽ');
+  });
+  it('gives the keyboard focus back to the send button when a background read ends, and only then', async () => {
+    const sim = fresh(); reach(sim, 'creator', 'activate'); const state = {projectId: sim.current, world: sim.world('creator')};
+    await show(state); const send = () => [...host.querySelectorAll('button')].find(item => item.textContent!.startsWith('Khởi động'))!;
+    send().focus(); await show({...state, updating: true}); (document.activeElement as HTMLElement | null)?.blur(); await show(state); expect(document.activeElement).toBe(send());
+    const other = host.querySelector('a')!; other.focus(); await show({...state, updating: true}); await show(state); expect(document.activeElement).toBe(other);
   });
   it('offers the unfinished project first and opens a new form only when asked', async () => {
     const sim = fresh(); reach(sim, 'creator', 'waitFunding'); const backend = await show({mine: sim.mine('creator')});

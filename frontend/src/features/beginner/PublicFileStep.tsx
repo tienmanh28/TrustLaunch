@@ -50,9 +50,9 @@ export function PublicFileStep({file, state, simulated}: {file: PublicFile; stat
     <p>Blockchain chỉ giữ dấu vân tay của file. File phải nằm ở nơi công khai thì người khác mới đọc được. Trang sẽ tải file về, so từng chữ với file của bạn rồi mới cho ký.</p>
     <p className="bf-file-name"><FileText aria-hidden="true"/><span><strong>{file.name}</strong> · {file.bytes.length.toLocaleString('vi-VN')} byte</span></p>
     {state.verified ? <p className="bf-ok" role="status"><CheckCircle2 aria-hidden="true"/>Đã thấy file và nội dung khớp hoàn toàn. Bạn ký được rồi.</p> : simulated
-      ? <p>Ở bản thật, bạn tự đưa file lên IPFS qua Pinata. Ở đây chỉ cần bấm nút bên dưới.</p>
+      ? <p>Trang đã tạo file này từ những gì bạn vừa viết. Ở bản thật, bạn tải nó về rồi đưa lên một trang cất file công khai miễn phí, có hướng dẫn từng bước. Ở đây chỉ cần bấm nút bên dưới.</p>
       : <ol className="bf-file-steps">
-        <li><span>Tải file về máy, đừng sửa gì trong file.</span><button type="button" className="tl-action tl-action--secondary" onClick={() => downloadFile(file)}><Download aria-hidden="true"/>Tải {file.name}</button></li>
+        <li><span>Tải file về máy. Trang đã tạo nó từ những gì bạn vừa viết, nên đừng sửa gì trong file.</span><button type="button" className="tl-action tl-action--secondary" onClick={() => downloadFile(file)}><Download aria-hidden="true"/>Tải {file.name}</button></li>
         <li><span>Mở Pinata, một trang cất file công khai. Lần đầu bạn tạo tài khoản miễn phí. Sau đó chọn Add, File Upload, để chế độ Public và chọn đúng file vừa tải.</span><a className="tl-action tl-action--secondary" href={PINATA} target="_blank" rel="noreferrer">Mở Pinata<ExternalLink aria-hidden="true"/><span className="sr-only"> (mở tab mới)</span></a></li>
         <li><span>Quay lại đây và bấm nút <strong>Kiểm tra file</strong> ở cuối thẻ.</span></li>
       </ol>}

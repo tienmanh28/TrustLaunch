@@ -13,7 +13,7 @@ export function StartPage() {
           <p>Cùng quy tắc với bản mô phỏng, nhưng chạy thật trên mạng thử Sepolia. Từng bước đều có link giao dịch.</p></div>
         <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={`/sepolia/projects/${V2_DEMO_PROJECT}`}>Mở dự án thật</Link>
       </section>
-      <h2 className="text-2xl font-bold">Tất cả tính năng</h2>
+      <div className="space-y-1"><h2 className="text-2xl font-bold">Tất cả tính năng</h2><p>Dành cho người muốn xem kỹ phần kỹ thuật. Mới bắt đầu thì bạn chỉ cần ba ô ở trên.</p></div>
       <FeatureCatalogue/>
     </div></>;
 }

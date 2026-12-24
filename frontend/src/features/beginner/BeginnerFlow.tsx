@@ -9,7 +9,7 @@ import {amountError, parseAmount} from './amount';
 import {Badge, BeKet} from './BeKet';
 import {CopyButton, CreateForm, DecideForm, EvidenceForm, FundForm, InviteForm, ProjectFacts, ProjectList, type FooterProps} from './forms';
 import {focusHeading} from './scroll';
-import {currentTask, doneView, FLOWS, milestoneText, moneyCells, operationText, short, stepOf, stepStates, taskView, type DoneView, type FlowDef, type Position, type StepDef, type TaskView} from './steps';
+import {aboutProject, currentTask, doneView, FLOWS, milestoneText, moneyCells, operationText, settled, short, stepOf, stepStates, taskView, type DoneView, type FlowDef, type Position, type StepDef, type TaskView} from './steps';
 import type {Backend, FlowTx, ProjectItem, Role} from './types';
 import {BEGINNER_PATH} from './policy';
 import './beginner.css';
@@ -20,13 +20,12 @@ const FAUCET = 'https://www.alchemy.com/faucets/ethereum-sepolia';
 const speak = (backend: Backend, text: string) => backend.simulated ? text.replace(/blockchain(?! mô phỏng)/g, 'blockchain mô phỏng') : text;
 /** Nothing is left to do for this person in this project. */
 const ended = (role: Role, {state: s}: ProjectItem) => role === 'creator' ? s.projectState >= 2 && !s.creatorWithdrawable : s.projectState === 3 || s.accountRefundClaimed;
-const endLabel = (role: Role, {state: s}: ProjectItem) => s.projectState === 3 ? 'Đã hoàn thành' : role === 'contributor' ? 'Đã nhận lại tiền' : 'Đã dừng';
+const endLabel = (role: Role, {state: s}: ProjectItem) => s.projectState === 3 ? 'Đã hoàn thành' : role === 'contributor' ? 'Đã nhận lại tiền' : 'Đã dừng, xem tiền công còn lại';
 const PHASE_TEXT: Partial<Record<FlowTx['phase'], string>> = {
   preparing: 'Đang kiểm tra lại trên blockchain trước khi mở ví…', awaiting_signature: 'Ví đang mở. Bạn so với khung bên trên rồi xác nhận trong ví.',
   pending: 'Đã gửi. Đang chờ blockchain ghi nhận, thường dưới một phút…', confirmation_unknown: 'Đã gửi nhưng chưa đọc được kết quả. Đừng gửi lại, bấm Kiểm tra lại.',
   submission_unknown: 'Chưa rõ ví đã gửi hay chưa. Đừng gửi lại vội, hãy mở ví xem mục Hoạt động.',
 };
-const settled = (step: string, world: Position['world']) => `${step}:${world.project?.currentMilestoneId ?? 0}:${world.project?.milestones[Number(world.project.currentMilestoneId)]?.rejectionCount ?? 0}`;
 
 function StepList({flow, step, world}: {flow: FlowDef; step: string; world: Position['world']}) {
   const states = stepStates(flow, step, world);
@@ -35,7 +34,7 @@ function StepList({flow, step, world}: {flow: FlowDef; step: string; world: Posi
     return <li key={item.id} data-state={state} aria-current={state === 'now' ? 'step' : undefined}><span className="bf-tile">{state === 'done' ? <Check aria-hidden="true"/> : <Icon aria-hidden="true"/>}</span><span>{item.title}{note && <small>{note}</small>}</span></li>;
   })}</ol>;
 }
-function Money({role, backend}: {role: Role; backend: Backend}) {
+function Money({role, backend, celebrating}: {role: Role; backend: Backend; celebrating: boolean}) {
   const cells = moneyCells(role, backend.world, backend.account), before = useRef<Record<string, bigint | undefined>>({}), [changed, setChanged] = useState<string[]>([]);
   const key = cells.map(cell => `${cell.id}:${cell.value}`).join();
   useEffect(() => {
@@ -43,6 +42,7 @@ function Money({role, backend}: {role: Role; backend: Backend}) {
     for (const cell of cells) if (cell.value !== undefined) before.current[cell.id] = cell.value;
     if (moved.length) setChanged(moved);
   }, [key]);
+  useEffect(() => {if (!celebrating) setChanged([]);}, [celebrating]);
   return <section className="bf-money" aria-label="Tiền đang ở đâu?"><h2>Tiền đang ở đâu? <small>(mUSDC{backend.simulated ? ', mô phỏng' : ', đọc từ blockchain'})</small></h2>
     <dl>{cells.map(cell => <div key={cell.id} data-changed={changed.includes(cell.id) || undefined}><dt>{cell.label}</dt><dd>{cell.value === undefined ? <span title="Chưa có dữ liệu">chưa có</span> : amountLabel(cell.value).replace(' mUSDC', '')}</dd>{changed.includes(cell.id) && <small>vừa thay đổi</small>}</div>)}</dl></section>;
 }
@@ -60,8 +60,9 @@ function Transaction({backend, hash}: {backend: Backend; hash?: FlowTx['hash']})
 function useCelebration(role: Role, backend: Backend, task: string, step?: string) {
   const [shown, setShown] = useState<Position & {key: string; account?: string; project?: string}>();
   const [done, setDone] = useState<{view: DoneView; before: Position; hash?: FlowTx['hash']}>();
-  const key = step && settled(step, backend.world), chosen = useRef(false), hash = useRef<FlowTx['hash']>(undefined);
-  if (backend.tx.phase === 'confirmed' && backend.tx.hash) hash.current = backend.tx.hash;
+  const key = step && settled({task, step, world: backend.world}), chosen = useRef(false), hash = useRef<FlowTx['hash']>(undefined), told = useRef<FlowTx['hash']>(undefined);
+  // Each transaction is shown once: what other people do later did not come from it.
+  if (backend.tx.phase === 'confirmed' && backend.tx.hash && backend.tx.hash !== told.current) hash.current = backend.tx.hash;
   useEffect(() => {
     if (!key || !step) return;
     const next = {task, step, world: backend.world, key, account: backend.account, project: backend.projectId};
@@ -70,7 +71,7 @@ function useCelebration(role: Role, backend: Backend, task: string, step?: strin
     if (!shown || moved || otherProject || chosen.current) {chosen.current = false; setShown(next); setDone(undefined); return;}
     if (shown.key === key) {if (shown.task !== task || shown.world !== backend.world) setShown(next); return;}
     const view = doneView(role, shown, next);
-    setShown(next); setDone(view && {view, before: shown, hash: hash.current}); hash.current = undefined;
+    setShown(next); setDone(view && {view, before: shown, hash: hash.current}); if (view) {told.current = hash.current ?? told.current; hash.current = undefined;}
   }, [key, task, backend.world, backend.account, backend.projectId]);
   return {done, close: () => setDone(undefined), quietly: () => {chosen.current = true;}};
 }
@@ -88,7 +89,8 @@ export function BeginnerFlow({role, backend, leaving = false, onLeaving, exitTo 
   const value = amountError(amount) ? 0n : parseAmount(amount);
   const step = done ? done.before.step : known?.step ?? flow.steps[0].id, listStep = finished && !done ? 'end' : step, listWorld = done ? done.before.world : world;
   const definition = flow.steps.find(item => item.id === step), required = flow.steps.filter(item => !item.optional), position = required.findIndex(item => item.id === step) + 1;
-  const kicker = [step === 'refund' ? 'Bạn cần bấm để nhận lại tiền' : definition?.optional ? 'Bước thêm, không bắt buộc' : position ? `Bước ${position} trên ${required.length}` : undefined, milestoneText(done ? done.before.world : known?.world ?? world)].filter(Boolean).join(' · ');
+  const where = done?.before ?? known;
+  const kicker = [step === 'refund' ? done ? undefined : 'Bạn cần bấm để nhận lại tiền' : definition?.optional ? 'Bước thêm, không bắt buộc' : position ? `Bước ${position} trên ${required.length}` : undefined, where && aboutProject(role, where) ? milestoneText(where) : undefined].filter(Boolean).join(' · ');
   const pick = (id?: Backend['projectId']) => {quietly(); close(); setFinished(false); onLeaving?.(false); backend.selectProject(id);};
 
   let main: ReactNode;
@@ -103,14 +105,14 @@ export function BeginnerFlow({role, backend, leaving = false, onLeaving, exitTo 
         {afterReward && <button type="button" className="tl-action tl-action--utility" onClick={() => {close(); backend.selectProject(undefined);}}>Chờ nhận việc tiếp</button>}</div></Screen>;
   } else if (finished || known?.step === 'end') main = <End flow={flow} task={known?.task} backend={backend} exitTo={exitTo} restart={() => pick(undefined)}/>;
   else if (!known) main = backend.readError && !backend.loading ? <ReadError backend={backend}/> : <Screen mood="wait" title={speak(backend, 'Đang đọc blockchain')} text="Chờ một chút, trang đang lấy thông tin mới nhất." focus={false}/>;
-  else main = <Task key={`${settled(known.step, known.world)}:${backend.projectId ?? ''}`} {...{role, backend, kicker, definition, amount}} task={known.task} view={taskView(role, known.task, known.world, value)} onAmount={setAmount} pick={pick}/>;
+  else main = <Task key={`${settled(known)}:${backend.projectId ?? ''}`} {...{role, backend, kicker, definition, amount}} task={known.task} view={taskView(role, known.task, known.world, value)} onAmount={setAmount} pick={pick}/>;
 
   return <div className="tl-page-surface bf" data-role={role}><div className="bf-top"><Link className="tl-action tl-action--utility" to={exitTo}><ArrowLeft aria-hidden="true"/>Chọn việc khác</Link>
       <h1>{flow.title}</h1>{account && <span className="bf-account">{backend.simulated ? 'Ví mô phỏng' : 'Ví của bạn'}: <span title={account}>{short(account)}</span></span>}</div>
     {banner}
     <div className="bf-layout"><nav className="bf-side" aria-label="Các bước"><StepList flow={flow} step={listStep} world={listWorld}/></nav>
       <div className="bf-center"><progress className="bf-progress" max={flow.steps.length} value={listStep === 'end' ? flow.steps.length : flow.steps.findIndex(item => item.id === listStep)} aria-label="Tiến độ của luồng này"/>{main}
-        <Money key={`${backend.account}:${backend.projectId}`} role={role} backend={backend}/>
+        <Money key={`${backend.account}:${backend.projectId}`} role={role} backend={backend} celebrating={!!done}/>
         <details className="bf-allsteps"><summary>Xem tất cả các bước</summary><StepList flow={flow} step={listStep} world={listWorld}/></details></div></div></div>;
 }
 
@@ -129,6 +131,12 @@ function End({flow, task, backend, exitTo, restart}: {flow: FlowDef; task?: stri
 function Task({role, backend, task, view, kicker, definition, amount, onAmount, pick}: {role: Role; backend: Backend; task: string; view: TaskView; kicker: string; definition?: StepDef; amount: string; onAmount(value: string): void; pick(id?: Backend['projectId']): void}) {
   const {account, tx, busy} = backend, heading = useRef<HTMLHeadingElement>(null), Icon = definition?.icon;
   useEffect(() => {focusHeading(heading.current);}, []);
+  // A disabled button loses the keyboard focus. Give it back when the wallet closes or a re-read ends without moving to another step.
+  const send = useRef<HTMLButtonElement>(null), sendFocused = useRef(false), sendWaiting = busy || backend.updating;
+  useEffect(() => {if (!sendWaiting && sendFocused.current && (!document.activeElement || document.activeElement === document.body)) send.current?.focus({preventScroll: true});}, [sendWaiting]);
+  // On a phone the message about a refused signature can start below the screen.
+  const problem = useRef<HTMLElement>(null);
+  useEffect(() => {if (backend.error) problem.current?.scrollIntoView?.({block: 'nearest'});}, [backend.error]);
   const wrong = !!view.signer && !!account && !sameAddress(view.signer.address, account) && !view.wait && (view.button || view.form);
   const unresolved = tx.phase === 'submission_unknown' || tx.phase === 'confirmation_unknown';
   if (wrong) return <article className="bf-card"><BeKet mood="oops"/><p className="bf-kicker">Chưa đúng ví</p><h2 ref={heading} tabIndex={-1}>Bước này cần ví {view.signer!.name} {short(view.signer!.address)}</h2>
@@ -145,15 +153,15 @@ function Task({role, backend, task, view, kicker, definition, amount, onAmount, 
     if (plain) return <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" disabled={plain.busy} onClick={plain.run}>{plain.label}</button></div>;
     if (!account) return <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" disabled={backend.connecting} onClick={() => void backend.connect()}><Wallet aria-hidden="true"/>{backend.connecting ? 'Đang chờ ví…' : 'Kết nối ví để làm bước này'}</button><p className="bf-note">Kết nối chỉ cho trang biết địa chỉ ví. Chưa ký và chưa gửi gì.</p></div>;
     if (!backend.correctNetwork) return <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" disabled={backend.connecting} onClick={() => void backend.switchNetwork()}>Chuyển ví sang mạng {backend.chainName}</button><p className="bf-note">Ví đang ở mạng khác, nên trang chưa cho ký.</p></div>;
-    const send = async () => {const act = prepare ? await prepare() : view.act; if (act && view.wallet && await backend.run(act, detail ? {...view.wallet, detail} : view.wallet)) onDone?.();};
-    return <>{walletBox(detail)}<div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" disabled={busy || unresolved || backend.updating} aria-describedby="bf-send-note" onClick={() => void send()}>
+    const submit = async () => {const act = prepare ? await prepare() : view.act; if (act && view.wallet && await backend.run(act, detail ? {...view.wallet, detail} : view.wallet)) onDone?.();};
+    return <>{walletBox(detail)}<div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" ref={send} onFocus={() => {sendFocused.current = true;}} onBlur={event => {if (event.relatedTarget && !event.relatedTarget.closest('dialog,[role=dialog]')) sendFocused.current = false;}} disabled={busy || unresolved || backend.updating} aria-describedby="bf-send-note" onClick={() => void submit()}>
         {busy ? 'Đang xử lý…' : <>{label ?? view.button}{view.sign && view.sign.total > 1 && <small>Lần {view.sign.index} trên {view.sign.total}</small>}</>}</button>
       <p id="bf-send-note" className="bf-note" role="status">{(PHASE_TEXT[tx.phase] && say(PHASE_TEXT[tx.phase]!)) ?? (backend.updating ? UPDATING_NOTE : view.sign && view.sign.index > 1 ? 'Lần ký trước đã xong. Còn một lần nữa.' : '')}</p></div>
       {tx.hash && (busy || unresolved) && <Transaction backend={backend} hash={tx.hash}/>}</>;
   };
   const props = {backend, footer, locked: busy || unresolved}, helpers = backend.helpers?.(role, task) ?? [];
   const open = backend.mine?.filter(item => !ended(role, item)) ?? [], over = backend.mine?.filter(item => ended(role, item)) ?? [];
-  const past = over.length > 0 && <details className="bf-more"><summary>Dự án đã xong ({over.length})</summary><ProjectList items={over} action={item => endLabel(role, item)} onPick={pick} empty=""/></details>;
+  const past = over.length > 0 && <details className="bf-more"><summary>{role === 'creator' && over.some(item => item.state.projectState === 2) ? `Dự án đã xong hoặc đã dừng (${over.length}), có thể còn tiền công lấy lại` : `Dự án đã xong (${over.length})`}</summary><ProjectList items={over} action={item => endLabel(role, item)} onPick={pick} empty=""/></details>;
   const copy = (value: string, label: string, whom: string) => backend.simulated ? <p className="bf-note">Ở bản thật, chỗ này có nút chép {whom}.</p> : <CopyButton value={value} label={label}/>;
   const form = view.form === 'create' ? <>{account && !backend.simulated && !backend.mine && !backend.readError && <p className="bf-note" role="status">Đang tìm dự án dở dang của bạn…</p>}{open.length > 0 && <section className="bf-resume"><h3>Bạn đang có dự án dở dang</h3><ProjectList items={open} action="Làm tiếp" onPick={pick} empty=""/></section>}<CreateForm {...props} unfinished={open.length > 0}/>{past}</>
     : view.form === 'evidence' ? <EvidenceForm {...props}/> : view.form === 'invite' ? <InviteForm {...props}/> : view.form === 'fund' ? <FundForm {...props} amount={amount} onAmount={onAmount}/>
@@ -167,7 +175,7 @@ function Task({role, backend, task, view, kicker, definition, amount, onAmount, 
     : <details className="bf-helpers"><summary>Mô phỏng: thử tình huống khác</summary><div>{helpers.map(helper => <button type="button" key={helper.id} className="tl-action tl-action--secondary" disabled={busy} onClick={helper.run}>{helper.label}</button>)}</div></details>);
   const cancel = view.cancel, mayCancel = !!cancel && !!account && !!project && sameAddress(project.creator, account) && backend.correctNetwork;
   return <article className="bf-card" data-wait={view.wait || undefined}><header><BeKet mood={backend.error ? 'oops' : view.mood}/><div><p className="bf-kicker">{Icon && <Icon aria-hidden="true"/>}{kicker}</p><h2 ref={heading} tabIndex={-1}>{say(view.title)}</h2><p className="bf-why">{say(view.why)}</p></div></header>
-    {project && backend.world.info?.title && task !== 'accept' && task !== 'fund' && <p className="bf-project">Dự án: <strong>{backend.world.info.title}</strong></p>}
+    {project && backend.world.info?.title && definition && aboutProject(role, {task, step: definition.id, world: backend.world}) && task !== 'accept' && task !== 'fund' && <p className="bf-project">Dự án: <strong>{backend.world.info.title}</strong></p>}
     <ul className="bf-facts">{!view.wait && (view.button || view.form) && view.form !== 'choose' && <li><PenLine aria-hidden="true"/>{view.sign ? `Ký ${view.sign.total} lần trong ví` : 'Không cần ký'}</li>}{view.wait && <li><Clock3 aria-hidden="true"/>Không cần ký, chỉ cần chờ</li>}
       {view.facts.map(fact => <li key={fact.text} data-kind={fact.kind}>{fact.kind === 'due' ? <Clock3 aria-hidden="true"/> : fact.kind === 'risk' ? <TriangleAlert aria-hidden="true"/> : <Info aria-hidden="true"/>}<span>{fact.kind === 'risk' && <span className="sr-only">Lưu ý: </span>}{say(fact.text)}</span></li>)}</ul>
     {view.box && <p className="bf-box"><strong>{view.box.strong}</strong><span>{say(view.box.text)}</span></p>}
@@ -177,7 +185,7 @@ function Task({role, backend, task, view, kicker, definition, amount, onAmount, 
     {cancel && mayCancel && <details className="bf-more"><summary>Muốn mời người khác?</summary><dl className="bf-wallet"><div><dt>Trong ví</dt><dd>{operationText(cancel.wallet.operation)}</dd></div><div><dt>Tiền</dt><dd>{cancel.wallet.money}</dd></div></dl>
       <div className="bf-actions"><button type="button" className="tl-action tl-action--secondary" disabled={busy || unresolved || backend.updating} onClick={() => void backend.run(cancel.act, cancel.wallet)}>{busy ? 'Đang xử lý…' : cancel.label}</button>
         <p className="bf-note" role="status">{(PHASE_TEXT[tx.phase] && say(PHASE_TEXT[tx.phase]!)) ?? (backend.updating ? UPDATING_NOTE : '')}</p></div></details>}
-    {backend.error && <section className="bf-error" role="alert"><h3><TriangleAlert aria-hidden="true"/>{backend.error.title}</h3><p>{backend.error.phase === 'user_rejected' && view.sign && view.sign.index > 1 ? 'Bạn đã từ chối lần ký này. Lần ký trước vẫn có hiệu lực, tiền chưa chuyển. Bấm lại khi bạn sẵn sàng.' : backend.error.text}</p>{unresolved ? <div className="bf-inline">{tx.hash ? <button type="button" className="tl-action tl-action--secondary" onClick={() => void backend.recheck()}>Kiểm tra lại</button>
+    {backend.error && <section ref={problem} className="bf-error" role="alert"><h3><TriangleAlert aria-hidden="true"/>{backend.error.title}</h3><p>{backend.error.phase === 'user_rejected' && view.sign && view.sign.index > 1 ? 'Bạn đã từ chối lần ký này. Lần ký trước vẫn có hiệu lực, tiền chưa chuyển. Bấm lại khi bạn sẵn sàng.' : backend.error.text}</p>{unresolved ? <div className="bf-inline">{tx.hash ? <button type="button" className="tl-action tl-action--secondary" onClick={() => void backend.recheck()}>Kiểm tra lại</button>
       : <button type="button" className="tl-action tl-action--secondary" onClick={backend.dismissError}>Mình đã xem ví, không có giao dịch nào</button>}</div> : <button type="button" className="tl-action tl-action--utility" onClick={backend.dismissError}>Đã hiểu</button>}</section>}
     {!view.wait && helpBox}
     {(task === 'fund' || task === 'closed' || task === 'waitOpening' || task === 'ownProject') && <button type="button" className="tl-action tl-action--utility" disabled={busy} onClick={() => pick(undefined)}>Chọn dự án khác</button>}
