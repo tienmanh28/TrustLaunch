@@ -1,121 +1,129 @@
 # TrustLaunch
 
-TrustLaunch is an educational EVM DApp for funding projects through reviewed milestones. It makes escrow custody, evidence commitments, decisions, payouts and refunds inspectable. It does not establish project quality or reviewer competence.
+**Milestone escrow for crowdfunding, on Ethereum's Sepolia testnet.** Backers' money sits in a contract, not with the project. It is paid out one milestone at a time, only after a staked reviewer has accepted public evidence. If the project fails, the backers take back what was not released.
 
-**Scope:** one public website at [trustlaunch.pages.dev](https://trustlaunch.pages.dev): interactive Demo, Sepolia read-only inspection, research labs and technical documentation, in a single shared interface (unified 2026-11-13; see [docs/UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md)). The website never signs or sends transactions. **Status:** first released as Portfolio Public v1.0.0 (2026-11-04). Phase 1–2 retain their dated acceptance; Phase 3 passed its Owner-approved revised scope; Phase 4 remains **PARTIAL**; the Phase 5 Sepolia sandbox was Owner-accepted on 2026-11-09. **Start with [PROJECT_STATUS.md](./PROJECT_STATUS.md).**
+**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Status](./PROJECT_STATUS.md) · [Demo guide](./DEMO_GUIDE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
 
-[Project status](./PROJECT_STATUS.md) · [Status register](./docs/STATUS_REGISTER.md) · [Recruiter demo guide](./DEMO_GUIDE.md) · [Release notes](./RELEASE_NOTES.md) · [Evidence index](./EVIDENCE_INDEX.md) · [Engineering docs](./docs/README.md) · [Historical Vietnamese overview](./README.vi.md)
+> Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The interface is in Vietnamese.
 
-## Try the portfolio
+![First screen: "What do you want to do today?" with three choices: create a project, back a project, review a project](./docs/images/v2/home-desktop.png)
 
-Open `/` (feature discovery), `/about` (what TrustLaunch solves) and `/explore` without a wallet. Every feature is labelled DEMO / SIMULATION, SEPOLIA READ-ONLY or RESTRICTED. Demo dashboards are simulations; the Project B journey (`/demo/journey`) identifies historical Sepolia receipts and labels its refund example as hypothetical.
+## The problem
 
-For chain data, follow the journey's **“Xem dự án Sepolia · chỉ đọc”** link. Its `?registry=legacy` detail uses a dedicated display tree with no financial controls. Registry identity and escrow state are read at a common block. A pinned historical snapshot is labeled historical when live reads fail. See the [exact route](./DEMO_GUIDE.md#inspect-legacy-project-b-without-a-wallet).
+In ordinary crowdfunding the creator receives everything on day one, and backers can only hope. TrustLaunch changes three things:
 
-The website never discovers an injected wallet on its own, including an already-authorized provider. A wallet is contacted only after an explicit Connect click, and then only for chain/account reads; signing, sending and minting are refused in the wallet transport and the transaction runner. Existing financial logic and wallet workflows remain in the separate **Full DApp** build; that artifact is not the public deployment output.
-
-The hosted site is built from `main` by Cloudflare Pages: automatic production deployment was re-enabled on 2026-12-17, so a merge to `main` publishes unless its merge-commit title starts with `[CF-Pages-Skip]` (history in [docs/KNOWN_LIMITATIONS.md](./docs/KNOWN_LIMITATIONS.md) §7). The deployed revision and deployment ID, setup, deploy/rollback and limits are in [RELEASE_NOTES.md](./RELEASE_NOTES.md); the walkthrough is in [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough). Recovery is not required for this walkthrough.
-
-## Features
-
-| Capability | Implementation and evidence |
+| Question | Answer in the contracts |
 |---|---|
-| Discovery | Registry identity, one escrow per project, metadata commitments and historical events |
-| Funding | ERC-20 contributions, allocation tracking and isolated escrow custody |
-| Milestones | Creator evidence, review/timeout rules, bounded retry and settlement |
-| Payouts/refunds | Separate Creator credits, contributor refunds and reviewer reward/budget accounting |
-| Wallet integration | viem, EIP-1193/EIP-6963, network/account checks, simulation and receipt tracking; outside this walkthrough |
-| Token, vesting and governance (Phase 5 sandbox) | `ProjectToken`, `ProjectVestingVault` (immutable beneficiary, cliff/linear schedule), voting-only `ProtocolGovernor`, and `TimelockedProtocolGovernor` + `TimelockController` deployed atomically by `SandboxGovernanceBootstrap`, controlling only `SandboxGovernanceConfig`; test-only voting token, no treasury or escrow authority |
-| Presentation | Simulated catalog/dashboards and a receipt-backed historical journey |
-| Engineering | Foundry unit/fuzz/invariant tests, frontend/indexer tests, Playwright and GitHub Actions |
+| Who holds the money? | One `MilestoneEscrow` per project. Nobody, including the author of this code, has an admin key. |
+| When is it paid? | After the creator submits evidence (its hash goes on chain) and a reviewer with 100 test tokens at stake approves it. |
+| What if it goes wrong? | Goal missed, deadline missed, or evidence rejected twice: the unreleased money becomes refundable to backers in proportion. |
 
-These are source capabilities with dated evidence, not fresh real-wallet acceptance of every feature on this candidate.
+## Try it in two minutes
+
+1. Open [the start page](https://trustlaunch.pages.dev/) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
+2. Each step is one card with one button: what to do, why, what your wallet would show, and where the money is. Switch between the three roles on the same project, or choose to reject the evidence and see the refund path.
+3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): completed on Sepolia, with explorer links for its 15 main transactions.
+
+<p>
+<img src="./docs/images/v2/creator-phone.png" width="240" alt="Creator flow on a phone: one task card with one button">
+<img src="./docs/images/v2/contributor-phone.png" width="240" alt="Backer flow on a phone">
+<img src="./docs/images/v2/reviewer-phone.png" width="240" alt="Reviewer flow on a phone">
+</p>
+
+The public website can never sign or send a transaction. The same interface with real wallet actions is the **Full DApp**, which runs locally (see [Run it](#run-it)).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Demo[No-wallet simulated Demo] --> UI[React frontend]
-    UI --> ReadView[Legacy Sepolia read-only view]
-    ReadView --> RPC[Chain-checked public RPC]
-    RPC --> Registry[ProjectRegistry]
-    Registry --> Escrow[MilestoneEscrow]
-    UI --> Snapshot[Pinned historical snapshot]
-    UI --> Evidence[Evidence hashes and explorer links]
-    Wallet[Separate Full DApp artifact] --> Coordinator[ReviewCoordinator]
-    Coordinator --> Staking[ReviewerStaking]
-    Coordinator --> Escrow
+    Sim[In-browser simulation] --> UI[React + viem]
+    UI -->|read| RPC[Two or more public RPCs]
+    UI -->|Full DApp only| Wallet[MetaMask]
+    Wallet --> Registry[ProjectRegistry]
+    Wallet --> Escrow
+    Wallet --> Coordinator[ReviewCoordinator]
+    Registry -->|creates one per project| Escrow[MilestoneEscrow]
+    Coordinator -->|decision| Escrow
+    Coordinator <-->|lock, slash, reward| Staking[ReviewerStaking]
+    Escrow -->|project completed| NFT[CredentialNFT, soulbound]
+    UI --> IPFS[IPFS evidence, checked against its hash]
 ```
 
-Live RPC determines current chain state. Snapshots and the local SQLite indexer support historical discovery and do not grant financial rights. The public build needs no continuously hosted indexer or private RPC key.
+- **Contracts:** Solidity 0.8.30, Foundry. No proxy, no owner, no upgrade path.
+- **Two builds from one codebase:** a read-only public site and the local Full DApp. The public build refuses every transaction at runtime, and a build check fails if a page that can sign (create project, vesting, governance, live beginner flow) is bundled.
+- **One source for "what next":** the beginner cards read the current step from chain state, so a reload or another device shows the same step. The simulation is compared with the real contracts by a differential test.
 
-**Stack:** Solidity 0.8.30, Foundry/Anvil, React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright and IPFS. Hosting tooling targets Cloudflare Pages; this preparation does not deploy.
+**Stack:** Solidity, Foundry/Anvil, Halmos (escrow time windows only), React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
 
-## Local setup
+## v2 on Sepolia (chain 11155111)
 
-Use Node **24.19.0**, Bun **1.4.2**, Forge **1.8.4** and Solidity **0.8.30** to match CI.
+| Contract | Address |
+|---|---|
+| ProjectRegistry | [`0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619`](https://sepolia.etherscan.io/address/0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619#code) |
+| ReviewCoordinator | [`0xb799944E3110574BB2D6A00dCE78B49ada914008`](https://sepolia.etherscan.io/address/0xb799944E3110574BB2D6A00dCE78B49ada914008#code) |
+| ReviewerStaking | [`0x1c7691F52e918240c6c60cF42848fa2E2D9ad746`](https://sepolia.etherscan.io/address/0x1c7691F52e918240c6c60cF42848fa2E2D9ad746#code) |
+| CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://sepolia.etherscan.io/address/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF#code) |
+| V2CoreDeployment (one-shot deployer) | [`0x5fB25D66298be8F610F0f00Dc638C8357155BFEb`](https://sepolia.etherscan.io/address/0x5fB25D66298be8F610F0f00Dc638C8357155BFEb#code) |
+| Demo project escrow | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://sepolia.etherscan.io/address/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6#code) |
+| MockUSDC (test token) | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://sepolia.etherscan.io/address/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609#code) |
+
+The links open the verified source. These seven, five more from v1 and the Phase 5 governor (13 in total) are verified on Etherscan and, as `exact_match`, on Sourcify ([full list](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source)).
+
+v1 stays on Sepolia unchanged, with its known defects; see [PROJECT_STATUS](./PROJECT_STATUS.md).
+
+## Check it yourself
 
 ```bash
-cd frontend
-bun install --frozen-lockfile
-bun run build
-bun run preview -- --host 127.0.0.1 --port 4312 --strictPort
+# 1. The last 12 wallet transactions of the demo run (steps 9 to 20) and its final state, read from two RPC providers at one finalized block
+python3 docs/evidence/v2-deploy-20261223/verify_owner_steps.py
+
+# 2. The deployed code is what this source compiles to (in frontend/, after `bun install` and `forge build` in contracts/)
+bun run check:sepolia-bytecode
 ```
 
-The `build` script explicitly selects `--mode portfolio`, validates the artifact and writes only `frontend/dist`. [Presentation targets](./frontend/presentation.targets.json) bind the mode/output; [public hosting configuration](./frontend/wrangler.portfolio.json) selects `./dist`. Missing/unknown modes, malformed targets and conflicting presentation overrides fail before building. Missing/invalid client configuration stops rendering. URL/storage values cannot switch modes.
+The first command compares signer, target, event values, fees and balances: 202 checks passed on 2026-12-24 ([result](./docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), Vietnamese). It needs `cast` from Foundry and rewrites its two result files with the newest block; `git restore docs/evidence/v2-deploy-20261223` brings the recorded ones back.
 
-Open `http://127.0.0.1:4312`. The production preview uses checked-in Sepolia identities and public RPC; no wallet, environment file or secret is needed. Demo routes work without RPC. Live Sepolia reads require network availability.
+## What went wrong, and what I did about it
 
-For public UI development, use `bun run dev:portfolio`. For preserved Full DApp development, `bun run dev` explicitly selects Full mode on port 3000. Development chain overrides differ from production; see [frontend configuration](./frontend/README.md). Do not use Anvil data as Sepolia evidence.
+- **H1, high severity, found in v1.** A project that was fully funded before its creator registered it for review could neither start nor refund. With unusual review terms the money was locked for good. v1 cannot be changed, so the website blocks that path there. v2 refuses contributions before registration, rejects such terms when the project is created, and makes the money refundable if the project is not started within 7 days.
+- **M1, medium severity, found in v1.** Two milestone deadlines could be so close that finishing the first late made the second expire at once. v2 enforces the spacing in the constructor.
+- **A wallet that wrapped the call.** At step 8 of the live run MetaMask sent the contribution inside `redeemDelegations` (EIP-7702). The money arrived, but the signing tool had approved a different target and stopped. That exposed a real defect in the website: it trusted the receipt status, and an outer transaction can succeed while the inner call fails. The website now accepts only the event of the TrustLaunch contract as proof ([incident record](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md), Vietnamese).
 
-For local Full DApp regression only: `bun run build:full` writes **dist-full**, and `bun run preview:full` serves that separate output. Do not publish it. The default build/preview remain Portfolio Public; Full DApp browser regressions are explicitly configured for the separate artifact.
+Details and what is still open: [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md).
+
+## Tests
+
+Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,893 frontend unit tests, 199 indexer tests and 170 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
+
+## Run it
+
+Node 24.19.0, Bun 1.4.2, Forge 1.8.4.
 
 ```bash
-# frontend/
-bun run lint
-bun run test --maxWorkers=2
-bun run test:indexer
-bun run build
-bun run check:public-runtime
-bun run check:public-assets
-bunx --no-install playwright install --with-deps chromium
-bun run test:portfolio-browser
-bun run build:full
-bun run test:browser
-bunx --no-install playwright test --config final-ux.browser.config.ts
-
-# contracts/
-forge fmt --check
-forge build
-forge test
+git clone https://github.com/tienmanh28/TrustLaunch.git
+cd TrustLaunch/contracts && forge build && forge test
+cd ../frontend && bun install --frozen-lockfile
+bun run dev:portfolio     # public website, read-only
+bun run dev               # Full DApp on http://localhost:3000, real wallet actions on Sepolia
 ```
 
-Current local counts (2026-11-09, branch `feature/phase5-sepolia-preflight`): **2,001 frontend unit tests in 134 files** (`bun run test --maxWorkers=2`) and **307 Foundry tests in 23 suites** (`forge test`), all passing. Counts recorded in older dated evidence describe their own candidates.
+`bun run build` writes the public site to `dist`; `bun run build:full` writes the Full DApp to `dist-full`, which is never published. More: [frontend/README](./frontend/README.md), [contracts/README](./contracts/README.md).
 
-The complete candidate check list and evidence boundaries are in [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md). Browser fixtures are not actual Owner-wallet acceptance.
+## Honest limits
 
-## Security and acceptance limits
-
-- Sepolia uses mock tokens. No mainnet readiness or external security audit is claimed.
-- **PROD-REPUTATION-001:** a MetaMask unsafe-site warning was reported for the hosted domain. On 2026-11-09 the domain was confirmed **not** on MetaMask's public phishing list; any remaining warning depends on third-party heuristics outside project control. Do not bypass wallet protections or invite external wallet connections.
-- Original Phase 3 G1/G7 remain blocked and are labelled out of portfolio scope: they need a third-party-operated independent RPC source, not code changes. Previously approved revised-scope acceptance applies only to its exact archived V2 artifact and disclosed deviations, not automatically to this candidate.
-- Phase 4 remains PARTIAL. The five remaining live scenarios are deferred by Owner decision; recovery is stopped and operational seal 94 and its evidence are preserved separately.
-- **Phase 5 Sepolia sandbox acceptance (P5-10B, Option B)** was completed on 2026-11-09. All 18 steps are evidenced: 17 Owner-signed transactions verified on two independent RPCs, plus step 13 (the Against vote) skipped under explicit Owner approval after its 20-block voting window closed. The timed proposal therefore passed uncontested (0/600/0).
-  - The canonical acceptance checks are complete for candidate `387b5ff0` and manifest `7ef8f78d…`, and the Owner's acceptance is recorded. Contract addresses and all transaction hashes: [public evidence](./docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md).
-  - The code never self-declares a Phase 5 PASS, and this is not a mainnet or production claim.
-  - CI passes (frontend, contracts, evidence-tools) on `07aa8c3e`, which includes that candidate. The work lives on Draft PR #8 and is not merged or deployed.
-- Hashes prove byte integrity, not truth, permanent availability or reviewer independence. Historical snapshots have cutoffs.
-- Private keys, seed phrases and privileged tokens must never enter browser configuration. Raw Owner/operator recovery records are not exported into these docs.
-
-See the [security model](./docs/SECURITY_MODEL.vi.md), [Phase 3 closure](./docs/PHASE3_CLOSURE_2026-11-02.vi.md) and [release notes](./RELEASE_NOTES.md). Repository visibility is unchanged; recruiter source access requires the Owner's chosen sharing arrangement.
+- Testnet and test tokens only. No external audit, and no claim that this is ready for real money.
+- The three wallets of the v2 demo (creator, backer, reviewer) belong to **one person**. The run shows that the contracts work, not that independent people trusted them.
+- The creator picks the reviewer. Reviewers lose stake for not answering, not for a wrong answer. A hash proves that a file did not change, not that it is true.
+- Phase 3 is accepted in a revised scope with documented deviations. Phase 4 (challenges and appeals) is **partial**: one of six live scenarios was completed, and the Solidity source of its appeal contracts is **not in this repository**.
+- MetaMask once showed an unsafe-site warning for the demo domain. On 2026-12-24 the domain was not on MetaMask's public phishing lists, but the cause of that warning was never found, so the item [stays open](./docs/KNOWN_LIMITATIONS.md#4-prod-reputation-001--hosted-domain-warning). The demo needs no wallet.
 
 ## Repository map
 
 ```text
-contracts/              Solidity, Foundry tests and deployment manifests
-frontend/src/           React, chain/wallet integration and indexer code
-frontend/browser/       Compiled-app Playwright tests
-frontend/public/        Assets and pinned historical snapshots
-docs/                   Architecture and dated acceptance evidence
-.github/workflows/      Required CI checks
+contracts/          Solidity sources, tests, deployment manifests
+frontend/src/       React app, chain access, simulation, local indexer
+frontend/browser/   Playwright tests
+docs/               Design notes, limitations and dated evidence (mostly Vietnamese)
 ```
+
+License: [MIT](./LICENSE). Reporting a security problem: [SECURITY.md](./SECURITY.md).

@@ -1,3 +1,4 @@
+import {useReleasePath} from '../release/ReleaseContext';
 import type {ReactNode} from 'react';
 import {RawEvidenceLink} from './RawEvidenceLink';
 import {Link, useInRouterContext, useLocation} from 'react-router-dom';
@@ -18,9 +19,9 @@ export function EvidenceAction({uri, hash, context, originalHref}: {uri: string;
   </div>;
 }
 function ContextualEvidenceLink({uri, hash, context, children}: {uri: string; hash: string; context?: EvidenceContext; children: ReactNode}) {
-  const location = useLocation();
+  const location = useLocation(), releasePath = useReleasePath();
   const origin = routeOrigin(location.pathname, location.search) ?? taskOrigin(context?.origin);
-  const contextual = {...context, origin, back: context?.back ? withTaskOrigin(context.back, origin) : undefined};
+  const contextual = {...context, origin, back: context?.back ? releasePath(withTaskOrigin(context.back, origin)) : undefined};
   return <Link className="tl-action tl-action--secondary tl-link tl-link--action" to={evidenceViewerUrl(uri, hash, contextual)}>{children}</Link>;
 }
 function evidenceCidLabel(uri: string) {return uri.startsWith('ipfs://') || /\/ipfs\/|\.ipfs\./.test(uri) ? 'Mở bản gốc trên IPFS' : 'Mở bản gốc bên ngoài';}

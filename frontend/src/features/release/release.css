@@ -1,0 +1,13 @@
+.release-notice {border: 1px solid #fcd34d; border-radius: .75rem; background: #fffbeb; color: #78350f; padding: .75rem 1rem; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere;}
+.release-notice > * + * {margin-top: .5rem;}
+.release-badge {display: inline-block; border-radius: 999px; background: #78350f; color: #fffbeb; padding: .125rem .625rem; font-weight: 600;}
+.release-issues {list-style: disc; padding-left: 1.25rem;}
+.release-issues li + li {margin-top: .25rem;}
+.release-issues .release-issue-link {white-space: nowrap;}
+.project-overview > .release-notice {margin-top: 1rem;}
+.release-switch {display: flex; flex-wrap: wrap; gap: .5rem;}
+.release-switch a {display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid var(--tl-border); border-radius: .75rem; background: var(--tl-surface); color: var(--tl-ink); font-weight: 500; text-decoration: none;}
+.release-switch a:hover {border-color: var(--tl-accent);}
+.release-switch a[aria-current='page'] {border-color: var(--tl-accent); background: var(--tl-primary-fill, var(--tl-accent)); color: #fff; font-weight: 700;}
+html[data-theme="dark"] .release-notice {border-color: #b45309; background: #451a03; color: #fef3c7;}
+html[data-theme="dark"] .release-badge {background: #fef3c7; color: #451a03;}

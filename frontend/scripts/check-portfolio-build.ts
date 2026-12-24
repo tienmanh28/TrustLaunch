@@ -13,7 +13,7 @@ assert(html.includes('/assets/') && !html.includes('/owner/assets/'), 'website m
 const assets = readdirSync(resolve(dist, 'assets'));
 const js = assets.filter(name => name.endsWith('.js')).map(name => readFileSync(resolve(dist, 'assets', name), 'utf8')).join('\n');
 // Wallet-writing development pages and local-only modules stay out of the published bundle.
-assert(!assets.some(name => /^(?:SepoliaCreateProjectPage|VestingPage|GovernancePage|fullRoutes)-/.test(name)), 'development/write route chunk shipped publicly');
+assert(!assets.some(name => /^(?:SepoliaCreateProjectPage|VestingPage|GovernancePage|LiveBeginnerPage|fullRoutes)-/.test(name)), 'development/write route chunk shipped publicly');
 // The Demo previews reuse the dashboard views (their headings are expected); wallet session storage and the indexer are not.
 assert(!/trustlaunch:governance:|gov_orphans/.test(js), 'Governance wallet session/indexer must remain outside public assets');
 assert(!/trustlaunch:vesting:/.test(js), 'Vesting wallet session modules must remain outside public assets');

@@ -33,23 +33,23 @@ const save = () => fs.writeFileSync(path.join(dir,'browser-production-2026-10-05
     });
     const page=await context.newPage();
     page.setDefaultTimeout(45000);
-    await page.goto(origin+'/sepolia/projects',{waitUntil:'domcontentloaded'});
-    const refresh=page.getByRole('button',{name:'Refresh live Registry',exact:true});
+    await page.goto(origin+'/sepolia/projects?registry=v1',{waitUntil:'domcontentloaded'});
+    const refresh=page.getByRole('button',{name:'Cập nhật dự án',exact:true});
     await refresh.waitFor();
-    await page.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Refresh live Registry');return b&&!b.disabled;},{},{timeout:45000});
+    await page.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Cập nhật dự án');return b&&!b.disabled;},{},{timeout:45000});
     const before=evidence.rpcRequests.length;
     await refresh.click();
-    await page.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Refresh live Registry');return b&&!b.disabled;},{},{timeout:45000});
+    await page.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Cập nhật dự án');return b&&!b.disabled;},{},{timeout:45000});
     const list=await page.locator('body').innerText();
-    assert(list.includes('Live from Sepolia'),'Production list not live');
+    assert(list.includes('Đọc trực tiếp từ Sepolia'),'Production list not live');
     assert(await page.getByRole('link',{name:id,exact:true}).count()===1,'Project C missing from list');
     assert(evidence.rpcRequests.length>before,'Manual refresh did not start fresh RPC reads');
     await page.screenshot({path:path.join(dir,'production-list-2026-10-05.png'),fullPage:true});
     evidence.checks.push({name:'production list + manual live Registry refresh',status:'PASS',url:page.url(),text:list,freshRpcRequests:evidence.rpcRequests.length-before});save();
-    const detailUrl=origin+'/sepolia/projects/'+id;
+    const detailUrl=origin+'/sepolia/projects/'+id+'?registry=v1';
     const verifyDetail=async(p,name)=>{
-      await p.getByText('Live from Sepolia · Registry verified',{exact:true}).waitFor({timeout:45000});
-      await p.waitForFunction(()=>[...document.querySelectorAll('p')].some(p=>/Live from Sepolia · block/.test(p.textContent)),{},{timeout:45000});
+      await p.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry',{exact:true}).waitFor({timeout:45000});
+      await p.waitForFunction(()=>[...document.querySelectorAll('p')].some(p=>/Đọc trực tiếp từ Sepolia · block/.test(p.textContent)),{},{timeout:45000});
       // Metadata loading is separate from critical Registry/escrow rendering.
       await p.getByText('Metadata và tiêu chí milestone khớp hash on-chain.',{exact:true}).waitFor({timeout:60000});
       const text=await p.locator('body').innerText();
@@ -61,7 +61,7 @@ const save = () => fs.writeFileSync(path.join(dir,'browser-production-2026-10-05
       assert(text.includes('172800s / 259200s'),name+': wrong review/retry');
       assert(text.includes(prep.metadata.title),name+': wrong title');
       for(const m of prep.metadata.milestones)assert(text.includes(m.criteria),name+': missing canonical criteria');
-      assert(!text.includes('Live Sepolia unavailable'),name+': unavailable warning');
+      assert(!/Live Sepolia unavailable|Chưa đọc trực tiếp được Sepolia|Không đọc được dữ liệu từ máy chủ RPC/.test(text),name+': unavailable warning');
       evidence.checks.push({name,status:'PASS',url:p.url(),text});save();
     };
     await page.getByRole('link',{name:id,exact:true}).click();

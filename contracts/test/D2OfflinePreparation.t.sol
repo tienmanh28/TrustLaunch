@@ -53,18 +53,22 @@ contract D2OfflinePreparationTest is TestBase {
         assertEq(escrow.totalContributed(), 0);
         vm.expectRevert(MilestoneEscrow.FundingGoalNotReached.selector);
         escrow.activateProject();
-        // Additional local-only fixture: isolate enrollment guard after full funding.
+        // Additional local-only fixture. v2 rewrite (G2-H1): v1 accepted the contribution and
+        // failed at activation; v2 rejects the contribution before enrollment, with no transfer.
         token.approve(deployed, 1000000);
-        escrow.contribute(1000000);
         vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
-        escrow.activateProject();
+        escrow.contribute(1000000);
+        assertEq(token.balanceOf(deployed), 0);
+        assertEq(escrow.totalContributed(), 0);
         token.transfer(creator, 20e6);
         vm.startPrank(creator);
         token.approve(address(coordinator), 20e6);
         coordinator.registerProject(id);
         vm.stopPrank();
+        escrow.contribute(1000000);
         assertTrue(coordinator.isEnrolledEscrow(deployed));
         escrow.activateProject();
+        assertEq(escrow.activationDeadline(), 1791892800 + 7 days);
         assertEq(uint256(escrow.projectState()), 1);
         assertEq(uint256(escrow.getMilestone(0).state), 1);
     }

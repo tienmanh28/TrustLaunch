@@ -1,3 +1,5 @@
+import {isBeginnerPath} from '../../features/beginner/policy';
+import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
@@ -25,9 +27,10 @@ import {
 
 /** Published website mode label; the page notice repeats it with details. */
 export function siteModeLabel(pathname: string) {
-  if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Sepolia Read-only';
-  if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Research Labs';
-  return 'Interactive Demo';
+  if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Dữ liệu Sepolia (chỉ đọc)';
+  if (pathname === '/' || isBeginnerPath(pathname)) return 'Mô phỏng';
+  if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Phòng thí nghiệm';
+  return 'Thử bằng mô phỏng';
 }
 
 /** One header for every presentation; an unconfigured presentation never mounts it (PresentationGate). */
@@ -39,9 +42,11 @@ export const Header: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   useBoundedPopover(dropdownRef, dropdownOpen);
   const location = useLocation();
-  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/') || isOwnerReview() && location.pathname === '/credentials';
+  const {advanced} = useGuidedMode(), beginner = isBeginnerPath(location.pathname), simulation = beginner && isOwnerReview();
+  const isOnchainMode = !isOwnerReview() && (beginner || location.pathname === '/' && !advanced) || location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/') || isOwnerReview() && location.pathname === '/credentials';
   const chainId = configuredChainId();
   const onchainPath = readRegistryConfig() ? '/sepolia/projects' : '/sepolia';
+  const networkLabel = !chainId ? 'Chưa cấu hình' : chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId);
   const onchainLabel = chainId === ANVIL_CHAIN_ID ? 'Anvil local' : 'Sepolia thật';
 
   // Close dropdown on outside click
@@ -81,8 +86,8 @@ export const Header: React.FC = () => {
     claimFaucetUSDC(1000);
     addToast({
       type: 'success',
-      title: 'Nhận thành công 1,000 Mock USDC',
-      message: 'Số dư ví demo đã được cộng thêm 1,000 Mock USDC.'
+      title: 'Nhận thành công 1.000 Mock USDC',
+      message: 'Số dư ví demo đã được cộng thêm 1.000 Mock USDC.'
     });
   };
 
@@ -105,11 +110,12 @@ export const Header: React.FC = () => {
         {/* Action & Wallet Zone */}
         <HeaderPopoverGroup resetKey={location.pathname} className="topbar-controls flex items-center gap-2 sm:gap-3">
           {isOwnerReview() && <span className="topbar-mode" data-testid="site-mode">{siteModeLabel(location.pathname)}</span>}
-          <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{chainId ? chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId) : 'Chưa cấu hình'}</strong><small>Mạng ứng dụng</small></div></div>
+          <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{networkLabel}</strong><small>Mạng ứng dụng</small></div></div>
           <HeaderPopover name="testnet-tools" className="testnet-tools"><summary aria-label="Công cụ testnet" className="tl-action tl-action--navigation"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
-            <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
-            <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>
-            {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1,000 Mock USDC</button>}
+            <p className="topbar-network-inline">Mạng ứng dụng: {networkLabel}</p>
+            <Link to={isOnchainMode ? isOwnerReview() ? '/' : '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? isOwnerReview() ? 'Thử bản mô phỏng' : 'Khám phá demo' : 'Khám phá dự án'}</Link>
+            {!isOwnerReview() && <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>}
+            {!isOnchainMode && !simulation && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1.000 Mock USDC</button>}
             <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
           </div></HeaderPopover>
 
@@ -117,14 +123,15 @@ export const Header: React.FC = () => {
 
           {/* Wallet Button */}
           {isOnchainMode && <OnchainWalletControl/>}
-          {!isOnchainMode && (!wallet.isConnected ? (
+          {/* The simulation has its own made-up wallets. A second one up here would only confuse. */}
+          {!isOnchainMode && !simulation && (!wallet.isConnected ? (
             <Button
               onClick={connectWallet}
               variant="primary"
               size="sm"
               leftIcon={<Wallet className="w-4 h-4" />}
              className="tl-action tl-action--wallet">
-              {isOwnerReview() ? 'Kết nối ví Demo' : 'Kết nối ví'}
+              Kết nối ví demo
             </Button>
           ) : (
             <div className="relative" ref={dropdownRef}>
@@ -146,7 +153,7 @@ export const Header: React.FC = () => {
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="font-mono">{truncateAddress(wallet.address, 4, 4)}</span>
+                  <span className="whitespace-nowrap">Ví demo <span className="demo-wallet-address font-mono">{truncateAddress(wallet.address, 4, 4)}</span></span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
               </button>
@@ -160,7 +167,7 @@ export const Header: React.FC = () => {
                 >
                   <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                     <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                      Ví mô phỏng (Testnet)
+                      Ví demo · mô phỏng, không phải ví thật
                     </p>
                     <div className="flex items-center justify-between mt-1">
                       <span className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -170,7 +177,7 @@ export const Header: React.FC = () => {
                         onClick={handleCopy}
                         className="tl-action tl-action--utility tl-action--copy text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded"
                         title="Sao chép địa chỉ"
-                        aria-label="Sao chép địa chỉ ví"
+                        aria-label="Sao chép địa chỉ ví demo"
                       >
                         {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
@@ -210,7 +217,7 @@ export const Header: React.FC = () => {
                       className="tl-action tl-action--primary w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 rounded-lg transition-colors"
                     >
                       <Coins className="w-4 h-4" />
-                      <span>Nhận 1,000 Mock USDC (Faucet)</span>
+                      <span>Nhận 1.000 Mock USDC (Faucet)</span>
                     </button>
 
                     <button

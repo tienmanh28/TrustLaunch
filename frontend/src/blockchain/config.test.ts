@@ -1,6 +1,9 @@
 import {describe, expect, it, vi} from 'vitest';
 import {chainForId, chainLabel, escrowConfigForProject, readRegistryConfig, configuredChainId} from './config';
 
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
+
 describe('Registry project escrow configuration', () => {
   it('pins real production identities and ignores local proxy, secret URL and Anvil overrides', () => {
     vi.stubEnv('DEV', false);
@@ -34,6 +37,7 @@ describe('Registry project escrow configuration', () => {
       mockUSDCAddress: token,
       escrowAddress: escrow,
       escrowDeploymentBlock: 100n,
+      registryAddress: `0x${'3'.repeat(40)}`,
     });
   });
 });

@@ -1,4 +1,6 @@
 import {parseAbi} from 'viem';
+import {manifestChainId} from './config';
+import {manifestAbi} from './deployments';
 
 export const mockUSDCAbi = parseAbi([
   'function balanceOf(address account) view returns (uint256)',
@@ -7,13 +9,54 @@ export const mockUSDCAbi = parseAbi([
   'function approve(address spender, uint256 amount) returns (bool)',
   'function decimals() view returns (uint8)',
   'function symbol() view returns (string)',
+  'event Transfer(address indexed from, address indexed to, uint256 amount)',
+  'event Approval(address indexed owner, address indexed spender, uint256 amount)',
+  'event FaucetClaimed(address indexed account, uint256 amount)',
 ]);
 
-export const milestoneEscrowAbi = parseAbi([
+/** Every MilestoneEscrow custom error, v1 and v2. Constructor errors also bubble up through createProject. */
+export const milestoneEscrowErrors = [
+  'error ZeroAddress()',
+  'error InvalidRoleConfiguration()',
+  'error InvalidCoordinatorBinding()',
+  'error EnrollmentRequired()',
+  'error UnsupportedCoordinatorTerms()',
+  'error ActivationWindowClosed()',
+  'error ActivationWindowOpen()',
+  'error InvalidFundingConfiguration()',
+  'error InvalidMilestoneConfiguration(uint256 milestoneId)',
+  'error DeadlineSpacingTooShort(uint256 index, uint256 required, uint256 actual)',
+  'error FundingDurationTooLong(uint256 latest, uint256 actual)',
+  'error ProjectDurationTooLong(uint256 latest, uint256 actual)',
+  'error ReviewPeriodTooLong(uint256 maximum, uint256 actual)',
+  'error RetryPeriodTooLong(uint256 maximum, uint256 actual)',
+  'error InvalidMilestoneId(uint256 milestoneId)',
+  'error InvalidProjectState(uint8 expected, uint8 actual)',
+  'error InvalidMilestoneState(uint256 milestoneId, uint8 actual)',
+  'error FundingClosed()',
+  'error FundingGoalNotReached()',
+  'error FundingGoalExceeded()',
+  'error ZeroAmountReceived()',
+  'error Unauthorized()',
+  'error DeadlineNotReached()',
+  'error DeadlinePassed()',
+  'error InvalidEvidence()',
+  'error RetryUnavailable()',
+  'error NothingToWithdraw()',
+  'error NothingToRefund()',
+  'error RefundAlreadyClaimed()',
+  // Token helper and reentrancy guard used by the escrow.
+  'error ReentrantCall()',
+  'error TokenCallFailed()',
+  'error TokenBalanceQueryFailed()',
+] as const;
+
+export const typedMilestoneEscrowAbi = parseAbi([
   'function fundingToken() view returns (address)',
   'function creator() view returns (address)',
   'function enrollmentRegistry() view returns (address)',
-  'error EnrollmentRequired()',
+  // v2 only. A v1 escrow has no such getter; readers must treat the revert as "no activation deadline".
+  'function activationDeadline() view returns (uint64)',
   'function reviewer() view returns (address)',
   'function fundingGoal() view returns (uint256)',
   'function fundingDeadline() view returns (uint64)',
@@ -51,23 +94,7 @@ export const milestoneEscrowAbi = parseAbi([
   'event ProjectMadeRefundable(uint8 indexed reason, uint256 refundPool)',
   'event CreatorWithdrawal(address indexed creator, uint256 amount)',
   'event RefundClaimed(address indexed contributor, uint256 principal, uint256 amount)',
-  'error ZeroAddress()',
-  'error InvalidRoleConfiguration()',
-  'error InvalidFundingConfiguration()',
-  'error InvalidMilestoneConfiguration(uint256 milestoneId)',
-  'error InvalidMilestoneId(uint256 milestoneId)',
-  'error InvalidProjectState(uint8 expected, uint8 actual)',
-  'error InvalidMilestoneState(uint256 milestoneId, uint8 actual)',
-  'error FundingClosed()',
-  'error FundingGoalNotReached()',
-  'error FundingGoalExceeded()',
-  'error ZeroAmountReceived()',
-  'error Unauthorized()',
-  'error DeadlineNotReached()',
-  'error DeadlinePassed()',
-  'error InvalidEvidence()',
-  'error RetryUnavailable()',
-  'error NothingToWithdraw()',
-  'error NothingToRefund()',
-  'error RefundAlreadyClaimed()',
+  ...milestoneEscrowErrors,
 ]);
+/** ABI of the deployed release (manifest), falling back to the typed one above when the chain has no v2 manifest. */
+export const milestoneEscrowAbi = manifestAbi(manifestChainId(), 'MilestoneEscrow', typedMilestoneEscrowAbi);

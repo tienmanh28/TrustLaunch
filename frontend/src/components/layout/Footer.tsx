@@ -18,6 +18,7 @@ export const Footer: React.FC = () => {
   const location = useLocation();
   const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
   const isAnvil = isOnchainMode && configuredChainId() === ANVIL_CHAIN_ID;
+  const site = isOwnerReview();
   const createPath = isOnchainMode ? '/sepolia/create' : '/create';
   return (
     <footer className={`${location.pathname === '/' ? 'site-footer' : 'compact-footer'} footer-premium w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto`}>
@@ -49,7 +50,7 @@ export const Footer: React.FC = () => {
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="footer-description text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
-              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.
+              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Tiền chỉ được trả khi công việc đã được kiểm tra và duyệt.
             </p>
             <div className="footer-metadata">
               <span><ShieldCheck size={17} aria-hidden="true" />Escrow theo milestone</span>
@@ -63,22 +64,34 @@ export const Footer: React.FC = () => {
               <Compass size={18} aria-hidden="true" />Khám phá
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {site ? <>
+                <li><Link to="/" className={footerLink}><FooterNavContent icon={Play}>Đi thử một vòng</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/gop-von" className={footerLink}><FooterNavContent icon={Users}>Thử góp vốn</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/tham-dinh" className={footerLink}><FooterNavContent icon={BarChart3}>Thử thẩm định dự án</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/projects" className={footerLink}><FooterNavContent icon={FileText}>Dự án thật trên Sepolia</FooterNavContent></Link></li>
+              </> : <>
               <li><Link to="/explore" className={footerLink}><FooterNavContent icon={Play}>Chiến dịch demo</FooterNavContent></Link></li>
               <li><Link to="/explore?status=VOTING" className={footerLink}><FooterNavContent icon={BarChart3}>Đang biểu quyết</FooterNavContent></Link></li>
               <li><Link to="/explore?status=FUNDING" className={footerLink}><FooterNavContent icon={Users}>Đang gọi vốn</FooterNavContent></Link></li>
               <li><Link to="/activity" className={footerLink}><FooterNavContent icon={FileText}>Hoạt động demo</FooterNavContent></Link></li>
+              </>}
             </ul>
           </nav>
 
           {/* Founder & Contributor */}
-          <nav className="footer-navigation" aria-label="Dành cho Founder">
+          <nav className="footer-navigation" aria-label={site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}>
             <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">
-              <UserRound size={18} aria-hidden="true" />Dành cho Founder
+              <UserRound size={18} aria-hidden="true" />{site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {site ? <>
+                <li><Link to="/bat-dau/tao-du-an" className={footerLink}><FooterNavContent icon={Plus}>Thử tạo dự án</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Dự án của tôi trên Sepolia</FooterNavContent></Link></li>
+              </> : <>
               <li><Link to={createPath} className={footerLink}><FooterNavContent icon={Plus}>Tạo chiến dịch mới</FooterNavContent></Link></li>
               <li><Link to="/founder/projects/opentrace" className={footerLink}><FooterNavContent icon={LayoutGrid}>Founder Portal mẫu</FooterNavContent></Link></li>
               <li><Link to="/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Bảng điều khiển cá nhân</FooterNavContent></Link></li>
+              </>}
               {!isAnvil && <li>
                 <a
                   href="https://sepolia.etherscan.io"
@@ -96,9 +109,9 @@ export const Footer: React.FC = () => {
         <div className="footer-bottom mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
-            {isOwnerReview() && <p className="footer-status mt-1">Demo mô phỏng và Sepolia chỉ đọc · MockUSDC không có giá trị tiền thật · Contract chưa audit độc lập · PROD-REPUTATION-001 OPEN. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
+            {isOwnerReview() && <p className="footer-status mt-1">Trang này chỉ mô phỏng và xem dữ liệu Sepolia, không gửi giao dịch · Token thử không có giá trị thật · Hợp đồng chưa được audit độc lập · MetaMask từng cảnh báo tên miền này, chưa rõ nguyên nhân (PROD-REPUTATION-001 OPEN); xem trang không cần ví. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>{isAnvil ? 'Anvil local · Testnet' : 'Sepolia · Testnet'}</span>

@@ -38,6 +38,7 @@ export function DataStateGuide({state, detail, onRetry}: {state: 'loading' | 'em
   return <section className="guided-card" role={state === 'error' ? 'alert' : 'status'} aria-label="Trạng thái dữ liệu"><p>{copy[state]}</p>{detail && <p>{detail}</p>}{onRetry && <button type="button" onClick={onRetry} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>Đọc lại dữ liệu</button>}</section>;
 }
 export function recoveryMessage(error: string) {
+  if (/^Không đọc được dữ liệu từ máy chủ RPC/.test(error)) return error;
   if (/429|rate limit|too many/i.test(error)) return 'Dịch vụ đọc dữ liệu đang quá tải. Chờ một chút rồi đọc lại; không gửi lại giao dịch để thử khắc phục.';
   if (/wrong.*network|chain|mạng khác/i.test(error)) return 'Bạn đang ở mạng khác hoặc chưa xác minh được mạng. Hãy chuyển sang mạng của dự án rồi đọc lại.';
   if (/reject|denied|hủy|từ chối yêu cầu/i.test(error)) return 'Bạn đã hủy yêu cầu trong ví. Nếu đã có mã giao dịch, kiểm tra receipt trước khi gửi lại.';

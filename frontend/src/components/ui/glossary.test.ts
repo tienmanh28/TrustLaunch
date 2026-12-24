@@ -22,7 +22,7 @@ it('covers the original beginner terms and every term added by the copy survey',
     'refundable', 'milestone', 'reward', 'wallet', 'network', 'gas', 'transaction-hash', 'smart-contract',
     'hash', 'keccak-256', 'commitment', 'project-id', 'token-id', 'finalize', 'receipt', 'block', 'rpc', 'sepolia', 'musdc',
     'registry', 'coordinator', 'allowance', 'quorum', 'timelock', 'delegate', 'vote-snapshot', 'vesting', 'cliff',
-    'beneficiary', 'nft', 'mint', 'soulbound', 'tx', 'event', 'completed', 'creator',
+    'beneficiary', 'nft', 'mint', 'soulbound', 'tx', 'event', 'completed', 'creator', 'activation-window', 'superseded',
   ];
   expect(glossary.map(entry => entry.key)).toEqual(required);
   expect(glossaryEntry('keccak-256')).toEqual({key: 'keccak-256', term: 'Keccak-256', explain: expect.stringContaining('Ethereum')});

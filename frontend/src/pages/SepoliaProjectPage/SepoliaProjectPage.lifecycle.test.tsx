@@ -80,6 +80,6 @@ it('clears the previous project and verified actions when the route parameter ch
     expect(document.querySelector('[data-testid="escrow"]')?.getAttribute('data-verified')).toBe('true');
     await act(async () => {await router.navigate('/sepolia/projects/invalid');});
     expect(document.querySelector('[data-testid="escrow"]')).toBeNull();
-    expect(document.body.textContent).toContain('Project ID không hợp lệ.');
+    expect(document.body.textContent).toContain('Mã dự án (project ID) không hợp lệ.');
   } finally {router.dispose();}
 });

@@ -1,3 +1,4 @@
+import {reviewerActionOutcome} from './actionOutcome';
 import {REVIEW_REWARD} from './reviewPolicy';
 import {createWalletClient, custom, parseAbiItem, zeroAddress, zeroHash, type Address, type Hash} from 'viem';
 import {coordinatorAbi} from './coordinatorAbi';
@@ -176,6 +177,7 @@ export async function executeReview(gateway: ReviewerGateway, selected: Selected
   const wallet = createWalletClient({chain: chainForId(gateway.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   const abi = [...coordinatorAbi, ...reviewerStakingAbi.filter(item => item.type === 'error'), ...milestoneEscrowAbi.filter(item => item.type === 'error'), ...projectRegistryAbi.filter(item => item.type === 'error')] as const;
   return runTransaction({expectedChainId: gateway.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+    outcome: reviewerActionOutcome(gateway.config, account, action),
     prepareSignature: async () => {
       const call = reviewCall(action, gateway.config.coordinatorAddress);
       const simulation = await simulateBeforeSubmission(() => gateway.publicClient.simulateContract({account,

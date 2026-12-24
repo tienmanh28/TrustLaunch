@@ -1,5 +1,7 @@
+import {manifestChainId} from './config';
+import {manifestAbi} from './deployments';
 // Derived from current compiled ReviewCoordinator.sol.
-export const coordinatorAbi = [
+export const typedCoordinatorAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -1326,3 +1328,4 @@ export const coordinatorAbi = [
     "inputs": []
   }
 ] as const;
+export const coordinatorAbi = manifestAbi(manifestChainId(), 'ReviewCoordinator', typedCoordinatorAbi);

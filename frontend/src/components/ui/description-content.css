@@ -20,6 +20,7 @@
 .project-overview > .project-description > h2 {font-size:18px;line-height:1.55;font-weight:700;margin-bottom:22px;max-width:65ch;}
 .project-description .metadata-verification {font-size:12px;line-height:1.7;color:var(--tl-muted,#536987);margin-top:20px;}
 .project-technical-details {margin-top:20px;padding:14px;border:1px solid var(--tl-border,#deedfc);border-radius:14px;background:var(--tl-glass,#f8fbff);}
+.project-technical-details:not([open]) {padding:0;border:0;background:none;}
 .project-technical-details dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0;}
 .project-technical-details dl > div {min-width:0;padding:14px;border:1px solid var(--tl-border,#deedfc);border-radius:10px;background:var(--tl-surface,#fff);}
 .project-technical-details dt {font-size:12px;line-height:1.6;color:var(--tl-muted,#536987);margin-bottom:8px;}

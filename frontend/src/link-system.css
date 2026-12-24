@@ -24,4 +24,4 @@
 .tl-link--external.registry-copy {min-width:44px;min-height:44px;}
 @media(prefers-reduced-motion:reduce) {.tl-link {transition:none;}}
 
-.evidence-viewer-actions {display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;}
+.evidence-viewer-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-block:14px;}

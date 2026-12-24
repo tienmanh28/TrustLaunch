@@ -40,10 +40,10 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
   const waitActive = async () => {
    await tasks.locator(`a[href="/sepolia/projects/${target}#review"]`).waitFor({timeout:60000});
    const text = await tasks.textContent();
-   for (const value of [target,'Lần đánh giá 1 / 2','100 mUSDC','Đã chấp nhận lời mời','06:27:24','11/10/2026']) if (!text.includes(value)) throw new Error('Missing active task value: '+value);
+   for (const value of [target,'Lần đánh giá 1 / 2','100 mUSDC','Đã chấp nhận lời mời','11/10/2026 lúc 06:27']) if (!text.includes(value)) throw new Error('Missing active task value: '+value);
    if (await page.locator('#invitation-project-id').inputValue()!=='') throw new Error('Manual Project ID was populated');
   };
-  await page.goto('http://127.0.0.1:4319/sepolia/reviewer');
+  await page.goto('http://127.0.0.1:4319/sepolia/reviewer?registry=v1');
   await waitActive();
   await page.screenshot({path:resolve(out,'active-review.png'),fullPage:true});
   walletMethods.push(...await page.evaluate(()=>window.__reviewerWalletMethods));
@@ -54,7 +54,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
   walletMethods.push(...await page.evaluate(()=>window.__reviewerWalletMethods));
   if (failures.length || walletMethods.some(m=>!['eth_accounts','eth_chainId'].includes(m))) throw new Error('Unexpected signing/write method');
   const result={status:'PASS',automaticActiveReview:true,manualProjectIdRequired:false,reload:true,accountSwitch:true,
-   attempt:'1/2',collateral:'100 mUSDC',deadline:'2026-10-11 06:27:24 UTC+07:00',walletMethods,rpcMethods: [...new Set(rpcMethods)],rpcCalls:rpcMethods.length,
+   attempt:'1/2',collateral:'100 mUSDC',deadline:'11/10/2026 lúc 06:27 (UTC+07:00)',walletMethods,rpcMethods: [...new Set(rpcMethods)],rpcCalls:rpcMethods.length,
    liveTransactions:0,walletSignatures:0};
   writeFileSync(resolve(out,'browser.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
  } finally {await browser.close();}

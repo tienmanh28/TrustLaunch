@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "protocolVersion": "v2",
+  "network": "sepolia",
+  "chainId": 11155111,
+  "gitCommit": "f0ffd7585096063d6498a02f5f5744e6a645578a",
+  "generatedAt": "2026-12-23T21:08:52.836Z",
+  "deployer": "0x778e766f6A761914e1B5363108F4F2a3F732F008",
+  "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+  "transactions": {
+    "core": {
+      "hash": "0x2d85b3a2e0a8ecfdcf27d8b20ee1a8d3878122975eb1a08b0b3dd27d4a285263",
+      "nonce": 16
+    },
+    "credentialNFT": {
+      "hash": "0x384070dd402a0f8de4666187b47ffc8d5b642de32f0713d0968e0e5bb00175b4",
+      "nonce": 17
+    }
+  },
+  "contracts": {
+    "v2CoreDeployment": {
+      "address": "0x5fB25D66298be8F610F0f00Dc638C8357155BFEb",
+      "createdBy": "0x778e766f6A761914e1B5363108F4F2a3F732F008",
+      "transactionHash": "0x2d85b3a2e0a8ecfdcf27d8b20ee1a8d3878122975eb1a08b0b3dd27d4a285263",
+      "blockNumber": 12398558,
+      "blockHash": "0xee3aad5f9a889d4b087ae778c29be7f18090fe233fc14f2c4dff95fa7effabb0",
+      "constructorArguments": [
+        "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+      ],
+      "initcodeKeccak256": "0xddf9068412411349b1b9dd8b2a10fdd6c90ab8ccca9f67bcdbefb4e4010adad8"
+    },
+    "projectRegistry": {
+      "address": "0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619",
+      "createdBy": "0x5fB25D66298be8F610F0f00Dc638C8357155BFEb",
+      "transactionHash": "0x2d85b3a2e0a8ecfdcf27d8b20ee1a8d3878122975eb1a08b0b3dd27d4a285263",
+      "blockNumber": 12398558,
+      "blockHash": "0xee3aad5f9a889d4b087ae778c29be7f18090fe233fc14f2c4dff95fa7effabb0",
+      "constructorArguments": [
+        "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"
+      ],
+      "initcodeKeccak256": "0x841db4840d43bde235e805e4846fd90c4f6d22c934b27f93eb64f2910759f6dd"
+    },
+    "reviewCoordinator": {
+      "address": "0xb799944E3110574BB2D6A00dCE78B49ada914008",
+      "createdBy": "0x5fB25D66298be8F610F0f00Dc638C8357155BFEb",
+      "transactionHash": "0x2d85b3a2e0a8ecfdcf27d8b20ee1a8d3878122975eb1a08b0b3dd27d4a285263",
+      "blockNumber": 12398558,
+      "blockHash": "0xee3aad5f9a889d4b087ae778c29be7f18090fe233fc14f2c4dff95fa7effabb0",
+      "constructorArguments": [
+        "0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619"
+      ],
+      "initcodeKeccak256": "0x09440fd313fb7627f83c1e6159326ae832bb19db2f812d7c8addbd4bc6058725"
+    },
+    "reviewerStaking": {
+      "address": "0x1c7691F52e918240c6c60cF42848fa2E2D9ad746",
+      "createdBy": "0xb799944E3110574BB2D6A00dCE78B49ada914008",
+      "transactionHash": "0x2d85b3a2e0a8ecfdcf27d8b20ee1a8d3878122975eb1a08b0b3dd27d4a285263",
+      "blockNumber": 12398558,
+      "blockHash": "0xee3aad5f9a889d4b087ae778c29be7f18090fe233fc14f2c4dff95fa7effabb0",
+      "constructorArguments": [
+        "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+        "0xb799944E3110574BB2D6A00dCE78B49ada914008"
+      ],
+      "initcodeKeccak256": "0xc60ae08dde1b8754ba12bd2dcce5f97864571c133ff94910696af87a1e280d5f"
+    },
+    "credentialNFT": {
+      "address": "0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF",
+      "createdBy": "0x778e766f6A761914e1B5363108F4F2a3F732F008",
+      "transactionHash": "0x384070dd402a0f8de4666187b47ffc8d5b642de32f0713d0968e0e5bb00175b4",
+      "blockNumber": 12398565,
+      "blockHash": "0x5ea1f71edceda5f78600ef66b8df395fe53dea4af90748fdaa6fdfdccd894a78",
+      "constructorArguments": [
+        "0xb799944E3110574BB2D6A00dCE78B49ada914008"
+      ],
+      "initcodeKeccak256": "0x7236b629e881c0da847a2898b5d0a228244e51e31b25907b7c5dd204ee36f62d"
+    }
+  }
+}

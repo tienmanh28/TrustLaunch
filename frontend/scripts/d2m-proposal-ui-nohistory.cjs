@@ -37,10 +37,10 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
    localStorage.setItem('trustlaunch.onboarding','seen');
   },{reviewer});
   const page = await context.newPage();
-  await page.goto(process.env.DEBUG_URL || 'http://localhost:3001/sepolia/reviewer');
+  await page.goto(process.env.DEBUG_URL || 'http://localhost:3001/sepolia/reviewer?registry=v1');
   await page.getByText('Proposal ID: 0x06d2db65dc223032f43b177b5f1d891145174a2cf59a3e3dddfbab11aa519fd4',{exact:true}).waitFor({timeout:45000});
   const text=await page.locator('body').innerText();
-  const cards=await page.locator('article[aria-label="Lời mời review"]').count();
+  const cards=await page.locator('article[aria-label="Lời mời đánh giá"]').count();
   const buttons=await page.getByRole('button',{name:'Nhận đánh giá',exact:true}).count();
   await page.locator('.reviewer-tasks').screenshot({path:resolve(out,'invitation-location.png')});
   await page.screenshot({path:resolve(out,(process.env.DEBUG_LABEL||'before')+'.png'),fullPage:true});

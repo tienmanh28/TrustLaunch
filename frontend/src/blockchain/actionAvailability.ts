@@ -4,20 +4,29 @@ type FundingState = Pick<OnchainSnapshot,
   | 'projectState'
   | 'blockTimestamp'
   | 'fundingDeadline'
+  | 'activationDeadline'
   | 'totalContributed'
   | 'fundingGoal'
   | 'accountContribution'
   | 'accountRefundClaimed'
 >;
 
+/** True once a v2 project's activation window has closed, by block time. Always false for v1, which has no window. */
+export function activationOverdue(state: Pick<OnchainSnapshot, 'blockTimestamp' | 'activationDeadline'>): boolean {
+  return typeof state.activationDeadline === 'bigint' && state.blockTimestamp > state.activationDeadline;
+}
+
 export function fundingActionAvailability(state: FundingState) {
   const funding = state.projectState === 0;
+  const full = state.totalContributed === state.fundingGoal;
+  // v2 closes activation after the window and only then lets a fully funded project refund; v1 has neither rule.
+  const overdue = activationOverdue(state);
   return {
     canFund: funding && state.blockTimestamp <= state.fundingDeadline
       && state.totalContributed < state.fundingGoal,
-    canActivate: funding && state.totalContributed === state.fundingGoal,
+    canActivate: funding && full && !overdue,
     canTriggerRefund: funding && state.blockTimestamp > state.fundingDeadline
-      && state.totalContributed < state.fundingGoal,
+      && (!full || overdue),
     canClaimRefund: state.projectState === 2 && state.accountContribution > 0n
       && !state.accountRefundClaimed,
   };

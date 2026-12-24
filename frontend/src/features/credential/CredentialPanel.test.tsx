@@ -5,6 +5,8 @@ import {getAddress, type Hash, type PublicClient} from 'viem';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {CredentialPanel} from './CredentialPanel';
 import type {CredentialConfig, CredentialStatus} from '../../blockchain/credential';
+import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import type {TransactionUpdate} from '../../blockchain/types';
 import type {SelectedWalletProvider} from '../../blockchain/walletProvider';
 
 const NFT = getAddress('0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9');
@@ -30,7 +32,7 @@ const button = (label: string) => [...document.querySelectorAll('button')].find(
 
 it('issued: shows the badge with funding goal, milestone count and the scale caveat; no Mint button', async () => {
   await render({read: vi.fn().mockResolvedValue(issued)});
-  expect(text()).toContain('✓ Project Completed — Credential Issued');
+  expect(text()).toContain('✓ Dự án đã hoàn tất · Credential đã cấp');
   expect(text()).toContain('100 mUSDC');
   expect(text()).toMatch(/Số milestone\s*2/);
   expect(text()).toContain('không chứng minh chất lượng');
@@ -57,11 +59,13 @@ it('eligible: Mint connects only on click, confirms recipient and caller, runs i
   expect(dialog.textContent).toContain(`Creator ${CREATOR}`);
   expect(dialog.textContent).toContain(CALLER);
   expect(issue).not.toHaveBeenCalled();
+  // This button sends a real transaction, so the shared demo wording must not appear.
+  expect(dialog.textContent).toContain('giao dịch thật'); expect(dialog.textContent).not.toContain('mô phỏng');
   await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent?.includes('Mint credential'))!.click());
   expect(issue).toHaveBeenCalledTimes(1);
   expect(issue.mock.calls[0][0]).toMatchObject({account: CALLER});
   expect(read).toHaveBeenCalledTimes(2);
-  expect(text()).toContain('✓ Project Completed — Credential Issued');
+  expect(text()).toContain('✓ Dự án đã hoàn tất · Credential đã cấp');
 });
 
 it('eligible: a failed connect shows an error and never opens the confirmation', async () => {
@@ -80,8 +84,8 @@ it('unbound (address is not a CredentialNFT for this Registry/Coordinator): rend
 });
 
 it.each<[string, CredentialStatus, string]>([
-  ['Funding', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 0}, 'Funding · đang huy động'],
-  ['Active', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 1}, 'Active · đang thực hiện milestone'],
+  ['Funding', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 0}, 'Đang gọi vốn'],
+  ['Active', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 1}, 'Đang thực hiện'],
   ['Refundable', {kind: 'ineligible', blockNumber: 1n, reason: 'not-completed', projectState: 2}, 'không bao giờ đủ điều kiện'],
   ['non-Coordinator reviewer', {kind: 'ineligible', blockNumber: 1n, reason: 'reviewer-not-coordinator', projectState: 3}, 'không phải ReviewCoordinator'],
 ])('ineligible (%s): states "Không đủ điều kiện" with the reason (spec §12 step 5); no Mint, no badge', async (_label, value, reason) => {
@@ -90,7 +94,7 @@ it.each<[string, CredentialStatus, string]>([
   expect(note.textContent).toContain('Không đủ điều kiện.');
   expect(note.textContent).toContain(reason);
   expect(button('Mint credential')).toBeUndefined();
-  expect(text()).not.toContain('Credential Issued');
+  expect(text()).not.toContain('Credential đã cấp');
 });
 
 it('reads with the Registry creator so an issued snapshot for anyone else is never shown', async () => {
@@ -118,4 +122,32 @@ it('not configured (no deployment): renders nothing and never reads the chain', 
 it('read failure degrades to nothing instead of crashing the page', async () => {
   await render({read: vi.fn().mockRejectedValue(new Error('RPC down'))});
   expect(document.getElementById('root')!.innerHTML).toBe('');
+});
+
+it('says so when the wallet transaction succeeded but the contract did not mint, and lets the user retry', async () => {
+  const hash = `0x${'ab'.repeat(32)}` as Hash, read = vi.fn().mockResolvedValue(eligible);
+  const connect = vi.fn().mockResolvedValue({selected: {} as SelectedWalletProvider, account: CALLER});
+  const issue = vi.fn(async (_wallet: unknown, onUpdate: (u: TransactionUpdate) => void) => {
+    onUpdate({phase: 'pending', hash}); onUpdate({phase: 'not_executed', hash});
+    throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash);
+  });
+  await render({read, connect, issue});
+  await act(async () => button('Mint credential')!.click());
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.querySelector('[data-testid="wrapped-call-note"]')?.textContent).toContain('Redeem Delegations');
+  await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent?.includes('Mint credential'))!.click());
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain('chưa được thực hiện');
+  expect(text()).toContain(hash); expect(text()).not.toContain('✓'); expect(text()).not.toContain('Đã xác nhận');
+  expect(button('Mint credential')!.disabled).toBe(false);
+});
+
+it('a failed background re-read keeps the open mint confirmation', async () => {
+  const read = vi.fn().mockResolvedValueOnce(eligible).mockRejectedValue(new Error('HTTP 503'));
+  const connect = vi.fn().mockResolvedValue({selected: {} as SelectedWalletProvider, account: CALLER});
+  await render({read, connect, refreshVersion: 0});
+  await act(async () => button('Mint credential')!.click());
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  await render({read, connect, refreshVersion: 1});
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
 });

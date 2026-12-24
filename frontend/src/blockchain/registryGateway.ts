@@ -1,3 +1,4 @@
+import {projectCreationOutcome} from './actionOutcome';
 import {boundedMap} from './readBatch';
 import {sessionWalletTransport, watchProviderChanges} from './walletProvider';
 import {productionRpcTransport} from './rpcTransport';
@@ -5,6 +6,7 @@ import {createPublicClient, createWalletClient, custom, decodeEventLog, keccak25
 import {milestoneEscrowAbi} from './abi';
 import {ANVIL_CHAIN_ID, chainForId, type RegistryConfig} from './config';
 import {projectRegistryAbi} from './registry';
+import {releaseInfo, SUPERSEDED_CREATE_TEXT} from './releases';
 import {fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata, type RegistryCreateInput} from './registry';
 import {simulateBeforeSubmission, runTransaction, readableError, TransactionFlowError, isMinedReceiptForSubmission} from './transactions';
 import type {TransactionUpdate} from './types';
@@ -56,6 +58,7 @@ export class RegistryGateway {
 
   async createProject(account: Address, input: RegistryCreateInput, onUpdate: (update: TransactionUpdate) => void, provider?: EIP1193Provider, sessionValid: () => boolean = () => true): Promise<{project: RegistryProject; hash: Hash}> {
     if (this.config.readOnly) throw new Error('LEGACY REGISTRY is read-only.');
+    if (releaseInfo(this.config).superseded) throw new Error(SUPERSEDED_CREATE_TEXT);
     const selectedProvider = provider ?? window.ethereum;
     if (!selectedProvider) throw new Error('Không tìm thấy ví EIP-1193.');
     let invalidated = false;
@@ -69,6 +72,7 @@ export class RegistryGateway {
       const receipt = await runTransaction({
         expectedChainId: this.config.chainId,
         getChainId: () => wallet.getChainId(),
+        outcome: projectCreationOutcome(this.config.registryAddress, expectedId, account),
         prepareSignature: async () => {
           verifySession();
           const [authorized] = await wallet.getAddresses();
@@ -156,7 +160,7 @@ export class RegistryGateway {
         return {project, hash: receipt.transactionHash};
       } catch (error) {
         onUpdate({phase: 'confirmation_unknown', hash: receipt.transactionHash,
-          message: `Receipt succeeded; project readback failed: ${readableError(error)}. Do not resend; inspect explorer and refresh.`});
+          message: `Giao dịch đã thành công nhưng chưa đọc lại được dự án: ${readableError(error)} Không gửi lại; mở explorer để kiểm tra rồi đọc lại trang.`});
         throw new TransactionFlowError('confirmation_unknown', error, receipt.transactionHash);
       }
     } finally {unwatch();}

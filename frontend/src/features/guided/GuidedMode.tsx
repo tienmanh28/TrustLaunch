@@ -7,11 +7,11 @@ export function GuidedModeProvider({children}: {children: ReactNode}) {
   return <Context.Provider value={{advanced, toggle: () => setAdvanced(value => {try {localStorage.setItem('trustlaunch.presentation', value ? 'guided' : 'advanced');} catch {} return !value;})}}>{children}</Context.Provider>;
 }
 export const useGuidedMode = () => useContext(Context);
-export function ModeToggle() {
+export function ModeToggle({onExpert, onBeginner}: {onExpert?(): void; onBeginner?(): void} = {}) {
   const {advanced, toggle} = useGuidedMode();
   return <div className="display-preference"><div role="group" aria-label="Chế độ hiển thị" className="display-options">
-    <button aria-pressed={!advanced} onClick={() => {if (advanced) toggle();}}>Hướng dẫn</button>
-    <button aria-pressed={advanced} onClick={() => {if (!advanced) toggle();}}>Nâng cao</button>
+    <button aria-pressed={!advanced} onClick={() => {if (advanced) {toggle(); onBeginner?.();}}}>Người mới</button>
+    <button aria-pressed={advanced} onClick={() => {if (!advanced) toggle(); onExpert?.();}}>Chuyên gia</button>
   </div></div>;
 }
 export function Onboarding({portalTarget}: {portalTarget?: string} = {}) {

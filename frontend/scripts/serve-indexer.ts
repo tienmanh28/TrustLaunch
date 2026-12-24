@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {isAddress, type Address, type Hex} from 'viem';
+import {v2Deployment} from '../src/blockchain/deployments';
 import {IndexStore} from '../src/indexer/store';
 import {sendJson as json, withRequestBoundary} from '../src/indexer/httpBoundary';
 import {readIndexerResponse} from '../src/indexer/apiResponse';
@@ -27,7 +28,8 @@ if (reviewerEnabled && (chainId !== reviewerPin.identity.chainId
   throw new Error('Reviewer API requires the pinned active deployment.');
 }
 if (metadataDir && chainId !== 31337) throw new Error('Local metadata upload is allowed only for Anvil chain 31337.');
-if (chainId === 11155111) {
+const v2 = v2Deployment(chainId);
+if (chainId === 11155111 && registry.toLowerCase() !== v2?.registry.toLowerCase()) {
   const path = resolve(import.meta.dirname, reviewerEnabled ? '../src/blockchain/phase3Deployment.json' : '../../contracts/deployments/sepolia/registry-manifest.json');
   if (!existsSync(path)) throw new Error('Verified Sepolia Registry manifest is missing; do not serve guessed indexer data.');
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as {

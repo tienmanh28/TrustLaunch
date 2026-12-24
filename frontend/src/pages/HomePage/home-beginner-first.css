@@ -58,7 +58,6 @@
 .home-text-link,.home-detail-links a {display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--tl-accent);font-size:12px;font-weight:600;border-radius:6px;transition:color 150ms ease,background 150ms ease;}
 .home-demo-disclosure,.home-technical-education {margin-top:16px;}
 .home-beginner-first details > summary {cursor:pointer;font-size:12px;line-height:1.5;min-height:44px;padding:12px 0;color:var(--tl-muted);border-radius:6px;}
-.home-demo-disclosure {padding:0 26px;}
 .home-demo-disclosure > p {font-size:12px;line-height:1.7;color:var(--tl-muted);margin:8px 0 18px;}
 .home-demo-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
 .home-detail-links {display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;}
@@ -76,11 +75,13 @@
 .home-role-card {background:var(--tl-surface);display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--tl-border);border-radius:16px;padding:22px;transition:border-color 150ms ease,box-shadow 150ms ease;}
 .home-role-card:hover,.home-role-card:focus-within {border-color:var(--tl-accent-border);box-shadow:var(--tl-panel-shadow);}
 .home-role-icon {box-sizing:content-box;padding:11px;border-radius:12px;background:var(--tl-accent-soft);color:var(--tl-accent);margin-bottom:18px;}
+.home-beginner-first .home-role-card > p {margin-bottom:16px;}
+.home-beginner-first .reviewer-trust-notice {margin-bottom:24px;}
 .home-role-card .home-text-link {margin-top:auto;padding-top:16px;}
 .home-benefit-grid > div > svg {box-sizing:content-box;padding:11px;border-radius:12px;background:var(--tl-accent-soft);color:var(--tl-accent);margin-bottom:16px;}
 .home-beginner-first .home-why-section {background:#f5f8ff;}
 .home-beginner-first .home-final-section {display:flex;justify-content:space-between;align-items:center;gap:24px;background:var(--tl-hero-fill);padding:32px;border:1px solid var(--tl-border);}
 .home-beginner-first :is(a,summary,button):focus-visible {outline:2px solid var(--tl-accent);outline-offset:3px;}
 @media(max-width:1100px) {.home-steps {grid-template-columns:repeat(2,minmax(0,1fr));}.home-beginner-first .home-primary > .home-hero {grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:24px;padding:28px;}.home-role-grid,.home-benefit-grid {gap:14px;}.home-role-card {padding:18px;}}
-@media(max-width:700px) {.home-workspace.home-beginner-first {padding:12px 12px 32px;}.home-beginner-first .home-primary {--home-space:24px;gap:var(--home-space);}.home-beginner-first .home-primary > section,.home-beginner-first .home-featured {padding:20px;}.home-beginner-first .home-primary > .home-hero {display:block;padding:24px 20px;}.home-beginner-first .home-hero-copy > p {font-size:14px;}.home-trust-concept {display:none;}.home-steps {gap:22px 16px;}.home-role-grid,.home-benefit-grid,.home-demo-grid {grid-template-columns:minmax(0,1fr);}.home-benefit-grid {gap:24px;}.home-beginner-first .home-final-section {flex-direction:column;align-items:flex-start;}.home-demo-disclosure {padding-inline:20px;}.home-beginner-first .home-featured .registry-view-project {width:100%;}.home-roles-section .home-section-heading {margin-bottom:20px;}.home-cta {padding:12px 14px;font-size:12px;}}
+@media(max-width:700px) {.home-workspace.home-beginner-first {padding:12px 12px 32px;}.home-beginner-first .home-primary {--home-space:24px;gap:var(--home-space);}.home-beginner-first .home-primary > section,.home-beginner-first .home-featured {padding:20px;}.home-beginner-first .home-primary > .home-hero {display:block;padding:24px 20px;}.home-beginner-first .home-hero-copy > p {font-size:14px;}.home-trust-concept {display:none;}.home-steps {gap:22px 16px;}.home-role-grid,.home-benefit-grid,.home-demo-grid {grid-template-columns:minmax(0,1fr);}.home-benefit-grid {gap:24px;}.home-beginner-first .home-final-section {flex-direction:column;align-items:flex-start;}.home-beginner-first .home-featured .registry-view-project {width:100%;}.home-roles-section .home-section-heading {margin-bottom:20px;}.home-cta {padding:12px 14px;font-size:12px;}}
 @media(prefers-reduced-motion:reduce) {.home-beginner-first :is(.home-cta,.home-text-link,.home-detail-links a,.home-role-card) {transition:none;}}

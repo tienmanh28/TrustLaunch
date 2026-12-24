@@ -1,0 +1,9 @@
+.v2-journey {display:grid;gap:14px;padding:22px;border:1px solid var(--tl-border);border-radius:20px;background:var(--tl-surface);color:var(--tl-ink);}
+.v2-journey h2 {display:flex;align-items:center;gap:10px;margin:0;font-size:1.25rem;font-weight:700;}
+.v2-journey h2 svg {flex:none;color:var(--tl-status-success);}
+.v2-journey p {margin:0;line-height:1.55;}
+.v2-journey ol {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px 24px;margin:0;padding:0;list-style:none;}
+.v2-journey li {display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;}
+.v2-journey-number {display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--tl-accent);border-radius:50%;font-weight:700;}
+.v2-journey-who {margin-left:8px;color:var(--tl-muted);font-size:.875rem;}
+.v2-journey li a {display:inline-flex;align-items:center;gap:6px;min-height:28px;overflow-wrap:anywhere;}

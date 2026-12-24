@@ -30,7 +30,8 @@ it.each(['/sepolia/projects','/sepolia/reviewer','/sepolia/create','/sepolia/das
  await act(async () => root.render(<MemoryRouter initialEntries={[route]}><Routes><Route element={<AppLayout/>}><Route path="*" element={<h1>Task</h1>}/></Route></Routes></MemoryRouter>));
  expect(host.textContent).not.toContain('Chào mừng đến TrustLaunch');expect(host.textContent).toContain('Task');
 });
-it('shows welcome on first home visit', async () => {
- await act(async () => root.render(<MemoryRouter><Routes><Route element={<AppLayout/>}><Route path="/" element={<><h1>Home</h1><div id="home-onboarding-slot"/></>}/></Route></Routes></MemoryRouter>));
+it.each([['/about', 'guided'], ['/', 'advanced']])('shows welcome on the first visit to %s in %s mode', async (route, mode) => {
+ localStorage.setItem('trustlaunch.presentation', mode);
+ await act(async () => root.render(<MemoryRouter initialEntries={[route]}><Routes><Route element={<AppLayout/>}><Route path="*" element={<><h1>Home</h1><div id="home-onboarding-slot"/></>}/></Route></Routes></MemoryRouter>));
  expect(host.textContent).toContain('Chào mừng đến TrustLaunch');
 });

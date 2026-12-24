@@ -91,7 +91,7 @@ it('waiting state has one read-only tracking action without inventing a transact
 it.each([2,3])('observed terminal project state %s does not promise future completion steps', async projectState => {
   const s = {...state(), projectState}; await mount(<ObservedProgress snapshot={s}/>);
   expect(document.querySelectorAll('li')).toHaveLength(3);expect(document.querySelector('progress')).toBeNull();
-  expect(observedProgress(s)[0].value).toBe(projectState === 2 ? 'Đã mở hoàn tiền' : 'Các milestone đã hoàn tất');
+  expect(observedProgress(s)[0].value).toBe(projectState === 2 ? 'Đã mở hoàn tiền' : 'Đã hoàn tất');
 });
 it('rejection is an observed branch, not a claim of retry entitlement', () => {
   const s = state();s.milestones[0].state=4;s.milestones[0].rejectionCount=1;
@@ -109,7 +109,7 @@ async function invitations(cards: ReturnType<typeof reviewFixture>[], blocked = 
   const snapshot = cards[0]?.account ?? reviewFixture().account!;
   mocks.discover.mockResolvedValue({cursor:{account:snapshot.account,next:101n,through:100n,candidates:[]},cards,complete:!historyDegraded,historyDegraded,historyError:historyDegraded?'pruned history unavailable':undefined,total:cards.length,page:0});
   const execute = vi.fn(), refresh = vi.fn();
-  const state = {wallet:{account:snapshot.account,detectedChainId:11155111},snapshot,stale:false,loading:false,blocked,execute,refresh};
+  const state = {wallet:{account:snapshot.account,detectedChainId:11155111},snapshot,stale:false,loading:false,updating:false,blocked,tx:{},execute,refresh};
   await mount(<ReviewerInvitations gateway={{config:reviewConfig} as never} state={state as never}/>, '/sepolia/reviewer');
   return execute;
 }
@@ -149,9 +149,15 @@ it('escrow entry with prior app history retains contextual Back and its breadcru
     expect(document.querySelectorAll('a[href="/"]')).toHaveLength(1);
   } finally {window.history.replaceState({}, '');}
 });
-it.each([['/sepolia/projects', '/'], ['/demo/journey', '/#smart-contract-escrow']])('keeps direct route %s fallback %s', async (path, fallback) => {
-  await mount(<RouteTaskNavigation/>, path);
-  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe(fallback);
+it('keeps the direct journey route falling back to the escrow explanation', async () => {
+  await mount(<RouteTaskNavigation/>, '/demo/journey');
+  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/about#smart-contract-escrow');
+});
+it('offers one single way back home on the project list, not a button and a breadcrumb', async () => {
+  await mount(<RouteTaskNavigation/>, '/sepolia/projects');
+  const home = [...document.querySelectorAll('a[href="/"]')];
+  expect(home).toHaveLength(1);
+  expect(home[0].closest('nav')).not.toBeNull();
 });
 it('on the published website the journey returns to the escrow explanation on /about', async () => {
   vi.stubEnv('VITE_APP_PRESENTATION', 'owner-review');
@@ -159,4 +165,10 @@ it('on the published website the journey returns to the escrow explanation on /a
     await mount(<RouteTaskNavigation/>, '/demo/journey');
     expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/about#smart-contract-escrow');
   } finally {vi.unstubAllEnvs();}
+});
+it('keeps the contract release in project links and evidence return paths', () => {
+  const path = `/sepolia/projects/0x${'a'.repeat(64)}`;
+  expect(withTaskOrigin(`${path}?registry=v1#review`, 'reviewer')).toBe(`${path}?from=reviewer&registry=v1#review`);
+  expect(evidenceBackPath(`${path}?from=reviewer&registry=v1#review`)).toBe(`${path}?from=reviewer&registry=v1#review`);
+  expect(evidenceBackPath(`${path}?registry=v9`)).toBe('/sepolia/projects');
 });

@@ -46,7 +46,7 @@ it('issued: shows the badge with funding goal, milestone count, issue block and 
   expect(read).toHaveBeenCalledWith(client, config, PROJECT, ESCROW, {blockNumber: 40n, creator: CREATOR});
   const badge = byTest('creator-credential-issued')!;
   expect(badge.textContent).toContain('✓ Credential đã cấp');
-  expect(badge.textContent).toContain('Funding goal 1 mUSDC');
+  expect(badge.textContent).toContain('Mục tiêu vốn 1 mUSDC');
   expect(badge.textContent).toContain('1 milestone');
   expect(badge.textContent).toContain('cấp tại block 38');
   expect(badge.textContent).toContain('không chứng minh chất lượng');
@@ -62,7 +62,7 @@ it('eligible: says "not minted" and links to the project page for the permission
 });
 
 it.each<[string, CredentialStatus, string]>([
-  ['Active', {kind: 'ineligible', blockNumber: 40n, reason: 'not-completed', projectState: 1}, 'Active · đang thực hiện milestone'],
+  ['Active', {kind: 'ineligible', blockNumber: 40n, reason: 'not-completed', projectState: 1}, 'Đang thực hiện'],
   ['Refundable', {kind: 'ineligible', blockNumber: 40n, reason: 'not-completed', projectState: 2}, 'không bao giờ đủ điều kiện'],
   ['non-Coordinator reviewer', {kind: 'ineligible', blockNumber: 40n, reason: 'reviewer-not-coordinator', projectState: 3}, 'không phải ReviewCoordinator'],
 ])('ineligible (%s): explains why, with no badge', async (_label, value, reason) => {
@@ -108,7 +108,7 @@ it('a late result for a previous project or block is never shown for the current
   expect(byTest('creator-credential-issued')).toBeNull();
   expect(text()).toContain('Đang đọc credential');
   await act(async () => pending[1]({kind: 'ineligible', blockNumber: 41n, reason: 'not-completed', projectState: 0}));
-  expect(byTest('creator-credential-ineligible')!.textContent).toContain('Funding');
+  expect(byTest('creator-credential-ineligible')!.textContent).toContain('Đang gọi vốn');
 });
 
 it.each(['credentialAddress', 'registryAddress', 'coordinatorAddress', 'chainId', 'client'] as const)(
@@ -158,7 +158,7 @@ it('integration: real reads at the portfolio block render issued, eligible and i
   await render({client: chainClient({state: 3, blocks: []}), blockNumber: 41n});
   expect(byTest('creator-credential-eligible')).not.toBeNull();
   await render({client: chainClient({state: 0, blocks: []}), blockNumber: 42n});
-  expect(byTest('creator-credential-ineligible')!.textContent).toContain('Funding');
+  expect(byTest('creator-credential-ineligible')!.textContent).toContain('Đang gọi vốn');
 });
 
 it('integration: an issued snapshot naming another creator is not shown as verified', async () => {

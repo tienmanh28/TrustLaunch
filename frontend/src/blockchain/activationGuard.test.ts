@@ -25,3 +25,7 @@ it('legacy Phase 2 EOA reviewer has no enrollment requirement',async()=>{
 it('unconfigured Coordinator and unknown RPC failures cannot bypass the guard',async()=>{
  m.config.mockReturnValue(null);fake.publicClient.getCode.mockResolvedValue('0x1234');await expect(run()).rejects.toThrow('Cần cấu hình');fake.publicClient.readContract.mockRejectedValue(new Error('RPC timeout'));await expect(run()).rejects.toThrow('Chưa xác minh');
 });
+it('v2 activation is refused by block time once the window has closed',async()=>{
+ Object.assign(snapshot,{activationDeadline:500n,blockTimestamp:500n});await expect(run()).resolves.toMatchObject({blockNumber:100n});
+ snapshot.blockTimestamp=501n;await expect(run()).rejects.toThrow('Đã quá hạn kích hoạt');
+});

@@ -20,6 +20,19 @@ contract OldCoordinatorBinding {
     }
 }
 
+// Models a Coordinator that reports the project's review terms but has no enrollment proof API.
+contract TermsOnlyCoordinatorBinding {
+    address public immutable registry;
+    address public immutable token;
+    uint256 public constant REVIEW_PERIOD = 2 days;
+    uint256 public constant RETRY_PERIOD = 3 days;
+
+    constructor(address registry_, address token_) {
+        registry = registry_;
+        token = token_;
+    }
+}
+
 contract ProjectRegistryTest is TestBase {
     uint256 internal constant UNIT = 1e6;
     address internal constant CREATOR = address(0xC0FFEE);
@@ -233,16 +246,25 @@ contract ProjectRegistryTest is TestBase {
         assertEq(uint256(e.getMilestone(0).state), 1);
     }
 
+    // v2 rewrite (G2-H1): v1 created the escrow, accepted funds and failed only at activation.
+    // v2 fails closed earlier: no terms API -> creation reverts; terms but no enrollment proof ->
+    // creation succeeds and contribute reverts before any transfer.
     function testOldCoordinatorWithoutProofFailsClosed() public {
         ProjectRegistry.ProjectInput memory input = _input("old-coordinator");
         input.reviewer = address(new OldCoordinatorBinding(address(registry), address(token)));
+        vm.expectRevert(MilestoneEscrow.UnsupportedCoordinatorTerms.selector);
+        vm.prank(CREATOR);
+        registry.createProject(input);
+
+        input.reviewer = address(new TermsOnlyCoordinatorBinding(address(registry), address(token)));
         vm.prank(CREATOR);
         (, address deployed) = registry.createProject(input);
         MilestoneEscrow e = MilestoneEscrow(deployed);
+        assertEq(e.enrollmentRegistry(), address(registry));
         token.approve(deployed, input.fundingGoal);
-        e.contribute(input.fundingGoal);
         vm.expectRevert(MilestoneEscrow.EnrollmentRequired.selector);
-        e.activateProject();
+        e.contribute(input.fundingGoal);
+        assertEq(token.balanceOf(deployed), 0);
         assertEq(uint256(e.projectState()), 0);
     }
 

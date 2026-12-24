@@ -36,9 +36,9 @@ const benefits = [
 
 // Published website: every role starts in a feature that works without a wallet.
 const siteRoles = [
-  {icon: Plus, title: 'Người tạo dự án', body: 'Tạo dự án Demo với ngân sách và milestones, rồi nộp bằng chứng trong Founder Portal.', cta: 'Tạo dự án Demo', to: '/create'},
-  {icon: Users, title: 'Người ủng hộ', body: 'Góp vốn mô phỏng bằng MockUSDC Demo, theo dõi milestone và nhận hoàn tiền khi dự án thất bại.', cta: 'Khám phá dự án Demo', to: '/explore'},
-  {icon: ShieldCheck, title: 'Reviewer', body: 'Xem nhiệm vụ review, staking và lịch sử thật trên Sepolia ở chế độ chỉ đọc.', cta: 'Reviewer Dashboard', to: '/sepolia/reviewer'},
+  {icon: Plus, title: 'Người tạo dự án', body: 'Đi thử từ lúc kể về dự án tới lúc nhận tiền từ két, bằng bản mô phỏng.', cta: 'Thử tạo dự án', to: '/bat-dau/tao-du-an'},
+  {icon: Users, title: 'Người ủng hộ', body: 'Góp vốn mô phỏng, theo dõi cột mốc và nhận lại tiền khi dự án thất bại.', cta: 'Thử góp vốn', to: '/bat-dau/gop-von'},
+  {icon: ShieldCheck, title: 'Người thẩm định', body: 'Đặt cọc, nhận lời mời, xem bằng chứng và quyết định, bằng bản mô phỏng.', cta: 'Thử thẩm định dự án', to: '/bat-dau/tham-dinh'},
 ];
 const blockchainValue = [
   {icon: Lock, title: 'Escrow do code thực thi', body: 'Smart contract giữ vốn và chỉ cho creator rút phần của milestone đã hoàn tất. Escrow, Registry và Reviewer contracts không có quyền admin, pause hay upgrade.'},
@@ -96,7 +96,7 @@ export function HomePage() {
 
     <section className="home-projects-section" aria-label="Khám phá dự án">
       <HomeProjectDiscovery/>
-      <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link><Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link></div></details>
+      {!site && <details className="home-demo-disclosure"><summary className="tl-action tl-action--disclosure">Thử khám phá dự án demo</summary><p>Các dự án dưới đây là dữ liệu mô phỏng, tách biệt với dự án trên testnet.</p><div className="home-demo-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project}/>)}</div><div className="home-detail-links"><Link to="/explore" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả chiến dịch demo <ArrowRight size={15}/></Link><Link to="/create" className="tl-action tl-action--secondary tl-link tl-link--action">Khởi tạo chiến dịch demo <ArrowRight size={15}/></Link></div></details>}
     </section>
 
     <div className="home-onboarding-section"><div id="home-onboarding-slot"/></div>

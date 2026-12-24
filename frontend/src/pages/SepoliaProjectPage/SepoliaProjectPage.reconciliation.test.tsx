@@ -79,29 +79,29 @@ afterEach(async () => {await act(async () => root.unmount()); document.body.inne
 
 it.each(['reviewer', 'escrow', 'registry'])('%s refresh reconciles Approved/Active to Released/Completed at the escrow block', async source => {
   await mount();
-  expect(text()).toContain('Project state: Active');
-  expect(text()).toContain('0 · Approved');
-  expect(text()).toContain('Dự án chưa Completed hoặc Refundable');
+  expect(text()).toContain('Trạng thái: Đang thực hiện');
+  expect(text()).toContain('Milestone 1 · Đã duyệt');
+  expect(text()).toContain('Dự án chưa kết thúc');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(true);
   completed();
-  if (source === 'registry') await click('Refresh live Registry');
+  if (source === 'registry') await click('Cập nhật dự án');
   else await click('Đọc lại từ chain', source === 'escrow');
-  expect(text()).toContain('Project state: Completed');
-  expect(text()).toContain('0 · Released');
+  expect(text()).toContain('Trạng thái: Đã hoàn tất');
+  expect(text()).toContain('Milestone 1 · Đã chốt');
   expect(text()).toContain('Creator rút tiền (1)');
   expect(button('Creator rút tiền').disabled).toBe(false);
   expect(button('Chốt milestone').disabled).toBe(true);
-  expect(text()).not.toContain('Dự án chưa Completed hoặc Refundable');
+  expect(text()).not.toContain('Dự án chưa kết thúc');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
-  const budget = document.querySelector('[aria-label="Project reviewer budget"]')!;
+  const budget = document.querySelector('[aria-label="Ngân sách reviewer của dự án"]')!;
   expect(budget.textContent).toContain('10 mUSDC');
-  expect(budget.textContent).toContain('Reserved raw: 0');
+  expect(budget.textContent).toContain('Đang giữ (số gốc): 0');
   expect(mocks.reviewRead).toHaveBeenLastCalledWith(mocks.reviewer, projectId, creator, 101n);
-  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('1 mUSDC đã credit');
+  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('Khoản giải ngân đã ghi nhận1 mUSDC');
   // Late historical data remains explicitly historical and cannot restore Active.
   await act(async () => resolveHistory(history));
-  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('Completed');
-  expect(text()).toContain('Historical state: Active');
+  expect(document.querySelector('[aria-label="Tổng quan vốn và milestone"]')?.textContent).toContain('Trạng thái: Đã hoàn tất');
+  expect(document.querySelector('.historical-project-notice')?.textContent).toContain('Trạng thái: Đang thực hiện');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
   expect((mocks.account as {execute: ReturnType<typeof vi.fn>}).execute).not.toHaveBeenCalled();
   expect((mocks.escrow as {execute: ReturnType<typeof vi.fn>}).execute).not.toHaveBeenCalled();
@@ -115,8 +115,8 @@ it('drops a late pre-finalization reviewer response after the fresh escrow snaps
   completed();
   await click('Đọc lại từ chain');
   await act(async () => resolveOld(old));
-  expect(text()).toContain('Project state: Completed');
-  expect(text()).not.toContain('Dự án chưa Completed hoặc Refundable');
+  expect(text()).toContain('Trạng thái: Đã hoàn tất');
+  expect(text()).not.toContain('Dự án chưa kết thúc');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
 });
 
@@ -133,21 +133,23 @@ it('finalization receipt readback updates both sections without another reviewer
   await click('Chốt milestone');
   expect(document.querySelector('[role="dialog"]')).not.toBeNull();
   await click('Tiếp tục đến ví');
-  expect(text()).toContain('Project state: Completed');
-  expect(text()).toContain('0 · Released');
+  expect(text()).toContain('Trạng thái: Đã hoàn tất');
+  expect(text()).toContain('Milestone 1 · Đã chốt');
   expect(text()).toContain('Creator rút tiền (1)');
   expect(button('Chốt ngân sách reviewer').disabled).toBe(false);
   expect(mocks.reviewRead).toHaveBeenLastCalledWith(mocks.reviewer, projectId, creator, 101n);
   expect(escrow.execute).toHaveBeenCalledTimes(1);
 });
 
-it('hides stale budget eligibility and fails closed when the shared escrow refresh fails', async () => {
+it('keeps the last review data on screen but fails closed when the shared escrow refresh fails', async () => {
   await mount();
   const read = (mocks.escrow as {read: ReturnType<typeof vi.fn>}).read;
   read.mockRejectedValueOnce(new Error('RPC unavailable'));
   await click('Đọc lại từ chain', true);
   expect(text()).toContain('Tạm không đọc được Sepolia');
-  expect(document.querySelector('[aria-label="Project reviewer budget"]')).toBeNull();
+  // The last read stays visible so a half-typed form is not lost, but nothing in the review panel can be sent.
+  expect(text()).toContain('Chưa đọc được trạng thái escrow mới nên chưa thể ký');
+  for (const send of document.querySelectorAll<HTMLButtonElement>('[aria-label="Ngân sách reviewer của dự án"] button')) expect(send.disabled).toBe(true);
   expect(button('Chốt milestone').disabled).toBe(true);
   completed();
   await click('Thử lại');

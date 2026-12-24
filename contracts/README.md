@@ -1,5 +1,7 @@
 # TrustLaunch Contracts
 
+> **Current state (2026-12-24).** The v2 contracts are deployed on Sepolia and their source is verified: addresses in [`deployments/11155111/v2.json`](./deployments/11155111/v2.json), links in the [evidence record](../docs/evidence/v2-deploy-20261223/README.md#4-verify-source). Phases 1 to 6 were deployed there earlier; v1 of the core contracts is the Phase 3 and Phase 6 set that v2 replaces; see [PROJECT_STATUS](../PROJECT_STATUS.md). The notes below were written during Phases 1, 2 and 5 and keep their original wording, so statements such as "not deployed" describe the day they were written. Deployed sources must not be edited: tests compare them with the live bytecode.
+
 **P5-02 local candidate:** optional fixed-supply [ProjectToken](./src/ProjectToken.sol), using pinned OpenZeppelin ERC20/ERC20Votes. [P5-01 review and P5-02 integration notes](../docs/PHASE5_P501_REVIEW_AND_P502.vi.md) cover constructor bounds, security, fixture deployment and P5-03 handoff. No Phase5 deployment or LIVE acceptance is claimed; the older Phase1/2 description below retains its original checkpoint scope.
 
 **P5-03 local candidate:** [ProjectVestingVault](./src/ProjectVestingVault.sol) adds a fixed allocation, immutable beneficiary, one-time exact funding before start, and permissionless claims only to that beneficiary. [Vesting notes](../docs/PHASE5_P503_VESTING.vi.md) define cliff catch-up, token assumptions, locked accidental surplus and P5-04 integration. No deployment, public wallet exposure or governance permission is added.

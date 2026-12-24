@@ -1,3 +1,7 @@
+import {decodeFunctionData, encodeFunctionResult, multicall3Abi, type Hex} from 'viem';
+import phase1EscrowAbi from '../../contracts/deployments/sepolia/abi/MilestoneEscrow.json' with {type: 'json'};
+import phase1TokenAbi from '../../contracts/deployments/sepolia/abi/MockUSDC.json' with {type: 'json'};
+import phase1 from '../../contracts/deployments/sepolia/manifest.json' with {type: 'json'};
 import {test, expect, type BrowserContext, type Page} from '@playwright/test';
 import {PORTFOLIO_LEGACY_PATH} from '../src/app/portfolioPolicy';
 import {journeyEvidence} from '../src/pages/DemoJourneyPage/journey';
@@ -6,7 +10,7 @@ import {discoveryFeatures, publishedFeatures} from '../src/features/publication/
 const origin = 'http://127.0.0.1:4322';
 const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBalance', 'eth_getLogs']);
 /** Fresh browser, optionally with an already-authorized provider; external reads fail so pages must show labelled fallbacks. */
-async function observe(context: BrowserContext, authorized: boolean, advanced = false) {
+async function observe(context: BrowserContext, authorized: boolean, advanced = false, answer?: (method: string, params: any[]) => unknown) {
   const rpc: string[] = [], writes: string[] = [];
   await context.addInitScript(({authorized, advanced}) => {
     const methods: string[] = [];
@@ -37,6 +41,7 @@ async function observe(context: BrowserContext, authorized: boolean, advanced = 
       rpc.push(...batch.map(x => x.method));
       const response = batch.map(x => x.method === 'eth_chainId' ? {jsonrpc: '2.0', id: x.id, result: '0xaa36a7'}
         : x.method === 'eth_blockNumber' ? {jsonrpc: '2.0', id: x.id, result: '0xb80000'}
+        : answer?.(x.method, x.params) !== undefined ? {jsonrpc: '2.0', id: x.id, result: answer(x.method, x.params)}
         : {jsonrpc: '2.0', id: x.id, error: {code: -32000, message: 'Synthetic unavailable state; use labeled historical fallback'}});
       return route.fulfill({headers, json: Array.isArray(body) ? response : response[0]});
     } catch {writes.push(r.url()); return route.abort('blockedbyclient');}
@@ -44,12 +49,17 @@ async function observe(context: BrowserContext, authorized: boolean, advanced = 
   return {rpc, writes};
 }
 const walletRequests = (page: Page) => page.evaluate(() => (window as unknown as {siteWalletRequests: string[]}).siteWalletRequests);
+/** Every page says what kind of data it shows: the shared notice, or MÔ PHỎNG on the start page and the simulation. */
+async function expectDataSource(page: Page, label?: string) {
+  if (/^\/(bat-dau(\/[^/]+)?)?$/.test(new URL(page.url()).pathname)) return expect(page.locator('main').getByText('MÔ PHỎNG').first(), label).toBeVisible();
+  return expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}), label).toBeVisible();
+}
 /** The one shared shell: header, grouped sidebar, mode notice; never the retired layout names. */
 async function sharedShell(page: Page) {
   await expect(page.locator('header.app-topbar')).toHaveCount(1);
   await expect(page.locator('#app-sidebar .sidebar-brand')).toContainText('TrustLaunch');
   await expect(page.locator('nav[aria-label="Điều hướng TrustLaunch"]')).toHaveCount(1);
-  await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toBeVisible();
+  await expectDataSource(page);
   await expect(page.locator('body')).not.toContainText(/Portfolio Public|Owner Review|Trang này không thuộc/);
   await expect(page.getByRole('region', {name: 'Phục hồi nội dung'})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow').toBe(true);
@@ -57,7 +67,7 @@ async function sharedShell(page: Page) {
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
 // Previously published public URLs plus every feature group entry point.
-const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath,
+const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/projects/opentrace?tab=economics', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
   ...discoveryFeatures.map(f => f.href)];
 
 for (const authorized of [false, true]) for (const advanced of [false, true]) {
@@ -80,30 +90,30 @@ test('development and write-capable URLs never mount wallet-writing pages', asyn
   }
   await page.goto('/sepolia/create?presentation=full-dapp'); await expect(page.getByRole('heading', {name: 'Tạo dự án on-chain: RESTRICTED'})).toBeVisible();
   await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toContainText('RESTRICTED'); await sharedShell(page);
-  await page.getByRole('link', {name: 'Mở form tạo dự án Demo'}).click(); await expect(page).toHaveURL(/\/create$/);
+  await page.getByRole('link', {name: 'Thử tạo dự án, bản mô phỏng'}).click(); await expect(page).toHaveURL(/\/bat-dau\/tao-du-an$/);
   await page.goto('/governance?presentation=full-dapp'); await expect(page.getByRole('button', {name: 'Dùng ví Demo', exact: true}).first()).toBeVisible(); await sharedShell(page);
   expect(observation.writes).toEqual([]);
 });
 // [sidebar link, URL, notice label, link marked aria-current when it differs (Research Labs opens its Hash Lab tab)]
 const journey: readonly [string, RegExp, string, string?][] = [
-  ['Dự án Demo', /\/explore$/, 'DEMO / SIMULATION'], ['Portfolio nhà đầu tư Demo', /\/dashboard$/, 'DEMO / SIMULATION'],
+  ['Thử tạo dự án', /\/bat-dau\/tao-du-an$/, ''], ['Thử thẩm định dự án', /\/bat-dau\/tham-dinh$/, ''],
   ['Sepolia Explorer', /\/sepolia\/projects$/, 'SEPOLIA READ-ONLY'], ['Creator Dashboard', /\/sepolia\/dashboard$/, 'SEPOLIA READ-ONLY'],
   ['CredentialNFT', /\/credentials$/, 'SEPOLIA READ-ONLY'], ['Token Vesting Demo', /\/vesting$/, 'DEMO / SIMULATION'], ['Governance Demo', /\/governance$/, 'DEMO / SIMULATION'],
   ['Research Labs', /\/lab$/, 'DEMO / SIMULATION', 'Hash Lab'], ['PoW Lab', /\/lab\?tool=pow$/, 'DEMO / SIMULATION'],
-  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, 'TRẢI NGHIỆM CHỨC NĂNG'],
+  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, ''],
 ];
 for (const width of [390, 1440]) test(`sidebar moves between feature groups, survives refresh and keeps one shell at ${width}px`, async ({context, page}) => {
   test.setTimeout(90_000);
   const observation = await observe(context, true), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.setViewportSize({width, height: 844}); await page.goto('/'); await sharedShell(page);
-  await expect(page.getByRole('heading', {name: 'Khám phá và thử các tính năng'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Hôm nay bạn muốn làm gì?'})).toBeVisible();
   const nav = page.locator('nav[aria-label="Điều hướng TrustLaunch"]');
   for (const [label, url, notice, current = label] of journey) {
     if (width < 900) {await page.getByRole('button', {name: 'Mở thanh điều hướng'}).click(); await expect(page.locator('#app-sidebar')).not.toHaveAttribute('aria-hidden', 'true');}
     await nav.getByRole('link', {name: label, exact: true}).click();
     await expect(page, label).toHaveURL(url);
     await expect(nav.locator('[aria-current="page"]'), label).toHaveText(current);
-    await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
+    if (notice) await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
     if (width < 900) await expect(page.locator('#app-sidebar')).toHaveAttribute('aria-hidden', 'true');
     await page.reload(); await expect(page, label).toHaveURL(url); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
   }
@@ -114,7 +124,7 @@ test('legacy /owner links open the same website at the root path, keeping query 
   await page.goto('/'); const rootNav = await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText();
   const rootHeader = await page.locator('header.app-topbar').evaluate(h => h.className);
   for (const [legacy, root] of [['/owner/', '/'], ['/owner', '/'], ['/owner/features', '/features'], ['/owner/credentials', '/credentials'], ['/owner/vesting', '/vesting'],
-    ['/owner/sepolia/dashboard?probe=1', '/sepolia/dashboard?probe=1'], ['/owner/lab?tool=pow', '/lab?tool=pow'], ['/owner/projects/opentrace', '/projects/opentrace']]) {
+    ['/owner/sepolia/dashboard?probe=1', '/sepolia/dashboard?probe=1'], ['/owner/lab?tool=pow', '/lab?tool=pow'], ['/owner/projects/opentrace', '/bat-dau/gop-von'], ['/owner/demo/journey', '/demo/journey']]) {
     await page.goto(legacy); await expect(page).toHaveURL(origin + root); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
     expect(await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText(), legacy).toBe(rootNav);
     expect(await page.locator('header.app-topbar').evaluate(h => h.className), legacy).toBe(rootHeader);
@@ -133,6 +143,7 @@ test('every discovery card is labelled with its data source and opens that page'
     await expect(card.locator('.feature-kind').first(), f.id).toHaveText(f.kind ?? 'TÌM HIỂU');
     await card.getByRole('link', {name: `Mở ${f.title}`, exact: true}).click();
     await expect(page, f.id).toHaveURL(origin + f.href); await expect(page.locator('main h1').first()).toBeVisible();
+    if (f.href.startsWith('/bat-dau/')) {expect(f.kind).toBe('DEMO / SIMULATION'); await expectDataSource(page, f.id); await page.goto('/'); continue;}
     const notice = await page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong').innerText();
     if (f.kind === 'SEPOLIA READ-ONLY') expect(notice, f.id).toMatch(/^SEPOLIA READ-ONLY/);
     if (f.kind === 'DEMO / SIMULATION') expect(notice, f.id).toBe('DEMO / SIMULATION');
@@ -141,4 +152,40 @@ test('every discovery card is labelled with its data source and opens that page'
   await expect(page.getByRole('complementary', {name: 'Giới hạn công bố'})).toContainText('PROD-REPUTATION-001 OPEN');
   expect(publishedFeatures.some(f => f.kind === 'LIVE ON-CHAIN')).toBe(false);
   expect(await walletRequests(page)).toEqual([]); expect(observation.writes).toEqual([]);
+});
+
+/** A public node that knows one funded project with two milestones; every other contract call fails. */
+function fundedEscrowNode() {
+  const at = 1_790_000_000, day = 86_400, two = '0x2222222222222222222222222222222222222222';
+  const milestone = (allocation: bigint, state: number, days: number) => ({allocation, submissionDeadline: BigInt(at + days * day), criteriaHash: `0x${'11'.repeat(32)}`, evidenceHash: `0x${'00'.repeat(32)}`, evidenceURI: '', reviewDeadline: 0n, retryDeadline: 0n, rejectionCount: 0, state});
+  const values: Record<string, unknown> = {creator: two, reviewer: '0x3333333333333333333333333333333333333333', fundingToken: phase1.contracts.mockUSDC.address, fundingGoal: 900_000_000n, fundingDeadline: BigInt(at + 5 * day),
+    reviewPeriod: 172_800n, retryPeriod: 172_800n, projectState: 1, currentMilestoneId: 0n, totalContributed: 900_000_000n, totalReleaseCredited: 0n, creatorWithdrawable: 0n, totalCreatorWithdrawn: 0n, remainingRefundPool: 0n, totalRefunded: 0n, milestoneCount: 2n};
+  const milestones = [milestone(400_000_000n, 1, 20), milestone(500_000_000n, 0, 40)];
+  const one = (data: Hex): Hex => {
+    const {functionName, args} = decodeFunctionData({abi: [...phase1EscrowAbi, ...phase1TokenAbi] as any, data}) as {functionName: string; args?: any[]};
+    const result = functionName === 'getMilestone' ? milestones[Number(args![0])] : values[functionName];
+    if (result === undefined) throw new Error(functionName);
+    return encodeFunctionResult({abi: phase1EscrowAbi as any, functionName, result} as any);
+  };
+  return (method: string, params: any[]): unknown => {
+    if (method === 'eth_getCode') return '0x60006000';
+    if (method === 'eth_getBlockByNumber') return {number: '0xb80000', hash: `0x${'ab'.repeat(32)}`, parentHash: `0x${'aa'.repeat(32)}`, timestamp: `0x${at.toString(16)}`, transactions: [], uncles: [], gasLimit: '0x1', gasUsed: '0x0', size: '0x1', difficulty: '0x0', extraData: '0x', baseFeePerGas: '0x1'};
+    if (method !== 'eth_call') return undefined;
+    try {
+      const {args} = decodeFunctionData({abi: multicall3Abi, data: params[0].data});
+      return encodeFunctionResult({abi: multicall3Abi, functionName: 'aggregate3', result: (args![0] as readonly {callData: Hex}[]).map(call => {try {return {success: true, returnData: one(call.callData)};} catch {return {success: false, returnData: '0x' as Hex};}})});
+    } catch {return undefined;}
+  };
+}
+
+for (const width of [390, 768, 1440]) for (const provider of [false, true]) test(`escrow state, capital and milestone deadlines are readable without connecting a wallet at ${width}px (${provider ? 'idle' : 'no'} provider)`, async ({context, page}) => {
+  await page.setViewportSize({width, height: 900});
+  const observation = await observe(context, provider, false, fundedEscrowNode());
+  await page.goto('/sepolia');
+  const main = page.locator('main');
+  await expect(main).toContainText('900 mUSDC'); await expect(main).toContainText('400 mUSDC'); await expect(main).toContainText('500 mUSDC');
+  await expect(main).toContainText('Trạng thái: Đang thực hiện'); await expect(main).toContainText('1 / 2 · Chờ bằng chứng');
+  const schedule = main.getByRole('region', {name: 'Lịch dự án'}); await expect(schedule.getByText('Hạn nộp bằng chứng')).toHaveCount(2);
+  await expect(schedule).toContainText('11/10/2026 lúc'); await expect(schedule).toContainText('31/10/2026 lúc');
+  await sharedShell(page); expect(observation.writes).toEqual([]);
 });

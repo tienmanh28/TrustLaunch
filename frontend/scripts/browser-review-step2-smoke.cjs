@@ -38,29 +38,29 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     await page.locator('#proposal-reviewer').fill(f.reviewer);
     await page.locator('#review').getByRole('button', {name: 'Mời reviewer', exact: true}).click();
     await page.getByRole('dialog').waitFor(); assert((await page.getByRole('dialog').textContent()).includes('Hạn chấp nhận dự kiến'), 'missing expiry summary');
-    await page.getByRole('button', {name: 'Gửi lời mời review', exact: true}).click();
-    await page.locator('#review').getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByRole('button', {name: 'Gửi lời mời đánh giá', exact: true}).click();
+    await page.locator('#review').getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await page.locator('#review').getByText('Đang chờ reviewer', {exact: true}).first().waitFor();
     const txLink = page.locator('#review a[href*="/tx/"]'); const submittedHash = await txLink.textContent();
-    await page.getByRole('button', {name: 'Refresh live Registry', exact: true}).click();
-    await page.getByText('Live from Sepolia · Registry verified', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
+    await page.getByRole('button', {name: 'Cập nhật dự án', exact: true}).click();
+    await page.getByText('Đọc trực tiếp từ Sepolia · đã xác minh trong Registry', {exact: true}).waitFor(); assert(await txLink.textContent() === submittedHash, 'Registry refresh discarded transaction hash');
     writes.push('proposeReview');
   }
-  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời reviewer'}).waitFor();}
+  async function dashboard() {await page.goto(`${origin}/sepolia/reviewer`); await page.getByRole('heading', {name: 'Reviewer dashboard · Sepolia testnet'}).waitFor(); await page.getByRole('heading', {name: 'Invitations · Lời mời đánh giáer'}).waitFor();}
   async function stake(amount) {
     await page.locator('#stake-amount').fill(amount);
-    const approval = page.getByRole('button', {name: '1. Approve mUSDC', exact: true});
+    const approval = page.getByRole('button', {name: '1. Cấp quyền mUSDC', exact: true});
     if (await approval.count()) {await approval.click(); await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).waitFor();}
     await page.getByRole('button', {name: '2. Stake mUSDC', exact: true}).click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000}); writes.push(`stake ${amount}`);
   }
   async function accept(index) {
-    const card = page.getByRole('article', {name: 'Lời mời review'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
+    const card = page.getByRole('article', {name: 'Lời mời đánh giá'}).filter({has: page.locator(`a[href="/sepolia/projects/${f.projects[index].projectId}#review"]`)});
     await card.getByRole('button', {name: 'Nhận đánh giá', exact: true}).click();
     const confirm = page.getByRole('button', {name: 'Nhận đánh giá và khóa bảo đảm', exact: true});
     await confirm.focus(); await page.keyboard.press('Tab'); assert(await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Đóng cửa sổ'), 'confirmation focus escaped'); await page.keyboard.press('Shift+Tab'); assert(await confirm.evaluate(node => node === document.activeElement), 'confirmation reverse focus escaped');
     await confirm.click();
-    await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
+    await page.getByText('Đã xác nhận', {exact: true}).waitFor({timeout: 15000});
     await card.getByText('Đang khóa 100 mUSDC bảo đảm · chưa chi tiêu.', {exact: true}).waitFor(); writes.push('acceptReview');
   }
   try {
@@ -77,11 +77,11 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
     await page.evaluate(creator => window.__setWallet(creator), f.creator); await project(1); await invite();
     for (const width of [320,375,768,1280]) {await page.setViewportSize({width,height:950}); await page.waitForTimeout(100); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `project overflow ${width}`);}
     await page.evaluate(reviewer => window.__setWallet(reviewer), f.reviewer); await dashboard(); await stake('150');
-    await page.locator('#withdraw-amount').fill('100'); await page.getByRole('button', {name: 'Request withdrawal', exact: true}).click(); await page.getByText('Confirmed — Đã xác nhận', {exact: true}).waitFor(); writes.push('requestWithdraw 100');
+    await page.locator('#withdraw-amount').fill('100'); await page.getByRole('button', {name: 'Yêu cầu rút', exact: true}).click(); await page.getByText('Đã xác nhận', {exact: true}).waitFor(); writes.push('requestWithdraw 100');
     await page.waitForFunction(() => document.body.textContent.includes('Yêu cầu rút đang giữ 100 mUSDC'));
     assert(await page.getByRole('button', {name: 'Nhận đánh giá', exact: true}).isDisabled(), 'pending withdrawal did not block accept');
     const before = await client.readContract({address: f.coordinator, abi: coordinatorAbi, functionName: 'getProject', args: [f.projects[1].projectId]}); assert(before.openReview === zeroHash && before.openProposal !== zeroHash, 'failed eligibility assigned reviewer');
-    await page.getByRole('button', {name: 'Cancel withdrawal', exact: true}).click(); writes.push('cancelWithdraw'); await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Nhận đánh giá' && !b.disabled)); await accept(1);
+    await page.getByRole('button', {name: 'Hủy yêu cầu rút', exact: true}).click(); writes.push('cancelWithdraw'); await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Nhận đánh giá' && !b.disabled)); await accept(1);
     assert(await read('lockedStake') === 200_000_000n && await read('activeReviewCount') === 2n && await read('availableStake') === 50_000_000n, 'second acceptance accounting');
     await page.evaluate(reviewer => window.__setWallet(reviewer, '0x1'), f.reviewer); await page.getByText(/Chain 1 — Ví đang ở mạng khác/).waitFor(); assert(await page.locator('#stake-amount').count() === 0, 'wrong-network staking form');
     await page.evaluate(reviewer => window.__setWallet(reviewer), f.reviewer); await page.locator('#stake-amount').waitFor();

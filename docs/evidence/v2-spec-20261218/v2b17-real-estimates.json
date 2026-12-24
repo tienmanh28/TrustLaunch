@@ -1,0 +1,86 @@
+{
+ "commit": "87f1122cc0a88b2b7f4d5b3f37a843db8c6ab103",
+ "deployerNonce": 16,
+ "predicted": {
+  "REG": "0x5fb25d66298be8f610f0f00dc638c8357155bfeb",
+  "COO": "0xdaa6a38ec9aab0b87a4279ed7219d499405ed5af",
+  "NFT": "0xe659938bb50d8bd91d6309a92a0ba9c4ff62519c",
+  "STK": "0x14138189f5eaf01b2925b5e2f2b2cc523e4c6f27"
+ },
+ "rows": [
+  {
+   "tx": "deploy ProjectRegistry",
+   "publicnode": 24885762,
+   "tenderly": 24885762,
+   "b1": 24251460,
+   "delta": 634302,
+   "limit_x1.3": 32351491,
+   "simulated_at_limit_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "initcodeSha256": "a47e4b95ab6a139bfba19dd72b7b9f498bbccff6db43e37943b4c11455ff9112"
+  },
+  {
+   "tx": "deploy ReviewCoordinator",
+   "publicnode": 37787997,
+   "tenderly": 37787997,
+   "b1": 37787997,
+   "delta": 0,
+   "limit_x1.3": 49124397,
+   "simulated_at_limit_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "initcodeSha256": "30cd5dea8abf918e8a699e4e6ad37f2154e25f9e365c9b9c82aa196bc81ea090"
+  },
+  {
+   "tx": "deploy CredentialNFT",
+   "publicnode": 11968755,
+   "tenderly": 11968755,
+   "b1": 11968755,
+   "delta": 0,
+   "limit_x1.3": 15559382,
+   "simulated_at_limit_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "initcodeSha256": "9ea43efc4f62e7d5e7178d1780a6d901b9f42847b1b5f2c23cfd326cb24900cf"
+  },
+  {
+   "tx": "createProject",
+   "publicnode": 15115824,
+   "tenderly": 15115824,
+   "b1": 14967138,
+   "delta": 148686,
+   "limit_x1.3": 19650572,
+   "simulated_at_limit_ok": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "initcodeSha256": null
+  }
+ ],
+ "blocks": [
+  {
+   "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+   "block": 12392059,
+   "gasLimit": 199804689,
+   "baseFee": 26
+  },
+  {
+   "rpc": "https://sepolia.gateway.tenderly.co",
+   "block": 12392059,
+   "gasLimit": 199804689,
+   "baseFee": 26
+  }
+ ]
+}

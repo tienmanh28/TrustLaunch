@@ -3,6 +3,9 @@ import {encodeAbiParameters, encodeEventTopics, type EIP1193Provider} from 'viem
 import {prepareProjectMetadata, projectRegistryAbi, projectIdFor} from './registry';
 import {RegistryGateway} from './registryGateway';
 
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('./deploymentBundle.json', async () => ({default: (await import('./deployments.test-support')).v1TestBundle()}));
+
 const registryAddress = `0x${'1'.repeat(40)}` as const;
 const tokenAddress = `0x${'2'.repeat(40)}` as const;
 const escrowAddress = `0x${'3'.repeat(40)}` as const;

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "sourceTag": "v1-sepolia-final",
+  "chains": {
+    "11155111": [
+      {"name": "MockUSDC", "source": "src/mocks/MockUSDC.sol", "address": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609", "transactionHash": "0x444f2b7598afff4dee3ceed852219089d61dc85098b07e72bd0f335bc108d254", "constructorArguments": ["0"]},
+      {"name": "ProjectRegistry", "source": "src/ProjectRegistry.sol", "address": "0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547", "transactionHash": "0x4a780475a30001a9dd7444b035143ab1d06e879a105685372bfa42a4d8aa0243", "constructorArguments": ["0xB6e887c91aEE5bF543545ccdF2Df717844ECd609"]},
+      {"name": "ReviewCoordinator", "source": "src/ReviewCoordinator.sol", "address": "0x7526bDd1F33f98fb30FA60eaeA404A2023713555", "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d", "constructorArguments": ["0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547"]},
+      {"name": "ReviewerStaking", "source": "src/ReviewerStaking.sol", "address": "0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318", "transactionHash": "0xb9662e48de72741bd55348b287848285ab130b2e46ee2c64c312f700ccff709d", "createdBy": "ReviewCoordinator", "constructorArguments": ["0xB6e887c91aEE5bF543545ccdF2Df717844ECd609", "0x7526bDd1F33f98fb30FA60eaeA404A2023713555"]},
+      {"name": "CredentialNFT", "source": "src/CredentialNFT.sol", "address": "0xF4AC81A27e1112130D11d332b80D065742deC9a5", "transactionHash": "0x297906ba55287eb4256f76b93cd5da36a33859591141679f13a1515bb6f767fa", "constructorArguments": ["0x7526bDd1F33f98fb30FA60eaeA404A2023713555"]},
+      {"name": "ProjectToken", "source": "src/ProjectToken.sol", "address": "0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E", "transactionHash": "0x5d9d12ac3a7965e9c0177456ad2be029a996923375b85ede3eccf99ec18ba4ba", "constructorArguments": ["P510 Test Project", "CLM", "10000000000000000000000", "0x778e766f6A761914e1B5363108F4F2a3F732F008"]},
+      {"name": "TimelockedProtocolGovernor", "source": "src/TimelockedProtocolGovernor.sol", "address": "0x43610ABE7d42957A1739FCEa7b02209fF6Aced85", "transactionHash": "0xcce00a9263043e3b34a2c3e9d60c264b036e8b225c0dde8b62113e0344d8e056", "createdBy": "SandboxGovernanceBootstrap",
+        "constructorArguments": ["0xa90880ec7d1642a847bb8fc9fa0bce1ef397a080", "0xa4d4776e1f123b1464c96330c6ea0667cde13dc6", "0x9169183ba256e46b953e62c664fef47d6252b4b2", "1", "20", "1000000000000000000", "4"]}
+    ]
+  }
+}

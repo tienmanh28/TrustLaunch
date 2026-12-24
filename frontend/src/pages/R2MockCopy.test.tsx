@@ -54,7 +54,7 @@ it.each(['Chưa kết nối','Sai mạng','Thiếu số dư','Chờ ký','Từ c
 it('contribution timing and exact financial calls remain unchanged while approval/pending/success copy is simulated',async()=>{
   await render(<ContributeModal isOpen onClose={mocks.close} project={project()}/>);
   await click('1. Mô phỏng cấp quyền');await tick(1200);
-  expect(mocks.toast).toHaveBeenLastCalledWith(expect.objectContaining({message:expect.stringContaining('không cấp allowance')}));
+  expect(mocks.toast).toHaveBeenLastCalledWith(expect.objectContaining({message:expect.stringContaining('không cấp hạn mức chi tiêu')}));
   await click('2. Xác nhận góp vốn mô phỏng');expect(text()).toContain('Đang mô phỏng bước xác nhận');
   expect(mocks.deduct).not.toHaveBeenCalled();await tick(1500);expect(text()).toContain('không chờ khối hoặc biên nhận Sepolia');
   await tick(2000);expect(mocks.deduct).toHaveBeenCalledExactlyOnceWith(200);
@@ -75,7 +75,7 @@ it('disconnected demo vote does not request a real wallet signature',async()=>{
 it.each(['OPEN_VOTING','RELEASE_FUNDS','TERMINATE'] as const)('founder %s confirmation/toast and calls preserve the demo action',async action=>{
   const ms=project().milestones[1];if(action==='OPEN_VOTING')ms.status='IN_PROGRESS';
   await render(<FounderDashboardPage/>);
-  await click(action==='OPEN_VOTING'?'Mở biểu quyết':action==='RELEASE_FUNDS'?`Yêu cầu giải ngân (${ms.amountUSDC.toLocaleString('en-US')} Mock USDC)`:'Chấm dứt chiến dịch');
+  await click(action==='OPEN_VOTING'?'Mở biểu quyết':action==='RELEASE_FUNDS'?`Yêu cầu giải ngân (${ms.amountUSDC.toLocaleString('vi-VN')} Mock USDC)`:'Chấm dứt chiến dịch');
   const dialog=document.querySelector('[role=dialog]')!;expect(dialog.textContent).toContain('Đây là thao tác mô phỏng');expect(dialog.textContent).not.toContain('gửi lệnh đến smart contract');
   await click(action==='OPEN_VOTING'?'Xác nhận mở biểu quyết mô phỏng':action==='RELEASE_FUNDS'?'Xác nhận giải ngân mô phỏng':'Tôi hiểu và xác nhận chấm dứt dự án');await tick(1500);
   if(action==='OPEN_VOTING')expect(mocks.open).toHaveBeenCalledExactlyOnceWith(project().id,ms.id);

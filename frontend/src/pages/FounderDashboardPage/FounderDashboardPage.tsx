@@ -157,7 +157,7 @@ export const FounderDashboardPage: React.FC = () => {
               {project.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Quản lý cột mốc và thử nộp bằng chứng, biểu quyết, giải ngân trong trình duyệt. Đây là mô phỏng legacy; không phản ánh trạng thái hiện tại của protocol Sepolia.
+              Quản lý cột mốc và thử nộp bằng chứng, biểu quyết, giải ngân trong trình duyệt. Đây là bản mô phỏng cũ; không phản ánh trạng thái hiện tại của protocol Sepolia.
             </p>
           </div>
 
@@ -473,7 +473,7 @@ export const FounderDashboardPage: React.FC = () => {
                 ]
               : confirmAction.type === 'RELEASE_FUNDS'
               ? [
-                  `Demo tăng số dư ví mô phỏng (${truncateAddress(wallet.address, 6, 4)}) thêm ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC; không chuyển token thật.`,
+                  `Demo tăng số dư Ví demo (${truncateAddress(wallet.address, 6, 4)}) thêm ${formatUSDC(confirmAction.milestone?.amountUSDC || 0)} Mock USDC; không chuyển token thật.`,
                   'Cột mốc demo chuyển thành "Đã giải ngân" (RELEASED).',
                   'Protocol Sepolia ghi khoản có thể rút; người tạo cần rút bằng giao dịch riêng. Demo không thực hiện quy trình đó.'
                 ]

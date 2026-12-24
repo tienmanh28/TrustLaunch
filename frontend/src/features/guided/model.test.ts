@@ -9,6 +9,11 @@ const contributor = '0x3333333333333333333333333333333333333333';
 const state = (overrides: Partial<OnchainSnapshot> = {}): OnchainSnapshot => ({blockNumber: 100n, blockTimestamp: 10n, creator, reviewer, fundingToken:creator, fundingGoal:100n, fundingDeadline:100n, reviewPeriod:20n, retryPeriod:20n, projectState:1,currentMilestoneId:0n,totalContributed:100n,totalReleaseCredited:0n,creatorWithdrawable:0n,totalCreatorWithdrawn:0n,remainingRefundPool:0n,totalRefunded:0n,account:creator,accountEthBalance:0n,accountTokenBalance:0n,accountAllowance:0n,accountContribution:0n,accountRefundClaimed:false,milestones:[{allocation:1_000_000n,submissionDeadline:100n,reviewDeadline:100n,retryDeadline:100n,rejectionCount:0,criteriaHash:'0x00',evidenceHash:'0x00',evidenceURI:'',state:1}],...overrides});
 describe('guided presentation of existing legal actions', () => {
   it('Creator funding waits; contributor can fund', () => {const s=state({projectState:0,totalContributed:0n});expect(getProjectNextAction(s,creator).type).toBe('wait');expect(getProjectNextAction(s,contributor).type).toBe('fund');});
+  it('a full project is started by its Creator; other wallets are told to wait', () => {
+    const s = state({projectState: 0, totalContributed: 100n, fundingGoal: 100n});
+    expect(getProjectNextAction(s, creator).type).toBe('activate');
+    expect(getProjectNextAction(s, contributor)).toMatchObject({type: 'wait', description: expect.stringContaining('ví Creator')});
+  });
   it('Creator submits evidence',()=>expect(getProjectNextAction(state(),creator).type).toBe('evidence'));
   it('Reviewer reviews submitted evidence',()=>{const s=state();s.milestones[0].state=2;expect(getProjectNextAction(s,reviewer).type).toBe('review');expect(getProjectNextAction(s,creator).type).toBe('wait');});
   it('approval permits permissionless finalization',()=>{const s=state();s.milestones[0].state=3;expect(getProjectNextAction(s,creator).type).toBe('finalize');});

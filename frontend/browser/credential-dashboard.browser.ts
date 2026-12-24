@@ -50,7 +50,7 @@ test('creator sees eligible-not-minted and a Refundable reason, read-only (block
   await expect(own).toBeVisible({timeout: 30_000});
   await expect(item(page, f.projects.completed).getByTestId('creator-credential-eligible')).toContainText('Đủ điều kiện, chưa mint');
   await expect(item(page, f.projects.completed).getByRole('link', {name: 'Mở dự án để mint'})).toHaveAttribute('href', `/sepolia/projects/${f.projects.completed.projectId}?from=portfolio`);
-  await expect(item(page, f.projects.refundable).getByTestId('creator-credential-ineligible')).toContainText('Refundable');
+  await expect(item(page, f.projects.refundable).getByTestId('creator-credential-ineligible')).toContainText('Dự án đã kết thúc ở trạng thái hoàn tiền. Trạng thái này không thể chuyển sang hoàn tất, nên dự án không bao giờ đủ điều kiện.');
   await expect(page.getByText('✓ Credential đã cấp')).toHaveCount(0);
   await readOnly(page, requests);
 });

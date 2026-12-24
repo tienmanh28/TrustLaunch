@@ -1,6 +1,12 @@
 import type {Hash, TransactionReceipt} from 'viem';
 import type {TransactionPhase, TransactionUpdate} from './types';
 import {requireTransactionAccess} from '../app/presentation';
+import {contractErrorMessage} from './contractErrors';
+
+const USER_REJECTED = 'Bạn đã từ chối yêu cầu trong ví.';
+/** The wallet's transaction was mined, the action inside it was not carried out. Safe to retry after a fresh read. */
+export const NOT_EXECUTED = 'Giao dịch của ví đã vào block nhưng thao tác chưa được thực hiện: hợp đồng TrustLaunch không ghi nhận gì. Ví có thể đã gói thao tác trong “Redeem Delegations” và phần bên trong thất bại. Đọc lại trạng thái trước khi thử lại.';
+const RECEIPT_REVERTED = 'Giao dịch đã được ghi vào block nhưng thực thi thất bại (revert).';
 
 export class WrongNetworkError extends Error {
   constructor(public readonly expected: number, public readonly actual: number) {
@@ -10,20 +16,22 @@ export class WrongNetworkError extends Error {
 
 export class TransactionFlowError extends Error {
   constructor(
-    public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'confirmation_unknown' | 'submission_unknown' | 'simulation_failed' | 'preparation_failed'>,
+    public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'not_executed' | 'confirmation_unknown' | 'submission_unknown' | 'simulation_failed' | 'preparation_failed'>,
     cause: unknown,
     public readonly hash?: Hash,
+    /** Block of a mined receipt, so that the caller can re-read state at or after it. */
+    public readonly blockNumber?: bigint,
   ) {
     super(phase === 'user_rejected'
-      ? 'User rejected the wallet request'
+      ? USER_REJECTED
       : phase === 'submission_unknown'
         ? 'Chưa rõ ví đã gửi giao dịch hay chưa. Kiểm tra hoạt động trong ví; không gửi lại hoặc tải lại trang khi chưa đối chiếu.'
       : phase === 'simulation_failed'
-        ? `Simulation thất bại; chưa yêu cầu ví gửi giao dịch. ${readableError(cause)}`
+        ? `Chạy thử giao dịch thất bại; chưa yêu cầu ví gửi giao dịch. ${readableError(cause)}`
       : phase === 'preparation_failed'
         ? `Kiểm tra trước khi gửi thất bại; chưa yêu cầu ví gửi giao dịch. ${readableError(cause)}`
       : phase === 'confirmation_unknown'
-        ? 'Could not confirm this transaction yet. Check its explorer link before retrying.'
+        ? 'Chưa xác nhận được giao dịch này. Mở liên kết explorer để kiểm tra trước khi thử lại.'
         : readableError(cause));
     this.cause = cause;
   }
@@ -47,7 +55,32 @@ export async function simulateBeforeSubmission<T>(simulate: () => Promise<T>): P
   catch (cause) {throw new TransactionFlowError('simulation_failed', cause);}
 }
 
+// Our RPC pool throws plain errors, which viem wraps as "An unknown RPC error occurred."
+const RPC_POOL_FAILURE = /^(Live Sepolia unavailable|RPC HTTP \d|RPC request timeout|Total RPC deadline exceeded)/;
+const RPC_FAILURE_NAMES = new Set(['HttpRequestError', 'TimeoutError', 'WebSocketRequestError', 'SocketClosedError']);
+
+/** Vietnamese text for the common wallet and connection failures. None of these may suggest sending again. */
+function connectionErrorMessage(error: unknown): string | undefined {
+  if (isUserRejected(error)) return USER_REJECTED;
+  let unexplained = false;
+  let current: unknown = error;
+  for (let depth = 0; depth < 12 && current && typeof current === 'object'; depth++) {
+    const {name, message, status, cause} = current as {name?: unknown; message?: unknown; status?: unknown; cause?: unknown};
+    const text = typeof message === 'string' ? message : '';
+    if (current instanceof WrongNetworkError) return `Ví đang ở mạng khác (chain ID ${current.actual}). Hãy chuyển sang chain ID ${current.expected}.`;
+    if (name === 'InsufficientFundsError') return 'Ví không đủ ETH để trả phí mạng cho giao dịch này.';
+    if (name === 'LimitExceededRpcError' || status === 429 || text === 'RPC HTTP 429') return 'Máy chủ RPC đang quá tải (429). Hãy chờ một chút rồi đọc lại.';
+    if (RPC_FAILURE_NAMES.has(String(name)) || RPC_POOL_FAILURE.test(text)) return 'Không đọc được dữ liệu từ máy chủ RPC. Hãy đọc lại sau ít phút.';
+    if (name === 'UnknownRpcError' || name === 'InternalRpcError') unexplained = true;
+    current = cause;
+  }
+  return unexplained ? 'Máy chủ RPC hoặc ví báo lỗi nhưng không nêu rõ nguyên nhân. Hãy đọc lại trạng thái trước khi thao tác tiếp.' : undefined;
+}
+
 export function readableError(error: unknown): string {
+  // A flow error already carries the readable text of its cause plus what happened to the transaction.
+  const known = error instanceof TransactionFlowError ? undefined : contractErrorMessage(error) ?? connectionErrorMessage(error);
+  if (known) return known;
   if (error instanceof Error) {
     const details = error as Error & {shortMessage?: string};
     return details.shortMessage || error.message;
@@ -62,6 +95,8 @@ interface TransactionRunner {
   prepareSignature?: () => Promise<() => Promise<Hash>>;
   submissionTimeoutMs?: number;
   waitForReceipt: (hash: Hash) => Promise<TransactionReceipt>;
+  /** Does the receipt carry the contract event of this action? Omit only when waitForReceipt already proves the event. */
+  outcome?: (receipt: TransactionReceipt) => boolean;
   onUpdate: (update: TransactionUpdate) => void;
 }
 
@@ -88,7 +123,7 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
   }
   const actualChainId = await runner.getChainId();
   if (actualChainId !== runner.expectedChainId) {
-    runner.onUpdate({phase: 'wrong_network', message: `Expected chain ${runner.expectedChainId}`});
+    runner.onUpdate({phase: 'wrong_network', message: `Cần mạng có Chain ID ${runner.expectedChainId}`});
     throw new WrongNetworkError(runner.expectedChainId, actualChainId);
   }
 
@@ -118,27 +153,40 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
     try {hash = await submit(); if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new Error('Wallet returned an invalid transaction hash');}
     catch (cause) {
       clearTimeout(timer);
-      const phase = isUserRejected(cause) ? 'user_rejected' : 'submission_unknown';
-      runner.onUpdate({phase, message: readableError(cause)});
-      throw new TransactionFlowError(phase, cause);
+      const error = new TransactionFlowError(isUserRejected(cause) ? 'user_rejected' : 'submission_unknown', cause);
+      runner.onUpdate({phase: error.phase, message: error.message});
+      throw error;
     }
     clearTimeout(timer);
     runner.onUpdate({phase: 'pending', hash});
     let receipt: TransactionReceipt;
     try {receipt = await runner.waitForReceipt(hash);}
     catch (cause) {
-      runner.onUpdate({phase: 'confirmation_unknown', hash, message: readableError(cause)});
-      throw new TransactionFlowError('confirmation_unknown', cause, hash);
+      const error = new TransactionFlowError('confirmation_unknown', cause, hash);
+      runner.onUpdate({phase: error.phase, hash, message: error.message});
+      throw error;
     }
     if (!receiptMatchesSubmission(receipt, hash)) {
-      const cause = new Error('Receipt does not prove the submitted transaction outcome');
-      runner.onUpdate({phase: 'confirmation_unknown', hash, message: cause.message});
-      throw new TransactionFlowError('confirmation_unknown', cause, hash);
+      const error = new TransactionFlowError('confirmation_unknown', new Error('Receipt does not prove the submitted transaction outcome'), hash);
+      runner.onUpdate({phase: error.phase, hash, message: error.message});
+      throw error;
     }
     if (receipt.status === 'reverted') {
-      const error = new Error('Transaction receipt has reverted status');
+      const error = new Error(RECEIPT_REVERTED);
       runner.onUpdate({phase: 'reverted', hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
       throw new TransactionFlowError('reverted', error, hash);
+    }
+    if (runner.outcome) {
+      if (!Array.isArray(receipt.logs)) {
+        const error = new TransactionFlowError('confirmation_unknown', new Error('Receipt has no logs; the action outcome is unproven'), hash);
+        runner.onUpdate({phase: error.phase, hash, message: error.message});
+        throw error;
+      }
+      if (!runner.outcome(receipt)) {
+        const error = new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, receipt.blockNumber);
+        runner.onUpdate({phase: error.phase, hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
+        throw error;
+      }
     }
     runner.onUpdate({phase: 'confirmed', hash, receiptBlockNumber: receipt.blockNumber});
     return receipt;

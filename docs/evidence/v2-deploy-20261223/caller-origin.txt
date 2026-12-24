@@ -1,0 +1,32 @@
+{
+ "tx": "V2CoreDeployment",
+ "gasUsed": 8885298,
+ "steps": 4097,
+ "createsAtDepth": [
+  [
+   "CREATE",
+   1
+  ],
+  [
+   "CREATE",
+   1
+  ],
+  [
+   "CREATE",
+   2
+  ]
+ ],
+ "CALLER_or_ORIGIN": [],
+ "callsByDepth": {
+  "1:CALLVALUE": 1,
+  "2:CALLVALUE": 9,
+  "2:SSTORE": 1,
+  "2:STATICCALL": 8,
+  "3:CALLVALUE": 9,
+  "3:SSTORE": 1,
+  "3:STATICCALL": 1,
+  "4:CALLVALUE": 1,
+  "1:STATICCALL": 7
+ }
+}
+{"tx": "CredentialNFT", "steps": 616, "CALLER_or_ORIGIN": []}

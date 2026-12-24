@@ -9,6 +9,8 @@ interface IEnrollmentCoordinator {
     function registry() external view returns (address);
     function token() external view returns (address);
     function isEnrolledEscrow(address escrow) external view returns (bool);
+    function REVIEW_PERIOD() external view returns (uint256);
+    function RETRY_PERIOD() external view returns (uint256);
 }
 
 /// @notice Phase 1 TrustLaunch escrow. One immutable contract represents one project.
@@ -16,6 +18,16 @@ contract MilestoneEscrow is ReentrancyGuard {
     using SafeTransferLib for IERC20;
 
     uint256 public constant MAX_EVIDENCE_URI_LENGTH = 256;
+    /// @notice A fully funded escrow must be activated within this window after fundingDeadline.
+    uint64 public constant ACTIVATION_WINDOW = 7 days;
+    /// @notice Upper bounds checked at creation, for every kind of reviewer: they bound how long money can stay inside.
+    uint64 public constant MAX_FUNDING_DURATION = 90 days;
+    /// @notice The last milestone deadline may be at most this far from creation.
+    uint64 public constant MAX_PROJECT_DURATION = 730 days;
+    uint64 public constant MAX_REVIEW_PERIOD = 30 days;
+    uint64 public constant MAX_RETRY_PERIOD = 30 days;
+    /// @notice Slack for late transactions before each milestone deadline.
+    uint64 public constant MILESTONE_BUFFER = 1 days;
 
     enum ProjectState {
         Funding,
@@ -39,7 +51,8 @@ contract MilestoneEscrow is ReentrancyGuard {
         CreatorMissedDeadline,
         ReviewerRejectedTwice,
         ReviewerTimedOutTwice,
-        CreatorMissedRetry
+        CreatorMissedRetry,
+        ActivationDeadlineMissed
     }
 
     struct MilestoneInput {
@@ -67,6 +80,8 @@ contract MilestoneEscrow is ReentrancyGuard {
     address public immutable enrollmentRegistry;
     uint256 public immutable fundingGoal;
     uint64 public immutable fundingDeadline;
+    /// @notice fundingDeadline + ACTIVATION_WINDOW: last second activateProject may succeed.
+    uint64 public immutable activationDeadline;
     uint64 public immutable reviewPeriod;
     uint64 public immutable retryPeriod;
 
@@ -89,8 +104,16 @@ contract MilestoneEscrow is ReentrancyGuard {
     error InvalidRoleConfiguration();
     error InvalidCoordinatorBinding();
     error EnrollmentRequired();
+    error UnsupportedCoordinatorTerms();
+    error ActivationWindowClosed();
+    error ActivationWindowOpen();
     error InvalidFundingConfiguration();
     error InvalidMilestoneConfiguration(uint256 milestoneId);
+    error DeadlineSpacingTooShort(uint256 index, uint256 required, uint256 actual);
+    error FundingDurationTooLong(uint256 latest, uint256 actual);
+    error ProjectDurationTooLong(uint256 latest, uint256 actual);
+    error ReviewPeriodTooLong(uint256 maximum, uint256 actual);
+    error RetryPeriodTooLong(uint256 maximum, uint256 actual);
     error InvalidMilestoneId(uint256 milestoneId);
     error InvalidProjectState(ProjectState expected, ProjectState actual);
     error InvalidMilestoneState(uint256 milestoneId, MilestoneState actual);
@@ -138,9 +161,14 @@ contract MilestoneEscrow is ReentrancyGuard {
         if (creator_ == reviewer_) revert InvalidRoleConfiguration();
         if (
             fundingGoal_ == 0 || fundingGoal_ > type(uint128).max || fundingDeadline_ <= block.timestamp
-                || reviewPeriod_ == 0 || retryPeriod_ == 0
+                || fundingDeadline_ > type(uint64).max - ACTIVATION_WINDOW || reviewPeriod_ == 0 || retryPeriod_ == 0
         ) revert InvalidFundingConfiguration();
         if (milestoneInputs.length == 0) revert InvalidFundingConfiguration();
+        if (fundingDeadline_ > block.timestamp + MAX_FUNDING_DURATION) {
+            revert FundingDurationTooLong(block.timestamp + MAX_FUNDING_DURATION, fundingDeadline_);
+        }
+        if (reviewPeriod_ > MAX_REVIEW_PERIOD) revert ReviewPeriodTooLong(MAX_REVIEW_PERIOD, reviewPeriod_);
+        if (retryPeriod_ > MAX_RETRY_PERIOD) revert RetryPeriodTooLong(MAX_RETRY_PERIOD, retryPeriod_);
 
         fundingToken = fundingToken_;
         creator = creator_;
@@ -160,22 +188,33 @@ contract MilestoneEscrow is ReentrancyGuard {
                 } catch {
                     revert InvalidCoordinatorBinding();
                 }
+                // G2-H1 case B: terms the Coordinator would refuse at registerProject are refused here.
+                if (!_termsMatch(reviewer_, reviewPeriod_, retryPeriod_)) revert UnsupportedCoordinatorTerms();
             }
         }
         enrollmentRegistry = boundRegistry;
         fundingGoal = fundingGoal_;
         fundingDeadline = fundingDeadline_;
+        uint64 activationDeadline_ = fundingDeadline_ + ACTIVATION_WINDOW;
+        activationDeadline = activationDeadline_;
         reviewPeriod = reviewPeriod_;
         retryPeriod = retryPeriod_;
 
         uint256 totalAllocation;
-        uint64 previousDeadline = fundingDeadline_;
+        uint64 previousDeadline = activationDeadline_; // milestone 0 cannot start past its deadline
         for (uint256 i; i < milestoneInputs.length; ++i) {
             MilestoneInput memory input = milestoneInputs[i];
             if (
                 input.allocation == 0 || input.criteriaHash == bytes32(0)
                     || input.submissionDeadline <= previousDeadline
             ) revert InvalidMilestoneConfiguration(i);
+            // Milestone 0 starts at activation. Later ones start at the latest finalization of the previous
+            // milestone: submit at its deadline, reviewer timeout, full retry, full second review.
+            uint256 required = uint256(previousDeadline) + MILESTONE_BUFFER;
+            if (i != 0) required += 2 * uint256(reviewPeriod_) + retryPeriod_;
+            if (input.submissionDeadline < required) {
+                revert DeadlineSpacingTooShort(i, required, input.submissionDeadline);
+            }
 
             totalAllocation += input.allocation;
             previousDeadline = input.submissionDeadline;
@@ -192,6 +231,10 @@ contract MilestoneEscrow is ReentrancyGuard {
                     state: MilestoneState.Pending
                 })
             );
+        }
+        // previousDeadline is now the last milestone deadline.
+        if (previousDeadline > block.timestamp + MAX_PROJECT_DURATION) {
+            revert ProjectDurationTooLong(block.timestamp + MAX_PROJECT_DURATION, previousDeadline);
         }
         if (totalAllocation != fundingGoal_) revert InvalidFundingConfiguration();
     }
@@ -210,6 +253,7 @@ contract MilestoneEscrow is ReentrancyGuard {
         if (block.timestamp > fundingDeadline) revert FundingClosed();
         if (totalContributed == fundingGoal) revert FundingGoalExceeded();
         if (requestedAmount == 0) revert ZeroAmountReceived();
+        if (enrollmentRegistry != address(0)) _requireEnrolled(); // G2-H1 case A: no funds before enrollment
 
         uint256 balanceBefore = fundingToken.safeBalanceOf(address(this));
         fundingToken.safeTransferFrom(msg.sender, address(this), requestedAmount);
@@ -226,16 +270,9 @@ contract MilestoneEscrow is ReentrancyGuard {
 
     function activateProject() external {
         _requireProjectState(ProjectState.Funding);
+        if (block.timestamp > activationDeadline) revert ActivationWindowClosed();
         if (totalContributed != fundingGoal) revert FundingGoalNotReached();
-        if (enrollmentRegistry != address(0)) {
-            // Missing/malformed APIs and failed reads also fail closed. Enrollment
-            // is acknowledged only after the Coordinator completes its budget pull.
-            try IEnrollmentCoordinator(reviewer).isEnrolledEscrow(address(this)) returns (bool enrolled) {
-                if (!enrolled) revert EnrollmentRequired();
-            } catch {
-                revert EnrollmentRequired();
-            }
-        }
+        if (enrollmentRegistry != address(0)) _requireEnrolled();
 
         projectState = ProjectState.Active;
         milestones[0].state = MilestoneState.InProgress;
@@ -245,8 +282,13 @@ contract MilestoneEscrow is ReentrancyGuard {
     function triggerFundingRefund() external {
         _requireProjectState(ProjectState.Funding);
         if (block.timestamp <= fundingDeadline) revert DeadlineNotReached();
-        if (totalContributed == fundingGoal) revert FundingGoalExceeded();
-        _enterRefundable(RefundReason.FundingFailed);
+        RefundReason reason = RefundReason.FundingFailed;
+        if (totalContributed == fundingGoal) {
+            // Disjoint from activateProject: at activationDeadline only activation, after it only refund.
+            if (block.timestamp <= activationDeadline) revert ActivationWindowOpen();
+            reason = RefundReason.ActivationDeadlineMissed;
+        }
+        _enterRefundable(reason);
     }
 
     function submitEvidence(uint256 milestoneId, bytes32 evidenceHash, string calldata evidenceURI) external {
@@ -399,6 +441,29 @@ contract MilestoneEscrow is ReentrancyGuard {
         remainingRefundPool = refundPool;
         remainingRefundPrincipal = totalContributed;
         emit ProjectMadeRefundable(reason, refundPool);
+    }
+
+    function _termsMatch(address coordinator, uint64 reviewPeriod_, uint64 retryPeriod_) private view returns (bool) {
+        try IEnrollmentCoordinator(coordinator).REVIEW_PERIOD() returns (uint256 review) {
+            try IEnrollmentCoordinator(coordinator).RETRY_PERIOD() returns (uint256 retry) {
+                return review == reviewPeriod_ && retry == retryPeriod_;
+            } catch {
+                return false;
+            }
+        } catch {
+            return false;
+        }
+    }
+
+    /// @dev STATICCALL through a view interface to the immutable Coordinator (`reviewer`).
+    /// Missing/malformed APIs and failed reads fail closed. Enrollment is acknowledged
+    /// only after the Coordinator completes its budget pull.
+    function _requireEnrolled() internal view {
+        try IEnrollmentCoordinator(reviewer).isEnrolledEscrow(address(this)) returns (bool enrolled) {
+            if (!enrolled) revert EnrollmentRequired();
+        } catch {
+            revert EnrollmentRequired();
+        }
     }
 
     function _requireProjectState(ProjectState expected) internal view {

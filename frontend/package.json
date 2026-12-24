@@ -1,14 +1,14 @@
 {
-  "name": "react-example",
+  "name": "trustlaunch-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --mode full --port=3000 --host=0.0.0.0",
     "build": "vite build --mode owner && bun scripts/check-portfolio-build.ts",
     "check:deployment-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node ../contracts/script/export-deployment.ts ../contracts/script/preflight-sepolia.ts ../contracts/script/smoke-anvil.ts",
     "check:sepolia-bytecode": "bun scripts/verify-sepolia-bytecode.ts",
-    "check:phase2-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/preflight-registry-sepolia.ts scripts/preflight-project-a-sepolia.ts scripts/preflight-project-b-sepolia.ts scripts/preflight-phase2-financial-sepolia.ts scripts/preflight-project-b-evidence-sepolia.ts scripts/preflight-project-b-review0-sepolia.ts scripts/preflight-project-b-finalize0-sepolia.ts scripts/preflight-project-b-finalize1-sepolia.ts scripts/preflight-project-b-review1-sepolia.ts scripts/preflight-project-b-submit1-sepolia.ts scripts/verify-project-b-submit0-sepolia.ts scripts/verify-project-b-review0-sepolia.ts scripts/verify-project-b-review1-sepolia.ts scripts/verify-project-b-finalize0-sepolia.ts scripts/verify-project-b-finalize1-sepolia.ts scripts/verify-project-b-submit1-sepolia.ts scripts/verify-project-a-sepolia.ts scripts/verify-project-b-sepolia.ts scripts/verify-phase2-ipfs-metadata.ts scripts/verify-phase2-evidence.ts",
+    "check:phase2-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts scripts/preflight-registry-sepolia.ts scripts/preflight-project-a-sepolia.ts scripts/preflight-project-b-sepolia.ts scripts/preflight-phase2-financial-sepolia.ts scripts/preflight-project-b-evidence-sepolia.ts scripts/preflight-project-b-review0-sepolia.ts scripts/preflight-project-b-finalize0-sepolia.ts scripts/preflight-project-b-finalize1-sepolia.ts scripts/preflight-project-b-review1-sepolia.ts scripts/preflight-project-b-submit1-sepolia.ts scripts/verify-project-b-submit0-sepolia.ts scripts/verify-project-b-review0-sepolia.ts scripts/verify-project-b-review1-sepolia.ts scripts/verify-project-b-finalize0-sepolia.ts scripts/verify-project-b-finalize1-sepolia.ts scripts/verify-project-b-submit1-sepolia.ts scripts/verify-project-a-sepolia.ts scripts/verify-project-b-sepolia.ts scripts/verify-phase2-ipfs-metadata.ts scripts/verify-phase2-evidence.ts",
     "preflight:registry-sepolia": "bun scripts/preflight-registry-sepolia.ts",
     "preflight:project-a-sepolia": "bun scripts/preflight-project-a-sepolia.ts",
     "preflight:project-b-sepolia": "bun scripts/preflight-project-b-sepolia.ts",
@@ -26,7 +26,9 @@
     "test:indexer": "bun test src/indexer/store.test.ts src/indexer/sync.test.ts src/indexer/reviewerStore.test.ts src/indexer/postWithdraw.autonomous.test.ts src/indexer/apiResponse.test.ts src/indexer/httpBoundary.test.ts src/indexer/storedCursor.test.ts",
     "serve:indexer": "bun scripts/serve-indexer.ts",
     "snapshot:generate": "bun scripts/historical-snapshot.ts",
+    "snapshot:generate:v2": "bun scripts/historical-snapshot.ts --v2",
     "snapshot:verify": "bun scripts/historical-snapshot.ts --verify",
+    "snapshot:verify:v2": "bun scripts/historical-snapshot.ts --v2 --verify",
     "check:public-runtime": "bun scripts/check-public-runtime.ts",
     "smoke:public-browser": "node scripts/browser-public-smoke.cjs",
     "serve:pinning": "bun scripts/serve-pinning.ts",
@@ -41,8 +43,20 @@
     "smoke:review-step5-browser": "node scripts/browser-review-step5-smoke.cjs",
     "check:review-step5-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/setup-review-step5-anvil.ts",
     "setup:credential-anvil": "bun scripts/setup-credential-anvil.ts",
-    "check:credential-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/setup-credential-anvil.ts scripts/serve-credential-deploy.ts scripts/serve-credential-issue.ts",
+    "check:credential-scripts": "tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node,vite/client src/vite-env.d.ts scripts/setup-credential-anvil.ts scripts/serve-credential-deploy.ts scripts/serve-credential-issue.ts",
     "serve:credential-deploy": "bun scripts/serve-credential-deploy.ts",
+    "v2:deploy": "bun scripts/v2-deploy.ts",
+    "deployments:sync": "bun scripts/sync-deployments.ts",
+    "deployments:check": "bun scripts/sync-deployments.ts --check",
+    "v2:verify-deployment": "bun scripts/v2-verify-deployment.ts",
+    "v2:verify-source": "bun scripts/v2-verify-source.ts",
+    "v2:wallet-test": "bun scripts/v2-wallet-test.ts",
+    "v2:fork-web": "bun scripts/v2-fork-web.ts",
+    "v2:fork-e2e": "bun scripts/v2-fork-e2e.ts",
+    "v2:fork-owner-steps": "bun scripts/v2-fork-owner-steps.ts",
+    "v2:demo-files": "bun scripts/v2-demo-files.ts",
+    "v2:rehearsal": "bun scripts/v2-rehearsal.ts",
+    "check:v2-bytecode": "bun scripts/v2-bytecode.ts",
     "serve:credential-issue": "bun scripts/serve-credential-issue.ts",
     "history:reviewer": "bun scripts/reviewer-history.ts",
     "history:reviewer:verify": "bun scripts/reviewer-history.ts --verify",
@@ -82,9 +96,9 @@
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.8",
     "viem": "^2.56.8",
-    "vite": "^8.3.0"
+    "vite": "~8.3.8"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
@@ -93,15 +107,18 @@
     "@types/react-dom": "^19.3.0",
     "axe-core": "4.14.0",
     "esbuild": "^0.25.0",
-    "happy-dom": "^20.14.5",
+    "happy-dom": "^20.14.6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.1",
+    "vitest": "~5.0.5",
     "wrangler": "4.147.0"
   },
   "overrides": {
+    "semver": "7.8.6",
     "sharp": "0.35.5",
-    "source-map-js": "1.2.2"
+    "source-map-js": "1.3.0",
+    "undici": "7.30.5",
+    "ws": "8.23.4"
   }
 }

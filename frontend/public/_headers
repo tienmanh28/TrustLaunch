@@ -1,0 +1,9 @@
+# Response headers of the public website (Cloudflare Pages reads this file; local previews and tests apply it too).
+# connect-src lists what the app really calls: three read-only Sepolia RPC endpoints (src/blockchain/rpcTransport.ts)
+# and three IPFS gateways (src/utils/ipfs.ts). scripts/check-publication.ts fails the build when the lists differ.
+# font-src needs data: for one small icon font that the build inlines.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self'; connect-src 'self' https://ethereum-sepolia-rpc.publicnode.com https://sepolia.gateway.tenderly.co https://sepolia.drpc.org https://ipfs.filebase.io https://ipfs.orbitor.dev https://gateway.pinata.cloud; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()

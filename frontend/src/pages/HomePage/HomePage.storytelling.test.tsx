@@ -8,7 +8,7 @@ import {HomeProblemCases} from './HomeProblemCases';
 import {GuidedModeProvider} from '../../features/guided/GuidedMode';
 const mocks = vi.hoisted(() => ({read: vi.fn(), metadata: vi.fn(), state: vi.fn()}));
 vi.mock('../../features/projects/ProjectContext', () => ({useProjects: () => ({projects: []})}));
-vi.mock('../../blockchain/config', () => ({readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
+vi.mock('../../blockchain/config', async importOriginal => ({...await importOriginal<typeof import('../../blockchain/config')>(), readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {config = {chainId: 11155111}; readProject = mocks.read; readVerifiedMetadata = mocks.metadata;}}));
 vi.mock('../../blockchain/gateway', () => ({SepoliaGateway: class {read = mocks.state;}}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: async () => {throw Error('Unavailable');}}));
@@ -87,7 +87,7 @@ it('on the published website, every role starts in a feature that works without 
   try {
     await render();
     const roles = [...document.querySelectorAll('.home-role-card a')].map(a => a.getAttribute('href'));
-    expect(roles).toEqual(['/create', '/explore', '/sepolia/reviewer']);
+    expect(roles).toEqual(['/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh']);
     const chain = document.querySelector('[aria-labelledby="home-chain-title"]')!;
     for (const text of ['Escrow do code thực thi', 'Bằng chứng không sửa lén được', 'Hoàn tiền theo trạng thái', 'Ai cũng kiểm tra được', 'Credential gắn với kết quả', 'chưa được audit độc lập'])
       expect(chain.textContent).toContain(text);

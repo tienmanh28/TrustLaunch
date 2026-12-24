@@ -3,6 +3,7 @@ import type {RegistryConfig} from './config';
 import type {RegistryProject} from './registryGateway';
 import type {OnchainSnapshot} from './types';
 import pin from './snapshotPin.json';
+import pinV2 from './snapshotPinV2.json';
 export interface HistoricalSnapshot {
   schemaVersion: 1; chainId: 11155111; registry: string; fundingToken: string;
   deploymentBlock: bigint; throughBlock: bigint; throughBlockHash: Hex; generatedAt: string;
@@ -87,16 +88,28 @@ export function validateSnapshot(value: unknown, config: RegistryConfig): Histor
   }
   return s;
 }
-let cached: Promise<HistoricalSnapshot> | undefined;
+/** One immutable, digest-pinned file per registry. A registry without its own file gets the v1 file, which then reports "not applicable". */
+function snapshotSource(config: RegistryConfig) {
+  return config.registryAddress.toLowerCase() === pinV2.registry.toLowerCase()
+    ? {path: '/historical/sepolia-v2.json', digest: pinV2.digest} : {path: '/historical/sepolia-v1.json', digest: pin.digest};
+}
+const cached = new Map<string, Promise<HistoricalSnapshot>>();
 export function loadHistoricalSnapshot(config: RegistryConfig, fetcher: typeof fetch = fetch): Promise<HistoricalSnapshot> {
+  const {path, digest} = snapshotSource(config);
   const read = async () => {
-    const response = await fetcher('/historical/sepolia-v1.json', {signal: AbortSignal.timeout(8_000), cache: 'no-cache'});
+    const response = await fetcher(path, {signal: AbortSignal.timeout(8_000), cache: 'no-cache'});
     if (!response.ok) throw new Error(`Historical snapshot HTTP ${response.status}`);
     const bytes = await response.text();
-    if (snapshotDigest(bytes) !== pin.digest) throw new Error('Historical snapshot integrity mismatch');
+    if (snapshotDigest(bytes) !== digest) throw new Error('Historical snapshot integrity mismatch');
     return decodeSnapshot(bytes);
   };
   if (fetcher !== fetch) return read().then(value => validateSnapshot(value, config));
-  cached ??= read().then(value => validateSnapshot(value, config)).catch(error => {cached = undefined; throw error;});
-  return cached.then(value => validateSnapshot(value, config));
+  let pending = cached.get(path);
+  if (!pending) {
+    // The raw value is kept: a registry the file does not belong to must not evict it for the one it does.
+    pending = read() as Promise<HistoricalSnapshot>;
+    cached.set(path, pending);
+    pending.catch(() => {if (cached.get(path) === pending) cached.delete(path);});
+  }
+  return pending.then(value => validateSnapshot(value, config));
 }

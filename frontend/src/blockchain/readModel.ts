@@ -32,10 +32,12 @@ export function historicalDiscovery(snapshot: HistoricalSnapshot, start: bigint)
   return {source: 'snapshot', page: {projectIds: projects.map(p => p.record.projectId),
     total: BigInt(snapshot.projects.length), snapshotBlock: snapshot.throughBlock},
     projects: projects.map(({record, createdBlock}) => ({...record, blockNumber: Number(createdBlock)})),
-    notice: `Historical indexed snapshot through block ${snapshot.throughBlock}. Live Sepolia unavailable; newer projects may be missing.`};
+    notice: `Bản lưu đến block ${snapshot.throughBlock}. Chưa đọc trực tiếp được Sepolia; có thể thiếu dự án mới.`};
 }
 
 export {boundedMap} from './readBatch';
+
+export const LIVE_NOTICE = 'Đọc trực tiếp từ Sepolia';
 
 // Registry count/IDs are always live. A snapshot cannot hide post-snapshot creations.
 // No polling, no browser log replay, and no runtime indexer API.
@@ -44,7 +46,7 @@ export async function discoverProjects(gateway: RegistryGateway, start: bigint, 
   const historical = loadHistoricalSnapshot(gateway.config, fetcher).catch(() => undefined);
   try {
     const page = await gateway.listProjectIds(start);
-    return {page, projects: [], source: 'rpc', notice: 'Live from Sepolia'};
+    return {page, projects: [], source: 'rpc', notice: LIVE_NOTICE};
   } catch (rpcError) {
     const snapshot = await historical;
     if (snapshot) return historicalDiscovery(snapshot, start);

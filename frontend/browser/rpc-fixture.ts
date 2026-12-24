@@ -58,12 +58,12 @@ export async function guidedDisplayHints(context: BrowserContext) {
   const state = historical.projects[0].state;
   const standalone = {...state, fundingToken: phase1.contracts.mockUSDC.address};
   seed[`trustlaunch:v1:snapshot:11155111:${standalone.fundingToken.toLowerCase()}:${phase1.contracts.milestoneEscrow.address.toLowerCase()}:${phase1.contracts.milestoneEscrow.blockNumber}`] = JSON.stringify(standalone);
-  const routes = ['/sepolia'];
+  const routes = ['/sepolia?registry=v1']; // the seeded hints are v1 records, whatever the default release is
   for (const index of [1, 2]) {
     const id = fixtureId(index), record = {...historical.projects[0].record, projectId: id};
     seed[`trustlaunch:v1:project:11155111:${deployment.registry.address.toLowerCase()}:${id}`] = JSON.stringify(record);
     seed[`trustlaunch:v1:snapshot:11155111:${deployment.fundingToken.toLowerCase()}:${record.escrow.toLowerCase()}:${deployment.registry.blockNumber}`] = JSON.stringify({...state, fundingToken: deployment.fundingToken});
-    routes.push('/sepolia/projects/' + id);
+    routes.push(`/sepolia/projects/${id}?registry=v1`);
   }
   // Deliberately unverified display hints: live reads are blocked, wallet absent.
   await context.addInitScript(seed => {for (const [key, value] of Object.entries(seed)) sessionStorage.setItem(key, value);}, seed);

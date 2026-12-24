@@ -1,0 +1,16 @@
+RPC https://ethereum-sepolia-rpc.publicnode.com block 12357595
+0x778e766f6A761914e1B5363108F4F2a3F732F008 eth=0.812161541227461021 nonce=16 musdc=0 faucetTotal=n/a
+0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce eth=0.814355753405850350 nonce=89 musdc=1837999999 [1.837e9] faucetTotal=n/a
+0x87Dd4D01056B295dEAe4396d8A7603175361A270 eth=1.051622161957268216 nonce=35 musdc=0 faucetTotal=n/a
+RPC https://sepolia.gateway.tenderly.co block 12357596
+0x778e766f6A761914e1B5363108F4F2a3F732F008 eth=0.812161541227461021 nonce=16 musdc=0 faucetTotal=n/a
+0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce eth=0.814355753405850350 nonce=89 musdc=1837999999 [1.837e9] faucetTotal=n/a
+0x87Dd4D01056B295dEAe4396d8A7603175361A270 eth=1.051622161957268216 nonce=35 musdc=0 faucetTotal=n/a
+RPC https://ethereum-sepolia-rpc.publicnode.com block 12357597 ts=1797530268
+0x778e766f6A761914e1B5363108F4F2a3F732F008 faucetMinted=0 lastFaucetAt=0 principal=0 locked=0 pendingW=0 rewardCredit=0
+0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce faucetMinted=0 lastFaucetAt=0 principal=0 locked=0 pendingW=0 rewardCredit=0
+0x87Dd4D01056B295dEAe4396d8A7603175361A270 faucetMinted=1000000000 [1e9] lastFaucetAt=1790281716 [1.79e9] principal=0 locked=0 pendingW=0 rewardCredit=0
+RPC https://sepolia.gateway.tenderly.co block 12357597 ts=1797530268
+0x778e766f6A761914e1B5363108F4F2a3F732F008 faucetMinted=0 lastFaucetAt=0 principal=0 locked=0 pendingW=0 rewardCredit=0
+0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce faucetMinted=0 lastFaucetAt=0 principal=0 locked=0 pendingW=0 rewardCredit=0
+0x87Dd4D01056B295dEAe4396d8A7603175361A270 faucetMinted=1000000000 [1e9] lastFaucetAt=1790281716 [1.79e9] principal=0 locked=0 pendingW=0 rewardCredit=0

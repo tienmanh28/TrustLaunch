@@ -1,0 +1,31 @@
+fork block 12392060 t0=1797973284 deployer nonce 16 chainId 11155111
+ProjectRegistry initcode keccak 0x841db4840d43bde235e805e4846fd90c4f6d22c934b27f93eb64f2910759f6dd
+ReviewCoordinator initcode keccak 0x09440fd313fb7627f83c1e6159326ae832bb19db2f812d7c8addbd4bc6058725
+CredentialNFT initcode keccak 0x7236b629e881c0da847a2898b5d0a228244e51e31b25907b7c5dd204ee36f62d
+MilestoneEscrow initcode keccak 0xe512bff12dc77525e221c10c33924aec4090b05207c8c92568fbc09e40d9c70d
+1   deploy ProjectRegistry         0x778e  est=24688653  limit=32095248  gasUsed=24688653  t=+2s >2^24
+2   deploy ReviewCoordinator       0x778e  est=37489296  limit=48736084  gasUsed=37489296  t=+5s >2^24
+3   deploy CredentialNFT           0x778e  est=11873355  limit=15435361  gasUsed=11873355  t=+6s 
+REG=0x5fb25d66298be8f610f0f00dc638c8357155bfeb COO=0xdaa6a38ec9aab0b87a4279ed7219d499405ed5af STK=0x14138189F5EaF01b2925b5e2F2b2Cc523e4c6F27 NFT=0xe659938bb50d8bd91d6309a92a0ba9c4ff62519c
+4   createProject                  0x3Ca4  est=14996107  limit=19494939  gasUsed=14996107  t=+7s 
+PID=0x47c937b1e1efecdcd33b1cf182252328c1f5bb798ee6f697b551b59b23a0755f ESC=0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619 FD=1798232490 (t0+259206) AD=1798837290 (FD+604800) D0=1798923690 (AD+86400)
+5   creator approve Coordinator    0x3Ca4  est=128077    limit=166500    gasUsed=128077    t=+8s 
+6   registerProject                0x3Ca4  est=797912    limit=1037285   gasUsed=774114    t=+9s 
+7   contributor faucet             0x778e  est=362069    limit=470689    gasUsed=362069    t=+10s 
+8   contributor approve escrow     0x778e  est=128077    limit=166500    gasUsed=128077    t=+11s 
+9   contribute                     0x778e  est=406832    limit=528881    gasUsed=383028    t=+12s 
+10  activateProject                0x778e  est=247557    limit=321824    gasUsed=247557    t=+12s 
+11  reviewer faucet                0x87Dd  est=166311    limit=216204    gasUsed=166311    t=+13s 
+12  reviewer approve staking       0x87Dd  est=128077    limit=166500    gasUsed=128077    t=+14s 
+13  stake                          0x87Dd  est=398094    limit=517522    gasUsed=374288    t=+15s 
+14  submitEvidence                 0x3Ca4  est=272660    limit=354458    gasUsed=272660    t=+15s 
+15  proposeReview                  0x3Ca4  est=1894233   limit=2462502   gasUsed=1882116   t=+16s 
+16  acceptReview                   0x87Dd  est=1394312   limit=1812605   gasUsed=1345621   t=+16s 
+17  recordDecision(approve)        0x87Dd  est=454514    limit=590868    gasUsed=374252    t=+17s 
+18  finalizeMilestone              0x778e  est=269219    limit=349984    gasUsed=269219    t=+17s 
+projectState=3
+19  credential issue               0x778e  est=714518    limit=928873    gasUsed=714518    t=+18s 
+20  creator withdrawReleasedFunds  0x3Ca4  est=184622    limit=240008    gasUsed=149198    t=+18s 
+21  reviewer claimRewards          0x87Dd  est=92491     limit=120238    gasUsed=72240     t=+19s 
+credential owner=0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce locked=true
+elapsed wall-clock seconds on fork: 19; D0 - last tx = 950387s

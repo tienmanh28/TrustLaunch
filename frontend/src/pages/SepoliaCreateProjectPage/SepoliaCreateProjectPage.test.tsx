@@ -8,6 +8,7 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {decodeFunctionData, encodeFunctionData, getAddress, parseUnits} from 'viem';
 import {projectRegistryAbi} from '../../blockchain/registry';
 import type {ReviewerConfig} from '../../blockchain/config';
+import {deadlineParts} from '../../components/ui/createDeadline';
 import {reviewConfig} from '../../blockchain/reviewFixtures.test-support';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
@@ -46,26 +47,37 @@ let announce: () => void;
 let provider: {request: ReturnType<typeof vi.fn>};
 const button = (text: string) => [...document.querySelectorAll('button')].find(node => node.textContent === text)!;
 const methods = () => request.mock.calls.map(([arg]) => arg.method);
+/** The page waits 80 ms for wallets to announce themselves. Virtual time: a busy machine cannot make these waits add up to the test limit. */
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 async function click(text: string) {
-  await act(async () => { button(text).click(); await new Promise(resolve => setTimeout(resolve, 100)); });
-  if (text === 'Kết nối MetaMask') await act(async () => {await new Promise(resolve => setTimeout(resolve, 100));});
+  await act(async () => { button(text).click(); await pass(100); });
+  if (text === 'Kết nối MetaMask') await act(async () => {await pass(100);});
 }
 async function render() {
   await act(async () => {
     root.render(<MemoryRouter><SepoliaCreateProjectPage /></MemoryRouter>);
   });
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)); });
+  await act(async () => { await pass(100); });
+}
+/** Dates are typed as DD/MM/YYYY and HH:MM in local time; the form keeps the same Unix value as before. */
+async function setDate(label: string, value: string) {
+  const {date, time} = deadlineParts(value);
+  await setText(`${label} · Ngày kết thúc`, date); await setText(`${label} · Giờ kết thúc`, time);
 }
 async function fill() {
   await click('+ Thêm milestone');
   const values = ['test-project', 'Project draft', '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-    '1000', '2000000000', '172800', '259200', 'https://example.com/metadata.json',
-    '400', '2001000000', 'First milestone', '600', '2002000000', 'Second milestone'];
+    '1000', '48', '72', 'https://example.com/metadata.json',
+    '400', 'First milestone', '600', 'Second milestone'];
+  // All dates, then all times: two renders of the whole form instead of six.
+  const dates = ([['Hạn huy động', '2000000040'], ['Cột mốc 1 · Hạn nộp bằng chứng', '2001000000'], ['Cột mốc 2 · Hạn nộp bằng chứng', '2002000020']] as const).map(([label, value]) => ({label, ...deadlineParts(value)}));
+  await setTexts(dates.map(d => [`${d.label} · Ngày kết thúc`, d.date])); await setTexts(dates.map(d => [`${d.label} · Giờ kết thúc`, d.time]));
   await act(async () => {
-    const labels = ['Slug', 'Tiêu đề', 'Reviewer address', 'Goal (mUSDC)', 'Funding deadline (Unix seconds)', 'Review period (seconds)', 'Retry period (seconds)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành', 'Milestone 2: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành'];
+    const labels = ['Định danh (slug)', 'Tiêu đề', 'Địa chỉ ví reviewer', 'Mục tiêu (mUSDC)', 'Thời gian đánh giá (giờ)', 'Thời gian nộp lại (giờ)', 'Metadata URI', 'Milestone 1: phân bổ (mUSDC)', 'Tiêu chí hoàn thành', 'Milestone 2: phân bổ (mUSDC)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
       const matches = document.querySelectorAll<HTMLInputElement>(`input[aria-label="${label}"]`);
-      const input = matches[index >= 11 && matches.length > 1 ? 1 : 0];
+      if (!matches.length && mocks.phase3Config && [2, 4, 5].includes(index)) return; // the default reviewer has no address or period to type
+      const input = matches[index >= 9 && matches.length > 1 ? 1 : 0];
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, values[index]);
       input.dispatchEvent(new Event('input', {bubbles: true}));
     });
@@ -85,6 +97,7 @@ function noSideEffects() {
   expect(methods().every(method => ['eth_accounts', 'eth_chainId', 'eth_requestAccounts'].includes(method))).toBe(true);
 }
 beforeEach(() => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
   // Each case represents a fresh browser tab. Runtime provider continuity is
   // intentionally keyed by Window identity and survives component remounts.
   vi.stubGlobal('window', new Proxy(window, {}));
@@ -113,7 +126,7 @@ beforeEach(() => {
   window.addEventListener('eip6963:requestProvider', announce);
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network request'); }));
   vi.stubGlobal('confirm', vi.fn(() => true));
-  mocks.block.mockResolvedValue({timestamp: 1900000000n, number: 321n});
+  mocks.block.mockResolvedValue({timestamp: 1999000000n, number: 321n});
   mocks.code.mockResolvedValue('0x');
   mocks.verify.mockResolvedValue({metadata: {milestones: [{criteria: 'First milestone'}, {criteria: 'Second milestone'}]}});
   mocks.create.mockResolvedValue({project: {projectId: 'test-created-id'}});
@@ -124,6 +137,7 @@ afterEach(async () => {
   delete window.ethereum;
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 it.each(['0xaa36a7', '0x1'])('connects once on selected EIP-6963 provider and reads back diagnostic without switching chain %s', async currentChain => {
@@ -137,7 +151,7 @@ it.each(['0xaa36a7', '0x1'])('connects once on selected EIP-6963 provider and re
   expect(methods()[0]).toBe('eth_requestAccounts');
   expect(methods().filter(method => method === 'eth_requestAccounts')).toHaveLength(1);
   expect(methods().filter(method => method !== 'eth_requestAccounts').every(method => ['eth_accounts','eth_chainId'].includes(method))).toBe(true);
-  expect(document.body.textContent).toContain('Detected account: ' + account);
+  expect(document.body.textContent).toContain('Tài khoản của ví: ' + account);
   expect(document.body.textContent).toContain('selected-metamask');
   expect(button('Kết nối MetaMask')).toBeUndefined();
   expect(formValues()).toEqual(before);
@@ -246,7 +260,7 @@ it('prevents duplicate permission requests while a connection is pending', async
     resolve([account]);
   });
   expect(methods().filter(method => method === 'eth_requestAccounts')).toHaveLength(1);
-  expect(document.body.textContent).toContain('Detected account: ' + account);
+  expect(document.body.textContent).toContain('Tài khoản của ví: ' + account);
   noSideEffects();
 });
 
@@ -274,7 +288,7 @@ it('hides connect for an already authorized account', async () => {
   authorized = true;
   await render();
   expect(button('Kết nối MetaMask')).toBeUndefined();
-  expect(document.body.textContent).toContain('Detected account: ' + account);
+  expect(document.body.textContent).toContain('Tài khoản của ví: ' + account);
   expect(methods()).not.toContain('eth_requestAccounts');
   noSideEffects();
 });
@@ -311,18 +325,17 @@ it('keeps diagnostics safe when no provider is available', async () => {
   noSideEffects();
 });
 
-it('Phase 3 opt-in verifies Coordinator, fixes periods, shows separate budget and does not claim enrollment after create', async () => {
- mocks.phase3Config=reviewConfig; await render(); await fill(); await act(async()=>document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
- expect(document.body.textContent).toContain('40 mUSDC');expect([...document.querySelectorAll('label')].some(l=>l.textContent?.startsWith('Reviewer address'))).toBe(false);
+it('The default reviewer verifies Coordinator, fixes periods, shows separate budget and does not claim enrollment after create', async () => {
+ mocks.phase3Config=reviewConfig; await render(); await fill();
+ expect(document.body.textContent).toContain('40 mUSDC');expect([...document.querySelectorAll('label')].some(l=>l.textContent?.startsWith('Địa chỉ ví reviewer'))).toBe(false);
  await click('Kết nối MetaMask');await click('Tạo dự án');expect(mocks.binding).toHaveBeenCalledWith(account);expect(mocks.create).toHaveBeenCalledWith(account,expect.objectContaining({reviewer:getAddress(reviewConfig.coordinatorAddress),reviewPeriod:172800n,retryPeriod:172800n}),expect.any(Function),provider,expect.any(Function));
  expect(document.body.textContent).toContain('Chỉ bước tạo Registry đã hoàn tất');expect(document.body.textContent).toContain('chưa được đăng ký hoặc kích hoạt');
 });
 
 
-it('Phase 3 starts with one milestone and updates its protocol budget when adding/removing', async () => {
+it('The default form starts with one milestone and updates its protocol budget when adding/removing', async () => {
   mocks.phase3Config = reviewConfig;
   await render();
-  await act(async () => document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
   expect(document.body.textContent).toContain('Ngân sách reviewer: 20 mUSDC');
   expect(button('Xóa milestone 1').disabled).toBe(true);
   await click('+ Thêm milestone');
@@ -333,17 +346,17 @@ it('Phase 3 starts with one milestone and updates its protocol budget when addin
   noSideEffects();
 });
 
+// Project D's texts and hashes, with the milestone one day later: v2 requires funding deadline + 8 days.
 it('serializes canonical Project D with allocation 1 mUSDC and exactly one calldata milestone', async () => {
   mocks.phase3Config = reviewConfig;
   mocks.block.mockResolvedValue({timestamp: 1791238320n});
   const criteria = 'Record Phase 3 approval, collateral release, reward claim and public readback';
   mocks.verify.mockResolvedValue({metadata: {milestones: [{criteria}]}});
   await render();
-  await act(async () => document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
-  const values = ['phase3-sepolia-d', 'TrustLaunch Phase 3 Sepolia D', '1', '1791843120',
-    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', '1792447920', criteria];
+  const values = ['phase3-sepolia-d', 'TrustLaunch Phase 3 Sepolia D', '1',
+    'ipfs://bafkreihb7mohh5m7voq5jommbnoxbm3kzsij7evt6474xzydaduvdw7neu', '1', criteria];
   await act(async () => {
-    const labels = ['Slug', 'Tiêu đề', 'Goal (mUSDC)', 'Funding deadline (Unix seconds)', 'Metadata URI', 'Milestone 1: allocation (mUSDC)', 'Submission deadline (Unix seconds)', 'Tiêu chí hoàn thành'];
+    const labels = ['Định danh (slug)', 'Tiêu đề', 'Mục tiêu (mUSDC)', 'Metadata URI', 'Milestone 1: phân bổ (mUSDC)', 'Tiêu chí hoàn thành'];
     labels.forEach((label, index) => {
       const input = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, values[index]);
@@ -354,14 +367,15 @@ it('serializes canonical Project D with allocation 1 mUSDC and exactly one calld
       'Testnet project D verifies enrollment, explicit reviewer consent, approval, collateral release, reward claim, unused budget refund and public readback.');
     textarea.dispatchEvent(new Event('input', {bubbles: true}));
   });
+  await setDate('Hạn huy động', '1791843120'); await setDate('Cột mốc 1 · Hạn nộp bằng chứng', '1792534320');
   await click('Kết nối MetaMask');
   await click('Tạo dự án');
   expect(mocks.create).toHaveBeenCalledTimes(1);
   const input = mocks.create.mock.calls[0][1];
   expect(input).toMatchObject({slug: 'phase3-sepolia-d', fundingGoal: 1000000n,
     fundingDeadline: 1791843120n, reviewer: getAddress(reviewConfig.coordinatorAddress),
-    metadataURI: values[4], metadataHash: '0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9'});
-  expect(input.milestones).toEqual([{allocation: 1000000n, submissionDeadline: 1792447920n,
+    metadataURI: values[3], metadataHash: '0x3a99c949d20eadb0ac80db540551e69b3ce3e8726b8af175306595e1e5309ce9'});
+  expect(input.milestones).toEqual([{allocation: 1000000n, submissionDeadline: 1792534320n,
     criteriaHash: '0xd92e53ad8345af4cd9ea5e2bbfb580ba982ff23d59ea6a35e000ea3e79468dda'}]);
   const data = encodeFunctionData({abi: projectRegistryAbi, functionName: 'createProject', args: [input]});
   const decoded = decodeFunctionData({abi: projectRegistryAbi, data});
@@ -389,22 +403,22 @@ it('Guided creation reveals planning stages before wallet review and preserves e
   expect(methods()).not.toContain('eth_requestAccounts');
 });
 
-async function setText(label:string,value:string) {
-  const node=document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
-  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));});
+async function setTexts(values:[label:string,value:string][]) {
+  await act(async()=>{for(const [label,value] of values){const node=document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));}});
 }
+const setText=(label:string,value:string)=>setTexts([[label,value]]);
 it.each(['1000.0000005','1e3','-1','1,000','NaN','Infinity','', '9'.repeat(80)])('rejects invalid goal %j before wallet/preflight',async value=>{
-  await render();await fill();await setText('Goal (mUSDC)',value);request.mockClear();
+  await render();await fill();await setText('Mục tiêu (mUSDC)',value);request.mockClear();
   await click('Tạo dự án');expect(request).not.toHaveBeenCalled();noSideEffects();
-  expect(document.querySelector('input[aria-label="Goal (mUSDC)"]')?.getAttribute('aria-invalid')).toBe('true');
+  expect(document.querySelector('input[aria-label="Mục tiêu (mUSDC)"]')?.getAttribute('aria-invalid')).toBe('true');
   expect(JSON.parse(sessionStorage.getItem('trustlaunch:create-draft:v1')!).fields.goal).toBe(value);
 });
 it('rejects excess allocation before wallet and preserves raw input',async()=>{
-  await render();await fill();await setText('Milestone 1: allocation (mUSDC)','400.0000005');request.mockClear();
+  await render();await fill();await setText('Milestone 1: phân bổ (mUSDC)','400.0000005');request.mockClear();
   await click('Tạo dự án');expect(request).not.toHaveBeenCalled();noSideEffects();
 });
 it('accepts 1000.000001 exactly and clears only verified success',async()=>{
-  await render();await fill();await setText('Goal (mUSDC)','1000.000001');await setText('Milestone 1: allocation (mUSDC)','400.000001');
+  await render();await fill();await setText('Mục tiêu (mUSDC)','1000.000001');await setText('Milestone 1: phân bổ (mUSDC)','400.000001');
   await click('Kết nối MetaMask');await click('Tạo dự án');
   const input=mocks.create.mock.calls[0][1];expect(input.fundingGoal).toBe(1000000001n);expect(input.milestones.map((m:{allocation:bigint})=>m.allocation)).toEqual([400000001n,600000000n]);
   const legacy = {...input,fundingGoal:parseUnits('1000.000001',6),milestones:input.milestones.map((m:object,i:number)=>({...m,allocation:parseUnits(['400.000001','600'][i],6)}))};
@@ -421,12 +435,12 @@ it.each(['rejection','rpc','pending'])('retains draft after %s',async mode=>{
 it('revalidates raw amounts after asynchronous preflight before wallet submission',async()=>{
   let resolve!:(v:unknown)=>void;mocks.verify.mockImplementation(()=>new Promise(r=>{resolve=r;}));
   await render();await fill();await click('Kết nối MetaMask');await click('Tạo dự án');
-  await setText('Goal (mUSDC)','1000.0000005');
+  await setText('Mục tiêu (mUSDC)','1000.0000005');
   await act(async()=>resolve({metadata:{milestones:[{criteria:'First'},{criteria:'Second'}]}}));
   expect(mocks.create).not.toHaveBeenCalled();expect(document.body.textContent).toContain('6 chữ số');
 });
 it.each([0,1,2,3,4])('restores guided step %i and fields without requesting permissions',async step=>{
-  await render();await fill();await setText('Goal (mUSDC)','1000.000001');
+  await render();await fill();await setText('Mục tiêu (mUSDC)','1000.000001');
   const draft=JSON.parse(sessionStorage.getItem('trustlaunch:create-draft:v1')!);draft.fields.step=step;sessionStorage.setItem('trustlaunch:create-draft:v1',JSON.stringify(draft));
   await act(async()=>root.unmount());root=createRoot(document.getElementById('root')!);localStorage.clear();request.mockClear();
   await act(async()=>root.render(<MemoryRouter><GuidedModeProvider><SepoliaCreateProjectPage/></GuidedModeProvider></MemoryRouter>));
@@ -456,10 +470,10 @@ it('retains wrong-network draft until the configured chain is restored',async()=
   chain='0xaa36a7';await click('Đọc lại ví');expect(document.querySelector<HTMLInputElement>('input[aria-label="Tiêu đề"]')!.value).toBe('Project draft');expect(methods()).not.toContain('wallet_switchEthereumChain');
 });
 it('preserves invalid amounts and expired dates on restore with field errors',async()=>{
-  await render();await fill();await setText('Goal (mUSDC)','1000.0000005');await setText('Funding deadline (Unix seconds)','1');
+  await render();await fill();await setText('Mục tiêu (mUSDC)','1000.0000005');await setDate('Hạn huy động','60');
   await act(async()=>root.unmount());root=createRoot(document.getElementById('root')!);await render();
-  expect(document.querySelector<HTMLInputElement>('input[aria-label="Goal (mUSDC)"]')!.value).toBe('1000.0000005');
-  expect(document.body.textContent).toContain('đã hết hạn');request.mockClear();await click('Tạo dự án');expect(request).not.toHaveBeenCalled();expect(mocks.create).not.toHaveBeenCalled();
+  expect(document.querySelector<HTMLInputElement>('input[aria-label="Mục tiêu (mUSDC)"]')!.value).toBe('1000.0000005');
+  expect(document.body.textContent).toContain('Ngày này đã qua');request.mockClear();await click('Tạo dự án');expect(request).not.toHaveBeenCalled();expect(mocks.create).not.toHaveBeenCalled();
 });
 
 it('does not erase edits made while submitted creation awaits verification',async()=>{
@@ -473,18 +487,18 @@ it('does not erase edits made while submitted creation awaits verification',asyn
 it('disables creation until wallet identity is verified on the configured chain',async()=>{
   await render();expect(button('Tạo dự án').disabled).toBe(true);
   authorized=true;chain='0x1';await click('Đọc lại ví');
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   expect(button('Tạo dự án').disabled).toBe(true);
   chain='0xaa36a7';await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
   expect(button('Tạo dự án').disabled).toBe(true);
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   expect(button('Tạo dự án').disabled).toBe(false);expect(mocks.create).not.toHaveBeenCalled();
 });
 it('invalidates asynchronous creation preflight after a wallet session event even if the same identity returns',async()=>{
   let resolve!:(value:unknown)=>void;mocks.verify.mockImplementationOnce(()=>new Promise(done=>{resolve=done;}));
   await render();await fill();await click('Kết nối MetaMask');await click('Tạo dự án');
   await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   await act(async()=>resolve({metadata:{milestones:[{criteria:'First'},{criteria:'Second'}]}}));
   expect(mocks.create).not.toHaveBeenCalled();expect(document.body.textContent).toContain('Ví đã đổi phiên');
   expect(sessionStorage.getItem('trustlaunch:create-draft:v1')).not.toBeNull();
@@ -495,7 +509,7 @@ it('does not clear a submitted wallet draft after identity changes while verific
   const submitted=sessionStorage.getItem('trustlaunch:create-draft:v1');
   request.mockImplementation(async({method}:{method:string})=>method==='eth_accounts'?['0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']:chain);
   await act(async()=>window.dispatchEvent(new Event(WALLET_SESSION_EVENT)));
-  await act(async()=>{await new Promise(r=>setTimeout(r,100));});
+  await act(async()=>{await pass(100);});
   await act(async()=>resolve({project:{projectId:'verified-original-wallet-id'}}));
   expect(sessionStorage.getItem('trustlaunch:create-draft:v1')).toBe(submitted);
   expect(document.body.textContent).toContain('Đã giữ lại các thay đổi chưa gửi');

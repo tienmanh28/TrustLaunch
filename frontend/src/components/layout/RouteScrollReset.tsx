@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import {useLocation, useNavigationType} from 'react-router-dom';
-type Reading = {x: number; y: number; details: boolean[]};
+type Reading = {x: number; y: number; details: boolean[]; path?: string};
 /** Entry-keyed reading metadata; the browser/router owns the navigation stack. */
 export function RouteScrollReset() {
   const {pathname, hash, key} = useLocation(),
@@ -24,6 +24,7 @@ export function RouteScrollReset() {
     const save = () => {
       if (document.body.style.position === 'fixed') return;
       positions.current[current.current] = {
+        path: location.pathname,
         x: scrollX,
         y: scrollY,
         details: Array.from(
@@ -55,7 +56,9 @@ export function RouteScrollReset() {
     const samePath = previousPath.current === pathname + hash;
     previousPath.current = pathname + hash;
     current.current = key;
-    const saved = action === 'POP' ? positions.current[key] : undefined;
+    // Every directly loaded document has the key 'default': without the path, one page would take over another's position and open panels.
+    const reading = action === 'POP' ? positions.current[key] : undefined;
+    const saved = reading && (reading.path ?? pathname) === pathname ? reading : undefined;
     let id = '';
     try {
       id = decodeURIComponent(hash.slice(1));

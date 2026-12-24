@@ -7,7 +7,10 @@ const reviewerEnabled = process.env.INDEX_REVIEWER_HISTORY === '1';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createPublicClient, http, isAddress, parseAbiItem, type Address} from 'viem';
+import {milestoneEscrowAbi} from '../src/blockchain/abi';
 import {chainForId} from '../src/blockchain/config';
+import {isMissingGetter} from '../src/blockchain/contributionGuard';
+import {v2Deployment} from '../src/blockchain/deployments';
 import {projectRegistryAbi} from '../src/blockchain/registry';
 import {IndexStore, type ChainLog} from '../src/indexer/store';
 import {syncIndex, type IndexSource} from '../src/indexer/sync';
@@ -31,7 +34,11 @@ if (reviewerEnabled) {
   if (chainId !== deployment.chainId || registry.toLowerCase() !== deployment.registry.address.toLowerCase() || deploymentBlock !== BigInt(deployment.registry.blockNumber)) throw new Error('Reviewer history requires verified active deployment');
 }
 let expectedFundingToken: Address | undefined;
-if (chainId === 11155111) {
+const v2 = v2Deployment(chainId);
+if (v2 && registry.toLowerCase() === v2.registry.toLowerCase()) {
+  if (reviewerEnabled || deploymentBlock !== v2.registryBlock) throw new Error('v2 indexer config differs from the v2 deployment manifest.');
+  expectedFundingToken = v2.fundingToken;
+} else if (chainId === 11155111) {
   const root = resolve(import.meta.dirname, '../..');
   // Explicit local R4 manifest; hosted defaults remain unchanged.
   const manifestPath = reviewerEnabled
@@ -92,6 +99,13 @@ const source: IndexSource = {
     return block.hash;
   },
   registryEvents: async (fromBlock, toBlock) => client.getLogs({address: registry, event: createdEvent, fromBlock, toBlock}) as Promise<ChainLog[]>,
+  reviewerBinding: async address => {
+    const [reviewer, enrollmentRegistry] = await Promise.all([
+      client.readContract({address, abi: milestoneEscrowAbi, functionName: 'reviewer'}),
+      client.readContract({address, abi: milestoneEscrowAbi, functionName: 'enrollmentRegistry'}).catch(cause => {if (isMissingGetter(cause)) return null; throw cause;}),
+    ]);
+    return {reviewer, enrollmentRegistry};
+  },
   escrowEvents: async (addresses, fromBlock, toBlock) => client.getLogs({address: addresses, fromBlock, toBlock}) as Promise<ChainLog[]>,
 };
 let stopping = false;

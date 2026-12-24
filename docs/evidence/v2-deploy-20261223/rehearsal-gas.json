@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "step": "deploy-core",
+  "estimate": 62974531,
+  "gasLimit": 81866891,
+  "gasUsed": 62793702
+ },
+ {
+  "n": 2,
+  "step": "deploy-nft",
+  "estimate": 11873355,
+  "gasLimit": 15435362,
+  "gasUsed": 11873355
+ },
+ {
+  "n": 3,
+  "step": "create-project",
+  "estimate": 15328631,
+  "gasLimit": 19927221,
+  "gasUsed": 15328631
+ },
+ {
+  "n": 4,
+  "step": "approve-budget",
+  "estimate": 128077,
+  "gasLimit": 166501,
+  "gasUsed": 128077
+ },
+ {
+  "n": 5,
+  "step": "register-project",
+  "estimate": 804719,
+  "gasLimit": 1046135,
+  "gasUsed": 780921
+ },
+ {
+  "n": 6,
+  "step": "faucet-contributor",
+  "estimate": 362069,
+  "gasLimit": 470690,
+  "gasUsed": 362069
+ },
+ {
+  "n": 7,
+  "step": "approve-contribution",
+  "estimate": 128077,
+  "gasLimit": 166501,
+  "gasUsed": 128077
+ },
+ {
+  "n": 8,
+  "step": "contribute",
+  "estimate": 406832,
+  "gasLimit": 528882,
+  "gasUsed": 383028
+ },
+ {
+  "n": 9,
+  "step": "activate-project",
+  "estimate": 247557,
+  "gasLimit": 321825,
+  "gasUsed": 247557
+ },
+ {
+  "n": 10,
+  "step": "faucet-reviewer",
+  "estimate": 166311,
+  "gasLimit": 216205,
+  "gasUsed": 166311
+ },
+ {
+  "n": 11,
+  "step": "approve-stake",
+  "estimate": 128077,
+  "gasLimit": 166501,
+  "gasUsed": 128077
+ },
+ {
+  "n": 12,
+  "step": "stake",
+  "estimate": 398094,
+  "gasLimit": 517523,
+  "gasUsed": 374288
+ },
+ {
+  "n": 13,
+  "step": "submit-evidence",
+  "estimate": 604248,
+  "gasLimit": 785523,
+  "gasUsed": 604248
+ },
+ {
+  "n": 14,
+  "step": "propose-review",
+  "estimate": 1907859,
+  "gasLimit": 2480217,
+  "gasUsed": 1895734
+ },
+ {
+  "n": 15,
+  "step": "accept-review",
+  "estimate": 1407131,
+  "gasLimit": 1829271,
+  "gasUsed": 1358440
+ },
+ {
+  "n": 16,
+  "step": "record-decision",
+  "estimate": 467715,
+  "gasLimit": 608030,
+  "gasUsed": 387453
+ },
+ {
+  "n": 17,
+  "step": "finalize-milestone",
+  "estimate": 269219,
+  "gasLimit": 349985,
+  "gasUsed": 269219
+ },
+ {
+  "n": 18,
+  "step": "issue-credential",
+  "estimate": 720921,
+  "gasLimit": 937198,
+  "gasUsed": 720921
+ },
+ {
+  "n": 19,
+  "step": "withdraw-funds",
+  "estimate": 184622,
+  "gasLimit": 240009,
+  "gasUsed": 149198
+ },
+ {
+  "n": 20,
+  "step": "claim-rewards",
+  "estimate": 92491,
+  "gasLimit": 120239,
+  "gasUsed": 72240
+ }
+]

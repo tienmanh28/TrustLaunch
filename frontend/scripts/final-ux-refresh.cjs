@@ -39,11 +39,11 @@ const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce', reviewer='0x87Dd4D01
  try {
  const {context,page}=await session(1440,creator);
  async function current(name){await page.getByRole('button',{name:'Rút 1 mUSDC',exact:true}).waitFor({timeout:30000});const text=await page.locator('[aria-label="Tổng quan vốn và milestone"]').innerText();report.checks.push({name,pass:text.includes('Các milestone đã hoàn tất')&&text.includes('Đã hoàn tất')});}
- await go(page,'/sepolia/projects/'+id);await current('initial-load');
+ await go(page,'/sepolia/projects/'+id+'?registry=v1');await current('initial-load');
  await page.getByRole('button',{name:'Cập nhật dự án',exact:true}).click();await current('manual-refresh');
  await page.getByRole('button',{name:'Nâng cao',exact:true}).click();let text=await page.locator('[aria-label="Tổng quan vốn và milestone"]').innerText();report.checks.push({name:'advanced',pass:text.includes('Completed')&&text.includes('Released')&&!text.includes('Active')&&!text.includes('Approved')});
  await page.getByRole('button',{name:'Hướng dẫn',exact:true}).click();await current('mode-switch');
- await page.goto(base+'/sepolia/projects');await page.goto(base+'/sepolia/projects/'+id);await current('navigation-away-back');
+ await page.goto(base+'/sepolia/projects?registry=v1');await page.goto(base+'/sepolia/projects/'+id+'?registry=v1');await current('navigation-away-back');
  await page.reload();await current('deep-link-reload');
  await page.evaluate(()=>window.qaDisconnect());await page.waitForTimeout(1500);text=await page.locator('[aria-label="Tổng quan vốn và milestone"]').innerText();report.checks.push({name:'wallet-disconnect',pass:text.includes('Các milestone đã hoàn tất')&&await page.getByRole('button',{name:'Rút 1 mUSDC',exact:true}).count()===0});
  await page.getByRole('button',{name:'Kết nối ví',exact:true}).first().click();await page.waitForTimeout(500);report.checks.push({name:'connect-with-no-account',pass:await page.getByRole('button',{name:'Rút 1 mUSDC',exact:true}).count()===0});

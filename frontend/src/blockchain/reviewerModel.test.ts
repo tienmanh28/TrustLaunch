@@ -17,7 +17,7 @@ describe('reviewer staking values and guards', () => {
   });
   it('formats and parses six decimals exactly including subminimum and large values', () => {
     expect(musdc(100_000_000n)).toBe('100 mUSDC');
-    expect(musdc(1n)).toBe('0.000001 mUSDC');
+    expect(musdc(1n)).toBe('0,000001 mUSDC');
     expect(parseStakeAmount('123.456789')).toBe(123456789n);
     expect(parseStakeAmount('0.000001')).toBe(1n);
     expect(parseStakeAmount('9007199254740993.123456')).toBe(9007199254740993123456n);
@@ -61,7 +61,7 @@ describe('reviewer staking values and guards', () => {
       expect(copy).not.toContain(error.name); expect(copy).not.toContain('Chưa thể hoàn tất thao tác');
     }
     expect(reviewerError(new WrongNetworkError(11155111, 1))).toContain('chuyển sang Sepolia');
-    expect(reviewerError(new TransactionFlowError('confirmation_unknown', new Error('RPC timeout'), `0x${'f'.repeat(64)}`))).toContain('Confirmation status unknown');
+    expect(reviewerError(new TransactionFlowError('confirmation_unknown', new Error('RPC timeout'), `0x${'f'.repeat(64)}`))).toContain('Chưa xác định được trạng thái xác nhận');
     expect(reviewerError({code: 4001})).toContain('từ chối');
   });
 });

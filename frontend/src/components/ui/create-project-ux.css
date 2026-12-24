@@ -20,15 +20,35 @@
 .create-deadline-presets button[aria-pressed=true],.create-deadline-presets button[aria-expanded=true] {background:var(--tl-accent-soft);color:var(--tl-accent);border-color:var(--tl-accent);}
 .create-deadline-custom {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:12px;}
 .create-deadline-custom[hidden],.create-deadline[hidden] {display:none;}
+.create-deadline-part {min-width:0;}
 .create-deadline-custom label {font-size:13px;font-weight:500;min-width:0;}
 .create-input-wrap {display:flex;align-items:center;gap:10px;margin-top:6px;border:1px solid var(--tl-border);border-radius:10px;padding:0 12px;background:var(--tl-card-fill);color:var(--tl-accent);}
 .create-input-wrap input {width:100%;min-width:0;min-height:44px;border:0;background:transparent;color:var(--tl-ink);padding:8px 0;font-size:16px;font-variant-numeric:tabular-nums;}
 .create-input-wrap svg {flex:none;}
+.create-input-wrap {position:relative;}
+.create-calendar {display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:-12px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer;}
+.create-calendar:hover {background:var(--tl-accent-soft);}
+/* Only anchors the browser's own calendar; the text field next to it is the accessible control. */
+.create-input-wrap .create-calendar-native {position:absolute;left:0;bottom:0;width:1px;min-height:0;height:1px;padding:0;opacity:0;pointer-events:none;}
+.create-deadline-range {display:flex;flex-wrap:wrap;gap:4px 24px;margin:10px 0 0;font-size:13px;line-height:1.6;}
+.create-deadline-range div {display:flex;flex-wrap:wrap;gap:0 6px;}
+.create-deadline-range dt {color:var(--tl-muted);}
+.create-deadline-range dd {margin:0;font-weight:600;font-variant-numeric:tabular-nums;}
+.create-other-reviewer {border-left:3px solid var(--tl-error-ink,#be123c);padding:4px 0 4px 14px;}
+.create-locked-periods {display:flex;flex-wrap:wrap;gap:4px 24px;}
+.create-locked-periods div {display:flex;flex-wrap:wrap;gap:0 6px;}
+.create-locked-periods dt {color:var(--tl-muted);}
+.create-locked-periods dd {margin:0;font-weight:600;}
+/* One ring around the whole field; the input inside does not draw a second one. */
+.create-flow .create-input-wrap input:is(:focus,:focus-visible) {outline:none!important;box-shadow:none;}
 .create-input-wrap:focus-within {outline:2px solid var(--tl-accent);outline-offset:2px;}
 .create-deadline-custom > p {grid-column:1/-1;}
 .create-deadline-result {display:grid;gap:5px;padding:12px;margin-top:12px;border-radius:10px;background:var(--tl-info-surface);font-size:13px;line-height:1.5;}
 .create-deadline-result span {color:var(--tl-muted);}
 .create-deadline .create-field-error,.create-flow .create-field-error {color:var(--tl-error-ink,#be123c);}
+.create-flow :is(.create-confirm-step,.create-reviewer-step,.create-draft-card):not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.create-flow :is(.create-confirm-step,.create-reviewer-step,.create-draft-card) > * {margin-block:0;max-width:none;}
+.create-flow .create-review {display:grid;gap:14px;}
 .create-flow .create-storage-note {background:var(--tl-info-surface);border:1px solid var(--tl-border);border-radius:var(--tl-radius);padding:14px;font-size:14px;line-height:1.6;}
 .create-flow .create-storage-note button {margin-top:10px;}
 .create-flow .create-review dl {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px;}
@@ -39,6 +59,7 @@
 .create-flow .create-field-help {display:block;color:var(--tl-muted);font-size:12px;font-weight:400;line-height:1.6;margin-top:6px;}
 @media(max-width:600px) {
  .create-connected-stepper ol {display:none;}
+ .create-flow .creation-form > .step-progress {display:none;}
  .create-step-mobile {display:grid;gap:8px;padding:14px;border:1px solid var(--tl-border);border-radius:var(--tl-radius);background:var(--tl-card-fill);}
  .create-step-mobile p {color:var(--tl-muted);font-size:13px;}
  .create-step-mobile strong {color:var(--tl-accent);}
@@ -55,3 +76,5 @@
 .create-step-mobile progress::-webkit-progress-bar {background:var(--tl-info-surface);border-radius:999px;}
 .create-step-mobile progress::-webkit-progress-value {background:var(--tl-primary-fill,var(--tl-accent));border-radius:999px;}
 .create-step-mobile progress::-moz-progress-bar {background:var(--tl-primary-fill,var(--tl-accent));border-radius:999px;}
+
+.create-flow .create-draft-card > button {justify-self:start;}

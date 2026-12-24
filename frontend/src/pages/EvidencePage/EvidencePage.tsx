@@ -1,3 +1,4 @@
+import {defaultRelease, registrySource, withRelease} from '../../features/release/releaseRoute';
 import {resolveIpfs} from '../../utils/ipfs';
 import {PORTFOLIO_LEGACY_PATH} from '../../app/portfolioPolicy';
 import {journeyProject} from '../DemoJourneyPage/journey';
@@ -49,17 +50,19 @@ export function EvidencePage({portfolio = false, publicReadOnly = false}: {portf
   const chainText = chain && /^\d+$/.test(chain) ? chainLabel(Number(chain)) : 'Chưa có dữ liệu';
   const escrow = params.get('escrow');
   const explorer = chain === '11155111' && escrow && isAddress(escrow) ? explorerAddress(escrow) : undefined;
-  const origin = taskOrigin(params.get('origin')) ?? taskOrigin(new URLSearchParams(back.split('?')[1]?.split('#')[0]).get('from')) ?? 'projects';
+  const backQuery = new URLSearchParams(back.split('?')[1]?.split('#')[0]);
+  const origin = taskOrigin(params.get('origin')) ?? taskOrigin(backQuery.get('from')) ?? 'projects';
+  const registry = registrySource(backQuery), release = registry === 'v1' || registry === 'v2' ? registry : defaultRelease();
   const projectId = params.get('projectId') ?? (portfolio ? journeyProject.id : null);
-  const projectPath = portfolio ? PORTFOLIO_LEGACY_PATH : projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withTaskOrigin(`/sepolia/projects/${projectId}`, origin) : undefined;
+  const projectPath = portfolio ? PORTFOLIO_LEGACY_PATH : projectId && /^0x[\da-fA-F]{64}$/.test(projectId) ? withRelease(withTaskOrigin(`/sepolia/projects/${projectId}`, origin), release) : undefined;
   return <section className="tl-page-surface evidence-viewer" aria-labelledby="evidence-title">
-    <Breadcrumbs items={[{label: portfolio ? 'Hành trình Project B' : taskOrigins[origin].label, to: portfolio ? '/demo/journey' : taskOrigins[origin].to}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
+    <Breadcrumbs items={[{label: portfolio ? 'Hành trình Project B' : taskOrigins[origin].label, to: portfolio ? '/demo/journey' : withRelease(taskOrigins[origin].to, release)}, ...(projectPath ? [{label: params.get('projectTitle') || `Dự án #${projectId!.slice(2, 8)}`, to: projectPath}] : []), ...(milestone && /^\d+$/.test(milestone) ? [{label: `Milestone ${milestone}`}] : []), {label: 'Bằng chứng · chỉ đọc'}]}/>
     <ContextualBack fallback={back} label={back === '/sepolia/projects' ? 'Danh sách dự án' : 'Trang dự án'}/>
     <header className="evidence-viewer-header"><span className="evidence-viewer-eyebrow">TRUSTLAUNCH · EVIDENCE VIEWER</span><h1 ref={heading} tabIndex={-1} id="evidence-title">{params.get('title') || (milestone && /^\d+$/.test(milestone) ? `Bằng chứng cột mốc ${milestone}` : 'Bằng chứng dự án')}</h1>
-      <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'Nội dung khớp đúng hash đã ghi' : matches === false ? 'Nội dung không khớp hash đã ghi' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>
+      <span className={`evidence-viewer-badge ${matches === false ? 'is-mismatch' : ''}`} role="status"><FileCheck2 size={16} aria-hidden="true"/>{matches === true ? 'File khớp với hash trong link' : matches === false ? 'File không khớp với hash trong link' : current?.preview ? 'Đã tải · chưa đối chiếu hash' : 'Chỉ đọc · chưa xác minh nội dung'}</span>
       <p>Hiển thị bởi TrustLaunch. {cid ? 'Dữ liệu gốc lưu trên IPFS.' : 'Dữ liệu gốc từ nguồn bên ngoài.'} Nội dung được hiển thị nguyên văn; TrustLaunch không chỉnh sửa hoặc lưu lại bằng chứng.</p>
       <p>{portfolio ? 'Portfolio Public chỉ hiển thị bằng chứng; không kết nối ví hoặc ghi nhận quyết định.' : 'Sau khi kiểm tra: quay lại ngữ cảnh dự án để xem thao tác hợp lệ. Xem bằng chứng không tự chấp nhận nhiệm vụ hoặc ghi nhận quyết định.'}</p>
-      <p className="evidence-viewer-context">Thông tin này lấy từ đường link bạn bấm vào, chưa được kiểm tra lại trên blockchain.</p>
+      <p className="evidence-viewer-context">Đường dẫn và hash (dấu vân tay của file) lấy từ link bạn vừa bấm. Trang so file với hash đó, nhưng không hỏi lại blockchain ở đây. Muốn chắc chắn, bạn mở trang này từ trang dự án.</p>
       <ContextLink to={back} className="task-primary">{back === '/sepolia/projects' ? 'Danh sách dự án' : 'Mở trang dự án'}</ContextLink>
     </header>
     <details className="evidence-viewer-card"><summary className="tl-action tl-action--disclosure">Thông tin bằng chứng · ngữ cảnh và nguồn gốc</summary><section aria-labelledby="evidence-metadata-title"><h2 id="evidence-metadata-title">Thông tin bằng chứng</h2><p className="evidence-viewer-context">Ngữ cảnh do trang mở bằng chứng cung cấp, không được đọc lại từ chain tại đây. Đối chiếu hash không xác nhận chất lượng nội dung hoặc quyết định của reviewer.</p>

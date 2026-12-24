@@ -197,7 +197,7 @@ describe('duplicate MetaMask announcements and stale chain', () => {
     vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: injected}));
     const selected = await selectWalletProvider(31337);
     await expect(switchSelectedProviderToAnvil(selected, 31337, 'http://127.0.0.1:18545', async () => 31337))
-      .rejects.toThrow(/still returns chain 11155111/);
+      .rejects.toThrow(/ví vẫn ở mạng khác \(chain ID 11155111\); cần chain ID 31337\. Chưa có giao dịch/);
     expect(methods).not.toContain('eth_sendTransaction');
   });
 });
@@ -240,7 +240,7 @@ describe('Sepolia switch on the selected transaction provider', () => {
     })};
     vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: metamask}));
     const {selected} = await inspectSelectedWallet(11155111);
-    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/still returns chain 31337/);
+    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/ví vẫn ở mạng khác \(chain ID 31337\); cần Sepolia \(chain ID 11155111\)\. Chưa có giao dịch/);
     expect(metamask.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
   });
 
@@ -255,7 +255,7 @@ describe('Sepolia switch on the selected transaction provider', () => {
     })};
     vi.stubGlobal('window', Object.assign(new EventTarget(), {ethereum: metamask}));
     const {selected} = await inspectSelectedWallet(11155111);
-    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/account changed/);
+    await expect(switchSelectedProviderToSepolia(selected, creator)).rejects.toThrow(/đã đổi sang tài khoản khác/);
     expect(metamask.request.mock.calls.map(([request]) => request.method)).not.toContain('eth_sendTransaction');
   });
 });

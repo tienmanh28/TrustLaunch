@@ -280,7 +280,7 @@ export async function switchSelectedProviderToAnvil(
     diagnostic = await inspectProvider(selected, expectedChainId);
   }
   if (diagnostic.detectedChainId !== expectedChainId) {
-    throw new Error(`MetaMask accepted the switch request, but this provider still returns chain ${diagnostic.detectedChainId}; expected ${expectedChainId}. No transaction was sent.`);
+    throw new Error(`MetaMask đã nhận yêu cầu đổi mạng nhưng ví vẫn ở mạng khác (chain ID ${diagnostic.detectedChainId}); cần chain ID ${expectedChainId}. Chưa có giao dịch nào được gửi.`);
   }
   return diagnostic;
 }
@@ -297,10 +297,10 @@ export async function switchSelectedProviderToSepolia(
     diagnostic = await inspectProvider(selected, SEPOLIA_CHAIN_ID);
   }
   if (diagnostic.detectedChainId !== SEPOLIA_CHAIN_ID) {
-    throw new Error(`MetaMask accepted the Sepolia switch request, but this provider still returns chain ${diagnostic.detectedChainId}; expected ${SEPOLIA_CHAIN_ID}. No transaction was sent.`);
+    throw new Error(`MetaMask đã nhận yêu cầu đổi mạng nhưng ví vẫn ở mạng khác (chain ID ${diagnostic.detectedChainId}); cần Sepolia (chain ID ${SEPOLIA_CHAIN_ID}). Chưa có giao dịch nào được gửi.`);
   }
   if (expectedAccount && diagnostic.account?.toLowerCase() !== expectedAccount.toLowerCase()) {
-    throw new Error(`Provider account changed after switching to Sepolia; expected ${expectedAccount}. No transaction was sent.`);
+    throw new Error(`Ví đã đổi sang tài khoản khác sau khi chuyển mạng; cần tài khoản ${expectedAccount}. Chưa có giao dịch nào được gửi.`);
   }
   return diagnostic;
 }

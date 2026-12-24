@@ -13,7 +13,7 @@ it('keeps the identity limitation visible and selection/staking/hash limits in a
  await act(async()=>root.render(<ReviewerTrustNotice/>));
  const region=document.querySelector('section')!,detail=region.querySelector('details')!;
  expect(region.firstElementChild?.textContent).toContain('Khác địa chỉ ví không chứng minh độc lập danh tính');expect(detail.open).toBe(false);
- for(const phrase of ['Creator (người tạo) đề xuất','Reviewer nhận lời mời','Legacy: Creator chỉ định','không có cơ chế staking Phase 3','100 mUSDC','10 mUSDC','không tự phát hiện hoặc phạt mọi quyết định gian dối','nhiều ví hoặc thông đồng','không bảo đảm nội dung đúng'])expect(detail.textContent).toContain(phrase);
+ for(const phrase of ['Creator (người tạo) đề xuất','Reviewer nhận lời mời','Dự án không dùng Coordinator: Creator chỉ định','không có khoản bảo đảm','100 mUSDC','10 mUSDC','không tự phát hiện hoặc phạt mọi quyết định gian dối','nhiều ví hoặc thông đồng','không bảo đảm nội dung đúng'])expect(detail.textContent).toContain(phrase);
  detail.open=true;expect(region.firstElementChild?.textContent).toContain('không chứng minh');
 });
 it('reading the trust disclosure does not access wallets, storage or network',async()=>{

@@ -67,3 +67,6 @@
 .registry-technical-panel dd {min-width:0;overflow-wrap:anywhere;}
 @media(max-width:420px) {.registry-view-project {width:100%;}.project-card-progress {gap:12px;}}
 @media(prefers-reduced-motion:reduce) {.registry-view-project {transition:none;}}
+.registry-card-badges .registry-superseded-badge {background:#fff4e0;color:#7a4b00;}
+html[data-theme="dark"] .registry-card-badges .registry-superseded-badge {background:#3a2a0c;color:#ffd58a;}
+.registry-card .registry-card-warning {margin:0 0 12px;padding:8px 10px;border:1px solid #d9a441;border-radius:8px;font-size:12px;line-height:1.6;overflow-wrap:anywhere;}

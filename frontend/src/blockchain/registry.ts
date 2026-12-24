@@ -1,6 +1,11 @@
-import {decodeErrorResult, encodeAbiParameters, getAddress, keccak256, parseAbi, toBytes, type Address, type Hex} from 'viem';
+import {encodeAbiParameters, getAddress, keccak256, parseAbi, toBytes, type Address, type Hex} from 'viem';
+import {milestoneEscrowErrors} from './abi';
+import {manifestChainId} from './config';
+import {manifestAbi} from './deployments';
+import {findScheduleIssue, ScheduleError} from './v2Rules';
+import {PUBLIC_IPFS_GATEWAYS} from '../utils/ipfs';
 
-export const projectRegistryAbi = parseAbi([
+export const typedProjectRegistryAbi = parseAbi([
   'function fundingToken() view returns (address)',
   'function projectIdFor(address creator, string slug) pure returns (bytes32)',
   'function projectCount() view returns (uint256)',
@@ -13,63 +18,12 @@ export const projectRegistryAbi = parseAbi([
   'error InvalidMetadata()',
   'error DuplicateProject(bytes32 projectId)',
   'error UnknownProject(bytes32 projectId)',
+  'error InvalidProjectIndex(uint256 index)',
+  'error InvalidFundingToken()',
   // Raised by the MilestoneEscrow constructor and bubbled up through createProject.
-  'error DeadlineSpacingTooShort(uint256 index, uint256 required, uint256 actual)',
+  ...milestoneEscrowErrors,
 ]);
-
-export interface DeadlineSpacingIssue {index: number; required: bigint; actual: bigint}
-
-/** Mirrors the MilestoneEscrow constructor: D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1. */
-export function minimumNextMilestoneDeadline(previousDeadline: bigint, reviewPeriod: bigint, retryPeriod: bigint): bigint {
-  return previousDeadline + 2n * reviewPeriod + retryPeriod + 1n;
-}
-
-/** First milestone whose deadline leaves too little room for the previous review+retry+review path. */
-export function findDeadlineSpacingIssue(deadlines: bigint[], reviewPeriod: bigint, retryPeriod: bigint): DeadlineSpacingIssue | undefined {
-  for (let index = 1; index < deadlines.length; index++) {
-    const required = minimumNextMilestoneDeadline(deadlines[index - 1], reviewPeriod, retryPeriod);
-    if (deadlines[index] < required) return {index, required, actual: deadlines[index]};
-  }
-  return undefined;
-}
-
-export function deadlineSpacingMessage(issue: DeadlineSpacingIssue): string {
-  return `Cột mốc ${issue.index + 1} có hạn nộp quá sát cột mốc ${issue.index}: cần ít nhất ${issue.required} (Unix giây), hiện là ${issue.actual}, thiếu ${issue.required - issue.actual} giây. `
-    + 'Khoảng cách phải đủ cho 2 lần đánh giá, 1 lần nộp lại và thêm 1 giây. Chưa gửi giao dịch.';
-}
-
-export class DeadlineSpacingError extends Error {
-  constructor(public readonly issue: DeadlineSpacingIssue) {
-    super(deadlineSpacingMessage(issue));
-    this.name = 'DeadlineSpacingError';
-  }
-}
-
-/** Finds a DeadlineSpacingTooShort revert anywhere in a (viem) error cause chain. */
-export function decodeDeadlineSpacingError(error: unknown): DeadlineSpacingIssue | undefined {
-  let current: unknown = error;
-  for (let depth = 0; depth < 10 && current && typeof current === 'object'; depth++) {
-    if (current instanceof DeadlineSpacingError) return current.issue;
-    const item = current as {data?: unknown; raw?: unknown; cause?: unknown};
-    const decoded = item.data && typeof item.data === 'object' ? item.data as {errorName?: unknown; args?: unknown} : undefined;
-    if (decoded?.errorName === 'DeadlineSpacingTooShort' && Array.isArray(decoded.args)) return spacingIssueFromArgs(decoded.args);
-    for (const hex of [item.raw, item.data]) {
-      if (typeof hex !== 'string' || !/^0x[0-9a-fA-F]{8}/.test(hex)) continue;
-      try {
-        const result = decodeErrorResult({abi: projectRegistryAbi, data: hex as Hex});
-        if (result.errorName === 'DeadlineSpacingTooShort') return spacingIssueFromArgs(result.args as readonly unknown[]);
-      } catch { /* Not this error. */ }
-    }
-    current = item.cause;
-  }
-  return undefined;
-}
-
-function spacingIssueFromArgs(args: readonly unknown[]): DeadlineSpacingIssue | undefined {
-  const [index, required, actual] = args;
-  if (typeof index !== 'bigint' || typeof required !== 'bigint' || typeof actual !== 'bigint') return undefined;
-  return {index: Number(index), required, actual};
-}
+export const projectRegistryAbi = manifestAbi(manifestChainId(), 'ProjectRegistry', typedProjectRegistryAbi);
 
 const VALID_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -121,7 +75,7 @@ export function buildRegistryCreateInput(
   if (terms.reviewer === '0x0000000000000000000000000000000000000000'
     || creator.toLowerCase() === terms.reviewer.toLowerCase()) throw new Error('Reviewer phải khác creator và khác địa chỉ zero.');
   if (terms.fundingGoal < 1n || terms.fundingGoal > UINT128_MAX
-    || terms.fundingDeadline <= now || terms.fundingDeadline > UINT64_MAX
+    || terms.fundingDeadline > UINT64_MAX
     || terms.reviewPeriod < 1n || terms.reviewPeriod > UINT64_MAX
     || terms.retryPeriod < 1n || terms.retryPeriod > UINT64_MAX) {
     throw new Error('Mục tiêu funding hoặc thời hạn không hợp lệ.');
@@ -130,23 +84,16 @@ export function buildRegistryCreateInput(
   if (terms.milestones.length === 0 || terms.milestones.length !== metadata.milestones.length) {
     throw new Error('Số milestone không khớp metadata.');
   }
-  let previousDeadline = terms.fundingDeadline;
   let total = 0n;
   const milestones = terms.milestones.map((milestone, index) => {
-    if (milestone.allocation < 1n || milestone.submissionDeadline <= previousDeadline
-      || milestone.submissionDeadline > UINT64_MAX) {
-      throw new Error(`Milestone ${index} có allocation hoặc deadline không hợp lệ.`);
-    }
-    if (index > 0) {
-      const required = minimumNextMilestoneDeadline(previousDeadline, terms.reviewPeriod, terms.retryPeriod);
-      if (milestone.submissionDeadline < required) {
-        throw new DeadlineSpacingError({index, required, actual: milestone.submissionDeadline});
-      }
+    if (milestone.allocation < 1n || milestone.submissionDeadline > UINT64_MAX) {
+      throw new Error(`Cột mốc ${index + 1} có số tiền hoặc hạn nộp không hợp lệ.`);
     }
     total += milestone.allocation;
-    previousDeadline = milestone.submissionDeadline;
     return {...milestone, criteriaHash: keccak256(toBytes(metadata.milestones[index].criteria))};
   });
+  const issue = findScheduleIssue({...terms, deadlines: terms.milestones.map(item => item.submissionDeadline)}, now);
+  if (issue) throw new ScheduleError(issue);
   if (total !== terms.fundingGoal) throw new Error('Tổng allocation phải bằng funding goal.');
   return {
     ...terms,
@@ -206,8 +153,7 @@ export async function fetchVerifiedProjectMetadata(uri: string, expectedHash: He
     }
     if (privateHost && !localHttp) throw new Error('Metadata URI Sepolia không được trỏ tới localhost hoặc mạng riêng.');
   }
-  const urls = cid ? [`https://gateway.pinata.cloud/ipfs/${cid}`, `https://ipfs.filebase.io/ipfs/${cid}`,
-    `https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [uri];
+  const urls = cid ? PUBLIC_IPFS_GATEWAYS.map(base => `${base}${cid}`) : [uri];
   let lastError: Error | undefined;
   for (const url of urls) {
     try {

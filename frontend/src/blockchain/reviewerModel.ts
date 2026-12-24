@@ -1,5 +1,6 @@
-import {parseTokenAmount} from './tokenAmount';
-import {formatUnits, type Address, type Hash} from 'viem';
+import {formatTokenAmount, parseTokenAmount} from './tokenAmount';
+import {formatChainTime} from '../utils/chainTime';
+import {type Address, type Hash} from 'viem';
 import type {FinancialAction} from './financialClaims';
 import type {ReviewAction} from './reviewModel';
 import {TransactionFlowError, WrongNetworkError, isUserRejected} from './transactions';
@@ -13,7 +14,7 @@ export interface ReviewerSnapshot {
 }
 export type ReviewerAction = {kind: 'approve' | 'stake' | 'requestWithdraw'; amount: bigint}
   | {kind: 'cancelWithdraw' | 'withdraw'} | ReviewAction | FinancialAction;
-export const musdc = (amount: bigint) => `${formatUnits(amount, 6)} mUSDC`;
+export const musdc = (amount: bigint) => `${formatTokenAmount(amount)} mUSDC`;
 export function parseStakeAmount(input: string): bigint {
   if (!/^\d+(\.\d{1,6})?$/.test(input.trim())) throw new Error('Nhập số mUSDC hợp lệ, tối đa 6 chữ số thập phân.');
   const amount = parseTokenAmount(input);
@@ -47,23 +48,23 @@ export function validateReviewerAction(s: ReviewerSnapshot, action: ReviewerActi
   }
   if (action.kind === 'cancelWithdraw' || action.kind === 'withdraw') {
     if (s.pending === 0n) throw new Error('Không còn yêu cầu rút đang chờ. Đọc lại trạng thái.');
-    if (action.kind === 'withdraw' && s.timestamp < s.readyAt) throw new Error(`Chưa đến hạn rút; có thể rút từ ${reviewerTime(s.readyAt)}.`);
+    if (action.kind === 'withdraw' && s.timestamp < s.readyAt) throw new Error(`Chưa đến hạn rút; có thể rút từ ${reviewerTime(s.readyAt, 'up')}.`);
   }
 }
-export function reviewerTime(timestamp: bigint) {
-  return new Date(Number(timestamp) * 1000).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour12: false}) + ' UTC+07:00';
+export function reviewerTime(timestamp: bigint, round?: 'up') {
+  return `${formatChainTime(timestamp, round)} (UTC+07:00)`;
 }
 const errorCopy: Record<string, string> = {
   AlreadyRegistered: 'Dự án đã đăng ký hệ thống reviewer.',
-  EnrollmentTooLate: 'Đã quá thời điểm đăng ký: cần Funding và milestone đầu tiên chưa bắt đầu.',
-  UnsupportedProjectTerms: 'Review và retry phải bằng 48 giờ; cần ít nhất một milestone.',
+  EnrollmentTooLate: 'Đã quá thời điểm đăng ký: dự án phải đang gọi vốn và milestone đầu tiên chưa bắt đầu.',
+  UnsupportedProjectTerms: 'Thời gian đánh giá và nộp lại phải bằng 48 giờ; cần ít nhất một milestone.',
   DeadlineNotReached: 'Chưa đến thời điểm cho phép xử lý. Đọc lại chain.',
   RetryUnavailable: 'Không còn lượt hoặc đã qua hạn gửi lại bằng chứng.',
   Unauthorized: 'Ví này không có quyền thực hiện thao tác. Kiểm tra ví đang kết nối.',
   NotAssignedReviewer: 'Chỉ reviewer được phân công hiện tại có thể quyết định milestone.',
-  ReviewExpired: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ. Chờ xử lý timeout.',
+  ReviewExpired: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ. Chờ xử lý quá hạn.',
   DuplicateDecision: 'Đánh giá đã có quyết định; không thể thực hiện lại.',
-  InvalidRationaleHash: 'Hash lý do quyết định phải khác zero.',
+  InvalidRationaleHash: 'Hash lý do quyết định phải khác 0.',
   EscrowStateMismatch: 'Không xác minh được kết quả chuyển quyết định sang escrow. Giao dịch hoàn tác; đọc lại chain.',
   DeadlinePassed: 'Đã qua hạn đánh giá; quyết định không còn hợp lệ.',
   NotProposedReviewer: 'Lời mời này dành cho ví reviewer khác.',
@@ -74,10 +75,10 @@ const errorCopy: Record<string, string> = {
   InsufficientRewardBalance: 'Ngân sách phí reviewer không đủ cho thao tác này. Đọc lại ngân sách dự án.',
   OutstandingReview: 'Còn lời mời hoặc đánh giá chưa xử lý. Hoàn tất bước đó trước.',
   InvalidState: 'Đánh giá không ở trạng thái cho phép thao tác này. Đọc lại chain.',
-  ProjectNotTerminal: 'Dự án chưa Completed hoặc Refundable; chưa thể chốt ngân sách reviewer.',
+  ProjectNotTerminal: 'Dự án chưa kết thúc; chưa thể chốt ngân sách reviewer.',
   AlreadyClosed: 'Ngân sách reviewer đã được chốt. Đọc lại khoản hoàn.',
-  InvalidProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
-  UnknownProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra Project ID.',
+  InvalidProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra mã dự án.',
+  UnknownProject: 'Không tìm thấy dự án hợp lệ. Kiểm tra mã dự án.',
   InvalidEscrow: 'Không xác minh được hợp đồng giữ vốn của dự án. Đã khóa thao tác.',
   InvalidProjectState: 'Trạng thái dự án hoặc milestone đã thay đổi.',
   InvalidMilestoneState: 'Trạng thái dự án hoặc milestone đã thay đổi.',
@@ -94,7 +95,7 @@ const errorCopy: Record<string, string> = {
   DuplicateLock: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
   InvalidLockState: 'Bản ghi bảo đảm không phù hợp với thao tác này. Đọc lại đánh giá; nếu vẫn lỗi, xem thông tin kỹ thuật.',
   AlreadySettled: 'Đánh giá này đã được xử lý / đã có quyết định; không thể thực hiện lại.',
-  NothingToClaim: 'Chưa có khoản claim để nhận. Đọc lại từ chain.',
+  NothingToClaim: 'Chưa có khoản nào để nhận. Đọc lại từ chain.',
   TimestampOverflow: 'Thời gian chain không nằm trong phạm vi hệ thống hỗ trợ. Chưa thể thực hiện.',
   ReentrantCall: 'Hợp đồng đã chặn thao tác lồng nhau; giao dịch bị hoàn tác.',
   TokenCallFailed: 'Không thực hiện được chuyển token / đọc số dư token.',
@@ -103,13 +104,21 @@ const errorCopy: Record<string, string> = {
   InsufficientBalance: 'Số dư mUSDC không đủ',
   InsufficientAllowance: 'Quyền dùng mUSDC chưa đủ cho đúng hợp đồng nhận.',
 };
+/** What each transaction is called on screen; the claim actions have their own labels in financialClaims. */
+export const ACTION_LABELS: Record<ReviewerAction['kind'], string> = {
+  approve: 'Cấp quyền mUSDC', stake: 'Stake mUSDC', requestWithdraw: 'Yêu cầu rút', cancelWithdraw: 'Hủy yêu cầu rút', withdraw: 'Rút về ví',
+  approveReviewBudget: 'Cấp quyền ngân sách reviewer', registerProject: 'Đăng ký hệ thống reviewer', proposeReview: 'Mời reviewer',
+  acceptReview: 'Nhận đánh giá', cancelProposal: 'Hủy lời mời', expireProposal: 'Dọn lời mời hết hạn', recordDecision: 'Ghi quyết định',
+  settleTimeout: 'Xử lý quá hạn', closeProjectBudget: 'Chốt ngân sách reviewer', claimProjectRefund: 'Nhận lại ngân sách reviewer',
+  claimRewards: 'Nhận phần thưởng reviewer', claimSlashCredit: 'Nhận bồi thường quá hạn',
+};
 export class ReviewerPreflightError extends Error {}
 export function reviewerError(error: unknown, action?: ReviewerAction): string {
   if (error instanceof ReviewerPreflightError) return error.message;
   if (error instanceof WrongNetworkError) return 'Ví đang ở mạng khác; chuyển sang Sepolia';
   if (isUserRejected(error)) return 'Bạn đã từ chối yêu cầu trong ví';
-  if (error instanceof TransactionFlowError && ['submission_unknown', 'simulation_failed', 'preparation_failed'].includes(error.phase)) return error.message;
-  if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Confirmation status unknown — Chưa xác định được trạng thái xác nhận; kiểm tra hash trước khi gửi lại';
+  if (error instanceof TransactionFlowError && ['submission_unknown', 'simulation_failed', 'preparation_failed', 'not_executed'].includes(error.phase)) return error.message;
+  if (error instanceof TransactionFlowError && error.phase === 'confirmation_unknown') return 'Chưa xác định được trạng thái xác nhận; kiểm tra hash trước khi gửi lại';
   const seen = new Set<unknown>();
   let current = error;
   while (current && typeof current === 'object' && !seen.has(current)) {
@@ -118,7 +127,7 @@ export function reviewerError(error: unknown, action?: ReviewerAction): string {
     const name = value.data?.errorName;
     const args = value.data?.args;
     if (name === 'InsufficientAvailableStake' && args) return `Stake khả dụng không đủ: cần ${musdc(args[0] as bigint)}, hiện có ${musdc(args[1] as bigint)}.`;
-    if (name === 'WithdrawalNotReady' && args) return `Chưa đến hạn rút; có thể rút từ ${reviewerTime(args[0] as bigint)}.`;
+    if (name === 'WithdrawalNotReady' && args) return `Chưa đến hạn rút; có thể rút từ ${reviewerTime(args[0] as bigint, 'up')}.`;
     if (name === 'NothingToClaim' && action) return action.kind === 'claimRewards' ? 'Chưa có reviewer reward để nhận.' : action.kind === 'claimProjectRefund' ? 'Chưa có ngân sách reviewer hoàn lại để nhận.' : action.kind === 'claimSlashCredit' ? 'Chưa có khoản bù inactivity để nhận.' : errorCopy.NothingToClaim;
     if (name && errorCopy[name]) return errorCopy[name];
     current = value.cause;

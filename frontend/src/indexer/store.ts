@@ -9,6 +9,9 @@ import {parseStoredCursor} from './storedCursor';
 export const INDEX_SCHEMA_VERSION = 1;
 export type ChainLog = Pick<Log, 'address' | 'blockNumber' | 'blockHash' | 'transactionHash' | 'logIndex' | 'topics' | 'data'> & {removed?: boolean};
 
+/** `enrollmentRegistry: null` = the escrow bytecode has no such getter. */
+export interface ReviewerBinding {reviewer: Address; enrollmentRegistry: Address | null}
+
 export class IndexStore {
   readonly reviewer?: ReviewerIndex;
   constructor(readonly db: Database, readonly chainId: number, readonly registry: Address, reviewerIdentity?: ReviewerHistoryIdentity) {
@@ -22,6 +25,9 @@ export class IndexStore {
         tx_hash TEXT NOT NULL, log_index INTEGER NOT NULL, project_id TEXT NOT NULL,
         block_number INTEGER NOT NULL, event_name TEXT NOT NULL, args_json TEXT NOT NULL,
         PRIMARY KEY (tx_hash, log_index)
+      );
+      CREATE TABLE IF NOT EXISTS project_reviewers (
+        project_id TEXT PRIMARY KEY, reviewer TEXT NOT NULL, enrollment_registry TEXT
       );`);
     const identity = `${INDEX_SCHEMA_VERSION}:${chainId}:${registry.toLowerCase()}`;
     const old = db.query('SELECT value FROM index_meta WHERE key = ?').get('identity') as {value: string} | null;
@@ -115,8 +121,23 @@ export class IndexStore {
     return (this.db.query('SELECT COUNT(*) AS count FROM projects').get() as {count: number}).count;
   }
 
+  /** reviewer NULL = not read yet. reviewer set with enrollment_registry NULL = the escrow has no such getter. */
   projectPage(start: number, limit: number): unknown[] {
-    return this.db.query('SELECT * FROM projects ORDER BY block_number, log_index LIMIT ? OFFSET ?').all(limit, start);
+    return this.db.query(`SELECT p.*, r.reviewer AS reviewer, r.enrollment_registry AS enrollment_registry FROM projects p
+      LEFT JOIN project_reviewers r ON r.project_id = p.project_id ORDER BY p.block_number, p.log_index LIMIT ? OFFSET ?`).all(limit, start);
+  }
+
+  projectsWithoutReviewer(): {projectId: Hex; escrow: Address}[] {
+    return this.db.query(`SELECT project_id AS projectId, escrow FROM projects WHERE project_id NOT IN (SELECT project_id FROM project_reviewers)
+      ORDER BY block_number, log_index`).all() as {projectId: Hex; escrow: Address}[];
+  }
+
+  /** Both addresses are immutable in the escrow, so one read per project is enough and the table can be added to an old database. */
+  saveReviewer(projectId: Hex, binding: ReviewerBinding): void {
+    const valid = (value: unknown) => typeof value === 'string' && /^0x[0-9a-fA-F]{40}$/.test(value);
+    if (!valid(binding.reviewer) || binding.enrollmentRegistry !== null && !valid(binding.enrollmentRegistry)) throw new Error('Invalid reviewer binding from indexer source.');
+    this.db.query('INSERT INTO project_reviewers VALUES (?, ?, ?)')
+      .run(projectId.toLowerCase(), binding.reviewer.toLowerCase(), binding.enrollmentRegistry?.toLowerCase() ?? null);
   }
 
   activityPage(projectId: Hex, start: number, limit: number): unknown[] {

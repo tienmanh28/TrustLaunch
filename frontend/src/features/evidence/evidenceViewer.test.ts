@@ -8,7 +8,7 @@ it('preserves exact original UTF-8 bytes, BOM, CRLF and hash', async () => {
   const bytes = new TextEncoder().encode('\uFEFF title\r\n<script>alert(1)</script>  \r\n');
   const fetcher = vi.fn().mockResolvedValue(new Response(bytes, {headers: {'content-type': 'text/plain; charset=utf-8'}})); vi.stubGlobal('fetch', fetcher);
   const result = await load(); expect(result.text).toBe('\uFEFF title\r\n<script>alert(1)</script>  \r\n'); expect(result.hash).toBe(keccak256(bytes));
-  expect(fetcher).toHaveBeenCalledWith('https://gateway.pinata.cloud/ipfs/'+uri.slice(7), expect.objectContaining({credentials:'omit',referrerPolicy:'no-referrer',signal:expect.any(AbortSignal)}));
+  expect(fetcher).toHaveBeenCalledWith('https://ipfs.filebase.io/ipfs/'+uri.slice(7), expect.objectContaining({credentials:'omit',referrerPolicy:'no-referrer',signal:expect.any(AbortSignal)}));
 });
 it('renders JSON without reformatting or rewriting it', async () => {
   const text = '{ "note": "original" }\n'; vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(text,{headers:{'content-type':'application/json'}}))); expect((await load()).text).toBe(text);

@@ -6,7 +6,12 @@ import type {Address} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {REMEDIATED_STACK} from '../../blockchain/config';
+import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import {GuidedModeProvider} from '../../features/guided/GuidedMode';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
+
+// These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
+vi.mock('../../blockchain/deploymentBundle.json', async () => ({default: (await import('../../blockchain/deployments.test-support')).v1TestBundle()}));
 
 const mocks = vi.hoisted(() => ({gateway: undefined as unknown}));
 vi.mock('../../blockchain/gateway', async importOriginal => ({
@@ -145,7 +150,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readEvents).toHaveBeenCalledTimes(initialHistory);
     expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).not.toContain('Đang đồng bộ với Sepolia…');
     expect(view.request).not.toHaveBeenCalled();
   });
@@ -161,7 +166,7 @@ describe('Sepolia project escrow lifecycle', () => {
     });
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.authorizedAccount).toHaveBeenCalledTimes(initialWalletReads);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
   });
 
   it('retains unknown-confirmation hash and blocks resending even after a fresh manual read', async () => {
@@ -183,6 +188,25 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.execute).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a wrapped transaction without the contract event as a failure, re-reads the chain and allows a retry after one more read', async () => {
+    const hash = `0x${'f'.repeat(64)}` as const;
+    view.gateway.execute.mockImplementation(async (_account, _action, onUpdate) => {
+      onUpdate({phase:'pending',hash}); onUpdate({phase:'not_executed',hash,receiptBlockNumber:11800190n});
+      throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, 11800190n);
+    });
+    await click('Chốt milestone');
+    expect(document.querySelector('[role="dialog"] [data-testid="wrapped-call-note"]')?.textContent).toContain('Redeem Delegations');
+    const reads = view.gateway.read.mock.calls.length;
+    await click('Tiếp tục đến ví');
+    expect(document.body.textContent).toContain('thao tác chưa được thực hiện');
+    expect(document.body.textContent).not.toContain('Đã xác nhận on-chain');
+    expect(view.gateway.read.mock.calls.length).toBeGreaterThan(reads);
+    // As after every failure, one explicit re-read unlocks the buttons again.
+    expect(button('Chốt milestone').disabled).toBe(true);
+    await click('Đọc lại từ chain');
+    expect(button('Chốt milestone').disabled).toBe(false);
+  });
+
   it('loads bounded recent history only after the visitor requests it', async () => {
     expect(view.gateway.readEvents).not.toHaveBeenCalled();
     await act(async () => { button('Tải sự kiện Sepolia gần đây').dispatchEvent(new MouseEvent('click', {bubbles: true})); });
@@ -194,7 +218,7 @@ describe('Sepolia project escrow lifecycle', () => {
     view.setAccount(reviewer);
     await act(async () => { view.emit('accountsChanged', [reviewer]); });
     expect(value('Vai trò')).toBe('Reviewer');
-    expect(value('Contribution')).toContain('1.000');
+    expect(value('Bạn đã góp')).toContain('1.000');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
     view.setAccount(creator);
@@ -208,13 +232,13 @@ describe('Sepolia project escrow lifecycle', () => {
   it('validates chainChanged and keeps project snapshot while disabling actions on wrong chain', async () => {
     view.setChain(1);
     await act(async () => { view.emit('chainChanged', '0x1'); });
-    expect(value('Network')).toContain('Sai mạng');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Mạng')).toContain('Sai mạng');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).not.toHaveBeenCalled();
     view.setChain(11155111);
     await act(async () => { view.emit('chainChanged', '0xaa36a7'); });
-    expect(value('Network')).toContain('Sepolia');
+    expect(value('Mạng')).toContain('Sepolia');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
   });
@@ -227,28 +251,28 @@ describe('Sepolia project escrow lifecycle', () => {
       button('Đọc lại từ chain').dispatchEvent(new MouseEvent('click', {bubbles: true}));
     });
     expect(view.gateway.read).toHaveBeenCalledTimes(2);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
     await act(async () => { resolve(snapshot(creator, 11800210n)); });
-    expect(value('Snapshot block')).toBe('11800210');
+    expect(value('Đọc tại block')).toBe('11800210');
     expect(view.gateway.readEvents).not.toHaveBeenCalled();
   });
 
   it('shows a cached snapshot immediately on remount but waits for fresh chain verification', async () => {
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root')!);
     let resolve!: (value: OnchainSnapshot) => void;
     view.gateway.read.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
     await act(async () => { root.render(<SepoliaEscrowPage projectConfig={config} />); });
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Đang đồng bộ với Sepolia…');
     expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).toBeNull();
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     await act(async () => { resolve(snapshot(creator, 11800220n)); });
-    expect(value('Snapshot block')).toBe('11800220');
-    expect(document.body.textContent).toContain('Live from Sepolia · block 11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
+    expect(document.body.textContent).toContain('Đọc trực tiếp từ Sepolia · block 11800220');
   });
 
   it('uses a stable skeleton on a first visit without cached project data', async () => {
@@ -262,26 +286,26 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(document.querySelector('[aria-label="Đang tải dữ liệu dự án"]')).not.toBeNull();
     expect(document.querySelector('.animate-spin.text-teal-600')).toBeNull();
     await act(async () => { resolve(snapshot(creator, 11800240n)); });
-    expect(value('Snapshot block')).toBe('11800240');
+    expect(value('Đọc tại block')).toBe('11800240');
   });
 
   it('keeps the last good snapshot and shows a retry when refresh fails', async () => {
     view.gateway.read.mockRejectedValueOnce(new Error('RPC unavailable'));
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Tạm không đọc được Sepolia. Đang hiện dữ liệu đã lưu tới block 11800190; các thao tác tạm khóa.');
     expect(button('Thử lại')).toBeTruthy();
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
     view.setBlock(11800230n);
     await click('Thử lại');
-    expect(value('Snapshot block')).toBe('11800230');
-    expect(document.body.textContent).toContain('Live from Sepolia · block 11800230');
+    expect(value('Đọc tại block')).toBe('11800230');
+    expect(document.body.textContent).toContain('Đọc trực tiếp từ Sepolia · block 11800230');
   });
 
   it('does not replace a newer snapshot with a lagging RPC block', async () => {
     view.setBlock(11800180n);
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(document.body.textContent).toContain('Dữ liệu nhận về (block 11800180) cũ hơn bản đang hiển thị (block 11800190)');
     expect(button('Chốt milestone').hasAttribute('disabled')).toBe(true);
   });
@@ -294,10 +318,10 @@ describe('Sepolia project escrow lifecycle', () => {
     await act(async () => { view.emit('accountsChanged', [reviewer]); });
     view.setBlock(11800220n);
     await click('Đọc lại từ chain');
-    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
     expect(value('Vai trò')).toBe('Reviewer');
     await act(async () => { resolveOld(snapshot(creator, 11800195n)); });
-    expect(value('Snapshot block')).toBe('11800220');
+    expect(value('Đọc tại block')).toBe('11800220');
     expect(value('Vai trò')).toBe('Reviewer');
     expect(view.gateway.read).toHaveBeenCalledTimes(3);
   });
@@ -308,7 +332,7 @@ describe('Sepolia project escrow lifecycle', () => {
     expect(view.gateway.connect).toHaveBeenCalledTimes(1);
     expect(view.request).toHaveBeenCalledWith({method: 'eth_requestAccounts'});
     expect(view.request).toHaveBeenCalledTimes(1);
-    expect(value('Snapshot block')).toBe('11800190');
+    expect(value('Đọc tại block')).toBe('11800190');
     expect(value('Vai trò')).toBe('Reviewer');
     expect(view.gateway.read).toHaveBeenCalledTimes(1);
     expect(view.gateway.readAccount).toHaveBeenCalledTimes(1);
@@ -349,21 +373,23 @@ it('does not merge a delayed account-only result into a newer full snapshot bloc
   await act(async () => {view.emit('accountsChanged', [reviewer]);});
   view.setBlock(11800250n);
   await click('Đọc lại từ chain');
-  expect(value('Snapshot block')).toBe('11800250');
+  expect(value('Đọc tại block')).toBe('11800250');
   const stale = {account: reviewer, accountEthBalance: 0n, accountTokenBalance: 0n, accountAllowance: 0n, accountContribution: 123000000n, accountRefundClaimed: false};
   await act(async () => resolve(stale));
-  expect(value('Snapshot block')).toBe('11800250');
-  expect(value('Contribution')).not.toContain('123');
+  expect(value('Đọc tại block')).toBe('11800250');
+  expect(value('Bạn đã góp')).not.toContain('123');
 });
 
 it('reads Phase3 enrollment only while funding; activated projects avoid the duplicate RPC and never relax activation preflight', async () => {
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800191n),reviewer:REMEDIATED_STACK.coordinator}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).not.toHaveBeenCalled();
+  expect(document.body.textContent).not.toContain('Trước khi kích hoạt, Creator cần');
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800192n),reviewer:REMEDIATED_STACK.coordinator,projectState:0}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:11800192n}));
   expect(view.gateway.execute).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain('Trước khi kích hoạt, Creator cần');
 });
 
 describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', () => {
@@ -406,5 +432,101 @@ describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', ()
     expect(button('1. Cấp quyền token').disabled).toBe(true);
     expect(document.querySelector('[data-contribution-guard]')?.getAttribute('data-contribution-guard')).toBe('read-failed');
     expect(guardText()).toContain('Chưa đọc được trạng thái đăng ký');
+  });
+});
+
+it.each([[creator, true], [reviewer, false]])('offers activation only to the wallet that the page lets activate: %s', async (wallet, allowed) => {
+  await act(async () => root.unmount());
+  view.setAccount(wallet);
+  mocks.gateway = {...view.gateway, publicClient: {readContract: vi.fn().mockResolvedValue(true)},
+    read: vi.fn(async (account?: Address) => ({...snapshot(account, 11852600n), reviewer: '0x7526bDd1F33f98fb30FA60eaeA404A2023713555' as Address, projectState: 0, retryPeriod: 172800n}))};
+  root = createRoot(document.getElementById('root')!);
+  await act(async () => root.render(<SepoliaEscrowPage projectConfig={config}/>));
+  expect(button('Kích hoạt dự án').disabled).toBe(!allowed);
+  expect(document.body.textContent!.includes('Trang này chỉ cho ví Creator kích hoạt dự án')).toBe(!allowed);
+});
+
+describe('a background re-read never interrupts what the visitor is doing', () => {
+  const inProgress = (block: bigint, patch: Partial<OnchainSnapshot['milestones'][number]> = {}) => {
+    const base = snapshot(creator, block);
+    return {...base, milestones: base.milestones.map((m, i) => i === 0 ? {...m, state: 1, evidenceURI: '', ...patch} : m)} as OnchainSnapshot;
+  };
+  const type = async (label: string, next: string) => {
+    const input = [...document.querySelectorAll<HTMLInputElement>('input')].find(i => i.labels?.[0]?.textContent?.includes(label))!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, next);
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    return input;
+  };
+  const slowRead = async () => {
+    let finish!: (value: OnchainSnapshot) => void;
+    view.gateway.read.mockImplementationOnce(() => new Promise(done => {finish = done;}));
+    await click('Đọc lại từ chain');
+    return (value: OnchainSnapshot) => act(async () => finish(value));
+  };
+  async function renderEvidence(guided: boolean) {
+    await act(async () => root.unmount());
+    view.gateway.read.mockImplementation(async () => inProgress(11800190n));
+    root = createRoot(document.getElementById('root')!);
+    const page = <SepoliaEscrowPage projectConfig={config}/>;
+    await act(async () => root.render(guided ? <GuidedModeProvider>{page}</GuidedModeProvider> : page));
+  }
+  const fileInput = () => document.querySelector<HTMLInputElement>('input[type=file]')!;
+  async function fillEvidence() {
+    Object.defineProperty(fileInput(), 'files', {configurable: true, value: [new File(['# Bằng chứng\n'], 'evidence.md')]});
+    await act(async () => {fileInput().dispatchEvent(new Event('change', {bubbles: true}));});
+    await act(async () => {await new Promise(done => setTimeout(done, 10));});
+    return type('Đường dẫn bằng chứng', 'ipfs://bafy-draft');
+  }
+
+  it.each([false, true])('evidence: file and link stay usable while reading and after a newer block (guided %s)', async guided => {
+    await renderEvidence(guided);
+    if (guided) await act(async () => {document.querySelector<HTMLButtonElement>('.task-primary')!.click();});
+    const link = await fillEvidence();
+    expect(button('Nộp bằng chứng').disabled).toBe(false);
+    const finish = await slowRead();
+    expect(link.isConnected).toBe(true);
+    expect(link.disabled).toBe(false);
+    expect(fileInput().disabled).toBe(false);
+    expect(button('Nộp bằng chứng').disabled).toBe(true);
+    expect(document.body.textContent).toContain('Đang cập nhật, chờ vài giây');
+    await type('Đường dẫn bằng chứng', 'ipfs://bafy-draft-2');
+    await finish(inProgress(11800210n));
+    expect(link.isConnected).toBe(true);
+    expect(link.value).toBe('ipfs://bafy-draft-2');
+    expect(document.body.textContent).toContain('evidence.md');
+    expect(button('Nộp bằng chứng').disabled).toBe(false);
+    expect(document.body.textContent).not.toContain('Đang cập nhật, chờ vài giây');
+  });
+
+  it('the confirmation dialog survives a newer block, waits to send, and closes with a reason when the milestone changes', async () => {
+    await renderEvidence(false);
+    await fillEvidence();
+    await click('Nộp bằng chứng');
+    const dialog = () => document.querySelector('[role="dialog"]');
+    expect(dialog()).not.toBeNull();
+    let finish = await slowRead();
+    expect(dialog()).not.toBeNull();
+    expect(button('Tiếp tục đến ví').disabled).toBe(true);
+    expect(dialog()!.textContent).toContain('Đang cập nhật, chờ vài giây');
+    await finish(inProgress(11800210n));
+    expect(dialog()).not.toBeNull();
+    expect(button('Tiếp tục đến ví').disabled).toBe(false);
+    finish = await slowRead();
+    await finish(inProgress(11800220n, {state: 2}));
+    expect(dialog()).toBeNull();
+    expect(document.body.textContent).toContain('Dữ liệu trên chain đã đổi nên cửa sổ xác nhận đã đóng');
+    expect(view.gateway.execute).not.toHaveBeenCalled();
+  });
+
+  it('a wallet change closes the confirmation dialog', async () => {
+    await renderEvidence(false);
+    await fillEvidence();
+    await click('Nộp bằng chứng');
+    view.setAccount(reviewer);
+    await act(async () => {view.emit('accountsChanged', [reviewer]);});
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(view.gateway.execute).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import {releaseInfo} from '../../blockchain/releases';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight, Layers} from 'lucide-react';
@@ -48,7 +49,7 @@ export function HomeProjectDiscovery() {
     <div className="home-panel-heading"><div><h2 id="home-projects-title"><Layers size={22}/>Khám phá dự án trên testnet</h2><p>Xem tiến độ và bằng chứng trước khi tham gia.</p></div><Link to="/sepolia/projects" className="tl-action tl-action--secondary tl-link tl-link--action">Xem tất cả <ArrowRight size={16}/></Link></div>
     {!config ? <p>Danh sách dự án chưa được cấu hình.</p> : error ? <p role="status">{error}</p> : !discovery ? <p role="status">Đang tải danh sách dự án…</p> : <>
       <p className="home-data-source" role="status">{discovery.source === 'rpc' ? 'Dữ liệu Sepolia' : 'Bản lưu lịch sử · dữ liệu có thể chưa phản ánh cập nhật mới nhất'}<span hidden={!advanced}> · block {discovery.page.snapshotBlock.toString()}</span></p>
-      {discovery.page.projectIds.length ? <ul className="registry-card-grid">{discovery.page.projectIds.slice(0, 3).map(id => <li key={id}><RegistryProjectCard artwork project={discovery.projects.find(p => p.projectId === id) ?? {projectId: id}} summary={summaries[id]} network={chainLabel(config.chainId)}/></li>)}</ul> : <p>Chưa có dự án trong Registry này.</p>}
+      {discovery.page.projectIds.length ? <ul className="registry-card-grid">{discovery.page.projectIds.slice(0, 3).map(id => <li key={id}><RegistryProjectCard artwork release={releaseInfo(config)} project={discovery.projects.find(p => p.projectId === id) ?? {projectId: id}} summary={summaries[id]} network={chainLabel(config.chainId)}/></li>)}</ul> : <p>Chưa có dự án trong Registry này.</p>}
     </>}
   </section>;
 }

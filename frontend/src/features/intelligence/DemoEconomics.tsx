@@ -106,7 +106,7 @@ export function DemoEconomics({ project }: { project: Project }) {
           động mô phỏng: {project.totalRaisedUSDC.toLocaleString("vi-VN")} Mock
           USDC. Giá trị đang đọc từ cùng đối tượng dự án của trang chi tiết.
         </p>
-        <div className="bi-table-wrap">
+        <div className="bi-table-wrap" tabIndex={0} role="group" aria-label="Bảng số liệu, cuộn ngang được">
           <table>
             <caption>
               Cột mốc hiện có và ý nghĩa kinh tế đề xuất · không phải dữ liệu

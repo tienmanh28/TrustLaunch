@@ -1,4 +1,5 @@
 import {test as base, expect, type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const DIGEST = '0xbe609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2';
@@ -138,7 +139,7 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
       elements.filter(el => {const r = el.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1);}).map(el => el.tagName))).toEqual([]);
     if (width === 390 || width === 1440) {
       await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'})); await page.screenshot({path: info.outputPath(`signature-${width}.png`), fullPage: true});
-      await page.addScriptTag({path: resolve('node_modules/axe-core/axe.min.js')});
+      await page.evaluate(readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8')); // not a script tag: the site's CSP refuses inline script
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as {axe: {run: (selector: string) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe;
         return (await axe.run('.signature-lab')).violations.map(v => ({id: v.id, targets: v.nodes.map(n => n.target)}));

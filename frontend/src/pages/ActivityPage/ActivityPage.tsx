@@ -194,7 +194,7 @@ export const ActivityPage: React.FC = () => {
                   </p>
 
                   <div className="flex items-center gap-3 text-[11px] text-slate-400 pt-0.5">
-                    <span>Thực hiện bởi: <span className="font-mono text-slate-600 dark:text-slate-300">{truncateAddress(item.actorAddress, 6, 4)}</span></span>
+                    <span>Thực hiện bởi: Ví demo <span className="font-mono text-slate-600 dark:text-slate-300">{truncateAddress(item.actorAddress, 6, 4)}</span></span>
                     {item.amountUSDC !== undefined && (
                       <>
                         <span>·</span>

@@ -2,3 +2,6 @@
 # Generated/minified responses are not maintained source-code formatting targets.
 docs/evidence/phase2-project-c/public-*.js -whitespace
 docs/evidence/phase2-project-c/public-*.html -whitespace
+
+# The bytes of these files are pinned to IPFS and their hashes go on chain: no line-ending conversion.
+contracts/deployments/demo-v2/pin/* -text

@@ -1,3 +1,4 @@
+import {reviewerActionOutcome} from './actionOutcome';
 import {executeFinancialClaim, isFinancialAction} from './financialClaims';
 import {executeReview} from './reviewGateway';
 import {createPublicClient, createWalletClient, custom, parseAbi, type Address, type Hash} from 'viem';
@@ -6,7 +7,8 @@ import {productionRpcTransport} from './rpcTransport';
 import {mockUSDCAbi} from './abi';
 import {reviewerStakingAbi} from './reviewerAbi';
 import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
-import {simulateBeforeSubmission, runTransaction, receiptMatchesSubmission, TransactionFlowError, WrongNetworkError} from './transactions';
+import {recheckSubmission} from './submissionCheck';
+import {simulateBeforeSubmission, runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
 
@@ -87,6 +89,7 @@ export class ReviewerGateway {
     await verify();
     const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
     return runTransaction({expectedChainId: this.config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
+      outcome: reviewerActionOutcome(this.config, account, action),
       prepareSignature: async () => {
         const approval = action.kind === 'approve';
         const simulation = await simulateBeforeSubmission(() => this.publicClient.simulateContract({account,
@@ -107,16 +110,8 @@ export class ReviewerGateway {
       },
     });
   }
-  async recheck(hash: Hash) {
-    const receipt = await this.publicClient.getTransactionReceipt({hash});
-    if (!receiptMatchesSubmission(receipt, hash)) {
-      throw new TransactionFlowError('confirmation_unknown', new Error('Receipt does not prove the submitted transaction outcome'), hash);
-    }
-    if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
-        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
-    const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
-    if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
-      throw new Error('Receipt chưa nằm trên chain canonical.');
-    return receipt;
+  /** Reads the receipt again without sending anything; a successful receipt must still carry the event of this action. */
+  recheck(hash: Hash, account: Address, action: ReviewerAction) {
+    return recheckSubmission(this.publicClient, hash, reviewerActionOutcome(this.config, account, action));
   }
 }

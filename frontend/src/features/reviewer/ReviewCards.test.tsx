@@ -20,7 +20,7 @@ it('only Creator gets proposal controls; valid reviewer has explicit confirmatio
   const s = proposalFixture(); await mountProposal(s, reviewConfig.registryAddress as typeof creator); expect(button('Mời reviewer')).toBeUndefined();
   await mountProposal(s); expect(button('Mời reviewer')!.disabled).toBe(true); await input('bad'); expect(button('Mời reviewer')!.disabled).toBe(true);
   await input(s.proposal.proposedReviewer); await click('Mời reviewer'); expect(document.querySelector('[role="dialog"]')).not.toBeNull(); expect(body()).toContain('Hạn chấp nhận dự kiến'); expect(body()).toContain(s.projectId); expect(body()).toContain('Milestone 1 (ID 0)'); expect(body()).toContain('Lần đánh giá 1 / 2');
-  await click('Gửi lời mời review'); expect(execute).toHaveBeenCalledWith({kind: 'proposeReview', projectId: s.projectId, milestoneId: 0n, reviewer: expect.stringMatching(/^0x/i), snapshot: expect.objectContaining({attempt: 1})});
+  await click('Gửi lời mời đánh giá'); expect(execute).toHaveBeenCalledWith({kind: 'proposeReview', projectId: s.projectId, milestoneId: 0n, reviewer: expect.stringMatching(/^0x/i), snapshot: expect.objectContaining({attempt: 1})});
 });
 it('unstaked candidate can be proposed; active conflicting slot and zero address disable', async () => {
   const s = proposalFixture(); Object.assign(s.account!, {principal: 0n, available: 0n, capacity: 0n, eligible: false}); await mountProposal(s); await input(s.proposal.proposedReviewer); expect(button('Mời reviewer')!.disabled).toBe(false); expect(body()).toContain('Không cần stake');
@@ -45,9 +45,11 @@ it('accepted UI only appears from confirmed readback with collateral lock; never
   const s = reviewFixture(); s.proposal.open = false; s.project.openProposal = zeroHash; s.project.openReview = s.reviewId; s.review.state = 1; s.review.assignedReviewer = s.account!.account; s.lock = [s.account!.account, creator, 1, false];
   await mountInvitation(s); expect(body()).toContain('Đã chấp nhận'); expect(body()).toContain('Đang khóa 100 mUSDC'); expect(body()).not.toContain('Milestone được chấp thuận'); expect(button('Nhận đánh giá')).toBeUndefined();
 });
-it('stale wallet/network preparation closes confirmation and disables submit; Escape closes it', async () => {
+// Gate 2.1: a re-read of the same wallet and proposal keeps the dialog; only a real wallet change closes it.
+it('a re-read keeps the confirmation but disables submit; a wallet change or Escape closes it', async () => {
   const s = reviewFixture(); await mountInvitation(s); await click('Nhận đánh giá'); expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-  await mountInvitation(s, s.account!.account, true); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(execute).not.toHaveBeenCalled();
+  await mountInvitation(s, s.account!.account, true); expect(document.querySelector('[role="dialog"]')).not.toBeNull(); expect(button('Nhận đánh giá và khóa bảo đảm')!.disabled).toBe(true);
+  await mountInvitation(s, creator); expect(document.querySelector('[role="dialog"]')).toBeNull(); expect(execute).not.toHaveBeenCalled();
   await mountInvitation(s); await click('Nhận đánh giá'); await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))); expect(document.querySelector('[role="dialog"]')).toBeNull();
 });
 it('confirmation traps Tab and Shift+Tab within its controls', async () => {
@@ -64,7 +66,7 @@ it('creator cancellation modal identifies project/attempt/reviewer; observer get
   s.timestamp = s.proposal.acceptBy; await mountInvitation(s, reviewConfig.registryAddress); expect(button('Dọn lời mời hết hạn')).toBeUndefined();
   s.timestamp++; await mountInvitation(s, reviewConfig.registryAddress); await click('Dọn lời mời hết hạn'); await click('Xác nhận dọn lời mời'); expect(execute).toHaveBeenCalledWith({kind:'expireProposal',projectId:s.projectId,proposalId:s.proposal.id});
 });
-it('prepared cancellation disables after external acceptance and closes on wallet invalidation', async () => {
+it('prepared cancellation closes with a reason after external acceptance', async () => {
  const s=reviewFixture(); await mountInvitation(s,creator); await click('Hủy lời mời reviewer'); s.proposal.open=false;s.project.openProposal=zeroHash;s.review.state=1;await mountInvitation(s,creator);
- expect(button('Xác nhận dọn lời mời')!.disabled).toBe(true); await mountInvitation(s,creator,true);expect(document.querySelector('[role="dialog"]')).toBeNull();expect(execute).not.toHaveBeenCalled();
+ expect(document.querySelector('[role="dialog"]')).toBeNull();expect(document.body.textContent).toContain('Dữ liệu trên chain đã đổi');expect(execute).not.toHaveBeenCalled();
 });

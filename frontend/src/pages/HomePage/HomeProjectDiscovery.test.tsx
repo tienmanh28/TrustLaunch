@@ -7,7 +7,7 @@ import {HomeProjectDiscovery} from './HomeProjectDiscovery';
 import {discoverProjects} from '../../blockchain/readModel';
 import {loadHistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 const mocks = vi.hoisted(() => ({read: vi.fn(), metadata: vi.fn(), state: vi.fn()}));
-vi.mock('../../blockchain/config', () => ({readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
+vi.mock('../../blockchain/config', async importOriginal => ({...await importOriginal<typeof import('../../blockchain/config')>(), readRegistryConfig: () => ({chainId: 11155111}), chainLabel: () => 'Sepolia', escrowConfigForProject: () => ({})}));
 vi.mock('../../blockchain/registryGateway', () => ({RegistryGateway: class {config = {chainId: 11155111}; readProject = mocks.read; readVerifiedMetadata = mocks.metadata;}}));
 vi.mock('../../blockchain/gateway', () => ({SepoliaGateway: class {read = mocks.state;}}));
 vi.mock('../../blockchain/historicalSnapshot', () => ({loadHistoricalSnapshot: vi.fn()}));
@@ -63,7 +63,7 @@ it('pins optional public summaries to the discovery block and renders verified m
   expect(mocks.read).toHaveBeenCalledWith(id,321n);
   expect(mocks.state).toHaveBeenCalledWith(undefined,321n);
   expect(document.body.textContent).toContain('Verified title');
-  expect(document.body.textContent).toContain('123.456789 / 200 mUSDC');
+  expect(document.body.textContent).toContain('123,456789 / 200 mUSDC');
   expect(document.body.textContent).toContain('1 / 2 hoàn thành');
   expect(document.body.textContent).toContain('Reviewer đang xác minh bằng chứng');
 });

@@ -1,5 +1,6 @@
 import {keccak256, type Hex} from 'viem';
 import {verifyProjectMetadata} from './registry';
+import {PUBLIC_IPFS_GATEWAYS} from '../utils/ipfs';
 export interface PublicPin {uri: string; hash: Hex; size: number; fileId: string}
 export function configuredPinningUrl(): string | undefined {
   const value = import.meta.env.VITE_PUBLIC_PINNING_URL?.trim();
@@ -25,7 +26,7 @@ export async function uploadPublicMetadata(endpoint: string, accessToken: string
 }
 export async function verifyPublicPin(pin: PublicPin, fetcher: typeof fetch = fetch): Promise<void> {
   const cid = pin.uri.slice(7);
-  for (const host of ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/']) {
+  for (const host of PUBLIC_IPFS_GATEWAYS) {
     let bytes: Uint8Array;
     try {
       const response = await fetcher(`${host}${cid}`, {credentials: 'omit', signal: AbortSignal.timeout(8000)});

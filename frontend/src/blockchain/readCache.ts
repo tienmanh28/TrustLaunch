@@ -33,6 +33,8 @@ export function readCachedSnapshot(config: OnchainConfig | null | undefined): On
     if (!bigintFields.every(field => typeof value[field] === 'bigint')
       || !isAddress(value.creator) || !isAddress(value.reviewer) || !isAddress(value.fundingToken)
       || value.fundingToken.toLowerCase() !== config.mockUSDCAddress.toLowerCase()
+      || (value.enrollmentRegistry != null && !isAddress(value.enrollmentRegistry))
+      || (value.activationDeadline != null && typeof value.activationDeadline !== 'bigint')
       || !Number.isInteger(value.projectState) || !Array.isArray(value.milestones)
       || !value.milestones.every(item => typeof item.allocation === 'bigint'
         && typeof item.submissionDeadline === 'bigint' && typeof item.reviewDeadline === 'bigint'

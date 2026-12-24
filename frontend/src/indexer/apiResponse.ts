@@ -1,4 +1,5 @@
-import {isAddress, isHex, type Hex} from 'viem';
+import {isAddress, isHex, type Address, type Hex} from 'viem';
+import {releaseInfo, reviewerTrust} from '../blockchain/releases';
 import {IndexStore, INDEX_SCHEMA_VERSION} from './store';
 
 export interface IndexerResponse {status: number; body: unknown}
@@ -32,7 +33,11 @@ export function readIndexerResponse(store: IndexStore, url: URL): IndexerRespons
         return reply(200,{...common,indexedBlockHash:cursor?.hash??null,identity:store.reviewer.identity,reviewer:reviewer.toLowerCase(),total:store.reviewer.count(reviewer),history:store.reviewer.forAccount(reviewer,start,limit)});
       }
       if (url.pathname === '/api/indexer/projects') {
-        return reply(200, {...common, total: store.projectCount(), projects: store.projectPage(start, limit)});
+        // Same F8 rule as the website: both addresses must be TrustLaunch's pair, anything unread is 'unknown'.
+        const stack = releaseInfo({chainId: store.chainId, registryAddress: store.registry});
+        const projects = (store.projectPage(start, limit) as {reviewer: Address | null; enrollment_registry: Address | null}[]).map(row => ({...row,
+          reviewer_trust: reviewerTrust(row.reviewer ? {reviewer: row.reviewer, enrollmentRegistry: row.enrollment_registry} : {}, stack)}));
+        return reply(200, {...common, total: store.projectCount(), projects});
       }
       if (url.pathname === '/api/indexer/activity') {
         const projectId = url.searchParams.get('projectId');

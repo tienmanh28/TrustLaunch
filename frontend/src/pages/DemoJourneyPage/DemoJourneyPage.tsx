@@ -1,4 +1,4 @@
-import {isPortfolioPublic} from '../../app/presentation';
+import {isOwnerReview, isPortfolioPublic} from '../../app/presentation';
 import {Link} from 'react-router-dom';
 import {journeyProject as project, journeySteps} from './journey';
 import './journey.css';
@@ -110,7 +110,7 @@ export function DemoJourneyPage() {
         >
           Xem dự án Sepolia · chỉ đọc
         </Link>
-        {!isPortfolioPublic() && <Link className="tl-action tl-action--secondary tl-link" to="/activity">
+        {!isPortfolioPublic() && !isOwnerReview() && <Link className="tl-action tl-action--secondary tl-link" to="/activity">
           Nhật ký hoạt động mô phỏng
         </Link>}
         <details>
@@ -122,7 +122,7 @@ export function DemoJourneyPage() {
             Project ID: <code>{project.id}</code>
           </p>
           <p>
-            Snapshot lưu trong hồ sơ Phase 2 Project B; không truy vấn xác nhận
+            Dữ liệu lưu trong hồ sơ của Project B; không truy vấn xác nhận
             mới khi mở trang.
           </p>
           <a

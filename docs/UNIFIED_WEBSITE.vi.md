@@ -2,6 +2,8 @@
 
 **Ngày:** 2026-11-13. **Quyết định Owner:** giao diện Interactive Demo (trước đây ở `/owner/`) là thiết kế chính thức của toàn bộ website. Website công khai `https://trustlaunch.pages.dev` nay là **một ứng dụng, một shell, một hệ thống điều hướng**. Không thay đổi smart contract, deployment Sepolia hay trạng thái nghiệm thu Phase 1–6 (xem [STATUS_REGISTER](./STATUS_REGISTER.md)).
 
+> **Cập nhật 25/12/2026 (v2.0.0, PR #25):** trang chủ là màn hình chọn vai; demo cũ được gộp vào ba luồng mô phỏng dùng chung component với bản đầy đủ. Dữ liệu demo cũ lưu trong trình duyệt không còn hiện trên website công khai. Thiết kế: [BEGINNER_FLOW_V2.vi.md](./BEGINNER_FLOW_V2.vi.md).
+
 ## Trước và sau
 
 | | Trước (đến deployment `daf71f6c`) | Sau (website thống nhất) |
@@ -24,29 +26,29 @@ Target `portfolio` và presentation `portfolio-public` đã bị gỡ. Mọi gi�
 
 - `AppLayout` + `Header` + `Sidebar` + `Footer` là một bộ duy nhất. Không còn `PortfolioHeader`/`PortfolioFooter`/`PortfolioBlockedPage`.
 - Route metadata dùng chung: `frontend/src/features/publication/featureCatalog.ts` sinh ra **cả** sidebar nhóm (`SiteNavigation`) **và** các card ở trang chủ. Không có danh sách menu thứ hai để lệch nhau.
-- Header hiển thị nhãn chế độ (Interactive Demo / Sepolia Read-only / Research Labs); mỗi trang có notice `Chế độ trải nghiệm` ghi nhãn nguồn dữ liệu.
+- Header hiển thị nhãn chế độ (Thử bằng mô phỏng / Dữ liệu Sepolia (chỉ đọc) / Phòng thí nghiệm); mỗi trang có notice `Chế độ trải nghiệm` ghi nhãn nguồn dữ liệu.
 - Nút ví ở trang Demo ghi rõ **Kết nối ví Demo** (ví mô phỏng, không chạm `window.ethereum`).
 
 ## Route map
 
 | Nhóm sidebar | Mục | Route | Phân loại |
 |---|---|---|---|
-| — | Trang chủ (Khám phá và thử các tính năng) | `/` (alias `/features`) | — |
-| Interactive Demo | Dự án Demo | `/explore`, `/projects/:id`, `/founder/projects/:id` | DEMO / SIMULATION |
-| | Tạo dự án Demo | `/create` | DEMO / SIMULATION |
-| | Portfolio nhà đầu tư Demo | `/dashboard` | DEMO / SIMULATION |
-| | (card) Lịch sử hoạt động Demo | `/activity` | DEMO / SIMULATION |
+| — | Trang chủ: "Hôm nay bạn muốn làm gì?" | `/` (alias `/bat-dau`) | DEMO / SIMULATION |
+| — | Khám phá và thử các tính năng | `/features` | — |
+| Thử bằng mô phỏng | Thử tạo dự án | `/bat-dau/tao-du-an` (link cũ `/create`, `/founder/projects/:id`) | DEMO / SIMULATION |
+| | Thử góp vốn | `/bat-dau/gop-von` (link cũ `/explore`, `/projects/:id`, `/dashboard`) | DEMO / SIMULATION |
+| | Thử thẩm định dự án | `/bat-dau/tham-dinh` | DEMO / SIMULATION |
 | | Challenge / Reputation | `/challenges` | DEMO / SIMULATION |
 | | Token Vesting Demo | `/vesting` | DEMO / SIMULATION |
 | | Governance Demo | `/governance`, `/governance/proposals[/:governor/:id]` | DEMO / SIMULATION |
-| Sepolia Read-only | Sepolia Explorer | `/sepolia/projects`, `/sepolia/projects/:id`, `/sepolia/evidence` | SEPOLIA READ-ONLY |
+| Dữ liệu Sepolia (chỉ đọc) | Sepolia Explorer | `/sepolia/projects`, `/sepolia/projects/:id`, `/sepolia/evidence` | SEPOLIA READ-ONLY |
 | | Creator Dashboard | `/sepolia/dashboard` | SEPOLIA READ-ONLY |
 | | Reviewer Dashboard | `/sepolia/reviewer` | SEPOLIA READ-ONLY |
 | | CredentialNFT | `/credentials` | SEPOLIA READ-ONLY |
 | | (card) Milestone escrow Sepolia | `/sepolia` | SEPOLIA READ-ONLY |
 | | (card) Hành trình Project B | `/demo/journey` | SEPOLIA READ-ONLY (lịch sử) |
 | | (card) Bằng chứng token và governance | `/phase5` | SEPOLIA READ-ONLY (lịch sử) |
-| Research Labs | Hash / Merkle / EIP-712 / EVM / PoW / PoS Lab | `/lab`, `/lab?tool=merkle\|signature\|evm\|pow\|pos` | DEMO / SIMULATION |
+| Phòng thí nghiệm | Hash / Merkle / EIP-712 / EVM / PoW / PoS Lab | `/lab`, `/lab?tool=merkle\|signature\|evm\|pow\|pos` | DEMO / SIMULATION |
 | | Nghiên cứu kinh doanh | `/research`, `/research/:caseId` | DEMO / SIMULATION |
 | Tìm hiểu TrustLaunch | Giới thiệu TrustLaunch | `/about` | Nội dung |
 | | Tài liệu kỹ thuật | `/docs` | Nội dung |
@@ -70,4 +72,4 @@ Không có thư mục `owner/` và không có `404.html` trong artifact, nên Cl
 
 - Unit: `src/app/presentation.test.tsx` (build policy, canonicalisation `/owner`, wallet fail-closed, shell chung không có link chết, mọi feature href tới route thật, nhãn nguồn dữ liệu), `ownerWalletPolicy.test.ts`, `HomePage.storytelling.test.tsx`.
 - Browser: `browser/website-public.e2e.ts` (shell chung trên mọi route, 0 request ví kể cả với provider đã cấp quyền, sidebar giữa các nhóm + refresh ở 390/1440px, `/owner` cũ, nhãn từng card) và `browser/publication.browser.ts` (mọi route + `/owner` tương ứng, Demo funding→refund, vesting, governance, credential, ví read-only).
-- Hosted: `bun run verify:deeplinks-live <origin>` kiểm route gốc và `/owner/*` (raw HTTP 200 không redirect; trình duyệt đúng đường dẫn đích, giữ query, có header + sidebar, reload).
+- Hosted: `bun run verify:deeplinks-live <origin>` kiểm route gốc và `/owner/*` (raw HTTP 200; chỉ chấp nhận một redirect: Pages bỏ dấu `/` cuối của trang có file HTML riêng và giữ nguyên query; link demo cũ mở đúng trang `/bat-dau/…` thay thế; trình duyệt đúng đường dẫn đích, có header + sidebar, reload).

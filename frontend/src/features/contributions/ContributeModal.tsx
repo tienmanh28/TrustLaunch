@@ -74,7 +74,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
       addToast({
         type: 'success',
         title: 'Đã mô phỏng cấp quyền Mock USDC',
-        message: 'Demo ghi nhận bước cấp quyền; không cấp allowance cho hợp đồng hoặc ví thật.'
+        message: 'Demo ghi nhận bước cấp quyền; không cấp hạn mức chi tiêu cho hợp đồng hoặc ví thật.'
       });
     }, 1200);
   };
@@ -241,9 +241,9 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
             {/* Allowance & Submit Buttons */}
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between text-xs px-1 text-slate-500">
-                <span>Trạng thái Allowance:</span>
+                <span>Hạn mức chi tiêu:</span>
                 <span className={isApproved ? 'text-emerald-600 font-semibold' : 'text-amber-600'}>
-                  {isApproved ? '✓ Đã cấp quyền (Approved)' : 'Chưa cấp quyền (Cần Approve)'}
+                  {isApproved ? '✓ Đã cấp quyền' : 'Chưa cấp quyền'}
                 </span>
               </div>
 
@@ -254,7 +254,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
                   isLoading={isApproving}
                   disabled={isApproved || Boolean(amountError)}
                  className="tl-action tl-action--primary">
-                  {isApproved ? '✓ Đã Approve' : '1. Mô phỏng cấp quyền'}
+                  {isApproved ? '✓ Đã cấp quyền' : '1. Mô phỏng cấp quyền'}
                 </Button>
 
                 <Button
@@ -281,7 +281,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               Kết nối ví mô phỏng để thử quy trình góp vốn; không yêu cầu quyền truy cập ví thật.
             </p>
             <Button variant="primary" onClick={() => { connectWallet(); setTxState('IDLE'); }} className="tl-action tl-action--wallet">
-              Kết nối ví ngay
+              Kết nối ví demo
             </Button>
           </div>
         )}
@@ -313,7 +313,7 @@ export const ContributeModal: React.FC<ContributeModalProps> = ({
               Số dư hiện tại của bạn là {formatUSDC(wallet.balanceUSDC)} Mock USDC, không đủ để thực hiện khoản góp {numericAmount} Mock USDC.
             </p>
             <Button variant="primary" onClick={() => { claimFaucetUSDC(1000); setTxState('IDLE'); }} className="tl-action tl-action--primary">
-              Nhận thêm 1,000 Mock USDC (Faucet)
+              Nhận thêm 1.000 Mock USDC (Faucet)
             </Button>
           </div>
         )}
