@@ -1,4 +1,5 @@
 import {test, expect, type BrowserContext, type Page} from '@playwright/test';
+import {fullTitle, PAGE_META, SHARE_IMAGE} from '../src/app/pageMeta';
 import {discoveryFeatures} from '../src/features/publication/featureCatalog';
 const PROJECT = '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38';
 // Hosted runs load each lazy route chunk from Cloudflare through request interception; allow for network latency there only.
@@ -66,6 +67,15 @@ for (const width of [390, 1440]) test(`all published routes and their legacy /ow
   await page.goto('/credentials'); await page.reload(); await expect(page.getByRole('heading', {name: 'CredentialNFT · xác minh hoàn tất dự án'})).toBeVisible();
   expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]);
   expect(errors).toEqual([]); expect(observed.writes).toEqual([]); expect(observed.forbidden).toEqual([]);
+});
+test('each main page has its own title and description in the first answer, where link previews look', async ({request, page, context, baseURL}) => {
+  await Promise.all(Object.entries(PAGE_META).map(async ([path, {title, description}]) => {
+    const answer = await request.get(baseURL + path); expect(answer.status(), path).toBe(200); expect(answer.url(), path).toBe(baseURL + path);
+    const html = await answer.text(); expect(html, path).toContain(`<title>${fullTitle(title)}</title>`); expect(html.split(`content="${description}"`).length - 1, path).toBe(2);
+  }));
+  const image = await request.get(baseURL + SHARE_IMAGE); expect(image.status()).toBe(200); expect(image.headers()['content-type']).toBe('image/png');
+  await fixture(context, baseURL!); await page.goto('/'); await expect(page).toHaveTitle(PAGE_META['/'].title);
+  await page.goto('/lab?tool=merkle'); await expect(page).toHaveTitle(/Merkle.* \| TrustLaunch$/);
 });
 test('feature discovery links resolve to the reviewed routes without wallet discovery', async ({context, page, baseURL}) => {
   const observed = await fixture(context, baseURL!, true);
