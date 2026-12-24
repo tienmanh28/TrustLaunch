@@ -1,24 +1,39 @@
 import {Link} from 'react-router-dom';
 import {ExternalLink} from 'lucide-react';
+import {SEPOLIA_CHAIN_ID} from '../../blockchain/config';
+import {v2Deployment} from '../../blockchain/deployments';
 import deployment from '../../blockchain/phase3Deployment.json';
 import credential from './credentialPublication.json';
 import {KindBadge} from './FeatureHub';
 import './publication.css';
 
-const contracts = [
-  {name: 'ProjectRegistry', address: deployment.registry.address, role: 'Tạo một MilestoneEscrow riêng cho mỗi dự án; projectId = keccak256(creator, keccak256(slug)).'},
-  {name: 'ReviewCoordinator', address: deployment.reviewCoordinator.address, role: 'Điều phối review từng milestone, thời hạn, retry và timeout.'},
-  {name: 'ReviewerStaking', address: deployment.reviewerStaking.address, role: 'Stake của reviewer; reviewer bị phạt khi không hoạt động đúng hạn.'},
-  {name: 'CredentialNFT v1', address: credential.credential.address, role: 'ERC-721 + ERC-5192 soulbound. issue(projectId) công khai, chỉ thành công khi escrow ở trạng thái Completed; không admin, không revoke.'},
-  {name: 'MockUSDC (funding token)', address: deployment.fundingToken, role: 'Token thử nghiệm trên Sepolia, không có giá trị tiền thật.'},
-] as const;
+const v2 = v2Deployment(SEPOLIA_CHAIN_ID);
+
+/** The current release first; v1 stays on chain with its defects, so it is listed as replaced, not hidden. */
+const current = v2 ? [
+  {name: 'ProjectRegistry', address: v2.registry, role: 'Tạo một MilestoneEscrow riêng cho mỗi dự án; projectId = keccak256(creator, keccak256(slug)).'},
+  {name: 'ReviewCoordinator', address: v2.coordinator, role: 'Điều phối review từng milestone, thời hạn, retry và timeout.'},
+  {name: 'ReviewerStaking', address: v2.staking, role: 'Stake của reviewer; reviewer bị phạt khi không hoạt động đúng hạn.'},
+  {name: 'CredentialNFT', address: v2.credential, role: 'ERC-721 + ERC-5192 soulbound. issue(projectId) công khai, chỉ thành công khi escrow ở trạng thái Completed; không admin, không revoke.'},
+  {name: 'MockUSDC (funding token)', address: v2.fundingToken, role: 'Token thử nghiệm trên Sepolia, không có giá trị tiền thật.'},
+] : [];
+
+const replaced = [
+  {name: 'ProjectRegistry v1', address: deployment.registry.address},
+  {name: 'ReviewCoordinator v1', address: deployment.reviewCoordinator.address},
+  {name: 'ReviewerStaking v1', address: deployment.reviewerStaking.address},
+  {name: 'CredentialNFT v1', address: credential.credential.address},
+];
+
+const sourceUrl = (address: string) => `https://sepolia.etherscan.io/address/${address}#code`;
 
 const limitations = [
   'Chưa có audit độc lập, bug bounty hay kiểm chứng hình thức. Test pass không chứng minh không còn lỗi.',
   'Chỉ chạy trên Sepolia testnet với MockUSDC; không có triển khai mainnet.',
   'Mô hình reviewer: creator chọn reviewer; reviewer chỉ bị phạt khi không hoạt động, không bị phạt vì quyết định sai.',
-  'M1 deadline spacing: giao diện chặn các deadline milestone quá sát nhau; bản sửa ở contract nằm trên nhánh v2 và chưa được triển khai.',
-  'Phase 3 phạm vi gốc PARTIAL (G1/G7 BLOCKED do cần nguồn RPC độc lập bên thứ ba); Phase 4 PARTIAL, năm LIVE scenario được Owner deferred.',
+  'Hai lỗi của v1 (H1: dự án đủ vốn nhưng chưa đăng ký có thể khóa tiền; M1: deadline milestone quá sát nhau) đã sửa ở v2. Contract v1 không sửa được nên vẫn còn lỗi; website khóa tạo dự án và góp vốn trên v1.',
+  'Dự án demo v2 đã Hoàn tất trên Sepolia, nhưng cả ba ví thuộc một người. Nhánh bị từ chối và hoàn tiền của v2 mới chạy trong test và trên bản fork, chưa chạy trên Sepolia.',
+  'Phase 3 phạm vi gốc PARTIAL (G1/G7 BLOCKED do cần nguồn RPC độc lập bên thứ ba); Phase 4 PARTIAL, năm LIVE scenario được Owner deferred, và source Solidity của các contract khiếu nại không có trong repo.',
   'PROD-REPUTATION-001 OPEN: MetaMask từng cảnh báo domain này; nguồn cảnh báo chưa được xác minh. Kết nối ví luôn là tùy chọn; không trang nào cần ví để xem.',
   'Trang Sepolia phụ thuộc RPC công cộng. Khi RPC lỗi, trang báo lỗi hoặc dùng snapshot lịch sử có ghi rõ block, không thay bằng dữ liệu Demo.',
   'Dữ liệu Demo chỉ lưu trong trình duyệt hiện tại và có thể mất khi xóa dữ liệu trang.',
@@ -34,10 +49,13 @@ export function TechnicalDocsPage() {
     <section aria-labelledby="docs-contracts" className="space-y-3">
       <h2 id="docs-contracts" className="text-xl font-semibold">Smart contracts trên Sepolia</h2>
       <p className="text-sm">Solidity 0.8.30, Foundry (unit, fuzz và invariant test). Mỗi dự án có escrow riêng nên tiền của các dự án không trộn lẫn.</p>
-      <div className="grid gap-3 sm:grid-cols-2">{contracts.map(c => <div key={c.name} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900">
+      <p className="text-sm">Bản đang dùng là <strong>v2</strong>, triển khai ngày 24/12/2026. Mỗi địa chỉ mở thẳng source đã verify trên Etherscan.</p>
+      <div className="grid gap-3 sm:grid-cols-2">{current.map(c => <div key={c.name} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900">
         <h3 className="font-semibold">{c.name}</h3><p className="mt-1 text-slate-600 dark:text-slate-300">{c.role}</p>
-        <a className="tl-link tl-link--external mt-2 inline-flex max-w-full items-center gap-1 break-all font-mono text-xs" href={`https://sepolia.etherscan.io/address/${c.address}`} target="_blank" rel="noopener noreferrer">{c.address}<ExternalLink size={12} aria-hidden="true"/></a>
+        <a className="tl-link tl-link--external mt-2 inline-flex max-w-full items-center gap-1 break-all font-mono text-xs" href={sourceUrl(c.address)} target="_blank" rel="noopener noreferrer">{c.address}<ExternalLink size={12} aria-hidden="true"/></a>
       </div>)}</div>
+      <p className="text-sm">Bản v1 vẫn còn trên Sepolia nhưng đã được thay thế: không nhận dự án mới hay tiền góp qua website.</p>
+      <ul className="list-disc space-y-1 pl-5 text-sm">{replaced.map(c => <li key={c.name}>{c.name}: <a className="tl-link tl-link--external break-all font-mono text-xs" href={sourceUrl(c.address)} target="_blank" rel="noopener noreferrer">{c.address}</a></li>)}</ul>
       <p className="text-sm">Phase 5 sandbox (ProjectToken, ProjectVestingVault, ProtocolGovernor, TimelockedProtocolGovernor) chỉ quản trị một cấu hình sandbox; lịch sử nghiệm thu xem tại <Link className="tl-link" to="/phase5">Bằng chứng token và governance</Link>.</p>
     </section>
 
