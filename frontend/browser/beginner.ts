@@ -3,14 +3,16 @@ import {expect} from '@playwright/test';
 import type {Address} from 'viem';
 import type {Visitor} from './v2-chain';
 
+/** A fork of Sepolia mines once a second and reads the rest over the internet. */
+const PATIENCE = process.env.V2_FORK === '1' ? 45_000 : 15_000;
 /** Drives the beginner screens the way a person does: read the title, press the one main button. */
 export function beginner(visitor: Visitor) {
   const {page} = visitor, card = page.locator('.bf-center > article, .bf-center > section').first();
   const self = {
     page, card, main: page.locator('.bf-center .bf-main').first(), title: page.locator('.bf-center h2').first(), error: page.locator('.bf-error'),
     async open(flow: 'tao-du-an' | 'gop-von' | 'tham-dinh', project?: string) {await page.goto(`/bat-dau/${flow}${project ? `?du-an=${project}` : ''}`); await expect(self.title).toBeVisible();},
-    async at(title: string | RegExp) {await expect(self.title).toHaveText(title, {timeout: 15_000});},
-    async press(label?: string | RegExp) {if (label) await expect(self.main).toContainText(label, {timeout: 15_000}); await expect(self.main).toBeEnabled({timeout: 15_000}); await self.main.click();},
+    async at(title: string | RegExp) {await expect(self.title).toHaveText(title, {timeout: PATIENCE});},
+    async press(label?: string | RegExp) {if (label) await expect(self.main).toContainText(label, {timeout: PATIENCE}); await expect(self.main).toBeEnabled({timeout: PATIENCE}); await self.main.click();},
     /** Presses the main button, signs, and waits for the screen that says what changed. */
     async sign(label: string | RegExp, done: string | RegExp) {await self.press(label); await self.at(done);},
     /** Same, then goes on to the next step. */

@@ -3,11 +3,16 @@
  * v2 contracts sit at their real Sepolia addresses (same deployer, same nonce, same initcode). Nothing leaves the
  * machine: every RPC host the page knows is answered from Anvil, and the "MetaMask" is a fake EIP-6963 provider
  * backed by Anvil impersonation, so no key exists anywhere.
+ *
+ * Two switches for the rehearsal before a release (never set in CI):
+ * V2_FORK=1          run on a private fork of Sepolia as it is now, with the live v2 contracts; public nodes are only read.
+ * V2_WALLET=wrapped  the wallet sends each call through MetaMask's DelegationManager, as the owner's wallet sometimes did. Needs V2_FORK.
  */
 import type {BrowserContext, Page, Route} from '@playwright/test';
-import {createPublicClient, encodeDeployData, encodeFunctionData, getAddress, http, keccak256, parseEventLogs, toBytes, type Address, type Hex} from 'viem';
+import {createPublicClient, encodeDeployData, encodeFunctionData, encodePacked, getAddress, http, keccak256, parseAbi, parseEventLogs, toBytes, type Address, type Hex} from 'viem';
 import {readFileSync} from 'node:fs';
-import {ROOT, readJson, startAnvil} from '../scripts/v2-common';
+import {ROOT, loadChain, readJson, startAnvil} from '../scripts/v2-common';
+import {forkSource} from '../scripts/v2-fork-source';
 
 // Read as text: importing the module would pull in JSON files that Node refuses without import attributes.
 const SEPOLIA_RPC_ENDPOINTS = readFileSync(`${ROOT}/frontend/src/blockchain/rpcTransport.ts`, 'utf8').split('SEPOLIA_RPC_ENDPOINTS = [')[1].split(']')[0].match(/https:\/\/[^']+/g)!;
@@ -24,10 +29,21 @@ const TOKEN_DEPLOYER = getAddress('0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce'),
 /** Addresses nobody holds a key for: hashes of a sentence. */
 export const person = (name: string) => getAddress(`0x${keccak256(toBytes(`TrustLaunch browser test: ${name}`)).slice(-40)}`);
 
+const FORK = process.env.V2_FORK === '1', WRAPPED = process.env.V2_WALLET === 'wrapped';
+if (WRAPPED && !FORK) throw Error('V2_WALLET=wrapped needs V2_FORK=1: only Sepolia has the DelegationManager');
+const DELEGATION_MANAGER = getAddress('0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3');
+/** The code that the owner's accounts carry on Sepolia: an EIP-7702 pointer to MetaMask's smart-account implementation. */
+const SMART_ACCOUNT = '0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b';
+const redeem = parseAbi(['function redeemDelegations(bytes[] permissionContexts, bytes32[] modes, bytes[] executionCallDatas)']);
+const NO_DELEGATION = `0x${'20'.padStart(64, '0')}${'0'.repeat(64)}` as Hex; // abi.encode(new Delegation[](0)): the account acts for itself
+const wrap = (tx: {from: Address; to: Address; data: Hex; value?: Hex}) => ({from: tx.from, to: DELEGATION_MANAGER, data: encodeFunctionData({abi: redeem, args: [[NO_DELEGATION], [`0x${'0'.repeat(64)}`],
+  [encodePacked(['address', 'uint256', 'bytes'], [tx.to, BigInt(tx.value ?? 0), tx.data])]]})});
+
 export type V2Chain = Awaited<ReturnType<typeof startV2Chain>>;
 export async function startV2Chain() {
   // Starts after the block of the real deployment, because the page asks for events from that block on.
-  const anvil = await startAnvil(['--chain-id', '11155111', '--number', '12398570', '--balance', '1000']);
+  const anvil = await startAnvil(FORK ? ['--fork-url', (await forkSource(loadChain('11155111').chain.rpcs)).url, '--chain-id', '11155111', '--block-time', '1', '--slots-in-an-epoch', '1', '--no-storage-caching']
+    : ['--chain-id', '11155111', '--number', '12398570', '--balance', '1000']);
   let id = 0;
   const rpc = async (method: string, params: unknown[] = []): Promise<any> => {
     const body = await (await fetch(anvil.url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: ++id, method, params})})).json();
@@ -36,7 +52,7 @@ export async function startV2Chain() {
   };
   const client = createPublicClient({transport: http(anvil.url)});
   const funded = new Set<string>();
-  const wake = async (who: Address) => {if (funded.has(who)) return; funded.add(who); await rpc('anvil_setBalance', [who, '0x56bc75e2d63100000']); await rpc('anvil_impersonateAccount', [who]);};
+  const wake = async (who: Address) => {if (funded.has(who)) return; funded.add(who); await rpc('anvil_setBalance', [who, '0x56bc75e2d63100000']); await rpc('anvil_impersonateAccount', [who]); if (WRAPPED) await rpc('anvil_setCode', [who, SMART_ACCOUNT]);};
   const sendRaw = async (from: Address, to: Address | undefined, data: Hex) => {
     await wake(from);
     const gas = BigInt(await rpc('eth_estimateGas', [{from, to, data}])) * 13n / 10n;
@@ -51,13 +67,15 @@ export async function startV2Chain() {
     if (expected && getAddress(receipt.contractAddress!) !== expected) throw Error(`${name} landed at ${receipt.contractAddress}, expected ${expected}`);
   };
   try {
-    // viem ships Multicall3 as creation code: let Anvil run it once, then copy the result to the well-known address.
-    const tool = person('multicall'); await wake(tool);
-    const made = await sendRaw(tool, undefined, multicall3Bytecode);
-    await rpc('anvil_setCode', ['0xcA11bde05977b3631167028862bE2a173976CA11', await rpc('eth_getCode', [made.contractAddress, 'latest'])]);
-    await deploy(TOKEN_DEPLOYER, 7, 'MockUSDC', [0n], ADDRESSES.usdc);
-    await deploy(V2_DEPLOYER, 16, 'V2CoreDeployment', [ADDRESSES.usdc]);
-    await deploy(V2_DEPLOYER, 17, 'CredentialNFT', [ADDRESSES.coordinator], ADDRESSES.nft);
+    if (!FORK) {
+      // viem ships Multicall3 as creation code: let Anvil run it once, then copy the result to the well-known address.
+      const tool = person('multicall'); await wake(tool);
+      const made = await sendRaw(tool, undefined, multicall3Bytecode);
+      await rpc('anvil_setCode', ['0xcA11bde05977b3631167028862bE2a173976CA11', await rpc('eth_getCode', [made.contractAddress, 'latest'])]);
+      await deploy(TOKEN_DEPLOYER, 7, 'MockUSDC', [0n], ADDRESSES.usdc);
+      await deploy(V2_DEPLOYER, 16, 'V2CoreDeployment', [ADDRESSES.usdc]);
+      await deploy(V2_DEPLOYER, 17, 'CredentialNFT', [ADDRESSES.coordinator], ADDRESSES.nft);
+    }
     for (const at of [ADDRESSES.registry, ADDRESSES.coordinator, ADDRESSES.staking]) if (await rpc('eth_getCode', [at, 'latest']) === '0x') throw Error(`No v2 contract at ${at}`);
   } catch (error) {anvil.stop(); throw error;}
 
@@ -106,8 +124,10 @@ export async function visit(context: BrowserContext, chain: V2Chain, {account, a
     if (SEPOLIA_RPC_ENDPOINTS.some(endpoint => url.replace(/\/$/, '') === endpoint.replace(/\/$/, ''))) {
       if (state.down) return route.abort();
       const {delay} = state; if (delay) await new Promise(done => setTimeout(done, delay));
-      const reply = await fetch(chain.url, {method: 'POST', headers: {'content-type': 'application/json'}, body: request.postData()});
-      return route.fulfill({status: reply.status, headers: {...cors, 'content-type': 'application/json'}, body: await reply.text()}).catch(() => {}); // the page may have given up on this answer
+      try {
+        const reply = await fetch(chain.url, {method: 'POST', headers: {'content-type': 'application/json'}, body: request.postData()});
+        return await route.fulfill({status: reply.status, headers: {...cors, 'content-type': 'application/json'}, body: await reply.text()});
+      } catch {return route.abort().catch(() => {});} // the page gave up on this answer, or the test is over and its chain is gone
     }
     const file = files.get(url) ?? files.get(url.replace(/^https:\/\/[^/]+\/ipfs\//, 'ipfs://'));
     if (file !== undefined) return route.fulfill({status: 200, headers: {...cors, 'content-type': 'text/plain; charset=utf-8'}, body: file});
@@ -121,8 +141,8 @@ export async function visit(context: BrowserContext, chain: V2Chain, {account, a
     try {
       if (method !== 'eth_sendTransaction') return {result: await chain.rpc(method, params)};
       if (reject > 0) {reject--; return {error: {code: 4001, message: 'User rejected the request.'}};}
-      const [{from, to, data, value}] = params; if (getAddress(from) !== current) throw Error('The page asked another account to send');
-      await chain.wake(current);
+      const [asked] = params; if (getAddress(asked.from) !== current) throw Error('The page asked another account to send');
+      await chain.wake(current); const {from, to, data, value} = WRAPPED ? {...wrap(asked), value: undefined} : asked;
       const gas = BigInt(await chain.rpc('eth_estimateGas', [{from, to, data, value}])) * 13n / 10n;
       const hash = await chain.rpc(method, [{from, to, data, value, gas: `0x${gas.toString(16)}`}]) as Hex; hashes.push(hash);
       return {result: hash};

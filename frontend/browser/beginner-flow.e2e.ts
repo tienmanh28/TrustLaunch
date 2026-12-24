@@ -10,7 +10,7 @@ const promise = 'Dạy đủ 8 buổi.', info = JSON.stringify({version: 1, titl
 /** Well under the 5 seconds each answer takes in the slow test; scrolling to the control is part of it. */
 const AT_ONCE = {timeout: 2_000};
 test.describe.configure({mode: 'parallel'});
-test.use({actionTimeout: 15_000}); test.setTimeout(150_000);
+test.use({actionTimeout: 15_000}); test.setTimeout(process.env.V2_FORK === '1' ? 480_000 : 150_000);
 test.beforeAll(async () => {chain = await startV2Chain();});
 test.afterAll(() => chain?.stop());
 test.afterEach(async ({context}, info) => {
@@ -51,18 +51,18 @@ test('three people take one project from an idea to a badge', async ({context}) 
 
   await b.at('Lấy token thử trước đã'); await b.press(/Nhận/);
   await b.at('Để sẵn tiền công thẩm định'); await expect(b.main).toContainText('Lần 1 trên 2'); await b.press();
-  await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 20_000});
+  await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 30_000});
   visitor.rejectNext(); await b.press(); await expect(b.error).toContainText('Lần ký trước vẫn có hiệu lực');
-  await page.reload(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 20_000}); // signing again continues from the second one
+  await page.reload(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 30_000}); // signing again continues from the second one
   await b.signAndGoOn(/./, 'Dự án đã mở nhận vốn!', 'Chờ mọi người góp vốn');
 
   await b.as(contributor); await b.open('gop-von', id); await b.at('Nhận token thử'); await b.signAndGoOn(/Nhận/, 'Ví bạn đã có token thử!', 'Góp vốn cho dự án');
   await page.getByLabel(/Bạn muốn góp/).fill('60'); await expect(b.main).toContainText('Lần 1 trên 2'); await b.press();
-  await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 20_000}); await b.signAndGoOn(/./, 'Cảm ơn bạn!', 'Theo dõi dự án');
+  await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 30_000}); await b.signAndGoOn(/./, 'Cảm ơn bạn!', 'Theo dõi dự án');
   await expect(b.money('Két dự án')).toContainText('60');
 
   await b.as(reviewer); await b.open('tham-dinh'); await b.at('Nhận token thử'); await b.signAndGoOn(/Nhận/, 'Ví bạn đã có token thử!', 'Đặt cọc 100 mUSDC');
-  await b.press(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 20_000}); await b.signAndGoOn(/./, 'Bạn đã sẵn sàng nhận việc!', 'Chờ lời mời');
+  await b.press(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 30_000}); await b.signAndGoOn(/./, 'Bạn đã sẵn sàng nhận việc!', 'Chờ lời mời');
 
   // Another device, another wallet: the page finds the right step from the chain and says which wallet it needs.
   await b.open('tao-du-an', id); await b.at(/^Bước này cần ví chủ dự án 0x/); await b.as(creator); await b.at('Khởi động dự án');
@@ -77,7 +77,7 @@ test('three people take one project from an idea to a badge', async ({context}) 
   await b.signAndGoOn('Gửi quyết định', 'Đã ghi quyết định: đạt!', 'Nhận tiền công'); await b.sign('Nhận 10 mUSDC', '10 mUSDC đã về ví!');
 
   await b.as(creator); await b.open('tao-du-an', id); await b.at('Nhận tiền về ví'); await b.press('Chốt cột mốc'); await b.signAndGoOn('Nhận 60 mUSDC', '60 mUSDC đã về ví!', 'Nhận huy hiệu hoàn thành');
-  await b.sign('Nhận huy hiệu', 'Huy hiệu đã về ví bạn!'); await b.press(); await b.at('Lấy lại tiền công chưa dùng'); await b.press(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 20_000});
+  await b.sign('Nhận huy hiệu', 'Huy hiệu đã về ví bạn!'); await b.press(); await b.at('Lấy lại tiền công chưa dùng'); await b.press(); await expect(b.main).toContainText('Lần 2 trên 2', {timeout: 30_000});
   await b.sign(/./, 'Tiền đã về ví!'); await b.press('Hoàn thành'); await b.at('Dự án đã hoàn tất trọn vẹn!');
 
   expect(await chain.read<bigint>(ADDRESSES.usdc, 'balanceOf', [creator])).toBe(1_050n * M);
@@ -148,4 +148,13 @@ test('typing goes on while a slow provider is read again, and an outage never hi
   visitor.state.delay = 0; await expect(b.main).toBeEnabled({timeout: 30_000}); visitor.state.down = true; await visitor.switchAwayAndBack();
   await expect(page.locator('.bf-warn')).toContainText('Chưa cập nhật được số liệu mới', {timeout: 30_000}); await expect(reason).toHaveValue('Đủ tám buổi.'); await expect(b.money('Tiền cọc')).toContainText('100');
   expect(visitor.errors).toEqual([]);
+});
+
+test('a button that can be pressed does something, even while a slow provider still lists the projects of a wallet that just connected', async ({context}) => {
+  const visitor = await visit(context, chain, {account: person('eager creator')}), {page} = visitor, b = beginner(visitor);
+  await b.open('tao-du-an'); await page.getByLabel('Tên dự án').fill('Vườn rau trường học'); await page.getByLabel('Dự án làm gì?').fill('Trồng rau sạch cho bếp ăn của trường.');
+  await page.getByLabel('Số vốn cần').fill('40'); await page.getByLabel('Thế nào là làm xong?').fill('Có vườn rau và ảnh thu hoạch.');
+  await b.press('Xem lại và tiếp tục'); await b.publish(); await b.press('Kiểm tra file'); await expect(page.getByText('nội dung khớp hoàn toàn')).toBeVisible();
+  visitor.state.delay = 700; await b.press('Kết nối ví'); await b.press(/Tạo dự án/);
+  await expect(b.main).toBeDisabled(AT_ONCE); visitor.state.delay = 0; await b.at('Két của dự án đã sẵn sàng!');
 });

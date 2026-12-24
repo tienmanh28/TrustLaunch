@@ -43,7 +43,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
   const [tx, setTx] = useState<FlowTx>({phase: 'idle'}), [busy, setBusy] = useState(false), [connecting, setConnecting] = useState(false), [error, setError] = useState<FlowError>();
   const selected = useRef<SelectedWalletProvider | undefined>(undefined), unwatch = useRef<(() => void) | undefined>(undefined), mounted = useRef(true);
   const generation = useRef(0), inFlight = useRef<{version: number; promise: Promise<void>} | undefined>(undefined), minimum = useRef(0n), operation = useRef(false), unresolved = useRef<Hash | true | undefined>(undefined);
-  const last = useRef<{account?: Address; chainId?: number}>({}), cursor = useRef<DiscoveryCursor | undefined>(undefined), created = useRef(new Set<string>()), sent = useRef<{act: Act; account: Address} | undefined>(undefined);
+  const last = useRef<{account?: Address; chainId?: number}>({}), cursor = useRef<DiscoveryCursor | undefined>(undefined), created = useRef(new Set<string>()), createdBy = useRef<Address>(undefined), sent = useRef<{act: Act; account: Address} | undefined>(undefined);
   const records = useRef(new Map<string, RegistryProject>()), metadata = useRef(new Map<string, ProjectMetadata>());
   const target = useRef({projectId, role}); target.current = {projectId, role};
   const select = useRef(selectProject); select.current = selectProject;
@@ -137,6 +137,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       const portfolio = await readPortfolio(registry, account);
       if (!current()) return;
       for (const entry of portfolio.created) created.current.add(entry.project.projectId.toLowerCase());
+      createdBy.current = account;
       const unfinished = ({state, refundClaimable}: PortfolioEntry) => state.projectState < 2 || refundClaimable > 0n || as === 'creator' && state.creatorWithdrawable > 0n;
       setMine({key: account, items: (as === 'creator' ? portfolio.created : portfolio.contributed).filter(unfinished).map(entry => item(entry.project, entry.state))});
     }
@@ -180,6 +181,11 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     ++generation.current; setLoading(true); void refresh();
   }, [projectId, role, refresh]);
 
+  /** Learns which wallet is open, then reads the rest in the background: a long list must not make the next press do nothing. */
+  const seeWallet = async () => {
+    const {account, detectedChainId} = await inspectProvider(selected.current!, chainId);
+    ++generation.current; last.current = {account, chainId: detectedChainId}; setWallet({account, chainId: detectedChainId, ready: true}); void refresh();
+  };
   const connect = async () => {
     if (!services || operation.current) return;
     authorizeOwnerWalletReads();
@@ -188,7 +194,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       const provider = await selectWalletProvider(chainId, selected.current);
       adopt(provider);
       await reconnectWallet(async () => provider, chainId);
-      ++generation.current; await refresh();
+      await seeWallet();
     } catch (cause) {setError({title: 'Chưa kết nối được ví', text: `${walletConnectionMessage(cause)} Chưa có gì được gửi đi.`, phase: 'wallet_unavailable'});}
     finally {operation.current = false; setConnecting(false);}
   };
@@ -198,7 +204,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     try {
       if (chainId === ANVIL_CHAIN_ID) await new SepoliaGateway(escrowConfigForProject(services!.config, services!.config.registryAddress)).switchToConfiguredChain();
       else await switchSelectedProviderToSepolia(selected.current, wallet.account);
-      ++generation.current; await refresh();
+      await seeWallet();
     } catch (cause) {setError({title: 'Chưa chuyển được mạng', text: `${walletConnectionMessage(cause)} Bạn có thể tự chuyển mạng trong ví.`, phase: 'wrong_network'});}
     finally {operation.current = false; setConnecting(false);}
   };
@@ -224,6 +230,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       await verifyCoordinatorTerms(registry.publicClient, reviewer, account);
       const block = await registry.publicClient.getBlock();
       if (BigInt(act.draft.fundingDays) * 86_400n < SIGNING_MARGIN) throw new Error('Hạn góp vốn quá gần.');
+      if (!sameAddress(createdBy.current, account)) for (const entry of (await readPortfolio(registry, account)).created) created.current.add(entry.project.projectId.toLowerCase());
       let attempt = 1;
       while (created.current.has(projectIdFor(account, slugFor(act.draft.title, attempt)).toLowerCase())) attempt++;
       const input = buildRegistryCreateInput(account, draftTerms(act.draft, reviewer.coordinatorAddress, block.timestamp, slugFor(act.draft.title, attempt)), draftMetadata(act.draft), act.uri.trim(), block.timestamp);
