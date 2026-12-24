@@ -32,6 +32,7 @@ async function fixture(context: BrowserContext, origin: string, wallet = false) 
     Object.defineProperty(window, 'ethereum', {value: provider, configurable: true});
   }, wallet);
   const rpc: string[] = [], writes: string[] = [], forbidden: string[] = [];
+  context.on('console', message => {if (/Content Security Policy|Permissions-Policy/i.test(message.text())) forbidden.push(message.text());});
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.origin === origin) return route.continue();

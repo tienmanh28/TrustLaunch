@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import targets from './presentation.targets.json' with {type: 'json'};
 import {resolvePresentationTarget} from './presentation.config.ts';
+import {pagesHeaders} from './scripts/pagesHeaders.ts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {defineConfig, loadEnv} from 'vite';
@@ -32,6 +33,8 @@ export default defineConfig(({mode, command}) => {
     define: {'import.meta.env.VITE_APP_PRESENTATION': JSON.stringify(target.presentation),
       'import.meta.env.VITE_GOVERNANCE_API_AVAILABLE': JSON.stringify(governanceApiTarget ? '1' : '0')},
     build: {outDir},
+    // The public website is previewed and tested with the headers that Cloudflare Pages will send.
+    ...(target.presentation === 'owner-review' ? {preview: {headers: pagesHeaders(resolve(import.meta.dirname, 'public/_headers'))}} : {}),
     // Merkle computation runs in a module Worker; its dependency graph may split into chunks.
     worker: {format: 'es'},
     resolve: {

@@ -1,4 +1,5 @@
 import {test as base, expect, type BrowserContext, type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const ROOT = '0xb22c0efd0d3e042bd140fbbad6f313b2cedbcc1b3b30abab7b96cddefb4b806d';
@@ -132,7 +133,7 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
     if (width === 390 || width === 1440) {
       await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
       await page.screenshot({path: testInfo.outputPath(`merkle-${width}.png`), fullPage: true});
-      await page.addScriptTag({path: resolve('node_modules/axe-core/axe.min.js')});
+      await page.evaluate(readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8')); // not a script tag: the site's CSP refuses inline script
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as {axe: {run: (selector: string) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe;
         return (await axe.run('.merkle-lab')).violations.map(v => ({id: v.id, targets: v.nodes.map(n => n.target)}));

@@ -1,4 +1,5 @@
 import {test as base, expect, type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {POS_VECTORS as REF} from '../src/features/lab/posModel.fixtures';
 const action = (page: Page, name: string) => page.getByRole('button', {name, exact: true});
@@ -176,7 +177,7 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
     }).map(el => el.tagName))).toEqual([]);
     if (width === 390 || width === 1440) {
       await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'})); await page.screenshot({path: info.outputPath(`pos-${width}.png`), fullPage: true});
-      await page.addScriptTag({path: resolve('node_modules/axe-core/axe.min.js')});
+      await page.evaluate(readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8')); // not a script tag: the site's CSP refuses inline script
       const violations = await page.evaluate(async () => (await (window as unknown as {axe: {run: (selector: string) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe.run('.pos-lab'))
         .violations.map(v => ({id: v.id, targets: v.nodes.map(n => n.target)})));
       expect(violations).toEqual([]);

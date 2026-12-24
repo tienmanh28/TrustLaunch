@@ -1,4 +1,5 @@
 import {test as base, expect, type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const HASH = '0x01b0e3fe2e1749cc2db8e6cfe285d994dbda085eb8101c643a31017ae9045c43';
 const MAX = '115792089237316195423570985008687907853269984665640564039457584007913129639935';
@@ -131,7 +132,7 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
     }).map(el => el.tagName))).toEqual([]);
     if (width === 390 || width === 1440) {
       await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'})); await page.screenshot({path: info.outputPath(`evm-${width}.png`), fullPage: true});
-      await page.addScriptTag({path: resolve('node_modules/axe-core/axe.min.js')});
+      await page.evaluate(readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8')); // not a script tag: the site's CSP refuses inline script
       const violations = await page.evaluate(async () => (await (window as unknown as {axe: {run: (selector: string) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe.run('.evm-lab'))
         .violations.map(v => ({id: v.id, targets: v.nodes.map(n => n.target)})));
       expect(violations).toEqual([]);
