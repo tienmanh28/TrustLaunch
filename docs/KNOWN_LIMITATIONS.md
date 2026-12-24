@@ -280,7 +280,7 @@ An independent AI review of the v2 contracts (base `384aa7fa`) reported eight fi
 ### F1 (Low): projects created before the Coordinator is deployed skip its checks
 
 - The Coordinator's address can be computed before it is deployed. A project created with that address between the Registry deploy and the Coordinator deploy gets `enrollmentRegistry = 0` permanently. It shows the right `reviewer()` but is never checked for enrollment or matching periods.
-- **v2 reduces the consequence, it does not close the gap.** The caps guarantee an exit for the money. The deploy procedure reads `projectCount()` right after the Coordinator deploy through both RPCs and stops if it is not 0 (`docs/V2_SPEC.vi.md` §5.1). The v2 UI must label such projects (§4.5 there; not implemented yet).
+- **v2 reduces the consequence, it does not close the gap.** The caps guarantee an exit for the money. The deploy procedure reads `projectCount()` right after the Coordinator deploy through both RPCs and stops if it is not 0 (`docs/V2_SPEC.vi.md` §5.1). The v2 UI labels such projects (§4.5 there) and blocks contributions to them: `reviewerWarning` and `reviewerTrust` in `frontend/src/blockchain/releases.ts`.
 
 ### F2 (Low): no spare time in the milestone spacing rule
 
