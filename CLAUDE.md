@@ -69,6 +69,7 @@ Before touching anything compiled or deployed, use the `w3-07-dong-bang-bytecode
 - Operational records live in gitignored dirs (`.verification/`, `.phase*`); do not commit or delete them.
 - Final reports to the Owner are written in Vietnamese.
 - The main checkout usually has uncommitted work from other branches. Do branch work in a worktree under `.worktrees/`; never switch branches or stash in the main checkout.
+- Versioning: SemVer for the whole repo; the rules are at the top of `CHANGELOG.md` and match LiqSentry and GovVote. Record changes under `Unreleased`. When the Owner asks for a release, move them under the new number, update `version` in `frontend/package.json`, and add `docs/releases/vX.Y.Z.md`. Only the Owner creates tags and GitHub Releases; never edit a published version.
 
 ## graphify
 
