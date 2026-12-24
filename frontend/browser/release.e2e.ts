@@ -7,7 +7,7 @@ import {directoryFixture, guidedDisplayHints, offlineRoute} from './rpc-fixture'
 
 const run = promisify(execFile);
 const origin = 'http://127.0.0.1:4312';
-const routes = ['/', '/research', '/research/openai', '/research/golden-gate', '/research/vinhomes', '/explore', '/projects/opentrace', '/create', '/dashboard', '/founder/projects/opentrace', '/demo/journey', '/activity', '/sepolia', '/sepolia/projects', '/sepolia/projects/0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435?registry=legacy', '/sepolia/reviewer', '/sepolia/dashboard', '/sepolia/create', '/sepolia/evidence', '/404'];
+const routes = ['/', '/about', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh', '/research', '/research/openai', '/research/golden-gate', '/research/vinhomes', '/explore', '/projects/opentrace', '/create', '/dashboard', '/founder/projects/opentrace', '/demo/journey', '/activity', '/sepolia', '/sepolia/projects', '/sepolia/projects/0xb99ca97d29de9f6bcff8096d4022536d88f58c47b9e503f5c1bd862e28977435?registry=legacy', '/sepolia/reviewer', '/sepolia/dashboard', '/sepolia/create', '/sepolia/evidence', '/404'];
 
 for (const [name, script, outputKey] of [
   ['storage and lazy import recovery', 'r1-recovery-browser.cjs', 'R1_EVIDENCE_DIR'],
@@ -24,7 +24,7 @@ for (const [name, script, outputKey] of [
 }
 
 for (const theme of ['light', 'dark']) {
-  test(`${theme}: 20 routes, accessibility and landmarks`, async ({browser}) => {
+  test(`${theme}: 24 routes, accessibility and landmarks`, async ({browser}) => {
     const context = await browser.newContext({viewport: {width: 390, height: 844}});
     await context.route('**/*', offlineRoute);
     await context.addInitScript(theme => {localStorage.setItem('trustlaunch-theme', theme); localStorage.setItem('trustlaunch.onboarding', 'seen');}, theme);
@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
 
 test('gate detectors reject deliberately broken DOM fixtures', async ({page}) => {
   await page.route('**/*', offlineRoute);
-  await page.goto(origin + '/'); await page.locator('.home-workspace').waitFor();
+  await page.goto(origin + '/about'); await page.locator('.home-workspace').waitFor();
   await page.evaluate(() => document.querySelector('main')!.appendChild(document.createElement('main')));
   expect(await page.locator('main').count()).toBeGreaterThan(1);
   await page.addScriptTag({content: axe.source});
@@ -90,7 +90,7 @@ for (const theme of ['light', 'dark']) {
     const page = await context.newPage();
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await page.setViewportSize({width, height: 844});
-      await page.goto(origin + '/'); await page.locator('.home-workspace').waitFor();
+      await page.goto(origin + '/about'); await page.locator('.home-workspace').waitFor();
       const wallet = page.locator('button.topbar-wallet');
       await wallet.click();
       const panel = page.getByRole('region', {name: 'Thông tin ví demo', exact: true});
@@ -110,7 +110,7 @@ for (const theme of ['light', 'dark']) {
       await expect.poll(async () => {const b = await statusPanel.boundingBox();return !!b && b.x >= 15 && b.x + b.width <= width - 15;}).toBe(true);
       await page.keyboard.press('Escape'); await expect(status).toBeFocused();
     }
-    await page.goto(origin + '/'); await page.locator('.home-workspace').waitFor();await page.locator('button.topbar-wallet').click();
+    await page.goto(origin + '/about'); await page.locator('.home-workspace').waitFor();await page.locator('button.topbar-wallet').click();
     await page.setViewportSize({width: 320, height: 300});
     await expect.poll(async () => {const b = await page.getByRole('region', {name: 'Thông tin ví demo'}).boundingBox();return !!b && b.x >= 15 && b.x + b.width <= 305 && b.y + b.height <= 285;}).toBe(true);
     await context.close();

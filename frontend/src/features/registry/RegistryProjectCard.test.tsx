@@ -76,7 +76,7 @@ it('keeps fixture values and full technical prose while simplifying Beginner car
       expect(card.querySelector('.project-card-status')?.textContent).toBe(['Đang gọi vốn','Đang thực hiện','Đã mở hoàn tiền','Đã hoàn tất'][projectState]);
       expect(card.querySelector('.project-card-progress')?.textContent).toContain(`${projectState === 3 ? 1 : 0} / 1 hoàn thành`);
       if (projectState !== 0) expect(card.querySelector('.project-card-progress')?.textContent).toContain('Đã gọi đủ vốn');
-      await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Nâng cao')!.click());
+      await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Chuyên gia')!.click());
       expect(card.querySelector('.project-card-progress')?.textContent).toContain('0,000001 mUSDC');
       expect(JSON.stringify(fixture, (_, value) => typeof value === 'bigint' ? value.toString() : value)).toBe(before);
       localStorage.setItem('trustlaunch.presentation', 'guided');

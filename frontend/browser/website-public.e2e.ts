@@ -62,7 +62,7 @@ async function sharedShell(page: Page) {
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
 // Previously published public URLs plus every feature group entry point.
-const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath,
+const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
   ...discoveryFeatures.map(f => f.href)];
 
 for (const authorized of [false, true]) for (const advanced of [false, true]) {

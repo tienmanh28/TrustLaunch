@@ -17,7 +17,7 @@ it('exposes four action answers and explicit wallet/gas/irreversibility',async()
 it('advanced disclosure preserves child state and money facts',async()=>{
  await act(async()=>root.render(<GuidedModeProvider><ModeToggle/><AdvancedDetails><input defaultValue="bản nháp"/><p>100 mUSDC bảo đảm</p></AdvancedDetails></GuidedModeProvider>));
  host.querySelector('input')!.value='giữ nguyên';expect(host.querySelector('details')!.open).toBe(false);
- await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='Nâng cao')!.click());expect(host.querySelector('details')!.open).toBe(true);expect(host.querySelector('input')!.value).toBe('giữ nguyên');expect(host.textContent).toContain('100 mUSDC bảo đảm');
+ await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='Chuyên gia')!.click());expect(host.querySelector('details')!.open).toBe(true);expect(host.querySelector('input')!.value).toBe('giữ nguyên');expect(host.textContent).toContain('100 mUSDC bảo đảm');
 });
 it('announces current progress semantically',async()=>{await act(async()=>root.render(<StepProgress current={2} total={5} label="Cột mốc"/>));expect(host.textContent).toContain('Bước 2 / 5');expect(host.querySelector('progress')!.value).toBe(2)});
 it.each(['loading','empty','error','stale'] as const)('distinguishes %s from empty success',async state=>{await act(async()=>root.render(<DataStateGuide state={state}/>));expect(host.querySelector('section')!.getAttribute('role')).toBe(state==='error'?'alert':'status');expect(host.textContent).toContain({loading:'Đang đọc',empty:'Hiện chưa',error:'Chưa đọc được',stale:'Dữ liệu trước'}[state]);if(state!=='empty')expect(host.textContent).not.toContain('Hiện chưa có dữ liệu phù hợp')});

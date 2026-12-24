@@ -53,7 +53,7 @@ fs.mkdirSync(out, {recursive: true});
     }
     function observe(p) {p.on('pageerror', e => unexpected.push(e.message));}
     async function availability(p) {
-      for (const [route, title] of [['/', 'Gọi vốn từng bước.'], ['/research', 'Nghiên cứu kinh doanh'], ['/sepolia/projects', 'Khám phá dự án']]) {
+      for (const [route, title] of [['/', 'Hôm nay bạn muốn làm gì?'], ['/about', 'Gọi vốn từng bước.'], ['/research', 'Nghiên cứu kinh doanh'], ['/sepolia/projects', 'Khám phá dự án']]) {
         await p.goto(origin + route); await p.getByRole('heading', {level: 1}).filter({hasText: title}).waitFor();
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.equal(await p.getByText('Unexpected Application Error!', {exact: true}).count(), 0);
@@ -77,7 +77,7 @@ fs.mkdirSync(out, {recursive: true});
       results.push({scenario: 'invalid-raw', key, rawPreserved: true, writes: 0, reload: true}); await c.close();
     }
     // Capture a valid application-generated project dataset, then corrupt a nested entry in a fresh context.
-    let c = await context(), p = await c.newPage(); observe(p); await p.goto(origin); await p.getByRole('heading', {level: 1}).waitFor();
+    let c = await context(), p = await c.newPage(); observe(p); await p.goto(origin + '/about'); await p.getByRole('heading', {level: 1}).waitFor();
     const nested = await p.evaluate(() => {const v = JSON.parse(window.__r1Raw('trustlaunch_projects')); v[0].milestones[0].proof.deliverables = [null]; return JSON.stringify(v);});
     await c.close();
     for (const raw of [nested, JSON.stringify({...walletFixture, schemaVersion: 2})]) {
@@ -92,7 +92,7 @@ fs.mkdirSync(out, {recursive: true});
       if (!await p.getByRole('region', {name: 'Thông tin ví demo'}).count()) await p.locator('button.topbar-wallet').click();
       await p.getByRole('button', {name: 'Nhận 1.000 Mock USDC (Faucet)', exact: true}).click();
     }
-    c = await context(); p = await c.newPage(); observe(p); await p.goto(origin); await p.getByRole('heading', {level: 1}).waitFor();
+    c = await context(); p = await c.newPage(); observe(p); await p.goto(origin + '/about'); await p.getByRole('heading', {level: 1}).waitFor();
     const beforeQuota = await p.evaluate(() => window.__r1Raw('trustlaunch_wallet'));
     await p.evaluate(() => {window.__r1.writes = []; window.__r1Quota = 'trustlaunch_wallet';});
     await faucet(p); await faucet(p);
@@ -105,7 +105,7 @@ fs.mkdirSync(out, {recursive: true});
     assert.equal(await p.evaluate(() => window.__r1.writes.filter(k => k === 'trustlaunch_wallet').length), 1);
     results.push({scenario: 'quota', attempts: 1, memoryValue: 8000, navigationPreservedMemory: true, rawPreserved: true}); await c.close();
 
-    c = await context(); p = await c.newPage(); observe(p); await p.goto(origin); await p.getByRole('heading', {level: 1}).waitFor();
+    c = await context(); p = await c.newPage(); observe(p); await p.goto(origin + '/about'); await p.getByRole('heading', {level: 1}).waitFor();
     const other = await c.newPage(); await other.goto(origin + '/404'); await other.getByRole('heading', {level: 1}).waitFor();
     const external = JSON.stringify({...walletFixture, futureVersion: 2});
     await other.evaluate(raw => window.__r1Seed('trustlaunch_wallet', raw), external);
@@ -119,7 +119,7 @@ fs.mkdirSync(out, {recursive: true});
     c = await context(); p = await c.newPage(); observe(p); let attempts = 0, documents = 0;
     p.on('request', r => {if (r.isNavigationRequest()) documents++;});
     await p.route('**/ResearchPages-*.js', r => {attempts++; return r.abort();});
-    await p.goto(origin); await p.getByRole('heading', {level: 1}).waitFor(); await faucet(p); await p.keyboard.press('Escape');
+    await p.goto(origin + '/about'); await p.getByRole('heading', {level: 1}).waitFor(); await faucet(p); await p.keyboard.press('Escape');
     const beforeChunk = await p.evaluate(() => window.__r1Raw('trustlaunch_wallet'));
     await p.locator('a[href="/research"]').last().click();
     await p.getByRole('heading', {name: 'Không thể mở nội dung này', exact: true}).waitFor();
@@ -129,7 +129,7 @@ fs.mkdirSync(out, {recursive: true});
     await p.waitForTimeout(350); assert.equal(attempts, requestsAtFailure); assert.equal(documents, 1);
     assert.equal(await p.locator('header').count(), 1);
     await p.getByRole('navigation', {name: 'Đường phục hồi'}).getByRole('link', {name: 'Trang chủ', exact: true}).click();
-    await p.getByRole('heading', {level: 1}).filter({hasText: 'Gọi vốn từng bước.'}).waitFor();
+    await p.getByRole('heading', {level: 1}).filter({hasText: 'Hôm nay bạn muốn làm gì?'}).waitFor();
     assert.equal(await p.evaluate(() => window.__r1Raw('trustlaunch_wallet')), beforeChunk);
     await p.goBack(); await p.getByRole('heading', {name: 'Không thể mở nội dung này', exact: true}).waitFor(); assert.equal(attempts, requestsAtFailure);
     await p.unroute('**/ResearchPages-*.js');
@@ -141,7 +141,7 @@ fs.mkdirSync(out, {recursive: true});
     // Re-run native history/reading journeys in both healthy and memory-only modes, light/dark.
     for (const theme of ['light', 'dark']) for (const invalid of [false, true]) {
       c = await context({theme, ...(invalid ? {key: 'trustlaunch_projects', raw: 'null'} : {})}); p = await c.newPage(); observe(p);
-      await p.goto(origin + '/#smart-contract-escrow');
+      await p.goto(origin + '/about#smart-contract-escrow');
       const link = p.getByRole('link', {name: 'Xem hoạt động demo', exact: true}); await link.scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
       const homeY = await p.evaluate(() => scrollY); await link.click(); await p.locator('.journey-timeline').waitFor();
       await p.locator('.journey-timeline summary').nth(4).click(); await p.evaluate(() => scrollTo({top: 1000, behavior: 'instant'})); await p.waitForTimeout(150);
@@ -154,7 +154,7 @@ fs.mkdirSync(out, {recursive: true});
       await back('/projects/opentrace'); await back('/activity?q=OpenTrace'); assert.equal(await p.getByLabel('Tìm hoạt động', {exact: true}).inputValue(), 'OpenTrace');
       await back('/demo/journey'); await p.waitForTimeout(300); assert(Math.abs(await p.evaluate(() => scrollY) - journeyY) < 3, JSON.stringify({theme, invalid, expected: journeyY, actual: await p.evaluate(() => scrollY)}));
       assert(await p.locator('.journey-timeline details').nth(4).evaluate(e => e.open));
-      await back('/#smart-contract-escrow'); await p.waitForTimeout(300); assert(Math.abs(await p.evaluate(() => scrollY) - homeY) < 3);
+      await back('/about#smart-contract-escrow'); await p.waitForTimeout(300); assert(Math.abs(await p.evaluate(() => scrollY) - homeY) < 3);
       await p.goForward(); await p.locator('.journey-timeline').waitFor(); await p.waitForTimeout(200);
       const y = await p.evaluate(() => scrollY); await p.reload(); await p.locator('.journey-timeline').waitFor(); await p.waitForTimeout(300);
       assert(Math.abs(await p.evaluate(() => scrollY) - y) < 3); assert(await p.locator('.journey-timeline details').nth(4).evaluate(e => e.open));

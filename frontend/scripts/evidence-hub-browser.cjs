@@ -13,7 +13,7 @@ fs.mkdirSync(evidence,{recursive:true});
   for(const theme of ['light','dark']){
    await page.addInitScript(theme=>localStorage.setItem('trustlaunch-theme',theme),theme);
    for(const width of [320,375,390,430,768,1024,1440]){
-    await page.setViewportSize({width,height:844});await page.goto(origin);await page.getByRole('heading',{level:1}).waitFor();
+    await page.setViewportSize({width,height:844});await page.goto(origin+'/about');await page.getByRole('heading',{level:1}).waitFor();
     for(const [index,[id,name,host]]of cases.entries()){
      const opener=page.locator('.home-case-source button').nth(index);await opener.scrollIntoViewIfNeeded();await opener.focus();const oldScroll=await page.evaluate(()=>scrollY);await opener.tap();
      const dialog=page.getByRole('dialog',{name:`Dẫn chứng: ${name}`}),body=dialog.locator('[data-modal-body]');await dialog.waitFor();await page.waitForFunction(()=>document.querySelector('[role=dialog]')?.contains(document.activeElement));

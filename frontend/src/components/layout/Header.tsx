@@ -1,3 +1,5 @@
+import {isBeginnerPath} from '../../features/beginner/policy';
+import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {useBoundedPopover} from './useBoundedPopover';
 import {ThemeToggle} from '../../features/theme/ThemeToggle';
 import {HeaderPopover, HeaderPopoverGroup} from './HeaderPopovers';
@@ -26,6 +28,7 @@ import {
 /** Published website mode label; the page notice repeats it with details. */
 export function siteModeLabel(pathname: string) {
   if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Sepolia Read-only';
+  if (isBeginnerPath(pathname)) return 'Mô phỏng';
   if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Research Labs';
   return 'Interactive Demo';
 }
@@ -39,7 +42,8 @@ export const Header: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   useBoundedPopover(dropdownRef, dropdownOpen);
   const location = useLocation();
-  const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/') || isOwnerReview() && location.pathname === '/credentials';
+  const {advanced} = useGuidedMode(), beginner = isBeginnerPath(location.pathname), simulation = beginner && isOwnerReview();
+  const isOnchainMode = !isOwnerReview() && (beginner || location.pathname === '/' && !advanced) || location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/') || isOwnerReview() && location.pathname === '/credentials';
   const chainId = configuredChainId();
   const onchainPath = readRegistryConfig() ? '/sepolia/projects' : '/sepolia';
   const networkLabel = !chainId ? 'Chưa cấu hình' : chainId === 11155111 ? 'Sepolia Testnet' : chainLabel(chainId);
@@ -111,7 +115,7 @@ export const Header: React.FC = () => {
             <p className="topbar-network-inline">Mạng ứng dụng: {networkLabel}</p>
             <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
             <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>
-            {!isOnchainMode && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1.000 Mock USDC</button>}
+            {!isOnchainMode && !simulation && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1.000 Mock USDC</button>}
             <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
           </div></HeaderPopover>
 
@@ -119,7 +123,8 @@ export const Header: React.FC = () => {
 
           {/* Wallet Button */}
           {isOnchainMode && <OnchainWalletControl/>}
-          {!isOnchainMode && (!wallet.isConnected ? (
+          {/* The simulation has its own made-up wallets. A second one up here would only confuse. */}
+          {!isOnchainMode && !simulation && (!wallet.isConnected ? (
             <Button
               onClick={connectWallet}
               variant="primary"

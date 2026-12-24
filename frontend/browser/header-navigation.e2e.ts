@@ -19,7 +19,7 @@ for (const theme of ['light', 'dark']) {
           page.on('pageerror', error => errors.push(error.message));
           const session = await context.newCDPSession(page);
           await session.send('Emulation.setCPUThrottlingRate', {rate: 4});
-          await page.goto('http://127.0.0.1:4312/');
+          await page.goto('http://127.0.0.1:4312/about');
           await page.getByRole('heading', {level: 1}).waitFor();
           await page.locator('a[href="/research"]').last().click();
           await page.getByRole('heading', {name: 'Nghiên cứu kinh doanh', exact: true}).waitFor();

@@ -151,7 +151,7 @@ it('escrow entry with prior app history retains contextual Back and its breadcru
 });
 it('keeps the direct journey route falling back to the escrow explanation', async () => {
   await mount(<RouteTaskNavigation/>, '/demo/journey');
-  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/#smart-contract-escrow');
+  expect(document.querySelector('a.contextual-back')?.getAttribute('href')).toBe('/about#smart-contract-escrow');
 });
 it('offers one single way back home on the project list, not a button and a breadcrumb', async () => {
   await mount(<RouteTaskNavigation/>, '/sepolia/projects');

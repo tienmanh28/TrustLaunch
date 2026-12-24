@@ -9,6 +9,9 @@ const ResearchDetailPage = lazy(() => import('../features/intelligence/ResearchP
 
 // The entry route starts in the initial module graph, avoiding a second cold-load waterfall.
 import {HomePage} from '../pages/HomePage/HomePage';
+import {BeginnerHome} from '../features/beginner/BeginnerHome';
+import {useGuidedMode} from '../features/guided/GuidedMode';
+const LiveBeginnerPage = lazy(() => import('../features/beginner/LiveBeginnerPage').then(module => ({default: module.LiveBeginnerPage})));
 const ExplorePage = lazy(() => import('../pages/ExplorePage/ExplorePage').then(module => ({ default: module.ExplorePage })));
 const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage/ProjectDetailPage').then(module => ({ default: module.ProjectDetailPage })));
 const CreateProjectPage = lazy(() => import('../pages/CreateProjectPage/CreateProjectPage').then(module => ({ default: module.CreateProjectPage })));
@@ -32,6 +35,9 @@ const withPageLoader = (page: React.ReactNode) => (
   </Suspense>
 );
 
+/** Beginners start with one question. The expert view keeps the former home page. */
+function Start() {return useGuidedMode().advanced ? <HomePage/> : <BeginnerHome/>;}
+
 const localVestingRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
   const VestingPage = lazy(() => import('../features/vesting/VestingPage').then(module => ({default: module.VestingPage})));
   return [{path: 'sepolia/vesting', element: withPageLoader(<VestingPage/>)}];
@@ -42,7 +48,10 @@ const localGovernanceRoutes: RouteObject[] = import.meta.env.DEV ? (() => {
 })() : [];
 
 export const presentationRoutes: RouteObject[] = [
-      { index: true, element: withPageLoader(<HomePage />) },
+      { index: true, element: withPageLoader(<Start />) },
+      { path: 'about', element: withPageLoader(<HomePage />) },
+      { path: 'bat-dau', element: <BeginnerHome /> },
+      { path: 'bat-dau/:flow', element: withPageLoader(<LiveBeginnerPage />) },
       { path: 'research', element: withPageLoader(<ResearchPage />) },
       { path: 'lab', element: withPageLoader(<LabPage />) },
       { path: 'research/:caseId', element: withPageLoader(<ResearchDetailPage />) },

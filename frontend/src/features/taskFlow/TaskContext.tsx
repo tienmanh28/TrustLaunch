@@ -1,4 +1,4 @@
-import {homeEscrowReturn} from './HomeActivityLink';
+import {HOME_ESCROW_RETURN} from './HomeActivityLink';
 import type {ReactNode} from 'react';
 import {Link, useInRouterContext, useLocation} from 'react-router-dom';
 import {type Crumb, routeOrigin, routeTask, withTaskOrigin} from './navigation';
@@ -20,7 +20,7 @@ export function RouteTaskNavigation() {
   const location = useLocation(), task = routeTask(location.pathname);
   if (!task) return null;
   const parent = task.crumbs.at(-2);
-  const fallback = location.pathname === '/demo/journey' ? homeEscrowReturn() : parent?.to ?? '/sepolia/projects';
+  const fallback = location.pathname === '/demo/journey' ? HOME_ESCROW_RETURN : parent?.to ?? '/sepolia/projects';
   // Detail pages supply their own control beside their actual page context.
   const detail = /^\/(?:projects|founder\/projects)\//.test(location.pathname);
   return <section className="route-task-navigation mx-auto max-w-6xl px-4" aria-label="Ngữ cảnh trang">{!detail && <ContextualBack fallback={fallback} fallbackInBreadcrumb={task.crumbs.some(crumb => crumb.to === fallback)} label={location.pathname === '/demo/journey' ? 'Giải thích escrow' : parent?.label ?? 'Danh sách dự án'}/>}<Breadcrumbs items={task.crumbs}/>{location.pathname !== '/demo/journey' && <p>{task.objective}</p>}</section>;

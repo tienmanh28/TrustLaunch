@@ -1,6 +1,7 @@
 import {lazy, Suspense, type ReactNode} from 'react';
 import {Link, Navigate, type RouteObject} from 'react-router-dom';
 import {FeatureHub} from '../features/publication/FeatureHub';
+import {BeginnerHome} from '../features/beginner/BeginnerHome';
 import {RouteLoading} from '../components/feedback/RouteLoading';
 
 const About = lazy(() => import('../pages/HomePage/HomePage').then(m => ({default: m.HomePage})));
@@ -28,6 +29,7 @@ const Lab = lazy(() => import('../features/lab/LabPage').then(m => ({default: m.
 const Research = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchPage})));
 const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
 const NotFound = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(m => ({default: m.NotFoundPage})));
+const SimBeginner = lazy(() => import('../features/beginner/SimBeginnerPage').then(m => ({default: m.SimBeginnerPage})));
 const page = (child: ReactNode) => <Suspense fallback={<RouteLoading/>}>{child}</Suspense>;
 
 function RestrictedOnchainCreate() {
@@ -39,6 +41,7 @@ function RestrictedOnchainCreate() {
 // Explicit allowlist: no deploy/admin/local server entry point is imported.
 export const presentationRoutes: RouteObject[] = [
   {index: true, element: <FeatureHub/>}, {path: 'features', element: <FeatureHub/>},
+  {path: 'bat-dau', element: <BeginnerHome simulated/>}, {path: 'bat-dau/:flow', element: page(<SimBeginner/>)},
   {path: 'about', element: page(<About/>)}, {path: 'docs', element: page(<TechnicalDocs/>)},
   {path: 'explore', element: page(<Explore/>)}, {path: 'projects/:projectId', element: page(<Project/>)},
   {path: 'create', element: page(<Create/>)}, {path: 'dashboard', element: page(<Dashboard/>)},

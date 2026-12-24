@@ -11,7 +11,7 @@ for (const theme of ['light', 'dark']) {
     await context.addInitScript(theme => {localStorage.setItem('trustlaunch-theme', theme);localStorage.setItem('trustlaunch.onboarding', 'seen');}, theme);
     await page.emulateMedia({reducedMotion: 'reduce'});
     const errors: string[] = [];page.on('pageerror', e => errors.push(e.message));
-    await page.goto('/');await page.locator('.home-workspace').waitFor();
+    await page.goto('/about');await page.locator('.home-workspace').waitFor();
     await page.locator('#how-it-works-details > summary').click();
     const entry = page.getByRole('link', {name: 'Xem hoạt động demo', exact: true});await entry.scrollIntoViewIfNeeded();await page.waitForTimeout(150);
     const homeY = await page.evaluate(() => scrollY);
@@ -29,7 +29,7 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', {name: '← Quay lại trang trước', exact: true}).click();await page.waitForURL('**/demo/journey');
     await expect.poll(() => page.evaluate(y => Math.abs(scrollY - y), journeyY)).toBeLessThan(3);
     expect(await page.locator('.journey-timeline details').nth(4).evaluate(e => (e as HTMLDetailsElement).open)).toBe(true);
-    await page.getByRole('button', {name: '← Quay lại trang trước', exact: true}).click();await page.waitForURL(origin + '/');
+    await page.getByRole('button', {name: '← Quay lại trang trước', exact: true}).click();await page.waitForURL(origin + '/about');
     await expect.poll(() => page.evaluate(y => Math.abs(scrollY - y), homeY)).toBeLessThan(3);
     for (const [index, item] of homepageCases.entries()) {
       const opener = page.locator('.home-case-source button').nth(index);await opener.scrollIntoViewIfNeeded();await opener.focus();const y = await page.evaluate(() => scrollY);await opener.click();
@@ -57,7 +57,7 @@ for (const theme of ['light', 'dark']) {
     await context.addInitScript(theme => {localStorage.setItem('trustlaunch-theme', theme);localStorage.setItem('trustlaunch.onboarding', 'seen');}, theme);
     await page.emulateMedia({reducedMotion: 'reduce'});
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
-      await page.setViewportSize({width,height:844});await page.goto('/');await page.locator('.home-workspace').waitFor();
+      await page.setViewportSize({width,height:844});await page.goto('/about');await page.locator('.home-workspace').waitFor();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (width === 390) {
         await page.locator('button.topbar-wallet').focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
@@ -65,7 +65,7 @@ for (const theme of ['light', 'dark']) {
       }
     }
     // CSS text enlargement and 320px reflow are reproducible proxies, not Safari pinch/browser zoom.
-    for (const route of ['/', '/demo/journey', '/research', '/sepolia/projects']) {
+    for (const route of ['/', '/about', '/demo/journey', '/research', '/sepolia/projects']) {
       await page.setViewportSize({width:320,height:844});await page.goto(route);await page.getByRole('heading', {level:1}).first().waitFor();
       await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
@@ -78,11 +78,11 @@ for (const theme of ['light', 'dark']) {
     await context.addInitScript(theme => {localStorage.setItem('trustlaunch-theme', theme);localStorage.setItem('trustlaunch.onboarding', 'seen');}, theme);
     let attempts = 0, documents = 0;page.on('request', r => {if(r.resourceType() === 'document') documents++;});
     await page.route('**/ResearchPages-*.js', r => {attempts++;return r.abort();});
-    await page.goto('/');await page.locator('.home-workspace').waitFor();
+    await page.goto('/about');await page.locator('.home-workspace').waitFor();
     await page.locator('a[href="/research"]').last().evaluate(e => (e as HTMLElement).click());
     await page.getByRole('heading', {name:'Không thể mở nội dung này',exact:true}).waitFor();
     const atFailure = attempts;expect(atFailure).toBeGreaterThan(0);await page.waitForTimeout(500);expect(attempts).toBe(atFailure);expect(documents).toBe(1);
-    await page.getByRole('navigation', {name:'Đường phục hồi'}).getByRole('link', {name:'Trang chủ',exact:true}).click();await page.locator('.home-workspace').waitFor();
+    await page.getByRole('navigation', {name:'Đường phục hồi'}).getByRole('link', {name:'Trang chủ',exact:true}).click();await page.locator('.bf-home').waitFor();
     await page.goBack();await page.getByRole('heading', {name:'Không thể mở nội dung này',exact:true}).waitFor();
     await page.unroute('**/ResearchPages-*.js');await page.getByRole('button', {name:'Tải lại trang',exact:true}).click();
     if (info.project.use.browserName === 'webkit') {

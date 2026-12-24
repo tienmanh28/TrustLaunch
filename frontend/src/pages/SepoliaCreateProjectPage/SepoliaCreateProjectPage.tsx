@@ -22,8 +22,8 @@ import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, prepareProjectMe
 import {deadlineRanges, draftScheduleIssue, refreshSuggestions, SIGNING_MARGIN, suggestedDeadlines, withSigningMargin, type ScheduleField} from './createSchedule';
 import {activationDeadlineFor, formatLimit, minimumFirstMilestoneDeadline, ScheduleError, scheduleIssueMessage} from '../../blockchain/v2Rules';
 import {scheduleIssueFromError} from '../../blockchain/contractErrors';
-import {ReviewerGateway} from '../../blockchain/reviewerGateway';
-import {REVIEW_REWARD, reviewerBudget} from '../../blockchain/reviewPolicy';
+import {verifyCoordinatorTerms} from '../../blockchain/createPreflight';
+import {reviewerBudget} from '../../blockchain/reviewPolicy';
 import {coordinatorAbi} from '../../blockchain/coordinatorAbi';
 import {readCreateTermsBlock} from '../../blockchain/contributionGuard';
 import {RegistryGateway} from '../../blockchain/registryGateway';
@@ -243,12 +243,7 @@ function CreateProjectForm() {
       if (chainId !== config.chainId) throw new Error(`Ví ${selected.label} đang ở mạng ${chainId}; ứng dụng cần ${config.chainId} (${chainLabel(config.chainId)}). Chưa gửi giao dịch.`);
       setDraftOwner(account);
       if (phase3 && !reviewerConfig) throw new Error('Chưa có cấu hình Coordinator.');
-      if (phase3) {
-        const verified = await new ReviewerGateway(reviewerConfig!).read(account);
-        const periods = await Promise.all(['REVIEW_PERIOD', 'RETRY_PERIOD', 'REWARD_PER_REVIEW'].map(functionName => gateway.publicClient.readContract({address: reviewerConfig!.coordinatorAddress, abi: coordinatorAbi, functionName, blockNumber: verified.blockNumber} as never)));
-        if (periods[2] !== REVIEW_REWARD) throw new Error('Mức thưởng reviewer không đúng mức 10 mUSDC quy định.');
-        if (periods.slice(0, 2).some(value => value !== 172800n)) throw new Error('Thời gian đánh giá và nộp lại của Coordinator không đúng 48 giờ.');
-      }
+      if (phase3) await verifyCoordinatorTerms(gateway.publicClient, reviewerConfig!, account);
       const chosenReviewer = phase3 ? reviewerConfig!.coordinatorAddress : reviewer;
       if (!isAddress(chosenReviewer)) throw new Error('Địa chỉ reviewer không hợp lệ.');
       const currentBlock = await gateway.publicClient.getBlock();

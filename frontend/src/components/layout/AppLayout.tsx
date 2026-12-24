@@ -5,18 +5,28 @@ import {OwnerReviewNotice} from '../../features/publication/OwnerReviewNotice';
 import {DemoPersistenceNotice} from '../../features/persistence/DemoPersistenceNotice';
 import {ContextualNavigation} from '../../features/taskFlow/ContextualBack';
 import {RouteTaskNavigation} from '../../features/taskFlow/TaskContext';
-import {GuidedModeProvider, ModeToggle, Onboarding} from '../../features/guided/GuidedMode';
-import { Outlet, useLocation } from 'react-router-dom';
+import {isBeginnerPath} from '../../features/beginner/policy';
+import {GuidedModeProvider, ModeToggle, Onboarding, useGuidedMode} from '../../features/guided/GuidedMode';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
 import { RouteScrollReset } from './RouteScrollReset';
 import { RoutePageTitle } from './RoutePageTitle';
 
+function Preference() {
+  const {pathname, search} = useLocation(), navigate = useNavigate(), {advanced} = useGuidedMode();
+  const flow = isBeginnerPath(pathname);
+  // The published flow is a simulation with one level only, so there is nothing to choose there.
+  if (flow && isOwnerReview()) return null;
+  // The marketing page hosts onboarding: /about on the published site and for beginners, / for experts.
+  const home = pathname === (isOwnerReview() || !advanced ? '/about' : '/'), project = new URLSearchParams(search).get('du-an');
+  const expert = () => {if (flow) navigate(project ? `/sepolia/projects/${project}` : pathname.endsWith('/tham-dinh') ? '/sepolia/reviewer' : pathname.endsWith('/tao-du-an') ? '/sepolia/create' : '/');};
+  return <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${home ? 'home-preference' : ''}`}><ModeToggle onExpert={expert}/>{home && <Onboarding portalTarget="home-onboarding-slot"/>}</div>;
+}
+
 export const AppLayout: React.FC = () => {
   const {pathname} = useLocation();
-  // The marketing page hosts onboarding: /about on the published site, / in the Full DApp.
-  const homePath = isOwnerReview() ? '/about' : '/';
   const demo = ['/explore', '/create', '/dashboard', '/activity'].includes(pathname)
     || pathname.startsWith('/projects/') || pathname.startsWith('/founder/projects/');
   return (
@@ -26,10 +36,11 @@ export const AppLayout: React.FC = () => {
       <Sidebar />
       <Header />
       <main className="workspace flex-1">
-        {isOwnerReview() && <OwnerReviewNotice/>}
-        <DemoPersistenceNotice/>
+        {isOwnerReview() && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
+        {/* This notice is about the older demo's saved data, which the beginner flow does not use. */}
+        {!isBeginnerPath(pathname) && <DemoPersistenceNotice/>}
         {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
-        <div className={`workspace-preference mx-auto max-w-6xl px-4 pt-4 ${pathname === homePath ? 'home-preference' : ''}`}><ModeToggle/>{pathname === homePath && <Onboarding portalTarget="home-onboarding-slot"/>}</div><RouteTaskNavigation/><Outlet />
+        <Preference/><RouteTaskNavigation/><Outlet />
       </main>
       <Footer />
     </div></GuidedModeProvider></ContextualNavigation>
