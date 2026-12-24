@@ -36,19 +36,19 @@ function Choices({legend, value, options, onChange, disabled}: {legend: string; 
   return <fieldset className="bf-choices" disabled={disabled}><legend>{legend}</legend>{options.map(option => <label key={option}><input type="radio" name={legend} checked={value === option} onChange={() => onChange(option)}/><span>{option} ngày</span></label>)}</fieldset>;
 }
 
-/** One field or form that an example can fill. Words the visitor wrote are kept, so that one click never loses them. */
+/** One field or form that an example can fill. The latest words the visitor wrote are kept; taking them back swaps, so newer words are not lost either. */
 function useExample<T>(value: T, set: (value: T) => void, blank: boolean) {
   const [last, setLast] = useState<string>(), [mine, setMine] = useState<{value: T}>(), untouched = JSON.stringify(value) === last;
   return {filled: last !== undefined, untouched, replaced: !!mine,
     fill(next: T) {if (!blank && !untouched) setMine({value}); setLast(JSON.stringify(next)); set(next);},
-    restore() {if (mine) set(mine.value); setMine(undefined); setLast(undefined);}};
+    restore() {if (mine) set(mine.value); setMine(blank || untouched ? undefined : {value}); setLast(undefined);}};
 }
 /** Only where nothing is signed for real: the live backend has no `examples`, so this never appears next to a wallet. */
 function ExampleButton({backend, disabled, example, fill, onRestore}: {backend: Backend; disabled: boolean; example: {filled: boolean; replaced: boolean; restore(): void}; fill(examples: Examples): void; onRestore?(): void}) {
   const {examples} = backend, button = useRef<HTMLButtonElement>(null);
   if (!examples) return null;
   return <div className="bf-inline"><button ref={button} type="button" className="tl-action tl-action--secondary" disabled={disabled} onClick={() => fill(examples)}><WandSparkles aria-hidden="true"/>Điền sẵn ví dụ</button>
-    <small role="status">{example.replaced ? 'Đã điền ví dụ thay cho chữ của bạn.' : example.filled && 'Đã điền. Bạn sửa chữ nào cũng được.'}</small>
+    <small role="status">{!example.filled ? example.replaced && 'Đã lấy lại chữ của bạn. Bấm lần nữa để đổi lại.' : example.replaced ? 'Đã điền ví dụ thay cho chữ của bạn.' : 'Đã điền. Bạn sửa chữ nào cũng được.'}</small>
     {example.replaced && <button type="button" className="tl-action tl-action--utility" disabled={disabled} onClick={() => {example.restore(); onRestore?.(); button.current?.focus();}}><Undo2 aria-hidden="true"/>Lấy lại chữ của mình</button>}</div>;
 }
 

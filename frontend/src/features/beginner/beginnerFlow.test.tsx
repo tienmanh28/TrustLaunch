@@ -304,6 +304,9 @@ describe('the example button', () => {
     const field = host.querySelector('textarea')!; await press(EXAMPLE); expect(button(back)).toBeUndefined();
     await type(field, 'Chữ của tôi.'); await press(EXAMPLE); await press(EXAMPLE); expect(field.value).toBe(evidenceText('Dạy đủ 8 buổi.', undefined));
     await press(back); expect(field.value).toBe('Chữ của tôi.'); expect(button(back)).toBeUndefined(); expect(document.activeElement).toBe(button(EXAMPLE));
+    // Words written over the example are not lost when the older ones come back: the button swaps the two.
+    await press(EXAMPLE); await type(field, 'Chữ mới hơn.'); await press(back); expect(field.value).toBe('Chữ của tôi.');
+    await press(back); expect(field.value).toBe('Chữ mới hơn.');
   });
   it('is on no form that leads to a real signature', async () => {
     for (const [role, task] of [['creator', 'create'], ['creator', 'evidence'], ['creator', 'invite'], ['reviewer', 'decide']] as [Role, string][]) {

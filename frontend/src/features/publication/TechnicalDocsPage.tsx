@@ -65,7 +65,7 @@ export function TechnicalDocsPage() {
         <li>Creator tạo dự án qua Registry: mục tiêu vốn, deadline gọi vốn và danh sách milestone.</li>
         <li>Creator nạp quỹ thẩm định và đăng ký dự án với ReviewCoordinator. Chưa đăng ký thì escrow từ chối mọi khoản góp.</li>
         <li>Người ủng hộ approve rồi contribute MockUSDC vào escrow của dự án.</li>
-        <li>Đạt mục tiêu: creator kích hoạt trong 7 ngày sau deadline gọi vốn, milestone đầu tiên bắt đầu. Quá 7 ngày thì ai cũng có thể mở hoàn tiền.</li>
+        <li>Đạt mục tiêu: creator kích hoạt chậm nhất 7 ngày sau deadline gọi vốn, milestone đầu tiên bắt đầu. Quá 7 ngày thì ai cũng có thể mở hoàn tiền.</li>
         <li>Creator nộp bằng chứng (URI + hash); reviewer duyệt hoặc từ chối trong thời hạn, được một lần retry.</li>
         <li>Milestone được duyệt và finalize thì creator rút phần vốn tương ứng.</li>
         <li>Không đạt mục tiêu, trễ hạn, hoặc bị từ chối/quá hạn review hai lần: escrow chuyển sang hoàn tiền, mỗi người ủng hộ tự claim phần chưa giải ngân.</li>
