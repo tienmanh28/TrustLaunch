@@ -10,11 +10,44 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 ## [Unreleased]
 
-Bản kế tiếp dự kiến là 2.0.0 vì contract v2 được deploy ở địa chỉ mới (PR #25).
+## [2.0.0] - 2026-12-25
+
+Contract v2 được deploy ở địa chỉ mới trên Sepolia (PR #25). Chi tiết ở [docs/releases/v2.0.0.md](./docs/releases/v2.0.0.md).
+
+### Added
+
+- Chế độ Người mới, nay là mặc định: chọn vai, làm theo từng thẻ, xem trước nội dung ví sẽ hiện và tiền đang ở đâu sau mỗi bước.
+- Bản mô phỏng ba luồng ngay trên website, không cần ví, có cả nhánh từ chối và hoàn tiền. Form nào phải gõ chữ cũng có nút điền sẵn ví dụ; bản ký thật không có nút này.
+- Dự án demo v2 đã chạy tới trạng thái Completed trên Sepolia, kèm link 15 giao dịch chính. Khi RPC công cộng lỗi, trang hiện bản chụp dữ liệu có ghi nhãn.
+- Contract v2 giới hạn thời gian gây quỹ, milestone và thẩm định.
+- Tiêu đề, mô tả riêng cho từng trang chính và ảnh xem trước khi chia sẻ link.
+- Giấy phép MIT (`LICENSE`) và `SECURITY.md`.
+- Có trên website từ tháng 11/2026, nay mới được đánh số phiên bản: sandbox token, vesting và quản trị (Phase 5), huy hiệu `CredentialNFT` và sáu trang lab (Phase 6).
+
+### Changed
+
+- Địa chỉ contract mới, ghi trong [v2.json](./contracts/deployments/11155111/v2.json). Contract v1 vẫn nằm trên Sepolia; website đánh dấu là bản cũ và chặn góp vốn vào đó.
+- Website là một ứng dụng duy nhất. Ba luồng mô phỏng thay cho demo cũ chạy trong trình duyệt; link cũ vẫn mở được.
+- Các màn hình và thuật ngữ trước đây nằm ở chế độ Chuyên gia.
+
+### Fixed
+
+- G2-H1 (HIGH), ở contract v2: dự án góp đủ nhưng chưa đăng ký có thể bị khoá tiền. Contract v1 vẫn còn lỗi này.
+- M1 (MEDIUM), ở contract v2: hạn của các milestone có thể quá sát nhau. Contract v1 vẫn còn lỗi này.
+- Quay lại trang từ cửa sổ khác không còn khoá ô nhập, xoá chữ đang gõ hay đóng hộp xác nhận.
+- Chỉ báo thành công khi có event của contract TrustLaunch, kể cả với ví gói lệnh (EIP-7702).
+- Lý do thẩm định nạp được từ file, nên hash không lệch vì dấu xuống dòng ở cuối.
+- Gỡ các gateway IPFS đã hỏng.
+
+### Security
+
+- Website gửi `Content-Security-Policy` (chỉ chạy script của chính trang, không cho nhúng vào trang khác), `X-Content-Type-Options`, `Referrer-Policy` và `Permissions-Policy`.
+- Cập nhật thư viện: `bun audit` từ 24 lỗ hổng (1 critical, 10 high) còn 2 high, đều ở thư viện chỉ dùng cho unit test.
 
 ## [1.0.0] - 2026-11-05
 
 Bản phát hành đầu tiên. Chi tiết ở [RELEASE_NOTES.md](./RELEASE_NOTES.md).
 
-[Unreleased]: https://github.com/tienmanh28/TrustLaunch/compare/v1.0.0...main
+[Unreleased]: https://github.com/tienmanh28/TrustLaunch/compare/v2.0.0...main
+[2.0.0]: https://github.com/tienmanh28/TrustLaunch/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/tienmanh28/TrustLaunch/releases/tag/v1.0.0

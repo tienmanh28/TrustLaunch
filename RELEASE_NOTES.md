@@ -7,6 +7,7 @@
 - **Beginner mode is now the default.** Pick a role, follow one card at a time, see what the wallet will show before it opens, and see where the money is after every step. "Chuyên gia" (expert) keeps the previous screens and terms.
 - **Try it without a wallet.** The public website plays the same three flows as a labelled simulation, including rejection and refund. It replaces the older browser-only demo; old links still open. Every form in the simulation that asks for typed text has a button that fills in an example, and amounts have one-tap buttons, so the whole story, including rejection and refund, can be played with clicks alone. The version with real signatures does not have that button.
 - **The v2 demo project is Completed on Sepolia** and can be opened with links to its 15 main transactions. A pinned snapshot is shown, and labelled, when public RPCs fail.
+- **Also new since v1.0.0, on the website since November 2026:** the Phase 5 token, vesting and governance sandbox, the `CredentialNFT` creator badge and six lab pages. This is the first numbered release that contains them.
 
 **Contracts (v2, deployed on Sepolia 2026-12-24)**
 

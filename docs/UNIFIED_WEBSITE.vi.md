@@ -2,7 +2,7 @@
 
 **Ngày:** 2026-11-13. **Quyết định Owner:** giao diện Interactive Demo (trước đây ở `/owner/`) là thiết kế chính thức của toàn bộ website. Website công khai `https://trustlaunch.pages.dev` nay là **một ứng dụng, một shell, một hệ thống điều hướng**. Không thay đổi smart contract, deployment Sepolia hay trạng thái nghiệm thu Phase 1–6 (xem [STATUS_REGISTER](./STATUS_REGISTER.md)).
 
-> **Cập nhật 24/12/2026 (PR #25, chưa merge):** trang chủ là màn hình chọn vai; demo cũ được gộp vào ba luồng mô phỏng dùng chung component với bản đầy đủ. Dữ liệu demo cũ lưu trong trình duyệt không còn hiện trên website công khai. Thiết kế: [BEGINNER_FLOW_V2.vi.md](./BEGINNER_FLOW_V2.vi.md).
+> **Cập nhật 25/12/2026 (v2.0.0, PR #25):** trang chủ là màn hình chọn vai; demo cũ được gộp vào ba luồng mô phỏng dùng chung component với bản đầy đủ. Dữ liệu demo cũ lưu trong trình duyệt không còn hiện trên website công khai. Thiết kế: [BEGINNER_FLOW_V2.vi.md](./BEGINNER_FLOW_V2.vi.md).
 
 ## Trước và sau
 
