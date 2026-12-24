@@ -93,7 +93,7 @@ Details and what is still open: [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md)
 
 ## Tests
 
-Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,877 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
+Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,893 frontend unit tests, 199 indexer tests and 170 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
 
 ## Run it
 

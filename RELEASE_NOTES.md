@@ -30,7 +30,7 @@
 - Dependencies patched: `bun audit` went from 24 findings (1 critical, 10 high) to 2 high. Both are in the DOM library that only the unit tests use; see [KNOWN_LIMITATIONS §15](./docs/KNOWN_LIMITATIONS.md#15-dependencies-and-security-headers-2026-12-24).
 - Added an MIT [LICENSE](./LICENSE) and a [SECURITY.md](./SECURITY.md).
 
-**Tests (local run, 2026-12-24):** 393 Foundry tests (35 suites), 3,877 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets.
+**Tests (local run, 2026-12-24):** 393 Foundry tests (35 suites), 3,893 frontend unit tests, 199 indexer tests and 170 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets.
 
 **Known gaps:** Phase 4 is PARTIAL and the source of its appeal contracts is not in this repository; no usability study with real first-time users; the three v2 demo wallets belong to one person; the rejection and refund paths of v2 ran on a fork and in tests, not on Sepolia.
 
