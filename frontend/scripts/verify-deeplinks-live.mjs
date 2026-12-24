@@ -12,17 +12,23 @@ const concrete = path => path.replace(':projectId', 'demo-1').replace(':governor
 const roots = paths.routes.map(concrete);
 const legacy = ['/owner', '/owner/', ...roots.filter(p => p !== '/').map(p => paths.legacyPrefix + p)];
 const targets = [...roots, ...legacy];
-const expected = path => path === '/owner' || path === '/owner/' ? '/' : path.startsWith('/owner/') ? path.slice('/owner'.length) : path;
+// Links of the retired browser-only demo open the beginner flow instead (same table as MOVED in browser/publication.browser.ts).
+const moved = {'/bat-dau': '/', '/explore': '/bat-dau/gop-von', '/projects/demo-1': '/bat-dau/gop-von', '/dashboard': '/bat-dau/gop-von', '/create': '/bat-dau/tao-du-an', '/founder/projects/demo-1': '/bat-dau/tao-du-an', '/activity': '/'};
+const rootOf = path => path === '/owner' || path === '/owner/' ? '/' : path.startsWith('/owner/') ? path.slice('/owner'.length) : path;
+const landing = path => moved[rootOf(path)] ? {pathname: moved[rootOf(path)], search: ''} : {pathname: rootOf(path), search: '?probe=1'};
 const failures = [], results = [];
 await mkdir(evidence, {recursive: true});
-// 1. Raw HTTP: no redirect of any kind, with and without trailing slash and with a query.
-for (const path of targets) for (const variant of [path, path.length > 1 && !path.endsWith('/') ? path + '/' : null, path + '?probe=1'].filter(Boolean)) {
+// 1. Raw HTTP: HTML with no redirect, also with a query. The one redirect allowed is Pages dropping a trailing slash from a page that
+// has its own HTML file (`/features/` -> `/features`), and only if it keeps the path and the query.
+for (const path of targets) for (const variant of [path, path.length > 1 && !path.endsWith('/') ? path + '/?probe=1' : null, path + '?probe=1'].filter(Boolean)) {
   const response = await fetch(origin + variant, {redirect: 'manual'});
-  const ok = response.status === 200 && (response.headers.get('content-type') ?? '').includes('text/html');
-  results.push({variant, status: response.status, location: response.headers.get('location')});
-  if (!ok) failures.push(`${variant}: HTTP ${response.status} ${response.headers.get('location') ?? ''}`);
+  const location = response.headers.get('location'), target = location === null ? null : new URL(location, origin);
+  const slashDropped = response.status === 308 && variant === path + '/?probe=1' && target?.origin === url.origin && target.pathname + target.search === path + '?probe=1';
+  const ok = slashDropped || response.status === 200 && (response.headers.get('content-type') ?? '').includes('text/html');
+  results.push({variant, status: response.status, location});
+  if (!ok) failures.push(`${variant}: HTTP ${response.status} ${location ?? ''}`);
 }
-// 2. Browser: pathname and query preserved, shell renders, survives reload.
+// 2. Browser: the expected pathname, query preserved unless the link moved, shell renders, survives reload.
 const browser = await chromium.launch({headless: true});
 for (const viewport of [{width: 1440, height: 1000}, {width: 390, height: 844}]) {
   const page = await browser.newPage({viewport}), errors = [];
@@ -34,7 +40,7 @@ for (const viewport of [{width: 1440, height: 1000}, {width: 390, height: 844}])
       await page.locator('#root *').first().waitFor({timeout: 15_000}).catch(() => {});
       const now = new URL(page.url()), text = (await page.locator('body').innerText()).trim();
       const header = await page.locator('header.app-topbar').count(), nav = await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').count();
-      if (response?.status() !== 200 || now.pathname !== expected(path) || now.search !== '?probe=1' || text.length < 20 || header !== 1 || nav !== 1)
+      if (response?.status() !== 200 || now.pathname !== landing(path).pathname || now.search !== landing(path).search || text.length < 20 || header !== 1 || nav !== 1)
         failures.push(`${viewport.width}px ${step} ${path}: status ${response?.status()} landed ${now.pathname}${now.search} text ${text.length} header ${header} nav ${nav}`);
     }
   }

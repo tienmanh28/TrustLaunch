@@ -72,4 +72,4 @@ Không có thư mục `owner/` và không có `404.html` trong artifact, nên Cl
 
 - Unit: `src/app/presentation.test.tsx` (build policy, canonicalisation `/owner`, wallet fail-closed, shell chung không có link chết, mọi feature href tới route thật, nhãn nguồn dữ liệu), `ownerWalletPolicy.test.ts`, `HomePage.storytelling.test.tsx`.
 - Browser: `browser/website-public.e2e.ts` (shell chung trên mọi route, 0 request ví kể cả với provider đã cấp quyền, sidebar giữa các nhóm + refresh ở 390/1440px, `/owner` cũ, nhãn từng card) và `browser/publication.browser.ts` (mọi route + `/owner` tương ứng, Demo funding→refund, vesting, governance, credential, ví read-only).
-- Hosted: `bun run verify:deeplinks-live <origin>` kiểm route gốc và `/owner/*` (raw HTTP 200 không redirect; trình duyệt đúng đường dẫn đích, giữ query, có header + sidebar, reload).
+- Hosted: `bun run verify:deeplinks-live <origin>` kiểm route gốc và `/owner/*` (raw HTTP 200; chỉ chấp nhận một redirect: Pages bỏ dấu `/` cuối của trang có file HTML riêng và giữ nguyên query; link demo cũ mở đúng trang `/bat-dau/…` thay thế; trình duyệt đúng đường dẫn đích, có header + sidebar, reload).
