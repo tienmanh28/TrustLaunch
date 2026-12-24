@@ -7,14 +7,14 @@
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
 > 4. **PROD-REPUTATION-001:** MetaMask từng cảnh báo domain này. Ngày 24/12/2026 domain không nằm trong danh sách chặn công khai của MetaMask, nhưng chưa rõ vì sao từng bị cảnh báo nên mục này vẫn mở. Không dùng cho tiền thật. Xem §4.
 > 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
-> 6. **Tái tạo bytecode Phase 3 từ `main`:** từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
-> 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Hai kiểm tra sau chỉ có tác dụng với dự án tạo khi Coordinator đã có code (§11, F1). Contract đang chạy trên Sepolia vẫn còn lỗi. Xem §9.
+> 6. **Tái tạo bytecode v1 từ tag `v1-sepolia-final`:** từ v2.0.0, `main` chứa source v2, nên muốn dựng lại v1 phải lấy tag này. Từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
+> 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Hai kiểm tra sau chỉ có tác dụng với dự án tạo khi Coordinator đã có code (§11, F1). Contract v1 trên Sepolia vẫn còn lỗi. Xem §9.
 > 8. **Deploy v2 có tổng gas trên 2^24:** `ProjectRegistry` ~24,9M gas, `ReviewCoordinator` ~37,8M gas, và gas limit của `createProject` (~19,7M) đều vượt 16.777.216. Trên mạng đã có Glamsterdam (gồm Sepolia) điều này hợp lệ: trần 2^24 của EIP-7825 chỉ áp cho execution gas, còn state gas tính riêng theo EIP-8037. Không cần phương án B. Mạng chưa có Glamsterdam phải ước lượng riêng. Xem §10.
 > 9. **Thời hạn không có trần (F3 Medium, F4 Low, review 23/12/2026): vẫn tồn tại ở v1 đang chạy trên Sepolia.** Dự án v1 có thể đặt hạn góp vốn, hạn nộp mốc hoặc (với reviewer không phải Coordinator) chu kỳ review cực xa. Tiền đã góp vào dự án như vậy có thể kẹt vô thời hạn. Hãy xem các hạn trước khi góp. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (commit `87f1122c`): góp vốn tối đa 90 ngày, mốc cuối tối đa 730 ngày, mỗi chu kỳ tối đa 30 ngày. Xem §11, gồm cả giới hạn còn lại của F1 và F2.
 > 10. **Demo v2 (24/12/2026):** đã đi hết 20 bước trên Sepolia, nhưng một người giữ cả ba ví. Nhánh bị từ chối và hoàn tiền của v2 mới chạy trên fork và trong test. Xem §12.
 > 11. **Thư viện và security headers (24/12/2026):** còn 2 lỗ hổng mức cao trong `happy-dom`, chỉ dùng khi chạy unit test, không có trong website. Xem §15.
-> 11. **Phase 4:** source của contract khiếu nại đã deploy **không có trong repo này**; người đọc không dựng lại hay review được. Xem §13.
-> 12. **Chế độ Người mới và bản mô phỏng:** đưa file lên IPFS vẫn phải tự làm; phụ thuộc RPC và gateway công cộng; chưa thử với người dùng mới thật. Xem §14.
+> 12. **Phase 4:** source của contract khiếu nại đã deploy **không có trong repo này**; người đọc không dựng lại hay review được. Xem §13.
+> 13. **Chế độ Người mới và bản mô phỏng:** đưa file lên IPFS vẫn phải tự làm; phụ thuộc RPC và gateway công cộng; chưa thử với người dùng mới thật. Xem §14.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -82,7 +82,7 @@ plus real working time for milestone N+1. At equality, milestone N+1 is still su
 
 **Status: đã sửa ở v2, đã deploy lên Sepolia 24/12/2026.** The fix ships on branch `feat/v2-contracts-20261218` (commit `95e378ac`), together with the G2-H1 fix (§9). Since commit `87f1122c` (2026-12-23) the rule is stricter than the one above: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1 day` (exactly 7 days apart with 48 h / 48 h), and the first deadline must be at least `activationDeadline + 1 day`, where `activationDeadline = fundingDeadline + 7 days`. On the latest legitimate path the next milestone now keeps 1 day minus 1 second instead of 0 seconds. Residual: if timeout and finalize calls are late by more than that in total, the next milestone still expires (§11, F2). On that branch the regression tests are `contracts/test/RegressionH1M1.t.sol` (`test_Regression_M1_TightDeadlinesRejectedAtConstruction`, `test_Boundary_M1_ExactMinimumAcceptedAndOneBelowRejected`), which assert the **fixed** behaviour. A halmos proof covers the constructor rule for symbolic deadlines and periods (`contracts/test/halmos/MilestoneEscrowWindows.halmos.t.sol`).
 
-First version, branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode, so contract sources on `main` are unchanged. The UI guard is on `main` (see above). On `main` (frozen v1 contracts), `contracts/test/KnownIssues.t.sol` (`test_KnownIssue_M1_TightDeadlinesForceRefundWithoutCreatorFault`) still pins the current, unfixed behaviour; on `feat/v2-contracts-20261218` that file is renamed to `contracts/test/RegressionH1M1.t.sol` and inverted. The v2 redeploy that ships this fix also ships the G2-H1 fix (§9).
+First version, branch `v2/m1-deadline-regression`, commit `10b68a2c`: the `MilestoneEscrow` constructor rejects a too-short gap with `DeadlineSpacingTooShort(index, required, actual)` using exactly the rule above. Tests: `contracts/test/MilestoneEscrowDeadlineSpacing.t.sol` (exact minimum, one second below, worst-case timeout path, happy path). This changes bytecode, so the v1 sources were left as they are; they are kept at tag `v1-sepolia-final`. There, `contracts/test/KnownIssues.t.sol` (`test_KnownIssue_M1_TightDeadlinesForceRefundWithoutCreatorFault`) pins the unfixed behaviour of v1. Since v2.0.0 `main` holds the v2 sources, where that file is `contracts/test/RegressionH1M1.t.sol` and asserts the fixed behaviour. The UI guard is on `main` (see above). The v2 redeploy that ships this fix also ships the G2-H1 fix (§9).
 
 ## 2. Reviewer trust model
 
@@ -136,21 +136,22 @@ There is therefore no entry to ask MetaMask to remove. Other warning sources, su
 - pre-stage and script the signing (prepared, reviewed transactions submitted back to back) if a tight window is required to keep the demo short.
 - In either case, budget for the reconciliation step between transactions, not only for wallet confirmation time.
 
-## 6. Reproducing Phase 3 bytecode from `main`
+## 6. Reproducing v1 bytecode from tag `v1-sepolia-final`
 
-**Status:** recorded 2026-11-10 when PR #8 was merged to `main` (merge commit `df53b298`). No source change and no on-chain impact.
+**Status:** recorded 2026-11-10 when PR #8 was merged to `main` (merge commit `df53b298`). No source change and no on-chain impact. **Since v2.0.0 `main` holds the v2 sources, so v1 is rebuilt from tag `v1-sepolia-final`.** `bun run check:sepolia-bytecode` does this for v1 and v2 (last paragraph).
 
 - PR #8 adds the vendored OpenZeppelin tree and `contracts/remappings.txt` (`@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/`), which Phase 5 and Phase 6 need. solc records remappings in each contract's metadata, so the metadata hash changes for **every** contract, including ones that do not import OpenZeppelin.
-- With the default build on `main`, CredentialNFT reproduces its Sepolia deploy input exactly (initcode keccak `0x37dade22…3e73`). The Phase 3 contracts ProjectRegistry (`0x2cfd0c58…3547`) and ReviewCoordinator (`0x7526bdd1…3555`) match the live runtime code **only in the executable part**. The two CBOR metadata hashes differ.
+- With the default build at that tag, the v1 CredentialNFT reproduces its Sepolia deploy input exactly (initcode keccak `0x37dade22…3e73`). The Phase 3 contracts ProjectRegistry (`0x2cfd0c58…3547`) and ReviewCoordinator (`0x7526bdd1…3555`) match the live runtime code **only in the executable part**. The two CBOR metadata hashes differ.
 - `contracts/src/MilestoneEscrow.sol`, `ProjectRegistry.sol`, `ReviewCoordinator.sol`, `ReviewerStaking.sol` and `foundry.toml` are unchanged by PR #8. Building them without remappings reproduces the live Phase 3 runtime byte for byte, immutables aside (checked 2026-11-10 against two public Sepolia RPCs):
 
 ```bash
-# from a scratch copy of contracts/ (do not edit the working tree)
+# in a separate worktree of the v1 tag (do not edit your working tree)
+git worktree add ../trustlaunch-v1 v1-sepolia-final && cd ../trustlaunch-v1/contracts
 rm remappings.txt
 FOUNDRY_AUTO_DETECT_REMAPPINGS=false forge build src/ProjectRegistry.sol src/ReviewCoordinator.sol src/ReviewerStaking.sol
 ```
 
-The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) has already been stale on `main` since the Phase 3 contract change `a5e7f7c0`. That is unrelated to this item. On the v2 branch (2026-12-23) the command was corrected: it compiles Phase 1 and v1 from the commit or tag recorded for them, and checks the v2 build against `contracts/deployments/v2-bytecode.json` and, once deployed, against the chain.
+The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac4537`) was stale from the Phase 3 contract change `a5e7f7c0` until 2026-12-23. That is unrelated to this item. The command was then corrected: it compiles Phase 1 and v1 from the commit or tag recorded for them, and checks the v2 build against `contracts/deployments/v2-bytecode.json` and, once deployed, against the chain.
 
 ## 7. Final publication release (2026-11-13)
 
@@ -179,7 +180,7 @@ The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac45
 
 ## 9. Funded but unenrolled Phase 3 escrow locks funds (G2-H1)
 
-**Severity:** HIGH. **Found:** independent review 2026-12-17. **Status:** present in every deployed Phase 3 `MilestoneEscrow` (Registry `0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`). Contracts are **not** changed on `main`; the UI blocks the paths it controls. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026:** fixed on branch `feat/v2-contracts-20261218` (see "v2 fix" below). Line references are against `bc2735af`.
+**Severity:** HIGH. **Found:** independent review 2026-12-17. **Status:** present in every deployed Phase 3 `MilestoneEscrow` (Registry `0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`). The v1 contracts cannot be changed; the UI blocks the paths it controls. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026:** the v2 sources are on `main` since v2.0.0 (see "v2 fix" below). Line references are against `bc2735af`.
 
 ### Where
 
@@ -196,13 +197,13 @@ The legacy `bun run check:sepolia-bytecode` (Phase 1 manifest, `gitCommit 0bac45
 
 ### Proof
 
-On `main`: `contracts/test/KnownIssues.t.sol` (ported from the review PoC `ReviewPoC_Stuck.t.sol`):
+At tag `v1-sepolia-final`: `contracts/test/KnownIssues.t.sol` (ported from the review PoC `ReviewPoC_Stuck.t.sol`):
 
 - `test_KnownIssue_H1_FundedUnenrolledLocksFunds` (case A, 365 days later: activate, refund and claim all fail).
 - `test_KnownIssue_H1_UnsupportedTermsLockFundsForever` (case B).
 - `test_KnownIssue_H1_CaseA_OnlyCreatorEnrollmentReleasesFunds` (the boundary of case A).
 
-On `main` these are **known-issue tests**: they assert the current, buggy behaviour of the frozen contracts. On `feat/v2-contracts-20261218` the file is `contracts/test/RegressionH1M1.t.sol` and asserts the fixed behaviour (for example `test_Regression_H1_ContributeBeforeEnrollmentReverts`, `test_Regression_H1_UnsupportedTermsRejectedAtCreation`, `test_Regression_H1_FundedNotActivatedRefundableAfterActivationDeadline`).
+These are **known-issue tests**: they assert the buggy behaviour of the v1 contracts. In v2, and so on `main` since v2.0.0, the file is `contracts/test/RegressionH1M1.t.sol` and asserts the fixed behaviour (for example `test_Regression_H1_ContributeBeforeEnrollmentReverts`, `test_Regression_H1_UnsupportedTermsRejectedAtCreation`, `test_Regression_H1_FundedNotActivatedRefundableAfterActivationDeadline`).
 
 ### On-chain check (2026-12-17)
 

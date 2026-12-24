@@ -18,15 +18,18 @@ if (!/["']\/assets\//.test(html) || html.includes('/owner/assets/')) throw new E
 for (const [path, meta] of Object.entries(PAGE_META))
   if (readFileSync(resolve(dist, path === '/' ? 'index.html' : `.${path}.html`), 'utf8') !== pageHtml(html, meta)) throw new Error(`Wrong title or description: ${path}`);
 if (!existsSync(resolve(dist, `.${SHARE_IMAGE}`))) throw new Error('Share image missing');
-// The policy names exactly the origins the app calls, and never allows inline or evaluated script.
+// The policy names exactly the origins the app calls, and never allows inline or evaluated script or style.
 const headers = pagesHeaders(resolve(dist, '_headers'));
-const policy = new Map((headers['Content-Security-Policy'] ?? '').split(';').map(part => {const [name, ...sources] = part.trim().split(/\s+/); return [name, sources];}));
 const origins = [...SEPOLIA_RPC_ENDPOINTS, ...PUBLIC_IPFS_GATEWAYS].map(url => new URL(url).origin);
-if (JSON.stringify(policy.get('connect-src')) !== JSON.stringify(["'self'", ...origins])) throw new Error('connect-src differs from the RPC endpoints and IPFS gateways in the code');
-if (JSON.stringify(policy.get('script-src')) !== `["'self'"]` || JSON.stringify(policy.get('frame-ancestors')) !== `["'none'"]` || /unsafe-/.test(headers['Content-Security-Policy'])) throw new Error('Content-Security-Policy is weaker than intended');
+const policy = ["default-src 'self'", "script-src 'self'", "worker-src 'self'", "style-src 'self'", "font-src 'self' data:", "img-src 'self'", `connect-src 'self' ${origins.join(' ')}`,
+  "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join('; ');
+if (headers['Content-Security-Policy'] !== policy) throw new Error(`Content-Security-Policy differs from the intended one, which names every RPC endpoint and IPFS gateway in the code: ${policy}`);
 for (const name of ['X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) if (!headers[name]) throw new Error(`Missing header: ${name}`);
 const assets = readdirSync(resolve(dist, 'assets')).filter(x => x.endsWith('.js'));
 const bundles = assets.map(x => readFileSync(resolve(dist, 'assets', x), 'utf8')).join('\n');
+// VITE_IPFS_*_GATEWAY replaces a gateway at build time, and the policy would then block it. app.pinata.cloud is only a link.
+const foreign = [...new Set(bundles.match(/https:\/\/[\w.:-]+\/ipfs\//g))].filter(url => ![...PUBLIC_IPFS_GATEWAYS, 'https://app.pinata.cloud/ipfs/'].includes(url));
+if (foreign.length) throw new Error(`IPFS gateway missing from the Content-Security-Policy: ${foreign}`);
 for (const pattern of [/\/api\/(?:governance|sepolia-rpc|indexer|metadata)/, /http:\/\/(?:127\.0\.0\.1|localhost):/, /DEPLOYER_PRIVATE_KEY/, /uploads\.pinata\.cloud/])
   if (pattern.test(bundles)) throw new Error(`Private runtime in website build: ${pattern}`);
 if (assets.some(x => /SepoliaCreateProjectPage|VestingPage-|GovernancePage-|LiveBeginnerPage-|fullRoutes/.test(x))) throw new Error('Development route leaked into website build');

@@ -27,8 +27,13 @@ test('foreign script, inline script, eval, foreign requests and framing are refu
     return {inline: 'inline' in window, foreign: 'foreign' in window, evaluated, fetched};
   });
   expect(result).toEqual({inline: false, foreign: false, evaluated: false, fetched: false});
-  await page.goto('about:blank'); await page.setContent(`<iframe src="${baseURL}/"></iframe>`); await page.waitForTimeout(1500);
-  expect(await page.frames()[1]?.locator('main h1').count().catch(() => 0) ?? 0).toBe(0);
+  // The embedding page sits on the same host: from about:blank Chromium would refuse a local address for a reason of its own.
+  await context.route(`${baseURL}/embedding-page`, route => route.fulfill({contentType: 'text/html', body: '<!doctype html><title>Embedding page</title><iframe src="/"></iframe>'}));
+  const title = page.frameLocator('iframe').locator('main h1'), refused = page.waitForEvent('console', message => message.text().includes("frame-ancestors 'none'"));
+  await page.goto('/embedding-page'); await refused; await expect(title).toHaveCount(0);
+  // The same frame does show the site once the header is gone, so the refusal above is the header's work.
+  await context.route(`${baseURL}/`, async route => {const response = await route.fetch(), headers = response.headers(); delete headers['content-security-policy']; await route.fulfill({response, headers});});
+  await page.goto('/embedding-page'); await expect(title).toBeVisible();
 });
 
 test('the five labs that compute in a Web Worker still run', async ({page}) => {

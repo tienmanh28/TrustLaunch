@@ -1,6 +1,6 @@
 import {useEffect, useId, useMemo, useRef, useState, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
-import {Check, CheckCircle2, Copy, Download, FileUp, Plus, Trash2, TriangleAlert, WandSparkles} from 'lucide-react';
+import {Check, CheckCircle2, Copy, Download, FileUp, Plus, Trash2, TriangleAlert, Undo2, WandSparkles} from 'lucide-react';
 import {getAddress, isAddress, keccak256, zeroAddress, type Address} from 'viem';
 import {amountLabel} from '../guided/model';
 import {prepareEvidenceFile} from '../../blockchain/evidenceFile';
@@ -36,18 +36,27 @@ function Choices({legend, value, options, onChange, disabled}: {legend: string; 
   return <fieldset className="bf-choices" disabled={disabled}><legend>{legend}</legend>{options.map(option => <label key={option}><input type="radio" name={legend} checked={value === option} onChange={() => onChange(option)}/><span>{option} ngày</span></label>)}</fieldset>;
 }
 
+/** One field or form that an example can fill. Words the visitor wrote are kept, so that one click never loses them. */
+function useExample<T>(value: T, set: (value: T) => void, blank: boolean) {
+  const [last, setLast] = useState<string>(), [mine, setMine] = useState<{value: T}>(), untouched = JSON.stringify(value) === last;
+  return {filled: last !== undefined, untouched, replaced: !!mine,
+    fill(next: T) {if (!blank && !untouched) setMine({value}); setLast(JSON.stringify(next)); set(next);},
+    restore() {if (mine) set(mine.value); setMine(undefined); setLast(undefined);}};
+}
 /** Only where nothing is signed for real: the live backend has no `examples`, so this never appears next to a wallet. */
-function ExampleButton({backend, disabled, fill}: {backend: Backend; disabled: boolean; fill(examples: Examples): void}) {
-  const {examples} = backend, [filled, setFilled] = useState(false);
+function ExampleButton({backend, disabled, example, fill, onRestore}: {backend: Backend; disabled: boolean; example: {filled: boolean; replaced: boolean; restore(): void}; fill(examples: Examples): void; onRestore?(): void}) {
+  const {examples} = backend, button = useRef<HTMLButtonElement>(null);
   if (!examples) return null;
-  return <div className="bf-inline"><button type="button" className="tl-action tl-action--secondary" disabled={disabled} onClick={() => {fill(examples); setFilled(true);}}><WandSparkles aria-hidden="true"/>Điền sẵn ví dụ</button>
-    <small role="status">{filled && 'Đã điền. Bạn sửa chữ nào cũng được.'}</small></div>;
+  return <div className="bf-inline"><button ref={button} type="button" className="tl-action tl-action--secondary" disabled={disabled} onClick={() => fill(examples)}><WandSparkles aria-hidden="true"/>Điền sẵn ví dụ</button>
+    <small role="status">{example.replaced ? 'Đã điền ví dụ thay cho chữ của bạn.' : example.filled && 'Đã điền. Bạn sửa chữ nào cũng được.'}</small>
+    {example.replaced && <button type="button" className="tl-action tl-action--utility" disabled={disabled} onClick={() => {example.restore(); onRestore?.(); button.current?.focus();}}><Undo2 aria-hidden="true"/>Lấy lại chữ của mình</button>}</div>;
 }
 
 export function CreateForm({backend, footer, locked, unfinished = false}: FormProps & {unfinished?: boolean}) {
   const [draft, setDraft] = useSaved<CreateDraft>(CREATE_DRAFT, emptyDraft(), !backend.simulated);
   // Someone with a project under way sees that first. Whatever is already typed here is never folded away.
-  const [open, setOpen] = useState(() => !!(draft.title || draft.description || draft.milestones.some(item => item.criteria || item.amount)));
+  const blank = !(draft.title || draft.description || draft.milestones.some(item => item.criteria || item.amount));
+  const [open, setOpen] = useState(!blank);
   const [errors, setErrors] = useState<DraftErrors>({}), [stage, setStage] = useState<'write' | 'file'>('write');
   const valid = !Object.keys(draftErrors(draft)).length;
   const file = useMemo<PublicFile | undefined>(() => {
@@ -57,7 +66,7 @@ export function CreateForm({backend, footer, locked, unfinished = false}: FormPr
   const state = usePublicFile(file, backend);
   const edit = (change: Partial<CreateDraft>) => {setOpen(true); setDraft({...draft, ...change});};
   const editMilestone = (index: number, change: Partial<CreateDraft['milestones'][number]>) => edit({milestones: draft.milestones.map((item, i) => i === index ? {...item, ...change} : item)});
-  const many = draft.milestones.length > 1;
+  const many = draft.milestones.length > 1, example = useExample(draft, edit, blank);
   if (unfinished && !open) return <button type="button" className="tl-action tl-action--secondary" onClick={() => setOpen(true)}><Plus aria-hidden="true"/>Tạo dự án mới</button>;
   if (stage === 'file' && file) {
     const now = BigInt(Math.floor(Date.now() / 1000)), terms = draftTerms(draft, zeroAddress, now);
@@ -73,7 +82,7 @@ export function CreateForm({backend, footer, locked, unfinished = false}: FormPr
       <li>Khoảng 10 phút, và một ví có ít ETH thử nghiệm để trả phí mạng.</li>
       <li>Một tài khoản Pinata miễn phí. Đây là nơi cất file công khai. Bạn cần nó lúc tạo dự án và lúc nộp bằng chứng.</li>
       <li>Mỗi cột mốc cần 20 mUSDC tiền công thẩm định. Token thử nhận miễn phí ngay trên trang này.</li></ul></details>}
-    <ExampleButton backend={backend} disabled={locked} fill={examples => {edit(examples.draft()); setErrors({});}}/>
+    <ExampleButton backend={backend} disabled={locked} example={example} fill={examples => {example.fill({...draft, ...examples.draft()}); setErrors({});}} onRestore={() => setErrors({})}/>
     <Field label="Tên dự án" error={errors.title}>{props => <input {...props} value={draft.title} maxLength={120} placeholder="Ví dụ: Vườn rau trên sân thượng" onChange={event => edit({title: event.target.value})}/>}</Field>
     <Field label="Dự án làm gì?" hint="Viết vài câu để người góp vốn hiểu." error={errors.description}>{props => <textarea {...props} rows={3} maxLength={4000} value={draft.description} onChange={event => edit({description: event.target.value})}/>}</Field>
     <Choices legend="Nhận góp vốn trong" value={draft.fundingDays} options={FUNDING_DAYS} disabled={locked} onChange={fundingDays => edit({fundingDays})}/>
@@ -112,11 +121,11 @@ export function EvidenceForm({backend, footer, locked}: FormProps) {
     if (!value.text.trim()) return undefined;
     const bytes = textBytes(value.text); return {name: value.name ?? `bang-chung-cot-moc-${index + 1}${m?.rejectionCount ? '-nop-lai' : ''}.md`, bytes, hash: keccak256(bytes)};
   }, [value.text, value.name, index, m?.rejectionCount]);
-  const state = usePublicFile(file, backend), promise = world.info?.criteria[index];
+  const state = usePublicFile(file, backend), promise = world.info?.criteria[index], example = useExample(value, setValue, !value.text.trim());
   const refused = m?.state === 4 && lastReview(world) === 'rejected';
   return <>{promise && <blockquote className="bf-promise"><strong>Bạn đã hứa:</strong> {promise}</blockquote>}
     {refused && <blockquote className="bf-promise" data-kind="refusal">{world.refusal ? <><strong>Người thẩm định viết:</strong> {world.refusal}</> : <><strong>Vì sao chưa được duyệt?</strong> Blockchain chỉ giữ dấu vân tay của lý do. Bạn hỏi người thẩm định <span title={world.review!.review.assignedReviewer}>{short(world.review!.review.assignedReviewer)}</span> trước khi nộp lại nhé.</>}</blockquote>}
-    {stage === 'write' || !file ? <><ExampleButton backend={backend} disabled={locked} fill={examples => {setValue({text: examples.evidence(promise ?? '', retryOf(m?.rejectionCount ?? 0, world.refusal))}); setError('');}}/>
+    {stage === 'write' || !file ? <><ExampleButton backend={backend} disabled={locked} example={example} fill={examples => {example.fill({text: examples.evidence(promise ?? '', retryOf(m?.rejectionCount ?? 0, world.refusal))}); setError('');}} onRestore={() => setError('')}/>
       <TextOrFile label="Bằng chứng của bạn" hint="Kể bạn đã làm gì, rồi dán đường dẫn ảnh, video hoặc hoá đơn." rows={6} value={value} error={error} disabled={locked} onChange={next => {setValue(next); setError('');}} placeholder={'Đã trồng 20 chậu rau.\nẢnh: https://…\nHoá đơn: https://…'}/>
       <details className="bf-more"><summary>Ảnh trong điện thoại thì lấy đường dẫn thế nào?</summary><p>Bạn đưa ảnh lên Google Drive, Google Photos hoặc chỗ bạn hay dùng, bật chia sẻ cho người có đường dẫn, chép đường dẫn rồi dán vào ô bên trên. Ai có đường dẫn cũng xem được, nên bạn che thông tin riêng trước nhé.</p></details>
       {footer({plain: {label: 'Tiếp tục', run: () => {
@@ -136,7 +145,7 @@ export function InviteForm({backend, footer, locked}: FormProps) {
   const [deposit, setDeposit] = useState<'none' | 'checking' | 'enough' | 'short' | 'unknown'>('none'), [sure, setSure] = useState(false), asked = useRef<Promise<typeof deposit>>(undefined), id = useId();
   const problem = (value: string) => !isAddress(value) ? 'Địa chỉ ví bắt đầu bằng 0x và có 42 ký tự. Bạn dán lại giúp nhé.'
     : [zeroAddress, review?.creator, review?.escrow].some(item => item && sameAddress(item, value)) ? 'Bạn không tự thẩm định dự án của mình được. Hãy mời ví của người khác.' : backend.reviewerReason?.(value) ?? '';
-  const suggested = !!backend.examples && sameAddress(address, backend.examples.reviewer);
+  const example = useExample(address, setAddress, !address), suggested = !!backend.examples && sameAddress(address, backend.examples.reviewer);
   useEffect(() => {
     setSure(false); setDeposit('none'); asked.current = undefined;
     if (suggested || problem(address) || !backend.reviewerState) return;
@@ -145,7 +154,7 @@ export function InviteForm({backend, footer, locked}: FormProps) {
     void asked.current.then(result => {if (live) setDeposit(result);});
     return () => {live = false;};
   }, [address]);
-  return <><ExampleButton backend={backend} disabled={locked} fill={examples => {setAddress(examples.reviewer); setErrors({});}}/>
+  return <><ExampleButton backend={backend} disabled={locked} example={example} fill={examples => {example.fill(examples.reviewer); setErrors({});}} onRestore={() => setErrors({})}/>
     <Field label="Địa chỉ ví người thẩm định" hint={backend.simulated ? 'Ví dụ là ví của vai Người thẩm định trong bản mô phỏng này. Người này đặt cọc khi nhận việc.' : 'Hỏi họ địa chỉ ví bắt đầu bằng 0x. Nên chọn người không quen biết bạn, để người góp vốn tin kết quả.'} error={errors.address}>
     {props => <input {...props} value={address} disabled={locked} autoComplete="off" spellCheck={false} placeholder="0x…" onChange={event => {setAddress(event.target.value.trim()); setErrors({});}}/>}</Field>
     {deposit === 'checking' && <p className="bf-note" role="status">Đang xem ví này đã đặt cọc chưa…</p>}
@@ -219,14 +228,14 @@ export function DecideForm({backend, footer, locked}: FormProps) {
     return () => {live = false;};
   }, [m.evidenceURI, m.evidenceHash, attempt]);
   // An example that nobody has edited follows the decision, so that the words never argue against it.
-  const [example, setExample] = useState<string>();
-  const fillReason = (examples: Examples, pass: boolean) => {const text = examples.reason(criterion ?? '', pass, retryOf(m.rejectionCount, world.refusal)); setExample(text); setValue({text}); setErrors(before => ({...before, text: undefined}));};
-  const decide = (pass: boolean) => {setApproved(pass); setErrors(before => ({...before, choice: undefined})); if (backend.examples && example !== undefined && value.text === example) fillReason(backend.examples, pass);};
+  const example = useExample(value, setValue, !value.text.trim());
+  const fillReason = (examples: Examples, pass: boolean) => {example.fill({text: examples.reason(criterion ?? '', pass, retryOf(m.rejectionCount, world.refusal))}); setErrors(before => ({...before, text: undefined}));};
+  const decide = (pass: boolean) => {setApproved(pass); setErrors(before => ({...before, choice: undefined})); if (backend.examples && example.untouched) fillReason(backend.examples, pass);};
   const chain = backend.simulated ? 'blockchain mô phỏng' : 'blockchain', readable = evidence.status === 'match' && !!criterion;
   return <><div className="bf-compare"><section><h3>Lời hứa</h3>{criterion ? <p>{criterion}</p> : <p className="bf-warn"><TriangleAlert aria-hidden="true"/>Chưa đọc được lời hứa đúng với bản đã khoá trên {chain}. Bạn chưa thể chọn Đạt khi chưa biết họ hứa gì.</p>}{!criterion && <button type="button" className="tl-action tl-action--utility" onClick={() => void backend.refresh()}>Tải lại lời hứa</button>}</section>
     <section><h3>Bằng chứng</h3>{evidence.status === 'loading' ? <p role="status">Đang tải bằng chứng…</p> : evidence.status === 'match' ? <><LongText text={evidence.text ?? ''} label="Nội dung bằng chứng"/><p className="bf-ok"><CheckCircle2 aria-hidden="true"/>Nội dung đúng với bản đã khoá trên {chain}.</p></>
       : <><p className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{evidence.status === 'missing' ? 'Chưa tải được bằng chứng.' : 'File này đã bị thay đổi so với bản khoá trên ' + chain + '.'} Bạn chưa thể chọn Đạt khi chưa đọc được bản đúng.</p><button type="button" className="tl-action tl-action--utility" onClick={() => setAttempt(attempt + 1)}>Tải lại bằng chứng</button></>}</section></div>
-    <ExampleButton backend={backend} disabled={locked} fill={examples => fillReason(examples, approved ?? true)}/>
+    <ExampleButton backend={backend} disabled={locked} example={example} fill={examples => fillReason(examples, approved ?? true)} onRestore={() => setErrors(before => ({...before, text: undefined}))}/>
     <TextOrFile label="Lý do của bạn" hint={backend.simulated ? 'Chủ dự án sẽ đọc được lý do này. Ở bản thật, blockchain chỉ giữ dấu vân tay, nên bạn tự gửi bản gốc cho họ.' : 'Blockchain chỉ giữ dấu vân tay của lý do. Bạn lưu bản gốc và gửi cho chủ dự án, vì họ không đọc được nó ở đây.'} value={value} error={errors.text} disabled={locked} onChange={next => {setValue(next); setErrors({...errors, text: undefined});}} rows={3} placeholder="Ví dụ: Ảnh có đủ 20 chậu rau, hoá đơn khớp số lượng."/>
     <fieldset className="bf-decision" disabled={locked} aria-describedby={errors.choice ? `${id}-choice` : undefined}><legend>Quyết định của bạn</legend>
       <label><input type="radio" name={`${id}-decision`} checked={approved === true} disabled={!readable} aria-invalid={!!errors.choice} onChange={() => decide(true)}/><span>Đạt, trả tiền cho dự án</span></label>

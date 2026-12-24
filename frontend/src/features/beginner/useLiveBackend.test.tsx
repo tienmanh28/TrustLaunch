@@ -44,6 +44,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {await act(async () => root.unmount());});
 
+it('never offers made-up words where the signature is real', () => {
+  expect(backend.simulated).toBe(false); expect(backend.examples).toBeUndefined(); expect(backend.publish).toBeUndefined();
+});
 it('reading an unknown result again needs the event of the action, not only a successful transaction', async () => {
   loses('confirmation_unknown'); await faucet(); expect(backend.tx).toMatchObject({phase: 'confirmation_unknown', hash});
   // MetaMask's added protection: the outer transaction succeeds although the inner call did nothing.

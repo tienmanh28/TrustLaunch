@@ -299,6 +299,12 @@ describe('the example button', () => {
     await act(async () => {refuse.click();}); expect(field.value).toBe(reasonText('Dạy đủ 8 buổi.', false, undefined));
     await type(field, 'Thiếu ảnh buổi 3.'); await act(async () => {refuse.click();}); expect(field.value).toBe('Thiếu ảnh buổi 3.');
   });
+  it('gives back what the visitor had typed, even after a second example', async () => {
+    const sim = fresh(); reach(sim, 'creator', 'evidence'); await show(sim, 'creator', {simulated: true, examples}); const back = 'Lấy lại chữ của mình';
+    const field = host.querySelector('textarea')!; await press(EXAMPLE); expect(button(back)).toBeUndefined();
+    await type(field, 'Chữ của tôi.'); await press(EXAMPLE); await press(EXAMPLE); expect(field.value).toBe(evidenceText('Dạy đủ 8 buổi.', undefined));
+    await press(back); expect(field.value).toBe('Chữ của tôi.'); expect(button(back)).toBeUndefined(); expect(document.activeElement).toBe(button(EXAMPLE));
+  });
   it('is on no form that leads to a real signature', async () => {
     for (const [role, task] of [['creator', 'create'], ['creator', 'evidence'], ['creator', 'invite'], ['reviewer', 'decide']] as [Role, string][]) {
       const sim = fresh(); if (task === 'decide') reach(sim, 'creator', 'waitDecision'); else if (task !== 'create') reach(sim, 'creator', task);

@@ -43,7 +43,7 @@ Sơ đồ nằm ở [README tiếng Anh](./README.md#architecture). Tóm tắt:
 - **Hai bản build từ một bộ code:** website công khai chỉ đọc và Full DApp chạy trên máy. Bản công khai từ chối mọi giao dịch khi chạy; thêm một bước kiểm khi build sẽ báo lỗi nếu trang có thể ký bị lọt vào.
 - **Một nguồn duy nhất cho "bước tiếp theo":** thẻ việc đọc bước hiện tại từ trạng thái trên chain, nên tải lại trang hay đổi máy vẫn ra đúng bước đó. Bản mô phỏng được so với contract thật bằng một bài test đối chiếu.
 
-**Công nghệ:** Solidity, Foundry/Anvil, Halmos, React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
+**Công nghệ:** Solidity, Foundry/Anvil, Halmos (chỉ cho các mốc thời gian của escrow), React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
 
 ## v2 trên Sepolia
 
@@ -52,7 +52,7 @@ Bảng địa chỉ và link mã nguồn trên Etherscan nằm ở [README tiế
 ## Tự kiểm chứng
 
 ```bash
-# 1. 12 giao dịch ví của dự án demo và trạng thái cuối, đọc từ hai RPC tại cùng một block đã finalized
+# 1. 12 giao dịch ví cuối của dự án demo (bước 9 đến 20) và trạng thái cuối, đọc từ hai RPC tại cùng một block đã finalized
 python3 docs/evidence/v2-deploy-20261223/verify_owner_steps.py
 
 # 2. Code đang chạy trên chain đúng là code biên dịch từ repo này

@@ -28,7 +28,7 @@ const replaced = [
 const sourceUrl = (address: string) => `https://sepolia.etherscan.io/address/${address}#code`;
 
 const limitations = [
-  'Chưa có audit độc lập, bug bounty hay kiểm chứng hình thức. Test pass không chứng minh không còn lỗi.',
+  'Chưa có audit độc lập hay bug bounty. Kiểm chứng hình thức (Halmos) mới phủ các mốc thời gian của escrow, chưa phủ toàn hệ thống. Test pass không chứng minh không còn lỗi.',
   'Chỉ chạy trên Sepolia testnet với MockUSDC; không có triển khai mainnet.',
   'Mô hình reviewer: creator chọn reviewer; reviewer chỉ bị phạt khi không hoạt động, không bị phạt vì quyết định sai.',
   'Hai lỗi của v1 (H1: dự án đủ vốn nhưng chưa đăng ký có thể khóa tiền; M1: deadline milestone quá sát nhau) đã sửa ở v2. Contract v1 không sửa được nên vẫn còn lỗi; website khóa tạo dự án và góp vốn trên v1.',
@@ -63,8 +63,9 @@ export function TechnicalDocsPage() {
       <h2 id="docs-flow" className="text-xl font-semibold">Vòng đời milestone escrow</h2>
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         <li>Creator tạo dự án qua Registry: mục tiêu vốn, deadline gọi vốn và danh sách milestone.</li>
+        <li>Creator nạp quỹ thẩm định và đăng ký dự án với ReviewCoordinator. Chưa đăng ký thì escrow từ chối mọi khoản góp.</li>
         <li>Người ủng hộ approve rồi contribute MockUSDC vào escrow của dự án.</li>
-        <li>Đạt mục tiêu: creator đăng ký dự án với ReviewCoordinator rồi kích hoạt; milestone đầu tiên bắt đầu.</li>
+        <li>Đạt mục tiêu: creator kích hoạt trong 7 ngày sau deadline gọi vốn, milestone đầu tiên bắt đầu. Quá 7 ngày thì ai cũng có thể mở hoàn tiền.</li>
         <li>Creator nộp bằng chứng (URI + hash); reviewer duyệt hoặc từ chối trong thời hạn, được một lần retry.</li>
         <li>Milestone được duyệt và finalize thì creator rút phần vốn tương ứng.</li>
         <li>Không đạt mục tiêu, trễ hạn, hoặc bị từ chối/quá hạn review hai lần: escrow chuyển sang hoàn tiền, mỗi người ủng hộ tự claim phần chưa giải ngân.</li>

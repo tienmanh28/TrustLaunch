@@ -59,7 +59,7 @@ Giá oracle, flash loan, DAO vote và upgrade proxy **không nằm trong Phase 1
 - Code nguồn: `contracts/src/MilestoneEscrow.sol`, `contracts/src/libraries/SafeTransferLib.sol`, `contracts/src/libraries/ReentrancyGuard.sol`, `contracts/src/mocks/MockUSDC.sol`, và frontend `src/pages/SepoliaEscrowPage/`.
 - Test: `contracts/test/MilestoneEscrow.t.sol`, `contracts/test/mocks/ReentrantFundingToken.sol`, `contracts/test/MilestoneEscrow.fuzz.t.sol`, `contracts/test/invariant/MilestoneEscrow.invariant.t.sol`. Các test kiểm tra quyền, deadline, hoàn tiền lặp, giới hạn giải ngân, callback đối kháng và bất biến tiền. Test pass không loại trừ mọi lỗi hoặc rủi ro kinh tế.
 - Bằng chứng Sepolia ở `docs/SEPOLIA_SMOKE_REPORT_2026-09-25.md`: nhánh thành công đã có 12 receipt xác minh; nhánh hoàn tiền đã góp rồi nhận lại đủ 100 mUSDC, với 6 receipt và hạch toán cuối được xác minh. Phép gọi chỉ-đọc từ cùng contributor xác nhận claim lần hai bị từ chối; bằng chứng trình duyệt sau claim vẫn cần bổ sung. Trạng thái nghiệm thu cuối phải cập nhật từ báo cáo này.
-- Chưa có audit độc lập, bug bounty, kiểm chứng hình thức, cơ chế ứng cứu on-chain, hoặc xác nhận tương thích với token có giá trị thật. Không diễn giải các bài test hiện tại thành các bằng chứng đó.
+- Chưa có audit độc lập, bug bounty, kiểm chứng hình thức cho toàn hệ thống (Halmos mới phủ các mốc thời gian của escrow v2, chạy trên máy, không nằm trong CI), cơ chế ứng cứu on-chain, hoặc xác nhận tương thích với token có giá trị thật. Không diễn giải các bài test hiện tại thành các bằng chứng đó.
 
 ## 4. Cổng bảo mật trước từng bước mở rộng
 

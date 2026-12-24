@@ -53,7 +53,7 @@ flowchart LR
 - **Two builds from one codebase:** a read-only public site and the local Full DApp. The public build refuses every transaction at runtime, and a build check fails if a page that can sign (create project, vesting, governance, live beginner flow) is bundled.
 - **One source for "what next":** the beginner cards read the current step from chain state, so a reload or another device shows the same step. The simulation is compared with the real contracts by a differential test.
 
-**Stack:** Solidity, Foundry/Anvil, Halmos, React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
+**Stack:** Solidity, Foundry/Anvil, Halmos (escrow time windows only), React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
 
 ## v2 on Sepolia (chain 11155111)
 
@@ -67,14 +67,14 @@ flowchart LR
 | Demo project escrow | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://sepolia.etherscan.io/address/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6#code) |
 | MockUSDC (test token) | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://sepolia.etherscan.io/address/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609#code) |
 
-The links open the verified source. All 13 contracts (these seven, five more from v1 and the Phase 5 governor) are verified on Etherscan and, as `exact_match`, on Sourcify ([full list](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source)).
+The links open the verified source. These seven, five more from v1 and the Phase 5 governor (13 in total) are verified on Etherscan and, as `exact_match`, on Sourcify ([full list](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source)).
 
 v1 stays on Sepolia unchanged, with its known defects; see [PROJECT_STATUS](./PROJECT_STATUS.md).
 
 ## Check it yourself
 
 ```bash
-# 1. The 12 wallet transactions of the demo run and its final state, read from two RPC providers at one finalized block
+# 1. The last 12 wallet transactions of the demo run (steps 9 to 20) and its final state, read from two RPC providers at one finalized block
 python3 docs/evidence/v2-deploy-20261223/verify_owner_steps.py
 
 # 2. The deployed code is what this source compiles to (in frontend/, after `bun install` and `forge build` in contracts/)
