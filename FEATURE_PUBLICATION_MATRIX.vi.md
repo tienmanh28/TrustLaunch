@@ -4,6 +4,8 @@
 
 > **Cập nhật 2026-11-13 — website thống nhất:** `/` và `/owner/` nay là một ứng dụng duy nhất (giao diện Demo). Build `portfolio`/`portfolio-public` và bản sao `dist/owner` đã bị gỡ; link `/owner/*` mở cùng ứng dụng và được đưa về đường dẫn gốc. Xem [UNIFIED_WEBSITE.vi.md](./docs/UNIFIED_WEBSITE.vi.md). Các mục dưới đây là lịch sử của đợt publication trước.
 
+> **Cập nhật 24/12/2026 (PR #25, chưa merge):** các trang demo cũ `/explore`, `/create`, `/dashboard`, `/activity` trên website công khai được thay bằng ba luồng mô phỏng ở `/bat-dau/tao-du-an`, `/bat-dau/gop-von`, `/bat-dau/tham-dinh`; link cũ tự chuyển tới đó. Bảng dưới là lịch sử.
+
 Các route trong bảng nay mở ở đường dẫn gốc: bỏ tiền tố `/owner` (ví dụ `/owner/sepolia` → `/sepolia`).
 
 Nghiệm thu Phase 1–6 được giữ trong đúng phạm vi lịch sử. Phase 3 revised acceptance không chuyển original G1/G7 thành PASS; Phase 4 còn PARTIAL/deferred. Các giao dịch thực và CredentialNFT mint không được tự mở chỉ vì có UI.

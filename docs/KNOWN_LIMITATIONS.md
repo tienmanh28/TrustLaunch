@@ -11,6 +11,9 @@
 > 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Hai kiểm tra sau chỉ có tác dụng với dự án tạo khi Coordinator đã có code (§11, F1). Contract đang chạy trên Sepolia vẫn còn lỗi. Xem §9.
 > 8. **Deploy v2 có tổng gas trên 2^24:** `ProjectRegistry` ~24,9M gas, `ReviewCoordinator` ~37,8M gas, và gas limit của `createProject` (~19,7M) đều vượt 16.777.216. Trên mạng đã có Glamsterdam (gồm Sepolia) điều này hợp lệ: trần 2^24 của EIP-7825 chỉ áp cho execution gas, còn state gas tính riêng theo EIP-8037. Không cần phương án B. Mạng chưa có Glamsterdam phải ước lượng riêng. Xem §10.
 > 9. **Thời hạn không có trần (F3 Medium, F4 Low, review 23/12/2026): vẫn tồn tại ở v1 đang chạy trên Sepolia.** Dự án v1 có thể đặt hạn góp vốn, hạn nộp mốc hoặc (với reviewer không phải Coordinator) chu kỳ review cực xa. Tiền đã góp vào dự án như vậy có thể kẹt vô thời hạn. Hãy xem các hạn trước khi góp. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (commit `87f1122c`): góp vốn tối đa 90 ngày, mốc cuối tối đa 730 ngày, mỗi chu kỳ tối đa 30 ngày. Xem §11, gồm cả giới hạn còn lại của F1 và F2.
+> 10. **Demo v2 (24/12/2026):** đã đi hết 20 bước trên Sepolia, nhưng một người giữ cả ba ví. Nhánh bị từ chối và hoàn tiền của v2 mới chạy trên fork và trong test. Xem §12.
+> 11. **Phase 4:** source của contract khiếu nại đã deploy **không có trong repo này**; người đọc không dựng lại hay review được. Xem §13.
+> 12. **Chế độ Người mới và bản mô phỏng:** đưa file lên IPFS vẫn phải tự làm; phụ thuộc RPC và gateway công cộng; chưa thử với người dùng mới thật. Xem §14.
 
 This document records limitations that are known, accepted for the current deployed contracts, and intentionally **not** changed while the Phase 5 Sepolia acceptance package is frozen. Line references are against commit `8a7055cc`.
 
@@ -293,10 +296,25 @@ max(t, T0 + 730 days) + 2 * 30 days + 30 days + 2 seconds
 
 With 48 h / 48 h and no late calls this is `T0 + 736 days + 2 seconds`. Nothing runs by itself: someone must send the calls, and each contributor still claims their own refund. Evidence and limits: [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
 
-## 12. v2 on Sepolia: unfinished demo run and wrapped wallet calls (2026-12-24)
+## 12. v2 on Sepolia: demo run and wrapped wallet calls (2026-12-24)
 
-**Status:** the v2 contracts are deployed and match the pinned bytecode (addresses: `contracts/deployments/11155111/v2.json`). The demo project is created, enrolled and fully funded (steps 1–8). Steps 9–20 (activation to payout and credential) have **not** been run on Sepolia, only on a private fork.
+**Status:** the v2 contracts are deployed and match the pinned bytecode (addresses: `contracts/deployments/11155111/v2.json`). The demo project went through all 20 steps and is Completed. Steps 9–20 were signed in MetaMask on the local Full DApp and then read back independently from two RPC providers at finalized block 12401701: 202 checks passed, 0 failed ([result](./evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), Vietnamese).
 
-- **What happened.** In step 8 MetaMask sent `contribute(10 mUSDC)` inside `DelegationManager.redeemDelegations` ("Redeem Delegations"), with an EIP-7702 authorization for the wallet. The escrow recorded the right amount and contributor. The signing tool compares the outer `to` and `data` with the approved ones, so it stopped for good. Details: [incident record](./evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md) (Vietnamese).
+- **What happened at step 8.** MetaMask sent `contribute(10 mUSDC)` inside `DelegationManager.redeemDelegations` ("Redeem Delegations"), with an EIP-7702 authorization for the wallet. The escrow recorded the right amount and contributor. The signing tool compares the outer `to` and `data` with the approved ones, so it stopped for good. Details: [incident record](./evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md) (Vietnamese).
+- **It happened again, and the website handled it.** Steps 12, 15 and 16 were also wrapped. Each held exactly one inner call, the approved one.
 - **Web defect found and fixed.** The website treated a successful receipt as a successful action. In a wrapped transaction the inner call can fail while the outer one succeeds. The website now requires the event of the TrustLaunch contract and otherwise reports that nothing was done.
-- **Still open.** The signing tool (`frontend/src/preflight/v2Deploy.ts`, `v2Queue.ts`) does not understand wrapped calls. The fork runs used impersonated wallets and did not reproduce MetaMask's signed delegation or balance checks; real MetaMask has not been tried for steps 9–20.
+- **What the run does not prove.** One person held the creator, contributor and reviewer wallets. It covers the successful path with one milestone. Rejection, resubmission, timeouts and refunds on v2 were exercised on a local fork and in tests, not on Sepolia.
+- **Signing tool retired.** `v2Deploy.ts` and `v2Queue.ts` do not understand wrapped calls, and the reconcile path could send a transaction twice (R4-1). They were not repaired; live mode refuses a deployment that is already complete.
+
+## 13. Phase 4 appeal contracts: source not in the repository
+
+The Solidity source of the deployed appeal contracts (`ChallengeCoordinator`, `ChallengeEscrow`, `ChallengeFactory`) was never committed to this repository and is not verified on Sourcify (checked 2026-12-24). The repository holds only their ABI (`frontend/src/features/phase4/abi.ts`), test fixtures and an offline simulation, so a reader cannot rebuild or review those contracts from here.
+
+The interface text and the simulation describe the intended rules. They are not evidence of what the deployed bytecode does. Phase 4 stays PARTIAL.
+
+## 14. Beginner mode and the public simulation
+
+- **Simulation, not chain.** The start page of the public website runs in the browser. Progress is kept in that browser only, so a reload continues it and another device starts from zero. Its rules are compared with the compiled v2 contracts by a differential test on a local chain, over the action sequences in that test and not over every possible sequence.
+- **IPFS stays manual.** The website holds no pinning key. The user puts the file on IPFS with a service of their own choice; the website computes the CID, downloads the file from public gateways and refuses to continue unless the bytes match. A slow or blocked gateway therefore blocks the step.
+- **Public RPCs.** The Full DApp reads through public endpoints. When they are slow, the send button waits and says so.
+- **Not tested with real first-time users.** The screens were tried by an automated tester that saw only the screen, and by automated accessibility checks. No person using a screen reader has tried them.

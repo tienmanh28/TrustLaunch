@@ -13,7 +13,7 @@ Tài liệu cho người sửa giao diện TrustLaunch. Luồng này dẫn ngư�
 
 Hai bản dùng chung màn hình (`BeginnerFlow.tsx`, `forms.tsx`, `steps.ts`). Chúng chỉ khác nhau ở phần `Backend` trong `types.ts`: `useLiveBackend.ts` gọi các gateway có sẵn, `sim/useSimBackend.tsx` gọi `sim/simChain.ts`.
 
-Nút "Người mới / Chuyên gia" thay cho "Hướng dẫn / Nâng cao". Khoá `trustlaunch.presentation` và giá trị lưu (`guided`, `advanced`) giữ nguyên, nên người dùng cũ không mất lựa chọn. Trang giới thiệu cũ nằm ở `/about`.
+Nút "Người mới / Chuyên gia" thay cho "Hướng dẫn / Nâng cao". Khoá `trustlaunch.presentation` và giá trị lưu (`guided`, `advanced`) giữ nguyên, nên người dùng cũ không mất lựa chọn. Trang giới thiệu cũ nằm ở `/about`. Bấm "Chuyên gia" giữa chừng rồi bấm lại "Người mới" ở đúng trang đó thì quay về bước đang làm.
 
 ## Ba luồng
 
@@ -31,6 +31,8 @@ Dự án nhiều cột mốc lặp lại đoạn từ "Nộp bằng chứng" t�
 
 Trang không lưu bước ở trình duyệt. Địa chỉ URL chỉ nhớ dự án đang mở (`du-an`) và ý muốn rút cọc (`rut-coc`), nên tải lại trang hay đổi máy vẫn ra đúng bước.
 
+Trình duyệt chỉ lưu chữ người dùng đang gõ dở (`saved.ts`): bản nháp dự án, bằng chứng và lý do. Bản nháp dự án bị xoá khi dự án đã tạo xong, và được giữ lại khi ví từ chối.
+
 Muốn thêm một việc: thêm nhánh trong `model.ts`, thêm nội dung trong `taskView` và `stepOf` của `steps.ts`, rồi thêm cùng quy tắc vào `simChain.ts`.
 
 ## Điều luồng này không được làm
@@ -39,6 +41,8 @@ Muốn thêm một việc: thêm nhánh trong `model.ts`, thêm nội dung trong
 - Không tự gửi chữ ký thứ hai. Người dùng bấm từng lần. Từ chối ở lần 2 thì lần sau tiếp tục từ lần 2, vì allowance đã có trên chain.
 - Không giấu rủi ro: tiền ra vào, 10 mUSDC mất khi thẩm định trễ, và các thao tác không sửa lại được đều ghi trên thẻ.
 - Không để nút mờ mà không có lý do bên cạnh.
+- Chỉ báo "đã về ví" khi số trên chain thật sự giảm ở contract; việc bước hiện tại đổi chưa đủ để kết luận.
+- Chain chỉ giữ hash của lý do từ chối. Bản mô phỏng hiện được lý do; bản thật chỉ nói cần hỏi ví người thẩm định nào.
 
 ## Đưa file lên IPFS
 
@@ -52,13 +56,16 @@ CID chỉ tính trước được cho file nhỏ hơn một khối (256 KiB). Fi
 
 ## Bộ mô phỏng
 
-`simChain.ts` cài lại quy tắc của `ProjectRegistry`, `MilestoneEscrow`, `ReviewCoordinator`, `ReviewerStaking` và `CredentialNFT`: hạn, số tiền, thứ tự trạng thái, ai được gọi gì. `simWorld.ts` đóng vai những người còn lại, để một khách đi hết được cả ba vai. `simWorld.test.ts` bấm ngẫu nhiên qua nhiều vòng đời và kiểm hai điều: trang không bao giờ mời bấm một nút mà quy tắc sẽ từ chối, và không có màn hình bế tắc.
+`simChain.ts` cài lại quy tắc của `ProjectRegistry`, `MilestoneEscrow`, `ReviewCoordinator`, `ReviewerStaking` và `CredentialNFT`: hạn, số tiền, thứ tự trạng thái, ai được gọi gì. `simWorld.ts` đóng vai những người còn lại, để một khách đi hết được cả ba vai. `simWorld.test.ts` bấm ngẫu nhiên qua nhiều vòng đời và kiểm hai điều: trang không bao giờ mời bấm một nút mà quy tắc sẽ từ chối, và không có màn hình bế tắc. `simChain.differential.test.ts` so bộ mô phỏng với hợp đồng v2 đã biên dịch trên một chain Anvil.
+
+Trạng thái mô phỏng được lưu trong trình duyệt (`sim/save.ts`), nên tải lại trang không mất tiến độ. Nút "Làm lại từ đầu" xoá nó. Dữ liệu lưu bị hỏng thì trang bắt đầu một mô phỏng mới.
 
 ## Hình ảnh và khả năng tiếp cận
 
 - Mỗi bước có biểu tượng lucide riêng; trạng thái luôn có chữ, không chỉ phân biệt bằng màu.
 - Màu theo vai nằm trong `beginner.css` qua `data-role`, có cặp màu riêng cho nền sáng và nền tối.
 - Bé Két (`BeKet.tsx`) có bốn nét mặt: hướng dẫn, chờ, vui, lo. Hình này chỉ để trang trí nên trình đọc màn hình bỏ qua.
+- Sang bước mới, tiêu điểm bàn phím chuyển tới tên bước. Bấm gửi khi còn thiếu thì chuyển tới ô sai đầu tiên. Đóng ví thì trở về nút gửi.
 - Nút chính cao ít nhất 44 px. Chuyển động dưới nửa giây và tắt khi hệ thống bật giảm chuyển động.
 
 ## Từ ngữ

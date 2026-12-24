@@ -2,6 +2,8 @@
 
 **Ngày:** 2026-11-13. **Quyết định Owner:** giao diện Interactive Demo (trước đây ở `/owner/`) là thiết kế chính thức của toàn bộ website. Website công khai `https://trustlaunch.pages.dev` nay là **một ứng dụng, một shell, một hệ thống điều hướng**. Không thay đổi smart contract, deployment Sepolia hay trạng thái nghiệm thu Phase 1–6 (xem [STATUS_REGISTER](./STATUS_REGISTER.md)).
 
+> **Cập nhật 24/12/2026 (PR #25, chưa merge):** trang chủ là màn hình chọn vai; demo cũ được gộp vào ba luồng mô phỏng dùng chung component với bản đầy đủ. Dữ liệu demo cũ lưu trong trình duyệt không còn hiện trên website công khai. Thiết kế: [BEGINNER_FLOW_V2.vi.md](./BEGINNER_FLOW_V2.vi.md).
+
 ## Trước và sau
 
 | | Trước (đến deployment `daf71f6c`) | Sau (website thống nhất) |
@@ -24,29 +26,29 @@ Target `portfolio` và presentation `portfolio-public` đã bị gỡ. Mọi gi�
 
 - `AppLayout` + `Header` + `Sidebar` + `Footer` là một bộ duy nhất. Không còn `PortfolioHeader`/`PortfolioFooter`/`PortfolioBlockedPage`.
 - Route metadata dùng chung: `frontend/src/features/publication/featureCatalog.ts` sinh ra **cả** sidebar nhóm (`SiteNavigation`) **và** các card ở trang chủ. Không có danh sách menu thứ hai để lệch nhau.
-- Header hiển thị nhãn chế độ (Interactive Demo / Sepolia Read-only / Research Labs); mỗi trang có notice `Chế độ trải nghiệm` ghi nhãn nguồn dữ liệu.
+- Header hiển thị nhãn chế độ (Thử bằng mô phỏng / Dữ liệu Sepolia (chỉ đọc) / Phòng thí nghiệm); mỗi trang có notice `Chế độ trải nghiệm` ghi nhãn nguồn dữ liệu.
 - Nút ví ở trang Demo ghi rõ **Kết nối ví Demo** (ví mô phỏng, không chạm `window.ethereum`).
 
 ## Route map
 
 | Nhóm sidebar | Mục | Route | Phân loại |
 |---|---|---|---|
-| — | Trang chủ (Khám phá và thử các tính năng) | `/` (alias `/features`) | — |
-| Interactive Demo | Dự án Demo | `/explore`, `/projects/:id`, `/founder/projects/:id` | DEMO / SIMULATION |
-| | Tạo dự án Demo | `/create` | DEMO / SIMULATION |
-| | Portfolio nhà đầu tư Demo | `/dashboard` | DEMO / SIMULATION |
-| | (card) Lịch sử hoạt động Demo | `/activity` | DEMO / SIMULATION |
+| — | Trang chủ: "Hôm nay bạn muốn làm gì?" | `/` (alias `/bat-dau`) | DEMO / SIMULATION |
+| — | Khám phá và thử các tính năng | `/features` | — |
+| Thử bằng mô phỏng | Thử tạo dự án | `/bat-dau/tao-du-an` (link cũ `/create`, `/founder/projects/:id`) | DEMO / SIMULATION |
+| | Thử góp vốn | `/bat-dau/gop-von` (link cũ `/explore`, `/projects/:id`, `/dashboard`) | DEMO / SIMULATION |
+| | Thử thẩm định dự án | `/bat-dau/tham-dinh` | DEMO / SIMULATION |
 | | Challenge / Reputation | `/challenges` | DEMO / SIMULATION |
 | | Token Vesting Demo | `/vesting` | DEMO / SIMULATION |
 | | Governance Demo | `/governance`, `/governance/proposals[/:governor/:id]` | DEMO / SIMULATION |
-| Sepolia Read-only | Sepolia Explorer | `/sepolia/projects`, `/sepolia/projects/:id`, `/sepolia/evidence` | SEPOLIA READ-ONLY |
+| Dữ liệu Sepolia (chỉ đọc) | Sepolia Explorer | `/sepolia/projects`, `/sepolia/projects/:id`, `/sepolia/evidence` | SEPOLIA READ-ONLY |
 | | Creator Dashboard | `/sepolia/dashboard` | SEPOLIA READ-ONLY |
 | | Reviewer Dashboard | `/sepolia/reviewer` | SEPOLIA READ-ONLY |
 | | CredentialNFT | `/credentials` | SEPOLIA READ-ONLY |
 | | (card) Milestone escrow Sepolia | `/sepolia` | SEPOLIA READ-ONLY |
 | | (card) Hành trình Project B | `/demo/journey` | SEPOLIA READ-ONLY (lịch sử) |
 | | (card) Bằng chứng token và governance | `/phase5` | SEPOLIA READ-ONLY (lịch sử) |
-| Research Labs | Hash / Merkle / EIP-712 / EVM / PoW / PoS Lab | `/lab`, `/lab?tool=merkle\|signature\|evm\|pow\|pos` | DEMO / SIMULATION |
+| Phòng thí nghiệm | Hash / Merkle / EIP-712 / EVM / PoW / PoS Lab | `/lab`, `/lab?tool=merkle\|signature\|evm\|pow\|pos` | DEMO / SIMULATION |
 | | Nghiên cứu kinh doanh | `/research`, `/research/:caseId` | DEMO / SIMULATION |
 | Tìm hiểu TrustLaunch | Giới thiệu TrustLaunch | `/about` | Nội dung |
 | | Tài liệu kỹ thuật | `/docs` | Nội dung |

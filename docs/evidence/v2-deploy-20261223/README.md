@@ -1,6 +1,6 @@
 # V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
 
-> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đủ vốn (bước 3–8), bước 9–20 chưa làm. Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
+> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đi hết bước 3–20 và ở trạng thái Completed. Đối chiếu độc lập bước 9–20 trên hai RPC: [202 mục đạt, 0 sai](./DOI_CHIEU_BUOC_9_20.vi.md). Source của 5 contract v2 và Escrow demo đã lên Sourcify, `exact_match` cả sáu (§4). Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
 
 Khi viết phần này, chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
@@ -128,7 +128,19 @@ Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, v�
 | ProjectToken | [`0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E`](https://repo.sourcify.dev/11155111/0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E) | `exact_match` |
 | TimelockedProtocolGovernor | [`0x43610ABE7d42957A1739FCEa7b02209fF6Aced85`](https://repo.sourcify.dev/11155111/0x43610ABE7d42957A1739FCEa7b02209fF6Aced85) | `exact_match` |
 
-- v2: 5 contract, khớp runtime và mã tạo contract trên fork. Ngày 24/12/2026 chạy lại với địa chỉ thật trên Sepolia: 5 contract khớp cả hai; chưa gửi lên Sourcify.
+- v2: 5 contract, khớp runtime và mã tạo contract trên fork. Ngày 24/12/2026 chạy lại với địa chỉ thật trên Sepolia: 5 contract khớp cả hai.
+- Ngày 24/12/2026 đã gửi source lên Sourcify rồi đọc lại; source Sourcify lưu giống từng file trong repo:
+
+| Contract v2 | Địa chỉ, link Sourcify | Mã tạo contract | Runtime |
+|---|---|---|---|
+| V2CoreDeployment | [`0x5fB25D66298be8F610F0f00Dc638C8357155BFEb`](https://repo.sourcify.dev/11155111/0x5fB25D66298be8F610F0f00Dc638C8357155BFEb) | `exact_match` | `exact_match` |
+| ProjectRegistry | [`0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619`](https://repo.sourcify.dev/11155111/0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619) | `exact_match` | `exact_match` |
+| ReviewCoordinator | [`0xb799944E3110574BB2D6A00dCE78B49ada914008`](https://repo.sourcify.dev/11155111/0xb799944E3110574BB2D6A00dCE78B49ada914008) | `exact_match` | `exact_match` |
+| ReviewerStaking | [`0x1c7691F52e918240c6c60cF42848fa2E2D9ad746`](https://repo.sourcify.dev/11155111/0x1c7691F52e918240c6c60cF42848fa2E2D9ad746) | `exact_match` | `exact_match` |
+| CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://repo.sourcify.dev/11155111/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF) | `exact_match` | `exact_match` |
+| MilestoneEscrow (dự án demo) | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://repo.sourcify.dev/11155111/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6) | `exact_match` | `exact_match` |
+
+- Etherscan chưa verify. Owner tự chạy `bash frontend/scripts/verify-etherscan.sh`; mới chạy thử bằng `--dry-run`, 13 contract đều khớp.
 
 ## 5. Kiểm tra
 

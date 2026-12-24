@@ -1,3 +1,34 @@
+# TrustLaunch v2.0.0 — DRAFT release notes
+
+> **Draft.** No tag or release exists yet, PR #25 is not merged, and production still serves the previous release. Testnet and test tokens only; no independent audit.
+
+**For users**
+
+- **Beginner mode is now the default.** Pick a role, follow one card at a time, see what the wallet will show before it opens, and see where the money is after every step. "Chuyên gia" (expert) keeps the previous screens and terms.
+- **Try it without a wallet.** The public website plays the same three flows as a labelled simulation, including rejection and refund. It replaces the older browser-only demo; old links still open.
+- **The v2 demo project is Completed on Sepolia** and can be opened with all its transactions. A pinned snapshot is shown, and labelled, when public RPCs fail.
+
+**Contracts (v2, deployed on Sepolia 2026-12-24)**
+
+- Fixes G2-H1 (HIGH): a funded but unenrolled project could lock its funds.
+- Fixes M1 (MEDIUM): milestone deadlines could be too close together.
+- Adds limits on funding, milestone and review periods. Remaining limits are in [KNOWN_LIMITATIONS §11](./docs/KNOWN_LIMITATIONS.md#11-independent-review-2026-12-23-findings-f1f8).
+- v1 contracts cannot be changed and keep their defects. The website marks them as superseded and blocks contributions there.
+- Addresses: [`v2.json`](./contracts/deployments/11155111/v2.json). Sourcify: `exact_match` for all five and the demo escrow.
+
+**Fixes in the web app**
+
+- Coming back to the page from another window no longer locks fields, clears typed text or closes a confirmation. Data is re-read in the background and checked again before signing.
+- A successful receipt is no longer enough. An action counts only when the event of the TrustLaunch contract is present, which covers wallets that wrap calls (EIP-7702).
+- The reviewer's reason can be loaded from a file, so its hash cannot differ by a trailing line break.
+- Broken IPFS gateways removed. Demo wallets are labelled "Ví demo" everywhere.
+
+**Tests (local run, 2026-12-24):** 393 Foundry tests (35 suites), 3,868 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets.
+
+**Known gaps:** Phase 4 is PARTIAL and the source of its appeal contracts is not in this repository; no usability study with real first-time users; the three v2 demo wallets belong to one person; Etherscan verification is pending.
+
+---
+
 # TrustLaunch — final release notes (2026-11-13)
 
 TrustLaunch is an educational/portfolio milestone-escrow DApp on Sepolia. It uses test tokens only, has **no independent security audit**, and makes no mainnet claim. This file records the final publication release. Per-phase acceptance stays in [docs/STATUS_REGISTER.md](./docs/STATUS_REGISTER.md); nothing here upgrades a Phase 3/4 residual.
@@ -108,7 +139,7 @@ node scripts/serve-publication.mjs   # local server on 127.0.0.1:4328 emulating 
 bun run dev:portfolio            # public UI dev
 ```
 
-See [README.md](./README.md#local-setup) for the full local setup.
+See [README.md](./README.md#run-it) for the full local setup.
 
 ## Deploy and rollback
 
@@ -129,7 +160,7 @@ Rollback options (documented; **no rollback was performed or tested** in this re
 
 ## Owner website walkthrough
 
-See [DEMO_GUIDE.md](./DEMO_GUIDE.md#website-walkthrough) (rewritten for the unified website).
+See [DEMO_GUIDE.md](./DEMO_GUIDE.md#the-rest-of-the-site) (rewritten for the unified website).
 
 ## Historical residuals and limits (unchanged)
 

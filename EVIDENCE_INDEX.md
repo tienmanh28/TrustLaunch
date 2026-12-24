@@ -2,7 +2,20 @@
 
 This index separates exact-commit CI, local candidate checks, historical chain evidence and acceptance gaps. Raw Owner/operator recovery records, credentials and wallet sessions are not copied into public documentation.
 
-## Final publication release (2026-11-13) — current
+## v2 on Sepolia (2026-12-24)
+
+| Item | Evidence |
+|---|---|
+| Deployed contracts | [`v2.json`](./contracts/deployments/11155111/v2.json); reviewed bytecode [`v2-bytecode.json`](./contracts/deployments/v2-bytecode.json); `bun run check:sepolia-bytecode` compares both with the chain |
+| Demo run, steps 9–20 | [Result](./docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md) (Vietnamese), [JSON](./docs/evidence/v2-deploy-20261223/owner-steps-onchain.json), [read-only verifier](./docs/evidence/v2-deploy-20261223/verify_owner_steps.py): 202 checks passed, 0 failed, two RPC providers, finalized block 12401701 |
+| Step 8 incident | [Record](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md) (Vietnamese) |
+| Source verification | [Sourcify links and match types](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source): `exact_match` for five contracts and the demo escrow |
+| H1 and M1 regression tests | [`RegressionH1M1.t.sol`](./contracts/test/RegressionH1M1.t.sol) |
+| Tests | Local run 2026-12-24: 393 Foundry tests (35 suites), 3,868 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: runs on PR [#25](https://github.com/tienmanh28/TrustLaunch/pull/25) |
+
+Not claimed: independent audit, use by independent people (one person held all three wallets), v2 rejection or refund paths on Sepolia (fork and tests only), source availability for the Phase 4 appeal contracts.
+
+## Final publication release (2026-11-13) — current in production until PR #25 is merged
 
 Everything in the sections after this one is the earlier Portfolio v1.0 candidate record and is kept unchanged as history. For the release that is live, use this section and [RELEASE_NOTES.md](./RELEASE_NOTES.md).
 
@@ -26,7 +39,7 @@ Not claimed: independent audit, mainnet readiness, Owner acceptance of the Phase
 - [Base CI run 41467570530](https://github.com/tienmanh28/TrustLaunch/actions/runs/41467570530): contracts, frontend and evidence-tools SUCCESS; rechecked during preparation.
 - [Workflow](./.github/workflows/ci.yml): pinned tools/actions, frozen-lockfile install, contract/frontend/indexer/backend/browser checks and evidence fixtures.
 
-Private GitHub links require repository access. Visibility is unchanged. The CI run certifies the base, not the uncommitted candidate docs.
+*(Written while the repository was private; it is public now.)* The CI run certifies the base, not the uncommitted candidate docs.
 
 ## Candidate validation — Task 03
 
