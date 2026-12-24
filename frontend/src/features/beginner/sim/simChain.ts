@@ -3,11 +3,11 @@ import type {OnchainMilestone, OnchainSnapshot} from '../../../blockchain/types'
 import type {AttemptSnapshot, CoordinatorProject, ProjectReviewSnapshot, ReviewProposal, ReviewRecord} from '../../../blockchain/reviewModel';
 import type {ReviewerSnapshot} from '../../../blockchain/reviewerModel';
 import {projectIdFor, type RegistryCreateInput} from '../../../blockchain/registry';
-import {findScheduleIssue, V2_LIMITS} from '../../../blockchain/v2Rules';
+import {V2_LIMITS, activationDeadlineFor, minimumFirstMilestoneDeadline, minimumNextMilestoneDeadline} from '../../../blockchain/v2Rules';
 
 /**
  * In-memory copy of the v2 contracts' rules, for the public website, which never signs anything.
- * `simChain.differential.ts` replays the same random actions here and on the real contracts and compares every
+ * `simChain.differential.test.ts` replays the same random actions here and on the real contracts and compares every
  * field after each one, so a rule changed on one side only fails the test.
  */
 export const HOUR = 3_600n, DAY = 86_400n;
@@ -74,8 +74,12 @@ export class SimChain {
     this.balances.set(key(from), this.balance(from) - amount);
     this.balances.set(key(to), this.balance(to) + amount);
   }
-  private pull(from: string, to: string, amount: bigint) {
+  private canPull(from: string, to: string, amount: bigint) {
     need(this.allowance(from, to) >= amount, 'InsufficientAllowance');
+    need(this.balance(from) >= amount, 'InsufficientBalance');
+  }
+  private pull(from: string, to: string, amount: bigint) {
+    this.canPull(from, to, amount);
     this.move(from, to, amount);
     this.allowances.set(`${key(from)}:${key(to)}`, this.allowance(from, to) - amount);
   }
@@ -97,12 +101,17 @@ export class SimChain {
     const id = projectIdFor(from, input.slug);
     need(!this.projects.has(id), 'DuplicateProject');
     need(!same(from, input.reviewer), 'InvalidRoleConfiguration');
+    // Same checks in the same order as the MilestoneEscrow constructor, so the first problem reported is the same one.
     need(input.fundingGoal > 0n && input.fundingDeadline > this.now && input.milestones.length > 0, 'InvalidFundingConfiguration');
+    need(input.fundingDeadline <= this.now + V2_LIMITS.MAX_FUNDING_DURATION, 'FundingDurationTooLong');
     need(same(input.reviewer, SIM.coordinator) && input.reviewPeriod === REVIEW && input.retryPeriod === REVIEW, 'UnsupportedCoordinatorTerms');
-    const issue = findScheduleIssue({fundingDeadline: input.fundingDeadline, reviewPeriod: input.reviewPeriod, retryPeriod: input.retryPeriod,
-      deadlines: input.milestones.map(item => item.submissionDeadline)}, this.now);
-    need(!issue, 'InvalidSchedule');
-    need(input.milestones.every(item => item.allocation > 0n), 'InvalidMilestoneConfiguration');
+    let previous = activationDeadlineFor(input.fundingDeadline);
+    for (const [index, item] of input.milestones.entries()) {
+      need(item.allocation > 0n && item.criteriaHash !== zeroHash && item.submissionDeadline > previous, 'InvalidMilestoneConfiguration');
+      need(item.submissionDeadline >= (index ? minimumNextMilestoneDeadline(previous, REVIEW, REVIEW) : minimumFirstMilestoneDeadline(input.fundingDeadline)), 'DeadlineSpacingTooShort');
+      previous = item.submissionDeadline;
+    }
+    need(previous <= this.now + V2_LIMITS.MAX_PROJECT_DURATION, 'ProjectDurationTooLong');
     need(input.milestones.reduce((sum, item) => sum + item.allocation, 0n) === input.fundingGoal, 'InvalidFundingConfiguration');
     const escrow = `0x${keccak256(id).slice(-40)}` as Address;
     this.projects.set(id, {id, input, creator: from, escrow, state: 0, current: 0, contributed: 0n, released: 0n, withdrawable: 0n, withdrawn: 0n,
@@ -120,6 +129,7 @@ export class SimChain {
     need(p.contributed !== p.input.fundingGoal, 'FundingGoalExceeded');
     need(amount > 0n, 'ZeroAmountReceived');
     need(!!p.budget, 'EnrollmentRequired');
+    this.canPull(from, p.escrow, amount); // The escrow counts what arrived, so the token's own refusal comes first.
     need(p.contributed + amount <= p.input.fundingGoal, 'FundingGoalExceeded');
     this.pull(from, p.escrow, amount);
     p.contributions.set(key(from), (p.contributions.get(key(from)) ?? 0n) + amount);
@@ -294,7 +304,7 @@ export class SimChain {
     this.move(SIM.coordinator, from, b.refundable); b.refundable = 0n;
   });}
   // CredentialNFT
-  issue(_from: Address, id: Hash) {return this.tx(() => {const p = this.project(id); need(p.state === 3, 'ProjectNotCompleted'); need(!p.badge, 'AlreadyIssued'); p.badge = true;});}
+  issue(_from: Address, id: Hash) {return this.tx(() => {const p = this.project(id); need(p.state === 3, 'ProjectNotCompleted'); need(!p.badge, 'ERC721InvalidSender'); p.badge = true;});}
 
   private budget(p: Project) {if (!p.budget) throw new SimRevert('InvalidProject'); return p.budget;}
   private openProposal(id: Hash) {const p = this.project(id); need(!!p.budget && p.proposal.open && p.budget.openProposal === p.proposal.id, 'StaleProposal'); return p;}
