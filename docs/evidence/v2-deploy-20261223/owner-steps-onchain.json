@@ -1,0 +1,1782 @@
+{
+ "checkedAt": "2026-12-24T08:19:07Z",
+ "network": "sepolia",
+ "chainId": 11155111,
+ "finalizedBlock": 12401701,
+ "blockHash": "0xec4a6b080a9fe172a42c4175d0585acc305e91ab168fad4c0a984ffea6891eb4",
+ "rpcs": {
+  "publicnode": "https://ethereum-sepolia-rpc.publicnode.com",
+  "tenderly": "https://sepolia.gateway.tenderly.co"
+ },
+ "projectId": "0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96",
+ "proposalId": "0x5525dc08f9f473e10220c6cb7ee36ae04bfd5637df451ad464b8e7310e82290d",
+ "reviewId": "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+ "tokenId": "0x550463b53922e11b7351a290d4e3d9837e6b98f9bf6968d01e07a1632291ae8d",
+ "passed": 202,
+ "failed": 0,
+ "steps": [
+  {
+   "step": 9,
+   "wallet": "creator",
+   "call": "activateProject",
+   "tx": "0x27fa5fd5db7c30260bf6d7aad9d55488f558469a21658fb6977978cbb7203279",
+   "block": 12399170,
+   "timestamp": 1798066824,
+   "gasUsed": 247557,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 1
+  },
+  {
+   "step": 10,
+   "wallet": "reviewer",
+   "call": "faucet",
+   "tx": "0x734efd78f75ce2a6bbd515fe21e7dce8e630cabce27f615671438fb2ab15d0d2",
+   "block": 12401473,
+   "timestamp": 1798096392,
+   "gasUsed": 166311,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 2
+  },
+  {
+   "step": 11,
+   "wallet": "reviewer",
+   "call": "approve",
+   "tx": "0x9f39bea17c6937ee19754d8f942307e161232ef78b0376a000f3124bb4cebeb4",
+   "block": 12401485,
+   "timestamp": 1798096548,
+   "gasUsed": 128077,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 1
+  },
+  {
+   "step": 12,
+   "wallet": "reviewer",
+   "call": "stake",
+   "tx": "0x00db22a391a1065b0bf7b49ebb7b1e74368500527165e4b6ad8e22c092b9a34c",
+   "block": 12401491,
+   "timestamp": 1798096620,
+   "gasUsed": 695418,
+   "type": 2,
+   "authorizations": 0,
+   "path": "DelegationManager",
+   "events": 4
+  },
+  {
+   "step": 13,
+   "wallet": "creator",
+   "call": "submitEvidence",
+   "tx": "0x6c75442477ae1896a941e57fa05d650edab0441b43559d43d13f98d1ae54e892",
+   "block": 12401514,
+   "timestamp": 1798096896,
+   "gasUsed": 604248,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 1
+  },
+  {
+   "step": 14,
+   "wallet": "creator",
+   "call": "proposeReview",
+   "tx": "0xb5c542b60f2d11389ae35892028e6b812b4c0fa2d44d9355964df9b71b46186d",
+   "block": 12401530,
+   "timestamp": 1798097112,
+   "gasUsed": 1895734,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 1
+  },
+  {
+   "step": 15,
+   "wallet": "reviewer",
+   "call": "acceptReview",
+   "tx": "0x9766fd53b09d3f4579249dadfa8dbc77f08061527d42bafe7f42f2c0bae09539",
+   "block": 12401555,
+   "timestamp": 1798097412,
+   "gasUsed": 1537806,
+   "type": 2,
+   "authorizations": 0,
+   "path": "DelegationManager",
+   "events": 3
+  },
+  {
+   "step": 16,
+   "wallet": "reviewer",
+   "call": "recordDecision",
+   "tx": "0xe1ba058a6b5fa8c03df5c85744544b39bfe9f786dd68b031f055f82c2e2bdfcd",
+   "block": 12401605,
+   "timestamp": 1798098072,
+   "gasUsed": 566855,
+   "type": 2,
+   "authorizations": 0,
+   "path": "DelegationManager",
+   "events": 5
+  },
+  {
+   "step": 17,
+   "wallet": "deployer",
+   "call": "finalizeMilestone",
+   "tx": "0x98dc8fe44b7f0d38bdecb8f67026a21fc4344a1d443c708f01fc5d09b729a875",
+   "block": 12401618,
+   "timestamp": 1798098240,
+   "gasUsed": 269219,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 1
+  },
+  {
+   "step": 18,
+   "wallet": "deployer",
+   "call": "issue",
+   "tx": "0x769861b957cc794e905df97b062907b65667db1b8a7607d348e2a666b94960ac",
+   "block": 12401627,
+   "timestamp": 1798098348,
+   "gasUsed": 720921,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 3
+  },
+  {
+   "step": 19,
+   "wallet": "creator",
+   "call": "withdrawReleasedFunds",
+   "tx": "0x7cded87dd9d18688d1a146e177bf384d0b3909058508ae87c155853c429c04c9",
+   "block": 12401640,
+   "timestamp": 1798098504,
+   "gasUsed": 149198,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 2
+  },
+  {
+   "step": 20,
+   "wallet": "reviewer",
+   "call": "claimRewards",
+   "tx": "0xf8137a0b58aab38bde143c0873dc2a761a9e89ff7f0b9341f243b0ff555105b7",
+   "block": 12401647,
+   "timestamp": 1798098600,
+   "gasUsed": 72240,
+   "type": 2,
+   "authorizations": 0,
+   "path": "direct",
+   "events": 2
+  }
+ ],
+ "finalState": {
+  "Escrow.projectState (3 = Completed)": 3,
+  "số dư mUSDC của Escrow": 0,
+  "Escrow.totalContributed": 10000000,
+  "Escrow.totalReleaseCredited": 10000000,
+  "Escrow.creatorWithdrawable": 0,
+  "Escrow.totalCreatorWithdrawn": 10000000,
+  "Escrow.totalRefunded": 0,
+  "Escrow.remainingRefundPool": 0,
+  "Escrow.getMilestone(0).state (5 = Released)": 5,
+  "Escrow.getMilestone(0).evidenceHash": "0xc20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c28",
+  "Staking.principal(reviewer)": 100000000,
+  "Staking.lockedStake(reviewer)": 0,
+  "Staking.pendingWithdrawal(reviewer)": 0,
+  "Staking.activeReviewCount(reviewer)": 0,
+  "Staking.availableStake(reviewer)": 100000000,
+  "Staking.slashCredit(reviewer)": 0,
+  "số dư mUSDC của Staking": 100000000,
+  "Staking.totalPrincipal": 100000000,
+  "Staking.totalSlashCredit": 0,
+  "số dư mUSDC của Coordinator": 10000000,
+  "Coordinator.totalAvailable": 10000000,
+  "Coordinator.totalReserved": 0,
+  "Coordinator.totalRefundable": 0,
+  "Coordinator.totalRewardCredit": 0,
+  "Coordinator.getProject available": 10000000,
+  "Coordinator.getProject closed, reserved, refundable, lời mời mở, lượt mở": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "Coordinator.getReview state (2 = DecidedApprove)": 2,
+  "Coordinator.getReview reviewer": "0x87dd4d01056b295deae4396d8a7603175361a270",
+  "CredentialNFT.ownerOf": "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+  "CredentialNFT.locked": 1,
+  "CredentialNFT.balanceOf(creator)": 1,
+  "Registry.projectCount": 1
+ },
+ "balances": {
+  "Escrow": 0,
+  "Staking": 100000000,
+  "Coordinator": 10000000,
+  "creator": 1827999999,
+  "reviewer": 910000000,
+  "deployer": 990000000
+ },
+ "ledger": {
+  "Escrow": {
+   "in": 10000000,
+   "out": 10000000,
+   "balance": 0,
+   "transfers": {
+    "in": [
+     {
+      "tx": "0x4c5775f1735755e15f8ab7ac243e9b7bc640ff104ae45aa45eae9456275ea545",
+      "from": "0x778e766f6a761914e1b5363108f4f2a3f732f008",
+      "to": "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+      "amount": 10000000
+     }
+    ],
+    "out": [
+     {
+      "tx": "0x7cded87dd9d18688d1a146e177bf384d0b3909058508ae87c155853c429c04c9",
+      "from": "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+      "to": "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+      "amount": 10000000
+     }
+    ]
+   }
+  },
+  "Staking": {
+   "in": 100000000,
+   "out": 0,
+   "balance": 100000000,
+   "transfers": {
+    "in": [
+     {
+      "tx": "0x00db22a391a1065b0bf7b49ebb7b1e74368500527165e4b6ad8e22c092b9a34c",
+      "from": "0x87dd4d01056b295deae4396d8a7603175361a270",
+      "to": "0x1c7691f52e918240c6c60cf42848fa2e2d9ad746",
+      "amount": 100000000
+     }
+    ],
+    "out": []
+   }
+  },
+  "Coordinator": {
+   "in": 20000000,
+   "out": 10000000,
+   "balance": 10000000,
+   "transfers": {
+    "in": [
+     {
+      "tx": "0x50a2552574569e93993eca67dec51d2e031c020c53f30173de7d26f35598c34e",
+      "from": "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+      "to": "0xb799944e3110574bb2d6a00dce78b49ada914008",
+      "amount": 20000000
+     }
+    ],
+    "out": [
+     {
+      "tx": "0xf8137a0b58aab38bde143c0873dc2a761a9e89ff7f0b9341f243b0ff555105b7",
+      "from": "0xb799944e3110574bb2d6a00dce78b49ada914008",
+      "to": "0x87dd4d01056b295deae4396d8a7603175361a270",
+      "amount": 10000000
+     }
+    ]
+   }
+  }
+ },
+ "checks": [
+  {
+   "area": "RPC",
+   "check": "chain id 11155111",
+   "ok": true,
+   "seen": "0xaa36a7"
+  },
+  {
+   "area": "RPC",
+   "check": "hai nhà cung cấp cùng hash tại block finalized 12401701",
+   "ok": true,
+   "seen": [
+    "0xec4a6b080a9fe172a42c4175d0585acc305e91ab168fad4c0a984ffea6891eb4",
+    "0xec4a6b080a9fe172a42c4175d0585acc305e91ab168fad4c0a984ffea6891eb4"
+   ]
+  },
+  {
+   "area": "Bước 9",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 9",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 9",
+   "check": "block 12399170 đã finalized",
+   "ok": true,
+   "seen": 12399170
+  },
+  {
+   "area": "Bước 9",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 9",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 9",
+   "check": "người ký khôi phục từ chữ ký là creator",
+   "ok": true,
+   "seen": [
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce"
+   ]
+  },
+  {
+   "area": "Bước 9",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 9",
+   "check": "gọi đúng hợp đồng và hàm activateProject",
+   "ok": true,
+   "seen": [
+    "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+    "0x3cb78fe0"
+   ]
+  },
+  {
+   "area": "Bước 9",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": ""
+  },
+  {
+   "area": "Bước 9",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 9",
+   "check": "ProjectActivated 10 mUSDC, đúng giờ block",
+   "ok": true,
+   "seen": [
+    [
+     [],
+     "0x0000000000000000000000000000000000000000000000000000000000989680000000000000000000000000000000000000000000000000000000006b2c5288"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 10",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 10",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 10",
+   "check": "block 12401473 đã finalized",
+   "ok": true,
+   "seen": 12401473
+  },
+  {
+   "area": "Bước 10",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 10",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 10",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 10",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 10",
+   "check": "gọi đúng hợp đồng và hàm faucet",
+   "ok": true,
+   "seen": [
+    "0xb6e887c91aee5bf543545ccdf2df717844ecd609",
+    "0xde5f72fd"
+   ]
+  },
+  {
+   "area": "Bước 10",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": ""
+  },
+  {
+   "area": "Bước 10",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 10",
+   "check": "FaucetClaimed 1.000 mUSDC cho reviewer",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x000000000000000000000000000000000000000000000000000000003b9aca00"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 10",
+   "check": "Transfer 1.000 mUSDC cho reviewer",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x000000000000000000000000000000000000000000000000000000003b9aca00"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 11",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 11",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 11",
+   "check": "block 12401485 đã finalized",
+   "ok": true,
+   "seen": 12401485
+  },
+  {
+   "area": "Bước 11",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 11",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 11",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 11",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 11",
+   "check": "gọi đúng hợp đồng và hàm approve",
+   "ok": true,
+   "seen": [
+    "0xb6e887c91aee5bf543545ccdf2df717844ecd609",
+    "0x095ea7b3"
+   ]
+  },
+  {
+   "area": "Bước 11",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": "0000000000000000000000001c7691f52e918240c6c60cf42848fa2e2d9ad7460000000000000000000000000000000000000000000000000000000005f5e100"
+  },
+  {
+   "area": "Bước 11",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 11",
+   "check": "Approval 100 mUSDC cho Staking",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270",
+      "0x0000000000000000000000001c7691f52e918240c6c60cf42848fa2e2d9ad746"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 12",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 12",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 12",
+   "check": "block 12401491 đã finalized",
+   "ok": true,
+   "seen": 12401491
+  },
+  {
+   "area": "Bước 12",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 12",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 12",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 12",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 12",
+   "check": "lệnh ngoài là redeemDelegations",
+   "ok": true,
+   "seen": "0xcef6d209"
+  },
+  {
+   "area": "Bước 12",
+   "check": "gói đúng một lệnh",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 12",
+   "check": "lệnh bên trong không kèm ETH",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 12",
+   "check": "gọi đúng hợp đồng và hàm stake",
+   "ok": true,
+   "seen": [
+    "0x1c7691f52e918240c6c60cf42848fa2e2d9ad746",
+    "0xa694fc3a"
+   ]
+  },
+  {
+   "area": "Bước 12",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": "0000000000000000000000000000000000000000000000000000000005f5e100"
+  },
+  {
+   "area": "Bước 12",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 12",
+   "check": "ReviewerStaked 100 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 12",
+   "check": "Transfer 100 mUSDC vào Staking",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270",
+      "0x0000000000000000000000001c7691f52e918240c6c60cf42848fa2e2d9ad746"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 13",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 13",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 13",
+   "check": "block 12401514 đã finalized",
+   "ok": true,
+   "seen": 12401514
+  },
+  {
+   "area": "Bước 13",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 13",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 13",
+   "check": "người ký khôi phục từ chữ ký là creator",
+   "ok": true,
+   "seen": [
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce"
+   ]
+  },
+  {
+   "area": "Bước 13",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 13",
+   "check": "gọi đúng hợp đồng và hàm submitEvidence",
+   "ok": true,
+   "seen": [
+    "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+    "0xea75dde4"
+   ]
+  },
+  {
+   "area": "Bước 13",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 13",
+   "check": "calldata: cột mốc 0, đúng evidenceHash và URI",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 13",
+   "check": "EvidenceSubmitted cột mốc 0, lần 1",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000000000000000000000000001"
+     ],
+     "0xc20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c280000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000006b2f6b000000000000000000000000000000000000000000000000000000000000000042697066733a2f2f6261666b726569647864616372346f68347973356e6a366d376d62346162336a686c6a3437616436356572666466366f70757274646b746c7163690000000000"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 13",
+   "check": "event: evidenceHash đúng",
+   "ok": true,
+   "seen": "c20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c28"
+  },
+  {
+   "area": "Bước 13",
+   "check": "event: URI đúng",
+   "ok": true,
+   "seen": "ipfs://bafkreidxdacr4oh4ys5nj6m7mb4ab3jhlj47ad65erfdf6opurtdktlqci"
+  },
+  {
+   "area": "Bước 13",
+   "check": "hạn đánh giá = giờ block + 48 giờ",
+   "ok": true,
+   "seen": 1798269696
+  },
+  {
+   "area": "Bước 14",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 14",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 14",
+   "check": "block 12401530 đã finalized",
+   "ok": true,
+   "seen": 12401530
+  },
+  {
+   "area": "Bước 14",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 14",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 14",
+   "check": "người ký khôi phục từ chữ ký là creator",
+   "ok": true,
+   "seen": [
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce"
+   ]
+  },
+  {
+   "area": "Bước 14",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 14",
+   "check": "gọi đúng hợp đồng và hàm proposeReview",
+   "ok": true,
+   "seen": [
+    "0xb799944e3110574bb2d6a00dce78b49ada914008",
+    "0x7f432158"
+   ]
+  },
+  {
+   "area": "Bước 14",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": "9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96000000000000000000000000000000000000000000000000000000000000000000000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+  },
+  {
+   "area": "Bước 14",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 14",
+   "check": "ReviewProposed đúng một lần, mời đúng reviewer",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 14",
+   "check": "event: đúng dự án, cột mốc 0, lần 1, lời mời số 1",
+   "ok": true,
+   "seen": [
+    "9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000001",
+    "0000000000000000000000000000000000000000000000000000000000000001"
+   ]
+  },
+  {
+   "area": "Bước 14",
+   "check": "event: evidenceHash đúng, hạn nhận lời = giờ block + 24 giờ (hoặc sớm hơn theo hạn đánh giá)",
+   "ok": true,
+   "seen": [
+    "000000000000000000000000000000000000000000000000000000006b2e1980",
+    "000000000000000000000000000000000000000000000000000000006b2f6b00",
+    "c20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c28"
+   ]
+  },
+  {
+   "area": "Bước 14",
+   "check": "reviewId tính lại đúng",
+   "ok": true,
+   "seen": "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1"
+  },
+  {
+   "area": "Bước 15",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 15",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 15",
+   "check": "block 12401555 đã finalized",
+   "ok": true,
+   "seen": 12401555
+  },
+  {
+   "area": "Bước 15",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 15",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 15",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 15",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 15",
+   "check": "lệnh ngoài là redeemDelegations",
+   "ok": true,
+   "seen": "0xcef6d209"
+  },
+  {
+   "area": "Bước 15",
+   "check": "gói đúng một lệnh",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 15",
+   "check": "lệnh bên trong không kèm ETH",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 15",
+   "check": "gọi đúng hợp đồng và hàm acceptReview",
+   "ok": true,
+   "seen": [
+    "0xb799944e3110574bb2d6a00dce78b49ada914008",
+    "0x530a620c"
+   ]
+  },
+  {
+   "area": "Bước 15",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 15",
+   "check": "nhận đúng lời mời của bước 14",
+   "ok": true,
+   "seen": "5525dc08f9f473e10220c6cb7ee36ae04bfd5637df451ad464b8e7310e82290d"
+  },
+  {
+   "area": "Bước 15",
+   "check": "ReviewAccepted đúng review, lời mời, reviewer, dự án",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+      "0x5525dc08f9f473e10220c6cb7ee36ae04bfd5637df451ad464b8e7310e82290d",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a9600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b2f6b00"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 15",
+   "check": "StakeLocked 100 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270",
+      "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 16",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 16",
+   "check": "block 12401605 đã finalized",
+   "ok": true,
+   "seen": 12401605
+  },
+  {
+   "area": "Bước 16",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 16",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 16",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 16",
+   "check": "lệnh ngoài là redeemDelegations",
+   "ok": true,
+   "seen": "0xcef6d209"
+  },
+  {
+   "area": "Bước 16",
+   "check": "gói đúng một lệnh",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 16",
+   "check": "lệnh bên trong không kèm ETH",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 16",
+   "check": "gọi đúng hợp đồng và hàm recordDecision",
+   "ok": true,
+   "seen": [
+    "0xb799944e3110574bb2d6a00dce78b49ada914008",
+    "0x4f0cda30"
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 16",
+   "check": "calldata: approved = true, rationaleHash đúng",
+   "ok": true,
+   "seen": "845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1000000000000000000000000000000000000000000000000000000000000000194c76d02b7752ac7da205967605c77d48134060604bdd000634d559acc82bfd8"
+  },
+  {
+   "area": "Bước 16",
+   "check": "DecisionForwarded approved = true, rationaleHash đúng",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270",
+      "0x00000000000000000000000074bcfa26bcc989bb72f185a16452f2ccbd9968f6"
+     ],
+     "0x000000000000000000000000000000000000000000000000000000000000000194c76d02b7752ac7da205967605c77d48134060604bdd000634d559acc82bfd8"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "Escrow ghi nhận duyệt, 0 lần từ chối",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "StakeReleased trả đủ 100 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 16",
+   "check": "ReviewSettled: công 10, phạt 0, mở khoá 100",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x845366d3661c9c7697600accf07f126cb1ee17ffe39aba2154eaf7671536bfb1",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270",
+      "0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000098968000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f5e100"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 17",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 17",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 17",
+   "check": "block 12401618 đã finalized",
+   "ok": true,
+   "seen": 12401618
+  },
+  {
+   "area": "Bước 17",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 17",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 17",
+   "check": "người ký khôi phục từ chữ ký là deployer",
+   "ok": true,
+   "seen": [
+    "0x778e766f6a761914e1b5363108f4f2a3f732f008",
+    "0x778e766f6a761914e1b5363108f4f2a3f732f008"
+   ]
+  },
+  {
+   "area": "Bước 17",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 17",
+   "check": "gọi đúng hợp đồng và hàm finalizeMilestone",
+   "ok": true,
+   "seen": [
+    "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+    "0x4b959a4f"
+   ]
+  },
+  {
+   "area": "Bước 17",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "area": "Bước 17",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 17",
+   "check": "MilestoneFinalized 10 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000989680"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 18",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 18",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 18",
+   "check": "block 12401627 đã finalized",
+   "ok": true,
+   "seen": 12401627
+  },
+  {
+   "area": "Bước 18",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 18",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 18",
+   "check": "người ký khôi phục từ chữ ký là deployer",
+   "ok": true,
+   "seen": [
+    "0x778e766f6a761914e1b5363108f4f2a3f732f008",
+    "0x778e766f6a761914e1b5363108f4f2a3f732f008"
+   ]
+  },
+  {
+   "area": "Bước 18",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 18",
+   "check": "gọi đúng hợp đồng và hàm issue",
+   "ok": true,
+   "seen": [
+    "0xdaa6a38ec9aab0b87a4279ed7219d499405ed5af",
+    "0x0f75e81f"
+   ]
+  },
+  {
+   "area": "Bước 18",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": "9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96"
+  },
+  {
+   "area": "Bước 18",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Bước 18",
+   "check": "Mint từ địa chỉ 0 tới creator, đúng tokenId tính lại",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce",
+      "0x550463b53922e11b7351a290d4e3d9837e6b98f9bf6968d01e07a1632291ae8d"
+     ],
+     "0x"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 18",
+   "check": "Locked đúng tokenId",
+   "ok": true,
+   "seen": [
+    [
+     [],
+     "0x550463b53922e11b7351a290d4e3d9837e6b98f9bf6968d01e07a1632291ae8d"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 18",
+   "check": "CredentialIssued đúng dự án, creator, Escrow, 10 mUSDC, 1 cột mốc",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x550463b53922e11b7351a290d4e3d9837e6b98f9bf6968d01e07a1632291ae8d",
+      "0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96",
+      "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce"
+     ],
+     "0x00000000000000000000000074bcfa26bcc989bb72f185a16452f2ccbd9968f6000000000000000000000000000000000000000000000000000000000098968000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000bd3bdb"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 19",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 19",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 19",
+   "check": "block 12401640 đã finalized",
+   "ok": true,
+   "seen": 12401640
+  },
+  {
+   "area": "Bước 19",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 19",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 19",
+   "check": "người ký khôi phục từ chữ ký là creator",
+   "ok": true,
+   "seen": [
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+    "0x3ca48bd05892e03db071f3acd704ab1d578471ce"
+   ]
+  },
+  {
+   "area": "Bước 19",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 19",
+   "check": "gọi đúng hợp đồng và hàm withdrawReleasedFunds",
+   "ok": true,
+   "seen": [
+    "0x74bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+    "0x90e48a62"
+   ]
+  },
+  {
+   "area": "Bước 19",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": ""
+  },
+  {
+   "area": "Bước 19",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 19",
+   "check": "CreatorWithdrawal 10 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000989680"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 19",
+   "check": "Transfer 10 mUSDC về creator",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000074bcfa26bcc989bb72f185a16452f2ccbd9968f6",
+      "0x0000000000000000000000003ca48bd05892e03db071f3acd704ab1d578471ce"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000989680"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 20",
+   "check": "biên nhận và log giống nhau trên hai RPC",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 20",
+   "check": "status 1",
+   "ok": true,
+   "seen": "0x1"
+  },
+  {
+   "area": "Bước 20",
+   "check": "block 12401647 đã finalized",
+   "ok": true,
+   "seen": 12401647
+  },
+  {
+   "area": "Bước 20",
+   "check": "block nằm trên chuỗi chính",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 20",
+   "check": "keccak của giao dịch thô đúng bằng mã giao dịch",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Bước 20",
+   "check": "người ký khôi phục từ chữ ký là reviewer",
+   "ok": true,
+   "seen": [
+    "0x87dd4d01056b295deae4396d8a7603175361a270",
+    "0x87dd4d01056b295deae4396d8a7603175361a270"
+   ]
+  },
+  {
+   "area": "Bước 20",
+   "check": "không kèm ETH",
+   "ok": true,
+   "seen": "0x0"
+  },
+  {
+   "area": "Bước 20",
+   "check": "gọi đúng hợp đồng và hàm claimRewards",
+   "ok": true,
+   "seen": [
+    "0xb799944e3110574bb2d6a00dce78b49ada914008",
+    "0x372500ab"
+   ]
+  },
+  {
+   "area": "Bước 20",
+   "check": "đúng tham số",
+   "ok": true,
+   "seen": ""
+  },
+  {
+   "area": "Bước 20",
+   "check": "số lần chuyển mUSDC đúng như dự kiến",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Bước 20",
+   "check": "RewardPaid 10 mUSDC",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000989680"
+    ]
+   ]
+  },
+  {
+   "area": "Bước 20",
+   "check": "Transfer 10 mUSDC về reviewer",
+   "ok": true,
+   "seen": [
+    [
+     [
+      "0x000000000000000000000000b799944e3110574bb2d6a00dce78b49ada914008",
+      "0x00000000000000000000000087dd4d01056b295deae4396d8a7603175361a270"
+     ],
+     "0x0000000000000000000000000000000000000000000000000000000000989680"
+    ]
+   ]
+  },
+  {
+   "area": "Thứ tự",
+   "check": "12 giao dịch theo đúng thứ tự block",
+   "ok": true,
+   "seen": [
+    12399170,
+    12401473,
+    12401485,
+    12401491,
+    12401514,
+    12401530,
+    12401555,
+    12401605,
+    12401618,
+    12401627,
+    12401640,
+    12401647
+   ]
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.projectState (3 = Completed) = 3",
+   "ok": true,
+   "seen": 3
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "số dư mUSDC của Escrow = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.totalContributed = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.totalReleaseCredited = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.creatorWithdrawable = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.totalCreatorWithdrawn = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.totalRefunded = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.remainingRefundPool = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.getMilestone(0).state (5 = Released) = 5",
+   "ok": true,
+   "seen": 5
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Escrow.getMilestone(0).evidenceHash = 0xc20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c28",
+   "ok": true,
+   "seen": "0xc20d07e38298676eeaac30c1c9093e81f46818008b7dc25c3828f5ec950d6c28"
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.principal(reviewer) = 100000000",
+   "ok": true,
+   "seen": 100000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.lockedStake(reviewer) = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.pendingWithdrawal(reviewer) = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.activeReviewCount(reviewer) = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.availableStake(reviewer) = 100000000",
+   "ok": true,
+   "seen": 100000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.slashCredit(reviewer) = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "số dư mUSDC của Staking = 100000000",
+   "ok": true,
+   "seen": 100000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.totalPrincipal = 100000000",
+   "ok": true,
+   "seen": 100000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Staking.totalSlashCredit = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "số dư mUSDC của Coordinator = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.totalAvailable = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.totalReserved = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.totalRefundable = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.totalRewardCredit = 0",
+   "ok": true,
+   "seen": 0
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.getProject available = 10000000",
+   "ok": true,
+   "seen": 10000000
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.getProject closed, reserved, refundable, lời mời mở, lượt mở = [0, 0, 0, 0, 0]",
+   "ok": true,
+   "seen": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.getReview state (2 = DecidedApprove) = 2",
+   "ok": true,
+   "seen": 2
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Coordinator.getReview reviewer = 0x87dd4d01056b295deae4396d8a7603175361a270",
+   "ok": true,
+   "seen": "0x87dd4d01056b295deae4396d8a7603175361a270"
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "CredentialNFT.ownerOf = 0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+   "ok": true,
+   "seen": "0x3ca48bd05892e03db071f3acd704ab1d578471ce"
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "CredentialNFT.locked = 1",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "CredentialNFT.balanceOf(creator) = 1",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Trạng thái cuối",
+   "check": "Registry.projectCount = 1",
+   "ok": true,
+   "seen": 1
+  },
+  {
+   "area": "Đối soát",
+   "check": "Escrow in: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Escrow out: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Escrow: vào 10 = ra 10 + còn lại 0 mUSDC",
+   "ok": true,
+   "seen": [
+    10000000,
+    10000000,
+    0
+   ]
+  },
+  {
+   "area": "Đối soát",
+   "check": "Staking in: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Staking out: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Staking: vào 100 = ra 0 + còn lại 100 mUSDC",
+   "ok": true,
+   "seen": [
+    100000000,
+    0,
+    100000000
+   ]
+  },
+  {
+   "area": "Đối soát",
+   "check": "Coordinator in: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Coordinator out: log giống nhau trên hai RPC, block 12398558 tới 12401701",
+   "ok": true,
+   "seen": null
+  },
+  {
+   "area": "Đối soát",
+   "check": "Coordinator: vào 20 = ra 10 + còn lại 10 mUSDC",
+   "ok": true,
+   "seen": [
+    20000000,
+    10000000,
+    10000000
+   ]
+  },
+  {
+   "area": "Đối soát",
+   "check": "ba hợp đồng: vào 130 = ra 20 + còn lại 110 mUSDC",
+   "ok": true,
+   "seen": [
+    130000000,
+    20000000,
+    110000000
+   ]
+  }
+ ]
+}
