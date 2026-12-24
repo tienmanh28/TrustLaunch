@@ -89,7 +89,8 @@ def both(method, params, same=True):
 @lru_cache(None)
 def signed_tx(tx_hash):  # raw bytes as signed, and what Foundry recovers from them
     raw = subprocess.run(["cast", "tx", tx_hash, "--raw", "--rpc-url", RPCS["publicnode"]], capture_output=True, text=True).stdout.strip()
-    return raw, json.loads(subprocess.run(["cast", "decode-transaction", raw], capture_output=True, text=True).stdout or "{}")
+    decoded = json.loads(subprocess.run(["cast", "decode-transaction", raw], capture_output=True, text=True).stdout or "{}")
+    return raw, json.loads(decoded) if isinstance(decoded, str) else decoded  # cast 1.7.1 and 1.8.4 print the JSON inside a JSON string, 1.10.1 prints it plainly
 def warm(tx_hash):  # fill the cache in parallel; the checks below read from it
     signed_tx(tx_hash); both("eth_getTransactionByHash", [tx_hash], same=False); r = both("eth_getTransactionReceipt", [tx_hash], same=False)[0]
     if r: both("eth_getBlockByNumber", [hex(int(r["blockNumber"], 16)), False], same=False)
