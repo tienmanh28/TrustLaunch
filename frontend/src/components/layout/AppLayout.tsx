@@ -36,9 +36,10 @@ export const AppLayout: React.FC = () => {
       <Sidebar />
       <Header />
       <main className="workspace flex-1">
-        {isOwnerReview() && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
+        {/* The start page and the simulation say MÔ PHỎNG themselves, right where the visitor acts. */}
+        {isOwnerReview() && pathname !== '/' && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
         {/* This notice is about the older demo's saved data, which the beginner flow does not use. */}
-        {!isBeginnerPath(pathname) && <DemoPersistenceNotice/>}
+        {!isOwnerReview() && !isBeginnerPath(pathname) && <DemoPersistenceNotice/>}
         {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
         <Preference/><RouteTaskNavigation/><Outlet />
       </main>

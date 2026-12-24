@@ -1,13 +1,16 @@
-import {test, expect, type BrowserContext} from '@playwright/test';
+import {test, expect, type BrowserContext, type Page} from '@playwright/test';
 import {discoveryFeatures} from '../src/features/publication/featureCatalog';
 const PROJECT = '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38';
 // Hosted runs load each lazy route chunk from Cloudflare through request interception; allow for network latency there only.
 const HOSTED = !!process.env.TRUSTLAUNCH_PUBLICATION_URL, LOAD = {timeout: HOSTED ? 20_000 : 5_000};
 const GOV = '0x8888888888888888888888888888888888888888';
-const ROUTES = ['/', '/features', '/about', '/docs', '/explore', '/projects/opentrace', '/create', '/dashboard', '/founder/projects/opentrace', '/activity', '/demo/journey',
+const ROUTES = ['/', '/features', '/about', '/docs', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh', '/demo/journey',
   '/sepolia', '/sepolia/projects', `/sepolia/projects/${PROJECT}`, '/sepolia/dashboard', '/sepolia/reviewer', '/sepolia/create',
   '/sepolia/evidence', '/credentials', '/vesting', '/governance', '/governance/proposals', `/governance/proposals/${GOV}/1`,
-  '/phase5', '/challenges', '/lab', '/research', '/research/openai', '/404'];
+  '/phase5', '/challenges', '/lab', '/research', '/research/openai', '/research/mo-hinh/opentrace', '/404'];
+// Links of the retired browser-only demo, and where each one goes now.
+const MOVED = [['/bat-dau', '/'], ['/explore', '/bat-dau/gop-von'], ['/projects/opentrace', '/bat-dau/gop-von'], ['/projects/opentrace?tab=economics', '/research/mo-hinh/opentrace'], ['/dashboard', '/bat-dau/gop-von'],
+  ['/create', '/bat-dau/tao-du-an'], ['/founder/projects/opentrace', '/bat-dau/tao-du-an'], ['/activity', '/']];
 async function fixture(context: BrowserContext, origin: string, wallet = false) {
   await context.addInitScript(wallet => {
     const calls: string[] = [], listeners = new Map<string, Set<(value: unknown) => void>>();
@@ -55,16 +58,18 @@ for (const width of [390, 1440]) test(`all published routes and their legacy /ow
   for (const path of [...ROUTES, ...ROUTES.map(p => '/owner' + p)]) {
     await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(LOAD);
     await expect(page, path).toHaveURL(baseURL + (path.startsWith('/owner') ? path.slice(6) : path));
-    await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toBeVisible();
+    if (/^(\/owner)?\/(bat-dau.*)?$/.test(path)) await expect(page.locator('main').getByText('MÔ PHỎNG').first(), path).toBeVisible();
+    else await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}), path).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path).toBe(true);
   }
+  for (const [from, to] of MOVED) for (const prefix of ['', '/owner']) {await page.goto(prefix + from); await expect(page, prefix + from).toHaveURL(baseURL + to); await expect(page.locator('main h1').first()).toBeVisible(LOAD);}
   await page.goto('/credentials'); await page.reload(); await expect(page.getByRole('heading', {name: 'CredentialNFT · xác minh hoàn tất dự án'})).toBeVisible();
   expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]);
   expect(errors).toEqual([]); expect(observed.writes).toEqual([]); expect(observed.forbidden).toEqual([]);
 });
 test('feature discovery links resolve to the reviewed routes without wallet discovery', async ({context, page, baseURL}) => {
   const observed = await fixture(context, baseURL!, true);
-  await page.goto('/'); await expect(page.getByRole('heading', {name: 'Khám phá và thử các tính năng'})).toBeVisible();
+  await page.goto('/'); await expect(page.getByRole('heading', {name: 'Hôm nay bạn muốn làm gì?'})).toBeVisible();
   for (const feature of discoveryFeatures) {
     await expect(page.getByRole('link', {name: `Mở ${feature.title}`, exact: true})).toHaveAttribute('href', feature.href);
     const response = await context.request.get(baseURL + feature.href); expect(response.status(), feature.href).toBe(200);
@@ -80,39 +85,6 @@ test('Vesting uses existing dashboard, changes fixtures and previews claim witho
   await expect(page.getByRole('button', {name: 'Chỉ xem trước · không gửi claim', exact: true})).toBeDisabled();
   await page.getByLabel('Vesting Demo scenario').selectOption('before'); await expect(page.getByTestId('releasable')).toHaveText('0 DEMO');
   await expect(page.getByRole('region', {name: 'Claim preview'})).toHaveCount(0);
-  expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]); expect(observed.rpc).toEqual([]); expect(observed.writes).toEqual([]);
-});
-test('existing Demo creation, funding, proof, termination and refund persist across direct navigation', async ({context, page, baseURL}) => {
-  test.setTimeout(90_000);
-  const observed = await fixture(context, baseURL!, true);
-  await page.goto('/create'); await page.getByLabel(/^Tên dự án\s*\*?$/).fill('Owner publication Demo');
-  await page.getByRole('button', {name: 'Tiếp tục', exact: true}).click();
-  await page.getByLabel(/^Mục tiêu gọi vốn \(Mock USDC\)\s*\*?$/).fill('1000');
-  await page.getByRole('button', {name: 'Tiếp tục', exact: true}).click();
-  await page.getByRole('button', {name: 'Tiếp tục', exact: true}).click();
-  await page.getByRole('button', {name: 'Tạo dự án minh họa', exact: true}).click();
-  await expect(page).toHaveURL(/\/projects\/[^/]+$/); await expect(page.getByRole('heading', {name: 'Owner publication Demo', exact: true})).toBeVisible();
-  const projectURL = page.url();
-  await page.getByRole('button', {name: 'Góp vốn mô phỏng (Mock USDC)', exact: true}).first().click();
-  const contribution = page.getByRole('dialog'); await contribution.getByPlaceholder('Nhập số tiền...').fill('1000');
-  await contribution.getByRole('button', {name: '1. Mô phỏng cấp quyền', exact: true}).click();
-  await expect(contribution.getByRole('button', {name: '2. Xác nhận góp vốn mô phỏng', exact: true})).toBeEnabled();
-  await contribution.getByRole('button', {name: '2. Xác nhận góp vốn mô phỏng', exact: true}).click();
-  await expect(contribution).toContainText('Demo Tx:'); await contribution.getByRole('button', {name: 'Hoàn tất & Đóng', exact: true}).click();
-  await page.getByRole('link', {name: 'Founder Portal', exact: true}).click();
-  await page.getByRole('button', {name: 'Nộp bằng chứng', exact: true}).first().click();
-  await page.getByLabel(/^Tóm tắt công việc đã hoàn thành\s*\*?$/).fill('Owner review: bằng chứng Demo, không on-chain.');
-  await page.getByRole('button', {name: 'Lưu bằng chứng mô phỏng', exact: true}).click();
-  await expect(page.getByRole('button', {name: 'Mở biểu quyết', exact: true}).first()).toBeVisible();
-  await page.getByRole('button', {name: 'Chấm dứt chiến dịch', exact: true}).click();
-  await page.getByRole('button', {name: 'Tôi hiểu và xác nhận chấm dứt dự án', exact: true}).click();
-  await expect(page.getByRole('button', {name: 'Chấm dứt chiến dịch', exact: true})).toHaveCount(0);
-  await page.goto('/dashboard'); await page.getByRole('tab', {name: /Hoàn tiền \(Refunds\)/}).click();
-  const card = page.locator('div').filter({has: page.getByText('Owner publication Demo', {exact: true})}).filter({has: page.getByRole('button', {name: 'Nhận hoàn tiền mô phỏng', exact: true})}).last();
-  await card.getByRole('button', {name: 'Nhận hoàn tiền mô phỏng', exact: true}).click();
-  await page.getByRole('button', {name: 'Xác nhận nhận hoàn tiền mô phỏng', exact: true}).click();
-  await expect(page.getByText('Đã nhận hoàn tiền mô phỏng!', {exact: true})).toBeVisible();
-  await page.goto(projectURL); await page.reload(); await expect(page.getByRole('heading', {name: 'Owner publication Demo', exact: true})).toBeVisible();
   expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]); expect(observed.rpc).toEqual([]); expect(observed.writes).toEqual([]);
 });
 test('Governance validates existing sandbox payload, previews proposal/vote/queue/execute with no signing', async ({context, page, baseURL}) => {
@@ -160,4 +132,89 @@ test('published evidence viewer refuses automatic fetch of arbitrary/internal HT
   const observed = await fixture(context, baseURL!, true);
   await page.goto('/sepolia/evidence?uri=' + encodeURIComponent('https://localhost/private') + '&hash=0x00');
   await expect(page.getByRole('alert')).toContainText('chỉ tải IPFS'); expect(observed.forbidden).toEqual([]);
+});
+
+/** The simulation, driven the way a visitor does: one main button at a time, and the stand-in wallet window. */
+function simulation(page: Page) {
+  const main = page.locator('.bf-center .bf-main').first(), title = page.locator('.bf-center h2').first();
+  const self = {
+    title, main,
+    at: (text: string | RegExp) => expect(title).toHaveText(text),
+    async press(label?: string | RegExp) {if (label) await expect(main).toContainText(label); await expect(main).toBeEnabled(); await main.click();},
+    async confirm() {await page.getByRole('dialog', {name: 'Ví mô phỏng'}).getByRole('button', {name: 'Xác nhận'}).click(); await expect(page.getByRole('dialog', {name: 'Ví mô phỏng'})).toHaveCount(0);},
+    async sign(label: string | RegExp, done: string | RegExp) {await self.press(label); await self.confirm(); await self.at(done);},
+    /** Two signatures in a row, each one pressed by the visitor. */
+    async signTwice(done: string | RegExp) {await self.press('Lần 1 trên 2'); await self.confirm(); await self.press('Lần 2 trên 2'); await self.confirm(); await self.at(done);},
+    async onward(next: string | RegExp) {await self.press('Đi tiếp'); await self.at(next);},
+    async role(name: string, next?: string | RegExp) {await page.getByRole('navigation', {name: 'Đổi vai trong cùng dự án'}).getByRole('link', {name}).click(); if (next) await self.at(next);},
+    async happens(label: string) {
+      const more = page.getByText('Mô phỏng: thử tình huống khác'), button = page.getByRole('button', {name: label, exact: true});
+      if (await more.count() && !await button.isVisible()) await more.click();
+      await button.click();
+    },
+    async create(goal: string) {
+      await page.goto('/'); await page.getByRole('link', {name: /^Tạo dự án/}).first().click(); await self.at('Kể về dự án của bạn');
+      await page.getByLabel('Tên dự án').fill('Lớp học vẽ cuối tuần'); await page.getByLabel('Dự án làm gì?').fill('Mở lớp vẽ miễn phí.');
+      await page.getByLabel('Số vốn cần').fill(goal); await page.getByLabel('Thế nào là làm xong?').fill('Dạy đủ 8 buổi, có ảnh.');
+      await self.press('Xem lại và tiếp tục'); await self.press('Đưa file lên và kiểm tra'); await expect(page.getByText('nội dung khớp hoàn toàn')).toBeVisible();
+      await self.sign(/Tạo/, 'Két của dự án đã sẵn sàng!'); await self.press('Đi tiếp');
+      if (await title.innerText() === 'Lấy token thử trước đã') {await self.press(/Nhận/); await self.confirm();}
+      await self.at('Để sẵn tiền công thẩm định'); await self.signTwice('Dự án đã mở nhận vốn!'); await self.onward('Chờ mọi người góp vốn');
+    },
+    async contribute(amount: string) {
+      await self.role('Người góp vốn', 'Nhận token thử'); await self.sign(/Nhận/, 'Ví bạn đã có token thử!'); await self.onward('Góp vốn cho dự án');
+      await page.getByLabel(/Bạn muốn góp/).fill(amount); await self.signTwice('Cảm ơn bạn!'); await self.onward('Theo dõi dự án');
+    },
+    async handIn(text: string) {
+      await page.getByRole('textbox', {name: /Bằng chứng/}).fill(text); await self.press('Tiếp tục'); await self.press('Đưa file lên và kiểm tra');
+      await self.sign(/Nộp/, 'Đã khoá bằng chứng!'); await self.onward('Mời người thẩm định'); await self.sign('Gửi lời mời', 'Đã gửi lời mời!'); await self.onward('Chờ kết quả thẩm định');
+    },
+    async decide(answer: RegExp, reason: string, done: string | RegExp) {
+      await page.getByRole('radio', {name: answer}).check(); await page.getByRole('textbox', {name: /lý do/i}).fill(reason);
+      for (const box of await page.locator('.bf-center input[type=checkbox]').all()) await box.check();
+      await self.sign('Gửi quyết định', done);
+    },
+  };
+  return self;
+}
+test('one simulated project through all three roles: rejected once, accepted the second time, badge and all', async ({context, page, baseURL}) => {
+  test.setTimeout(120_000);
+  const observed = await fixture(context, baseURL!, true), sim = simulation(page);
+  await sim.create('60'); await sim.contribute('60');
+  await sim.role('Người thẩm định', 'Nhận token thử'); await sim.sign(/Nhận/, 'Ví bạn đã có token thử!'); await sim.onward('Đặt cọc 100 mUSDC'); await sim.signTwice('Bạn đã sẵn sàng nhận việc!');
+  await sim.role('Chủ dự án', 'Khởi động dự án'); await sim.sign('Khởi động', 'Dự án đã bắt đầu!'); await sim.onward(/Nộp bằng chứng/); await sim.handIn('Dạy đủ 8 buổi.');
+  await sim.role('Người thẩm định', 'Nhận lời mời'); await sim.sign('Nhận việc', 'Bạn đã nhận việc!'); await sim.onward('Xem bằng chứng và quyết định');
+  await sim.decide(/^Chưa đạt/, 'Thiếu ảnh.', 'Đã ghi quyết định: chưa đạt'); await sim.onward('Nhận tiền công');
+  await sim.role('Chủ dự án', /^Nộp (lại )?bằng chứng/); await sim.handIn('Đã bổ sung ảnh của 8 buổi.');
+  await sim.role('Người thẩm định', 'Nhận lời mời'); await sim.sign('Nhận việc', 'Bạn đã nhận việc!'); await sim.onward('Xem bằng chứng và quyết định');
+  await sim.decide(/^Đạt/, 'Đủ 8 buổi, có ảnh.', 'Đã ghi quyết định: đạt!'); await sim.onward('Nhận tiền công'); await sim.sign(/Nhận 20 mUSDC/, /20 mUSDC đã về ví!/);
+  await sim.role('Chủ dự án', 'Nhận tiền về ví'); await sim.press('Chốt cột mốc'); await sim.confirm(); await sim.sign('Nhận 60 mUSDC', '60 mUSDC đã về ví!');
+  await sim.onward('Nhận huy hiệu hoàn thành'); await sim.sign('Nhận huy hiệu', 'Huy hiệu đã về ví bạn!');
+  await expect(page.locator('main').getByText('MÔ PHỎNG').first()).toBeVisible();
+  // Nothing here is a transaction: no Etherscan link, no wallet call, no RPC.
+  await expect(page.locator('main a[href*="etherscan"]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]); expect(observed.rpc).toEqual([]); expect(observed.writes).toEqual([]);
+});
+test('a simulated project that misses its goal gives the money back; saying no in the wallet window changes nothing', async ({context, page, baseURL}) => {
+  test.setTimeout(90_000);
+  const observed = await fixture(context, baseURL!, true), sim = simulation(page);
+  await sim.create('80'); await sim.contribute('30'); await sim.happens('Hết hạn mà chưa gom đủ tiền');
+  await sim.at('Mở hoàn tiền cho mọi người');
+  await sim.press(); await page.getByRole('dialog', {name: 'Ví mô phỏng'}).getByRole('button', {name: 'Từ chối'}).click();
+  await expect(page.locator('.bf-error')).toBeVisible(); await sim.at('Mở hoàn tiền cho mọi người');
+  await sim.press(); await sim.confirm(); await expect(sim.title).toHaveText(/Dự án không hoàn thành|Nhận lại tiền/);
+  if (await sim.title.innerText() !== 'Nhận lại tiền') await sim.press('Đi tiếp');
+  await sim.sign('Nhận lại tiền', '30 mUSDC đã về ví!'); await sim.press('Hoàn thành'); await sim.at('Bạn đã nhận lại tiền');
+  expect(await page.evaluate(() => (window as any).publicationWallet.calls)).toEqual([]); expect(observed.rpc).toEqual([]); expect(observed.writes).toEqual([]);
+});
+test('the finished v2 project stays readable from saved data when Sepolia cannot be read', async ({context, page, baseURL}) => {
+  const observed = await fixture(context, baseURL!, true);
+  await page.goto('/'); await page.getByRole('link', {name: 'Mở dự án thật'}).click();
+  await expect(page.getByRole('heading', {name: 'Dự án mẫu TrustLaunch v2'}).first()).toBeVisible();
+  const journey = page.getByRole('region', {name: /Đã hoàn thành: 15 giao dịch thật/}); await expect(journey.locator('li')).toHaveCount(15);
+  await expect(journey.locator('a[href^="https://sepolia.etherscan.io/tx/0x"]')).toHaveCount(15);
+  await expect(page.locator('main')).toContainText(/dữ liệu (đã )?lưu/i, {timeout: 20_000}); await expect(page.locator('main')).toContainText(/Bản lưu lịch sử đến block/, {timeout: 20_000});
+  await page.goto('/sepolia/projects'); await expect(page.locator('main')).toContainText('Dự án mẫu TrustLaunch v2', {timeout: 20_000});
+  await expect(page.locator('main')).toContainText(/Đây là dữ liệu đã lưu đến block/, {timeout: 20_000});
+  expect(observed.writes).toEqual([]);
 });

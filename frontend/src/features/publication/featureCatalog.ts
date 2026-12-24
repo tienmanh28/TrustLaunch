@@ -1,5 +1,5 @@
 import type {LucideIcon} from 'lucide-react';
-import {Activity, BadgeCheck, BookOpenText, Compass, Database, FileCode2, Fingerprint, FlaskConical, Gavel, GitBranch, Hash, History, Home, Hourglass, Info, Landmark, LayoutDashboard, LineChart, Pickaxe, PieChart, Plus, Route, Scale, ShieldCheck, Vote} from 'lucide-react';
+import {BadgeCheck, BookOpenText, Database, FileCode2, Fingerprint, FlaskConical, Gavel, GitBranch, HandHeart, Hash, History, Home, Hourglass, Info, Landmark, LayoutDashboard, LineChart, Pickaxe, Rocket, Route, Scale, SearchCheck, ShieldCheck, Vote} from 'lucide-react';
 
 /**
  * Classification shown on every feature. On this website nothing is LIVE ON-CHAIN:
@@ -16,7 +16,7 @@ export type PublishedFeature = {
 };
 
 export const featureGroups: readonly {group: FeatureGroup; summary: string}[] = [
-  {group: 'Interactive Demo', summary: 'Thực hành toàn bộ vòng đời gọi vốn bằng dữ liệu lưu trong trình duyệt. Không có giao dịch hoặc token thật.'},
+  {group: 'Interactive Demo', summary: 'Đi thử toàn bộ vòng đời gọi vốn bằng bộ mô phỏng trong trình duyệt. Không có giao dịch hoặc token thật.'},
   {group: 'Sepolia Read-only', summary: 'Dữ liệu blockchain thật trên Sepolia testnet, chỉ đọc. Kết nối ví là tùy chọn và chỉ để đọc account.'},
   {group: 'Research Labs', summary: 'Công cụ học hash, Merkle, chữ ký, transaction và đồng thuận chạy ngay trong trình duyệt.'},
   {group: 'Tìm hiểu TrustLaunch', summary: 'Vấn đề TrustLaunch giải quyết, cơ chế milestone escrow, kiến trúc, bảo mật và giới hạn.'},
@@ -25,10 +25,10 @@ export const featureGroups: readonly {group: FeatureGroup; summary: string}[] = 
 // Discovery contains public locations and product copy only, never internal
 // endpoints, private deployment tools, signing authority or source paths.
 export const publishedFeatures: readonly PublishedFeature[] = [
-  {id: 'projects-demo', nav: 'Dự án Demo', title: 'Khám phá và tài trợ dự án Demo', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Compass, href: '/explore', match: ['/projects/', '/founder/projects/'], description: 'Thử đóng góp, xem milestone và kết quả dự án bằng dữ liệu lưu trong trình duyệt.'},
-  {id: 'create-demo', nav: 'Tạo dự án Demo', title: 'Tạo dự án Demo', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Plus, href: '/create', description: 'Điền dự án, ngân sách và milestones. Không triển khai contract hoặc chuyển token.'},
-  {id: 'portfolio-demo', nav: 'Portfolio nhà đầu tư Demo', title: 'Portfolio nhà đầu tư Demo', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: PieChart, href: '/dashboard', description: 'Xem đóng góp, bỏ phiếu và các khoản hoàn tiền mô phỏng. Số dư MockUSDC Demo không phải số dư on-chain.'},
-  {id: 'activity-demo', title: 'Lịch sử hoạt động Demo', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Activity, href: '/activity', description: 'Theo dõi thao tác thử nghiệm của bạn; các hash Demo không phải receipt blockchain.'},
+  // One beginner flow per role, all on the same simulated project. They replaced the older browser-only demo.
+  {id: 'try-creator', nav: 'Thử tạo dự án', title: 'Thử vai chủ dự án', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Rocket, href: '/bat-dau/tao-du-an', description: 'Tạo dự án, nộp bằng chứng, mời người thẩm định rồi nhận tiền từ két. Đi từng bước, không cần ví.'},
+  {id: 'try-contributor', nav: 'Thử góp vốn', title: 'Thử vai người góp vốn', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: HandHeart, href: '/bat-dau/gop-von', description: 'Nhận token thử, góp vào két, theo dõi dự án và nhận lại tiền nếu dự án thất bại.'},
+  {id: 'try-reviewer', nav: 'Thử thẩm định dự án', title: 'Thử vai người thẩm định', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: SearchCheck, href: '/bat-dau/tham-dinh', description: 'Đặt cọc, nhận lời mời, xem bằng chứng, quyết định và nhận tiền công.'},
   {id: 'phase4', nav: 'Challenge / Reputation', title: 'Challenge và reputation', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Gavel, href: '/challenges', description: 'Khám phá event mẫu, counter-evidence và reputation projection. Các LIVE scenario chưa nghiệm thu vẫn giữ giới hạn.'},
   {id: 'vesting', nav: 'Token Vesting Demo', title: 'Token Vesting', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Hourglass, href: '/vesting', description: 'Khám phá dashboard, allocation, cliff, vested/releasable và preview claim bằng fixture đã ghi rõ.'},
   {id: 'governance', nav: 'Governance Demo', title: 'Governance và voting', kind: 'DEMO / SIMULATION', group: 'Interactive Demo', icon: Vote, href: '/governance', match: ['/governance/'], description: 'Khám phá proposal, voting power, delegate, timelock và preview trong sandbox Demo.'},
@@ -37,7 +37,7 @@ export const publishedFeatures: readonly PublishedFeature[] = [
   {id: 'creator', nav: 'Creator Dashboard', title: 'Creator Dashboard', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: LayoutDashboard, href: '/sepolia/dashboard', description: 'Dự án bạn tạo hoặc đóng góp trên Sepolia. Chủ động kết nối ví để đọc account; website không ký hoặc gửi giao dịch.'},
   {id: 'reviewer', nav: 'Reviewer Dashboard', title: 'Reviewer Dashboard', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: ShieldCheck, href: '/sepolia/reviewer', description: 'Xem staking, nhiệm vụ review, evidence, timeout và lịch sử. Các thao tác ghi bị khóa.'},
   {id: 'credential', nav: 'CredentialNFT', title: 'CredentialNFT v1', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: BadgeCheck, href: '/credentials', description: 'Xác minh issuer, bindings, eligibility, trạng thái và metadata. Không có mint, revoke hoặc chuyển NFT.'},
-  {id: 'escrow', title: 'Milestone escrow Sepolia', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: Landmark, href: '/sepolia', description: 'Kiểm tra số dư, funding, milestone và điều kiện hành động; thực hành thay đổi trạng thái trong Demo.'},
+  {id: 'escrow', title: 'Milestone escrow Sepolia', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: Landmark, href: '/sepolia', description: 'Kiểm tra số dư, funding, milestone và điều kiện hành động; muốn tự thao tác thì dùng bản mô phỏng.'},
   {id: 'journey', title: 'Hành trình Project B đã kiểm chứng', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: Route, href: '/demo/journey', description: 'Lịch sử một dự án thật trên Sepolia từ góp vốn đến rút tiền, kèm receipt và liên kết explorer.'},
   {id: 'phase5', title: 'Bằng chứng token và governance Sepolia', kind: 'SEPOLIA READ-ONLY', group: 'Sepolia Read-only', icon: History, href: '/phase5', description: 'Lịch sử sandbox đã nghiệm thu và các giới hạn; snapshot cũ không phải trạng thái chain mới nhất.'},
 
@@ -61,9 +61,9 @@ export const homeNavigation = {href: '/', nav: 'Trang chủ', icon: Home} as con
 
 /** Visible capabilities that this website deliberately does not provide. */
 export const restrictedCapabilities: readonly {title: string; detail: string}[] = [
-  {title: 'Tạo dự án on-chain', detail: 'Đăng ký Registry tạo contract mới. Dùng Tạo dự án Demo để thực hành.'},
-  {title: 'Góp vốn, rút tiền, hoàn tiền thật', detail: 'Escrow Sepolia chỉ đọc; thao tác tương ứng có trong Demo bằng MockUSDC mô phỏng.'},
-  {title: 'Reviewer staking và review on-chain', detail: 'Dashboard Reviewer hiển thị dữ liệu; mọi thao tác ghi bị khóa.'},
+  {title: 'Tạo dự án on-chain', detail: 'Đăng ký Registry tạo contract mới. Muốn thực hành, mở Thử tạo dự án.'},
+  {title: 'Góp vốn, rút tiền, hoàn tiền thật', detail: 'Escrow Sepolia chỉ đọc; thao tác tương ứng có trong bản mô phỏng.'},
+  {title: 'Reviewer staking và review on-chain', detail: 'Dashboard Reviewer hiển thị dữ liệu; mọi thao tác ghi bị khóa. Muốn thực hành, mở Thử thẩm định dự án.'},
   {title: 'Mint CredentialNFT', detail: 'Chỉ xác minh credential đã có; không mint, revoke hoặc chuyển.'},
   {title: 'Vote, queue, execute và claim vesting thật', detail: 'Governance và Vesting chạy ở chế độ Demo/preview; sandbox Sepolia chỉ xem lịch sử.'},
   {title: 'Công cụ deploy/admin và API local', detail: 'Không có trong bản build công khai.'},

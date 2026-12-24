@@ -49,12 +49,17 @@ async function observe(context: BrowserContext, authorized: boolean, advanced = 
   return {rpc, writes};
 }
 const walletRequests = (page: Page) => page.evaluate(() => (window as unknown as {siteWalletRequests: string[]}).siteWalletRequests);
+/** Every page says what kind of data it shows: the shared notice, or MÔ PHỎNG on the start page and the simulation. */
+async function expectDataSource(page: Page, label?: string) {
+  if (/^\/(bat-dau(\/[^/]+)?)?$/.test(new URL(page.url()).pathname)) return expect(page.locator('main').getByText('MÔ PHỎNG').first(), label).toBeVisible();
+  return expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}), label).toBeVisible();
+}
 /** The one shared shell: header, grouped sidebar, mode notice; never the retired layout names. */
 async function sharedShell(page: Page) {
   await expect(page.locator('header.app-topbar')).toHaveCount(1);
   await expect(page.locator('#app-sidebar .sidebar-brand')).toContainText('TrustLaunch');
   await expect(page.locator('nav[aria-label="Điều hướng TrustLaunch"]')).toHaveCount(1);
-  await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toBeVisible();
+  await expectDataSource(page);
   await expect(page.locator('body')).not.toContainText(/Portfolio Public|Owner Review|Trang này không thuộc/);
   await expect(page.getByRole('region', {name: 'Phục hồi nội dung'})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow').toBe(true);
@@ -62,7 +67,7 @@ async function sharedShell(page: Page) {
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
 // Previously published public URLs plus every feature group entry point.
-const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
+const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/projects/opentrace?tab=economics', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
   ...discoveryFeatures.map(f => f.href)];
 
 for (const authorized of [false, true]) for (const advanced of [false, true]) {
@@ -85,30 +90,30 @@ test('development and write-capable URLs never mount wallet-writing pages', asyn
   }
   await page.goto('/sepolia/create?presentation=full-dapp'); await expect(page.getByRole('heading', {name: 'Tạo dự án on-chain: RESTRICTED'})).toBeVisible();
   await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'})).toContainText('RESTRICTED'); await sharedShell(page);
-  await page.getByRole('link', {name: 'Mở form tạo dự án Demo'}).click(); await expect(page).toHaveURL(/\/create$/);
+  await page.getByRole('link', {name: 'Thử tạo dự án, bản mô phỏng'}).click(); await expect(page).toHaveURL(/\/bat-dau\/tao-du-an$/);
   await page.goto('/governance?presentation=full-dapp'); await expect(page.getByRole('button', {name: 'Dùng ví Demo', exact: true}).first()).toBeVisible(); await sharedShell(page);
   expect(observation.writes).toEqual([]);
 });
 // [sidebar link, URL, notice label, link marked aria-current when it differs (Research Labs opens its Hash Lab tab)]
 const journey: readonly [string, RegExp, string, string?][] = [
-  ['Dự án Demo', /\/explore$/, 'DEMO / SIMULATION'], ['Portfolio nhà đầu tư Demo', /\/dashboard$/, 'DEMO / SIMULATION'],
+  ['Thử tạo dự án', /\/bat-dau\/tao-du-an$/, ''], ['Thử thẩm định dự án', /\/bat-dau\/tham-dinh$/, ''],
   ['Sepolia Explorer', /\/sepolia\/projects$/, 'SEPOLIA READ-ONLY'], ['Creator Dashboard', /\/sepolia\/dashboard$/, 'SEPOLIA READ-ONLY'],
   ['CredentialNFT', /\/credentials$/, 'SEPOLIA READ-ONLY'], ['Token Vesting Demo', /\/vesting$/, 'DEMO / SIMULATION'], ['Governance Demo', /\/governance$/, 'DEMO / SIMULATION'],
   ['Research Labs', /\/lab$/, 'DEMO / SIMULATION', 'Hash Lab'], ['PoW Lab', /\/lab\?tool=pow$/, 'DEMO / SIMULATION'],
-  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, 'TRẢI NGHIỆM CHỨC NĂNG'],
+  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, ''],
 ];
 for (const width of [390, 1440]) test(`sidebar moves between feature groups, survives refresh and keeps one shell at ${width}px`, async ({context, page}) => {
   test.setTimeout(90_000);
   const observation = await observe(context, true), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.setViewportSize({width, height: 844}); await page.goto('/'); await sharedShell(page);
-  await expect(page.getByRole('heading', {name: 'Khám phá và thử các tính năng'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Hôm nay bạn muốn làm gì?'})).toBeVisible();
   const nav = page.locator('nav[aria-label="Điều hướng TrustLaunch"]');
   for (const [label, url, notice, current = label] of journey) {
     if (width < 900) {await page.getByRole('button', {name: 'Mở thanh điều hướng'}).click(); await expect(page.locator('#app-sidebar')).not.toHaveAttribute('aria-hidden', 'true');}
     await nav.getByRole('link', {name: label, exact: true}).click();
     await expect(page, label).toHaveURL(url);
     await expect(nav.locator('[aria-current="page"]'), label).toHaveText(current);
-    await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
+    if (notice) await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
     if (width < 900) await expect(page.locator('#app-sidebar')).toHaveAttribute('aria-hidden', 'true');
     await page.reload(); await expect(page, label).toHaveURL(url); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
   }
@@ -119,7 +124,7 @@ test('legacy /owner links open the same website at the root path, keeping query 
   await page.goto('/'); const rootNav = await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText();
   const rootHeader = await page.locator('header.app-topbar').evaluate(h => h.className);
   for (const [legacy, root] of [['/owner/', '/'], ['/owner', '/'], ['/owner/features', '/features'], ['/owner/credentials', '/credentials'], ['/owner/vesting', '/vesting'],
-    ['/owner/sepolia/dashboard?probe=1', '/sepolia/dashboard?probe=1'], ['/owner/lab?tool=pow', '/lab?tool=pow'], ['/owner/projects/opentrace', '/projects/opentrace']]) {
+    ['/owner/sepolia/dashboard?probe=1', '/sepolia/dashboard?probe=1'], ['/owner/lab?tool=pow', '/lab?tool=pow'], ['/owner/projects/opentrace', '/bat-dau/gop-von'], ['/owner/demo/journey', '/demo/journey']]) {
     await page.goto(legacy); await expect(page).toHaveURL(origin + root); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);
     expect(await page.locator('nav[aria-label="Điều hướng TrustLaunch"]').innerText(), legacy).toBe(rootNav);
     expect(await page.locator('header.app-topbar').evaluate(h => h.className), legacy).toBe(rootHeader);
@@ -138,6 +143,7 @@ test('every discovery card is labelled with its data source and opens that page'
     await expect(card.locator('.feature-kind').first(), f.id).toHaveText(f.kind ?? 'TÌM HIỂU');
     await card.getByRole('link', {name: `Mở ${f.title}`, exact: true}).click();
     await expect(page, f.id).toHaveURL(origin + f.href); await expect(page.locator('main h1').first()).toBeVisible();
+    if (f.href.startsWith('/bat-dau/')) {expect(f.kind).toBe('DEMO / SIMULATION'); await expectDataSource(page, f.id); await page.goto('/'); continue;}
     const notice = await page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong').innerText();
     if (f.kind === 'SEPOLIA READ-ONLY') expect(notice, f.id).toMatch(/^SEPOLIA READ-ONLY/);
     if (f.kind === 'DEMO / SIMULATION') expect(notice, f.id).toBe('DEMO / SIMULATION');

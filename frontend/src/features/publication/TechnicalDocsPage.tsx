@@ -52,7 +52,7 @@ export function TechnicalDocsPage() {
         <li>Không đạt mục tiêu, trễ hạn, hoặc bị từ chối/quá hạn review hai lần: escrow chuyển sang hoàn tiền, mỗi người ủng hộ tự claim phần chưa giải ngân.</li>
         <li>Dự án hoàn tất: bất kỳ ai cũng có thể gọi CredentialNFT.issue để cấp credential soulbound cho creator.</li>
       </ol>
-      <p className="text-sm">Thử toàn bộ vòng đời này trong <Link className="tl-link" to="/explore">Demo</Link>, xem Project B (Registry đời đầu, trước ReviewCoordinator) đi từ góp vốn đến rút tiền ở <Link className="tl-link" to="/demo/journey">Hành trình Project B</Link>, và credential thật của dự án D2 ở <Link className="tl-link" to="/credentials">CredentialNFT</Link>.</p>
+      <p className="text-sm">Thử toàn bộ vòng đời này trong <Link className="tl-link" to="/">bản mô phỏng</Link>, xem Project B (Registry đời đầu, trước ReviewCoordinator) đi từ góp vốn đến rút tiền ở <Link className="tl-link" to="/demo/journey">Hành trình Project B</Link>, và credential thật của dự án D2 ở <Link className="tl-link" to="/credentials">CredentialNFT</Link>.</p>
     </section>
 
     <section aria-labelledby="docs-frontend" className="space-y-3">

@@ -87,7 +87,7 @@ it('on the published website, every role starts in a feature that works without 
   try {
     await render();
     const roles = [...document.querySelectorAll('.home-role-card a')].map(a => a.getAttribute('href'));
-    expect(roles).toEqual(['/create', '/explore', '/sepolia/reviewer']);
+    expect(roles).toEqual(['/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh']);
     const chain = document.querySelector('[aria-labelledby="home-chain-title"]')!;
     for (const text of ['Escrow do code thực thi', 'Bằng chứng không sửa lén được', 'Hoàn tiền theo trạng thái', 'Ai cũng kiểm tra được', 'Credential gắn với kết quả', 'chưa được audit độc lập'])
       expect(chain.textContent).toContain(text);

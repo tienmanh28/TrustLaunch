@@ -13,7 +13,11 @@ import {
   formatMetric,
 } from "./ResearchUI";
 import { MOCK_PROJECTS } from "../../mocks/projects";
+import { isOwnerReview } from "../../app/presentation";
 import "./intelligence.css";
+/** The public site has no demo project page, only its economic model. */
+const economicsPath = (id: string) =>
+  isOwnerReview() ? `/research/mo-hinh/${id}` : `/projects/${id}?tab=economics`;
 export function ResearchPage() {
   const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState("all");
@@ -144,7 +148,7 @@ export function ResearchPage() {
         </p>
         <div className="bi-link-grid">
           {MOCK_PROJECTS.map((p) => (
-            <Link key={p.id} to={`/projects/${p.id}?tab=economics`}>
+            <Link key={p.id} to={economicsPath(p.id)}>
               {p.title} →
             </Link>
           ))}
@@ -271,7 +275,7 @@ export function ResearchDetailPage() {
         </p>
         {c.demoIds.map((id) => (
           <p key={id}>
-            <Link to={`/projects/${id}?tab=economics`}>
+            <Link to={economicsPath(id)}>
               {MOCK_PROJECTS.find((p) => p.id === id)?.title} →
             </Link>
           </p>

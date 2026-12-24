@@ -1,7 +1,7 @@
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useEffect, useState} from 'react';
 import type {Hex} from 'viem';
-import type {RegistryConfig} from '../../blockchain/config';
+import {explorerTransaction, type RegistryConfig} from '../../blockchain/config';
 import {indexedActivity, type IndexedActivityPage} from '../../blockchain/readModel';
 import {isSnapshotNotApplicable} from '../../blockchain/historicalSnapshot';
 
@@ -38,7 +38,7 @@ export function HistoricalActivity({config, projectId}: {config: RegistryConfig;
       <p role="status" className="mt-2 text-sm text-amber-700">{page.afterSnapshot ? 'Dự án được tạo sau bản lưu lịch sử' : `Bản lưu lịch sử đến block ${page.indexedBlock}`} · sự kiện gần đây có thể thiếu.</p>
       {page.items.length ? <ul className="mt-3 space-y-2 text-sm">{page.items.map(item =>
         <li key={`${item.txHash}:${item.logIndex}`} className="break-all border-t border-slate-200 pt-2 dark:border-slate-700">
-          {item.eventName} · block {item.blockNumber} · {item.txHash}
+          {item.eventName} · block {item.blockNumber} · {config.chainId === 11155111 ? <a className="tl-link tl-link--inline" href={explorerTransaction(item.txHash)} target="_blank" rel="noreferrer" aria-label={`Xem giao dịch ${item.eventName} trên Etherscan (mở tab mới)`}>{item.txHash}</a> : item.txHash}
         </li>)}</ul> : <p className="mt-3 text-sm">Chưa có sự kiện trong bản lưu.</p>}
       <div className="mt-4 flex gap-4 text-sm">
         <button disabled={loading || start === 0} onClick={() => setStart(v => Math.max(0, v - 20))} className="tl-action tl-action--secondary">Lịch sử: trang trước</button>

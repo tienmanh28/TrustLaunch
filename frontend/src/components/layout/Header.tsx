@@ -28,7 +28,7 @@ import {
 /** Published website mode label; the page notice repeats it with details. */
 export function siteModeLabel(pathname: string) {
   if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Sepolia Read-only';
-  if (isBeginnerPath(pathname)) return 'Mô phỏng';
+  if (pathname === '/' || isBeginnerPath(pathname)) return 'Mô phỏng';
   if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Research Labs';
   return 'Interactive Demo';
 }
@@ -113,8 +113,8 @@ export const Header: React.FC = () => {
           <div className="topbar-network" role="group" aria-label="Mạng ứng dụng đã cấu hình"><span className="ethereum-mark" aria-hidden="true">◆</span><div><strong>{networkLabel}</strong><small>Mạng ứng dụng</small></div></div>
           <HeaderPopover name="testnet-tools" className="testnet-tools"><summary aria-label="Công cụ testnet" className="tl-action tl-action--navigation"><FlaskConical size={16} aria-hidden="true"/><span>Công cụ testnet</span></summary><div className="testnet-tools-menu">
             <p className="topbar-network-inline">Mạng ứng dụng: {networkLabel}</p>
-            <Link to={isOnchainMode ? '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? 'Khám phá demo' : 'Khám phá dự án'}</Link>
-            <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>
+            <Link to={isOnchainMode ? isOwnerReview() ? '/' : '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? isOwnerReview() ? 'Thử bản mô phỏng' : 'Khám phá demo' : 'Khám phá dự án'}</Link>
+            {!isOwnerReview() && <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">Hoạt động demo</Link>}
             {!isOnchainMode && !simulation && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">Faucet +1.000 Mock USDC</button>}
             <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
           </div></HeaderPopover>

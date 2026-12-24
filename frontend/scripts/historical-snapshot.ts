@@ -12,16 +12,21 @@ import {SEPOLIA_RPC_ENDPOINTS} from '../src/blockchain/rpcTransport';
 import {IndexStore, INDEX_SCHEMA_VERSION, type ChainLog} from '../src/indexer/store';
 import {syncIndex} from '../src/indexer/sync';
 const root = resolve(import.meta.dirname, '../..');
-const manifest = JSON.parse(readFileSync(resolve(root, 'contracts/deployments/sepolia/registry-manifest.json'), 'utf8'));
-const config = {chainId: 11155111 as const, registryAddress: manifest.registry.address as Address,
-  registryDeploymentBlock: BigInt(manifest.registry.blockNumber), mockUSDCAddress: manifest.fundingToken as Address};
+// --v2 replays the v2 Registry into its own file and pin; without it the script works on the v1 file as before.
+const v2 = process.argv.includes('--v2');
+const readManifest = (path: string) => JSON.parse(readFileSync(resolve(root, 'contracts/deployments', path), 'utf8'));
+const manifest = readManifest(v2 ? '11155111/v2.json' : 'sepolia/registry-manifest.json');
+const registry = v2 ? manifest.contracts.projectRegistry : manifest.registry;
+const config = {chainId: 11155111 as const, registryAddress: registry.address as Address,
+  registryDeploymentBlock: BigInt(registry.blockNumber), mockUSDCAddress: manifest.fundingToken as Address};
 const gateway = new RegistryGateway(config); const client = gateway.publicClient;
-const path = resolve(root, 'frontend/public/historical/sepolia-v1.json');
+const path = resolve(root, `frontend/public/historical/sepolia-${v2 ? 'v2' : 'v1'}.json`);
+const pinPath = resolve(root, `frontend/src/blockchain/${v2 ? 'snapshotPinV2' : 'snapshotPin'}.json`);
 const verify = process.argv.includes('--verify');
 let snapshot: HistoricalSnapshot | undefined;
 if (verify) {
   const bytes = readFileSync(path, 'utf8');
-  const pin = JSON.parse(readFileSync(resolve(root, 'frontend/src/blockchain/snapshotPin.json'), 'utf8'));
+  const pin = JSON.parse(readFileSync(pinPath, 'utf8'));
   if (snapshotDigest(bytes) !== pin.digest) throw new Error('Snapshot digest mismatch');
   snapshot = validateSnapshot(decodeSnapshot(bytes), config);
 }
@@ -80,7 +85,7 @@ if (verify) {
 } else {
   const bytes = encodeSnapshot(result);
   mkdirSync(resolve(path, '..'), {recursive: true}); writeFileSync(path, bytes);
-  writeFileSync(resolve(root, 'frontend/src/blockchain/snapshotPin.json'), JSON.stringify({digest: snapshotDigest(bytes)}, null, 2) + '\n');
+  writeFileSync(pinPath, JSON.stringify({...(v2 && {registry: config.registryAddress}), digest: snapshotDigest(bytes)}, null, 2) + '\n');
 }
 db.close();
 console.log(JSON.stringify({status: 'VERIFIED_REAL_SEPOLIA_REPLAY', mode: verify ? 'verify' : 'generate',

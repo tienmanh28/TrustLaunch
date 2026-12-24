@@ -2,7 +2,7 @@ import {Link, useLocation} from 'react-router-dom';
 
 /** Per-page data-source label for the published website. Navigation only; never grants authority. */
 export function siteNotice(pathname: string): {label: string; text: string} {
-  if (pathname === '/sepolia/create') return {label: 'RESTRICTED', text: 'Chức năng ghi on-chain bị khóa trên website công khai. Thực hành cùng thao tác trong Demo.'};
+  if (pathname === '/sepolia/create') return {label: 'RESTRICTED', text: 'Chức năng ghi on-chain bị khóa trên website công khai. Muốn thực hành, dùng bản mô phỏng.'};
   if (pathname === '/credentials' || pathname === '/sepolia' || pathname.startsWith('/sepolia/'))
     return {label: 'SEPOLIA READ-ONLY', text: 'Đọc dữ liệu Sepolia. Chỉ kết nối ví khi bạn bấm Kết nối; website không ký, gửi giao dịch hoặc mint.'};
   if (pathname === '/phase5' || pathname === '/demo/journey')

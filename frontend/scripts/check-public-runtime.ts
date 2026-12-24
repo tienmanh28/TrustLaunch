@@ -2,6 +2,7 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {snapshotDigest} from '../src/blockchain/historicalSnapshot';
 import pin from '../src/blockchain/snapshotPin.json';
+import pinV2 from '../src/blockchain/snapshotPinV2.json';
 import canonical from '../src/blockchain/phase3Deployment.json';
 import {v2Deployment} from '../src/blockchain/deployments';
 let bundles = '';
@@ -20,6 +21,7 @@ for (const name of readdirSync(resolve(dist, 'assets'))) {
 }
 const bytes = readFileSync(resolve(dist, 'historical/sepolia-v1.json'), 'utf8');
 if (snapshotDigest(bytes) !== pin.digest) throw new Error('Built snapshot does not match integrity pin');
+if (snapshotDigest(readFileSync(resolve(dist, 'historical/sepolia-v2.json'), 'utf8')) !== pinV2.digest) throw new Error('Built v2 snapshot does not match integrity pin');
 if (existsSync(resolve(dist, '_worker.js'))) throw new Error('Unexpected server runtime worker');
 console.log('PASS: no local API/Anvil RPC in production assets; pinned static snapshot shipped; no server worker.');
 

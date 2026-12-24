@@ -18,6 +18,7 @@ export const Footer: React.FC = () => {
   const location = useLocation();
   const isOnchainMode = location.pathname === '/sepolia' || location.pathname.startsWith('/sepolia/');
   const isAnvil = isOnchainMode && configuredChainId() === ANVIL_CHAIN_ID;
+  const site = isOwnerReview();
   const createPath = isOnchainMode ? '/sepolia/create' : '/create';
   return (
     <footer className={`${location.pathname === '/' ? 'site-footer' : 'compact-footer'} footer-premium w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto`}>
@@ -63,10 +64,17 @@ export const Footer: React.FC = () => {
               <Compass size={18} aria-hidden="true" />Khám phá
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {site ? <>
+                <li><Link to="/" className={footerLink}><FooterNavContent icon={Play}>Đi thử một vòng</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/gop-von" className={footerLink}><FooterNavContent icon={Users}>Thử góp vốn</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/tham-dinh" className={footerLink}><FooterNavContent icon={BarChart3}>Thử thẩm định dự án</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/projects" className={footerLink}><FooterNavContent icon={FileText}>Dự án thật trên Sepolia</FooterNavContent></Link></li>
+              </> : <>
               <li><Link to="/explore" className={footerLink}><FooterNavContent icon={Play}>Chiến dịch demo</FooterNavContent></Link></li>
               <li><Link to="/explore?status=VOTING" className={footerLink}><FooterNavContent icon={BarChart3}>Đang biểu quyết</FooterNavContent></Link></li>
               <li><Link to="/explore?status=FUNDING" className={footerLink}><FooterNavContent icon={Users}>Đang gọi vốn</FooterNavContent></Link></li>
               <li><Link to="/activity" className={footerLink}><FooterNavContent icon={FileText}>Hoạt động demo</FooterNavContent></Link></li>
+              </>}
             </ul>
           </nav>
 
@@ -76,9 +84,14 @@ export const Footer: React.FC = () => {
               <UserRound size={18} aria-hidden="true" />Dành cho Founder
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {site ? <>
+                <li><Link to="/bat-dau/tao-du-an" className={footerLink}><FooterNavContent icon={Plus}>Thử tạo dự án</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Dự án của tôi trên Sepolia</FooterNavContent></Link></li>
+              </> : <>
               <li><Link to={createPath} className={footerLink}><FooterNavContent icon={Plus}>Tạo chiến dịch mới</FooterNavContent></Link></li>
               <li><Link to="/founder/projects/opentrace" className={footerLink}><FooterNavContent icon={LayoutGrid}>Founder Portal mẫu</FooterNavContent></Link></li>
               <li><Link to="/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Bảng điều khiển cá nhân</FooterNavContent></Link></li>
+              </>}
               {!isAnvil && <li>
                 <a
                   href="https://sepolia.etherscan.io"

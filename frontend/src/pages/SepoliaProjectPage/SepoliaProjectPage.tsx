@@ -24,6 +24,7 @@ import {readReviewerConfig, chainLabel, escrowConfigForProject, explorerAddress,
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import type {ProjectMetadata} from '../../blockchain/registry';
 import {HistoricalActivity} from './HistoricalActivity';
+import {isV2Demo, V2DemoJourney} from '../../features/registry/V2DemoJourney';
 import {readCachedProject, writeCachedProject} from '../../blockchain/readCache';
 import {readableError} from '../../blockchain/transactions';
 import {SepoliaEscrowPage} from '../SepoliaEscrowPage/SepoliaEscrowPage';
@@ -197,6 +198,8 @@ function ActiveSepoliaProjectPage() {
         </section>}
         {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
       </div>
+
+      {isV2Demo(projectId) && <V2DemoJourney/>}
 
       {verifiedProject && gateway && <CredentialPanel key={`credential:${verifiedProject.projectId}`} config={credentialConfig} client={gateway.publicClient}
         projectId={verifiedProject.projectId} escrow={verifiedProject.escrow} creator={verifiedProject.creator} refreshVersion={refreshVersion}/>}

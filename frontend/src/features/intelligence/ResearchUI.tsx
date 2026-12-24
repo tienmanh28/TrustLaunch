@@ -271,7 +271,7 @@ export function FinancialTable({ metrics }: { metrics: FinancialMetric[] }) {
   return (
     <section className="bi-panel">
       <h2>Bảng tài chính có nguồn</h2>
-      <div className="bi-table-wrap">
+      <div className="bi-table-wrap" tabIndex={0} role="group" aria-label="Bảng số liệu, cuộn ngang được">
         <table>
           <caption>
             Giá trị đầy đủ, đơn vị đã chuẩn hóa; số liệu lịch sử của doanh

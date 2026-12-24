@@ -14,18 +14,9 @@ export function KindBadge({kind}: {kind: FeatureKind}) {
   return <span className={`feature-kind feature-kind--${kind === 'DEMO / SIMULATION' ? 'demo' : kind === 'SEPOLIA READ-ONLY' ? 'readonly' : kind === 'RESTRICTED' ? 'restricted' : 'live'}`}>{kind}</span>;
 }
 
-export function FeatureHub() {
-  return <section className="tl-page-surface feature-hub mx-auto max-w-6xl space-y-8 px-4 py-10">
-    <header className="space-y-3"><p className="section-eyebrow">TRUSTLAUNCH · GỌI VỐN THEO MILESTONE</p>
-      <h1 className="text-3xl font-bold">Khám phá và thử các tính năng</h1>
-      <p className="max-w-3xl">TrustLaunch giữ vốn trong smart contract escrow và chỉ giải ngân từng milestone khi bằng chứng được reviewer duyệt; nếu dự án thất bại, người ủng hộ được hoàn phần vốn chưa giải ngân. Chọn một nhóm để thử ngay, không cần ví.</p>
-      <div className="feature-hub-actions flex flex-wrap items-center gap-3">
-        <Link className="tl-action tl-action--primary ui-button ui-button-primary tl-link tl-link--cta inline-flex items-center gap-2 px-5 font-semibold text-white" to="/explore">Thử Demo gọi vốn <ArrowRight size={16} aria-hidden="true"/></Link>
-        <Link className="tl-action tl-action--secondary tl-link tl-link--action" to="/about">Giới thiệu TrustLaunch</Link>
-        <Link className="tl-action tl-action--secondary tl-link tl-link--action" to="/sepolia/projects">Xem dữ liệu Sepolia</Link>
-      </div>
-      <p className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm dark:border-sky-800 dark:bg-sky-950">Demo chỉ lưu trong trình duyệt. Khu vực Sepolia trên website này chỉ đọc: kết nối ví là tùy chọn và không cấp quyền ký, gửi giao dịch hoặc mint CredentialNFT.</p>
-    </header>
+/** Legend, every published feature by group, and what this website deliberately leaves out. */
+export function FeatureCatalogue() {
+  return <>
     <section aria-label="Phân loại chức năng" className="feature-legend grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {legend.map(x => <div key={x.kind} className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-900"><KindBadge kind={x.kind}/><p className="mt-2 text-slate-600 dark:text-slate-300">{x.text}</p></div>)}
     </section>
@@ -44,5 +35,20 @@ export function FeatureHub() {
       <p>Khi RPC không phản hồi, trang đọc dữ liệu báo lỗi hoặc ghi rõ snapshot lịch sử; không thay số liệu on-chain bằng dữ liệu Demo.</p>
       <Link className="tl-action tl-action--inline tl-link tl-link--inline" to="/docs">Đọc kiến trúc, bảo mật và giới hạn</Link>
     </aside>
+  </>;
+}
+
+export function FeatureHub() {
+  return <section className="tl-page-surface feature-hub mx-auto max-w-6xl space-y-8 px-4 py-10">
+    <header className="space-y-3"><p className="section-eyebrow">TRUSTLAUNCH · GỌI VỐN THEO CỘT MỐC</p>
+      <h1 className="text-3xl font-bold">Khám phá và thử các tính năng</h1>
+      <p className="max-w-3xl">TrustLaunch giữ vốn trong két (smart contract escrow) và chỉ mở từng phần khi bằng chứng được người thẩm định đồng ý. Nếu dự án thất bại, người góp vốn được nhận lại phần chưa giải ngân.</p>
+      <div className="feature-hub-actions flex flex-wrap items-center gap-3">
+        <Link className="tl-action tl-action--primary tl-solid inline-flex items-center gap-2" to="/">Đi thử một vòng, không cần ví <ArrowRight size={16} aria-hidden="true"/></Link>
+        <Link className="tl-action tl-action--secondary tl-link tl-link--action" to="/about">Giới thiệu TrustLaunch</Link>
+        <Link className="tl-action tl-action--secondary tl-link tl-link--action" to="/sepolia/projects">Xem dữ liệu Sepolia</Link>
+      </div>
+    </header>
+    <FeatureCatalogue/>
   </section>;
 }

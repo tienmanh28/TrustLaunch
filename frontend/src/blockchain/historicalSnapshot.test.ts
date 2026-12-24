@@ -3,6 +3,8 @@ import {describe, expect, it} from 'vitest';
 import {decodeSnapshot, encodeSnapshot, validateSnapshot, snapshotDigest, loadHistoricalSnapshot, isSnapshotNotApplicable, type HistoricalSnapshot} from './historicalSnapshot';
 import pin from './snapshotPin.json';
 import manifest from '../../../contracts/deployments/sepolia/registry-manifest.json';
+import pinV2 from './snapshotPinV2.json';
+import v2 from '../../../contracts/deployments/11155111/v2.json';
 const config = {chainId: 11155111 as const, registryAddress: manifest.registry.address as `0x${string}`,
   registryDeploymentBlock: BigInt(manifest.registry.blockNumber), mockUSDCAddress: manifest.fundingToken as `0x${string}`};
 const bytes = readFileSync(new URL('../../public/historical/sepolia-v1.json', import.meta.url), 'utf8');
@@ -51,5 +53,14 @@ describe('verified historical snapshot boundary', () => {
     let caught: unknown; try { validateSnapshot(s, config); } catch (e) { caught = e; }
     expect(caught).toBeInstanceOf(Error);
     expect(isSnapshotNotApplicable(caught)).toBe(false);
+  });
+  it('serves the v2 registry its own pinned file, with the finished demo project', async () => {
+    const saved = readFileSync(new URL('../../public/historical/sepolia-v2.json', import.meta.url), 'utf8'), seen: string[] = [];
+    expect(snapshotDigest(saved)).toBe(pinV2.digest);
+    const registry = v2.contracts.projectRegistry;
+    const second = {...config, registryAddress: registry.address as `0x${string}`, registryDeploymentBlock: BigInt(registry.blockNumber), mockUSDCAddress: v2.fundingToken as `0x${string}`}, serve = (text: string) => (async (url: string) => {seen.push(url); return {ok: true, text: async () => text};}) as unknown as typeof fetch;
+    const snapshot = await loadHistoricalSnapshot(second, serve(saved));
+    expect(seen).toEqual(['/historical/sepolia-v2.json']); expect(snapshot.projects.map(project => project.state.projectState)).toEqual([3]);
+    await expect(loadHistoricalSnapshot(second, serve(bytes))).rejects.toThrow(/integrity/);
   });
 });

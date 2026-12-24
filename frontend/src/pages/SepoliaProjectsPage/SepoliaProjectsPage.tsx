@@ -9,7 +9,7 @@ import type {ProjectMetadata} from '../../blockchain/registry';
 import {useGuidedMode} from '../../features/guided/GuidedMode';
 import {RegistryProjectCard, RegistryEmptyState} from '../../features/registry/RegistryProjectCard';
 import {LegacyRegistryView} from '../SepoliaProjectPage/LegacyRegistryView';
-import {loadHistoricalSnapshot} from '../../blockchain/historicalSnapshot';
+import {loadHistoricalSnapshot, type HistoricalSnapshot} from '../../blockchain/historicalSnapshot';
 import {useReadingState} from '../../features/taskFlow/ContextualBack';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -17,6 +17,9 @@ import {chainLabel, readRegistryConfig} from '../../blockchain/config';
 import {RegistryGateway} from '../../blockchain/registryGateway';
 import {boundedMap, discoverProjects, LIVE_NOTICE, historicalDiscovery, type DiscoveryResult} from '../../blockchain/readModel';
 import {readableError} from '../../blockchain/transactions';
+
+/** Progress saved in the pinned snapshot, so a card still says where the project stood when Sepolia cannot be read. */
+const savedSummaries = (snapshot: HistoricalSnapshot) => Object.fromEntries(snapshot.projects.map(({record, state}) => [record.projectId, {state}]));
 
 export function SepoliaProjectsPage() {return <ReleaseScope><ProjectDirectory/></ReleaseScope>;}
 
@@ -40,8 +43,14 @@ function ProjectDirectory() {
     }
     let cancelled = false;
     let liveResolved = false;
+    let saved: HistoricalSnapshot | undefined;
     void loadHistoricalSnapshot(gateway.config).then(snapshot => {
-      if (!cancelled && !liveResolved) setPage({...historicalDiscovery(snapshot, start), notice: `Bản lưu đến block ${snapshot.throughBlock} · đang đọc dữ liệu mới từ Sepolia…`});
+      if (cancelled) return;
+      saved = snapshot;
+      if (!liveResolved) {
+        setPage({...historicalDiscovery(snapshot, start), notice: `Bản lưu đến block ${snapshot.throughBlock} · đang đọc dữ liệu mới từ Sepolia…`});
+        setSummaries(savedSummaries(snapshot));
+      }
     }).catch(() => {});
     setLoading(true);
     setPage(undefined);
@@ -53,7 +62,11 @@ function ProjectDirectory() {
       const lastStart = value.page.total > 0n ? ((value.page.total - 1n) / 20n) * 20n : 0n;
       if (start > lastStart) {setStart(lastStart); return;}
       setPage(value);
-      if (value.source !== 'rpc') return;
+      if (value.source !== 'rpc') {
+        if (saved) setSummaries(savedSummaries(saved));
+        return;
+      }
+      setSummaries({});
       const records = await boundedMap(value.page.projectIds, 2, async id => {
         try {
           const record = await gateway.readProject(id, value.page.snapshotBlock);
@@ -91,7 +104,7 @@ function ProjectDirectory() {
       {error && <p role="alert" className="text-rose-700">{error}</p>}
       {page && <>
         {advanced && page.notice && <p role="status" className={`text-sm ${page.notice === LIVE_NOTICE ? 'text-slate-600' : 'text-amber-700'}`}>{page.notice}</p>}
-        {!advanced && page.source !== 'rpc' && <p role="status">Dữ liệu đã lưu; đang kiểm tra cập nhật mới nhất. Mở dự án để xác minh tiến độ hiện tại.</p>}
+        {!advanced && page.source !== 'rpc' && <p role="status">{loading ? 'Đây là dữ liệu đã lưu; đang đọc bản mới nhất từ Sepolia…' : `Đây là dữ liệu đã lưu đến block ${page.page.snapshotBlock}, vì lúc này chưa đọc được Sepolia. Bấm Cập nhật danh sách để thử lại.`}</p>}
         <p hidden={!advanced} className="text-sm">{page.page.total.toString()} dự án · {page.source === 'rpc' ? 'Đọc trực tiếp từ Sepolia' : 'Bản lưu trước đó'} · block {page.page.snapshotBlock.toString()}</p>
         {page.page.projectIds.length === 0 ? <RegistryEmptyState/> : <ul className="registry-card-grid">
           {page.page.projectIds.map(id => <li key={id}>
