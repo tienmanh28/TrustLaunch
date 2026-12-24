@@ -1,7 +1,9 @@
 /** Prepare (default) or submit (--submit) source verification.
  *   bun run v2:verify-source -- --chain <id> --target v1              the seven v1 contracts, from the v1 tag
  *   bun run v2:verify-source -- --chain <id> --target v2 [--manifest <file>] [--fork-rpc <loopback url>]
- *   ... --submit                                                      send to Sourcify, and to Etherscan if ETHERSCAN_API_KEY is set
+ *   bun run v2:verify-source -- --chain <id> --target v2-demo         the escrow of the v2 demo project, created by the Registry
+ *   ... --out <dir>                                                   where payloads and report.json go
+ *   ... --submit                                                      send to Sourcify; Etherscan has its own script, verify-etherscan.sh
  * Each payload is compiled here with the same solc and compared with the code on chain, so a mismatch is found before anything is sent.
  * --submit is an outside action and needs the Owner's approval. */
 import {execFileSync} from 'node:child_process';
@@ -16,7 +18,7 @@ import {DEPLOYMENTS, foundry, httpRpc, json, loadChain, parseArgs, readJson, ROO
 import {CONTRACT_KEYS, type Manifest} from './v2-manifest';
 
 export const COMPILER = '0.8.30+commit.73712a01';
-export type Target = {name: string; source: string; address?: string; transactionHash?: string; createdBy?: string; constructorArguments: string[]};
+export type Target = {name: string; source: string; address?: string; transactionHash?: string; createdBy?: string; factory?: string; constructorArguments: unknown[]};
 type References = Record<string, {start: number; length: number}[]>;
 type StandardJson = {language: string; sources: Record<string, {content: string}>; settings: Record<string, unknown>};
 
@@ -65,7 +67,8 @@ export async function prepare(root: string, t: Target, rpcs: Rpc[]) {
   const constructorArguments = encodeAbiParameters(parameters, t.constructorArguments).slice(2);
   let creationMatch: boolean | undefined;
   if (t.transactionHash) {
-    const seen = (await rpcs[0].call<{input: Hex} | null>('eth_getTransactionByHash', [t.transactionHash]))?.input.slice(2).toLowerCase() ?? '';
+    const seen = (t.factory ? await rpcs[0].call<Hex>('eth_getCode', [t.factory, 'latest'])
+      : (await rpcs[0].call<{input: Hex} | null>('eth_getTransactionByHash', [t.transactionHash]))?.input ?? '0x').slice(2).toLowerCase();
     creationMatch = t.createdBy ? seen.includes(built.creation) : seen === built.creation + constructorArguments; // a factory carries the child's creation code inside its own
   }
   return {input, constructorArguments, runtimeMatch, creationMatch, remappings: input.settings.remappings, creationKeccak256: keccak256(`0x${built.creation}`)};
@@ -81,32 +84,31 @@ async function submitSourcify(chainId: number, t: Target, input: StandardJson) {
   for (let i = 0; i < 30; i++) {await wait(3000); const job = await post(`${base}/verify/${verificationId}`, {}); if (job.isJobCompleted) return job.contract?.match ?? `lỗi: ${job.error?.message}`;}
   return `chưa xong sau 90 giây, tra ${base}/verify/${verificationId}`;
 }
-async function submitEtherscan(chainId: number, t: Target, input: StandardJson, constructorArguments: string, key: string) {
-  const url = `https://api.etherscan.io/v2/api?chainid=${chainId}`, form = (body: Record<string, string>) => post(url, {method: 'POST', body: new URLSearchParams({apikey: key, module: 'contract', ...body})});
-  const sent = await form({action: 'verifysourcecode', codeformat: 'solidity-standard-json-input', sourceCode: JSON.stringify(input), contractaddress: t.address!, contractname: `${t.source}:${t.name}`, compilerversion: `v${COMPILER}`, constructorArguements: constructorArguments});
-  if (sent.status !== '1') return String(sent.result);
-  for (let i = 0; i < 20; i++) {await wait(5000); const s = await form({action: 'checkverifystatus', guid: sent.result}); if (!/pending/i.test(s.result)) return String(s.result);}
-  return `chưa xong, guid ${sent.result}`;
+/** The contracts of one release, as recorded in contracts/deployments. */
+export function targetsOf(which: string, chainId: number, manifestPath?: string): {targets: Target[]; sourceTag?: string; deployed: boolean} {
+  if (which === 'v1' || which === 'v2-demo') {
+    const list = readJson(resolve(DEPLOYMENTS, `verify-${which}.json`)), targets: Target[] | undefined = list.chains[chainId];
+    if (!targets) throw Error(`Chain này không có contract ${which}`);
+    return {targets, sourceTag: list.sourceTag, deployed: true};
+  }
+  if (which !== 'v2') throw Error('--target phải là v1, v2 hoặc v2-demo');
+  const path = resolve(manifestPath ?? resolve(DEPLOYMENTS, `${chainId}/v2.json`)), manifest = existsSync(path) ? readJson<Manifest>(path) : undefined;
+  if (!manifest && manifestPath) throw Error(`Chưa có ${path}`);
+  return {deployed: !!manifest, targets: CONTRACT_KEYS.map(([key, name]) => {
+    const c = manifest?.contracts[key], source = sourceOf(name).split(':')[0], zero = '0x0000000000000000000000000000000000000000';
+    return {name, source, address: c?.address, transactionHash: c?.transactionHash, createdBy: ['v2CoreDeployment', 'credentialNFT'].includes(key) ? undefined : 'V2CoreDeployment', constructorArguments: c?.constructorArguments ?? (name === 'ReviewerStaking' ? [zero, zero] : [zero])};
+  })};
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2), ['submit'], ['chain', 'target', 'manifest', 'fork-rpc']), {chainId, chain} = loadChain(args.chain), fork = args['fork-rpc'] as string | undefined;
-  if (args.target !== 'v1' && args.target !== 'v2') throw Error('--target phải là v1 hoặc v2');
+  const args = parseArgs(process.argv.slice(2), ['submit'], ['chain', 'target', 'manifest', 'fork-rpc', 'out']), {chainId, chain} = loadChain(args.chain), fork = args['fork-rpc'] as string | undefined;
   if (fork && (!isLoopback(fork) || args.submit)) throw Error('--fork-rpc phải là http://127.0.0.1:<cổng> và không đi cùng --submit');
-  const rpcs = (fork ? [fork, fork] : chain.rpcs.slice(0, 2)).map(u => httpRpc(u)), out = resolve(STATE_ROOT, `verify-source/${chainId}-${args.target}`);
-  let root = resolve(ROOT, 'contracts'), targets: Target[], temporary: string | undefined;
+  const rpcs = (fork ? [fork, fork] : chain.rpcs.slice(0, 2)).map(u => httpRpc(u)), out = resolve((args.out as string | undefined) ?? resolve(STATE_ROOT, `verify-source/${chainId}-${args.target}`));
+  const {targets, sourceTag, deployed} = targetsOf(String(args.target), chainId, args.manifest as string | undefined);
+  if (args.submit && !deployed) throw Error(`Chưa có manifest của chain ${chainId}`);
+  let root = resolve(ROOT, 'contracts'), temporary: string | undefined;
   try {
-    if (args.target === 'v1') {
-      const list = readJson(resolve(DEPLOYMENTS, 'verify-v1.json')); targets = list.chains[chainId]; if (!targets) throw Error('Chain này không có contract v1');
-      ({temporary, root} = buildAt(list.sourceTag, targets.map(t => t.source)));
-    } else {
-      const path = resolve((args.manifest as string | undefined) ?? resolve(DEPLOYMENTS, `${chainId}/v2.json`)), manifest = existsSync(path) ? readJson<Manifest>(path) : undefined;
-      if (!manifest && (args.submit || args.manifest)) throw Error(`Chưa có ${path}`);
-      targets = CONTRACT_KEYS.map(([key, name]) => {
-        const c = manifest?.contracts[key], source = sourceOf(name).split(':')[0], zero = '0x0000000000000000000000000000000000000000';
-        return {name, source, address: c?.address, transactionHash: c?.transactionHash, createdBy: ['v2CoreDeployment', 'credentialNFT'].includes(key) ? undefined : 'V2CoreDeployment', constructorArguments: c?.constructorArguments ?? (name === 'ReviewerStaking' ? [zero, zero] : [zero])};
-      });
-    }
+    if (sourceTag) ({temporary, root} = buildAt(sourceTag, targets.map(t => t.source)));
     const report = [];
     for (const t of targets) {
       const p = await prepare(root, t, rpcs); writeAtomic(resolve(out, `${t.name}.standard-input.json`), JSON.stringify(p.input));
@@ -115,7 +117,6 @@ async function main() {
       if (args.submit) {
         if (!p.runtimeMatch) throw Error(`${t.name}: payload không khớp code trên chain, không gửi`);
         row.sourcify = await submitSourcify(chainId, t, p.input).catch(e => `lỗi: ${e.message}`);
-        row.etherscan = process.env.ETHERSCAN_API_KEY ? await submitEtherscan(chainId, t, p.input, p.constructorArguments, process.env.ETHERSCAN_API_KEY).catch(e => `lỗi: ${e.message}`) : 'bỏ qua: không có ETHERSCAN_API_KEY';
         row.submitted = true;
       }
       report.push(row);

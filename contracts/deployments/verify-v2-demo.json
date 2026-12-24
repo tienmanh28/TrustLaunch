@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "chains": {
+    "11155111": [
+      {
+        "name": "MilestoneEscrow",
+        "source": "src/MilestoneEscrow.sol",
+        "address": "0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6",
+        "transactionHash": "0xa36535584a374ca4c8d99354d6224d824f272b1e807847fc39b43b956b583657",
+        "createdBy": "ProjectRegistry",
+        "factory": "0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619",
+        "constructorArguments": [
+          "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+          "0x3ca48bd05892e03db071f3acd704ab1d578471ce",
+          "0xb799944E3110574BB2D6A00dCE78B49ada914008",
+          "10000000",
+          "1798318800",
+          "172800",
+          "172800",
+          [
+            {
+              "allocation": "10000000",
+              "submissionDeadline": "1799010000",
+              "criteriaHash": "0x9ae920d80b2a57ab338bd8f27d6e2ecf391f747109bd0496dd95494604f5e566"
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}
