@@ -48,7 +48,7 @@ export interface Backend {
   tx: FlowTx;
   busy: boolean;
   error?: FlowError;
-  dismissError(): void;
+  dismissError(): void | Promise<void>;
   recheck(): Promise<void>;
   /** Runs one signature; true once the contract has recorded it. `wallet` is what the page has just told the visitor to expect. */
   run(act: Act, wallet: {operation: string; money: string; detail?: string}): Promise<boolean>;

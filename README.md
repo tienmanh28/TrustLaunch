@@ -22,7 +22,7 @@ In ordinary crowdfunding the creator receives everything on day one, and backers
 
 1. Open [the start page](https://trustlaunch.pages.dev/) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
 2. Each step is one card with one button: what to do, why, what your wallet would show, and where the money is. Switch between the three roles on the same project, or choose to reject the evidence and see the refund path.
-3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): completed on Sepolia, with a link for every transaction.
+3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): completed on Sepolia, with explorer links for its 15 main transactions.
 
 <p>
 <img src="./docs/images/v2/creator-phone.png" width="240" alt="Creator flow on a phone: one task card with one button">
@@ -50,7 +50,7 @@ flowchart LR
 ```
 
 - **Contracts:** Solidity 0.8.30, Foundry. No proxy, no owner, no upgrade path.
-- **Two builds from one codebase:** a read-only public site and the local Full DApp. Build checks fail if transaction code reaches the public bundle.
+- **Two builds from one codebase:** a read-only public site and the local Full DApp. The public build refuses every transaction at runtime, and a build check fails if a page that can sign (create project, vesting, governance, live beginner flow) is bundled.
 - **One source for "what next":** the beginner cards read the current step from chain state, so a reload or another device shows the same step. The simulation is compared with the real contracts by a differential test.
 
 **Stack:** Solidity, Foundry/Anvil, Halmos, React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
@@ -91,7 +91,7 @@ Details and what is still open: [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md)
 
 ## Tests
 
-Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,868 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
+Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,877 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
 
 ## Run it
 

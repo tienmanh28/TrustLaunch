@@ -2,9 +2,10 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {Address, Hash} from 'viem';
 import {isOwnerReview} from '../../app/presentation';
 import {authorizeOwnerWalletReads} from '../../app/ownerWalletPolicy';
+import {credentialIssueOutcome, escrowActionOutcome, projectCreationOutcome, reviewerActionOutcome, type OutcomeCheck} from '../../blockchain/actionOutcome';
 import {ANVIL_CHAIN_ID, chainLabel, escrowConfigForProject, explorerTransaction, readRegistryConfig, readReviewerConfig} from '../../blockchain/config';
 import {verifyCoordinatorTerms} from '../../blockchain/createPreflight';
-import {executeIssue, readCredentialConfig, readCredentialStatus} from '../../blockchain/credential';
+import {credentialNftAbi, executeIssue, readCredentialConfig, readCredentialStatus} from '../../blockchain/credential';
 import {SepoliaGateway} from '../../blockchain/gateway';
 import {readPortfolio} from '../../blockchain/portfolio';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
@@ -14,6 +15,7 @@ import {readProjectReviewForDisplay} from '../../blockchain/reviewGateway';
 import {invitationStatus, reviewerAddressReason, sameAddress, type ProjectReviewSnapshot} from '../../blockchain/reviewModel';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import type {ReviewerSnapshot} from '../../blockchain/reviewerModel';
+import {countSent, recheckSubmission, sentSince} from '../../blockchain/submissionCheck';
 import {TransactionFlowError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 import {walletConnectionMessage} from '../../blockchain/walletConnectionState';
@@ -28,6 +30,8 @@ import type {Act, Backend, FlowError, FlowTx, ProjectInfo, ProjectItem, Role, Wo
 
 const POLL_MS = 20_000, LISTED = 40n;
 const UNRESOLVED = new Set<FlowTx['phase']>(['awaiting_signature', 'pending', 'submission_unknown', 'confirmation_unknown']);
+/** What was last handed to the wallet: how to prove that it happened, and how many transactions the wallet had sent before. */
+interface Sent {act: Act; account: Address; outcome?: OutcomeCheck; makes?: Hash; before?: number}
 const mineToReview = (card: ProjectReviewSnapshot, account: Address) => sameAddress(card.review.assignedReviewer, account) && card.review.state === 1 || sameAddress(card.proposal.proposedReviewer, account) && invitationStatus(card) === 'pending';
 
 /** Reads the chain and signs only through the gateways that the expert pages use, so every check before a signature stays the same. */
@@ -44,7 +48,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
   const [tx, setTx] = useState<FlowTx>({phase: 'idle'}), [busy, setBusy] = useState(false), [connecting, setConnecting] = useState(false), [error, setError] = useState<FlowError>();
   const selected = useRef<SelectedWalletProvider | undefined>(undefined), unwatch = useRef<(() => void) | undefined>(undefined), mounted = useRef(true);
   const generation = useRef(0), inFlight = useRef<{version: number; promise: Promise<void>} | undefined>(undefined), minimum = useRef(0n), operation = useRef(false), unresolved = useRef<Hash | true | undefined>(undefined);
-  const last = useRef<{account?: Address; chainId?: number}>({}), cursor = useRef<DiscoveryCursor | undefined>(undefined), created = useRef(new Set<string>()), createdBy = useRef<Address>(undefined), sent = useRef<{act: Act; account: Address} | undefined>(undefined);
+  const last = useRef<{account?: Address; chainId?: number}>({}), cursor = useRef<DiscoveryCursor | undefined>(undefined), created = useRef(new Set<string>()), createdBy = useRef<Address>(undefined), sent = useRef<Sent | undefined>(undefined), seen = useRef(0n);
   const records = useRef(new Map<string, RegistryProject>()), metadata = useRef(new Map<string, ProjectMetadata>());
   const target = useRef({projectId, role}); target.current = {projectId, role};
   const select = useRef(selectProject); select.current = selectProject;
@@ -106,7 +110,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
             describeLater(entry);
           }
           if (!current()) return;
-          setRead({key: `${id ?? ''}:${account ?? ''}`, world}); setReadError(''); setLoading(false); setUpdating(false);
+          seen.current = (world.project?.blockNumber ?? me?.blockNumber) ?? 0n; setRead({key: `${id ?? ''}:${account ?? ''}`, world}); setReadError(''); setLoading(false); setUpdating(false);
           if (id || as === 'reviewer' && !account) return;
           await lists(as, account, me, current);
         })(), new Promise<never>((_, reject) => {timer = setTimeout(() => reject(new Error('read watchdog 45s')), 45_000);})]);
@@ -222,8 +226,10 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     if (update.receiptBlockNumber !== undefined && update.receiptBlockNumber > minimum.current) minimum.current = update.receiptBlockNumber;
     if (mounted.current) setTx(previous => ({...update, hash: update.hash ?? previous.hash}));
   };
-  const perform = async (act: Act, account: Address, sessionValid: () => boolean): Promise<Hash | undefined> => {
+  const perform = async (current: Sent, sessionValid: () => boolean): Promise<Hash | undefined> => {
+    const {act, account} = current;
     const {registry, config, reviewer, staking, credential} = services!, provider = selected.current!, id = target.current.projectId;
+    current.before = await countSent(registry.publicClient, account);
     if (act.via === 'create') {
       const seen = await inspectProvider(provider, chainId);
       if (!sameAddress(seen.account, account) || seen.detectedChainId !== chainId) throw new Error('Ví đã đổi tài khoản hoặc mạng. Kiểm tra rồi bấm lại.');
@@ -237,33 +243,39 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, chainId === ANVIL_CHAIN_ID);
       if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error('File thông tin dự án không khớp số cột mốc.');
       if (!sessionValid()) throw new Error('Ví đã đổi phiên. Kiểm tra rồi bấm lại.');
+      current.makes = projectIdFor(account, input.slug); current.outcome = projectCreationOutcome(config.registryAddress, current.makes, account);
       const {project} = await registry.createProject(account, input, follow, provider.provider, sessionValid);
       created.current.add(project.projectId.toLowerCase());
       return project.projectId;
     }
-    if (act.via === 'review') {await staking.execute(provider, account, act.action, follow, sessionValid); return;}
+    if (act.via === 'review') {current.outcome = reviewerActionOutcome(reviewer, account, act.action); await staking.execute(provider, account, act.action, follow, sessionValid); return;}
     // The test token does not belong to a project. The gateway only needs one real escrow to check its setup against.
-    const entry = await record(id ?? (await registry.listProjectIds(0n, 1n)).projectIds[0]);
+    const some = id ?? (await registry.listProjectIds(0n, 1n)).projectIds[0];
+    if (!some) throw new Error('Mạng này chưa có dự án nào, nên trang chưa kiểm tra được token thử. Khi có dự án đầu tiên, bạn quay lại nhé.');
+    const entry = await record(some);
     if (act.via === 'badge') {
       if (!credential) throw new Error('Chưa có cấu hình huy hiệu cho mạng này.');
+      current.outcome = credentialIssueOutcome(credential.credentialAddress, credentialNftAbi, id!);
       await executeIssue(registry.publicClient, credential, provider, account, id!, entry.escrow, follow, sessionValid); return;
     }
     if (act.action.kind === 'submitEvidence') {
       const found = await checkFile(act.action.evidenceURI, act.action.evidenceHash);
       if (found.status !== 'match') throw new Error('File ở đường dẫn không còn khớp với file của bạn. Bấm Kiểm tra file lại.');
     }
-    const gateway = new SepoliaGateway(escrowConfigForProject(config, entry.escrow)), authorized = await gateway.authorizedAccount();
+    const terms = escrowConfigForProject(config, entry.escrow), gateway = new SepoliaGateway(terms), authorized = await gateway.authorizedAccount();
     if (!sameAddress(authorized.account, account) || authorized.chainId !== chainId || !sessionValid()) throw new Error('Ví đã đổi tài khoản hoặc mạng. Kiểm tra rồi bấm lại.');
+    current.outcome = escrowActionOutcome(terms, account, act.action);
     await gateway.execute(account, act.action, follow);
   };
   const run: Backend['run'] = async act => {
     const account = wallet.account;
     if (!services || isOwnerReview() || !selected.current || !account || operation.current || unresolved.current) return false;
-    operation.current = true; sent.current = {act, account}; setBusy(true); setError(undefined); setTx({phase: 'preparing'});
+    const attempt: Sent = {act, account};
+    operation.current = true; sent.current = attempt; setBusy(true); setError(undefined); setTx({phase: 'preparing'});
     const version = ++generation.current;
     let success = false;
     try {
-      const made = await perform(act, account, () => mounted.current && generation.current === version);
+      const made = await perform(attempt, () => mounted.current && generation.current === version);
       success = true; unresolved.current = undefined;
       setTx(previous => ({...previous, phase: 'confirmed'}));
       if (made) select.current(made);
@@ -276,23 +288,47 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     }
     return success;
   };
-  /** Reads the receipt again. The steps come from contract state, so a late success simply moves the screen forward. */
+  /** Reads the receipt again, with the same proof as the first time. The steps come from contract state, so a late success simply moves the screen forward. */
   const recheck = async (quiet = false) => {
     const hash = unresolved.current;
     if (!services || typeof hash !== 'string' || operation.current) return;
     operation.current = true; if (!quiet) setBusy(true);
     try {
-      const before = sent.current, receipt = before?.act.via === 'review' ? await services.staking.recheck(hash, before.account, before.act.action) : await services.registry.publicClient.getTransactionReceipt({hash});
+      const before = sent.current;
+      if (!before?.outcome) throw new Error('No action to compare the receipt with');
+      const receipt = await recheckSubmission(services.registry.publicClient, hash, before.outcome);
       if (receipt.blockNumber > minimum.current) minimum.current = receipt.blockNumber;
       unresolved.current = undefined; ++generation.current;
       setTx({hash, phase: receipt.status === 'success' ? 'confirmed' : 'reverted'});
       setError(receipt.status === 'success' ? undefined : explain(new TransactionFlowError('reverted', new Error('revert'), hash)));
-      if (before?.act.via === 'create' && receipt.status === 'success') {forget(CREATE_DRAFT); select.current(undefined);}
+      if (before.makes && receipt.status === 'success') {forget(CREATE_DRAFT); select.current(before.makes);}
       await refresh();
     } catch (cause) {
       if (cause instanceof TransactionFlowError && cause.phase === 'not_executed') {unresolved.current = undefined; setTx({hash, phase: 'not_executed'}); setError(explain(cause)); ++generation.current; void refresh();}
       else if (!quiet) setError(explain(new TransactionFlowError('confirmation_unknown', cause, hash)));
     } finally {operation.current = false; if (mounted.current) setBusy(false);}
+  };
+
+  /** The wallet never said whether it sent. The visitor looked and found nothing; the account's own transaction count has to agree before a second signature is allowed. */
+  const dismissError = async () => {
+    if (unresolved.current !== true) {setError(undefined); if (!unresolved.current) setTx({phase: 'idle'}); return;}
+    const before = sent.current;
+    if (!services || operation.current || !before) return;
+    const locked = (title: string, text: string) => {if (mounted.current) setError({phase: 'submission_unknown', title, text});};
+    operation.current = true; setBusy(true);
+    try {
+      const client = services.registry.publicClient, found = before.before === undefined ? 'nothing' : await sentSince(client, before.account, before.before);
+      if (found === 'waiting') return locked('Ví vừa gửi một giao dịch', 'Blockchain thấy ví này có một giao dịch đang chờ xác nhận. Đừng gửi lại. Đợi một chút rồi bấm nút bên dưới.');
+      if (found === 'mined') {
+        // Whatever was sent is on chain now, so the numbers must include it before the next step is offered.
+        const block = await client.getBlockNumber(); if (block > minimum.current) minimum.current = block;
+        ++generation.current; await refresh();
+        if (seen.current < block) throw new Error('not read yet');
+        if (before.makes && await services.registry.readProject(before.makes).then(() => true, () => false)) {forget(CREATE_DRAFT); select.current(before.makes);}
+      }
+      unresolved.current = undefined; if (mounted.current) {setError(undefined); setTx({phase: 'idle'});}
+    } catch {locked('Chưa kiểm tra được', 'Trang chưa hỏi được blockchain xem ví đã gửi gì chưa. Để không gửi hai lần, bạn đợi một chút rồi bấm nút bên dưới.');}
+    finally {operation.current = false; if (mounted.current) setBusy(false);}
   };
 
   const key = `${projectId ?? ''}:${wallet.account ?? ''}`, fresh = read.key === key;
@@ -301,7 +337,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     projectId, selectProject, world: fresh ? read.world : {}, mine: role !== 'reviewer' && mine && sameAddress(mine.key as Address, wallet.account) ? mine.items : undefined, open,
     loading: !!services && (loading || !fresh && !readError), updating: updating || !fresh, readError: services ? readError : 'Chưa có cấu hình hợp đồng cho mạng này.', refresh: () => {++generation.current; return refresh();},
     tx, busy: busy || UNRESOLVED.has(tx.phase) && operation.current, error,
-    dismissError() {setError(undefined); if (typeof unresolved.current !== 'string') {unresolved.current = undefined; setTx({phase: 'idle'});}},
+    dismissError,
     recheck: () => recheck(), run, checkFile,
     async loadText(uri) {const found = await loadEvidencePreview(uri, new AbortController().signal); return {text: found.text ?? '', hash: found.hash};},
     reviewerState: address => services!.staking.readForDisplay(address),

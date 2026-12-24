@@ -37,7 +37,7 @@ Muốn thêm một việc: thêm nhánh trong `model.ts`, thêm nội dung trong
 
 ## Điều luồng này không được làm
 
-- Không bỏ qua bước kiểm nào của trang chuyên gia. Mọi chữ ký đi qua cùng gateway: đọc lại chain, mô phỏng giao dịch, rồi đối chiếu event sau khi ký.
+- Không bỏ qua bước kiểm nào của trang chuyên gia. Mọi chữ ký đi qua cùng gateway: đọc lại chain, mô phỏng giao dịch, rồi đối chiếu event sau khi ký. Đọc lại một giao dịch chưa rõ kết quả cũng phải thấy đúng event đó. Ví im lặng thì trang so số giao dịch của ví trên chain rồi mới cho ký lại.
 - Không tự gửi chữ ký thứ hai. Người dùng bấm từng lần. Từ chối ở lần 2 thì lần sau tiếp tục từ lần 2, vì allowance đã có trên chain.
 - Không giấu rủi ro: tiền ra vào, 10 mUSDC mất khi thẩm định trễ, và các thao tác không sửa lại được đều ghi trên thẻ.
 - Không để nút mờ mà không có lý do bên cạnh.

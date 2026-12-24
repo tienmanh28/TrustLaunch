@@ -11,7 +11,7 @@ This index separates exact-commit CI, local candidate checks, historical chain e
 | Step 8 incident | [Record](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md) (Vietnamese) |
 | Source verification | [Sourcify links and match types](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source): `exact_match` for five contracts and the demo escrow |
 | H1 and M1 regression tests | [`RegressionH1M1.t.sol`](./contracts/test/RegressionH1M1.t.sol) |
-| Tests | Local run 2026-12-24: 393 Foundry tests (35 suites), 3,868 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: runs on PR [#25](https://github.com/tienmanh28/TrustLaunch/pull/25) |
+| Tests | Local run 2026-12-24: 393 Foundry tests (35 suites), 3,877 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: runs on PR [#25](https://github.com/tienmanh28/TrustLaunch/pull/25) |
 
 Not claimed: independent audit, use by independent people (one person held all three wallets), v2 rejection or refund paths on Sepolia (fork and tests only), source availability for the Phase 4 appeal contracts.
 

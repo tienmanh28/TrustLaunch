@@ -92,6 +92,51 @@ describe('a project with two milestones', () => {
   });
 });
 
+describe('a review that ran out of time', () => {
+  const DAY = 86_400n;
+  const facts = (sim: SimWorld, role: Role) => {const {task, world} = at(sim, role); return taskView(role, task, world).facts.map(item => item.text).join(' ');};
+  /** Anyone may call processMilestoneTimeout on the escrow directly, so the coordinator's own records can lag behind it. */
+  const expireDirectly = (sim: SimWorld) => {sim.chain.warp(2n * DAY + 1n); sim.chain.processTimeout(PEOPLE.contributor, sim.current!, 0n);};
+  const refuseOnce = (sim: SimWorld) => {
+    reach(sim, 'creator', 'waitDecision'); sim.chain.recordDecision(PEOPLE.reviewer, sim.current!, false, `0x${'22'.repeat(32)}`); reach(sim, 'creator', 'waitAcceptance');
+  };
+  it('leaves the creator no dead end when the project stopped while an invitation was still open', () => {
+    const sim = fresh(); refuseOnce(sim); expireDirectly(sim);
+    const stopped = at(sim, 'creator');
+    expect(stopped.world.project!.projectState).toBe(2); expect(stopped.world.review!.project.reserved).toBe(10_000_000n);
+    expect([stopped.task, stopped.step]).toEqual(['expireInvitation', 'unused']);
+    const card = taskView('creator', stopped.task, stopped.world);
+    expect(card.why).not.toContain('mời người khác'); expect(card.facts.map(item => item.text).join(' ')).not.toContain('Còn mời được');
+    const before = sim.chain.balance(PEOPLE.creator);
+    reach(sim, 'creator', 'failed');
+    expect(sim.chain.balance(PEOPLE.creator) - before).toBe(10_000_000n);
+  });
+  it('tells the creator about the second attempt when someone else already recorded the missed deadline', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision'); expireDirectly(sim);
+    expect(at(sim, 'creator').task).toBe('settleTimeout');
+    expect(facts(sim, 'creator')).toContain('nộp lại một lần'); expect(facts(sim, 'creator')).not.toContain('dừng');
+    sim.execute('creator', taskView('creator', 'settleTimeout', sim.world('creator')).act!);
+    expect(at(sim, 'creator').task).toBe('evidence');
+  });
+  it('says the project stops when the second review is missed, and that it already stopped when it did', () => {
+    const sim = fresh(); refuseOnce(sim); sim.chain.acceptReview(PEOPLE.reviewer, sim.current!); sim.chain.warp(2n * DAY + 1n);
+    expect(facts(sim, 'creator')).toContain('dự án dừng và hoàn tiền');
+    sim.chain.processTimeout(PEOPLE.contributor, sim.current!, 0n);
+    expect(at(sim, 'creator').task).toBe('settleTimeout'); expect(facts(sim, 'creator')).toContain('Dự án đã dừng');
+  });
+  it('promises the backer a refund at the deadline only when the contract gives one', () => {
+    const backed = () => {
+      const sim = fresh(); reach(sim, 'creator', 'waitFunding'); sim.chain.gift(PEOPLE.contributor, 60_000_000n);
+      sim.chain.approve(PEOPLE.contributor, sim.chain.escrowOf(sim.current!), 60_000_000n); sim.chain.contribute(PEOPLE.contributor, sim.current!, 60_000_000n);
+      return sim;
+    };
+    const sim = backed(); reach(sim, 'creator', 'waitDecision');
+    expect(facts(sim, 'contributor')).toContain('được nộp lại một lần'); expect(facts(sim, 'contributor')).not.toContain('Quá hạn mà không xong thì bạn nhận lại tiền');
+    const second = backed(); refuseOnce(second);
+    expect(facts(second, 'contributor')).toContain('Quá hạn mà không xong thì bạn nhận lại tiền');
+  });
+});
+
 describe('money that has not moved', () => {
   it('does not celebrate an uncollected reward when a new invitation takes its place', () => {
     const sim = fresh(); reach(sim, 'creator', 'waitDecision'); help(sim, 'creator', 'next');

@@ -15,6 +15,6 @@ const assets = readdirSync(resolve(dist, 'assets')).filter(x => x.endsWith('.js'
 const bundles = assets.map(x => readFileSync(resolve(dist, 'assets', x), 'utf8')).join('\n');
 for (const pattern of [/\/api\/(?:governance|sepolia-rpc|indexer|metadata)/, /http:\/\/(?:127\.0\.0\.1|localhost):/, /DEPLOYER_PRIVATE_KEY/, /uploads\.pinata\.cloud/])
   if (pattern.test(bundles)) throw new Error(`Private runtime in website build: ${pattern}`);
-if (assets.some(x => /SepoliaCreateProjectPage|VestingPage-|GovernancePage-|fullRoutes/.test(x))) throw new Error('Development route leaked into website build');
+if (assets.some(x => /SepoliaCreateProjectPage|VestingPage-|GovernancePage-|LiveBeginnerPage-|fullRoutes/.test(x))) throw new Error('Development route leaked into website build');
 if (!bundles.includes('owner-review') || !bundles.includes('READ-ONLY:') || !bundles.includes('eth_requestAccounts')) throw new Error('Read-only wallet policy missing');
 console.log(JSON.stringify({status: 'PASS', files: result.files, chunks: assets.length, routes: paths.routes.length, legacyPrefix: paths.legacyPrefix, transactions: 'disabled'}));

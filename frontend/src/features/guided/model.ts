@@ -1,5 +1,5 @@
 import type {ProjectReviewSnapshot} from '../../blockchain/reviewModel';
-import {acceptanceReasons, decisionReasons, invitationStatus, proposalReasons, sameAddress, timeoutReasons} from '../../blockchain/reviewModel';
+import {acceptanceReasons, cleanupReasons, decisionReasons, invitationStatus, proposalReasons, sameAddress, timeoutReasons} from '../../blockchain/reviewModel';
 import {budgetCloseReasons} from '../../blockchain/financialClaims';
 import type {ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import {formatTokenAmount} from '../../blockchain/tokenAmount';
@@ -73,6 +73,8 @@ function creatorTask(general: string, s: OnchainSnapshot, review: ProjectReviewS
   }
   if (s.projectState === 3 && facts.badge === undefined) return 'loading';
   if (s.projectState === 3 && facts.badge === 'eligible') return 'badge';
+  // An invitation left open when the project stopped still holds 10 mUSDC of the budget, and the budget cannot be closed around it.
+  if (review && cleanupReasons(review, s.creator, 'expireProposal').length === 0) return 'expireInvitation';
   if (review?.project.refundable) return 'claimBudgetRefund';
   if (review && review.project.available > 0n && budgetCloseReasons(review).length === 0) return 'closeBudget';
   if ((facts.account?.compensationAvailable ?? 0n) > 0n) return 'claimCompensation';

@@ -7,7 +7,8 @@ import {productionRpcTransport} from './rpcTransport';
 import {mockUSDCAbi} from './abi';
 import {reviewerStakingAbi} from './reviewerAbi';
 import {inspectProvider, sessionWalletTransport, selectWalletProvider, type SelectedWalletProvider} from './walletProvider';
-import {simulateBeforeSubmission, runTransaction, NOT_EXECUTED, receiptMatchesSubmission, TransactionFlowError, WrongNetworkError} from './transactions';
+import {recheckSubmission} from './submissionCheck';
+import {simulateBeforeSubmission, runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
 
@@ -110,20 +111,7 @@ export class ReviewerGateway {
     });
   }
   /** Reads the receipt again without sending anything; a successful receipt must still carry the event of this action. */
-  async recheck(hash: Hash, account: Address, action: ReviewerAction) {
-    const receipt = await this.publicClient.getTransactionReceipt({hash});
-    if (!receiptMatchesSubmission(receipt, hash)) {
-      throw new TransactionFlowError('confirmation_unknown', new Error('Receipt does not prove the submitted transaction outcome'), hash);
-    }
-    if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
-        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
-    const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
-    if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
-      throw new Error('Receipt chưa nằm trên chain canonical.');
-    if (receipt.status === 'success') {
-      if (!Array.isArray(receipt.logs)) throw new TransactionFlowError('confirmation_unknown', new Error('Receipt has no logs; the action outcome is unproven'), hash);
-      if (!reviewerActionOutcome(this.config, account, action)(receipt)) throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, receipt.blockNumber);
-    }
-    return receipt;
+  recheck(hash: Hash, account: Address, action: ReviewerAction) {
+    return recheckSubmission(this.publicClient, hash, reviewerActionOutcome(this.config, account, action));
   }
 }

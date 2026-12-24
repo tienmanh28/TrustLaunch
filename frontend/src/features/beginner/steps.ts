@@ -67,6 +67,8 @@ const STEP_OF: Record<Role, Record<string, string>> = {
 export function stepOf(role: Role, task: string, world: World): string | undefined {
   // Missing the submission deadline is still the evidence step; missing the review deadline is the result step.
   if (role === 'creator' && task === 'processTimeout' && current(world)?.state !== 2) return 'evidence';
+  // After the project ended, closing an old invitation only frees the unused budget.
+  if (role === 'creator' && task === 'expireInvitation' && world.project!.projectState !== 1) return 'unused';
   return STEP_OF[role][task];
 }
 export const current = (world: World) => world.project?.milestones[Number(world.project.currentMilestoneId)];
@@ -126,6 +128,10 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     act: escrow({kind: 'triggerFundingRefund'}), sign: {index: 1, total: 1}, wallet: {operation: 'Trigger Funding Refund', money: free}};
   const settle = review ? act({kind: 'settleTimeout', projectId: review.projectId, reviewId: review.reviewId, snapshot: review.review.snapshot}) : undefined;
   const second = (m?.rejectionCount ?? 0) > 0;
+  // Anyone may record the missed deadline on the escrow first; then settling the review changes nothing for this attempt.
+  const recorded = !!review && !!m && (m.state !== 2 || review.review.snapshot.attempt <= m.rejectionCount);
+  const afterTimeout = s && s.projectState !== 1 ? 'Dự án đã dừng từ trước, bước này chỉ ghi nhận việc trễ hạn' : recorded ? 'Lần nộp đó đã tính là chưa đạt, bạn vẫn được nộp lại một lần'
+    : second ? 'Lần nộp này tính là chưa đạt, dự án dừng và hoàn tiền' : 'Lần nộp này tính là chưa đạt, bạn được nộp lại một lần';
   if (role === 'creator') switch (task) {
     case 'create': return {...base, title: 'Kể về dự án của bạn', why: 'Mỗi dự án có một két tiền riêng. Quy tắc giữ và trả tiền được khoá từ lúc tạo, sau đó không ai sửa được, kể cả bạn.', form: 'create',
       facts: [{kind: 'risk', text: 'Tạo rồi không sửa được số tiền, hạn chót và lời hứa'}, {kind: 'info', text: 'Bước sau cần 20 mUSDC tiền công thẩm định cho mỗi cột mốc, lấy từ token thử miễn phí'}], button: 'Tạo dự án', sign: {index: 1, total: 1}, wallet: {operation: 'Create Project', money: free}};
@@ -153,8 +159,9 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     case 'invite': return {...base, title: 'Mời người thẩm định', why: 'Họ sẽ xem bằng chứng và quyết định bạn đã làm xong hay chưa.', form: 'invite', button: 'Gửi lời mời', signer: creator,
       facts: m && review ? [{kind: 'due', text: `Mời và được nhận trước ${time(lastInvite(review))}`}, {kind: 'risk', text: 'Không ai nhận kịp thì lần nộp này tính là chưa đạt'}] : [],
       sign: {index: 1, total: 1}, wallet: {operation: 'Propose Review', money: 'Không gửi tiền, giữ sẵn 10 mUSDC tiền công'}};
-    case 'expireInvitation': return {...base, mood: 'oops', title: 'Lời mời đã hết hạn', why: 'Người được mời chưa nhận kịp. Bạn đóng lời mời cũ rồi mời người khác.', button: 'Đóng lời mời cũ', signer: creator,
-      facts: m && review ? [{kind: 'due', text: `Còn mời được tới ${time(lastInvite(review))}`}] : [],
+    case 'expireInvitation': return {...base, mood: 'oops', title: s?.projectState === 1 ? 'Lời mời đã hết hạn' : 'Đóng lời mời cũ', button: 'Đóng lời mời cũ', signer: creator,
+      why: s?.projectState === 1 ? 'Người được mời chưa nhận kịp. Bạn đóng lời mời cũ rồi mời người khác.' : 'Dự án đã dừng nhưng lời mời cũ vẫn đang giữ 10 mUSDC tiền công của bạn. Đóng nó lại rồi bạn lấy tiền về được.',
+      facts: s?.projectState === 1 && m && review ? [{kind: 'due', text: `Còn mời được tới ${time(lastInvite(review))}`}] : [],
       act: review && act({kind: 'expireProposal', projectId: review.projectId, proposalId: review.proposal.id}), sign: {index: 1, total: 1}, wallet: {operation: 'Expire Proposal', money: free}};
     case 'waitAcceptance': {
       const latest = lastInvite(review!), {proposal} = review!, again = proposal.acceptBy < latest, replaceable = (s?.blockTimestamp ?? latest) < latest;
@@ -170,7 +177,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     case 'waitReviewDeadline': return {...base, mood: 'oops', wait: true, title: 'Không kịp mời thêm người', why: 'Mỗi người thẩm định cần ít nhất 24 giờ để xem, mà thời gian còn lại ít hơn thế.',
       facts: m ? [{kind: 'due', text: `Hết hạn thẩm định lúc ${time(m.reviewDeadline, 'up')}`}, {kind: 'info', text: second ? 'Sau đó dự án dừng, tiền trong két trả lại người góp' : 'Sau đó lần nộp này tính là chưa đạt và bạn được nộp lại một lần'}] : []};
     case 'settleTimeout': return {...base, mood: 'oops', title: 'Người thẩm định trả lời trễ', why: 'Họ không quyết định kịp hạn. Bạn ghi nhận việc trễ hạn để đi tiếp.', button: 'Ghi nhận trễ hạn', signer: creator,
-      facts: [{kind: 'info', text: 'Họ mất 10 mUSDC tiền cọc, khoản đó về bạn'}, {kind: 'info', text: second ? 'Lần nộp này tính là chưa đạt, dự án dừng và hoàn tiền' : 'Lần nộp này tính là chưa đạt, bạn được nộp lại một lần'}],
+      facts: [{kind: 'info', text: 'Họ mất 10 mUSDC tiền cọc, khoản đó về bạn'}, {kind: 'info', text: afterTimeout}],
       act: settle, sign: {index: 1, total: 1}, wallet: {operation: 'Settle Timeout', money: free}};
     case 'processTimeout': {
       const reviewing = m?.state === 2, again = reviewing && !second;
@@ -214,7 +221,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
         : m?.state === 1 ? 'Chủ dự án đang làm và sẽ nộp bằng chứng.' : m?.state === 2 ? 'Bằng chứng đã nộp. Đang chờ người thẩm định.' : m?.state === 4 ? 'Bằng chứng chưa đạt. Chủ dự án được nộp lại một lần.' : 'Bằng chứng đã được duyệt.';
       const due = !s ? undefined : s.projectState === 0 ? s.totalContributed >= s.fundingGoal ? s.activationDeadline : s.fundingDeadline : m?.state === 1 ? m.submissionDeadline : m?.state === 2 ? m.reviewDeadline : m?.state === 4 ? m.retryDeadline : undefined;
       return {...base, mood: 'wait', wait: true, title: 'Theo dõi dự án', why: `${waiting} Bạn không cần làm gì.`, box: s && {strong: amountLabel(s.accountContribution), text: 'bạn đã góp vào dự án này'},
-        facts: due ? [{kind: 'due', text: `Hạn của bước này: ${time(due)}`}, {kind: 'info', text: 'Quá hạn mà không xong thì bạn nhận lại tiền còn trong két'}] : []};
+        facts: due ? [{kind: 'due', text: `Hạn của bước này: ${time(due)}`}, {kind: 'info', text: m?.state === 2 && !second ? 'Quá hạn mà không ai thẩm định thì chủ dự án được nộp lại một lần. Dự án dừng hẳn thì bạn mới nhận lại tiền còn trong két' : 'Quá hạn mà không xong thì bạn nhận lại tiền còn trong két'}] : []};
     }
     case 'triggerFundingRefund': return openRefund;
     case 'settleTimeout': case 'processTimeout': return {...base, mood: 'oops', title: 'Dự án bị quá hạn', why: 'Có người không làm kịp hạn. Ai cũng có thể ghi nhận việc này để dự án đi tiếp hoặc mở hoàn tiền.', button: 'Ghi nhận quá hạn', facts: [],

@@ -6,7 +6,7 @@
 
 - **Beginner mode is now the default.** Pick a role, follow one card at a time, see what the wallet will show before it opens, and see where the money is after every step. "Chuyên gia" (expert) keeps the previous screens and terms.
 - **Try it without a wallet.** The public website plays the same three flows as a labelled simulation, including rejection and refund. It replaces the older browser-only demo; old links still open.
-- **The v2 demo project is Completed on Sepolia** and can be opened with all its transactions. A pinned snapshot is shown, and labelled, when public RPCs fail.
+- **The v2 demo project is Completed on Sepolia** and can be opened with links to its 15 main transactions. A pinned snapshot is shown, and labelled, when public RPCs fail.
 
 **Contracts (v2, deployed on Sepolia 2026-12-24)**
 
@@ -23,7 +23,7 @@
 - The reviewer's reason can be loaded from a file, so its hash cannot differ by a trailing line break.
 - Broken IPFS gateways removed. Demo wallets are labelled "Ví demo" everywhere.
 
-**Tests (local run, 2026-12-24):** 393 Foundry tests (35 suites), 3,868 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets.
+**Tests (local run, 2026-12-24):** 393 Foundry tests (35 suites), 3,877 frontend unit tests, 199 indexer tests and 162 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets.
 
 **Known gaps:** Phase 4 is PARTIAL and the source of its appeal contracts is not in this repository; no usability study with real first-time users; the three v2 demo wallets belong to one person; Etherscan verification is pending.
 

@@ -8,7 +8,7 @@ Two minutes are enough for the main idea, ten for everything. Open **https://tru
 2. **Follow the card.** Each step shows one task, the reason, how many signatures a real wallet would ask for, the deadline, the risk, and one main button. The box "Tiền đang ở đâu?" shows where the money is after every step.
 3. **Change roles.** The same simulated project continues from the other side: create it, fund it, then review its evidence.
 4. **Try the unhappy path.** As the reviewer, reject the evidence twice, or let a deadline pass. The project fails and the backer takes the unreleased money back.
-5. **Compare with the real one.** Open the [v2 project on Sepolia](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): it is Completed, and each step links to its transaction.
+5. **Compare with the real one.** Open the [v2 project on Sepolia](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): it is Completed, and each of the 15 main steps links to its transaction.
 
 Everything in steps 1–4 is a **simulation in your browser** and is labelled MÔ PHỎNG on the screen. Its rules are compared with the compiled contracts by an automated test.
 

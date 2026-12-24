@@ -19,7 +19,7 @@ export function explain(cause: unknown, action?: ReviewerAction): FlowError {
   if (phase === 'reverted') return {phase, title: 'Giao dịch không thành công', text: `Blockchain đã từ chối thao tác này. mUSDC của bạn không bị chuyển, chỉ mất một ít phí mạng. ${/revert/.test(reason) ? '' : reason} Trang đã đọc lại số liệu, bạn xem rồi thử lại.`};
   if (phase === 'not_executed') return {phase, title: 'Ví đã gửi nhưng thao tác chưa được làm', text: 'Hợp đồng không ghi nhận gì, mUSDC của bạn không bị chuyển, chỉ mất một ít phí mạng. Bạn xem lại số liệu rồi thử lại.'};
   if (phase === 'confirmation_unknown') return {phase, title: 'Chưa đọc được kết quả', text: 'Giao dịch đã được gửi nhưng trang chưa đọc được kết quả. Đừng gửi lại. Đợi một chút rồi bấm Kiểm tra lại.'};
-  if (phase === 'submission_unknown') return {phase, title: 'Chưa rõ ví đã gửi hay chưa', text: 'Bạn mở ví, xem mục Hoạt động. Nếu thấy giao dịch, đợi trang tự cập nhật. Nếu không thấy, bấm nút bên dưới để thử lại.'};
+  if (phase === 'submission_unknown') return {phase, title: 'Chưa rõ ví đã gửi hay chưa', text: 'Đừng gửi lại vội. Bạn mở ví, xem mục Hoạt động và đóng cửa sổ ký còn mở. Sau đó bấm nút bên dưới, trang kiểm tra trên blockchain rồi mới cho thử lại.'};
   if (phase === 'wrong_network') return {phase, title: 'Ví đang ở mạng khác', text: 'Chưa có gì được gửi đi. Bạn chuyển ví về đúng mạng rồi bấm lại.'};
   return {phase, title: 'Chưa gửi được', text: `Chưa có gì được gửi đi, tiền vẫn nguyên trong ví. Lý do: ${reason}`};
 }
