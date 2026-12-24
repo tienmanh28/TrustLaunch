@@ -93,11 +93,24 @@ html[data-theme="dark"] :is(.bf[data-role="reviewer"], .bf-home [data-role="revi
 .bf-helpers {border-style:dashed;}
 .bf-helpers > div {display:flex;flex-wrap:wrap;gap:8px;}
 .bf-helpers[open] > div {margin-top:8px;}
+.bf-helpers[data-lead] {border:2px dashed var(--bf-role);background:var(--bf-role-soft);}
+.bf-more[open] > :not(summary) {margin-top:8px;}
+.bf-list {padding-left:20px;display:grid;gap:6px;list-style:disc;}
+.bf-project {color:var(--tl-muted);}
+.bf-project strong {color:var(--tl-ink);}
+.bf-badge {margin:0;display:grid;justify-items:center;gap:8px;padding:16px 24px;border:1px solid var(--tl-border);border-radius:16px;background:var(--tl-card-fill);}
+.bf-badge svg {width:104px !important;height:auto !important;}
+.bf-badge figcaption {display:grid;overflow-wrap:anywhere;}
+.bf-badge figcaption span {color:var(--tl-muted);font-size:.9375rem;}
 .bf-projects {list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));}
 .bf-projects button {width:100%;height:100%;text-align:left;display:grid;gap:8px;padding:16px;border:1px solid var(--tl-border);border-radius:16px;background:var(--tl-card-fill);color:var(--tl-ink);}
 .bf-projects button:hover {border-color:var(--bf-role);}
-.bf-projects progress {width:100%;height:8px;accent-color:var(--bf-role);}
-.bf-projects em {font-style:normal;font-weight:700;color:var(--bf-role);}
+.bf-projects progress {appearance:none;width:100%;height:8px;border:0;border-radius:999px;overflow:hidden;background:var(--bf-role-soft);}
+.bf-projects progress::-webkit-progress-bar {background:var(--bf-role-soft);}
+.bf-projects progress::-webkit-progress-value {background:var(--bf-role);border-radius:999px;}
+.bf-projects progress::-moz-progress-bar {background:var(--bf-role);border-radius:999px;}
+.bf-projects em {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;margin-top:auto;border-radius:12px;font-style:normal;font-weight:700;background:var(--bf-role);color:var(--bf-on-role);}
+.bf-more .bf-projects em {background:transparent;color:var(--bf-role);border:1px solid currentColor;}
 .bf-screen {justify-items:center;text-align:center;padding-block:32px;}
 .bf-screen .beket {width:148px;}
 .bf-screen .bf-actions {justify-content:center;width:min(100%,420px);}
@@ -112,11 +125,12 @@ html[data-theme="dark"] :is(.bf[data-role="reviewer"], .bf-home [data-role="revi
 .bf-sim {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;margin-bottom:var(--bf-gap);border:2px dashed var(--bf-role);border-radius:16px;background:var(--bf-role-soft);}
 .bf-sim strong {color:var(--bf-role);}
 .bf-sim p {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
+.bf-sim .bf-sim-note {width:100%;grid-column:1 / -1;font-size:.875rem;}
 .bf-sim p svg, .bf-sim nav svg {width:18px;height:18px;flex:none;}
 .bf-sim nav {display:flex;flex-wrap:wrap;gap:8px;width:100%;}
 .bf-sim nav a {display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--tl-border);border-radius:12px;background:var(--tl-surface);color:var(--tl-ink);font-weight:600;}
 .bf-sim nav a[aria-current="page"] {border:2px solid var(--bf-role);color:var(--bf-role);}
-.bf-dialog {width:min(420px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;background:var(--tl-surface);color:var(--tl-ink);margin:auto;}
+.bf-dialog {width:min(420px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;background:var(--tl-card-fill);color:var(--tl-ink);margin:auto;}
 .bf-dialog::backdrop {background:rgb(11 28 73 / .55);}
 .bf-dialog form, .bf-dialog > div {display:grid;gap:16px;}
 .bf-dialog dl {display:grid;gap:8px;}
@@ -149,3 +163,13 @@ html[data-theme="dark"] :is(.bf[data-role="reviewer"], .bf-home [data-role="revi
 }
 /* The top bar stays on screen, so whatever gets focus must stop below it. */
 .bf :is(h2, input, textarea, button, a, label) { scroll-margin-block: 6rem 2rem; }
+
+/* On a phone the explanation gets the full width, under the picture and the title. */
+@media (max-width:760px) {
+  .bf-card header {row-gap:0;}
+  .bf-card header > div {display:contents;}
+  .bf-card header .beket {grid-area:1 / 1 / span 2;}
+  .bf-card header .bf-kicker {align-self:end;}
+  .bf-card header h2 {align-self:start;}
+  .bf-card header .bf-why {grid-column:1 / -1;margin-top:12px !important;}
+}

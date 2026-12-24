@@ -1,29 +1,24 @@
 import {useEffect, useId, useMemo, useRef, useState, type ReactNode} from 'react';
+import {Link} from 'react-router-dom';
 import {Check, CheckCircle2, Copy, Download, FileUp, Plus, Trash2, TriangleAlert} from 'lucide-react';
 import {getAddress, isAddress, keccak256, zeroAddress, type Address} from 'viem';
 import {amountLabel} from '../guided/model';
 import {prepareEvidenceFile} from '../../blockchain/evidenceFile';
 import {prepareProjectMetadata} from '../../blockchain/registry';
 import {rationale, sameAddress} from '../../blockchain/reviewModel';
-import {parseTokenAmount, tokenAmountError, UINT128_MAX} from '../../blockchain/tokenAmount';
 import {formatChainTime} from '../../utils/chainTime';
+import {amountError, amountText, parseAmount} from './amount';
 import {draftErrors, draftGoal, draftMetadata, draftTerms, emptyDraft, emptyMilestone, FUNDING_DAYS, MAX_MILESTONES, WORK_DAYS, type DraftErrors} from './createTerms';
 import {downloadFile, PublicFileStep, textBytes, usePublicFile, type PublicFile} from './PublicFileStep';
-import {current, short} from './steps';
+import {BEGINNER_PATH} from './policy';
+import {CREATE_DRAFT, forget, useSaved} from './saved';
+import {focusFirstError} from './scroll';
+import {current, FLOWS, short} from './steps';
 import type {Act, Backend, CreateDraft, ProjectItem} from './types';
 
-export interface FooterProps {label?: string; prepare?: () => Act | undefined; plain?: {label: string; run(): void; busy?: boolean}}
+/** `detail`: what exactly is being signed, repeated next to the wallet. `onDone`: only after the contract has recorded it. */
+export interface FooterProps {label?: string; detail?: string; prepare?: () => Act | undefined | Promise<Act | undefined>; onDone?(): void; plain?: {label: string; run(): void; busy?: boolean}}
 export interface FormProps {backend: Backend; footer(props: FooterProps): ReactNode; locked: boolean}
-
-/** Text typed here survives a reload; nothing is sent anywhere. */
-export function useSaved<T>(key: string, initial: T, enabled = true) {
-  const storageKey = `trustlaunch:beginner:${key}`;
-  const load = () => {if (!enabled) return initial; try {const raw = localStorage.getItem(storageKey); return raw ? JSON.parse(raw) as T : initial;} catch {return initial;}};
-  const [value, setValue] = useState<T>(load);
-  return [value, (next: T) => {setValue(next); if (enabled) try {localStorage.setItem(storageKey, JSON.stringify(next));} catch {/* private mode: keep it in memory */}},
-    () => {try {localStorage.removeItem(storageKey);} catch {/* nothing stored */}}] as const;
-}
-const focusFirstError = () => requestAnimationFrame(() => document.querySelector<HTMLElement>('.bf-card [aria-invalid="true"]')?.focus());
 
 export function Field({label, hint, error, children}: {label: string; hint?: string; error?: string; children(props: {id: string; 'aria-invalid': boolean; 'aria-describedby'?: string}): ReactNode}) {
   const id = useId(), described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
@@ -41,8 +36,10 @@ function Choices({legend, value, options, onChange, disabled}: {legend: string; 
   return <fieldset className="bf-choices" disabled={disabled}><legend>{legend}</legend>{options.map(option => <label key={option}><input type="radio" name={legend} checked={value === option} onChange={() => onChange(option)}/><span>{option} ngày</span></label>)}</fieldset>;
 }
 
-export function CreateForm({backend, footer, locked}: FormProps) {
-  const [draft, setDraft] = useSaved<CreateDraft>('create:v1', emptyDraft(), !backend.simulated);
+export function CreateForm({backend, footer, locked, unfinished = false}: FormProps & {unfinished?: boolean}) {
+  const [draft, setDraft] = useSaved<CreateDraft>(CREATE_DRAFT, emptyDraft(), !backend.simulated);
+  // Someone with a project under way sees that first. Whatever is already typed here is never folded away.
+  const [open, setOpen] = useState(() => !!(draft.title || draft.description || draft.milestones.some(item => item.criteria || item.amount)));
   const [errors, setErrors] = useState<DraftErrors>({}), [stage, setStage] = useState<'write' | 'file'>('write');
   const valid = !Object.keys(draftErrors(draft)).length;
   const file = useMemo<PublicFile | undefined>(() => {
@@ -50,9 +47,10 @@ export function CreateForm({backend, footer, locked}: FormProps) {
     const {bytes, hash} = prepareProjectMetadata(draftMetadata(draft)); return {name: 'thong-tin-du-an.json', bytes, hash};
   }, [draft, valid]);
   const state = usePublicFile(file, backend);
-  const edit = (change: Partial<CreateDraft>) => setDraft({...draft, ...change});
+  const edit = (change: Partial<CreateDraft>) => {setOpen(true); setDraft({...draft, ...change});};
   const editMilestone = (index: number, change: Partial<CreateDraft['milestones'][number]>) => edit({milestones: draft.milestones.map((item, i) => i === index ? {...item, ...change} : item)});
   const many = draft.milestones.length > 1;
+  if (unfinished && !open) return <button type="button" className="tl-action tl-action--secondary" onClick={() => setOpen(true)}><Plus aria-hidden="true"/>Tạo dự án mới</button>;
   if (stage === 'file' && file) {
     const now = BigInt(Math.floor(Date.now() / 1000)), terms = draftTerms(draft, zeroAddress, now);
     return <><div className="bf-summary"><h3>{draft.title}</h3><p>{draft.description}</p><dl>
@@ -61,9 +59,13 @@ export function CreateForm({backend, footer, locked}: FormProps) {
         {terms.milestones.map((item, index) => <div key={index}><dt>{many ? `Cột mốc ${index + 1}` : 'Làm xong khi'}</dt><dd>{draft.milestones[index].criteria}<br/>{amountLabel(item.allocation)}, nộp bằng chứng trước khoảng {formatChainTime(item.submissionDeadline)}</dd></div>)}
       </dl><button type="button" className="tl-action tl-action--utility" disabled={locked || state.busy} onClick={() => setStage('write')}>Sửa lại nội dung</button></div>
       <PublicFileStep file={file} state={state} simulated={backend.simulated}/>
-      {footer(state.verified ? {prepare: () => ({via: 'create', draft, uri: state.uri})} : {plain: {label: state.label, busy: state.busy, run: () => void state.check()}})}</>;
+      {footer(state.verified ? {prepare: () => ({via: 'create', draft, uri: state.uri}), onDone: () => forget(CREATE_DRAFT)} : {plain: {label: state.label, busy: state.busy, run: () => void state.check()}})}</>;
   }
-  return <><Field label="Tên dự án" error={errors.title}>{props => <input {...props} value={draft.title} maxLength={120} placeholder="Ví dụ: Vườn rau trên sân thượng" onChange={event => edit({title: event.target.value})}/>}</Field>
+  return <>{!backend.simulated && <details className="bf-more"><summary>Nên chuẩn bị trước những gì?</summary><ul className="bf-list">
+      <li>Khoảng 10 phút, và một ví có ít ETH thử nghiệm để trả phí mạng.</li>
+      <li>Một tài khoản Pinata miễn phí. Đây là nơi cất file công khai. Bạn cần nó lúc tạo dự án và lúc nộp bằng chứng.</li>
+      <li>Mỗi cột mốc cần 20 mUSDC tiền công thẩm định. Token thử nhận miễn phí ngay trên trang này.</li></ul></details>}
+    <Field label="Tên dự án" error={errors.title}>{props => <input {...props} value={draft.title} maxLength={120} placeholder="Ví dụ: Vườn rau trên sân thượng" onChange={event => edit({title: event.target.value})}/>}</Field>
     <Field label="Dự án làm gì?" hint="Viết vài câu để người góp vốn hiểu." error={errors.description}>{props => <textarea {...props} rows={3} maxLength={4000} value={draft.description} onChange={event => edit({description: event.target.value})}/>}</Field>
     <Choices legend="Nhận góp vốn trong" value={draft.fundingDays} options={FUNDING_DAYS} disabled={locked} onChange={fundingDays => edit({fundingDays})}/>
     {draft.milestones.map((item, index) => <div key={index} className={many ? 'bf-milestone' : 'bf-plain'}>
@@ -82,7 +84,7 @@ function TextOrFile({label, hint, value, onChange, error, disabled, rows = 4, pl
   const input = useRef<HTMLInputElement>(null), [problem, setProblem] = useState('');
   return <Field label={label} hint={hint} error={problem || error}>{props => <>
     <textarea {...props} rows={rows} value={value.text} placeholder={placeholder} disabled={disabled} onChange={event => {setProblem(''); onChange({text: event.target.value});}}/>
-    <span className="bf-inline"><input ref={input} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="sr-only" tabIndex={-1} aria-label={`${label}: chọn file`} disabled={disabled} onChange={async event => {
+    <span className="bf-inline"><input ref={input} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="sr-only" tabIndex={-1} aria-label="File chữ có sẵn" disabled={disabled} onChange={async event => {
       const file = event.target.files?.[0]; event.target.value = '';
       if (!file) return;
       try {const text = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(prepare(file.name, new Uint8Array(await file.arrayBuffer()))); setProblem(''); onChange({text, name: file.name});}
@@ -104,6 +106,7 @@ export function EvidenceForm({backend, footer, locked}: FormProps) {
   const state = usePublicFile(file, backend), promise = world.info?.criteria[index];
   return <>{promise && <blockquote className="bf-promise"><strong>Bạn đã hứa:</strong> {promise}</blockquote>}
     {stage === 'write' || !file ? <><TextOrFile label="Bằng chứng của bạn" hint="Kể bạn đã làm gì, rồi dán đường dẫn ảnh, video hoặc hoá đơn." rows={6} value={value} error={error} disabled={locked} onChange={next => {setValue(next); setError('');}} placeholder={'Đã trồng 20 chậu rau.\nẢnh: https://…\nHoá đơn: https://…'}/>
+      <details className="bf-more"><summary>Ảnh trong điện thoại thì lấy đường dẫn thế nào?</summary><p>Bạn đưa ảnh lên Google Drive, Google Photos hoặc chỗ bạn hay dùng, bật chia sẻ cho người có đường dẫn, chép đường dẫn rồi dán vào ô bên trên. Ai có đường dẫn cũng xem được, nên bạn che thông tin riêng trước nhé.</p></details>
       {footer({plain: {label: 'Tiếp tục', run: () => {
         if (!file) {setError('Bạn viết vài dòng bằng chứng hoặc chọn file nhé.'); focusFirstError(); return;}
         try {prepare(file.name, file.bytes); setStage('file');} catch {setError('Nội dung dài quá 1 MB. Bạn rút gọn giúp nhé.');}
@@ -116,33 +119,45 @@ export function EvidenceForm({backend, footer, locked}: FormProps) {
 
 export function InviteForm({backend, footer, locked}: FormProps) {
   const {review} = backend.world;
-  const [address, setAddress] = useState<string>(backend.suggestedReviewer ?? ''), [error, setError] = useState(''), [warning, setWarning] = useState('');
+  const [address, setAddress] = useState<string>(backend.suggestedReviewer ?? ''), [errors, setErrors] = useState<{address?: string; sure?: string}>({});
+  // The contract refuses a reviewer without a free 100 mUSDC deposit, and time runs out while the invitation is open. So say it now.
+  const [deposit, setDeposit] = useState<'none' | 'checking' | 'enough' | 'short' | 'unknown'>('none'), [sure, setSure] = useState(false), asked = useRef<Promise<typeof deposit>>(undefined), id = useId();
   const problem = (value: string) => !isAddress(value) ? 'Địa chỉ ví bắt đầu bằng 0x và có 42 ký tự. Bạn dán lại giúp nhé.'
     : [zeroAddress, review?.creator, review?.escrow].some(item => item && sameAddress(item, value)) ? 'Bạn không tự thẩm định dự án của mình được. Hãy mời ví của người khác.' : backend.reviewerReason?.(value) ?? '';
+  const suggested = !!backend.suggestedReviewer && sameAddress(address, backend.suggestedReviewer);
   useEffect(() => {
-    setWarning('');
-    if (problem(address) || !backend.reviewerState) return;
-    let live = true;
-    void backend.reviewerState(address as Address).then(state => {if (live && state.available < 100_000_000n) setWarning('Ví này chưa đặt cọc đủ 100 mUSDC nên chưa nhận việc được. Bạn vẫn mời được, nhưng nhớ nhắc họ đặt cọc trước hạn.');}).catch(() => {});
+    setSure(false); setDeposit('none'); asked.current = undefined;
+    if (suggested || problem(address) || !backend.reviewerState) return;
+    let live = true; setDeposit('checking');
+    asked.current = backend.reviewerState(address as Address).then(state => state.available >= 100_000_000n ? 'enough' as const : 'short' as const, () => 'unknown' as const);
+    void asked.current.then(result => {if (live) setDeposit(result);});
     return () => {live = false;};
   }, [address]);
-  return <><Field label="Địa chỉ ví người thẩm định" hint={backend.simulated ? 'Bản mô phỏng đã điền sẵn một ví mẫu.' : 'Hỏi họ địa chỉ ví bắt đầu bằng 0x. Nên chọn người không quen biết chủ dự án.'} error={error}>
-    {props => <input {...props} value={address} disabled={locked} autoComplete="off" spellCheck={false} placeholder="0x…" onChange={event => {setAddress(event.target.value.trim()); setError('');}}/>}</Field>
-    {warning && <p className="bf-warn" role="status"><TriangleAlert aria-hidden="true"/>{warning}</p>}
-    {footer({prepare: () => {
-      const found = problem(address); setError(found); if (found) {focusFirstError(); return undefined;}
+  return <><Field label="Địa chỉ ví người thẩm định" hint={backend.simulated ? 'Bản mô phỏng đã điền sẵn một ví mẫu. Người này đặt cọc khi nhận việc.' : 'Hỏi họ địa chỉ ví bắt đầu bằng 0x. Nên chọn người không quen biết chủ dự án.'} error={errors.address}>
+    {props => <input {...props} value={address} disabled={locked} autoComplete="off" spellCheck={false} placeholder="0x…" onChange={event => {setAddress(event.target.value.trim()); setErrors({});}}/>}</Field>
+    {deposit === 'checking' && <p className="bf-note" role="status">Đang xem ví này đã đặt cọc chưa…</p>}
+    {deposit === 'enough' && <p className="bf-ok" role="status"><CheckCircle2 aria-hidden="true"/>Ví này đã đặt cọc, nhận việc được ngay.</p>}
+    {deposit === 'unknown' && <p className="bf-warn" role="status"><TriangleAlert aria-hidden="true"/>Chưa đọc được tiền cọc của ví này. Bạn hỏi họ đã đặt cọc 100 mUSDC chưa rồi hãy mời.</p>}
+    {deposit === 'short' && <><p className="bf-warn" role="status"><TriangleAlert aria-hidden="true"/>Ví này chưa đủ 100 mUSDC tiền cọc nên chưa nhận việc được. Tốt nhất là chờ họ đặt cọc xong rồi mời, vì lời mời có hạn và thường không đủ thời gian mời người thứ hai.</p>
+      <label className="bf-check"><input type="checkbox" checked={sure} disabled={locked} aria-invalid={!!errors.sure} aria-describedby={errors.sure ? `${id}-sure` : undefined} onChange={event => {setSure(event.target.checked); setErrors({});}}/><span>Mình vẫn muốn mời ví này và sẽ nhắc họ đặt cọc ngay.</span></label>
+      {errors.sure && <p id={`${id}-sure`} className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{errors.sure}</p>}</>}
+    {!backend.simulated && <details className="bf-more"><summary>Chưa biết mời ai?</summary><p>Trang chưa có danh sách người thẩm định. Bạn rủ một người có ví và gửi họ đường dẫn này. Họ đặt cọc xong thì gửi lại bạn địa chỉ ví.</p>
+      <CopyButton label="Chép đường dẫn cho người thẩm định" value={`${location.origin}${BEGINNER_PATH}/${FLOWS.reviewer.path}`}/></details>}
+    {footer({prepare: async () => {
+      const found = problem(address); setErrors({address: found}); if (found) {focusFirstError(); return undefined;}
+      if (await asked.current === 'short' && !sure) {setDeposit('short'); setErrors({sure: 'Bạn đánh dấu ô này nếu vẫn muốn mời, hoặc điền ví khác.'}); focusFirstError(); return undefined;}
       return {via: 'review', action: {kind: 'proposeReview', projectId: review!.projectId, milestoneId: review!.currentMilestone, reviewer: getAddress(address),
         snapshot: {projectId: review!.projectId, milestoneId: review!.currentMilestone, attempt: review!.milestone.rejectionCount + 1, deadline: review!.milestone.reviewDeadline, evidenceHash: review!.milestone.evidenceHash, criteriaHash: review!.milestone.criteriaHash}}};
     }})}</>;
 }
 
-export function ProjectList({items, action, onPick, empty}: {items?: ProjectItem[]; action: string; onPick(id: ProjectItem['id']): void; empty: string}) {
+export function ProjectList({items, action, onPick, empty}: {items?: ProjectItem[]; action: string | ((item: ProjectItem) => string); onPick(id: ProjectItem['id']): void; empty: string}) {
   if (!items) return <p role="status">Đang tìm dự án trên blockchain…</p>;
   if (!items.length) return <p>{empty}</p>;
-  return <ul className="bf-projects">{items.map(({id, title, state}) => <li key={id}><button type="button" onClick={() => onPick(id)}>
+  return <ul className="bf-projects">{items.map(item => {const {id, title, state} = item; return <li key={id}><button type="button" onClick={() => onPick(id)}>
     <strong>{title}</strong><span>{amountLabel(state.totalContributed)} trên {amountLabel(state.fundingGoal)}</span>
     <progress max={100} value={Number(state.totalContributed * 100n / (state.fundingGoal || 1n))} aria-label={`Đã góp ${state.totalContributed * 100n / (state.fundingGoal || 1n)}%`}/>
-    {state.projectState === 0 && <small>Góp trước {formatChainTime(state.fundingDeadline)}</small>}<em>{action}</em></button></li>)}</ul>;
+    {state.projectState === 0 && <small>Góp trước {formatChainTime(state.fundingDeadline)}</small>}<em>{typeof action === 'string' ? action : action(item)}</em></button></li>;})}</ul>;
 }
 export function ProjectFacts({backend}: {backend: Backend}) {
   const {info, project: s} = backend.world;
@@ -157,17 +172,17 @@ export function FundForm({backend, footer, locked, amount, onAmount}: FormProps 
   const s = backend.world.project!, balance = backend.world.me?.balance ?? 0n, left = s.fundingGoal - s.totalContributed, [error, setError] = useState('');
   const max = left < balance ? left : balance;
   const problem = () => {
-    const invalid = tokenAmountError(amount, UINT128_MAX); if (invalid) return amount.trim() ? invalid : 'Bạn nhập số tiền muốn góp nhé.';
-    const value = parseTokenAmount(amount, UINT128_MAX);
+    const invalid = amountError(amount); if (invalid) return amount.trim() ? invalid : 'Bạn nhập số tiền muốn góp nhé.';
+    const value = parseAmount(amount);
     return value > left ? `Dự án chỉ còn cần ${amountLabel(left)}.` : value > balance ? `Ví bạn chỉ có ${amountLabel(balance)}.` : '';
   };
   return <><ProjectFacts backend={backend}/><Field label="Bạn muốn góp bao nhiêu? (mUSDC)" hint={`Dự án còn cần ${amountLabel(left)}. Ví bạn có ${amountLabel(balance)}.`} error={error}>
     {props => <input {...props} inputMode="decimal" value={amount} disabled={locked} placeholder="100" onChange={event => {onAmount(event.target.value); setError('');}}/>}</Field>
     <div className="bf-inline">{[100_000_000n, 500_000_000n].filter(value => value < max).map(value => <button type="button" key={`${value}`} className="tl-action tl-action--utility" disabled={locked} onClick={() => {onAmount(`${value / 1_000_000n}`); setError('');}}>{`${value / 1_000_000n}`}</button>)}
-      <button type="button" className="tl-action tl-action--utility" disabled={locked || max <= 0n} onClick={() => {onAmount(`${max / 1_000_000n}${max % 1_000_000n ? `.${(max % 1_000_000n).toString().padStart(6, '0').replace(/0+$/, '')}` : ''}`); setError('');}}>Nhiều nhất có thể</button></div>
+      <button type="button" className="tl-action tl-action--utility" disabled={locked || max <= 0n} onClick={() => {onAmount(amountText(max)); setError('');}}>Nhiều nhất có thể</button></div>
     {footer({prepare: () => {
       const found = problem(); setError(found); if (found) {focusFirstError(); return undefined;}
-      const value = parseTokenAmount(amount, UINT128_MAX);
+      const value = parseAmount(amount);
       return {via: 'escrow', action: {kind: s.accountAllowance >= value ? 'contribute' : 'approve', amount: value}};
     }})}</>;
 }
@@ -182,11 +197,11 @@ export function DecideForm({backend, footer, locked}: FormProps) {
     backend.loadText(m.evidenceURI).then(file => {if (live) setEvidence({status: file.hash === m.evidenceHash ? 'match' : 'mismatch', text: file.text});}).catch(() => {if (live) setEvidence({status: 'missing'});});
     return () => {live = false;};
   }, [m.evidenceURI, m.evidenceHash, attempt]);
-  const readable = evidence.status === 'match' && !!criterion;
-  return <><div className="bf-compare"><section><h3>Lời hứa</h3>{criterion ? <p>{criterion}</p> : <p className="bf-warn"><TriangleAlert aria-hidden="true"/>Chưa đọc được lời hứa đúng với bản đã khoá trên blockchain. Bạn chưa thể chọn Đạt khi chưa biết họ hứa gì.</p>}{!criterion && <button type="button" className="tl-action tl-action--utility" onClick={() => void backend.refresh()}>Tải lại lời hứa</button>}</section>
-    <section><h3>Bằng chứng</h3>{evidence.status === 'loading' ? <p role="status">Đang tải bằng chứng…</p> : evidence.status === 'match' ? <><pre tabIndex={0} aria-label="Nội dung bằng chứng">{evidence.text}</pre><p className="bf-ok"><CheckCircle2 aria-hidden="true"/>Nội dung đúng với bản đã khoá trên blockchain.</p></>
-      : <><p className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{evidence.status === 'missing' ? 'Chưa tải được bằng chứng.' : 'File này đã bị thay đổi so với bản khoá trên blockchain.'} Bạn chưa thể chọn Đạt khi chưa đọc được bản đúng.</p><button type="button" className="tl-action tl-action--utility" onClick={() => setAttempt(attempt + 1)}>Tải lại bằng chứng</button></>}</section></div>
-    <TextOrFile label="Lý do của bạn" hint="Chỉ dấu vân tay của lý do được ghi lên blockchain. Bạn giữ bản gốc để đưa cho ai hỏi." value={value} error={errors.text} disabled={locked} onChange={next => {setValue(next); setErrors({...errors, text: undefined});}} rows={3} placeholder="Ví dụ: Ảnh có đủ 20 chậu rau, hoá đơn khớp số lượng."/>
+  const chain = backend.simulated ? 'blockchain mô phỏng' : 'blockchain', readable = evidence.status === 'match' && !!criterion;
+  return <><div className="bf-compare"><section><h3>Lời hứa</h3>{criterion ? <p>{criterion}</p> : <p className="bf-warn"><TriangleAlert aria-hidden="true"/>Chưa đọc được lời hứa đúng với bản đã khoá trên {chain}. Bạn chưa thể chọn Đạt khi chưa biết họ hứa gì.</p>}{!criterion && <button type="button" className="tl-action tl-action--utility" onClick={() => void backend.refresh()}>Tải lại lời hứa</button>}</section>
+    <section><h3>Bằng chứng</h3>{evidence.status === 'loading' ? <p role="status">Đang tải bằng chứng…</p> : evidence.status === 'match' ? <><pre tabIndex={0} aria-label="Nội dung bằng chứng">{evidence.text}</pre><p className="bf-ok"><CheckCircle2 aria-hidden="true"/>Nội dung đúng với bản đã khoá trên {chain}.</p></>
+      : <><p className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{evidence.status === 'missing' ? 'Chưa tải được bằng chứng.' : 'File này đã bị thay đổi so với bản khoá trên ' + chain + '.'} Bạn chưa thể chọn Đạt khi chưa đọc được bản đúng.</p><button type="button" className="tl-action tl-action--utility" onClick={() => setAttempt(attempt + 1)}>Tải lại bằng chứng</button></>}</section></div>
+    <TextOrFile label="Lý do của bạn" hint={`Chỉ dấu vân tay của lý do được ghi lên ${chain}. Bạn giữ bản gốc để đưa cho ai hỏi.`} value={value} error={errors.text} disabled={locked} onChange={next => {setValue(next); setErrors({...errors, text: undefined});}} rows={3} placeholder="Ví dụ: Ảnh có đủ 20 chậu rau, hoá đơn khớp số lượng."/>
     <fieldset className="bf-decision" disabled={locked} aria-describedby={errors.choice ? `${id}-choice` : undefined}><legend>Quyết định của bạn</legend>
       <label><input type="radio" name={`${id}-decision`} checked={approved === true} disabled={!readable} aria-invalid={!!errors.choice} onChange={() => {setApproved(true); setErrors({...errors, choice: undefined});}}/><span>Đạt, trả tiền cho dự án</span></label>
       <label><input type="radio" name={`${id}-decision`} checked={approved === false} aria-invalid={!!errors.choice} onChange={() => {setApproved(false); setErrors({...errors, choice: undefined});}}/><span>Chưa đạt, cần làm lại</span></label>
@@ -194,7 +209,7 @@ export function DecideForm({backend, footer, locked}: FormProps) {
     <label className="bf-check"><input type="checkbox" checked={ack} disabled={locked} aria-invalid={!!errors.ack} aria-describedby={errors.ack ? `${id}-ack` : undefined} onChange={event => {setAck(event.target.checked); setErrors({...errors, ack: undefined});}}/><span>Mình đã xem bằng chứng và so với lời hứa. Mình hiểu là quyết định rồi không đổi được.</span></label>
     {errors.ack && <p id={`${id}-ack`} className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{errors.ack}</p>}
     {value.text.trim() && <button type="button" className="tl-action tl-action--utility" onClick={() => downloadFile({name: 'ly-do.txt', bytes: textBytes(rationale(value.text).text)})}><Download aria-hidden="true"/>Lưu bản gốc lý do về máy</button>}
-    {footer({prepare: () => {
+    {footer({label: approved === undefined ? undefined : `Gửi quyết định: ${approved ? 'Đạt' : 'Chưa đạt'}`, detail: approved === undefined ? undefined : `Quyết định: ${approved ? 'Đạt' : 'Chưa đạt'}`, prepare: () => {
       const found = {text: value.text.trim() ? undefined : 'Bạn viết giúp một câu lý do nhé.', choice: approved === undefined || approved && !readable ? 'Bạn chọn Đạt hoặc Chưa đạt nhé.' : undefined, ack: ack ? undefined : 'Bạn đánh dấu ô này sau khi đã xem bằng chứng nhé.'};
       setErrors(found); if (found.text || found.choice || found.ack) {focusFirstError(); return undefined;}
       return {via: 'review', action: {kind: 'recordDecision', projectId: review.projectId, reviewId: review.reviewId, snapshot: review.review.snapshot, approved: approved!, rationaleHash: rationale(value.text).hash}};

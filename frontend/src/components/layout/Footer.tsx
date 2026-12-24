@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="footer-description text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
-              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Bảo vệ quyền lợi nhà tài trợ và thúc đẩy founder thực hiện cam kết.
+              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Tiền chỉ được trả khi công việc đã được kiểm tra và duyệt.
             </p>
             <div className="footer-metadata">
               <span><ShieldCheck size={17} aria-hidden="true" />Escrow theo milestone</span>
@@ -79,9 +79,9 @@ export const Footer: React.FC = () => {
           </nav>
 
           {/* Founder & Contributor */}
-          <nav className="footer-navigation" aria-label="Dành cho Founder">
+          <nav className="footer-navigation" aria-label={site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}>
             <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">
-              <UserRound size={18} aria-hidden="true" />Dành cho Founder
+              <UserRound size={18} aria-hidden="true" />{site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {site ? <>
@@ -109,7 +109,7 @@ export const Footer: React.FC = () => {
         <div className="footer-bottom mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
-            {isOwnerReview() && <p className="footer-status mt-1">Demo mô phỏng và Sepolia chỉ đọc · MockUSDC không có giá trị tiền thật · Contract chưa audit độc lập · PROD-REPUTATION-001 OPEN. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
+            {isOwnerReview() && <p className="footer-status mt-1">Trang này chỉ mô phỏng và xem dữ liệu Sepolia, không gửi giao dịch · Token thử không có giá trị thật · Hợp đồng chưa được audit độc lập · MetaMask từng cảnh báo tên miền này, chưa rõ nguyên nhân (PROD-REPUTATION-001 OPEN). <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
           </div>
           <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">

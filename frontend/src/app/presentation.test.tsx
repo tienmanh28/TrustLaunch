@@ -134,7 +134,7 @@ describe('one shared website shell', () => {
     expect(request).not.toHaveBeenCalled(); await act(async () => root.unmount());
   });
   it('labels the header mode by data source', async () => {
-    for (const [path, label] of [['/', 'Mô phỏng'], ['/bat-dau/tham-dinh', 'Mô phỏng'], ['/vesting', 'Interactive Demo'], ['/sepolia/projects', 'Sepolia Read-only'], ['/credentials', 'Sepolia Read-only'], ['/lab', 'Research Labs']]) {
+    for (const [path, label] of [['/', 'Mô phỏng'], ['/bat-dau/tham-dinh', 'Mô phỏng'], ['/vesting', 'Thử bằng mô phỏng'], ['/sepolia/projects', 'Dữ liệu Sepolia (chỉ đọc)'], ['/credentials', 'Dữ liệu Sepolia (chỉ đọc)'], ['/lab', 'Phòng thí nghiệm']]) {
       const {host, root} = await renderShell(path);
       expect(host.querySelector('[data-testid="site-mode"]')?.textContent, path).toBe(label);
       await act(async () => root.unmount());

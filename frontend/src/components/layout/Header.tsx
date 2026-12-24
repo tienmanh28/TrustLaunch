@@ -27,10 +27,10 @@ import {
 
 /** Published website mode label; the page notice repeats it with details. */
 export function siteModeLabel(pathname: string) {
-  if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Sepolia Read-only';
+  if (pathname === '/sepolia' || pathname.startsWith('/sepolia/') || pathname === '/credentials' || pathname === '/phase5' || pathname === '/demo/journey') return 'Dữ liệu Sepolia (chỉ đọc)';
   if (pathname === '/' || isBeginnerPath(pathname)) return 'Mô phỏng';
-  if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Research Labs';
-  return 'Interactive Demo';
+  if (pathname === '/lab' || pathname === '/research' || pathname.startsWith('/research/')) return 'Phòng thí nghiệm';
+  return 'Thử bằng mô phỏng';
 }
 
 /** One header for every presentation; an unconfigured presentation never mounts it (PresentationGate). */

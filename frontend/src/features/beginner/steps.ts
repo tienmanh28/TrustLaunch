@@ -1,7 +1,7 @@
 import {Award, Coins, FileCheck, Gift, HandCoins, HandHeart, Hourglass, MailOpen, Map as MapIcon, PiggyBank, Play, Rocket, SearchCheck, Send, ShieldCheck, Undo2, Users, Wallet, type LucideIcon} from 'lucide-react';
 import type {Address} from 'viem';
 import {amountLabel, getAccountNextAction, getProjectNextAction, stakeNeeded, type BeginnerFacts} from '../guided/model';
-import {sameAddress} from '../../blockchain/reviewModel';
+import {invitationStatus, sameAddress} from '../../blockchain/reviewModel';
 import {formatChainTime} from '../../utils/chainTime';
 import type {Mood} from './BeKet';
 import type {Act, Role, World} from './types';
@@ -75,7 +75,14 @@ export const short = (address: string) => `${address.slice(0, 6)}…${address.sl
 const time = (value: bigint, round: 'up' | 'down' = 'down') => formatChainTime(value, round);
 
 export interface Fact {kind: 'due' | 'risk' | 'info'; text: string}
-export interface WalletLine {operation: string; money: string}
+/** `detail` is the choice being signed, when the operation name alone does not tell it. */
+export interface WalletLine {operation: string; money: string; detail?: string}
+/** Wallets show the English function name, so the box keeps it and says in Vietnamese what it does. */
+const MEANING: Record<string, string> = {Approve: 'cho phép dùng token', Faucet: 'nhận token thử', 'Create Project': 'tạo dự án', 'Register Project': 'nạp tiền công thẩm định', Contribute: 'góp vốn', 'Activate Project': 'khởi động dự án',
+  'Submit Evidence': 'nộp bằng chứng', 'Propose Review': 'mời người thẩm định', 'Cancel Proposal': 'huỷ lời mời', 'Expire Proposal': 'đóng lời mời hết hạn', 'Accept Review': 'nhận việc thẩm định', 'Record Decision': 'ghi quyết định',
+  'Settle Timeout': 'ghi nhận trễ hạn', 'Process Milestone Timeout': 'ghi nhận quá hạn', 'Trigger Funding Refund': 'mở hoàn tiền', 'Finalize Milestone': 'chốt cột mốc', 'Withdraw Released Funds': 'nhận tiền đã duyệt', 'Claim Refund': 'nhận lại tiền góp',
+  Issue: 'cấp huy hiệu', 'Close Project Budget': 'đóng quỹ thẩm định', 'Claim Project Refund': 'lấy lại tiền công chưa dùng', 'Claim Slash Credit': 'nhận khoản bù', Stake: 'đặt cọc', 'Claim Rewards': 'nhận tiền công', 'Request Withdraw': 'yêu cầu rút cọc', Withdraw: 'rút tiền cọc'};
+export const operationText = (operation: string) => MEANING[operation] ? `${operation} (${MEANING[operation]})` : operation;
 export interface TaskView {
   title: string; why: string; mood: Mood; wait?: boolean;
   facts: Fact[]; note?: string; box?: {strong: string; text: string};
@@ -84,8 +91,17 @@ export interface TaskView {
   form?: 'create' | 'evidence' | 'invite' | 'choose' | 'fund' | 'decide' | 'invitation' | 'share';
   /** The only wallet that can do this step. */
   signer?: {address: Address; name: string};
+  /** A way back while waiting, never the main button. Only the signer may use it. */
+  cancel?: {label: string; act: Act; wallet: WalletLine};
 }
 const free = 'Không gửi tiền';
+/** The last moment at which a review may still be accepted: the contract keeps the reviewer's minimum time free. */
+const lastInvite = (review: NonNullable<World['review']>) => review.milestone.reviewDeadline - review.minimumReviewTime;
+/** An invitation addressed to this wallet that it cannot take yet, because the stake is still missing. */
+function waitingInvitation({review, me, info}: World): Fact[] {
+  if (!review || !me || invitationStatus(review) !== 'pending' || !sameAddress(review.proposal.proposedReviewer, me.account)) return [];
+  return [{kind: 'due', text: `Bạn có một lời mời đang chờ${info?.title ? ` ở dự án "${info.title}"` : ''}. Đặt cọc xong thì nhận trước ${time(review.proposal.acceptBy)}`}];
+}
 
 /** What the main card says. `amount` is the contribution typed by the contributor. */
 export function taskView(role: Role, task: string, world: World, amount = 0n): TaskView {
@@ -97,6 +113,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
   const budget = review?.reviewerBudgetFunded ?? 0n, budgetText = amountLabel(budget);
   const faucet: Pick<TaskView, 'box' | 'button' | 'act' | 'sign' | 'wallet'> = {box: {strong: '1.000 mUSDC', text: 'Miễn phí, mỗi ngày nhận được một lần'}, button: 'Nhận 1.000 mUSDC',
     act: escrow({kind: 'faucet'}), sign: {index: 1, total: 1}, wallet: {operation: 'Faucet', money: 'Nhận về 1.000 mUSDC'}};
+  const whatIsIt: Fact = {kind: 'info', text: 'mUSDC là token thử của trang này, đóng vai đô la. Nó không mua bán được'};
   const openRefund: TaskView = {...base, mood: 'oops', title: 'Mở hoàn tiền cho mọi người', why: s && s.totalContributed >= s.fundingGoal
     ? 'Dự án đủ vốn nhưng không khởi động kịp trong 7 ngày, nên không thể bắt đầu nữa.' : 'Đã hết hạn mà chưa góp đủ vốn, nên dự án dừng ở đây.',
     facts: [{kind: 'info', text: 'Sau bước này, mỗi người góp tự nhận lại tiền của mình.'}, {kind: 'risk', text: 'Mở hoàn tiền rồi không quay lại được'}], button: 'Mở hoàn tiền',
@@ -105,8 +122,8 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
   const second = (m?.rejectionCount ?? 0) > 0;
   if (role === 'creator') switch (task) {
     case 'create': return {...base, title: 'Kể về dự án của bạn', why: 'Mỗi dự án có một két tiền riêng. Quy tắc giữ và trả tiền được khoá từ lúc tạo, sau đó không ai sửa được, kể cả bạn.', form: 'create',
-      facts: [{kind: 'risk', text: 'Tạo rồi không sửa được số tiền, hạn chót và lời hứa'}], button: 'Tạo dự án', sign: {index: 1, total: 1}, wallet: {operation: 'Create Project', money: free}};
-    case 'token': return {...base, title: 'Lấy token thử trước đã', why: `Bước này cần ${budgetText} làm tiền công thẩm định, mà ví bạn chưa đủ. Đây là token miễn phí, không phải tiền thật.`, ...faucet, signer: creator};
+      facts: [{kind: 'risk', text: 'Tạo rồi không sửa được số tiền, hạn chót và lời hứa'}, {kind: 'info', text: 'Bước sau cần 20 mUSDC tiền công thẩm định cho mỗi cột mốc, lấy từ token thử miễn phí'}], button: 'Tạo dự án', sign: {index: 1, total: 1}, wallet: {operation: 'Create Project', money: free}};
+    case 'token': return {...base, title: 'Lấy token thử trước đã', why: `Bước này cần ${budgetText} làm tiền công thẩm định, mà ví bạn chưa đủ. Đây là token miễn phí, không phải tiền thật.`, ...faucet, facts: [whatIsIt], signer: creator};
     case 'enroll': {
       const ready = (review?.coordinatorAllowance ?? 0n) >= budget;
       return {...base, title: 'Để sẵn tiền công thẩm định', why: 'Khoản này trả cho người kiểm tra công việc của bạn. Phần không dùng tới, bạn lấy lại được.',
@@ -124,16 +141,23 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
       act: escrow({kind: 'activate'}), sign: {index: 1, total: 1}, wallet: {operation: 'Activate Project', money: free}};
     case 'evidence': return {...base, title: second ? 'Nộp lại bằng chứng' : 'Nộp bằng chứng đã làm xong', form: 'evidence', button: 'Nộp bằng chứng', signer: creator,
       why: second ? 'Lần trước chưa được duyệt. Bạn sửa lại rồi nộp thêm một lần nữa, đây là lần cuối.' : 'Trang tự tính "dấu vân tay" của file. Sau này ai sửa dù một chữ cũng bị phát hiện.',
-      facts: m ? [{kind: 'due', text: `Nộp trước ${time(second ? m.retryDeadline : m.submissionDeadline)}`}, {kind: 'risk', text: 'Nộp rồi không sửa lại được. Quá hạn thì dự án dừng và tiền còn trong két trả lại người góp'}] : [],
+      facts: m ? [{kind: 'due', text: `Nộp trước ${time(second ? m.retryDeadline : m.submissionDeadline)}`}, {kind: 'risk', text: 'Nộp rồi không sửa lại được. Quá hạn thì dự án dừng và tiền còn trong két trả lại người góp'},
+        {kind: 'info', text: 'Nộp xong bạn chỉ có khoảng 24 giờ để mời người thẩm định, nên hãy hẹn trước một người'}] : [],
       sign: {index: 1, total: 1}, wallet: {operation: 'Submit Evidence', money: free}};
     case 'invite': return {...base, title: 'Mời người thẩm định', why: 'Họ sẽ xem bằng chứng và quyết định bạn đã làm xong hay chưa.', form: 'invite', button: 'Gửi lời mời', signer: creator,
-      facts: m && review ? [{kind: 'due', text: `Mời và được nhận trước ${time(m.reviewDeadline - review.minimumReviewTime)}`}, {kind: 'risk', text: 'Không ai nhận kịp thì lần nộp này tính là chưa đạt'}] : [],
+      facts: m && review ? [{kind: 'due', text: `Mời và được nhận trước ${time(lastInvite(review))}`}, {kind: 'risk', text: 'Không ai nhận kịp thì lần nộp này tính là chưa đạt'}] : [],
       sign: {index: 1, total: 1}, wallet: {operation: 'Propose Review', money: 'Không gửi tiền, giữ sẵn 10 mUSDC tiền công'}};
     case 'expireInvitation': return {...base, mood: 'oops', title: 'Lời mời đã hết hạn', why: 'Người được mời chưa nhận kịp. Bạn đóng lời mời cũ rồi mời người khác.', button: 'Đóng lời mời cũ', signer: creator,
-      facts: m && review ? [{kind: 'due', text: `Còn mời được tới ${time(m.reviewDeadline - review.minimumReviewTime)}`}] : [],
+      facts: m && review ? [{kind: 'due', text: `Còn mời được tới ${time(lastInvite(review))}`}] : [],
       act: review && act({kind: 'expireProposal', projectId: review.projectId, proposalId: review.proposal.id}), sign: {index: 1, total: 1}, wallet: {operation: 'Expire Proposal', money: free}};
-    case 'waitAcceptance': return {...base, mood: 'wait', wait: true, title: 'Chờ kết quả thẩm định', form: 'share', why: `Đang chờ người thẩm định ${short(review!.proposal.proposedReviewer)} bấm nhận việc.`,
-      facts: [{kind: 'due', text: `Họ cần nhận trước ${time(review!.proposal.acceptBy)}`}, {kind: 'info', text: 'Quá hạn thì bạn mời được người khác'}]};
+    case 'waitAcceptance': {
+      const latest = lastInvite(review!), {proposal} = review!, again = proposal.acceptBy < latest, replaceable = (s?.blockTimestamp ?? latest) < latest;
+      return {...base, mood: 'wait', wait: true, title: 'Chờ kết quả thẩm định', form: 'share', why: `Đang chờ người thẩm định ${short(proposal.proposedReviewer)} bấm nhận việc.`,
+        facts: [{kind: 'due', text: `Họ cần nhận trước ${time(proposal.acceptBy)}`},
+          again ? {kind: 'info', text: `Quá hạn thì bạn mời được người khác, tới ${time(latest)}`} : {kind: 'risk', text: `Quá hạn này thì không còn kịp mời người khác, và lần nộp này tính là chưa đạt${second ? '. Đây là lần nộp cuối nên dự án sẽ dừng' : ''}`},
+          ...replaceable ? [{kind: 'info', text: 'Lâu quá chưa thấy họ nhận thì bạn huỷ lời mời này và mời ví khác, miễn là còn trước hạn'} as Fact] : []],
+        signer: creator, cancel: replaceable ? {label: 'Huỷ lời mời, mời ví khác', act: act({kind: 'cancelProposal', projectId: review!.projectId, proposalId: proposal.id}), wallet: {operation: 'Cancel Proposal', money: 'Không gửi tiền, 10 mUSDC giữ sẵn trở lại quỹ thẩm định'}} : undefined};
+    }
     case 'waitDecision': return {...base, mood: 'wait', wait: true, title: 'Chờ kết quả thẩm định', why: `Đang chờ người thẩm định ${short(review!.review.assignedReviewer)} trả lời. Bạn không cần làm gì.`,
       facts: [{kind: 'due', text: `Họ cần trả lời trước ${time(review!.review.snapshot.deadline)}`}, {kind: 'info', text: 'Quá hạn thì họ mất 10 mUSDC tiền cọc, khoản đó về bạn'},
         {kind: 'risk', text: second ? 'Đây là lần cuối. Bị từ chối nữa thì tiền trong két trả lại người góp' : 'Nếu bị từ chối, bạn được nộp lại một lần'}]};
@@ -165,7 +189,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
       box: {strong: amountLabel(owed), text: 'đang chờ bạn'}, button: `Nhận ${amountLabel(owed)}`, act: act({kind: 'claimSlashCredit', amount: owed}), sign: {index: 1, total: 1}, wallet: {operation: 'Claim Slash Credit', money: `Nhận về ${amountLabel(owed)}`}};}
   }
   if (role === 'contributor') switch (task) {
-    case 'connect': case 'token': return {...base, title: 'Nhận token thử', why: 'Đây là trang thử nghiệm nên bạn dùng token miễn phí, không phải tiền thật.', ...faucet};
+    case 'connect': case 'token': return {...base, title: 'Nhận token thử', why: 'Đây là trang thử nghiệm nên bạn dùng token miễn phí, không phải tiền thật.', ...faucet, facts: [whatIsIt]};
     case 'choose': return {...base, title: 'Chọn dự án để góp', why: 'Xem họ hứa làm gì và cần bao nhiêu. Chưa có gì được gửi đi ở màn hình này.', form: 'choose'};
     case 'fund': {
       const ready = amount > 0n && (s?.accountAllowance ?? 0n) >= amount;
@@ -189,22 +213,23 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     case 'triggerFundingRefund': return openRefund;
     case 'settleTimeout': case 'processTimeout': return {...base, mood: 'oops', title: 'Dự án bị quá hạn', why: 'Có người không làm kịp hạn. Ai cũng có thể ghi nhận việc này để dự án đi tiếp hoặc mở hoàn tiền.', button: 'Ghi nhận quá hạn', facts: [],
       act: task === 'settleTimeout' ? settle : escrow({kind: 'processTimeout', milestoneId}), sign: {index: 1, total: 1}, wallet: {operation: task === 'settleTimeout' ? 'Settle Timeout' : 'Process Milestone Timeout', money: free}};
-    case 'claimRefund': return {...base, title: 'Nhận lại tiền', why: 'Dự án không hoàn thành, nên phần tiền còn trong két được trả lại cho người góp.', button: 'Nhận lại tiền',
+    case 'claimRefund': return {...base, title: 'Nhận lại tiền', why: 'Dự án không hoàn thành, đây không phải lỗi của bạn. Phần tiền còn trong két được trả lại cho người góp.', button: 'Nhận lại tiền',
       facts: s && s.totalReleaseCredited > 0n ? [{kind: 'info', text: 'Một phần đã trả cho cột mốc làm xong, nên số nhận lại ít hơn số đã góp'}] : [],
       box: s && {strong: amountLabel(refundShare(world)), text: 'sẽ về ví bạn'}, act: escrow({kind: 'claimRefund'}), sign: {index: 1, total: 1}, wallet: {operation: 'Claim Refund', money: `Nhận về ${amountLabel(refundShare(world))}`}};
   }
   if (role === 'reviewer') switch (task) {
-    case 'connect': case 'token': return {...base, title: 'Nhận token thử', why: 'Bạn cần token để đặt cọc. Đây là token miễn phí, không phải tiền thật.', ...faucet};
+    case 'connect': case 'token': return {...base, title: 'Nhận token thử', why: 'Bạn cần token để đặt cọc. Đây là token miễn phí, không phải tiền thật.', ...faucet, facts: [whatIsIt, ...waitingInvitation(world)]};
     case 'stake': {
       const need = me ? stakeNeeded(me) : 100_000_000n, ready = (me?.allowance ?? 0n) >= need, more = (me?.principal ?? 0n) > 0n;
       return {...base, title: more ? `Đặt thêm ${amountLabel(need)}` : `Đặt cọc ${amountLabel(need)}`, why: more ? 'Tiền cọc của bạn chưa đủ 100 mUSDC trống để nhận việc mới.' : 'Tiền cọc cho thấy bạn nghiêm túc. Nó vẫn là của bạn và rút lại được.',
-        facts: [{kind: 'risk', text: 'Nhận việc mà trễ hạn thì mất 10 mUSDC'}, {kind: 'info', text: 'Muốn rút cọc phải chờ 48 giờ'}], button: ready ? `Đặt cọc ${amountLabel(need)}` : `Cho phép dùng ${amountLabel(need)}`,
+        facts: [...waitingInvitation(world), {kind: 'info', text: 'Mỗi lượt thẩm định được 10 mUSDC tiền công, kết luận Đạt hay Chưa đạt đều như nhau'}, {kind: 'risk', text: 'Nhận việc mà trễ hạn thì mất 10 mUSDC'}, {kind: 'info', text: 'Muốn rút cọc phải chờ 48 giờ'}], button: ready ? `Đặt cọc ${amountLabel(need)}` : `Cho phép dùng ${amountLabel(need)}`,
         act: act({kind: ready ? 'stake' : 'approve', amount: need}), sign: {index: ready ? 2 : 1, total: 2},
         wallet: ready ? {operation: 'Stake', money: `Gửi đi ${amountLabel(need)} vào quỹ cọc`} : {operation: 'Approve', money: `Cho phép dùng tối đa ${amountLabel(need)}, chưa gửi đi`}};
     }
     case 'waitInvitation': return {...base, mood: 'wait', wait: true, title: 'Chờ lời mời', why: 'Bạn đã sẵn sàng. Gửi địa chỉ ví cho chủ dự án để họ mời bạn, lời mời sẽ hiện ngay tại đây.', form: 'invitation', facts: [{kind: 'info', text: 'Chưa nhận việc thì tiền cọc không bị khoá'}]};
     case 'accept': return {...base, title: 'Nhận lời mời', why: 'Đọc kỹ dự án và hạn chót rồi hãy nhận. Nhận rồi là có trách nhiệm phải trả lời.', form: 'invitation', button: 'Nhận việc',
-      facts: [{kind: 'due', text: `Nhận trước ${time(review!.proposal.acceptBy)}`}, {kind: 'due', text: `Trả lời trước ${time(review!.proposal.snapshot.deadline)}`}, {kind: 'risk', text: '100 mUSDC tiền cọc bị khoá tới khi bạn trả lời. Trễ hạn thì mất 10 mUSDC'}],
+      facts: [{kind: 'due', text: `Nhận trước ${time(review!.proposal.acceptBy)}`}, {kind: 'due', text: `Trả lời trước ${time(review!.proposal.snapshot.deadline)}`}, {kind: 'risk', text: '100 mUSDC tiền cọc bị khoá tới khi bạn trả lời. Trễ hạn thì mất 10 mUSDC'},
+        {kind: 'info', text: 'Không muốn nhận thì cứ bỏ qua. Lời mời tự hết hạn, bạn không mất gì'}],
       act: act({kind: 'acceptReview', projectId: review!.projectId, proposalId: review!.proposal.id}), sign: {index: 1, total: 1}, wallet: {operation: 'Accept Review', money: 'Không gửi tiền, khoá 100 mUSDC tiền cọc'}};
     case 'decide': return {...base, title: 'Xem bằng chứng và quyết định', why: 'So bằng chứng với lời hứa ban đầu. Đạt hay chưa đạt đều được, miễn là có lý do rõ ràng.', form: 'decide', button: 'Gửi quyết định',
       facts: [{kind: 'due', text: `Trả lời trước ${time(review!.review.snapshot.deadline)}, trễ là mất 10 mUSDC`}, {kind: 'risk', text: 'Quyết định rồi không đổi lại được'}, {kind: 'info', text: 'Đạt hay chưa đạt, bạn đều nhận 10 mUSDC tiền công'}],
@@ -230,8 +255,32 @@ export function refundShare({project: s}: World): bigint {
   return s.accountContribution * (s.totalContributed - s.totalReleaseCredited) / s.totalContributed;
 }
 
-export interface DoneView {mood: Mood; title: string; text: string}
+export type StepState = {state: 'done' | 'now' | 'next'; note: string};
+/** What the list of steps says about each one. A tick means that the chain shows it happened. */
+export function stepStates(flow: FlowDef, step: string, world: World): StepState[] {
+  const {project: s, review, me} = world, end = step === 'end', now = end ? flow.steps.length : flow.steps.findIndex(item => item.id === step);
+  const failed = s?.projectState === 2, done: StepState = {state: 'done', note: 'Đã xong'}, next = (note: string): StepState => ({state: 'next', note});
+  // A stopped project never went through the steps after the one that failed.
+  const reached: Record<string, boolean> = !s ? {} : {tell: true, budget: !!review?.project.exists, funding: s.totalContributed >= s.fundingGoal, start: s.milestones.some(item => item.state !== 0)};
+  return flow.steps.map((item, index) => {
+    if (index === now) return {state: 'now', note: 'Đang ở đây'};
+    if (flow.role === 'creator' && failed && !item.optional) return reached[item.id] ? done : next('Đã dừng');
+    if (item.id === 'refund') return s?.accountRefundClaimed ? done : next(s?.projectState === 3 ? 'Không cần tới' : 'Chỉ khi dự án thất bại');
+    if (item.id === 'unused' && index < now) return review?.project.closed && !review.project.refundable ? done : next(review && !review.project.available && !review.project.refundable ? 'Không cần tới' : 'Để sau cũng được');
+    if (item.id === 'leave' && index < now) return me && !me.principal && !me.pending ? done : next('Để sau cũng được');
+    return index < now ? done : next(item.optional ? 'Không bắt buộc' : item.wait ? 'Chỉ cần chờ' : '');
+  });
+}
+
+/** `badge` draws the badge itself: it is the one thing in the flow that is a picture and not a number. */
+export interface DoneView {mood: Mood; title: string; text: string; badge?: true}
 export interface Position {task: string; step: string; world: World}
+/** How the attempt that has just ended was ended: by a decision, by a late reviewer, or by nobody taking it. */
+function lastReview(world: World): 'rejected' | 'late' | 'nobody' {
+  const review = world.review?.review, m = current(world);
+  if (!review || !m || review.snapshot.milestoneId !== world.project!.currentMilestoneId || review.snapshot.attempt !== m.rejectionCount) return 'nobody';
+  return review.state === 3 ? 'rejected' : review.state === 4 ? 'late' : 'nobody';
+}
 /** The message between two steps, or undefined when nothing worth stopping for has happened. */
 export function doneView(role: Role, before: Position, after: Position): DoneView | undefined {
   const yay = (title: string, text: string): DoneView => ({mood: 'yay', title, text}), oops = (title: string, text: string): DoneView => ({mood: 'oops', title, text});
@@ -239,19 +288,23 @@ export function doneView(role: Role, before: Position, after: Position): DoneVie
   if (role === 'creator') {
     if (!s) return undefined;
     if (s.projectState === 2 && was?.projectState !== 2) return oops('Dự án dừng ở đây', 'Tiền còn trong két được trả lại cho người góp vốn. Phần tiền công chưa dùng vẫn là của bạn.');
-    if (before.step === 'tell') return yay('Két của dự án đã sẵn sàng!', 'Dự án đã nằm trên blockchain. Còn một việc nữa thì mọi người mới góp vốn được.');
+    if (before.step === 'tell') return yay('Két của dự án đã sẵn sàng!', 'Quy tắc đã khoá, không ai sửa được nữa. Còn một việc nữa thì mọi người mới góp vốn được.');
     if (before.step === 'budget') return yay('Dự án đã mở nhận vốn!', 'Gửi đường dẫn dự án cho bạn bè để họ xem và góp vốn.');
     if (before.step === 'funding' && after.step === 'start') return yay('Đủ vốn rồi!', `${amountLabel(s.totalContributed)} đang nằm trong két. Bạn chưa rút được, phải làm xong việc đã.`);
-    if (before.step === 'start') return yay('Dự án đã bắt đầu!', 'Giờ là lúc làm việc thật. Nhớ chụp ảnh, giữ hoá đơn để làm bằng chứng.');
+    if (before.step === 'start') return yay('Dự án đã bắt đầu!', 'Giờ là lúc làm việc thật. Nhớ chụp ảnh, giữ hoá đơn để làm bằng chứng, và hẹn trước một người thẩm định.');
     if (before.step === 'evidence' && after.step === 'invite') return yay('Đã khoá bằng chứng!', 'Tiếp theo, mời một người kiểm tra giúp bạn trong vòng 24 giờ.');
     if (before.step === 'invite' && after.step === 'result' && after.task === 'waitAcceptance') return yay('Đã gửi lời mời!', 'Người thẩm định cần bấm nhận trước hạn. Bạn có thể nhắn cho họ một tiếng.');
     if (before.step === 'result' && after.step === 'money') return yay('Tin vui: công việc được duyệt!', 'Giờ bạn có thể lấy tiền ra khỏi két.');
-    if (after.step === 'evidence' && current(after.world)?.state === 4) return oops('Lần này chưa được duyệt', 'Tiền vẫn nằm yên trong két. Bạn được sửa và nộp lại một lần nữa.');
+    if (after.step === 'evidence' && current(after.world)?.state === 4) {
+      const ended = lastReview(after.world);
+      return ended === 'rejected' ? oops('Lần này chưa được duyệt', 'Tiền vẫn nằm yên trong két. Bạn được sửa và nộp lại một lần nữa.')
+        : oops('Lần này chưa có kết quả', `${ended === 'late' ? 'Người thẩm định không trả lời kịp hạn. 10 mUSDC tiền cọc của họ là khoản bù cho bạn, nhận ở cuối dự án.' : 'Không ai nhận thẩm định kịp hạn.'} Đây không phải là bị từ chối. Bạn được nộp lại một lần nữa.`);
+    }
     if (before.step === 'money') {
       const got = `${amountLabel(s.totalCreatorWithdrawn - (was?.totalCreatorWithdrawn ?? 0n))} đã về ví!`;
       return s.projectState === 3 ? yay(got, 'Két của dự án giờ đã trống. Còn một món quà cho bạn.') : yay(got, `Xong cột mốc ${Number(s.currentMilestoneId)}. Tiền của cột mốc tiếp theo vẫn nằm trong két.`);
     }
-    if (before.step === 'badge') return yay('Huy hiệu đã về ví bạn!', 'Ai cũng có thể kiểm tra huy hiệu này trên blockchain.');
+    if (before.step === 'badge') return {...yay('Huy hiệu đã về ví bạn!', 'Ai cũng có thể kiểm tra huy hiệu này trên blockchain.'), badge: true};
     if (before.step === 'unused' && after.step === 'end') return yay('Tiền đã về ví!', s.projectState === 3 ? 'Phần tiền công còn lại là của người thẩm định, họ sẽ tự nhận.' : 'Bạn đã nhận lại phần tiền công chưa dùng.');
     return undefined;
   }
@@ -259,7 +312,7 @@ export function doneView(role: Role, before: Position, after: Position): DoneVie
     if (before.step === 'token') return yay('Ví bạn đã có token thử!', 'Giờ chọn dự án và số tiền muốn góp.');
     if (before.step === 'fund' && after.step === 'track') return yay('Cảm ơn bạn!', `${amountLabel(s!.accountContribution)} đang nằm an toàn trong két. Chủ dự án chỉ lấy được khi làm xong và được duyệt.`);
     if (before.step === 'track' && after.task === 'completed') return yay('Dự án bạn góp vốn đã hoàn tất!', 'Bằng chứng được duyệt nên két đã mở cho chủ dự án.');
-    if (before.step === 'track' && after.step === 'refund') return oops('Dự án không hoàn thành', 'Đừng lo, tiền còn trong két là của người góp. Bạn nhận lại được.');
+    if (before.step === 'track' && after.step === 'refund') return oops('Dự án không hoàn thành', 'Đây không phải lỗi của bạn. Tiền còn trong két là của người góp, bạn nhận lại được.');
     if (before.step === 'refund' && s) return yay(`${amountLabel(refundShare(before.world))} đã về ví!`, 'Đây chính là lý do tiền phải nằm trong két chứ không đưa thẳng cho chủ dự án.');
     return undefined;
   }
@@ -268,7 +321,7 @@ export function doneView(role: Role, before: Position, after: Position): DoneVie
   if (before.step === 'invitation' && after.step === 'decide') return yay('Bạn đã nhận việc!', 'Giờ mở bằng chứng và so với điều chủ dự án đã hứa.');
   if (before.step === 'decide' && before.task === 'missedDeadline') return oops('Đã ghi nhận trễ hạn', '10 mUSDC tiền cọc đã chuyển cho chủ dự án. Phần còn lại đã được mở khoá.');
   if (before.step === 'decide' && after.step === 'reward') return after.world.review?.review.state === 3
-    ? yay('Đã ghi quyết định: chưa đạt', 'Bạn vẫn nhận đủ tiền công, vì tiền công không phụ thuộc vào kết quả.')
+    ? yay('Đã ghi quyết định: chưa đạt', `${s?.projectState === 2 ? 'Đây là lần nộp cuối nên dự án dừng, tiền còn trong két trả lại người góp.' : 'Chủ dự án được sửa và nộp lại một lần nữa.'} Bạn vẫn nhận đủ tiền công, vì tiền công không phụ thuộc vào kết quả.`)
     : yay('Đã ghi quyết định: đạt!', 'Tiền cọc của bạn được mở khoá, và bạn có 10 mUSDC tiền công chờ nhận.');
   if (before.step === 'reward') return yay(`${amountLabel(before.world.me?.rewardAvailable ?? 0n)} đã về ví!`, 'Bạn có thể giữ tiền cọc để nhận việc tiếp, hoặc rút về.');
   if (before.step === 'leave' && after.step !== 'leave') return yay('Tiền cọc đã về ví!', 'Muốn thẩm định tiếp thì đặt cọc lại bất cứ lúc nào.');

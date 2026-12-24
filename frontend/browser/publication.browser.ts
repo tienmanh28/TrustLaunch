@@ -200,7 +200,7 @@ test('a simulated project that misses its goal gives the money back; saying no i
   const observed = await fixture(context, baseURL!, true), sim = simulation(page);
   await sim.create('80'); await sim.contribute('30'); await sim.happens('Hết hạn mà chưa gom đủ tiền');
   await sim.at('Mở hoàn tiền cho mọi người');
-  await sim.press(); await page.getByRole('dialog', {name: 'Ví mô phỏng'}).getByRole('button', {name: 'Từ chối'}).click();
+  await sim.press(); await page.getByRole('dialog', {name: 'Ví mô phỏng'}).getByRole('button', {name: 'Huỷ, chưa gửi'}).click();
   await expect(page.locator('.bf-error')).toBeVisible(); await sim.at('Mở hoàn tiền cho mọi người');
   await sim.press(); await sim.confirm(); await expect(sim.title).toHaveText(/Dự án không hoàn thành|Nhận lại tiền/);
   if (await sim.title.innerText() !== 'Nhận lại tiền') await sim.press('Đi tiếp');

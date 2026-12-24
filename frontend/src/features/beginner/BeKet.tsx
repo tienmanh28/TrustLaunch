@@ -15,7 +15,15 @@ export function BeKet({mood = 'hi', className = 'beket'}: {mood?: Mood; classNam
     {mood === 'yay' && <><path {...line} strokeWidth="3.4" d="M43 60q5-8 10 0M67 60q5-8 10 0"/><path fill={ink} d="M50 68h20q-2 12-10 12t-10-12z"/>
       <circle cx="22" cy="22" r="5" fill="#ffc83d"/><circle cx="98" cy="18" r="6" fill="#ffc83d"/><circle cx="60" cy="10" r="7" fill="#ffc83d"/>
       <path fill="none" stroke="var(--bf-role)" strokeWidth="3" strokeLinecap="round" d="M38 12l3 6M82 8l-3 6M10 44l6 2M110 42l-6 2"/></>}
-    {mood === 'oops' && <><circle cx="48" cy="60" r="4" fill={ink}/><circle cx="72" cy="60" r="4" fill={ink}/><path {...line} strokeWidth="3" d="M42 51l9 3M78 51l-9 3"/><path {...line} strokeWidth="3.2" d="M53 74q7-6 14 0"/></>}
+    {mood === 'oops' && <><circle cx="48" cy="60" r="4" fill={ink}/><circle cx="72" cy="60" r="4" fill={ink}/><path {...line} strokeWidth="3" d="M42 54l9-3M78 54l-9-3"/><path {...line} strokeWidth="3.2" d="M53 74q7-6 14 0"/></>}
     <circle cx="40" cy="69" r="4.5" fill="#ff9fb2" opacity=".7"/><circle cx="80" cy="69" r="4.5" fill="#ff9fb2" opacity=".7"/>
   </svg>;
+}
+/** The badge a finished project gives its creator. The words next to it say the same. */
+export function Badge({title}: {title?: string}) {
+  return <figure className="bf-badge"><svg viewBox="0 0 120 132" aria-hidden="true" focusable="false">
+    <path d="M40 78 28 126l18-8 10 13 10-46zM80 78l12 48-18-8-10 13-10-46z" fill="var(--bf-role)" opacity=".55"/>
+    <circle cx="60" cy="52" r="46" fill="var(--bf-role)"/><circle cx="60" cy="52" r="37" fill="#ffc83d"/><circle cx="60" cy="52" r="37" fill="none" stroke="#0b1c49" strokeOpacity=".25" strokeWidth="2"/>
+    <path d="m43 53 12 12 23-25" fill="none" stroke="#0b1c49" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    <figcaption><strong>{title ?? 'Dự án của bạn'}</strong><span>Huy hiệu hoàn thành</span></figcaption></figure>;
 }

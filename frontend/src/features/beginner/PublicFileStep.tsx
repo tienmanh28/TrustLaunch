@@ -47,13 +47,13 @@ export function PublicFileStep({file, state, simulated}: {file: PublicFile; stat
   useEffect(() => {setOther(needsLink);}, [needsLink]);
   return <section className="bf-file" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`}><CloudUpload aria-hidden="true"/>Đưa file lên nơi ai cũng xem được</h3>
-    <p>Trang tải file về, so từng chữ với file của bạn rồi mới cho ký.</p>
+    <p>Blockchain chỉ giữ dấu vân tay của file. File phải nằm ở nơi công khai thì người khác mới đọc được. Trang sẽ tải file về, so từng chữ với file của bạn rồi mới cho ký.</p>
     <p className="bf-file-name"><FileText aria-hidden="true"/><span><strong>{file.name}</strong> · {file.bytes.length.toLocaleString('vi-VN')} byte</span></p>
     {state.verified ? <p className="bf-ok" role="status"><CheckCircle2 aria-hidden="true"/>Đã thấy file và nội dung khớp hoàn toàn. Bạn ký được rồi.</p> : simulated
       ? <p>Ở bản thật, bạn tự đưa file lên IPFS qua Pinata. Ở đây chỉ cần bấm nút bên dưới.</p>
       : <ol className="bf-file-steps">
         <li><span>Tải file về máy, đừng sửa gì trong file.</span><button type="button" className="tl-action tl-action--secondary" onClick={() => downloadFile(file)}><Download aria-hidden="true"/>Tải {file.name}</button></li>
-        <li><span>Mở Pinata, đăng nhập (miễn phí), chọn Add rồi File Upload, để chế độ Public và chọn đúng file vừa tải.</span><a className="tl-action tl-action--secondary" href={PINATA} target="_blank" rel="noreferrer">Mở Pinata<ExternalLink aria-hidden="true"/><span className="sr-only"> (mở tab mới)</span></a></li>
+        <li><span>Mở Pinata, một trang cất file công khai. Lần đầu bạn tạo tài khoản miễn phí. Sau đó chọn Add, File Upload, để chế độ Public và chọn đúng file vừa tải.</span><a className="tl-action tl-action--secondary" href={PINATA} target="_blank" rel="noreferrer">Mở Pinata<ExternalLink aria-hidden="true"/><span className="sr-only"> (mở tab mới)</span></a></li>
         <li><span>Quay lại đây và bấm nút <strong>Kiểm tra file</strong> ở cuối thẻ.</span></li>
       </ol>}
     {!simulated && !state.verified && <>
@@ -61,6 +61,7 @@ export function PublicFileStep({file, state, simulated}: {file: PublicFile; stat
       {other ? <label className="bf-field" htmlFor={`${id}-uri`}><span>Đường dẫn file (ipfs://… hoặc https://…)</span>
         <input id={`${id}-uri`} defaultValue={state.uri} onChange={event => state.setUri(event.target.value)} autoComplete="off" spellCheck={false} placeholder="ipfs://…"/></label>
         : <button type="button" className="tl-action tl-action--utility" onClick={() => setOther(true)}>Mình đã đưa file lên chỗ khác</button>}
+      <p className="bf-note">Không thích Pinata? Chỗ nào cho đường dẫn https:// mở ra đúng file này cũng được.</p>
     </>}
     {state.problem && <p className="bf-problem" role="alert"><TriangleAlert aria-hidden="true"/>{state.problem}</p>}
     <details className="bf-more"><summary>Dấu vân tay của file</summary><code>{file.hash}</code></details>

@@ -6,7 +6,7 @@ import {ANVIL_CHAIN_ID, chainLabel, escrowConfigForProject, explorerTransaction,
 import {verifyCoordinatorTerms} from '../../blockchain/createPreflight';
 import {executeIssue, readCredentialConfig, readCredentialStatus} from '../../blockchain/credential';
 import {SepoliaGateway} from '../../blockchain/gateway';
-import {readPortfolio, type PortfolioEntry} from '../../blockchain/portfolio';
+import {readPortfolio} from '../../blockchain/portfolio';
 import {buildRegistryCreateInput, fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata} from '../../blockchain/registry';
 import {RegistryGateway, type RegistryProject} from '../../blockchain/registryGateway';
 import {discoverInvitations, type DiscoveryCursor} from '../../blockchain/reviewDiscovery';
@@ -23,6 +23,7 @@ import {SIGNING_MARGIN} from '../../pages/SepoliaCreateProjectPage/createSchedul
 import {EvidenceRetrievalError, loadEvidencePreview} from '../evidence/evidenceViewer';
 import {draftMetadata, draftTerms, slugFor} from './createTerms';
 import {explain} from './flowErrors';
+import {CREATE_DRAFT, forget} from './saved';
 import type {Act, Backend, FlowError, FlowTx, ProjectInfo, ProjectItem, Role, World} from './types';
 
 const POLL_MS = 20_000, LISTED = 40n;
@@ -138,8 +139,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       if (!current()) return;
       for (const entry of portfolio.created) created.current.add(entry.project.projectId.toLowerCase());
       createdBy.current = account;
-      const unfinished = ({state, refundClaimable}: PortfolioEntry) => state.projectState < 2 || refundClaimable > 0n || as === 'creator' && state.creatorWithdrawable > 0n;
-      setMine({key: account, items: (as === 'creator' ? portfolio.created : portfolio.contributed).filter(unfinished).map(entry => item(entry.project, entry.state))});
+      setMine({key: account, items: (as === 'creator' ? portfolio.created : portfolio.contributed).map(entry => item(entry.project, entry.state))});
     }
     if (as === 'creator') return;
     const first = await registry.listProjectIds(0n, 1n), start = first.total > LISTED ? first.total - LISTED : 0n, items: ProjectItem[] = [];
@@ -287,7 +287,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       unresolved.current = undefined; ++generation.current;
       setTx({hash, phase: receipt.status === 'success' ? 'confirmed' : 'reverted'});
       setError(receipt.status === 'success' ? undefined : explain(new TransactionFlowError('reverted', new Error('revert'), hash)));
-      if (before?.act.via === 'create' && receipt.status === 'success') select.current(undefined);
+      if (before?.act.via === 'create' && receipt.status === 'success') {forget(CREATE_DRAFT); select.current(undefined);}
       await refresh();
     } catch (cause) {
       if (cause instanceof TransactionFlowError && cause.phase === 'not_executed') {unresolved.current = undefined; setTx({hash, phase: 'not_executed'}); setError(explain(cause)); ++generation.current; void refresh();}

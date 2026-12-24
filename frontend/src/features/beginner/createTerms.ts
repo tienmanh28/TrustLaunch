@@ -1,4 +1,4 @@
-import {parseTokenAmount, tokenAmountError, UINT128_MAX} from '../../blockchain/tokenAmount';
+import {amountError, parseAmount} from './amount';
 import type {ProjectMetadata, ProjectTerms} from '../../blockchain/registry';
 import {POLICY_PERIOD_SECONDS} from './policy';
 import type {CreateDraft} from './types';
@@ -20,17 +20,17 @@ export function draftErrors(draft: CreateDraft): DraftErrors {
   if (!draft.description.trim()) errors.description = 'Bạn viết một hai câu để người góp vốn hiểu dự án nhé.';
   draft.milestones.forEach((item, index) => {
     if (!item.criteria.trim()) errors[`criteria-${index}`] = 'Bạn viết rõ thế nào là làm xong nhé. Người thẩm định sẽ dựa vào đây.';
-    const amount = tokenAmountError(item.amount, UINT128_MAX);
+    const amount = amountError(item.amount);
     if (amount) errors[`amount-${index}`] = item.amount.trim() ? amount : 'Bạn nhập số tiền cần nhé.';
   });
   return errors;
 }
-export const draftGoal = (draft: CreateDraft) => draft.milestones.reduce((sum, item) => sum + parseTokenAmount(item.amount, UINT128_MAX), 0n);
+export const draftGoal = (draft: CreateDraft) => draft.milestones.reduce((sum, item) => sum + parseAmount(item.amount), 0n);
 export const draftMetadata = (draft: CreateDraft): ProjectMetadata => ({version: 1, title: draft.title.trim(), description: draft.description.trim(), milestones: draft.milestones.map(item => ({criteria: item.criteria.trim()}))});
 /** Deadlines count from `now`, so a draft left open for a day still gets the days the person chose. */
 export function draftTerms(draft: CreateDraft, reviewer: ProjectTerms['reviewer'], now: bigint, slug = slugFor(draft.title)): ProjectTerms {
   const fundingDeadline = now + BigInt(draft.fundingDays) * DAY;
   let deadline = fundingDeadline;
   return {slug, reviewer, fundingGoal: draftGoal(draft), fundingDeadline, reviewPeriod: POLICY_PERIOD_SECONDS, retryPeriod: POLICY_PERIOD_SECONDS,
-    milestones: draft.milestones.map(item => ({allocation: parseTokenAmount(item.amount, UINT128_MAX), submissionDeadline: deadline += BigInt(item.days) * DAY}))};
+    milestones: draft.milestones.map(item => ({allocation: parseAmount(item.amount), submissionDeadline: deadline += BigInt(item.days) * DAY}))};
 }

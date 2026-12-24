@@ -4,13 +4,16 @@ import {invitationStatus, sameAddress} from '../../../blockchain/reviewModel';
 import {rawCid} from '../../../utils/cid';
 import {draftMetadata, draftTerms, slugFor} from '../createTerms';
 import type {Act, CreateDraft, Helper, ProjectInfo, ProjectItem, Role, World} from '../types';
+import {pack, restoreFields, unpack} from './save';
 import {DAY, SIM, SimChain} from './simChain';
 
 /** One made-up wallet per role. The repeated digits make it plain that none of them is real. */
 export const PEOPLE = {
   creator: '0xC0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0', contributor: '0x6060606060606060606060606060606060606060', reviewer: '0x7070707070707070707070707070707070707070',
 } as const satisfies Record<Role, Address>;
-const NEIGHBOUR: Address = '0x9090909090909090909090909090909090909090', BOND = 100_000_000n, REWARD = 10_000_000n;
+/** People no visitor plays: one who funds, and one who reviews when the visitor is somebody else. */
+export const NEIGHBOUR: Address = '0x9090909090909090909090909090909090909090', OTHER_REVIEWER: Address = '0x8080808080808080808080808080808080808080';
+const BOND = 100_000_000n, REWARD = 10_000_000n;
 
 const SAMPLES: CreateDraft[] = [
   {title: 'Vườn rau trên sân thượng', description: 'Biến sân thượng bỏ trống của khu nhà thành vườn rau chung cho 20 gia đình.', fundingDays: 14, milestones: [{criteria: 'Dựng xong 10 luống rau, có ảnh chụp từng luống và danh sách cây đã trồng.', amount: '300', days: 30}]},
@@ -18,9 +21,17 @@ const SAMPLES: CreateDraft[] = [
   {title: 'Trạm sửa xe đạp miễn phí', description: 'Một trạm nhỏ có đồ nghề để ai cũng tự sửa được xe đạp.', fundingDays: 14, milestones: [
     {criteria: 'Mua đủ bộ đồ nghề theo danh sách, có hoá đơn.', amount: '150', days: 14}, {criteria: 'Mở trạm và ghi lại ít nhất 20 lượt sửa xe.', amount: '100', days: 30}]},
 ];
-const SAMPLE_EVIDENCE = 'Bằng chứng (mô phỏng)\n\nĐã làm xong đúng như lời hứa.\n- Ảnh chụp: 10 luống rau, đánh số từ 1 đến 10.\n- Danh sách: rau muống, cải ngọt, cà chua, húng quế.\n- Ngày hoàn thành: đúng hạn.\n';
+/** What the creators of the sample projects hand in, by promise. */
+const SAMPLE_EVIDENCE: Record<string, string[]> = {
+  [SAMPLES[0].milestones[0].criteria]: ['Đã dựng xong 10 luống rau trên sân thượng.', 'Ảnh từng luống, đánh số 1 đến 10: https://anh.example/vuon-rau', 'Danh sách cây: rau muống, cải ngọt, cà chua, húng quế.'],
+  [SAMPLES[1].milestones[0].criteria]: ['Đã đặt tủ sách trước cổng trường với 112 cuốn.', 'Ảnh tủ sách: https://anh.example/tu-sach', 'Danh sách 112 cuốn: https://anh.example/danh-sach-sach'],
+  [SAMPLES[2].milestones[0].criteria]: ['Đã mua đủ 14 món đồ nghề theo danh sách.', 'Ảnh hoá đơn: https://anh.example/hoa-don-do-nghe', 'Ảnh bộ đồ nghề: https://anh.example/do-nghe'],
+  [SAMPLES[2].milestones[1].criteria]: ['Trạm đã mở, sổ ghi lại 23 lượt sửa xe.', 'Ảnh trạm: https://anh.example/tram-sua-xe', 'Ảnh sổ ghi: https://anh.example/so-sua-xe'],
+};
+const evidenceText = (criterion: string, again: boolean) => `Bằng chứng (mô phỏng)\n\n${(SAMPLE_EVIDENCE[criterion] ?? [`Đã làm xong điều đã hứa: ${criterion}`, 'Ảnh chụp: https://anh.example/ket-qua']).map(line => `- ${line}`).join('\n')}\n${again ? '- Lần này đã bổ sung phần người thẩm định thấy còn thiếu.\n' : ''}\nĐây là ví dụ nên các đường dẫn không mở ra ảnh thật.\n`;
+const whole = (amount: bigint) => amount - amount % 1_000_000n || amount;
 
-/** The whole simulated world, in memory. Reloading the page starts it again. */
+/** The whole simulated world. It lives in memory; `save` and `restore` carry it over a reload in this browser. */
 export class SimWorld {
   readonly chain: SimChain;
   current?: Hash;
@@ -28,12 +39,26 @@ export class SimWorld {
   private files = new Map<string, Uint8Array>();
   private details = new Map<Hash, ProjectMetadata>();
   private samples = 0;
+  /** Roles whose wallet the simulation has used for the visitor since they last signed with it. */
+  acted = new Set<Role>();
   private listeners = new Set<() => void>();
   constructor(now = BigInt(Math.floor(Date.now() / 1000))) {this.chain = new SimChain(now);}
   subscribe = (listener: () => void) => {this.listeners.add(listener); return () => {this.listeners.delete(listener);};};
   getVersion = () => this.version;
   private changed() {++this.version; for (const listener of this.listeners) listener();}
   change(run: () => void) {run(); this.changed();}
+  save(): string {const {chain, current, files, details, samples, acted} = this; return pack({chain: {...chain}, current: current ?? null, files, details, samples, acted});}
+  /** The saved world, or undefined when the text is not one that this version can continue. */
+  static restore(text: string): SimWorld | undefined {
+    try {
+      const saved = unpack(text) as {chain: unknown; current: Hash | null}, sim = new SimWorld(0n);
+      restoreFields(sim.chain, saved.chain);
+      const {files, details, samples, acted} = restoreFields({files: sim.files, details: sim.details, samples: sim.samples, acted: sim.acted}, saved);
+      Object.assign(sim, {files, details, samples, acted, current: saved.current ?? undefined});
+      for (const role of Object.keys(PEOPLE) as Role[]) {sim.world(role); sim.mine(role);}
+      return sim;
+    } catch {return undefined;}
+  }
 
   publish(bytes: Uint8Array): string {
     const cid = rawCid(bytes), uri = cid ? `ipfs://${cid}` : `https://mo-phong.example/${keccak256(bytes)}`;
@@ -54,15 +79,14 @@ export class SimWorld {
     return this.chain.projectIds().map(id => ({id, title: this.details.get(id)?.title ?? 'Dự án', state: this.chain.projectSnapshot(id, PEOPLE.contributor)})).filter(keep).reverse();
   }
   mine(role: Role) {
-    return role === 'creator' ? this.items(({state}) => state.projectState < 2 || state.creatorWithdrawable > 0n)
-      : role === 'contributor' ? this.items(({state}) => state.accountContribution > 0n && state.projectState !== 3 && !state.accountRefundClaimed) : [];
+    return role === 'creator' ? this.items(() => true) : role === 'contributor' ? this.items(({state}) => state.accountContribution > 0n) : [];
   }
   open() {return this.items(({state}) => state.projectState === 0 && state.blockTimestamp <= state.fundingDeadline && state.totalContributed < state.fundingGoal);}
   /** A visitor who comes to fund or to review needs somebody else's project to look at. */
   prepare(role: Role) {
     if (role !== 'contributor' || this.open().length || this.current && this.belongs(role, this.current)) return;
     const id = this.sample(), rest = this.chain.projectSnapshot(id).fundingGoal;
-    this.enroll(id); this.fund(id, rest / 3n); this.changed();
+    this.enroll(id); this.fund(id, whole(rest / 3n)); this.changed();
   }
   /** Does the shared project concern this role's wallet? */
   belongs(role: Role, id: Hash) {
@@ -82,6 +106,7 @@ export class SimWorld {
     return id;
   }
   private sample(): Hash {
+    this.acted.add('creator');
     const draft = SAMPLES[this.samples++ % SAMPLES.length];
     return this.create(draft, this.publish(prepareProjectMetadata(draftMetadata(draft)).bytes));
   }
@@ -89,6 +114,7 @@ export class SimWorld {
   /** What the visitor signs in the simulated wallet. Each call is one contract call. */
   execute(role: Role, act: Act) {
     const from = PEOPLE[role], {chain} = this, id = this.current!;
+    this.acted.delete(role);
     if (act.via === 'create') {this.current = this.create(act.draft, act.uri); this.changed(); return;}
     if (act.via === 'badge') {chain.issue(from, id); this.changed(); return;}
     if (act.via === 'escrow') switch (act.action.kind) {
@@ -129,11 +155,14 @@ export class SimWorld {
   private snapshot(id: Hash) {const project = this.chain.projectSnapshot(id), review = this.chain.reviewSnapshot(id); return {project, review, milestone: project.milestones[Number(project.currentMilestoneId)]};}
   private need(account: Address, amount: bigint) {const lacking = amount - this.chain.balance(account); if (lacking > 0n) this.chain.gift(account, lacking);}
   private after(deadline: bigint) {if (this.chain.now <= deadline) this.chain.warp(deadline - this.chain.now + 60n);}
+  /** Signs with a visitor's wallet while the visitor is playing somebody else. */
+  private as(role: Role) {this.acted.add(role); return PEOPLE[role];}
+  private noteReviewer(id: Hash, address: Address) {if (sameAddress(address, PEOPLE.reviewer)) this.acted.add('reviewer'); return id;}
   private enroll(id: Hash) {
     const {review, project} = this.snapshot(id);
     if (review.project.exists) return;
     const budget = 2n * BigInt(project.milestones.length) * REWARD;
-    this.need(PEOPLE.creator, budget); this.chain.approve(PEOPLE.creator, SIM.coordinator, budget); this.chain.registerProject(PEOPLE.creator, id);
+    this.need(this.as('creator'), budget); this.chain.approve(PEOPLE.creator, SIM.coordinator, budget); this.chain.registerProject(PEOPLE.creator, id);
   }
   private fund(id: Hash, amount: bigint) {
     if (amount <= 0n) return;
@@ -141,8 +170,8 @@ export class SimWorld {
   }
   private rest(id: Hash) {const {project} = this.snapshot(id); return project.fundingGoal - project.totalContributed;}
   private evidence(id: Hash) {
-    const bytes = stringToBytes(SAMPLE_EVIDENCE), {project} = this.snapshot(id);
-    this.chain.submitEvidence(PEOPLE.creator, id, project.currentMilestoneId, keccak256(bytes), this.publish(bytes));
+    const {project, milestone} = this.snapshot(id), bytes = stringToBytes(evidenceText(this.details.get(id)?.milestones[Number(project.currentMilestoneId)]?.criteria ?? '', milestone.state === 4));
+    this.chain.submitEvidence(this.as('creator'), id, project.currentMilestoneId, keccak256(bytes), this.publish(bytes));
   }
   private stakeFor(reviewer: Address) {
     // Four reviews at once is the contract's limit: older work is finished before new work is taken.
@@ -154,40 +183,41 @@ export class SimWorld {
     if (this.chain.accountSnapshot(reviewer).eligible) return;
     this.need(reviewer, BOND); this.chain.approve(reviewer, SIM.staking, BOND); this.chain.stake(reviewer, BOND);
   }
-  private accept(id: Hash) {const {review} = this.snapshot(id), reviewer = review.proposal.proposedReviewer; this.stakeFor(reviewer); this.chain.acceptReview(reviewer, id);}
-  private decide(id: Hash, approved: boolean) {this.chain.recordDecision(this.snapshot(id).review.review.assignedReviewer, id, approved, keccak256(stringToBytes(approved ? 'Đủ bằng chứng.' : 'Thiếu ảnh chụp.')));}
+  private accept(id: Hash) {const {review} = this.snapshot(id), reviewer = review.proposal.proposedReviewer; this.noteReviewer(id, reviewer); this.stakeFor(reviewer); this.chain.acceptReview(reviewer, id);}
+  private decide(id: Hash, approved: boolean) {const reviewer = this.snapshot(id).review.review.assignedReviewer; this.noteReviewer(id, reviewer); this.chain.recordDecision(reviewer, id, approved, keccak256(stringToBytes(approved ? 'Đủ bằng chứng.' : 'Thiếu ảnh chụp.')));}
 
   /** The next thing anyone but the visitor would do for this project. */
-  nextByOthers(id: Hash): {label: string; run(): void} | undefined {
+  nextByOthers(id: Hash, reviewer: Address = OTHER_REVIEWER): {label: string; run(): void} | undefined {
     const {project, review, milestone} = this.snapshot(id), t = this.chain.now, {chain} = this;
     if (project.projectState === 0) {
       if (t > project.fundingDeadline && project.totalContributed < project.fundingGoal || t > (project.activationDeadline ?? t)) return;
       if (!review.project.exists) return {label: 'Chủ dự án nạp tiền công thẩm định', run: () => this.enroll(id)};
       if (project.totalContributed < project.fundingGoal) return {label: 'Mọi người góp đủ phần còn lại', run: () => this.fund(id, this.rest(id))};
-      return {label: 'Chủ dự án khởi động dự án', run: () => {chain.activate(PEOPLE.creator, id);}};
+      return {label: 'Chủ dự án khởi động dự án', run: () => {chain.activate(this.as('creator'), id);}};
     }
     if (project.projectState !== 1) return;
     if (milestone.state === 1 || milestone.state === 4) return t > (milestone.state === 4 ? review.milestone.retryDeadline ?? milestone.submissionDeadline : milestone.submissionDeadline) ? undefined : {label: milestone.state === 4 ? 'Chủ dự án nộp lại bằng chứng' : 'Chủ dự án nộp bằng chứng', run: () => this.evidence(id)};
-    if (milestone.state === 3) return {label: 'Chủ dự án nhận tiền của cột mốc này', run: () => {chain.finalize(PEOPLE.creator, id, project.currentMilestoneId); chain.withdrawReleased(PEOPLE.creator, id);}};
+    if (milestone.state === 3) return {label: 'Chủ dự án nhận tiền của cột mốc này', run: () => {chain.finalize(this.as('creator'), id, project.currentMilestoneId); chain.withdrawReleased(PEOPLE.creator, id);}};
     const open = review.review.state === 1 && review.reviewId === review.project.openReview, deadline = review.milestone.reviewDeadline;
     if (open && t <= deadline) return {label: 'Người thẩm định quyết định: Đạt', run: () => this.decide(id, true)};
     const status = invitationStatus(review);
-    if (status !== 'pending' && review.project.openProposal !== zeroHash) return {label: 'Chủ dự án thu lại lời mời hết hạn', run: () => {chain.expireProposal(PEOPLE.creator, id);}};
+    if (status !== 'pending' && review.project.openProposal !== zeroHash) return {label: 'Chủ dự án thu lại lời mời hết hạn', run: () => {chain.expireProposal(this.as('creator'), id);}};
     // The contract accepts an invitation only while at least 24 hours of the review window are left.
     if (open || t > deadline || status !== 'pending' && t + DAY >= deadline) return {label: 'Hết hạn thẩm định mà không có kết quả', run: () => {this.after(deadline); if (open) chain.settleTimeout(PEOPLE.creator, id); else chain.processTimeout(PEOPLE.creator, id, project.currentMilestoneId);}};
     if (status === 'pending') return {label: 'Người thẩm định nhận việc', run: () => this.accept(id)};
-    return {label: 'Chủ dự án mời người thẩm định', run: () => {chain.proposeReview(PEOPLE.creator, id, project.currentMilestoneId, PEOPLE.reviewer);}};
+    return {label: 'Chủ dự án mời người thẩm định', run: () => {chain.proposeReview(this.as('creator'), id, project.currentMilestoneId, reviewer);}};
   }
   private invite() {
+    const fresh = () => this.current = this.sample();
     let id = this.current;
-    const usable = id && this.snapshot(id).project.projectState < 2;
-    if (!usable) {id = this.sample(); this.current = id;}
-    for (let turn = 0; turn < 12; turn++) {
-      const {review} = this.snapshot(id!);
+    const now = id && this.snapshot(id), status = now && invitationStatus(now.review);
+    // Another reviewer's invitation or review is theirs to finish.
+    if (!id || !now || now.project.projectState >= 2 || now.review.review.state === 1 && now.review.reviewId === now.review.project.openReview || status === 'pending' && !sameAddress(now.review.proposal.proposedReviewer, PEOPLE.reviewer)) id = fresh();
+    for (let turn = 0; turn < 40; turn++) {
+      const {review} = this.snapshot(id);
       if (invitationStatus(review) === 'pending' && sameAddress(review.proposal.proposedReviewer, PEOPLE.reviewer)) return;
-      const next = this.nextByOthers(id!);
-      if (!next) {id = this.sample(); this.current = id; continue;}
-      next.run();
+      const next = this.nextByOthers(id, PEOPLE.reviewer);
+      if (next) next.run(); else id = fresh();
     }
   }
   private finish(id: Hash) {for (let turn = 0; turn < 60; turn++) {const next = this.nextByOthers(id); if (!next) return; next.run();}}
@@ -205,7 +235,7 @@ export class SimWorld {
     const reject = helper('reject', 'Người thẩm định quyết định: Chưa đạt', () => this.decide(id, false));
     const silent = helper('silent', 'Người thẩm định không trả lời kịp hạn', () => this.after(review.milestone.reviewDeadline));
     switch (task) {
-      case 'waitFunding': return [...others, helper('half', 'Mới góp thêm được một nửa', () => this.fund(id, this.rest(id) / 2n)), noFunding];
+      case 'waitFunding': return [...others, helper('half', 'Mới góp thêm được một nửa', () => this.fund(id, whole(this.rest(id) / 2n))), noFunding];
       case 'activate': return [helper('unstarted', 'Quên khởi động tới khi quá hạn', () => this.after(project.activationDeadline ?? project.fundingDeadline))];
       case 'evidence': return [{...lateWork, label: 'Để trễ hạn nộp bằng chứng'}];
       case 'invite': return [helper('uninvited', 'Không mời ai tới khi hết hạn thẩm định', () => this.after(review.milestone.reviewDeadline))];

@@ -3,16 +3,21 @@ import {FlaskConical} from 'lucide-react';
 import {bytesToString, keccak256, stringToBytes, type Hash} from 'viem';
 import {TransactionFlowError} from '../../../blockchain/transactions';
 import {explain} from '../flowErrors';
+import {operationText, type WalletLine} from '../steps';
 import type {Backend, FlowError, FlowTx, Role} from '../types';
 import {PEOPLE, SimWorld} from './simWorld';
 
-let world = new SimWorld();
+const SAVED = 'trustlaunch:beginner:sim:v1';
+/** Private mode or a full disk only means that a reload starts again, so storage errors are ignored here. */
+function keep(sim: SimWorld) {sim.subscribe(() => {try {localStorage.setItem(SAVED, sim.save());} catch {/* stays in memory */}}); return sim;}
+function load() {try {return SimWorld.restore(localStorage.getItem(SAVED) ?? '');} catch {return undefined;}}
+let world = keep(load() ?? new SimWorld());
 const resets = new Set<() => void>();
-export const resetSimulation = () => {world = new SimWorld(); for (const reset of resets) reset();};
+export const resetSimulation = () => {try {localStorage.removeItem(SAVED);} catch {/* nothing stored */} world = keep(new SimWorld()); for (const reset of resets) reset();};
 const subscribeReset = (listener: () => void) => {resets.add(listener); return () => {resets.delete(listener);};};
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export interface SimPrompt {operation: string; money: string; answer(confirmed: boolean): void}
+export interface SimPrompt extends WalletLine {answer(confirmed: boolean): void}
 export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt; now: bigint} {
   const sim = useSyncExternalStore(subscribeReset, () => world), version = useSyncExternalStore(sim.subscribe, sim.getVersion);
   const [tx, setTx] = useState<FlowTx>({phase: 'idle'}), [error, setError] = useState<FlowError>(), [prompt, setPrompt] = useState<SimPrompt>();
@@ -55,6 +60,7 @@ export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt
     async loadText(uri) {const bytes = sim.file(uri); if (!bytes) throw new Error('Chưa thấy file.'); return {text: bytesToString(bytes), hash: keccak256(bytes)};},
     publish: bytes => sim.publish(bytes), helpers: (as, task) => sim.helpers(as, task), reviewerState: async address => sim.chain.accountSnapshot(address),
     suggestedReviewer: PEOPLE.reviewer, transactionUrl: () => undefined, projectPath: () => undefined,
+    note: sim.acted.has(role) ? 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm "Làm lại từ đầu".' : undefined,
   };
   return {backend, prompt, now: sim.chain.now};
 }
@@ -66,7 +72,7 @@ export function SimWallet({prompt}: {prompt?: SimPrompt}) {
   if (!prompt) return null;
   return <dialog ref={dialog} className="bf-dialog" aria-labelledby="sim-wallet-title" onCancel={event => {event.preventDefault(); prompt.answer(false);}}><div>
     <p className="bf-kicker"><FlaskConical aria-hidden="true"/>MÔ PHỎNG</p><h2 id="sim-wallet-title">Ví mô phỏng</h2><p>Ví thật cũng hiện một cửa sổ như thế này. So với trang rồi hãy xác nhận.</p>
-    <dl><div><dt>Thao tác</dt><dd>{prompt.operation}</dd></div><div><dt>Tiền</dt><dd>{prompt.money}</dd></div><div><dt>Mạng</dt><dd>Mô phỏng</dd></div></dl>
+    <dl><div><dt>Thao tác</dt><dd>{operationText(prompt.operation)}</dd></div>{prompt.detail && <div><dt>Nội dung</dt><dd><strong>{prompt.detail}</strong></dd></div>}<div><dt>Tiền</dt><dd>{prompt.money}</dd></div><div><dt>Mạng</dt><dd>Mô phỏng</dd></div></dl>
     <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" autoFocus onClick={() => prompt.answer(true)}>Xác nhận</button>
-      <button type="button" className="tl-action tl-action--secondary" onClick={() => prompt.answer(false)}>Từ chối</button></div></div></dialog>;
+      <button type="button" className="tl-action tl-action--secondary bf-main" onClick={() => prompt.answer(false)}>Huỷ, chưa gửi</button></div></div></dialog>;
 }

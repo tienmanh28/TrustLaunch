@@ -50,14 +50,15 @@ export interface Backend {
   error?: FlowError;
   dismissError(): void;
   recheck(): Promise<void>;
-  /** Resolves to true once the contract has recorded the action. */
-  /** Runs one signature. `wallet` is what the page has just told the visitor to expect. */
-  run(act: Act, wallet: {operation: string; money: string}): Promise<boolean>;
+  /** Runs one signature; true once the contract has recorded it. `wallet` is what the page has just told the visitor to expect. */
+  run(act: Act, wallet: {operation: string; money: string; detail?: string}): Promise<boolean>;
   checkFile(uri: string, expected: Hash): Promise<FileCheck>;
   loadText(uri: string): Promise<{text: string; hash: string}>;
   /** Simulated storage only: puts the file "online" in memory. */
   publish?(bytes: Uint8Array): string;
   helpers?(role: Role, task: string): Helper[];
+  /** Simulation only: something the visitor should know about how this wallet got here. */
+  note?: string;
   reviewerState?(address: Address): Promise<ReviewerSnapshot>;
   /** Contract addresses and other wallets the Coordinator refuses. */
   reviewerReason?(address: string): string;
