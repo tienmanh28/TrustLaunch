@@ -1,6 +1,6 @@
 # V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
 
-> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đi hết bước 3–20 và ở trạng thái Completed. Đối chiếu độc lập bước 9–20 trên hai RPC: [202 mục đạt, 0 sai](./DOI_CHIEU_BUOC_9_20.vi.md). Source của 5 contract v2 và Escrow demo đã lên Sourcify, `exact_match` cả sáu (§4). Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
+> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đi hết bước 3–20 và ở trạng thái Completed. Đối chiếu độc lập bước 9–20 trên hai RPC: [202 mục đạt, 0 sai](./DOI_CHIEU_BUOC_9_20.vi.md). Source của 5 contract v2 và Escrow demo đã lên Sourcify, `exact_match` cả sáu, và đã verify trên Etherscan (§4). Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
 
 Khi viết phần này, chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
@@ -116,7 +116,7 @@ Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, v�
 
 ## 4. Verify source
 
-- v1: 7 contract, biên dịch lại từ tag `v1-sepolia-final`, khớp runtime (gồm metadata) và mã tạo contract trên Sepolia. Đã gửi lên Sourcify ngày 2026-12-23, Owner cho phép. Cả 7 đều `exact_match` (mã tạo và runtime). Chưa gửi Etherscan.
+- v1: 7 contract, biên dịch lại từ tag `v1-sepolia-final`, khớp runtime (gồm metadata) và mã tạo contract trên Sepolia. Đã gửi lên Sourcify ngày 2026-12-23, Owner cho phép. Cả 7 đều `exact_match` (mã tạo và runtime). Etherscan: xem cuối mục này.
 
 | Contract | Địa chỉ, link Sourcify | Kết quả |
 |---|---|---|
@@ -140,7 +140,23 @@ Hạn chế nhỏ còn lại: nếu đã đủ vốn từ trước bước 6, v�
 | CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://repo.sourcify.dev/11155111/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF) | `exact_match` | `exact_match` |
 | MilestoneEscrow (dự án demo) | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://repo.sourcify.dev/11155111/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6) | `exact_match` | `exact_match` |
 
-- Etherscan chưa verify. Owner tự chạy `bash frontend/scripts/verify-etherscan.sh`; mới chạy thử bằng `--dry-run`, 13 contract đều khớp.
+- Etherscan: Owner chạy `bash frontend/scripts/verify-etherscan.sh` lúc 21:55 ngày 24/12/2026 (UTC+7). Script báo "Tất cả đã verify", 13/13 contract:
+
+| Bản | Contract | Source trên Etherscan |
+|---|---|---|
+| v1 | MockUSDC | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://sepolia.etherscan.io/address/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609#code) |
+| v1 | ProjectRegistry | [`0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547`](https://sepolia.etherscan.io/address/0x2CFD0c583F284E3FE6F352b927a1ba1c6E663547#code) |
+| v1 | ReviewCoordinator | [`0x7526bDd1F33f98fb30FA60eaeA404A2023713555`](https://sepolia.etherscan.io/address/0x7526bDd1F33f98fb30FA60eaeA404A2023713555#code) |
+| v1 | ReviewerStaking | [`0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318`](https://sepolia.etherscan.io/address/0xC13eE7952FcbBFf56B2538FF51e3c2fF2Df5B318#code) |
+| v1 | CredentialNFT | [`0xF4AC81A27e1112130D11d332b80D065742deC9a5`](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5#code) |
+| v1 | ProjectToken | [`0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E`](https://sepolia.etherscan.io/address/0x5C411C0d6Cc4b99f6f5f5EBbd72c245263Ba516E#code) |
+| v1 | TimelockedProtocolGovernor | [`0x43610ABE7d42957A1739FCEa7b02209fF6Aced85`](https://sepolia.etherscan.io/address/0x43610ABE7d42957A1739FCEa7b02209fF6Aced85#code) |
+| v2 | V2CoreDeployment | [`0x5fB25D66298be8F610F0f00Dc638C8357155BFEb`](https://sepolia.etherscan.io/address/0x5fB25D66298be8F610F0f00Dc638C8357155BFEb#code) |
+| v2 | ProjectRegistry | [`0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619`](https://sepolia.etherscan.io/address/0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619#code) |
+| v2 | ReviewCoordinator | [`0xb799944E3110574BB2D6A00dCE78B49ada914008`](https://sepolia.etherscan.io/address/0xb799944E3110574BB2D6A00dCE78B49ada914008#code) |
+| v2 | ReviewerStaking | [`0x1c7691F52e918240c6c60cF42848fa2E2D9ad746`](https://sepolia.etherscan.io/address/0x1c7691F52e918240c6c60cF42848fa2E2D9ad746#code) |
+| v2 | CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://sepolia.etherscan.io/address/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF#code) |
+| v2, dự án demo | MilestoneEscrow | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://sepolia.etherscan.io/address/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6#code) |
 
 ## 5. Kiểm tra
 

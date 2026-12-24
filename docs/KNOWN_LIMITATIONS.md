@@ -5,13 +5,14 @@
 > 1. **Khoảng cách deadline giữa các milestone (M1):** contract chỉ yêu cầu deadline tăng dần. Nếu deadline của milestone N+1 rơi vào cửa sổ review + retry + review của milestone N, khi milestone N được finalize thì milestone N+1 đã quá hạn; bất kỳ ai cũng có thể gọi `processMilestoneTimeout` ngay và dự án chuyển sang Refundable. UI tạo dự án nay chặn khoảng cách quá ngắn (xem dưới), nhưng giao dịch gọi thẳng contract vẫn tạo được dự án như vậy. Khoảng cách an toàn: `D[N+1] >= D[N] + 2*reviewPeriod + retryPeriod + 1` (+1 vì reviewer timeout chỉ kích hoạt từ `reviewDeadline + 1`). **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026:** constructor v2 trên nhánh `feat/v2-contracts-20261218` (commit `95e378ac`) từ chối khoảng cách quá ngắn bằng `DeadlineSpacingTooShort`. Từ commit `87f1122c` (23/12/2026), v2 đòi khoảng dư 1 ngày thay cho 1 giây; xem §11, F2. Bản sửa đầu tiên nằm ở `v2/m1-deadline-regression` (`10b68a2c`). Các contract v1 trên Sepolia không sửa được và vẫn còn lỗ hổng này. Guard phía UI đã được merge ngày 09/11/2026 (`df37edd4`, nay đã nằm trên `main`).
 > 2. **Mô hình tin cậy reviewer:** creator tự chọn reviewer; reviewer chỉ bị slash khi không hành động (10/100 mUSDC), không bị phạt khi duyệt sai; reviewer timeout được tính là một lần reject (`ReviewerTimedOutTwice`, có chủ đích).
 > 3. **Ví demo:** ví mô phỏng mặc định ở trạng thái "đã kết nối" với một địa chỉ cố định; chỉ là dữ liệu demo.
-> 4. **PROD-REPUTATION-001:** MetaMask cảnh báo domain hosted; không dùng cho tiền thật.
+> 4. **PROD-REPUTATION-001:** MetaMask từng cảnh báo domain này. Ngày 24/12/2026 domain không nằm trong danh sách chặn công khai của MetaMask, nhưng chưa rõ vì sao từng bị cảnh báo nên mục này vẫn mở. Không dùng cho tiền thật. Xem §4.
 > 5. **Cửa sổ bỏ phiếu governance P5-10B:** voting period 20 block (~4 phút) quá ngắn cho việc ký thủ công bằng hai ví + đối soát dưới độ trễ Sepolia thật; bước 13 (vote Against) lỡ cửa sổ và được bỏ qua theo phê duyệt của Owner (`skippedSteps`, commit `387b5ff0`). Demo governance sau này nên dùng voting period dài hơn (100+ block) hoặc ký được chuẩn bị/script sẵn.
 > 6. **Tái tạo bytecode Phase 3 từ `main`:** từ PR #8, `contracts/remappings.txt` (remapping `@openzeppelin`, cần cho Phase 5/6) làm đổi metadata hash của mọi contract. Build mặc định vẫn khớp chính xác CredentialNFT nhưng ProjectRegistry/ReviewCoordinator Phase 3 chỉ khớp phần code thực thi, khác ở metadata CBOR. Source không đổi; build không remapping (lệnh ở mục 6) tái tạo chính xác bytecode Phase 3 đang chạy.
 > 7. **G2-H1 (HIGH, review 17/12/2026):** escrow Phase 3 nhận góp vốn trước khi đăng ký với Coordinator. Đã góp đủ mà chưa đăng ký thì không kích hoạt được và cũng không hoàn tiền được. Nếu thời hạn review/retry khác 48 giờ, dự án không bao giờ đăng ký được, nên tiền **bị khoá vĩnh viễn**. UI đã chặn Contribute và chặn tạo dự án sai điều khoản, nhưng gọi thẳng contract vẫn mắc kẹt. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (nhánh `feat/v2-contracts-20261218`, commit `eb8325d4`, cùng đợt với M1): cửa sổ kích hoạt cố định 7 ngày, constructor từ chối điều khoản Coordinator không nhận, `contribute` đòi đã đăng ký. Hai kiểm tra sau chỉ có tác dụng với dự án tạo khi Coordinator đã có code (§11, F1). Contract đang chạy trên Sepolia vẫn còn lỗi. Xem §9.
 > 8. **Deploy v2 có tổng gas trên 2^24:** `ProjectRegistry` ~24,9M gas, `ReviewCoordinator` ~37,8M gas, và gas limit của `createProject` (~19,7M) đều vượt 16.777.216. Trên mạng đã có Glamsterdam (gồm Sepolia) điều này hợp lệ: trần 2^24 của EIP-7825 chỉ áp cho execution gas, còn state gas tính riêng theo EIP-8037. Không cần phương án B. Mạng chưa có Glamsterdam phải ước lượng riêng. Xem §10.
 > 9. **Thời hạn không có trần (F3 Medium, F4 Low, review 23/12/2026): vẫn tồn tại ở v1 đang chạy trên Sepolia.** Dự án v1 có thể đặt hạn góp vốn, hạn nộp mốc hoặc (với reviewer không phải Coordinator) chu kỳ review cực xa. Tiền đã góp vào dự án như vậy có thể kẹt vô thời hạn. Hãy xem các hạn trước khi góp. **Đã sửa ở v2, đã deploy lên Sepolia 24/12/2026** (commit `87f1122c`): góp vốn tối đa 90 ngày, mốc cuối tối đa 730 ngày, mỗi chu kỳ tối đa 30 ngày. Xem §11, gồm cả giới hạn còn lại của F1 và F2.
 > 10. **Demo v2 (24/12/2026):** đã đi hết 20 bước trên Sepolia, nhưng một người giữ cả ba ví. Nhánh bị từ chối và hoàn tiền của v2 mới chạy trên fork và trong test. Xem §12.
+> 11. **Thư viện và security headers (24/12/2026):** còn 2 lỗ hổng mức cao trong `happy-dom`, chỉ dùng khi chạy unit test, không có trong website. Xem §15.
 > 11. **Phase 4:** source của contract khiếu nại đã deploy **không có trong repo này**; người đọc không dựng lại hay review được. Xem §13.
 > 12. **Chế độ Người mới và bản mô phỏng:** đưa file lên IPFS vẫn phải tự làm; phụ thuộc RPC và gateway công cộng; chưa thử với người dùng mới thật. Xem §14.
 
@@ -99,7 +100,16 @@ Implication: an approval proves only that the assigned reviewer signed a decisio
 
 ## 4. PROD-REPUTATION-001 — hosted domain warning
 
-As stated in `README.md:97`, a MetaMask unsafe/malicious-site warning was reported for the hosted domain, and its source and resolution have not been established. The hosted site is a testnet learning portfolio using mock tokens and is **not for real-funds use**. Do not bypass wallet protections or invite external users to connect a wallet until this item is resolved.
+A MetaMask unsafe/malicious-site warning was once reported for the hosted domain, and its source and resolution have not been established. The hosted site is a testnet learning portfolio using mock tokens and is **not for real-funds use**. Do not bypass wallet protections or invite external users to connect a wallet until this item is resolved.
+
+**Checked on 2026-12-24 (22:14, UTC+7):** `trustlaunch.pages.dev` is on neither public list that MetaMask uses.
+
+| List | Version read | Result |
+|---|---|---|
+| [eth-phishing-detect](https://github.com/MetaMask/eth-phishing-detect) `src/config.json` | commit `b374e693249a4d6acf900dd93fcb63c7b7f8bef1`; 125,951 blocked entries, 8 fuzzy entries | no match |
+| Live list served to wallets, `phishing-detection.api.cx.metamask.io/v1/stalelist` | `lastUpdated` 1797995951; 119,282 domains, 6,752 paths | no match |
+
+There is therefore no entry to ask MetaMask to remove. Other warning sources, such as transaction scanners and browser block lists, were not checked, and the lists can change. The item stays OPEN because the cause of the first warning was never found.
 
 ## 5. P5-10B governance voting window
 
@@ -318,3 +328,20 @@ The interface text and the simulation describe the intended rules. They are not 
 - **IPFS stays manual.** The website holds no pinning key. The user puts the file on IPFS with a service of their own choice; the website computes the CID, downloads the file from public gateways and refuses to continue unless the bytes match. A slow or blocked gateway therefore blocks the step.
 - **Public RPCs.** The Full DApp reads through public endpoints. When they are slow, the send button waits and says so.
 - **Not tested with real first-time users.** The screens were tried by an automated tester that saw only the screen, and by automated accessibility checks. No person using a screen reader has tried them.
+
+## 15. Dependencies and security headers (2026-12-24)
+
+**Dependencies.** `bun audit` reported 24 findings before v2.0.0 (1 critical, 10 high, 12 moderate, 1 low). Upgrades inside the same major versions leave two, both high and both in `happy-dom` 20.14.6:
+
+| Advisory | Path | Reaches website visitors? | Why it is still there |
+|---|---|---|---|
+| [GHSA-834v-8h66-3h79](https://github.com/advisories/GHSA-834v-8h66-3h79) | direct dev dependency, and `vitest` → `happy-dom` | No. It simulates a browser for the unit tests and is not in the built site | Fixed only in the next major version (21) |
+| [GHSA-c8p4-j97h-3vg8](https://github.com/advisories/GHSA-c8p4-j97h-3vg8) | same | No | Affects every 20.x version up to 20.14.6 |
+
+The unit tests load only files of this repository, so the risk is limited to a developer who runs tests on untrusted code.
+
+**Security headers.** `frontend/public/_headers` sets a Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` for every page of the public website.
+
+- `connect-src` names three RPC providers and three IPFS gateways. Changing a provider in the code without changing this file blocks it; `check:publication` compares the two.
+- Project metadata or evidence on any other host, for example an HTTPS link chosen by a project creator, cannot be loaded by the public website. The project page then says the metadata could not be verified ("Không xác minh được metadata") and still shows the on-chain terms. All projects in the site's historical snapshot use `ipfs://`.
+- The headers protect the published website. The Full DApp runs on the user's own machine through Vite and does not send them.

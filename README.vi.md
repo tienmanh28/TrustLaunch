@@ -2,236 +2,96 @@
 
 [English](./README.md) | Tiếng Việt
 
-**Verifiable Milestone Funding & Research Launchpad — Nền tảng tài trợ dự án và nghiên cứu theo milestone có thể kiểm chứng**
+**Gọi vốn theo từng mốc, tiền do contract giữ, trên mạng thử nghiệm Sepolia của Ethereum.** Tiền góp nằm trong contract, không nằm trong tay chủ dự án. Contract trả dần theo từng mốc, và chỉ trả khi một người thẩm định có đặt cọc đã duyệt bằng chứng công khai. Dự án thất bại thì người góp lấy lại phần chưa trả.
 
-TrustLaunch là dự án học tập và portfolio nghiên cứu cách milestone escrow có thể làm cho hoạt động tài trợ dự án/nghiên cứu minh bạch hơn. Contributor không nên phải giải ngân toàn bộ ngân sách trước khi công việc đã cam kết được review; creator cần có các giai đoạn bàn giao rõ ràng; và mọi chuyển đổi trạng thái ảnh hưởng đến settlement cuối cùng nên có thể được kiểm tra trên mạng EVM.
+**Thử ngay, không cần ví: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Trạng thái](./PROJECT_STATUS.md) · [Hướng dẫn xem demo](./DEMO_GUIDE.md) · [Bằng chứng](./EVIDENCE_INDEX.md) · [Hạn chế đã biết](./docs/KNOWN_LIMITATIONS.md)
 
-> **Cập nhật 24/12/2026 (v2):** contract v2 đã chạy trên Sepolia và dự án demo đã đi hết vòng đời tới Completed, bằng chữ ký MetaMask thật; ba ví demo thuộc về cùng một người. Muốn thử ngay, không cần ví: mở [trang bắt đầu](https://trustlaunch.pages.dev/) (dữ liệu mô phỏng). Địa chỉ, cách tự kiểm chứng và số test mới nằm ở [README tiếng Anh](./README.md) và [PROJECT_STATUS](./PROJECT_STATUS.md). Testnet, token thử, chưa audit. Phần dưới đây viết trước v2, giữ làm lịch sử.
+> Dự án học tập và portfolio. Chỉ chạy trên testnet, token thử không có giá trị, **chưa được audit**.
 
-> **Trạng thái 12/11/2026:** Phase 3 revised scope **DONE / PASS WITH DOCUMENTED DEVIATION**; original scope **PARTIAL**, G1/G7 vẫn **BLOCKED** và ngoài portfolio scope. Phase 4 **PARTIAL**, seal 94/33 finalized records, Primary-overturn đã SubmitEvidence thành công nhưng scenario chưa hoàn tất; bốn policy deviations giữ nguyên. Phase 5 sandbox được Owner nhận với **17 VERIFIED transactions + 1 OWNER-APPROVED SKIP**. Phase 6 **IN PROGRESS**: CredentialNFT v1 contract/deploy/mint và Hash Lab engineering/merge đã hoàn thành phần kỹ thuật; năm lab còn lại (cập nhật 13/11/2026) đã triển khai, kiểm chứng local và **GitHub CI** trên branch chưa merge `feature/phase6-labs`, chưa publish, chờ Owner nghiệm thu ([gói nghiệm thu](./docs/phase6-owner-review-2026-11-13/P6_FINAL_ACCEPTANCE_PACKAGE.vi.md)). Xem [trạng thái](./PROJECT_STATUS.md), [đối chiếu evidence](./docs/STATUS_RECONCILIATION_2026-11-12.vi.md) và [ma trận Phase 6](./docs/PHASE6_ACCEPTANCE_MATRIX.vi.md), với tiêu chí MVP mới vẫn **PROPOSED**. Các đoạn có ngày và mô tả kế hoạch bên dưới được giữ nguyên như bối cảnh lịch sử; không dùng chúng thay cho trạng thái hiện hành.
+![Màn hình đầu: "Hôm nay bạn muốn làm gì?" với ba lựa chọn: tạo dự án, góp vốn, thẩm định dự án](./docs/images/v2/home-desktop.png)
 
-> **Trạng thái 02/11/2026:** Phase 3 gốc **PARTIAL**; G1 provenance độc lập và G7 gốc **BLOCKED**; G2–G6 **PASS trong scope đã nhận**. Exact Preview V2 và các ngoại lệ được bind đã có **approval Owner cho phạm vi điều chỉnh**, không phải original full PASS. Xem [closure](./docs/PHASE3_CLOSURE_2026-11-02.vi.md), [evidence index](./docs/PHASE3_EVIDENCE_INDEX.json) và [portfolio scope](./docs/PORTFOLIO_RELEASE_V1_0_READINESS.vi.md). Phase 4 vẫn **PARTIAL**, checkpoint vận hành seal 90 có 32 giao dịch finalized; Primary-overturn SubmitEvidence còn chờ ở lần kiểm tra ghi nhận. [Candidate verifier offline](./docs/PHASE4_OFFLINE_RELEASE_CANDIDATE_2026-11-02.vi.md) đã qua kiểm tra cô lập; không kích hoạt luồng ví Phase 4 hoặc thay LIVE acceptance. Không có production hoặc original full-acceptance claim.
+## Bài toán
 
-> **Checkpoint lịch sử (2026-09-28):** Phase 1 **PASS / đã nghiệm thu** theo [báo cáo 11 tiêu chí](./docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md). Phase 2 **đang triển khai, chưa nghiệm thu**: Registry Sepolia và hai Project [A](./docs/PHASE2_PROJECT_A_SEPOLIA_RECEIPT_2026-09-27.vi.md)/[B](./docs/PHASE2_PROJECT_B_SEPOLIA_RECEIPT_2026-09-27.vi.md) có receipt/state PASS; browser Reload A/B functional PASS, hai metadata và hai report B public exact bytes/hash PASS. [Account mismatch](./docs/PHASE2_WALLET_ACCOUNT_MISMATCH_2026-09-28.vi.md) đã sửa/browser recheck PASS. [Faucet receipt](./docs/PHASE2_PROJECT_B_FAUCET_RECEIPT_2026-09-28.vi.md) on-chain/indexer PASS: reviewer nhận 1.000 mUSDC, escrow/allowance không đổi; browser Reload A/B sau faucet và [read-only Approve gate](./docs/PHASE2_PROJECT_B_APPROVE_SIGNING_GATE_2026-09-28.vi.md) nay PASS. [Approve receipt](./docs/PHASE2_PROJECT_B_APPROVE_RECEIPT_2026-09-28.vi.md) nay PASS cho đúng escrow B/1.000 mUSDC, token và accounting chưa chuyển. [Contribution B](./docs/PHASE2_PROJECT_B_CONTRIBUTE_UNPLANNED_RECEIPT_2026-09-28.vi.md) đã mined trước checkpoint ký dự kiến: escrow B nhận đúng 1.000 mUSDC, vẫn Funding; A on-chain không đổi, B browser và local indexer khớp. A browser Reload sau contribution đã khớp RPC; user đã xác nhận tự ký Contribute; [Activate read-only preflight](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS nhưng [Creator browser/final RPC gate](./docs/PHASE2_PROJECT_B_ACTIVATE_READ_ONLY_GATE_2026-09-28.vi.md) PASS, một Activate do user ký là bước kế; receipt/post-state còn chờ; financial E2E chưa hoàn tất. Hosted indexer và public financial E2E còn thiếu. Demo Mode vẫn xem được không cần ví. Phase 3–6 chưa triển khai.
+Gọi vốn kiểu thường: chủ dự án nhận hết tiền từ ngày đầu, người góp chỉ biết hy vọng. TrustLaunch thay đổi ba điều:
 
-## Vì sao có TrustLaunch?
-
-Crowdfunding truyền thống có thể yêu cầu contributor tin rằng khoản thanh toán trước sẽ được sử dụng đúng cam kết. TrustLaunch đề xuất thu nhỏ phạm vi cần tin tưởng:
-
-1. contributor cấp vốn cho escrow;
-2. creator hoàn thành milestone đã thống nhất;
-3. evidence được ghi nhận bằng commitment và review;
-4. quyết định hợp lệ giải ngân phần vốn của milestone hoặc chuyển sang luồng refund/failure.
-
-Blockchain được dự kiến sử dụng cho custody, accounting, authorization, hash và state transition. Mô tả dự án, hình ảnh, evidence file, search, notification và analytics vẫn nằm off-chain. Blockchain có thể chứng minh một key đã ký dữ liệu và contract đã thực thi; blockchain không thể chứng minh nghiên cứu là đúng hoặc công việc có chất lượng cao.
-
-## Trạng thái repository
-
-### Đã triển khai
-
-- Frontend React 19, TypeScript, Vite 8 và Tailwind CSS 4;
-- các trang responsive gồm home, explore, project detail, create, contributor dashboard, founder dashboard, activity và 404;
-- UI component tái sử dụng, modal, toast, tab, filter, validation, loading, empty và error state;
-- project và milestone workflow demo được lưu trong trình duyệt;
-- code splitting theo route.
-- Foundry workspace tự chứa với `MockUSDC` sáu decimals và `MilestoneEscrow`;
-- unit, fuzz và stateful invariant tests cho accounting và liveness exit của Phase 1.
-- Foundry deployment/export tooling đã được kiểm chứng bằng Anvil broadcast thật;
-- Sepolia Mode riêng với injected wallet, kiểm tra mạng, contract reads, transaction simulation, receipt tracking, explorer link và toàn bộ Phase 1 write action;
-- frontend risk tests cho sai mạng, từ chối ký, receipt reverted, thứ tự approve và fresh read sau reload.
-- deployment preflight/smoke automation local và GitHub Actions CI cho frontend cùng contracts.
-- `ProjectRegistry` Phase 2 đã deploy lên Sepolia, tạo escrow độc lập với ID xác định theo creator và slug, kèm Foundry tests; Project A và B đã tạo và xác minh on-chain.
-- Phase 1 đã qua nghiệm thu Sepolia cho success/refund, kiểm tra runtime bytecode và trạng thái sau Reload; các ảnh UI trung gian lịch sử và source verification trên explorer vẫn là giới hạn của bằng chứng.
-- Phase 2 có route `/sepolia/projects`, `/sepolia/projects/:projectId` và `/sepolia/create`, form tạo dự án, kiểm tra metadata hash, read model SQLite/API cùng RPC fallback; luồng hai dự án và replay đã kiểm chứng trên Anvil.
-
-### Mock hoặc mô phỏng
-
-Catalog đa dự án và dashboard hiện có vẫn thuộc Demo Mode. Trong các trang đó, những phần sau được mô phỏng:
-
-- wallet connection, address, mạng Sepolia, ETH/Mock USDC balance;
-- tạo project và deploy contract;
-- ERC-20 approval và contribution;
-- evidence submission, milestone voting, release, termination và refund;
-- contract address, transaction hash, event, explorer link và transaction history.
-
-### Phase 2 đã triển khai local, chưa nghiệm thu trên Sepolia
-
-- `ProjectRegistry` deploy escrow độc lập; builder, ABI, form, receipt verification, danh sách và direct link đã được kiểm tra trên Anvil;
-- metadata JSON có hash theo byte, local upload/readback cho Anvil và kiểm tra nội dung từ HTTPS/IPFS; hai file canonical Sepolia đã xác minh exact bytes/hash qua Pinata và Filebase với mapping A/B được xác nhận;
-- indexer Bun/SQLite cho Registry và escrow events, replay, watch, API chỉ đọc và fallback sang Registry RPC; chưa có hosted Sepolia service;
-- automated Anvil full-flow đã tạo hai dự án, hoàn tất project A và giữ project B độc lập; browser đã xác minh create/direct link/Reload cho một dự án local.
-
-### Dự kiến
-
-- xác minh browser direct link/Reload cho Project A, sau đó tạo Project B từ metadata đã xác minh, chạy hosted indexer và nghiệm thu public end-to-end;
-- source verification trên explorer cho các contract Sepolia (runtime bytecode của Phase 1 đã được đối chiếu với artifact);
-- reviewer/curator staking, review round, challenge và reputation;
-- project-token vesting và governance giới hạn nếu có lý do phù hợp;
-- evidence signature/attestation và credential có mục đích rõ ràng;
-- account abstraction tùy chọn và công cụ giáo dục PoW/PoS.
-
-Phase 1 có địa chỉ/giao dịch Sepolia thật và [manifest từ receipt](./contracts/deployments/sepolia/manifest.json). Phase 1 đã PASS theo phạm vi nghiệm thu của roadmap; điều đó không đồng nghĩa Phase 2 hay sản phẩm nhiều dự án đã chạy public. Xem [audit Phase 2](./docs/PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md) để phân biệt bằng chứng Anvil với các gate Sepolia còn mở.
-
-## Cấu trúc repository
-
-```text
-TrustLaunch/
-├── frontend/     # React/Vite browser demo cùng package và config riêng
-├── contracts/    # Foundry workspace độc lập, Solidity source và tests
-├── docs/         # Product specification, protocol design và roadmap
-├── README.md     # Điểm bắt đầu chính của dự án
-├── README.vi.md  # Điểm bắt đầu bằng tiếng Việt
-└── .gitignore    # Quy tắc generated file dùng chung toàn repository
-```
-
-Indexer/API và script Phase 2 hiện nằm trong `frontend/src/indexer/` và `frontend/scripts/`; SQLite database là dữ liệu chạy local, không phải thư mục source riêng. Repository chưa có dịch vụ indexer được host công khai.
-
-## Kiến trúc đề xuất
-
-```mermaid
-flowchart LR
-    W[Wallet] --> UI[React application]
-    UI --> RPC[EVM RPC]
-    RPC --> ESC[MilestoneEscrow]
-    ESC -- events --> IDX[Indexer]
-    IDX --> UI
-    UI --> STORE[Off-chain evidence storage]
-    STORE -- URI/content --> UI
-    UI -- evidence hash --> ESC
-```
-
-On-chain implementation đầu tiên sẽ cố ý giữ phạm vi nhỏ. Reviewer staking, governance, vesting, NFT và ERC-4337 là các phase sau, không phải điều kiện để bắt đầu.
-
-## Khái niệm Milestone Escrow
-
-```mermaid
-stateDiagram-v2
-    [*] --> Funding
-    Funding --> Active
-    Funding --> Refundable
-    Active --> EvidenceSubmitted
-    EvidenceSubmitted --> Approved
-    EvidenceSubmitted --> Rejected
-    Rejected --> Active: cho phép thử lại
-    Rejected --> Refundable: thất bại cuối cùng
-    Approved --> Released
-    Released --> Completed: milestone cuối
-```
-
-Phase 1 dùng một designated reviewer bất biến và khác creator. Reviewer im lặng có đường timeout permissionless; contract transition—not UI controls—thực thi permission và accounting.
-
-## Đề xuất Reviewer Staking
-
-Reviewer staking là **application-level staking** trong tương lai, không phải Ethereum validator staking. Reviewer gửi principal, một phần principal bị lock trong khi review, và sự tham gia hợp lệ có thể nhận reward được hạch toán riêng. Reward nên đến từ milestone review fee rõ ràng, pre-funded pool, protocol fee hoặc phần stake đã bị slash sau finalization—not uncontrolled minting.
-
-Ví dụ: stake 100 token và kiếm được 10 token nghĩa là 100 principal và 10 reward. Protocol không được âm thầm dùng principal của reviewer để trả reward liability.
-
-## Mô hình Trust và Security
-
-Contract Phase 1 dùng authorization rõ ràng, checks-effects-interactions, pull payment, accounting invariant, input triển khai có giới hạn và deadline cụ thể. Phase 1 không có administrator hoặc quyền emergency withdrawal.
-
-Người dùng vẫn phải tin vào khả năng truy cập evidence, năng lực và tính độc lập của reviewer, supported token contract và wallet/RPC software. Staking, reputation và challenge có thể giảm một số rủi ro; chúng không loại bỏ human judgment hoặc rủi ro Sybil/collusion.
-
-## Công nghệ
-
-| Hiện tại | Dự kiến |
+| Câu hỏi | Câu trả lời nằm trong contract |
 |---|---|
-| React, TypeScript, Vite, Tailwind CSS | Public metadata pinning và hosted indexer |
-| React Router; multi-project route trên Anvil | Hai dự án Registry trên Sepolia |
-| React Context + `localStorage` trong Demo Mode | Public end-to-end Phase 2 |
-| viem + EIP-1193; Bun/SQLite indexer local | Account abstraction experiment (Phase 6) |
-| Solidity 0.8.30, Foundry, `ProjectRegistry` local | Reviewer mechanism (Phase 3–4) |
+| Ai giữ tiền? | Mỗi dự án có một `MilestoneEscrow` riêng. Không ai có khoá quản trị, kể cả người viết code. |
+| Khi nào trả tiền? | Sau khi chủ dự án nộp bằng chứng (hash được ghi lên chain) và một người thẩm định đang cọc 100 token thử duyệt nó. |
+| Lỡ hỏng thì sao? | Không đủ vốn, trễ hạn, hoặc bằng chứng bị từ chối hai lần: phần tiền chưa trả được hoàn cho người góp theo tỷ lệ. |
 
-Solidity core hiện dùng Solidity 0.8.30 và Foundry. Workspace tự chứa và không yêu cầu Solidity library dependency bên ngoài.
+## Thử trong hai phút
 
-Một số package được kế thừa từ template ban đầu nhưng không được application code sử dụng, gồm `@google/genai`, `express`, `dotenv` và `motion`.
+1. Mở [trang bắt đầu](https://trustlaunch.pages.dev/) và chọn một vai. Trang chạy bản **mô phỏng** ngay trong trình duyệt, có ghi nhãn rõ, theo cùng luật với contract.
+2. Mỗi bước là một thẻ với một nút chính: làm gì, vì sao, ví sẽ hiện gì, tiền đang ở đâu. Có thể đổi giữa ba vai trên cùng một dự án, hoặc từ chối bằng chứng để xem đường hoàn tiền.
+3. Mở [dự án v2 thật](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): đã hoàn tất trên Sepolia, có link tới 15 giao dịch chính.
 
-## Chạy local
+<p>
+<img src="./docs/images/v2/creator-phone.png" width="240" alt="Luồng chủ dự án trên điện thoại: một thẻ việc với một nút">
+<img src="./docs/images/v2/contributor-phone.png" width="240" alt="Luồng người góp vốn trên điện thoại">
+<img src="./docs/images/v2/reviewer-phone.png" width="240" alt="Luồng người thẩm định trên điện thoại">
+</p>
 
-Yêu cầu: [Bun](https://bun.sh/) và trình duyệt hiện đại.
+Website công khai không thể ký hay gửi giao dịch. Bản có thao tác ví thật là **Full DApp**, chạy trên máy của bạn (xem [Chạy dự án](#chạy-dự-án)).
 
-```bash
-cd frontend
-bun install
-bun run dev
-```
+## Kiến trúc
 
-Mở `http://localhost:3000`.
+Sơ đồ nằm ở [README tiếng Anh](./README.md#architecture). Tóm tắt:
 
-Build và type-check:
+- **Contract:** Solidity 0.8.30, Foundry. Không proxy, không owner, không nâng cấp được.
+- **`ProjectRegistry`** tạo cho mỗi dự án một `MilestoneEscrow`. **`ReviewCoordinator`** và **`ReviewerStaking`** lo việc thẩm định, tiền cọc và thời hạn. **`CredentialNFT`** là chứng nhận không chuyển nhượng được, cấp cho dự án đã hoàn tất.
+- **Hai bản build từ một bộ code:** website công khai chỉ đọc và Full DApp chạy trên máy. Bản công khai từ chối mọi giao dịch khi chạy; thêm một bước kiểm khi build sẽ báo lỗi nếu trang có thể ký bị lọt vào.
+- **Một nguồn duy nhất cho "bước tiếp theo":** thẻ việc đọc bước hiện tại từ trạng thái trên chain, nên tải lại trang hay đổi máy vẫn ra đúng bước đó. Bản mô phỏng được so với contract thật bằng một bài test đối chiếu.
 
-```bash
-bun run lint
-bun run test
-bun run build
-bun run preview
-```
+**Công nghệ:** Solidity, Foundry/Anvil, Halmos, React 19, TypeScript, Vite, Tailwind CSS, viem, Bun/SQLite, Playwright, IPFS, Cloudflare Pages.
 
-`bun run lint` hiện chạy `tsc --noEmit`; ESLint chưa được cấu hình.
+## v2 trên Sepolia
 
-## Demo Mode và Sepolia Mode
+Bảng địa chỉ và link mã nguồn trên Etherscan nằm ở [README tiếng Anh](./README.md#v2-on-sepolia-chain-11155111). v1 vẫn nằm trên Sepolia, không sửa được và còn các lỗi đã biết; xem [PROJECT_STATUS](./PROJECT_STATUS.md).
 
-- Toàn bộ catalog, dashboard và project page hiện có được gắn nhãn **Demo Mode** và dùng browser mock state.
-- `/sepolia` được gắn nhãn **Sepolia Mode**. Trang này không tạo contract address hoặc transaction hash giả và dựng lại financial state từ RPC sau reload.
-- Mỗi lần đọc trạng thái Sepolia dùng cùng một block. Nếu hết thời gian chờ receipt sau khi đã gửi giao dịch, UI giữ lại hash thật và báo chưa xác định kết quả; hãy kiểm tra explorer trước khi gửi lại.
-- Phase 1 đã có deployment Sepolia trong `contracts/deployments/sepolia/manifest.json`. Để chạy frontend với deployment đó, đặt `VITE_SEPOLIA_MOCK_USDC_ADDRESS`, `VITE_SEPOLIA_ESCROW_ADDRESS` và `VITE_SEPOLIA_ESCROW_DEPLOYMENT_BLOCK` trong `frontend/.env.local`; `VITE_SEPOLIA_RPC_URL` là tùy chọn nếu chấp nhận public transport. Lịch sử event được đọc từng trang 2.000 block lùi về block triển khai; nếu truy vấn event lỗi, trạng thái tài chính vẫn xem được. Các route Registry Phase 2 cần manifest và cấu hình Registry riêng sau khi deploy thật.
-- Không bao giờ đặt deployer private key trong biến `VITE_` hoặc file frontend.
-
-Các role là bất biến: creator submit evidence và rút release đã credit; designated reviewer approve/reject; contributor fund và claim refund hợp lệ; activation, finalization và timeout processing là permissionless.
-
-## Tests
-
-Cài Foundry nếu máy chưa có:
+## Tự kiểm chứng
 
 ```bash
-curl -L https://foundry.paradigm.xyz | bash
-foundryup
+# 1. 12 giao dịch ví của dự án demo và trạng thái cuối, đọc từ hai RPC tại cùng một block đã finalized
+python3 docs/evidence/v2-deploy-20261223/verify_owner_steps.py
+
+# 2. Code đang chạy trên chain đúng là code biên dịch từ repo này
+#    (chạy trong frontend/, sau `bun install` và sau `forge build` trong contracts/)
+bun run check:sepolia-bytecode
 ```
 
-Chạy contract test suite:
+Lệnh đầu so người ký, địa chỉ đích, giá trị trong event, phí và số dư: 202 kiểm tra đạt ngày 24/12/2026 ([kết quả](./docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md)). Lệnh cần `cast` của Foundry và ghi lại hai file kết quả theo block mới nhất; `git restore docs/evidence/v2-deploy-20261223` để lấy lại bản đã lưu.
+
+## Đã sai ở đâu và xử lý thế nào
+
+- **H1, mức cao, có ở v1.** Dự án góp đủ vốn trước khi chủ dự án đăng ký thẩm định thì không khởi động được, cũng không hoàn tiền được. Nếu điều khoản thẩm định khác thường, tiền bị khoá vĩnh viễn. v1 không sửa được nên website chặn đường đó. v2 không nhận tiền trước khi đăng ký, từ chối điều khoản như vậy ngay lúc tạo dự án, và cho hoàn tiền nếu dự án không khởi động trong 7 ngày.
+- **M1, mức trung bình, có ở v1.** Hạn của hai mốc có thể sát nhau tới mức xong mốc trước hơi muộn là mốc sau hết hạn ngay. v2 bắt buộc khoảng cách trong constructor.
+- **Ví bọc lệnh gọi.** Ở bước 8 của lần chạy thật, MetaMask gửi lệnh góp vốn bên trong `redeemDelegations` (EIP-7702). Tiền vẫn tới nơi, nhưng công cụ ký đã duyệt một địa chỉ đích khác nên dừng lại. Việc này làm lộ một lỗi thật của website: trang tin vào trạng thái của biên nhận, trong khi giao dịch bên ngoài có thể thành công còn lệnh bên trong thất bại. Nay website chỉ công nhận khi có event của contract TrustLaunch ([biên bản sự cố](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md)).
+
+Chi tiết và những gì còn mở: [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md).
+
+## Kiểm thử
+
+Số test của lần chạy đầy đủ gần nhất nằm ở [README tiếng Anh](./README.md#tests). CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
+
+## Chạy dự án
+
+Cần Node 24.19.0, Bun 1.4.2, Forge 1.8.4.
 
 ```bash
-cd contracts
-forge build
-forge test
+git clone https://github.com/tienmanh28/TrustLaunch.git
+cd TrustLaunch/contracts && forge build && forge test
+cd ../frontend && bun install --frozen-lockfile
+bun run dev:portfolio     # website công khai, chỉ đọc
+bun run dev               # Full DApp ở http://localhost:3000, thao tác ví thật trên Sepolia
 ```
 
-Test suite gồm unit tests, fuzz case chạy 512 lần và stateful invariant tests. Xem [`contracts/README.md`](./contracts/README.md) để đọc luật Phase 1 đã chốt và lệnh kiểm thử.
+## Giới hạn, nói thẳng
 
-Trước mọi Sepolia broadcast, `bun script/preflight-sepolia.ts` phải báo `ready`. Mọi thay đổi deployment cũng phải pass automated Anvil runner được mô tả trong contracts README.
+- Chỉ testnet và token thử. Chưa có audit độc lập, không nhận là sẵn sàng cho tiền thật.
+- Ba ví của dự án demo v2 (chủ dự án, người góp, người thẩm định) thuộc về **cùng một người**. Lần chạy đó cho thấy contract hoạt động, không cho thấy có người lạ đã tin dùng.
+- Chủ dự án tự chọn người thẩm định. Người thẩm định mất cọc khi không trả lời, không mất cọc khi duyệt sai. Hash chứng minh file không bị đổi, không chứng minh nội dung đúng.
+- Phase 3 được nhận trong phạm vi đã điều chỉnh, có ghi lại sai lệch. Phase 4 (khiếu nại) mới làm **một phần**: xong 1 trong 6 kịch bản chạy thật, và mã nguồn Solidity của các contract khiếu nại **không có trong repo này**.
+- MetaMask từng hiện cảnh báo với tên miền demo, chưa rõ nguyên nhân. Xem demo không cần ví.
 
-## Tài liệu
-
-- [Documentation index](./docs/README.md) — bản đồ các tài liệu thiết kế đang được duy trì.
-- [Product specification](./docs/PRODUCT_SPEC.md) — user, problem, trạng thái module, phạm vi demo và lựa chọn thương mại.
-- [Protocol design](./docs/PROTOCOL_DESIGN.md) — boundary, state machine, role, event, invariant, threat và trust assumption.
-- [Roadmap](./docs/ROADMAP.md) — sáu phase triển khai với acceptance criteria.
-- [Nghiệm thu Phase 1](./docs/PHASE1_ACCEPTANCE_2026-09-27.vi.md) — bằng chứng PASS theo từng tiêu chí; [Sepolia smoke test](./docs/SEPOLIA_SMOKE_TEST.md) ghi quy trình và giới hạn bằng chứng.
-- [Audit Phase 2](./docs/PHASE2_ACCEPTANCE_AUDIT_2026-09-27.vi.md) — kết quả local và các gate public còn mở.
-- [Thiết kế registry Phase 2](./docs/PHASE2_REGISTRY_DESIGN.md) — project ID, metadata commitment, discovery event và phần việc còn lại.
-- [Mô hình bảo mật](./docs/SECURITY_MODEL.vi.md) — tài sản cần bảo vệ, các đường tấn công, kiểm soát hiện có, bằng chứng test và điều kiện trước tiền thật.
-
-## Tóm tắt Roadmap
-
-1. Minimal milestone escrow — **PASS / đã nghiệm thu**.
-2. Multi-project registry và event-driven application — **đang triển khai, chưa nghiệm thu**.
-3. Reviewer registry, review và bounded staking — **chưa triển khai**.
-4. Challenge, objective slashing và reputation — **chưa triển khai**.
-5. Project-token vesting tùy chọn và governance giới hạn — **chưa triển khai**.
-6. Credential, account-abstraction experiment và research tools — **chưa triển khai**.
-
-## Mô tả CV / Portfolio
-
-### Mô tả đúng với hiện trạng
-
-> Xây dựng prototype responsive bằng React và TypeScript cho nền tảng tài trợ nghiên cứu theo milestone, đồng thời triển khai Solidity escrow core được kiểm thử bằng Foundry với actual-received ERC-20 accounting, milestone rule bất biến, designated-reviewer decision, permissionless timeout exit, pull-based release/refund, fuzz test và stateful accounting invariant.
-
-### Mô tả mục tiêu sau khi hoàn thành roadmap
-
-> Xây dựng và kiểm thử EVM-based milestone funding protocol với ERC-20 escrow, verifiable evidence commitment, event-indexed React workflow, reviewer staking/challenge có trách nhiệm, pull-based release/refund, token vesting và on-chain credential tùy chọn, được bảo vệ bằng fuzz và invariant testing.
-
-Không được sử dụng mô tả mục tiêu trước khi các chức năng đó thực sự được triển khai và có thể demo.
-
-## Phạm vi
-
-TrustLaunch hiện là dự án học tập và portfolio, chưa phải financial software đã được audit. Không sử dụng demo hiện tại với tài sản thật.
+Mã nguồn theo giấy phép [MIT](./LICENSE). Báo lỗi bảo mật: [SECURITY.md](./SECURITY.md).

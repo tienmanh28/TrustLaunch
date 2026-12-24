@@ -6,6 +6,7 @@ Two minutes are enough for the main idea, ten for everything. Open **https://tru
 
 1. **Pick a role.** The first screen asks "Hôm nay bạn muốn làm gì?" (What do you want to do today?). Choose **Tạo dự án** (create a project), **Góp vốn** (back a project) or **Thẩm định dự án** (review a project).
 2. **Follow the card.** Each step shows one task, the reason, how many signatures a real wallet would ask for, the deadline, the risk, and one main button. The box "Tiền đang ở đâu?" shows where the money is after every step.
+   Where a step asks for text, **Điền sẵn ví dụ** (fill in an example) writes it for you, and you can still edit it. The whole story can be played with clicks alone.
 3. **Change roles.** The same simulated project continues from the other side: create it, fund it, then review its evidence.
 4. **Try the unhappy path.** As the reviewer, reject the evidence twice, or let a deadline pass. The project fails and the backer takes the unreleased money back.
 5. **Compare with the real one.** Open the [v2 project on Sepolia](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): it is Completed, and each of the 15 main steps links to its transaction.
@@ -65,7 +66,7 @@ Use [EVIDENCE_INDEX.md](./EVIDENCE_INDEX.md) for the retained release evidence a
 
 ## Safety
 
-You do not need a wallet. If you connect one anyway, the website can read only the chain ID and account: signing, sending, permission requests and minting are refused in the wallet transport and in the transaction runner. An already-authorized wallet is never contacted until you click Connect. **PROD-REPUTATION-001 remains OPEN:** a reported MetaMask warning for this domain has no verified resolution. Do not disable wallet protection.
+You do not need a wallet. If you connect one anyway, the website can read only the chain ID and account: signing, sending, permission requests and minting are refused in the wallet transport and in the transaction runner. An already-authorized wallet is never contacted until you click Connect. **PROD-REPUTATION-001 remains OPEN:** MetaMask once warned about this domain and the cause was never found, although the domain was not on MetaMask's public phishing lists on 2026-12-24. Do not disable wallet protection.
 
 Full DApp remains a separate local regression artifact and is not published. The source repository is public. A successful prior deployment does not establish current hosted availability or a fresh live-chain observation.
 

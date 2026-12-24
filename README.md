@@ -59,13 +59,15 @@ flowchart LR
 
 | Contract | Address |
 |---|---|
-| ProjectRegistry | [`0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619`](https://sepolia.etherscan.io/address/0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619) |
-| ReviewCoordinator | [`0xb799944E3110574BB2D6A00dCE78B49ada914008`](https://sepolia.etherscan.io/address/0xb799944E3110574BB2D6A00dCE78B49ada914008) |
-| ReviewerStaking | [`0x1c7691F52e918240c6c60cF42848fa2E2D9ad746`](https://sepolia.etherscan.io/address/0x1c7691F52e918240c6c60cF42848fa2E2D9ad746) |
-| CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://sepolia.etherscan.io/address/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF) |
-| V2CoreDeployment (one-shot deployer) | [`0x5fB25D66298be8F610F0f00Dc638C8357155BFEb`](https://sepolia.etherscan.io/address/0x5fB25D66298be8F610F0f00Dc638C8357155BFEb) |
-| Demo project escrow | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://sepolia.etherscan.io/address/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6) |
-| MockUSDC (test token) | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://sepolia.etherscan.io/address/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609) |
+| ProjectRegistry | [`0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619`](https://sepolia.etherscan.io/address/0xA85edaA3a1D3D6f2Dac3EaAAE58992D2b55C4619#code) |
+| ReviewCoordinator | [`0xb799944E3110574BB2D6A00dCE78B49ada914008`](https://sepolia.etherscan.io/address/0xb799944E3110574BB2D6A00dCE78B49ada914008#code) |
+| ReviewerStaking | [`0x1c7691F52e918240c6c60cF42848fa2E2D9ad746`](https://sepolia.etherscan.io/address/0x1c7691F52e918240c6c60cF42848fa2E2D9ad746#code) |
+| CredentialNFT | [`0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF`](https://sepolia.etherscan.io/address/0xdaa6a38EC9AAB0b87A4279ED7219d499405eD5AF#code) |
+| V2CoreDeployment (one-shot deployer) | [`0x5fB25D66298be8F610F0f00Dc638C8357155BFEb`](https://sepolia.etherscan.io/address/0x5fB25D66298be8F610F0f00Dc638C8357155BFEb#code) |
+| Demo project escrow | [`0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6`](https://sepolia.etherscan.io/address/0x74bCfA26BCC989bb72f185A16452f2cCBd9968f6#code) |
+| MockUSDC (test token) | [`0xB6e887c91aEE5bF543545ccdF2Df717844ECd609`](https://sepolia.etherscan.io/address/0xB6e887c91aEE5bF543545ccdF2Df717844ECd609#code) |
+
+The links open the verified source. All 13 contracts (these seven, five more from v1 and the Phase 5 governor) are verified on Etherscan and, as `exact_match`, on Sourcify ([full list](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source)).
 
 v1 stays on Sepolia unchanged, with its known defects; see [PROJECT_STATUS](./PROJECT_STATUS.md).
 
@@ -79,7 +81,7 @@ python3 docs/evidence/v2-deploy-20261223/verify_owner_steps.py
 bun run check:sepolia-bytecode
 ```
 
-The first command compares signer, target, event values, fees and balances: 202 checks passed on 2026-12-24 ([result](./docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), Vietnamese). The five v2 contracts and the demo escrow are verified on Sourcify as `exact_match` ([links](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source)).
+The first command compares signer, target, event values, fees and balances: 202 checks passed on 2026-12-24 ([result](./docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), Vietnamese). It needs `cast` from Foundry and rewrites its two result files with the newest block; `git restore docs/evidence/v2-deploy-20261223` brings the recorded ones back.
 
 ## What went wrong, and what I did about it
 
@@ -98,7 +100,8 @@ Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,877 frontend u
 Node 24.19.0, Bun 1.4.2, Forge 1.8.4.
 
 ```bash
-cd contracts && forge build && forge test
+git clone https://github.com/tienmanh28/TrustLaunch.git
+cd TrustLaunch/contracts && forge build && forge test
 cd ../frontend && bun install --frozen-lockfile
 bun run dev:portfolio     # public website, read-only
 bun run dev               # Full DApp on http://localhost:3000, real wallet actions on Sepolia
@@ -112,7 +115,7 @@ bun run dev               # Full DApp on http://localhost:3000, real wallet acti
 - The three wallets of the v2 demo (creator, backer, reviewer) belong to **one person**. The run shows that the contracts work, not that independent people trusted them.
 - The creator picks the reviewer. Reviewers lose stake for not answering, not for a wrong answer. A hash proves that a file did not change, not that it is true.
 - Phase 3 is accepted in a revised scope with documented deviations. Phase 4 (challenges and appeals) is **partial**: one of six live scenarios was completed, and the Solidity source of its appeal contracts is **not in this repository**.
-- MetaMask once showed an unsafe-site warning for the demo domain; that report is still open. The demo needs no wallet.
+- MetaMask once showed an unsafe-site warning for the demo domain. On 2026-12-24 the domain was not on MetaMask's public phishing lists, but the cause of that warning was never found, so the item [stays open](./docs/KNOWN_LIMITATIONS.md#4-prod-reputation-001--hosted-domain-warning). The demo needs no wallet.
 
 ## Repository map
 
@@ -122,3 +125,5 @@ frontend/src/       React app, chain access, simulation, local indexer
 frontend/browser/   Playwright tests
 docs/               Design notes, limitations and dated evidence (mostly Vietnamese)
 ```
+
+License: [MIT](./LICENSE). Reporting a security problem: [SECURITY.md](./SECURITY.md).
