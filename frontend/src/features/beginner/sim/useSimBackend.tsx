@@ -5,7 +5,7 @@ import {TransactionFlowError} from '../../../blockchain/transactions';
 import {explain} from '../flowErrors';
 import {operationText, type WalletLine} from '../steps';
 import type {Backend, FlowError, FlowTx, Role} from '../types';
-import {PEOPLE, SimWorld} from './simWorld';
+import {evidenceText, PEOPLE, reasonText, SimWorld} from './simWorld';
 
 const SAVED = 'trustlaunch:beginner:sim:v1';
 /** Private mode or a full disk only means that a reload starts again, so storage errors are ignored here. */
@@ -59,7 +59,7 @@ export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt
     },
     async loadText(uri) {const bytes = sim.file(uri); if (!bytes) throw new Error('Chưa thấy file.'); return {text: bytesToString(bytes), hash: keccak256(bytes)};},
     publish: bytes => sim.publish(bytes), helpers: (as, task) => sim.helpers(as, task), reviewerState: async address => sim.chain.accountSnapshot(address),
-    suggestedReviewer: PEOPLE.reviewer, transactionUrl: () => undefined, projectPath: () => undefined,
+    examples: {draft: () => sim.nextSample(), evidence: evidenceText, reason: reasonText, reviewer: PEOPLE.reviewer}, transactionUrl: () => undefined, projectPath: () => undefined,
     note: sim.acted.has(role) ? 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm nút làm lại từ đầu ở góc trên.' : undefined,
   };
   return {backend, prompt, now: sim.chain.now};

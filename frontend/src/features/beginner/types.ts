@@ -22,6 +22,15 @@ export type Act =
   | {via: 'badge'};
 export type FileCheck = {status: 'match'} | {status: 'missing'} | {status: 'mismatch'; found: Hex};
 export type FlowTx = Omit<TransactionUpdate, 'phase'> & {phase: TransactionUpdate['phase'] | 'preparing'};
+/** Why this is the second try: the first was refused, or nobody answered it. undefined on the first try. */
+export type Retry = 'refused' | 'unanswered' | undefined;
+/** Words for every form that asks the visitor to write, so that the simulation can be walked through without typing. */
+export interface Examples {
+  draft(): CreateDraft;
+  evidence(criterion: string, retry: Retry): string;
+  reason(criterion: string, approved: boolean, retry: Retry): string;
+  reviewer: Address;
+}
 /** Something another person (or time) does, offered on the simulated site while a step is waiting. */
 export interface Helper {id: string; label: string; run(): void}
 
@@ -62,8 +71,8 @@ export interface Backend {
   reviewerState?(address: Address): Promise<ReviewerSnapshot>;
   /** Contract addresses and other wallets the Coordinator refuses. */
   reviewerReason?(address: string): string;
-  /** Address suggested in the invitation form on the simulated site. */
-  suggestedReviewer?: Address;
+  /** Simulation only. A form that leads to a real signature never offers made-up words. */
+  examples?: Examples;
   transactionUrl(hash: Hash): string | undefined;
   projectPath(id: Hash): string | undefined;
 }

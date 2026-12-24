@@ -3,7 +3,8 @@ import {buildRegistryCreateInput, prepareProjectMetadata, projectIdFor, type Pro
 import {invitationStatus, sameAddress} from '../../../blockchain/reviewModel';
 import {rawCid} from '../../../utils/cid';
 import {draftMetadata, draftTerms, slugFor} from '../createTerms';
-import type {Act, CreateDraft, Helper, ProjectInfo, ProjectItem, Role, World} from '../types';
+import {retryOf} from '../steps';
+import type {Act, CreateDraft, Examples, Helper, ProjectInfo, ProjectItem, Retry, Role, World} from '../types';
 import {pack, restoreFields, unpack} from './save';
 import {DAY, SIM, SimChain} from './simChain';
 
@@ -21,14 +22,46 @@ const SAMPLES: CreateDraft[] = [
   {title: 'Trạm sửa xe đạp miễn phí', description: 'Một trạm nhỏ có đồ nghề để ai cũng tự sửa được xe đạp.', fundingDays: 14, milestones: [
     {criteria: 'Mua đủ bộ đồ nghề theo danh sách, có hoá đơn.', amount: '150', days: 14}, {criteria: 'Mở trạm và ghi lại ít nhất 20 lượt sửa xe.', amount: '100', days: 30}]},
 ];
-/** What the creators of the sample projects hand in, by promise. */
-const SAMPLE_EVIDENCE: Record<string, string[]> = {
-  [SAMPLES[0].milestones[0].criteria]: ['Đã dựng xong 10 luống rau trên sân thượng.', 'Ảnh từng luống, đánh số 1 đến 10: https://anh.example/vuon-rau', 'Danh sách cây: rau muống, cải ngọt, cà chua, húng quế.'],
-  [SAMPLES[1].milestones[0].criteria]: ['Đã đặt tủ sách trước cổng trường với 112 cuốn.', 'Ảnh tủ sách: https://anh.example/tu-sach', 'Danh sách 112 cuốn: https://anh.example/danh-sach-sach'],
-  [SAMPLES[2].milestones[0].criteria]: ['Đã mua đủ 14 món đồ nghề theo danh sách.', 'Ảnh hoá đơn: https://anh.example/hoa-don-do-nghe', 'Ảnh bộ đồ nghề: https://anh.example/do-nghe'],
-  [SAMPLES[2].milestones[1].criteria]: ['Trạm đã mở, sổ ghi lại 23 lượt sửa xe.', 'Ảnh trạm: https://anh.example/tram-sua-xe', 'Ảnh sổ ghi: https://anh.example/so-sua-xe'],
+/** One story per promise: what the creator hands in, what a reviewer finds missing, and how the creator puts it right. */
+interface Story {evidence: string[]; pass: string; short: string; ask: string; fixed: string; stillShort: string}
+const STORIES: Record<string, Story> = {
+  [SAMPLES[0].milestones[0].criteria]: {
+    evidence: ['Đã dựng xong 10 luống rau trên sân thượng.', 'Ảnh từng luống, đánh số 1 đến 10: https://anh.example/vuon-rau', 'Danh sách cây: rau muống, cải ngọt, cà chua, húng quế.'],
+    pass: 'Ảnh có đủ 10 luống rau, kèm danh sách cây đã trồng. Đúng với lời hứa.',
+    short: 'Danh sách cây đã có, nhưng ảnh mới thấy 8 trên 10 luống rau.', ask: 'Bạn bổ sung ảnh luống 9 và luống 10 nhé.',
+    fixed: 'Bổ sung ảnh luống 9 và luống 10: https://anh.example/vuon-rau-bo-sung', stillShort: 'Ảnh bổ sung vẫn thiếu luống 10, nên chưa đủ 10 luống như lời hứa.'},
+  [SAMPLES[1].milestones[0].criteria]: {
+    evidence: ['Đã đặt tủ sách trước cổng trường với 112 cuốn.', 'Ảnh tủ sách: https://anh.example/tu-sach', 'Danh sách 112 cuốn: https://anh.example/danh-sach-sach'],
+    pass: 'Ảnh thấy rõ tủ sách, danh sách có 112 cuốn, nhiều hơn 100 cuốn đã hứa.',
+    short: 'Ảnh thấy rõ tủ sách, nhưng danh sách mở ra mới có 86 cuốn, chưa đủ 100.', ask: 'Bạn gửi lại danh sách đầy đủ nhé.',
+    fixed: 'Danh sách đầy đủ 112 cuốn: https://anh.example/danh-sach-day-du', stillShort: 'Danh sách gửi lại có nhiều tên trùng nhau, đếm lại vẫn chưa đủ 100 cuốn.'},
+  [SAMPLES[2].milestones[0].criteria]: {
+    evidence: ['Đã mua đủ 14 món đồ nghề theo danh sách.', 'Ảnh hoá đơn: https://anh.example/hoa-don-do-nghe', 'Ảnh bộ đồ nghề: https://anh.example/do-nghe'],
+    pass: 'Hoá đơn có đủ 14 món đồ nghề, khớp với danh sách. Đúng với lời hứa.',
+    short: 'Hoá đơn mới có 11 trên 14 món đồ nghề.', ask: 'Bạn bổ sung hoá đơn của 3 món còn lại nhé.',
+    fixed: 'Hoá đơn của 3 món còn lại: https://anh.example/hoa-don-bo-sung', stillShort: 'Hoá đơn bổ sung vẫn thiếu 1 món so với danh sách.'},
+  [SAMPLES[2].milestones[1].criteria]: {
+    evidence: ['Trạm đã mở, sổ ghi lại 23 lượt sửa xe.', 'Ảnh trạm: https://anh.example/tram-sua-xe', 'Ảnh sổ ghi: https://anh.example/so-sua-xe'],
+    pass: 'Trạm đã mở, sổ ghi 23 lượt sửa xe, nhiều hơn 20 lượt đã hứa.',
+    short: 'Trạm đã mở, nhưng ảnh sổ mới đọc được 15 lượt sửa xe, chưa đủ 20.', ask: 'Bạn chụp lại đủ các trang sổ nhé.',
+    fixed: 'Ảnh chụp lại đủ các trang sổ: https://anh.example/so-sua-xe-du-trang', stillShort: 'Ảnh sổ chụp lại vẫn chỉ đếm được 18 lượt, chưa đủ 20.'},
 };
-const evidenceText = (criterion: string, again: boolean) => `Bằng chứng (mô phỏng)\n\n${(SAMPLE_EVIDENCE[criterion] ?? [`Đã làm xong điều đã hứa: ${criterion}`, 'Ảnh chụp: https://anh.example/ket-qua']).map(line => `- ${line}`).join('\n')}\n${again ? '- Lần này đã bổ sung phần người thẩm định thấy còn thiếu.\n' : ''}\nĐây là ví dụ nên các đường dẫn không mở ra ảnh thật.\n`;
+/** For a promise that the visitor wrote. */
+const ownStory = (criterion: string): Story => ({
+  evidence: [`Đã làm xong điều đã hứa: ${criterion}`, 'Ảnh chụp: https://anh.example/ket-qua'], pass: 'Phần mô tả và ảnh chụp khớp với lời hứa.',
+  short: 'Bằng chứng chưa đủ để thấy lời hứa đã làm xong.', ask: 'Bạn bổ sung ảnh chụp kết quả nhé.',
+  fixed: 'Bổ sung ảnh chụp kết quả: https://anh.example/ket-qua-bo-sung', stillShort: 'Phần bổ sung vẫn chưa cho thấy lời hứa đã làm xong.'});
+const storyOf = (criterion: string) => STORIES[criterion] ?? ownStory(criterion);
+/** The people of the simulation and the example buttons use the same words, so the three roles always tell one story. */
+export const evidenceText: Examples['evidence'] = (criterion, retry) => {
+  const {evidence, fixed} = storyOf(criterion), more = retry === 'refused' ? [fixed] : retry === 'unanswered' ? ['Nộp lại vì lần trước chưa có ai thẩm định.'] : [];
+  return `Bằng chứng (mô phỏng)\n\n${[...evidence, ...more].map(line => `- ${line}`).join('\n')}\n\nĐây là ví dụ nên các đường dẫn không mở ra ảnh thật.\n`;
+};
+export const reasonText: Examples['reason'] = (criterion, approved, retry) => {
+  const {pass, short, ask, stillShort} = storyOf(criterion);
+  // The second refusal stops the project, so it asks for nothing more.
+  return approved ? pass : retry === 'refused' ? stillShort : retry ? short : `${short} ${ask}`;
+};
 const whole = (amount: bigint) => amount - amount % 1_000_000n || amount;
 
 /** The whole simulated world. It lives in memory; `save` and `restore` carry it over a reload in this browser. */
@@ -108,9 +141,14 @@ export class SimWorld {
     this.details.set(id, metadata);
     return id;
   }
+  /** A sample that no project here uses yet, so that one name never stands for two projects while there is a choice. */
+  nextSample(): CreateDraft {
+    const used = new Set([...this.details.values()].map(item => item.title));
+    return SAMPLES.find(item => !used.has(item.title)) ?? SAMPLES[this.samples % SAMPLES.length];
+  }
   private sample(): Hash {
     this.acted.add('creator');
-    const draft = SAMPLES[this.samples++ % SAMPLES.length];
+    const draft = this.nextSample(); this.samples++;
     return this.create(draft, this.publish(prepareProjectMetadata(draftMetadata(draft)).bytes));
   }
 
@@ -172,8 +210,13 @@ export class SimWorld {
     this.need(NEIGHBOUR, amount); this.chain.approve(NEIGHBOUR, this.chain.escrowOf(id), amount); this.chain.contribute(NEIGHBOUR, id, amount);
   }
   private rest(id: Hash) {const {project} = this.snapshot(id); return project.fundingGoal - project.totalContributed;}
+  /** What the current milestone promises, and why it is on its second try. */
+  private story(id: Hash): [string, Retry] {
+    const {project, milestone} = this.snapshot(id), criterion = this.details.get(id)?.milestones[Number(project.currentMilestoneId)]?.criteria ?? '';
+    return [criterion, retryOf(milestone.rejectionCount, this.refusals.get(id))];
+  }
   private evidence(id: Hash) {
-    const {project, milestone} = this.snapshot(id), bytes = stringToBytes(evidenceText(this.details.get(id)?.milestones[Number(project.currentMilestoneId)]?.criteria ?? '', milestone.state === 4));
+    const {project} = this.snapshot(id), bytes = stringToBytes(evidenceText(...this.story(id)));
     this.chain.submitEvidence(this.as('creator'), id, project.currentMilestoneId, keccak256(bytes), this.publish(bytes));
   }
   private stakeFor(reviewer: Address) {
@@ -187,7 +230,7 @@ export class SimWorld {
     this.need(reviewer, BOND); this.chain.approve(reviewer, SIM.staking, BOND); this.chain.stake(reviewer, BOND);
   }
   private accept(id: Hash) {const {review} = this.snapshot(id), reviewer = review.proposal.proposedReviewer; this.noteReviewer(id, reviewer); this.stakeFor(reviewer); this.chain.acceptReview(reviewer, id);}
-  private decide(id: Hash, approved: boolean) {const reviewer = this.snapshot(id).review.review.assignedReviewer, reason = approved ? 'Đủ bằng chứng.' : 'Ảnh chụp chưa đủ so với lời hứa. Bạn bổ sung ảnh và hoá đơn nhé.'; this.noteReviewer(id, reviewer); this.chain.recordDecision(reviewer, id, approved, keccak256(stringToBytes(reason))); this.refuse(id, approved ? undefined : reason);}
+  private decide(id: Hash, approved: boolean) {const reviewer = this.snapshot(id).review.review.assignedReviewer, [criterion, retry] = this.story(id), reason = reasonText(criterion, approved, retry); this.noteReviewer(id, reviewer); this.chain.recordDecision(reviewer, id, approved, keccak256(stringToBytes(reason))); this.refuse(id, approved ? undefined : reason);}
   private refuse(id: Hash, reason?: string) {if (reason) this.refusals.set(id, reason); else this.refusals.delete(id);}
 
   /** The next thing anyone but the visitor would do for this project. */

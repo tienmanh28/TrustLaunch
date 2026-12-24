@@ -4,7 +4,7 @@ import {amountLabel, getAccountNextAction, getProjectNextAction, stakeNeeded, ty
 import {invitationStatus, sameAddress} from '../../blockchain/reviewModel';
 import {formatChainTime} from '../../utils/chainTime';
 import type {Mood} from './BeKet';
-import type {Act, Role, World} from './types';
+import type {Act, Retry, Role, World} from './types';
 
 export interface StepDef {id: string; icon: LucideIcon; title: string; optional?: boolean; wait?: boolean}
 export interface FlowDef {role: Role; path: string; title: string; person: string; hook: string; icon: LucideIcon; steps: StepDef[]; endTitle: string; endText: string}
@@ -71,6 +71,8 @@ export function stepOf(role: Role, task: string, world: World): string | undefin
   if (role === 'creator' && task === 'expireInvitation' && world.project!.projectState !== 1) return 'unused';
   return STEP_OF[role][task];
 }
+/** Simulation only: the words of a refusal are known there, so a missed deadline can be told from a refusal. */
+export const retryOf = (rejections: number, refusal?: string): Retry => !rejections ? undefined : refusal ? 'refused' : 'unanswered';
 export const current = (world: World) => world.project?.milestones[Number(world.project.currentMilestoneId)];
 /** Closing a milestone moves the contract to the next one while its money still waits, so that money belongs to the last released milestone. */
 const milestoneIndex = ({task, world}: Position) => !world.project ? 0 : task === 'withdraw' ? world.project.milestones.reduce((last, item, index) => item.state === 5 ? index : last, 0) : Number(world.project.currentMilestoneId);

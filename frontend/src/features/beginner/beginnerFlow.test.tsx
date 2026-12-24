@@ -2,13 +2,16 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
-import {MemoryRouter} from 'react-router-dom';
+import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {amountText, parseAmount, amountError} from './amount';
 import {BeginnerFlow} from './BeginnerFlow';
 import {keccak256, stringToBytes} from 'viem';
 import {currentTask, doneView, FLOWS, milestoneText, settled, stepOf, stepStates, taskView, type Position} from './steps';
-import {PEOPLE, SimWorld} from './sim/simWorld';
+import {evidenceText, PEOPLE, reasonText, SimWorld} from './sim/simWorld';
+import {resetSimulation} from './sim/useSimBackend';
+import {SimBeginnerPage} from './SimBeginnerPage';
 import type {Backend, CreateDraft, Role} from './types';
+import {draftErrors} from './createTerms';
 
 (globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = true;
 const draft: CreateDraft = {title: 'Lớp vẽ', description: 'Dạy vẽ miễn phí.', fundingDays: 7, milestones: [{criteria: 'Dạy đủ 8 buổi.', amount: '60', days: 14}]};
@@ -235,5 +238,71 @@ describe('the create form on the full site', () => {
     const sim = fresh(); reach(sim, 'creator', 'waitFunding'); const backend = await show({mine: sim.mine('creator')});
     expect(host.querySelector('textarea')).toBeNull(); await press('Làm tiếp'); expect(backend.selectProject).toHaveBeenCalledWith(sim.current);
     await press('Tạo dự án mới'); expect(host.querySelector('textarea')).not.toBeNull();
+  });
+});
+
+describe('the example words of the simulation', () => {
+  /** Another person's work in the same project, up to the wanted task. */
+  const samples = () => {const sim = fresh(), drafts: CreateDraft[] = []; for (let turn = 0; turn < 3; turn++) {const next = sim.nextSample(); drafts.push(next); sim.execute('creator', {via: 'create', draft: next, uri: sim.publish(new Uint8Array([turn]))});} return drafts;};
+  it('fills the create form completely, and offers another project each time while there is one', () => {
+    const drafts = samples(); expect(new Set(drafts.map(item => item.title)).size).toBe(3);
+    for (const item of drafts) expect(draftErrors(item)).toEqual({});
+  });
+  it('tells one story for every promise: evidence, refusal, second try and approval belong together', () => {
+    for (const {criteria} of samples().flatMap(item => item.milestones)) {
+      const first = evidenceText(criteria, undefined), again = evidenceText(criteria, 'refused');
+      // A known promise has its own words, never the general ones for a promise that the visitor wrote.
+      expect(first).not.toContain('Đã làm xong điều đã hứa'); expect(again.startsWith(first.split('\n\nĐây')[0])).toBe(true); expect(again).not.toBe(first);
+      expect(reasonText(criteria, false, undefined)).toContain('Bạn '); expect(reasonText(criteria, false, 'refused')).not.toContain('Bạn ');
+      expect(new Set([reasonText(criteria, true, undefined), reasonText(criteria, false, undefined), reasonText(criteria, false, 'refused')]).size).toBe(3);
+    }
+  });
+  it('still has words for a promise that the visitor wrote', () => {expect(evidenceText('Dạy đủ 8 buổi.', undefined)).toContain('Dạy đủ 8 buổi.'); expect(reasonText('Dạy đủ 8 buổi.', false, undefined)).toContain('chưa đủ');});
+  it('does not claim that something was put right when nobody had answered the first try', () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision'); help(sim, 'creator', 'silent'); const before = at(sim, 'creator'); sim.execute('creator', taskView('creator', before.task, before.world).act!);
+    sim.nextByOthers(sim.current!)!.run(); const {evidenceURI} = sim.world('creator').project!.milestones[0], text = new TextDecoder().decode(sim.file(evidenceURI));
+    expect(text).toContain('lần trước chưa có ai thẩm định'); expect(text).not.toContain('Bổ sung');
+  });
+});
+
+describe('the example button', () => {
+  let root: Root, host: HTMLElement;
+  beforeEach(() => {localStorage.clear(); resetSimulation(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host);});
+  afterEach(async () => {await act(async () => root.unmount()); host.remove(); resetSimulation();});
+  const EXAMPLE = 'Điền sẵn ví dụ', button = (label: string) => [...host.querySelectorAll('button')].find(item => item.textContent!.startsWith(label));
+  const press = async (label: string) => {const found = button(label); if (!found) throw new Error(`no button ${label}`); await act(async () => {found.click();});};
+  const type = async (field: HTMLInputElement | HTMLTextAreaElement, text: string) => {const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!; await act(async () => {set.call(field, text); field.dispatchEvent(new Event('input', {bubbles: true}));});};
+  const live = {simulated: false, chainName: 'Sepolia', walletReady: true, correctNetwork: true, connecting: false, mine: [], open: [], loading: false, updating: false, readError: '', tx: {phase: 'idle'}, busy: false, transactionUrl: () => undefined, projectPath: () => undefined, loadText: async () => ({text: 'Đã dạy 8 buổi.', hash: '0x'})};
+  // Each call is a fresh visit: the same project one step further would first show what has just been finished.
+  let visit = 0;
+  const show = async (sim: SimWorld, role: Role, extra: object = {}) => {
+    const backend = {...live, account: PEOPLE[role], projectId: sim.current, world: sim.world(role), ...extra} as unknown as Backend;
+    await act(async () => root.render(<MemoryRouter key={++visit}><BeginnerFlow role={role} backend={backend}/></MemoryRouter>));
+  };
+  const examples = {draft: () => draft, evidence: evidenceText, reason: reasonText, reviewer: PEOPLE.reviewer};
+  it('fills the create form of the public simulation, and the words stay editable', async () => {
+    await act(async () => root.render(<MemoryRouter initialEntries={['/bat-dau/tao-du-an']}><Routes><Route path="/bat-dau/:flow" element={<SimBeginnerPage/>}/></Routes></MemoryRouter>));
+    const title = host.querySelector<HTMLInputElement>('.bf-center input:not([type=radio])')!; expect(title.value).toBe('');
+    await press(EXAMPLE); expect(title.value).toBe('Vườn rau trên sân thượng'); await type(title, 'Vườn rau của tôi'); expect(title.value).toBe('Vườn rau của tôi');
+    await press('Xem lại và tiếp tục'); expect(host.textContent).toContain('Vườn rau của tôi'); expect(button('Đưa file lên và kiểm tra')).toBeTruthy();
+  });
+  it('starts the invitation empty and fills the wallet of the reviewer role', async () => {
+    const sim = fresh(); reach(sim, 'creator', 'invite'); await show(sim, 'creator', {simulated: true, examples});
+    const field = host.querySelector<HTMLInputElement>('.bf-center input')!; expect(field.value).toBe(''); await press(EXAMPLE); expect(field.value).toBe(PEOPLE.reviewer);
+  });
+  it('explains the decision that is chosen, and never replaces words the visitor changed', async () => {
+    const sim = fresh(); reach(sim, 'creator', 'waitDecision'); await show(sim, 'reviewer', {simulated: true, examples});
+    const field = host.querySelector('textarea')!, refuse = host.querySelectorAll<HTMLInputElement>('.bf-decision input')[1];
+    await press(EXAMPLE); const pass = field.value; expect(pass).toBe(reasonText('Dạy đủ 8 buổi.', true, undefined));
+    // Only the words are filled: the decision and the promise to have read the evidence stay with the visitor.
+    expect([...host.querySelectorAll<HTMLInputElement>('.bf-center input:checked')]).toEqual([]);
+    await act(async () => {refuse.click();}); expect(field.value).toBe(reasonText('Dạy đủ 8 buổi.', false, undefined));
+    await type(field, 'Thiếu ảnh buổi 3.'); await act(async () => {refuse.click();}); expect(field.value).toBe('Thiếu ảnh buổi 3.');
+  });
+  it('is on no form that leads to a real signature', async () => {
+    for (const [role, task] of [['creator', 'create'], ['creator', 'evidence'], ['creator', 'invite'], ['reviewer', 'decide']] as [Role, string][]) {
+      const sim = fresh(); if (task === 'decide') reach(sim, 'creator', 'waitDecision'); else if (task !== 'create') reach(sim, 'creator', task);
+      await show(sim, role); expect(host.querySelector('.bf-center textarea, .bf-center input'), task).toBeTruthy(); expect(button(EXAMPLE), task).toBeUndefined();
+    }
   });
 });

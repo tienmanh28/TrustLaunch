@@ -167,7 +167,7 @@ function simulation(page: Page) {
     },
     async handIn(text: string) {
       await page.getByRole('textbox', {name: /Bằng chứng/}).fill(text); await self.press('Tiếp tục'); await self.press('Đưa file lên và kiểm tra');
-      await self.sign(/Nộp/, 'Đã khoá bằng chứng!'); await self.onward('Mời người thẩm định'); await self.sign('Gửi lời mời', 'Đã gửi lời mời!'); await self.onward('Chờ kết quả thẩm định');
+      await self.sign(/Nộp/, 'Đã khoá bằng chứng!'); await self.onward('Mời người thẩm định'); await page.getByRole('button', {name: 'Điền sẵn ví dụ'}).click(); await self.sign('Gửi lời mời', 'Đã gửi lời mời!'); await self.onward('Chờ kết quả thẩm định');
     },
     async decide(answer: RegExp, reason: string, done: string | RegExp) {
       await page.getByRole('radio', {name: answer}).check(); await page.getByRole('textbox', {name: /lý do/i}).fill(reason);
