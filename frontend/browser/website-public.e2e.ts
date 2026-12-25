@@ -54,7 +54,7 @@ async function expectDataSource(page: Page, label?: string) {
   if (/^\/(bat-dau(\/[^/]+)?)?$/.test(new URL(page.url()).pathname)) return expect(page.locator('main').getByText('MÔ PHỎNG').first(), label).toBeVisible();
   return expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}), label).toBeVisible();
 }
-/** The one shared shell: header, grouped sidebar, mode notice; never the retired layout names. */
+/** The one shared shell: header, six-entry menu, mode notice; never the retired layout names. */
 async function sharedShell(page: Page) {
   await expect(page.locator('header.app-topbar')).toHaveCount(1);
   await expect(page.locator('#app-sidebar .sidebar-brand')).toContainText('TrustLaunch');
@@ -67,11 +67,12 @@ async function sharedShell(page: Page) {
 }
 const evidencePath = '/sepolia/evidence?' + new URLSearchParams({uri: journeyEvidence.uri, hash: journeyEvidence.hash});
 // Previously published public URLs plus every feature group entry point.
-const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/projects/opentrace?tab=economics', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
+const routes = ['/', '/features', '/about', '/docs', '/explore', '/demo/journey', '/projects/opentrace', '/projects/opentrace?tab=economics', '/dung-thu', '/research', '/research/openai', '/lab', PORTFOLIO_LEGACY_PATH, evidencePath, '/bat-dau', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh',
   ...discoveryFeatures.map(f => f.href)];
 
 for (const authorized of [false, true]) for (const advanced of [false, true]) {
   test(`every route renders the shared shell with zero wallet requests (${authorized ? 'authorized' : 'no'} provider, ${advanced ? 'advanced' : 'guided'} mode)`, async ({context, page}) => {
+    test.setTimeout(90_000); // about forty full page loads
     const observation = await observe(context, authorized, advanced), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
     for (const path of [...new Set(routes)]) {
       await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(); await sharedShell(page);
@@ -94,25 +95,31 @@ test('development and write-capable URLs never mount wallet-writing pages', asyn
   await page.goto('/governance?presentation=full-dapp'); await expect(page.getByRole('button', {name: 'Dùng ví Demo', exact: true}).first()).toBeVisible(); await sharedShell(page);
   expect(observation.writes).toEqual([]);
 });
-// [sidebar link, URL, notice label, link marked aria-current when it differs (Research Labs opens its Hash Lab tab)]
-const journey: readonly [string, RegExp, string, string?][] = [
-  ['Thử tạo dự án', /\/bat-dau\/tao-du-an$/, ''], ['Thử thẩm định dự án', /\/bat-dau\/tham-dinh$/, ''],
-  ['Sepolia Explorer', /\/sepolia\/projects$/, 'SEPOLIA READ-ONLY'], ['Creator Dashboard', /\/sepolia\/dashboard$/, 'SEPOLIA READ-ONLY'],
-  ['CredentialNFT', /\/credentials$/, 'SEPOLIA READ-ONLY'], ['Token Vesting Demo', /\/vesting$/, 'DEMO / SIMULATION'], ['Governance Demo', /\/governance$/, 'DEMO / SIMULATION'],
-  ['Research Labs', /\/lab$/, 'DEMO / SIMULATION', 'Hash Lab'], ['PoW Lab', /\/lab\?tool=pow$/, 'DEMO / SIMULATION'],
-  ['Giới thiệu TrustLaunch', /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Tài liệu kỹ thuật', /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', /\/$/, ''],
+// [menu entry, tab inside that section (if any), URL, notice label]
+const journey: readonly [string, string | undefined, RegExp, string][] = [
+  ['Dùng thử', undefined, /\/dung-thu$/, 'DEMO / SIMULATION'], ['Dùng thử', 'Tạo dự án', /\/bat-dau\/tao-du-an$/, ''], ['Dùng thử', 'Thẩm định', /\/bat-dau\/tham-dinh$/, ''],
+  ['Dùng thử', 'Mở khoá token', /\/vesting$/, 'DEMO / SIMULATION'], ['Dùng thử', 'Bỏ phiếu quản trị', /\/governance$/, 'DEMO / SIMULATION'],
+  ['Dự án trên Sepolia', undefined, /\/sepolia\/projects$/, 'SEPOLIA READ-ONLY'], ['Dự án trên Sepolia', 'Dự án của tôi', /\/sepolia\/dashboard$/, 'SEPOLIA READ-ONLY'],
+  ['Dự án trên Sepolia', 'Huy hiệu hoàn thành', /\/credentials$/, 'SEPOLIA READ-ONLY'], ['Dự án trên Sepolia', 'Token và bỏ phiếu', /\/phase5$/, 'SEPOLIA READ-ONLY'],
+  ['Phòng thí nghiệm', undefined, /\/lab$/, 'DEMO / SIMULATION'], ['Phòng thí nghiệm', 'Nghiên cứu kinh doanh', /\/research$/, 'DEMO / SIMULATION'],
+  ['Giới thiệu', undefined, /\/about$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Giới thiệu', 'Tất cả tính năng', /\/features$/, 'TRẢI NGHIỆM CHỨC NĂNG'],
+  ['Tài liệu', undefined, /\/docs$/, 'TÌM HIỂU TRUSTLAUNCH'], ['Trang chủ', undefined, /\/$/, ''],
 ];
-for (const width of [390, 1440]) test(`sidebar moves between feature groups, survives refresh and keeps one shell at ${width}px`, async ({context, page}) => {
-  test.setTimeout(90_000);
+for (const width of [375, 768, 1440]) test(`the menu moves between feature groups, survives refresh and keeps one shell at ${width}px`, async ({context, page}) => {
+  test.setTimeout(120_000);
   const observation = await observe(context, true), errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.setViewportSize({width, height: 844}); await page.goto('/'); await sharedShell(page);
   await expect(page.getByRole('heading', {name: 'Hôm nay bạn muốn làm gì?'})).toBeVisible();
   const nav = page.locator('nav[aria-label="Điều hướng TrustLaunch"]');
-  for (const [label, url, notice, current = label] of journey) {
+  for (const [entry, tab, url, notice] of journey) {
+    const label = tab ?? entry;
     if (width < 900) {await page.getByRole('button', {name: 'Mở thanh điều hướng'}).click(); await expect(page.locator('#app-sidebar')).not.toHaveAttribute('aria-hidden', 'true');}
-    await nav.getByRole('link', {name: label, exact: true}).click();
+    await nav.getByRole('link', {name: entry, exact: true}).click();
+    const tabs = page.getByRole('navigation', {name: `Trong mục ${entry}`});
+    if (tab) await tabs.getByRole('link', {name: tab, exact: true}).click();
     await expect(page, label).toHaveURL(url);
-    await expect(nav.locator('[aria-current="page"]'), label).toHaveText(current);
+    await expect(nav.locator('[aria-current]'), label).toHaveText(entry);
+    if (tab && notice) await expect(tabs.locator('[aria-current]'), label).toHaveText(tab);
     if (notice) await expect(page.getByRole('note', {name: 'Chế độ trải nghiệm'}).locator('strong'), label).toHaveText(new RegExp('^' + notice.replace(/[/]/g, '\\/')));
     if (width < 900) await expect(page.locator('#app-sidebar')).toHaveAttribute('aria-hidden', 'true');
     await page.reload(); await expect(page, label).toHaveURL(url); await expect(page.locator('main h1').first()).toBeVisible(); await sharedShell(page);

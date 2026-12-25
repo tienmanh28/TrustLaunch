@@ -170,10 +170,10 @@ describe('interactive Merkle workflow with the real model in a controlled local 
   it('keeps Hash Lab available at the same /lab route and switches locally', async () => {
     await act(async () => root.render(<MemoryRouter initialEntries={['/lab']}><LabPage/></MemoryRouter>));
     expect(document.querySelector('h1')?.textContent).toContain('Hash Lab');
-    const link = [...document.querySelectorAll('a')].find(a => a.textContent === 'Merkle Tree')!;
+    const link = [...document.querySelectorAll('a')].find(a => a.textContent === 'Cây Merkle')!;
     await act(async () => link.click()); expect(document.querySelector('h1')?.textContent).toBe('Merkle Tree Lab');
     await click('Tạo cây và proof'); expect(pinned()).toBe(ROOT);
-    await act(async () => [...document.querySelectorAll('a')].find(a => a.textContent === 'Hash Commitment')!.click());
+    await act(async () => [...document.querySelectorAll('a')].find(a => a.textContent === 'Mã băm')!.click());
     expect(document.querySelector('h1')?.textContent).toContain('Hash Lab');
     expect(document.querySelectorAll('h1')).toHaveLength(1);
   });

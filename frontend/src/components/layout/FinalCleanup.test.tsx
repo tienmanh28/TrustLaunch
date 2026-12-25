@@ -19,7 +19,7 @@ it('preserves discovery route and groups demo routes outside main navigation', a
  expect(nav.querySelector('a[href="/sepolia/dashboard"]')).not.toBeNull();
  expect(nav.querySelector('a[href="/sepolia/create"]')).not.toBeNull();
  expect(nav.querySelector('a[href="/create"]')).toBeNull();
- expect(host.querySelector('.sidebar-demo summary')?.textContent).toBe('Demo / Testnet');
+ expect(host.querySelector('.sidebar-demo summary')?.textContent).toBe('Bản mô phỏng cũ');
  expect(host.querySelector('.sidebar-demo a[href="/explore"]')).not.toBeNull();expect(host.querySelector('.sidebar-demo a[href="/activity"]')).not.toBeNull();
 });
 it.each(['/explore', '/create', '/dashboard', '/projects/opentrace'])('labels demo route %s as browser simulation', async route => {

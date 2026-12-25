@@ -167,7 +167,7 @@ describe('interactive PoW UI, real model behind a controlled module Worker', () 
   it('keeps all five labs reachable and cleans up the Worker when navigating', async () => {
     await act(async () => root.render(<MemoryRouter initialEntries={['/lab?tool=pow']}><LabPage/></MemoryRouter>));
     await click('Mẫu Pause / Cancel'); await click('Start tìm nonce'); const old = worker();
-    for (const [name, heading] of [['Hash Commitment', 'Hash Lab'], ['Merkle Tree', 'Merkle Tree Lab'], ['Signature / EIP-712', 'Signature / EIP-712 Lab'], ['EVM Transaction', 'EVM Transaction Lab'], ['PoW Simulation', 'Proof of Work Lab']]) {
+    for (const [name, heading] of [['Mã băm', 'Hash Lab'], ['Cây Merkle', 'Merkle Tree Lab'], ['Chữ ký', 'Signature / EIP-712 Lab'], ['Giao dịch EVM', 'EVM Transaction Lab'], ['Đào khối (PoW)', 'Proof of Work Lab']]) {
       const link = [...document.querySelectorAll('a')].find(a => a.textContent === name)!;
       await act(async () => link.click()); expect(document.querySelector('h1')?.textContent).toContain(heading);
     }

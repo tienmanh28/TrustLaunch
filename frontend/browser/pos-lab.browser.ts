@@ -155,13 +155,13 @@ test('invalid seed/budget, uint64 boundary and text inputs stay safe and recover
 
 test('six labs retain their real workflows, Worker cleanup, back/forward and refresh', async ({page}) => {
   await page.goto('/lab?tool=pos'); await startControls(page); const nav = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'});
-  await nav.getByRole('link', {name: 'Hash Commitment', exact: true}).click(); await expect.poll(() => live(page)).toBe(0);
+  await nav.getByRole('link', {name: 'Mã băm', exact: true}).click(); await expect.poll(() => live(page)).toBe(0);
   await page.getByLabel('Văn bản', {exact: true}).fill('abc'); await expect(page.getByRole('region', {name: 'Tính hash', exact: true})).toContainText('0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45');
-  await nav.getByRole('link', {name: 'Merkle Tree', exact: true}).click(); await action(page, 'Tạo cây và proof').click(); await action(page, 'Xác minh proof').click(); await expect(page.getByTestId('merkle-result').locator('strong')).toHaveText('VALID');
-  await nav.getByRole('link', {name: 'Signature / EIP-712', exact: true}).click(); await action(page, 'Phân tích và xác minh').click(); await expect(page.getByTestId('sig-crypto-result').locator(':scope > strong')).toHaveText('VALID');
-  await nav.getByRole('link', {name: 'EVM Transaction', exact: true}).click(); await action(page, 'Phân tích transaction').click(); await expect(page.getByTestId('evm-current-hash')).toBeVisible();
-  await nav.getByRole('link', {name: 'PoW Simulation', exact: true}).click(); await action(page, 'Start tìm nonce').click(); await expect(page.getByTestId('pow-state')).toHaveText('FOUND'); await expect(page.getByTestId('pow-solution-nonce')).toHaveText('376');
-  await nav.getByRole('link', {name: 'PoS Simulation', exact: true}).click(); await expect(state(page)).toHaveText('IDLE'); await page.goBack(); await expect(page.getByRole('heading', {level: 1})).toHaveText('Proof of Work Lab');
+  await nav.getByRole('link', {name: 'Cây Merkle', exact: true}).click(); await action(page, 'Tạo cây và proof').click(); await action(page, 'Xác minh proof').click(); await expect(page.getByTestId('merkle-result').locator('strong')).toHaveText('VALID');
+  await nav.getByRole('link', {name: 'Chữ ký', exact: true}).click(); await action(page, 'Phân tích và xác minh').click(); await expect(page.getByTestId('sig-crypto-result').locator(':scope > strong')).toHaveText('VALID');
+  await nav.getByRole('link', {name: 'Giao dịch EVM', exact: true}).click(); await action(page, 'Phân tích transaction').click(); await expect(page.getByTestId('evm-current-hash')).toBeVisible();
+  await nav.getByRole('link', {name: 'Đào khối (PoW)', exact: true}).click(); await action(page, 'Start tìm nonce').click(); await expect(page.getByTestId('pow-state')).toHaveText('FOUND'); await expect(page.getByTestId('pow-solution-nonce')).toHaveText('376');
+  await nav.getByRole('link', {name: 'Chọn người tạo khối (PoS)', exact: true}).click(); await expect(state(page)).toHaveText('IDLE'); await page.goBack(); await expect(page.getByRole('heading', {level: 1})).toHaveText('Proof of Work Lab');
   await page.goForward(); await page.reload(); await expect(page).toHaveURL(/tool=pos/); await expect(state(page)).toHaveText('IDLE'); expect(live(page)).toBe(0); await single(page);
 });
 

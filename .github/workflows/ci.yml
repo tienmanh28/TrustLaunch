@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # docs/ARCHIVE.md links files at an older commit; the link check looks them up in git.
@@ -26,23 +26,25 @@ jobs:
       - run: python3 -m unittest discover -s scripts/tests -p 'test_markdown_links.py' -v
       - run: python3 scripts/check_markdown_links.py
 
-  frontend:
+  # The website and DApp checks run as parallel jobs; the "frontend" job at the end passes only when all of them did.
+  frontend-checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.19.0'
-      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.2'
-      - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.8.4
       - run: bun install --frozen-lockfile
@@ -61,41 +63,169 @@ jobs:
       - run: bun run check:vesting-bindings
       - run: bun run check:governance-bindings
       - run: bun run check:governance-wallet-bindings
-      - run: bun run test:governance-indexer
       - run: bun run test --maxWorkers=2
       - run: bun run test:indexer
       - run: bun run test:indexer-api
       - run: bun run test:reviewer-backend
-      - run: bun run build
+
+  frontend-governance-indexer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.2'
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - run: bun install --frozen-lockfile
+      - run: forge build
+        working-directory: contracts
+      - run: bun run test:governance-indexer
+
+  # One published website at /: Demo + Sepolia read-only; wallet identity reads only after a click; legacy /owner links open the same app.
+  frontend-website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [portfolio, publication]
+        shard: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.2'
+      - run: bun install --frozen-lockfile
+      # The portfolio suite tests the plain build, the publication suite the packaged one that Cloudflare publishes.
+      - run: bun run ${{ matrix.suite == 'publication' && 'build:publication' || 'build' }}
       - run: bun run check:public-runtime
       - run: bun run check:public-assets
       - run: bun run check:portfolio-build
       - run: bunx --no-install playwright install --with-deps chromium
-      - run: bun run test:portfolio-browser
-      - run: bunx --no-install playwright test --config playwright.phase5-readiness.config.ts
-      # Full DApp is a separate regression artifact, never the Pages output.
+      # Every shard runs its tests one at a time; the shards together run each test exactly once.
+      - run: bun run test:${{ matrix.suite }}-browser --fully-parallel --shard=${{ matrix.shard }}
+      - id: name
+        if: failure()
+        run: echo "part=$(echo '${{ matrix.shard }}' | tr / -)" >> "$GITHUB_OUTPUT"
+      - name: Retain browser results on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-results-${{ matrix.suite }}-${{ steps.name.outputs.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Full DApp is a separate regression artifact, never the Pages output.
+  frontend-dapp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.2'
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - run: bun install --frozen-lockfile
+      - run: forge build
+        working-directory: contracts
       - run: bun run build:full
       - run: bun run check:full-runtime
-      - run: bun run test:browser
+      - run: bunx --no-install playwright install --with-deps chromium
+      - run: bun run test:browser --fully-parallel --shard=${{ matrix.shard }}/3
+      - name: Retain browser results on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-results-dapp-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  frontend-local-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.2'
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - run: bun install --frozen-lockfile
+      - run: forge build
+        working-directory: contracts
+      - run: bunx --no-install playwright install --with-deps chromium
+      - run: bunx --no-install playwright test --config playwright.phase5-readiness.config.ts
+      - run: bun run build:full
       - run: bunx --no-install playwright test --config final-ux.browser.config.ts
       - run: bun run test:vesting-browser
       - run: bun run test:governance-browser
       # Own loopback Anvil only; the injected wallet permits identity reads and cannot sign.
       - run: bunx --no-install playwright test --config playwright.credential.config.ts
-      # One published website at /: Demo + Sepolia read-only; wallet identity reads only after a click; legacy /owner links open the same app.
-      - run: bun run build:publication
-      - run: bun run check:public-runtime
-      - run: bun run check:public-assets
-      - run: bun run check:portfolio-build
-      - run: bun run test:publication-browser
       - name: Retain browser results on failure
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-results-${{ github.run_id }}-${{ github.run_attempt }}
+          name: browser-results-local-chain-${{ github.run_id }}-${{ github.run_attempt }}
           path: frontend/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  frontend:
+    if: always()
+    needs: [frontend-checks, frontend-governance-indexer, frontend-website, frontend-dapp, frontend-local-chain]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every frontend job succeeded
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false
 
   contracts:
     runs-on: ubuntu-24.04
@@ -104,10 +234,10 @@ jobs:
       run:
         working-directory: contracts
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.8.4
       - run: forge fmt --check

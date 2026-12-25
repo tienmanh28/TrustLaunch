@@ -108,13 +108,13 @@ test('large uint256, malformed JSON, rapid edits/reset and reload discard obsole
 test('Hash/Merkle/Signature navigation, back and deep-link refresh remain functional', async ({page}) => {
   await page.goto('/lab'); const nav = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'});
   await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
-  await nav.getByRole('link', {name: 'Merkle Tree', exact: true}).click(); await action(page, 'Tạo cây và proof').click();
+  await nav.getByRole('link', {name: 'Cây Merkle', exact: true}).click(); await action(page, 'Tạo cây và proof').click();
   await expect(page.getByTestId('merkle-committed-root')).toBeVisible(); await action(page, 'Xác minh proof').click();
   await expect(page.getByTestId('merkle-result').locator('strong')).toHaveText('VALID');
-  await nav.getByRole('link', {name: 'Signature / EIP-712', exact: true}).click(); await run(page);
+  await nav.getByRole('link', {name: 'Chữ ký', exact: true}).click(); await run(page);
   await page.goBack(); await expect(page.getByRole('heading', {level: 1})).toHaveText('Merkle Tree Lab');
   await page.goForward(); await page.reload(); await expect(page).toHaveURL(/tool=signature/); await run(page);
-  await nav.getByRole('link', {name: 'Hash Commitment', exact: true}).click(); await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
+  await nav.getByRole('link', {name: 'Mã băm', exact: true}).click(); await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
   await page.getByLabel('Văn bản', {exact: true}).fill('abc');
   const hashes = page.getByRole('region', {name: 'Tính hash', exact: true});
   await expect(hashes).toContainText('0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45');
@@ -128,8 +128,8 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
     await context.addInitScript(theme => localStorage.setItem('trustlaunch-theme', theme), theme);
     await page.setViewportSize({width, height: 900}); await page.goto('/lab?tool=signature');
     const nav = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'});
-    await nav.getByRole('link', {name: 'Signature / EIP-712', exact: true}).focus(); await page.keyboard.press('Tab');
-    await expect(nav.getByRole('link', {name: 'Merkle Tree', exact: true})).toBeFocused(); await page.keyboard.press('Tab');
+    await nav.getByRole('link', {name: 'Chữ ký', exact: true}).focus(); await page.keyboard.press('Tab');
+    await expect(nav.getByRole('link', {name: 'Cây Merkle', exact: true})).toBeFocused(); await page.keyboard.press('Tab');
     await expect(page.getByLabel('Fixture', {exact: true})).toBeFocused(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     await expect(page.getByLabel('Fixture', {exact: true})).toHaveValue('authorization');
     await action(page, 'Phân tích và xác minh').focus(); await page.keyboard.press('Enter'); await expect(crypto(page)).toHaveText('VALID');

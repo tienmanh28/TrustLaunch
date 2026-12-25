@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
                   rel="noreferrer"
                   className={`${footerLink} tl-link--external`}
                 >
-                  <FooterNavContent icon={Globe} external>Sepolia Explorer</FooterNavContent>
+                  <FooterNavContent icon={Globe} external>Etherscan Sepolia</FooterNavContent>
                 </a>
               </li>}
             </ul>

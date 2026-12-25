@@ -5,9 +5,9 @@ const PROJECT = '0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810b
 // Hosted runs load each lazy route chunk from Cloudflare through request interception; allow for network latency there only.
 const HOSTED = !!process.env.TRUSTLAUNCH_PUBLICATION_URL, LOAD = {timeout: HOSTED ? 20_000 : 5_000};
 const GOV = '0x8888888888888888888888888888888888888888';
-const ROUTES = ['/', '/features', '/about', '/docs', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh', '/demo/journey',
+const ROUTES = ['/', '/dung-thu', '/features', '/about', '/docs', '/bat-dau/tao-du-an', '/bat-dau/gop-von', '/bat-dau/tham-dinh', '/demo/journey',
   '/sepolia', '/sepolia/projects', `/sepolia/projects/${PROJECT}`, '/sepolia/dashboard', '/sepolia/reviewer', '/sepolia/create',
-  '/sepolia/evidence', '/credentials', '/vesting', '/governance', '/governance/proposals', `/governance/proposals/${GOV}/1`,
+  '/sepolia/evidence', '/credentials', '/vesting', '/governance', '/governance/proposals', `/governance/proposals/${GOV}/1`, `/governance/proposals/${GOV}/99`,
   '/phase5', '/challenges', '/lab', '/research', '/research/openai', '/research/mo-hinh/opentrace', '/404'];
 // Links of the retired browser-only demo, and where each one goes now.
 const MOVED = [['/bat-dau', '/'], ['/explore', '/bat-dau/gop-von'], ['/projects/opentrace', '/bat-dau/gop-von'], ['/projects/opentrace?tab=economics', '/research/mo-hinh/opentrace'], ['/dashboard', '/bat-dau/gop-von'],
@@ -77,6 +77,7 @@ test('each main page has its own title and description in the first answer, wher
   const image = await request.get(baseURL + SHARE_IMAGE); expect(image.status()).toBe(200); expect(image.headers()['content-type']).toBe('image/png');
   await fixture(context, baseURL!); await page.goto('/'); await expect(page).toHaveTitle(PAGE_META['/'].title);
   await page.goto('/lab?tool=merkle'); await expect(page).toHaveTitle(/Merkle.* \| TrustLaunch$/);
+  for (const missing of [`/governance/proposals/${GOV}/99`, '/governance/proposals/0x1/1']) {await page.goto(missing); await expect(page).toHaveTitle('Không tìm thấy đề xuất | TrustLaunch');}
 });
 test('feature discovery links resolve to the reviewed routes without wallet discovery', async ({context, page, baseURL}) => {
   const observed = await fixture(context, baseURL!, true);

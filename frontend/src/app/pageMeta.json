@@ -1,6 +1,7 @@
 {
   "/": {"title": "TrustLaunch — Gọi vốn theo từng cột mốc, minh bạch bằng blockchain", "description": "Thử gọi vốn theo từng cột mốc trong vai chủ dự án, người góp vốn và người thẩm định. Chạy mô phỏng ngay trên web, không cần ví, không dùng tiền thật."},
   "/features": {"title": "Khám phá và thử các tính năng", "description": "Danh sách tính năng của TrustLaunch: két giữ vốn theo cột mốc, thẩm định bằng chứng, vesting, governance và các phòng thí nghiệm blockchain."},
+  "/dung-thu": {"title": "Dùng thử, không cần ví", "description": "Thử tạo dự án, góp vốn, thẩm định, khiếu nại, mở khoá token và bỏ phiếu quản trị bằng bản mô phỏng trong trình duyệt. Không có tiền thật."},
   "/about": {"title": "Giới thiệu TrustLaunch", "description": "Vì sao gọi vốn cần cột mốc và bằng chứng: tiền nằm trong két và chỉ được trả khi người thẩm định đồng ý. Dự án học tập trên mạng thử Sepolia."},
   "/docs": {"title": "Kiến trúc, bảo mật và giới hạn", "description": "Hệ thống TrustLaunch được xây thế nào, website công khai được phép làm gì, và những giới hạn đã biết của dự án học tập này."},
   "/bat-dau/tao-du-an": {"title": "Thử tạo dự án (mô phỏng)", "description": "Đóng vai chủ dự án: tạo dự án, nộp bằng chứng, mời người thẩm định và nhận tiền theo cột mốc. Bản mô phỏng, không cần ví, không có tiền thật."},

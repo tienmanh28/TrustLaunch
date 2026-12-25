@@ -1,6 +1,7 @@
 import React, {useRef} from 'react';
 import {isOwnerReview} from '../../app/presentation';
 import './site-shell.css';
+import {SectionTabs} from '../../features/publication/SectionTabs';
 import {OwnerReviewNotice} from '../../features/publication/OwnerReviewNotice';
 import {DemoPersistenceNotice} from '../../features/persistence/DemoPersistenceNotice';
 import {ContextualNavigation} from '../../features/taskFlow/ContextualBack';
@@ -46,6 +47,8 @@ export const AppLayout: React.FC = () => {
       <Sidebar />
       <Header />
       <main className="workspace flex-1">
+        {/* A beginner flow is one task from start to end, so it shows no way sideways; the menu still leads back. */}
+        {isOwnerReview() && !isBeginnerPath(pathname) && <SectionTabs/>}
         {/* The start page and the simulation say MÔ PHỎNG themselves, right where the visitor acts. */}
         {isOwnerReview() && pathname !== '/' && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
         {/* This notice is about the older demo's saved data, which the beginner flow does not use. */}

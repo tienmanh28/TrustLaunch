@@ -102,7 +102,7 @@ test('development routes refresh and mobile navigation remain read-only until ex
   await provider(page);await open(page);await page.getByRole('link',{name:'Proposals',exact:true}).click();await expect(page).toHaveURL(/\/governance\/proposals$/);
   await page.reload();await expect(page.getByTestId('config-value')).toContainText('20');
   const toggle=page.getByRole('button',{name:'Mở thanh điều hướng',exact:true});await toggle.click();
-  await page.getByRole('link',{name:'Governance · local',exact:true}).click();await expect(page).toHaveURL(/\/governance$/);await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await page.getByRole('link',{name:'Bỏ phiếu quản trị · chạy trên máy',exact:true}).click();await expect(page).toHaveURL(/\/governance$/);await expect(toggle).toHaveAttribute('aria-expanded','false');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);expect(await page.evaluate(()=>window.governanceTest.methods.includes('eth_requestAccounts'))).toBe(false);
 });

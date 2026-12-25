@@ -1,6 +1,6 @@
 import {lazy, Suspense, type ReactNode} from 'react';
 import {Link, Navigate, useParams, useSearchParams, type RouteObject} from 'react-router-dom';
-import {FeatureHub} from '../features/publication/FeatureHub';
+import {FeatureHub, TryPage} from '../features/publication/FeatureHub';
 import {StartPage} from '../features/publication/StartPage';
 import {RouteLoading} from '../components/feedback/RouteLoading';
 
@@ -41,7 +41,7 @@ const moved = (to: string) => <Navigate to={to} replace/>;
 
 // Explicit allowlist: no deploy/admin/local server entry point is imported.
 export const presentationRoutes: RouteObject[] = [
-  {index: true, element: <StartPage/>}, {path: 'features', element: <FeatureHub/>},
+  {index: true, element: <StartPage/>}, {path: 'features', element: <FeatureHub/>}, {path: 'dung-thu', element: <TryPage/>},
   {path: 'bat-dau', element: moved('/')}, {path: 'bat-dau/:flow', element: page(<SimBeginner/>)},
   {path: 'about', element: page(<About/>)}, {path: 'docs', element: page(<TechnicalDocs/>)},
   // The older browser-only demo was merged into the beginner simulation. Its links keep working.

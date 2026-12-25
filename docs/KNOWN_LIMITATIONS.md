@@ -245,7 +245,7 @@ The interface text and the simulation describe the intended rules. They are not 
 
 ## 15. Dependencies and security headers
 
-**Dependencies.** `bun audit` reports two findings, both high and both in `happy-dom` 20.14.6: [GHSA-834v-8h66-3h79](https://github.com/advisories/GHSA-834v-8h66-3h79) and [GHSA-c8p4-j97h-3vg8](https://github.com/advisories/GHSA-c8p4-j97h-3vg8). `happy-dom` simulates a browser for the unit tests and is not part of the website.
+**Dependencies.** `bun audit` reports no known vulnerability. v2.0.0 shipped with two high findings in `happy-dom`, the browser simulator of the unit tests; v2.1.0 upgrades it to version 21.
 
 **Security headers.** `frontend/public/_headers` sets a Content-Security-Policy, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` for every page of the public website.
 

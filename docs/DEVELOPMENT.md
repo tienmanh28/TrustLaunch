@@ -111,7 +111,7 @@ Every sentence a user can see exists in Vietnamese and English. See `frontend/sr
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request. All GitHub Actions are pinned to a commit hash; keep it that way when updating them.
+`.github/workflows/ci.yml` runs on every pull request. The frontend work is split into jobs that run side by side: checks and unit tests, the public website (4 parts), the Full DApp (3 parts) and the suites that need a local chain. The job named `frontend` passes only when all of them pass. All GitHub Actions are pinned to a commit hash; keep it that way when updating them.
 
 ## Release and rollback
 

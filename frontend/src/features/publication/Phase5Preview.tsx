@@ -6,6 +6,7 @@ import type {VestingSnapshot} from '../vesting/model';
 import type {PreparedClaim} from '../vesting/gateway';
 import {vestingVaultAbi} from '../vesting/bindings';
 import {GovernanceView, type GovernanceViewState} from '../governance/GovernanceView';
+import {MissingProposal} from '../governance/MissingProposal';
 import type {Dashboard, Mode, Prepared, Proposal} from '../governance/model';
 import {planGovernance} from '../governance/plan';
 import {governanceContracts} from '../../indexer/governance/bindings';
@@ -43,7 +44,7 @@ export function GovernancePreview() {
   const [governor, setGovernor] = useState<Address>(governors[1].address), [connected, setConnected] = useState(false);
   const [scenario, setScenario] = useState<Proposal['state']>('Active'), [preview, setPreview] = useState<Prepared>(), [error, setError] = useState('');
   const selected = governors.find(g => g.address.toLowerCase() === (routeGovernor ?? governor).toLowerCase());
-  if (!selected) return <p role="alert" className="p-5">Governor ngoài danh sách Demo; không có thao tác.</p>;
+  if (!selected || params.proposalId && params.proposalId !== '1') return <MissingProposal/>;
   const states: Proposal['state'][] = selected.kind === 'ProtocolGovernor' ? ['Pending', 'Active', 'Succeeded', 'Defeated'] : ['Pending', 'Active', 'Succeeded', 'Queued', 'Defeated', 'Executed'];
   const displayState = states.includes(scenario) ? scenario : 'Active';
   const proposal: Proposal = {governor: selected.address, mode: selected.kind, id: '1', description: 'Demo: đổi displayPageSize từ 20 thành 30',

@@ -14,10 +14,22 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 - Tài liệu tiếng Anh: [kiến trúc](./docs/ARCHITECTURE.md) (có sơ đồ contract, đường đi của tiền, vòng đời dự án), [mô hình bảo mật](./docs/SECURITY_MODEL.md), [giới hạn đã biết](./docs/KNOWN_LIMITATIONS.md), [hướng dẫn phát triển](./docs/DEVELOPMENT.md).
 - CI kiểm mọi link trong các file Markdown, kể cả link cố định tới commit cũ.
+- Trang "Dùng thử" gom mọi bản mô phỏng vào một chỗ.
 
 ### Changed
 
 - Repo còn dưới 25 file Markdown (trước là 274). Báo cáo và bằng chứng cũ chuyển khỏi `main`; [docs/ARCHIVE.md](./docs/ARCHIVE.md) có link cố định tới từng file.
+- Menu của website còn 6 mục (trước là 21 mục trong 4 nhóm). Các trang con thành tab trong từng mục, tối đa 2 lần bấm là tới. Mọi đường dẫn cũ vẫn mở được.
+- CI của frontend chia thành các job chạy song song, không bỏ kiểm tra nào. Các GitHub Actions chạy bằng Node 24 và vẫn ghim theo mã commit.
+
+### Fixed
+
+- Trang của một đề xuất không tồn tại nay có tiêu đề và link quay lại.
+
+### Security
+
+- `happy-dom` lên bản 21; `bun audit` không còn báo lỗ hổng nào.
+- `bun run dev` và `bun run dev:portfolio` chỉ nghe trên máy của bạn (`127.0.0.1`), không mở ra mạng nội bộ.
 
 ## [2.0.0] - 2026-12-25
 

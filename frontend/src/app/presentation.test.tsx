@@ -11,11 +11,12 @@ import {presentationRoutes} from './ownerRoutes';
 import publicationPaths from '../../publication.paths.json';
 import {Header} from '../components/layout/Header';
 import {Sidebar} from '../components/layout/Sidebar';
+import {SectionTabs} from '../features/publication/SectionTabs';
 import {Footer} from '../components/layout/Footer';
 import {PresentationGate} from './PresentationGate';
 import {selectWalletProvider, sessionWalletTransport} from '../blockchain/walletProvider';
 import {RouteErrorRecovery} from '../components/feedback/Recovery';
-import {publishedFeatures, featureGroups, isFeatureActive} from '../features/publication/featureCatalog';
+import {publishedFeatures, isFeatureActive, sectionOf, sectionTabs, siteSections} from '../features/publication/featureCatalog';
 import {createWalletClient} from 'viem';
 import {WalletProvider} from '../features/wallet/WalletContext';
 import {ToastProvider} from '../components/feedback/ToastContext';
@@ -113,18 +114,16 @@ describe('one shared website shell', () => {
     vi.stubEnv('VITE_APP_PRESENTATION', 'owner-review');
     const request = vi.fn(); Object.defineProperty(window, 'ethereum', {value: {request, isConnected: () => true}, configurable: true});
     const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
-    await act(async () => {root.render(<ToastProvider><WalletProvider><MemoryRouter initialEntries={[path]}><Header/><Sidebar/><Footer/></MemoryRouter></WalletProvider></ToastProvider>);});
+    await act(async () => {root.render(<ToastProvider><WalletProvider><MemoryRouter initialEntries={[path]}><Header/><Sidebar/><SectionTabs/><Footer/></MemoryRouter></WalletProvider></ToastProvider>);});
     return {host, root, request};
   }
-  it.each(['/', '/about', '/bat-dau/gop-von', '/sepolia/dashboard', '/credentials', '/lab?tool=pow', '/governance/proposals/0x1/1'])('renders the same grouped navigation, no wallet request and only live links on %s', async path => {
+  it.each(['/', '/about', '/bat-dau/gop-von', '/sepolia/dashboard', '/credentials', '/lab?tool=pow', '/governance/proposals/0x1/1'])('renders the same six-entry menu, no wallet request and only live links on %s', async path => {
     const {host, root, request} = await renderShell(path);
     const nav = host.querySelector('nav[aria-label="Điều hướng TrustLaunch"]')!;
     expect(nav).not.toBeNull();
-    for (const {group} of featureGroups) expect(nav.textContent).toContain(group);
-    for (const f of publishedFeatures.filter(x => x.nav)) expect(nav.textContent, f.id).toContain(f.nav);
-    for (const label of ['Trang chủ', 'Thử tạo dự án', 'Thử góp vốn', 'Thử thẩm định dự án', 'Sepolia Explorer', 'Creator Dashboard', 'Reviewer Dashboard', 'CredentialNFT', 'Challenge / Reputation', 'Token Vesting Demo', 'Governance Demo', 'Research Labs', 'Hash Lab', 'Merkle Tree Lab', 'EIP-712 Signature Lab', 'EVM Transaction Lab', 'PoW Lab', 'PoS Lab', 'Giới thiệu TrustLaunch', 'Tài liệu kỹ thuật'])
-      expect(nav.textContent, label).toContain(label);
-    expect(host.querySelectorAll('nav[aria-label="Điều hướng TrustLaunch"] [aria-current="page"]').length, path).toBe(1);
+    expect([...nav.querySelectorAll('a')].map(a => a.textContent)).toEqual(['Trang chủ', 'Dùng thử', 'Dự án trên Sepolia', 'Phòng thí nghiệm', 'Giới thiệu', 'Tài liệu']);
+    const current = nav.querySelectorAll('[aria-current]');
+    expect(current.length, path).toBe(1); expect(current[0].textContent, path).toBe(siteSections.find(x => x.id === sectionOf(path.split('?')[0]))!.nav);
     expect(host.textContent).not.toMatch(/Owner Review|Portfolio Public/);
     expect(host.textContent).toContain('PROD-REPUTATION-001 OPEN');
     for (const a of host.querySelectorAll('a[href]')) {
@@ -132,6 +131,22 @@ describe('one shared website shell', () => {
       expect(resolvesToRoute(href), href).toBe(true);
     }
     expect(request).not.toHaveBeenCalled(); await act(async () => root.unmount());
+  });
+  it('reaches every published feature in at most two clicks: menu entry, then a tab or a lab tool', async () => {
+    for (const f of publishedFeatures) {
+      const section = siteSections.find(s => s.href === f.href || sectionTabs[s.id].some(tab => tab.href === f.href)) ?? (f.parent === 'hash' ? siteSections.find(s => s.id === 'lab') : undefined);
+      expect(section, f.id).toBeDefined(); expect(sectionOf(f.href.split('?')[0]), f.id).toBe(section!.id);
+      const {host, root} = await renderShell(section!.href);
+      if (f.href !== section!.href && !f.parent) expect(host.querySelector(`.section-tabs a[href="${f.href}"]`)?.textContent, f.id).toBe(f.nav);
+      await act(async () => root.unmount()); host.remove();
+    }
+  });
+  it.each([['/dung-thu', 7, 'Tất cả bản thử'], ['/vesting', 7, 'Mở khoá token'], ['/governance/proposals/0x1/1', 7, 'Bỏ phiếu quản trị'], ['/sepolia', 7, 'Két giữ tiền'], ['/sepolia/evidence', 7, 'Danh sách dự án'],
+    ['/lab?tool=pow', 2, 'Công cụ thí nghiệm'], ['/research/openai', 2, 'Nghiên cứu kinh doanh'], ['/features', 2, 'Tất cả tính năng'], ['/', 0, undefined], ['/docs', 0, undefined], ['/404', 0, undefined]] as const)('shows the tabs of the section on %s and marks one', async (path, count, active) => {
+    const {host, root} = await renderShell(path);
+    expect(host.querySelectorAll('.section-tabs a').length).toBe(count);
+    expect([...host.querySelectorAll('.section-tabs [aria-current]')].map(a => a.textContent)).toEqual(active ? [active] : []);
+    await act(async () => root.unmount());
   });
   it('labels the header mode by data source', async () => {
     for (const [path, label] of [['/', 'Mô phỏng'], ['/bat-dau/tham-dinh', 'Mô phỏng'], ['/vesting', 'Thử bằng mô phỏng'], ['/sepolia/projects', 'Dữ liệu Sepolia (chỉ đọc)'], ['/credentials', 'Dữ liệu Sepolia (chỉ đọc)'], ['/lab', 'Phòng thí nghiệm']]) {
