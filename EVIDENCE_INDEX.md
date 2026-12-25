@@ -11,7 +11,7 @@ Where to find the proof behind each claim. Records in this repository are linked
 | Step 8 incident | [Record](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md) (Vietnamese) |
 | Source verification | [Etherscan and Sourcify links](./docs/evidence/v2-deploy-20261223/README.md#4-verify-source) for 13 contracts: five from v2, the demo escrow and seven from v1 |
 | H1 and M1 regression tests | [`RegressionH1M1.t.sol`](./contracts/test/RegressionH1M1.t.sol) |
-| Tests at v2.1.0 | Local run 2026-12-26: 393 Foundry tests, 4,207 frontend unit tests, 199 indexer tests, 188 Playwright tests. CI runs on PR [#PRNUM](https://github.com/tienmanh28/TrustLaunch/pull/PRNUM) |
+| Tests at v2.1.0 | Local run 2026-12-26: 393 Foundry tests, 4,207 frontend unit tests, 199 indexer tests, 188 Playwright tests. CI runs on PR [#28](https://github.com/tienmanh28/TrustLaunch/pull/28) |
 | Tests at v2.0.0 | Local run 2026-12-24: 393 Foundry tests, 3,893 frontend unit tests, 199 indexer tests, 170 Playwright tests. CI runs on PR [#25](https://github.com/tienmanh28/TrustLaunch/pull/25) |
 
 Not claimed: an independent audit, use by independent people (one person held all three wallets), v2 rejection or refund on Sepolia (only on forks and in tests), or source availability for the Phase 4 appeal contracts.

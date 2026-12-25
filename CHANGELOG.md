@@ -12,7 +12,7 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 ## [2.1.0] - 2026-12-26
 
-Contract giữ nguyên như 2.0.0 (PR #PRNUM). Chi tiết ở [docs/releases/v2.1.0.md](./docs/releases/v2.1.0.md).
+Contract giữ nguyên như 2.0.0 (PR #28). Chi tiết ở [docs/releases/v2.1.0.md](./docs/releases/v2.1.0.md).
 
 ### Added
 
