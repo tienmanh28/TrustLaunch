@@ -1,4 +1,7 @@
 import {useEffect, useState} from 'react';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').routeLoading;
 
 /**
  * Suspense fallback for lazy routes. A chunk request that stalls (the server keeps
@@ -16,9 +19,9 @@ export function RouteLoading({timeoutMs = ROUTE_LOAD_TIMEOUT_MS, reload = () => 
     const timer = window.setTimeout(() => setSlow(true), timeoutMs);
     return () => window.clearTimeout(timer);
   }, [timeoutMs]);
-  if (!slow) return <p role="status" className="p-5">Đang tải chức năng…</p>;
+  if (!slow) return <p role="status" className="p-5">{t().loading}</p>;
   return <div role="alert" data-testid="route-load-timeout" className="m-5 max-w-xl space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-50">
-    <p>Chức năng này tải lâu hơn bình thường. Kết nối hoặc máy chủ có thể đang chậm. Bạn có thể chờ thêm hoặc tải lại trang.</p>
-    <button type="button" className="tl-action tl-action--secondary" onClick={() => reload()}>Tải lại</button>
+    <p>{t().slow}</p>
+    <button type="button" className="tl-action tl-action--secondary" onClick={() => reload()}>{t().reload}</button>
   </div>;
 }

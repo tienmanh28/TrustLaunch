@@ -1,6 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {Check, Copy} from 'lucide-react';
 import {writeClipboard} from '../../utils/clipboard';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').technicalValue;
 export function CopyButton({value, label}: {value: string; label: string}) {
   const [status, setStatus] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -9,7 +12,7 @@ export function CopyButton({value, label}: {value: string; label: string}) {
     try {
       await writeClipboard(value);
       setStatus('Copied');
-    } catch { setStatus('Copy unavailable. Use the full value in Thông tin kỹ thuật.'); }
+    } catch { setStatus(t().copyFailed); }
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus(''), 2500);
   }
@@ -22,6 +25,6 @@ export function CopyButton({value, label}: {value: string; label: string}) {
 export function TechnicalValue({value, label}: {value: string; label: string}) {
   const display = value.length > 25 ? `${value.slice(0, 10)}…${value.slice(-8)}` : value;
   return <div className="technical-value"><div className="technical-value-preview"><code title={value} aria-label={value}>{display}</code><CopyButton value={value} label={label}/></div>
-    {display !== value && <details><summary className="tl-action tl-action--disclosure">Giá trị đầy đủ</summary><code>{value}</code></details>}
+    {display !== value && <details><summary className="tl-action tl-action--disclosure">{t().fullValue}</summary><code>{value}</code></details>}
   </div>;
 }

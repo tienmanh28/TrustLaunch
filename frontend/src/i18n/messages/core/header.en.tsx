@@ -1,0 +1,42 @@
+import type {ReactNode} from 'react';
+import type vi from './header.vi';
+
+const en: typeof vi = {
+  labelSepolia: 'Sepolia data (read-only)',
+  labelSimulation: 'Simulation',
+  labelLab: 'Lab',
+  labelTry: 'Try the simulation',
+  notConfigured: 'Not configured',
+  liveSepolia: 'Live Sepolia',
+  addressCopied: 'Wallet address copied',
+  copyFailed: "Couldn't copy the wallet address",
+  copyFailedMessage: "The clipboard isn't available. Select the full address and copy it yourself.",
+  faucetDone: 'You received 1,000 Mock USDC',
+  faucetDoneMessage: '1,000 Mock USDC was added to your demo wallet.',
+  homeLink: 'TrustLaunch · Home',
+  configuredNetwork: 'Network this app is set up for',
+  appNetwork: 'App network',
+  testnetTools: 'Testnet tools',
+  networkIs: (networkLabel: ReactNode) => <>App network: {networkLabel}</>,
+  trySimulation: 'Try the simulation',
+  exploreDemo: 'Explore the demo',
+  exploreProjects: 'Explore projects',
+  demoActivity: 'Demo activity',
+  connectDemo: 'Connect demo wallet',
+  demoWallet: (address: ReactNode) => <>Demo wallet <span className="demo-wallet-address font-mono">{address}</span></>,
+  demoWalletInfo: 'Demo wallet details',
+  demoWalletNote: 'Demo wallet · a simulation, not a real wallet',
+  copyAddress: 'Copy address',
+  copyDemoAddress: 'Copy demo wallet address',
+  network: 'Network:',
+  usdcBalance: 'Mock USDC balance:',
+  ethBalance: 'Sepolia ETH balance:',
+  getUsdc: 'Get 1,000 Mock USDC (faucet)',
+  switchNetworkHint: 'Switch networks to see the Wrong Network state',
+  switchNetwork: 'Simulate a network switch',
+  openMode: (onchainLabel: ReactNode) => <>Open {onchainLabel} mode</>,
+  disconnect: 'Disconnect wallet',
+  faucetUsdc: 'Faucet +1,000 Mock USDC',
+};
+
+export default en;

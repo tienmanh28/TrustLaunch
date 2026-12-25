@@ -1,0 +1,25 @@
+import type {ReactNode} from 'react';
+
+export default {
+  noLink: 'Bạn dán đường dẫn của file vào ô bên trên nhé.',
+  missing: 'Chưa thấy file ở đường dẫn này. Nếu bạn vừa đưa lên, đợi khoảng một phút rồi kiểm tra lại.',
+  mismatch: 'File ở đường dẫn này khác với file của bạn. Bạn tải lại file ở bước 1 rồi đưa đúng file đó lên nhé.',
+  checking: 'Đang kiểm tra file…',
+  publishAndCheck: 'Đưa file lên và kiểm tra',
+  check: 'Kiểm tra file',
+  title: 'Đưa file lên nơi ai cũng xem được',
+  why: 'Blockchain chỉ giữ dấu vân tay của file. File phải nằm ở nơi công khai thì người khác mới đọc được. Trang sẽ tải file về, so từng chữ với file của bạn rồi mới cho ký.',
+  verified: 'Đã thấy file và nội dung khớp hoàn toàn. Bạn ký được rồi.',
+  simulated: 'Trang đã tạo file này từ những gì bạn vừa viết. Ở bản thật, bạn tải nó về rồi đưa lên một trang cất file công khai miễn phí, có hướng dẫn từng bước. Ở đây chỉ cần bấm nút bên dưới.',
+  download: 'Tải file về máy. Trang đã tạo nó từ những gì bạn vừa viết, nên đừng sửa gì trong file.',
+  downloadNamed: (name: ReactNode) => <>Tải {name}</>,
+  pinata: 'Mở Pinata, một trang cất file công khai. Lần đầu bạn tạo tài khoản miễn phí. Sau đó chọn Add, File Upload, để chế độ Public và chọn đúng file vừa tải.',
+  openPinata: (externalLink: ReactNode) => <>Mở Pinata{externalLink}<span className="sr-only"> (mở tab mới)</span></>,
+  comeBack: <>Quay lại đây và bấm nút <strong>Kiểm tra file</strong> ở cuối thẻ.</>,
+  filledLink: (uri: ReactNode) => <>Đường dẫn trang đã điền sẵn: <code>{uri}</code></>,
+  fileLink: 'Đường dẫn file (ipfs://… hoặc https://…)',
+  uploadedElsewhere: 'Mình đã đưa file lên chỗ khác',
+  otherPlaces: 'Không thích Pinata? Chỗ nào cho đường dẫn https:// mở ra đúng file này cũng được.',
+  size: (count: string) => `${count} byte`,
+  fingerprint: 'Dấu vân tay của file',
+};

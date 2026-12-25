@@ -7,8 +7,11 @@ import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {inspectProvider, selectWalletProvider, watchProviderChanges, walletRequestWithTimeout, type SelectedWalletProvider, type WalletDiagnostic, type WalletProviderChange} from '../../blockchain/walletProvider';
 import {reviewerError, type ReviewerAction, type ReviewerSnapshot} from '../../blockchain/reviewerModel';
-import {NOT_EXECUTED, TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
+import {notExecutedText, TransactionFlowError, WrongNetworkError, readableError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').useReviewerAccount;
 
 export function useReviewerAccount(gateway?: ReviewerGateway) {
   const [wallet, setWallet] = useState<WalletDiagnostic>();
@@ -31,7 +34,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   const mounted = useRef(true);
   const lastWallet = useRef<{account?: string; chainId?: number}>({});
   const fail = useCallback((cause: unknown, read = false, action?: ReviewerAction) => {
-    setError(read ? 'Chưa đọc được chain; thử Đọc lại từ chain.' : reviewerError(cause, action));
+    setError(read ? t().chainUnread : reviewerError(cause, action));
     // Viem shortMessage hides the RPC request, endpoint and underlying details.
     setDiagnostic(read && cause instanceof Error ? cause.message : readableError(cause));
   }, []);
@@ -50,8 +53,8 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
           if (generation.current !== version) return;
           const before = lastWallet.current, account = diagnostic.account?.toLowerCase();
           if (before.account && account && before.account !== account) setNotice(walletSwitched(diagnostic.account!));
-          else if (before.account && !account) setNotice('Ví đã ngắt kết nối, nên phần đang nhập của ví đó đã được xoá. Kết nối lại để tiếp tục.');
-          else if (before.account && diagnostic.detectedChainId !== gateway.config.chainId) setNotice('Ví đang ở mạng khác, nên phần đang nhập đã được xoá. Chuyển ví về đúng mạng để tiếp tục.');
+          else if (before.account && !account) setNotice(t().walletDisconnected);
+          else if (before.account && diagnostic.detectedChainId !== gateway.config.chainId) setNotice(t().wrongNetwork);
           else if (diagnostic.detectedChainId !== before.chainId) setNotice('');
           if (before.account !== account) setSnapshot(previous => previous?.account.toLowerCase() === account ? previous : undefined);
           lastWallet.current = {account: account ?? before.account, chainId: account ? diagnostic.detectedChainId : undefined};
@@ -136,7 +139,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
         if (update.phase === 'user_rejected' || update.phase === 'confirmed' || update.phase === 'reverted' || update.phase === 'not_executed') {
           unresolved.current = undefined;
           if (mounted.current) setError(update.phase === 'confirmed' ? '' : update.phase === 'user_rejected'
-            ? 'Bạn đã từ chối yêu cầu trong ví' : update.phase === 'not_executed' ? NOT_EXECUTED : 'Receipt xác nhận giao dịch đã bị hoàn tác.');
+            ? t().userRejected : update.phase === 'not_executed' ? notExecutedText() : t().receiptReverted);
         }
         if (update.receiptBlockNumber !== undefined) {
           minimumBlocks.current.set(sender.toLowerCase(), update.receiptBlockNumber);
@@ -181,10 +184,10 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
     try {
       const receipt = await gateway.recheck(hash, sender, action);
       await (receipt.status === 'success' ? settle('confirmed', receipt.blockNumber, '')
-        : settle('reverted', receipt.blockNumber, 'Giao dịch đã bị hoàn tác.'));
+        : settle('reverted', receipt.blockNumber, t().reverted));
     } catch (cause) {
       // The receipt is final and the contract recorded nothing: the wallet carried the call without executing it.
-      if (cause instanceof TransactionFlowError && cause.phase === 'not_executed' && cause.blockNumber !== undefined) await settle('not_executed', cause.blockNumber, NOT_EXECUTED);
+      if (cause instanceof TransactionFlowError && cause.phase === 'not_executed' && cause.blockNumber !== undefined) await settle('not_executed', cause.blockNumber, notExecutedText());
       else fail(cause);
     }
     finally {operation.current = false; setBusy(false);}
@@ -195,7 +198,7 @@ export function useReviewerAccount(gateway?: ReviewerGateway) {
   return {wallet, snapshot, loading, stale, busy, error, diagnostic, notice, tx, refresh, connect, execute, recheck,
     history, updating: !settling && loading, blocked: settling || loading || stale};
 }
-const walletSwitched = (account: string) => `Ví đã đổi sang ${account.slice(0, 6)}…${account.slice(-4)}, nên phần đang nhập của ví trước đã được xoá.`;
+const walletSwitched = (account: string) => t().walletSwitched(account.slice(0, 6), account.slice(-4));
 /** True only when the event proves that nothing changed; anything unclear is treated as a change. */
 function sameWalletEvent(change: WalletProviderChange | undefined, current: {account?: string; chainId?: number}) {
   if (!current.account) return false;

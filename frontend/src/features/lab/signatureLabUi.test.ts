@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {createSignatureForm, MAX_SIGNATURE_JSON_CHARS, SIGNATURE_FIXTURES} from './signatureFixtures';
+import {labErrorText} from './labErrorText';
 import {processSignatureJob} from './signatureLabUi';
 
 const fetch = vi.fn(), wallet = vi.fn();
@@ -32,7 +33,7 @@ describe('public fixture and Worker/model integration', () => {
     const result = await read({messageJson}); expect(result.hashes).toBeUndefined(); expect(result.errors.messageJson).toBeTruthy();
   });
   it('bounds JSON parsing before passing input to the model', async () => {
-    expect((await read({messageJson: 'a'.repeat(MAX_SIGNATURE_JSON_CHARS + 1)})).errors.messageJson).toContain('16.384');
+    expect(labErrorText('signatureLabUi', (await read({messageJson: 'a'.repeat(MAX_SIGNATURE_JSON_CHARS + 1)})).errors.messageJson)).toContain('16.384');
   });
   it.each([{signature: 'bad'}, {expectedSigner: 'bad'}, {chainId: '-1'}, {verifyingContract: 'bad'}])('maps invalid field %j to a visible input error', async change => {
     const result = await read(change); expect(result.errors[Object.keys(change)[0]]).toBeTruthy(); expect(result.verification).toBeUndefined();

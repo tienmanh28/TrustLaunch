@@ -1,3 +1,6 @@
+import {messages} from '../../i18n';
+
+const t = () => messages('research').model;
 /** Research data never supplies inputs to blockchain writes or demo state. */
 export type DataClassification =
   | "REAL_REPORTED"
@@ -15,6 +18,8 @@ export type ReportingScope =
 export interface SourceReference {
   id: string;
   title: string;
+  /** Set for a Vietnamese title: what it says in the language of the page. */
+  titleGloss?: string;
   publisher: string;
   url: string;
   publicationDate: string | null;
@@ -49,6 +54,8 @@ export interface FinancialMetric {
 export interface Organization {
   id: string;
   name: string;
+  /** Stable key of the industry; `industry` is its name in the current language. */
+  industryId: string;
   industry: string;
   country: string;
 }
@@ -156,20 +163,21 @@ export interface DemoEconomicProfile {
   links: EducationalLink[];
   sourceIds: string[];
 }
-export const UNKNOWN = "Chưa có dữ liệu công khai được xác minh.";
+/** A function: the text follows the current language. */
+export const unknownText = () => t().unknown;
 export const classificationLabels: Record<DataClassification, string> = {
-  REAL_REPORTED: "Dữ liệu doanh nghiệp công bố",
-  REAL_CALCULATED: "Tính từ dữ liệu có nguồn",
-  TESTNET_VERIFIED: "Dữ liệu testnet đã kiểm chứng",
-  QUALITATIVE_ANALYSIS: "Phân tích giáo dục / giả thuyết",
-  UNVERIFIED: "Chưa xác minh",
+  get REAL_REPORTED() {return t().classification_REAL_REPORTED;},
+  get REAL_CALCULATED() {return t().classification_REAL_CALCULATED;},
+  get TESTNET_VERIFIED() {return t().classification_TESTNET_VERIFIED;},
+  get QUALITATIVE_ANALYSIS() {return t().classification_QUALITATIVE_ANALYSIS;},
+  get UNVERIFIED() {return t().classification_UNVERIFIED;},
 };
 export const scopeLabels: Record<ReportingScope, string> = {
-  CONSOLIDATED: "Hợp nhất",
-  SEPARATE: "Riêng lẻ",
-  ANNOUNCEMENT: "Thông báo giao dịch",
-  PROJECT: "Dự án",
-  INVESTOR: "Nhà đầu tư",
+  get CONSOLIDATED() {return t().scope_CONSOLIDATED;},
+  get SEPARATE() {return t().scope_SEPARATE;},
+  get ANNOUNCEMENT() {return t().scope_ANNOUNCEMENT;},
+  get PROJECT() {return t().scope_PROJECT;},
+  get INVESTOR() {return t().scope_INVESTOR;},
 };
 export function validDate(value: string): boolean {
   return (
@@ -189,22 +197,22 @@ export function validateMetric(
     !validDate(metric.periodEnd) ||
     metric.periodStart > metric.periodEnd
   )
-    errors.push("Kỳ dữ liệu không hợp lệ");
+    errors.push(t().invalidPeriod);
   if (metric.publicationDate && !validDate(metric.publicationDate))
-    errors.push("Ngày công bố không hợp lệ");
+    errors.push(t().invalidPublicationDate);
   if (metric.value !== null && !/^-?\d+(\.\d+)?$/.test(metric.value))
-    errors.push("Giá trị phải là chuỗi thập phân");
+    errors.push(t().valueNotDecimal);
   if (
     ["UNVERIFIED", "QUALITATIVE_ANALYSIS"].includes(
       metric.dataClassification,
     ) &&
     metric.value !== null
   )
-    errors.push("Thông tin chưa xác minh hoặc định tính không có KPI số");
+    errors.push(t().unverifiedWithValue);
   if (metric.value === null && metric.verificationStatus === "VERIFIED")
-    errors.push("Giá trị thiếu không thể đã xác minh");
+    errors.push(t().missingValueVerified);
   if (metric.value !== null && metric.unit === "money" && !metric.currency)
-    errors.push("Thiếu tiền tệ");
+    errors.push(t().missingCurrency);
   if (metric.dataClassification === "REAL_REPORTED" && metric.value !== null) {
     const source = sources.find((s) => s.id === metric.sourceId);
     if (
@@ -213,11 +221,11 @@ export function validateMetric(
       !metric.sourcePage ||
       metric.publicationDate !== source.publicationDate
     )
-      errors.push("Thiếu nguồn hoặc vị trí đã xác minh");
+      errors.push(t().missingSource);
   }
   if (metric.dataClassification === "REAL_CALCULATED") {
     if (metric.verificationStatus !== "VERIFIED")
-      errors.push("Phép tính chưa đủ điều kiện xác minh");
+      errors.push(t().calculationNotVerified);
     const inputs = (metric.inputIds ?? []).map((id) =>
       allMetrics.find((m) => m.id === id),
     );
@@ -227,9 +235,9 @@ export function validateMetric(
         (m) => m?.currency !== inputs[0]?.currency || m?.unit !== "money",
       )
     )
-      errors.push("Tiền tệ hoặc đơn vị đầu vào khác nhau");
+      errors.push(t().inputUnitsDiffer);
     if (!metric.formula || !metric.inputIds?.length)
-      errors.push("Thiếu công thức hoặc đầu vào");
+      errors.push(t().missingFormula);
     for (const id of metric.inputIds ?? []) {
       const input = allMetrics.find((m) => m.id === id);
       if (
@@ -243,7 +251,7 @@ export function validateMetric(
         input.periodEnd !== metric.periodEnd ||
         validateMetric(input, sources).length
       )
-        errors.push("Đầu vào không tương thích hoặc chưa xác minh");
+        errors.push(t().inputsIncompatible);
     }
   }
   return errors;

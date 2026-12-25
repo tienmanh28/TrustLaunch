@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Compass, Home, ShieldAlert } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').notFoundPage;
 
 export const NotFoundPage: React.FC = () => {
   return (
@@ -13,25 +16,25 @@ export const NotFoundPage: React.FC = () => {
 
         <div className="space-y-2">
           <span className="text-xs font-sans tabular-nums font-bold text-teal-600 uppercase tracking-wider">
-            Lỗi 404
+            {t().code}
           </span>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-            Trang không tồn tại
+            {t().title}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-            Đường dẫn bạn yêu cầu không tồn tại. Chọn danh sách dự án hoặc trang chủ để tiếp tục.
+            {t().text}
           </p>
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link to="/" className="tl-action tl-action--wrapper tl-link tl-link--cta">
             <Button as="span" variant="primary" size="sm" leftIcon={<Home className="w-4 h-4" />} className="tl-action tl-action--primary">
-              Về trang chủ
+              {t().home}
             </Button>
           </Link>
           <Link to="/sepolia/projects">
             <Button as="span" variant="outline" size="sm" leftIcon={<Compass className="w-4 h-4" />}>
-              Khám phá dự án
+              {t().explore}
             </Button>
           </Link>
         </div>

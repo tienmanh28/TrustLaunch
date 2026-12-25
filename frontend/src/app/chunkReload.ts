@@ -10,6 +10,7 @@
  * For a new build we reload once; a second failure inside RELOAD_WINDOW_MS means
  * reloading does not help, so we stop and show a notice with a reload button.
  */
+import {getLocale} from '../i18n';
 
 export const CHUNK_RELOAD_KEY = 'trustlaunch:chunk-reload-at';
 export const RELOAD_WINDOW_MS = 10_000;
@@ -35,6 +36,12 @@ export function decideChunkRecovery(storage: StorageLike | undefined, now: numbe
   }
 }
 
+/** Kept here, not in the dictionaries: the file that failed to load can be a dictionary. */
+const NOTICE = {
+  vi: {text: 'Trang vừa được cập nhật phiên bản mới nên một phần nội dung không tải được. Tải lại trang để dùng phiên bản mới nhất.', reload: 'Tải lại trang'},
+  en: {text: "The website was just updated, so part of this page couldn't load. Reload the page to use the latest version.", reload: 'Reload the page'},
+};
+
 /** Plain DOM, inline styles: it must work when React or a CSS chunk failed to load. */
 export function showChunkNotice(doc: Document, reload: () => void): HTMLElement {
   const existing = doc.getElementById(CHUNK_NOTICE_ID);
@@ -47,11 +54,10 @@ export function showChunkNotice(doc: Document, reload: () => void): HTMLElement 
     + 'background:#0f172a;color:#f8fafc;font:15px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
   const text = doc.createElement('p');
   text.style.margin = '0 0 12px';
-  text.textContent = 'Trang vừa được cập nhật phiên bản mới nên một phần nội dung không tải được. '
-    + 'Tải lại trang để dùng phiên bản mới nhất.';
+  text.textContent = NOTICE[getLocale()].text;
   const button = doc.createElement('button');
   button.type = 'button';
-  button.textContent = 'Tải lại trang';
+  button.textContent = NOTICE[getLocale()].reload;
   button.style.cssText = 'min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#f8fafc;color:#0f172a;font:inherit;font-weight:600;cursor:pointer';
   button.addEventListener('click', () => reload());
   box.append(text, button);

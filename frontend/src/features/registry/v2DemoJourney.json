@@ -12,7 +12,7 @@
     {
       "who": "creator",
       "title": "Nạp 20 mUSDC tiền công thẩm định",
-      "change": "Đủ cho hai lần thẩm định của một cột mốc. Phần chưa dùng lấy lại được.",
+      "change": "Đủ cho hai lần thẩm định của một cột mốc. Phần chưa dùng lấy lại được khi dự án kết thúc.",
       "tx": "0x50a2552574569e93993eca67dec51d2e031c020c53f30173de7d26f35598c34e",
       "block": 12398695
     },
@@ -75,14 +75,14 @@
     {
       "who": "reviewer",
       "title": "Quyết định: đồng ý",
-      "change": "Người thẩm định xác nhận bằng chứng đạt và ghi mã kiểm tra của lý do.",
+      "change": "Người thẩm định xác nhận bằng chứng đạt và ghi mã kiểm tra của lý do. Tiền cọc được mở khoá.",
       "tx": "0xe1ba058a6b5fa8c03df5c85744544b39bfe9f786dd68b031f055f82c2e2bdfcd",
       "block": 12401605
     },
     {
       "who": "helper",
       "title": "Chốt cột mốc",
-      "change": "Ai cũng bấm được bước này. 10 mUSDC được mở cho chủ dự án, tiền cọc được mở khoá.",
+      "change": "Ai cũng bấm được bước này. 10 mUSDC được mở cho chủ dự án.",
       "tx": "0x98dc8fe44b7f0d38bdecb8f67026a21fc4344a1d443c708f01fc5d09b729a875",
       "block": 12401618
     },

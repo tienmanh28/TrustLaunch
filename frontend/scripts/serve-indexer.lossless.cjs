@@ -1,7 +1,5 @@
 // Fix 02D real HTTP lossless cursor acceptance. Only disposable local SQLite/metadata fixtures.
 const {Database}=require('bun:sqlite'),{spawn}=require('node:child_process'),{join}=require('node:path'),{mkdtempSync,mkdirSync,writeFileSync}=require('node:fs'),http=require('node:http'),net=require('node:net');
-const {IndexStore}=require('../src/indexer/store.ts');
-const {prepareProjectMetadata}=require('../src/blockchain/registry.ts');
 const {encodeAbiParameters,encodeEventTopics,parseAbiItem}=require('viem');
 const registry='0x'+'1'.repeat(40),hash='0x'+'2'.repeat(64),project='0x'+'3'.repeat(64),creator='0x'+'4'.repeat(40),escrow='0x'+'5'.repeat(40),valid=JSON.stringify({block:'1',hash});
 async function freePort(){const s=net.createServer();await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',resolve);});const port=s.address().port;await new Promise(resolve=>s.close(resolve));return port;}
@@ -26,8 +24,9 @@ async function start(mode,initialBlock=1){
 }
 
 const assert=require('node:assert/strict');
-const {cursorCases}=require('../src/indexer/storedCursor.test-support.ts');
-(async()=>{
+// These modules load their texts first, so they are imported, not required.
+let IndexStore, prepareProjectMetadata, cursorCases;
+(async()=>{({IndexStore} = await import('../src/indexer/store.ts')); ({prepareProjectMetadata} = await import('../src/blockchain/registry.ts')); ({cursorCases} = await import('../src/indexer/storedCursor.test-support.ts'));
  const results=[];
  for(const mode of ['DELETE','WAL'])for(const initialBlock of [0,1]){
   const s=await start(mode,initialBlock),cases=[];

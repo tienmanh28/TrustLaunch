@@ -2,6 +2,9 @@ import {createContext, useCallback, useContext, type ReactNode} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import type {Release} from '../../blockchain/deployments';
 import {defaultRelease, registrySource, withRelease} from './releaseRoute';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').releaseContext;
 
 const ReleaseContext = createContext<Release | undefined>(undefined);
 
@@ -22,4 +25,4 @@ export function ReleaseScope({children}: {children: ReactNode}) {
   if (source === 'unknown' || source === 'legacy') return <UnknownRegistrySource/>;
   return <ReleaseProvider key={source} release={source}>{children}</ReleaseProvider>;
 }
-export function UnknownRegistrySource() {return <p role="alert">Không nhận ra Registry trong đường dẫn này; mọi thao tác đều khóa.</p>;}
+export function UnknownRegistrySource() {return <p role="alert">{t().unknownRegistry}</p>;}

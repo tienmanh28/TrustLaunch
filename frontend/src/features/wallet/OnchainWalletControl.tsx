@@ -7,6 +7,9 @@ import {inspectProvider, selectWalletProvider, watchProviderChanges, type Wallet
 import {reconnectWallet} from '../../blockchain/walletReconnect';
 import {acknowledgeExternalWalletRequest, disconnectWalletSession, walletConnectionMessage, walletRequestPending, WALLET_REQUEST_EVENT} from '../../blockchain/walletConnectionState';
 import {useGuidedMode} from '../guided/GuidedMode';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').onchainWalletControl;
 
 export function OnchainWalletControl() {
   const {advanced} = useGuidedMode();
@@ -43,21 +46,21 @@ export function OnchainWalletControl() {
   };
   return <div className="wallet-control relative flex items-center gap-1">
     <button className="tl-action tl-action--wallet topbar-wallet min-h-11 rounded-lg border px-3 text-sm" disabled={pending} onClick={() => void connect()}>
-      {pending ? <>Đang chờ<span className="wallet-pending-name"> MetaMask</span>…</> : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : 'Kết nối ví'}
+      {pending ? <>{t().waiting}</> : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : t().connect}
     </button>
     <HeaderPopover name="wallet-status" className="wallet-status-menu wallet-status-popover relative text-sm">
-      <summary aria-label="Trạng thái ví" className="tl-action tl-action--navigation wallet-status-heading"><Info size={16} aria-hidden="true" className="wallet-status-icon"/><span className="wallet-status-label">Trạng thái ví</span></summary><div className="wallet-status-content">
-      <p>{wallet ? wallet.account ? 'Đã cấp quyền tài khoản.' : 'Đã tìm thấy ví; chưa cấp quyền tài khoản.' : 'Đang kiểm tra ví trong trình duyệt.'}</p>
-      <p>Mạng ứng dụng: {chainLabel(chain)} ({chain}). Mạng ví hiện tại: {wallet?.detectedChainId !== undefined ? `${walletChainLabel(wallet.detectedChainId)} (${wallet.detectedChainId})` : 'Chưa xác minh'}.</p>
-      {wallet && wallet.detectedChainId !== chain && <p>Ví đang ở mạng khác. Mở MetaMask và chuyển sang Sepolia rồi đọc lại ví.</p>}
-      {pending && <p role="status">MetaMask đang chờ xác nhận. Mở tiện ích để chấp thuận hoặc hủy yêu cầu. Không cần bấm kết nối thêm.</p>}
+      <summary aria-label={t().status} className="tl-action tl-action--navigation wallet-status-heading"><Info size={16} aria-hidden="true" className="wallet-status-icon"/><span className="wallet-status-label">{t().status}</span></summary><div className="wallet-status-content">
+      <p>{wallet ? wallet.account ? t().authorized : t().found : t().checking}</p>
+      <p>{t().networks(chainLabel(chain), chain, wallet?.detectedChainId !== undefined ? `${walletChainLabel(wallet.detectedChainId)} (${wallet.detectedChainId})` : t().unverified)}</p>
+      {wallet && wallet.detectedChainId !== chain && <p>{t().wrongNetwork}</p>}
+      {pending && <p role="status">{t().pending}</p>}
       {error && <p role="alert">{error}</p>}
-      <div className="wallet-status-actions"><button className="tl-action tl-action--utility tl-action--refresh" onClick={() => {acknowledgeExternalWalletRequest(); setError(''); setRevision(v => v + 1);}}><ActionIcon kind="refresh"/>Đọc lại ví</button>
-      {wallet?.account && <button className="tl-action tl-action--destructive wallet-status-disconnect" onClick={disconnectWalletSession}>Ngắt kết nối ví</button>}</div>
+      <div className="wallet-status-actions"><button className="tl-action tl-action--utility tl-action--refresh" onClick={() => {acknowledgeExternalWalletRequest(); setError(''); setRevision(v => v + 1);}}><ActionIcon kind="refresh"/>{t().refresh}</button>
+      {wallet?.account && <button className="tl-action tl-action--destructive wallet-status-disconnect" onClick={disconnectWalletSession}>{t().disconnect}</button>}</div>
       {advanced && <p>{raw}</p>}
     </div></HeaderPopover>
     {wallet?.detectedChainId !== undefined && wallet.detectedChainId !== chain && <p role="alert" className="wallet-network-warning basis-full text-xs">
-      Mạng ứng dụng: {chainLabel(chain)} ({chain}). Mạng ví hiện tại: {walletChainLabel(wallet.detectedChainId)} ({wallet.detectedChainId}). Chuyển MetaMask sang {chainLabel(chain)} trước khi giao dịch.
+      {t().switchFirst(chainLabel(chain), chain, walletChainLabel(wallet.detectedChainId), wallet.detectedChainId)}
     </p>}
   </div>;
 }

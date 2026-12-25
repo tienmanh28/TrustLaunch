@@ -2,6 +2,9 @@ import React from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { AlertTriangle, Info } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').confirmationDialog;
 
 interface ConfirmationDialogProps {
   isOpen: boolean;
@@ -24,11 +27,11 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   onConfirm,
   title,
   consequences,
-  confirmLabel = 'Xác nhận thực hiện',
-  cancelLabel = 'Hủy bỏ',
+  confirmLabel = t().confirm,
+  cancelLabel = t().cancel,
   isDestructive = false,
   isLoading = false,
-  notice = 'Đây là thao tác mô phỏng, chỉ cập nhật dữ liệu trong trình duyệt khi lưu trữ khả dụng; không ký hoặc gửi giao dịch blockchain. Hãy đọc các thay đổi bên dưới:',
+  notice = t().simulation,
   children
 }) => {
   return (
@@ -71,7 +74,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
 
         <div>
           <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
-            Hậu quả & Thay đổi trạng thái:
+            {t().changes}
           </h4>
           <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
             {consequences.map((item, idx) => (

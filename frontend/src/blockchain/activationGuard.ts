@@ -8,31 +8,34 @@ import type {OnchainSnapshot} from './types';
 import type {CoordinatorProject} from './reviewModel';
 import {sameAddress} from './reviewModel';
 import type {SepoliaGateway} from './gateway';
+import {messages} from '../i18n';
+
+const t = () => messages('core').activationGuard;
 
 export function phase3ActivationReasons(s: OnchainSnapshot, p: CoordinatorProject, coordinator: Address) {
   if (!sameAddress(s.reviewer, coordinator)) return [];
   const reasons: string[] = [];
-  if (!p.exists) reasons.push('Hệ thống reviewer chưa được đăng ký.');
+  if (!p.exists) reasons.push(t().notRegistered);
   if (p.closed || p.available !== 20_000_000n * BigInt(s.milestones.length) || p.reserved !== 0n || p.openProposal !== zeroHash || p.openReview !== zeroHash)
-    reasons.push('Ngân sách reviewer chưa sẵn sàng cho kích hoạt.');
+    reasons.push(t().budgetNotReady);
   if (!sameAddress(p.creator, s.creator) || s.reviewPeriod !== 172800n || s.retryPeriod !== 172800n)
-    reasons.push('Cấu hình reviewer / kỳ review và retry không hợp lệ.');
+    reasons.push(t().badTerms);
   return reasons;
 }
 export async function guardActivation(gateway: SepoliaGateway, account: Address) {
   const s = await gateway.read(account);
-  if (!sameAddress(s.creator, account)) throw new Error('Chỉ Creator có thể kích hoạt trong giao diện.');
-  if (s.projectState !== 0 || s.totalContributed !== s.fundingGoal) throw new Error('Dự án chưa ở Funding hoặc chưa đủ vốn.');
-  if (activationOverdue(s)) throw new Error('Đã quá hạn kích hoạt. Dự án không kích hoạt được nữa; hãy mở hoàn tiền.');
+  if (!sameAddress(s.creator, account)) throw new Error(t().creatorOnly);
+  if (s.projectState !== 0 || s.totalContributed !== s.fundingGoal) throw new Error(t().notFunded);
+  if (activationOverdue(s)) throw new Error(t().overdue);
   const config = reviewerConfigFor(gateway.config);
   if (config && sameAddress(s.reviewer, config.coordinatorAddress)) {
-    if (config.chainId !== gateway.config.chainId || !sameAddress(config.mockUSDCAddress, s.fundingToken)) throw new Error('Cấu hình reviewer không khớp escrow.');
+    if (config.chainId !== gateway.config.chainId || !sameAddress(config.mockUSDCAddress, s.fundingToken)) throw new Error(t().configMismatch);
     const client = gateway.publicClient, blockNumber = s.blockNumber;
     const id = await client.readContract({address: config.registryAddress, abi: [{type: 'function', name: 'projectIdByEscrow', stateMutability: 'view', inputs: [{type: 'address'}], outputs: [{type: 'bytes32'}]}], functionName: 'projectIdByEscrow', args: [gateway.config.escrowAddress], blockNumber});
     const verified = await readProjectReview(new ReviewerGateway(config), id, account, blockNumber);
     const p = verified.project;
     const reasons = phase3ActivationReasons(s, p, config.coordinatorAddress);
-    if (!sameAddress(p.escrow, gateway.config.escrowAddress)) reasons.push('Escrow đăng ký không khớp.');
+    if (!sameAddress(p.escrow, gateway.config.escrowAddress)) reasons.push(t().escrowMismatch);
     if (reasons.length) throw new Error(reasons.join(' '));
   } else {
     // Missing local configuration must not bypass enrollment for an escrow
@@ -42,9 +45,9 @@ export async function guardActivation(gateway: SepoliaGateway, account: Address)
       let coordinator = false;
       try {await gateway.publicClient.readContract({address: s.reviewer, abi: coordinatorAbi, functionName: 'registry', blockNumber: s.blockNumber}); coordinator = true;} catch (cause) {
         const legacy = cause instanceof BaseError && cause.walk(error => error instanceof ContractFunctionRevertedError || error instanceof ContractFunctionZeroDataError);
-        if (!(legacy instanceof ContractFunctionRevertedError || legacy instanceof ContractFunctionZeroDataError)) throw new Error('Chưa xác minh được reviewer; đọc lại chain trước khi kích hoạt.');
+        if (!(legacy instanceof ContractFunctionRevertedError || legacy instanceof ContractFunctionZeroDataError)) throw new Error(t().reviewerUnverified);
       }
-      if (coordinator) throw new Error('Cần cấu hình và xác minh Coordinator trước khi kích hoạt.');
+      if (coordinator) throw new Error(t().coordinatorNeeded);
     }
   }
   const block = await gateway.publicClient.getBlock({blockNumber: s.blockNumber});

@@ -1,5 +1,8 @@
 import {decodeEventLog, encodeFunctionData, isAddress, isHex, type Address, type Hex} from 'viem';
 import {phase4Abi} from './abi';
+import {messages} from '../../i18n';
+
+const text = () => messages('sepolia').reputation;
 
 export interface LocalEvent {sequence: number; emitter: Address; topics: Hex[]; data: Hex}
 export interface LocalBundle {
@@ -176,7 +179,7 @@ export function projectReputation(input: LocalBundle|CanonicalBundle): Projectio
 }
 export function unsignedChallenge(reviewId: string,evidenceHash: string,uri: string): Hex {
   if(!hash(reviewId)||BigInt(reviewId)===0n||!hash(evidenceHash)||BigInt(evidenceHash)===0n
-    ||!uri.trim()||new TextEncoder().encode(uri).length>2048) fail('Review ID, evidence hash và URI không hợp lệ');
+    ||!uri.trim()||new TextEncoder().encode(uri).length>2048) fail(text().invalidChallenge);
   return encodeFunctionData({abi:phase4Abi,functionName:'challenge',args:[reviewId,evidenceHash,uri]});
 }
 export function phase4Eligibility(status:number,timestamp:bigint,challengeDeadline:bigint,primaryDeadline:bigint,backupDeadline:bigint) {

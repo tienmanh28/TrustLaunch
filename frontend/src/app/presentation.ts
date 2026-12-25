@@ -1,3 +1,6 @@
+import {messages} from '../i18n';
+
+const t = () => messages('core').presentation;
 export type PresentationMode = 'full-dapp' | 'owner-review' | 'blocked';
 /**
  * `owner-review` is the internal policy id of the single published website
@@ -18,5 +21,5 @@ export function requireFullDapp() {
 
 /** Published review UI never grants transaction authority, even after wallet connection. */
 export function requireTransactionAccess() {
-  if (presentationMode() !== 'full-dapp') throw new Error('READ-ONLY: website này không ký hoặc gửi giao dịch. Dùng Demo để thực hành thao tác mô phỏng.');
+  if (presentationMode() !== 'full-dapp') throw new Error(t().readOnly);
 }

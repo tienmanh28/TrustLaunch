@@ -2,9 +2,9 @@
 
 **Milestone escrow for crowdfunding, on Ethereum's Sepolia testnet.** Backers' money sits in a contract, not with the project. It is paid out one milestone at a time, only after a staked reviewer has accepted public evidence. If the project fails, the backers take back what was not released.
 
-**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Status](./PROJECT_STATUS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
+**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/?lang=en)** · [Status](./PROJECT_STATUS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
 
-> Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The interface is in Vietnamese.
+> Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The site is in English and Vietnamese.
 
 ![First screen: "What do you want to do today?" with three choices: create a project, back a project, review a project](./docs/images/v2/home-desktop.png)
 
@@ -20,9 +20,9 @@ In ordinary crowdfunding the creator receives everything on day one, and backers
 
 ## Try it in two minutes
 
-1. Open [the start page](https://trustlaunch.pages.dev/) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
+1. Open [the start page](https://trustlaunch.pages.dev/?lang=en) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
 2. Each step is one card with one button: what to do, why, what your wallet would show, and where the money is. Switch between the three roles on the same project, or choose to reject the evidence and see the refund path.
-3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): completed on Sepolia, with explorer links for its 15 main transactions.
+3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96?lang=en): completed on Sepolia, with explorer links for its 15 main transactions.
 
 <p>
 <img src="./docs/images/v2/creator-phone.png" width="240" alt="Creator flow on a phone: one task card with one button">
@@ -123,7 +123,20 @@ bun run dev               # Full DApp on http://localhost:3000, real wallet acti
 contracts/          Solidity sources, tests, deployment manifests
 frontend/src/       React app, chain access, simulation, local indexer
 frontend/browser/   Playwright tests
-docs/               Design notes, limitations and dated evidence (mostly Vietnamese)
+docs/               Living documents, deployment evidence, release notes
 ```
+
+## Documents
+
+| Read this | To find out |
+|---|---|
+| [PROJECT_STATUS](./PROJECT_STATUS.md) | What is done, partial and open |
+| [ARCHITECTURE](./docs/ARCHITECTURE.md) | The contracts, how money moves, the life of a project |
+| [SECURITY_MODEL](./docs/SECURITY_MODEL.md) | Who can do what, and what the design does not protect against |
+| [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md) | Defects, limits and accepted risks |
+| [DEVELOPMENT](./docs/DEVELOPMENT.md) | Setup, tests, release and rollback |
+| [EVIDENCE_INDEX](./EVIDENCE_INDEX.md) | Where each claim can be checked |
+| [V2_SPEC](./docs/V2_SPEC.vi.md) (Vietnamese) | Every rule of the v2 contracts, with its reason |
+| [ARCHIVE](./docs/ARCHIVE.md) | Older reports, each linked at a fixed commit |
 
 License: [MIT](./LICENSE). Reporting a security problem: [SECURITY.md](./SECURITY.md).

@@ -2,11 +2,14 @@ import type {Hash, TransactionReceipt} from 'viem';
 import type {TransactionPhase, TransactionUpdate} from './types';
 import {requireTransactionAccess} from '../app/presentation';
 import {contractErrorMessage} from './contractErrors';
+import {messages} from '../i18n';
 
-const USER_REJECTED = 'Bạn đã từ chối yêu cầu trong ví.';
+const t = () => messages('core').transactions;
+
+const userRejectedText = () => t().rejected;
 /** The wallet's transaction was mined, the action inside it was not carried out. Safe to retry after a fresh read. */
-export const NOT_EXECUTED = 'Giao dịch của ví đã vào block nhưng thao tác chưa được thực hiện: hợp đồng TrustLaunch không ghi nhận gì. Ví có thể đã gói thao tác trong “Redeem Delegations” và phần bên trong thất bại. Đọc lại trạng thái trước khi thử lại.';
-const RECEIPT_REVERTED = 'Giao dịch đã được ghi vào block nhưng thực thi thất bại (revert).';
+export const notExecutedText = () => t().notExecuted;
+const receiptRevertedText = () => t().receiptReverted;
 
 export class WrongNetworkError extends Error {
   constructor(public readonly expected: number, public readonly actual: number) {
@@ -15,6 +18,8 @@ export class WrongNetworkError extends Error {
 }
 
 export class TransactionFlowError extends Error {
+  /** What the cause says, without the sentence about what happened to the transaction. */
+  readonly reason: string;
   constructor(
     public readonly phase: Extract<TransactionPhase, 'user_rejected' | 'reverted' | 'not_executed' | 'confirmation_unknown' | 'submission_unknown' | 'simulation_failed' | 'preparation_failed'>,
     cause: unknown,
@@ -22,17 +27,19 @@ export class TransactionFlowError extends Error {
     /** Block of a mined receipt, so that the caller can re-read state at or after it. */
     public readonly blockNumber?: bigint,
   ) {
+    const reason = readableError(cause);
     super(phase === 'user_rejected'
-      ? USER_REJECTED
+      ? userRejectedText()
       : phase === 'submission_unknown'
-        ? 'Chưa rõ ví đã gửi giao dịch hay chưa. Kiểm tra hoạt động trong ví; không gửi lại hoặc tải lại trang khi chưa đối chiếu.'
+        ? t().submissionUnknown
       : phase === 'simulation_failed'
-        ? `Chạy thử giao dịch thất bại; chưa yêu cầu ví gửi giao dịch. ${readableError(cause)}`
+        ? t().simulationFailed(reason)
       : phase === 'preparation_failed'
-        ? `Kiểm tra trước khi gửi thất bại; chưa yêu cầu ví gửi giao dịch. ${readableError(cause)}`
+        ? t().preparationFailed(reason)
       : phase === 'confirmation_unknown'
-        ? 'Chưa xác nhận được giao dịch này. Mở liên kết explorer để kiểm tra trước khi thử lại.'
-        : readableError(cause));
+        ? t().confirmationUnknown
+        : reason);
+    this.reason = reason;
     this.cause = cause;
   }
 }
@@ -61,20 +68,20 @@ const RPC_FAILURE_NAMES = new Set(['HttpRequestError', 'TimeoutError', 'WebSocke
 
 /** Vietnamese text for the common wallet and connection failures. None of these may suggest sending again. */
 function connectionErrorMessage(error: unknown): string | undefined {
-  if (isUserRejected(error)) return USER_REJECTED;
+  if (isUserRejected(error)) return userRejectedText();
   let unexplained = false;
   let current: unknown = error;
   for (let depth = 0; depth < 12 && current && typeof current === 'object'; depth++) {
     const {name, message, status, cause} = current as {name?: unknown; message?: unknown; status?: unknown; cause?: unknown};
     const text = typeof message === 'string' ? message : '';
-    if (current instanceof WrongNetworkError) return `Ví đang ở mạng khác (chain ID ${current.actual}). Hãy chuyển sang chain ID ${current.expected}.`;
-    if (name === 'InsufficientFundsError') return 'Ví không đủ ETH để trả phí mạng cho giao dịch này.';
-    if (name === 'LimitExceededRpcError' || status === 429 || text === 'RPC HTTP 429') return 'Máy chủ RPC đang quá tải (429). Hãy chờ một chút rồi đọc lại.';
-    if (RPC_FAILURE_NAMES.has(String(name)) || RPC_POOL_FAILURE.test(text)) return 'Không đọc được dữ liệu từ máy chủ RPC. Hãy đọc lại sau ít phút.';
+    if (current instanceof WrongNetworkError) return t().wrongNetwork(current.actual, current.expected);
+    if (name === 'InsufficientFundsError') return t().insufficientEth;
+    if (name === 'LimitExceededRpcError' || status === 429 || text === 'RPC HTTP 429') return t().rpcBusy;
+    if (RPC_FAILURE_NAMES.has(String(name)) || RPC_POOL_FAILURE.test(text)) return t().rpcUnreadable;
     if (name === 'UnknownRpcError' || name === 'InternalRpcError') unexplained = true;
     current = cause;
   }
-  return unexplained ? 'Máy chủ RPC hoặc ví báo lỗi nhưng không nêu rõ nguyên nhân. Hãy đọc lại trạng thái trước khi thao tác tiếp.' : undefined;
+  return unexplained ? t().rpcUnexplained : undefined;
 }
 
 export function readableError(error: unknown): string {
@@ -85,7 +92,7 @@ export function readableError(error: unknown): string {
     const details = error as Error & {shortMessage?: string};
     return details.shortMessage || error.message;
   }
-  return 'Chưa hoàn tất thao tác; chưa xác định kết quả giao dịch.';
+  return t().unfinished;
 }
 
 interface TransactionRunner {
@@ -123,7 +130,7 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
   }
   const actualChainId = await runner.getChainId();
   if (actualChainId !== runner.expectedChainId) {
-    runner.onUpdate({phase: 'wrong_network', message: `Cần mạng có Chain ID ${runner.expectedChainId}`});
+    runner.onUpdate({phase: 'wrong_network', message: t().chainRequired(runner.expectedChainId)});
     throw new WrongNetworkError(runner.expectedChainId, actualChainId);
   }
 
@@ -172,7 +179,7 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
       throw error;
     }
     if (receipt.status === 'reverted') {
-      const error = new Error(RECEIPT_REVERTED);
+      const error = new Error(receiptRevertedText());
       runner.onUpdate({phase: 'reverted', hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
       throw new TransactionFlowError('reverted', error, hash);
     }
@@ -183,7 +190,7 @@ export async function runTransaction(runner: TransactionRunner): Promise<Transac
         throw error;
       }
       if (!runner.outcome(receipt)) {
-        const error = new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, receipt.blockNumber);
+        const error = new TransactionFlowError('not_executed', new Error(notExecutedText()), hash, receipt.blockNumber);
         runner.onUpdate({phase: error.phase, hash, message: error.message, receiptBlockNumber: receipt.blockNumber});
         throw error;
       }

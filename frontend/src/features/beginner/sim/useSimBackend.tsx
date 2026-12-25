@@ -6,6 +6,9 @@ import {explain} from '../flowErrors';
 import {operationText, type WalletLine} from '../steps';
 import type {Backend, FlowError, FlowTx, Role} from '../types';
 import {evidenceText, PEOPLE, reasonText, SimWorld} from './simWorld';
+import {messages} from '../../../i18n';
+
+const t = () => messages('core').useSimBackend;
 
 const SAVED = 'trustlaunch:beginner:sim:v1';
 /** Private mode or a full disk only means that a reload starts again, so storage errors are ignored here. */
@@ -46,7 +49,7 @@ export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt
     } finally {busy.current = false;}
   };
   const backend: Backend = {
-    simulated: true, chainName: 'Mạng mô phỏng, không phải blockchain thật', account: PEOPLE[role], walletReady: true, correctNetwork: true, connecting: false,
+    simulated: true, chainName: t().chainName, account: PEOPLE[role], walletReady: true, correctNetwork: true, connecting: false,
     async connect() {}, async switchNetwork() {}, projectId: id,
     selectProject(next) {sim.change(() => {sim.current = next;}); if (!next) sim.prepare(role); setError(undefined);},
     world: view.world, mine: view.mine, open: view.open, loading: false, updating: false, readError: '', async refresh() {},
@@ -57,10 +60,10 @@ export function useSimBackend(role: Role): {backend: Backend; prompt?: SimPrompt
       const found = keccak256(bytes);
       return found === expected ? {status: 'match'} : {status: 'mismatch', found};
     },
-    async loadText(uri) {const bytes = sim.file(uri); if (!bytes) throw new Error('Chưa thấy file.'); return {text: bytesToString(bytes), hash: keccak256(bytes)};},
+    async loadText(uri) {const bytes = sim.file(uri); if (!bytes) throw new Error(t().fileMissing); return {text: bytesToString(bytes), hash: keccak256(bytes)};},
     publish: bytes => sim.publish(bytes), helpers: (as, task) => sim.helpers(as, task), reviewerState: async address => sim.chain.accountSnapshot(address),
     examples: {draft: () => sim.nextSample(), evidence: evidenceText, reason: reasonText, reviewer: PEOPLE.reviewer}, transactionUrl: () => undefined, projectPath: () => undefined,
-    note: sim.acted.has(role) ? 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm nút làm lại từ đầu ở góc trên.' : undefined,
+    note: sim.acted.has(role) ? t().actedForYou : undefined,
   };
   return {backend, prompt, now: sim.chain.now};
 }
@@ -71,8 +74,8 @@ export function SimWallet({prompt}: {prompt?: SimPrompt}) {
   useEffect(() => {if (prompt && !dialog.current?.open) dialog.current?.showModal?.();}, [prompt]);
   if (!prompt) return null;
   return <dialog ref={dialog} className="bf-dialog" aria-labelledby="sim-wallet-title" onCancel={event => {event.preventDefault(); prompt.answer(false);}}><div>
-    <p className="bf-kicker"><FlaskConical aria-hidden="true"/>MÔ PHỎNG</p><h2 id="sim-wallet-title">Ví mô phỏng</h2><p>Ví thật cũng hiện một cửa sổ như thế này. So với trang rồi hãy xác nhận.</p>
-    <dl><div><dt>Thao tác</dt><dd>{operationText(prompt.operation)}</dd></div>{prompt.detail && <div><dt>Nội dung</dt><dd><strong>{prompt.detail}</strong></dd></div>}<div><dt>Tiền</dt><dd>{prompt.money}</dd></div><div><dt>Mạng</dt><dd>Mô phỏng</dd></div></dl>
-    <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" autoFocus onClick={() => prompt.answer(true)}>Xác nhận</button>
-      <button type="button" className="tl-action tl-action--secondary bf-main" onClick={() => prompt.answer(false)}>Huỷ, chưa gửi</button></div></div></dialog>;
+    <p className="bf-kicker"><FlaskConical aria-hidden="true"/>{t().simulationMark}</p><h2 id="sim-wallet-title">{t().title}</h2><p>{t().compare}</p>
+    <dl><div><dt>{t().action}</dt><dd>{operationText(prompt.operation)}</dd></div>{prompt.detail && <div><dt>{t().details}</dt><dd><strong>{prompt.detail}</strong></dd></div>}<div><dt>{t().money}</dt><dd>{prompt.money}</dd></div><div><dt>{t().network}</dt><dd>{t().simulated}</dd></div></dl>
+    <div className="bf-actions"><button type="button" className="tl-action tl-action--primary tl-solid bf-main" autoFocus onClick={() => prompt.answer(true)}>{t().confirm}</button>
+      <button type="button" className="tl-action tl-action--secondary bf-main" onClick={() => prompt.answer(false)}>{t().cancel}</button></div></div></dialog>;
 }

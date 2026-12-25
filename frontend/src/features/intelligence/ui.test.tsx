@@ -44,7 +44,9 @@ it("filters by industry and shows accessible empty state", async () => {
   await render(<ResearchPage />);
   const select = host.querySelector("select")!;
   await act(async () => {
-    select.value = "Bất động sản";
+    select.value = [...select.options].find(
+      (option) => option.textContent === "Bất động sản",
+    )!.value;
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
   expect(host.querySelectorAll(".bi-company-card").length).toBe(1);

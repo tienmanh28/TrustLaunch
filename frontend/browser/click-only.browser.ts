@@ -78,7 +78,7 @@ for (const width of [375, 1440]) test.describe(`by mouse only at ${width}px`, ()
     const me = await visitor(page); await me.startProject(); await me.handIn();
     await me.review(/^Chưa đạt, cần làm lại/, /8 trên 10 luống rau/, 'Đã ghi quyết định: chưa đạt');
     await me.role('Chủ dự án', /^Nộp lại bằng chứng/); await me.handIn();
-    await me.review(/^Chưa đạt, dự án dừng và hoàn tiền/, /vẫn thiếu luống 10/, /Đã ghi quyết định: chưa đạt/);
+    await me.review(/^Chưa đạt, dự án dừng và mở hoàn tiền/, /vẫn thiếu luống 10/, /Đã ghi quyết định: chưa đạt/);
     await me.role('Người góp vốn', 'Nhận lại tiền'); await me.sign('Nhận lại tiền', '300 mUSDC đã về ví!'); await me.press('Hoàn thành'); await me.at('Bạn đã nhận lại tiền');
     await me.finish();
   });

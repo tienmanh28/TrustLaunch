@@ -1,4 +1,7 @@
 import {Link} from 'react-router-dom';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').homeActivityLink;
 
 export const HOME_ESCROW_ANCHOR = 'smart-contract-escrow';
 /** The escrow explanation is on /about in both builds; / asks beginners what they want to do. */
@@ -12,5 +15,5 @@ export function isHomeActivityContext(state: unknown): boolean {
 }
 
 export function HomeActivityLink() {
-  return <Link to="/demo/journey" state={HOME_ACTIVITY_CONTEXT} className="tl-action tl-action--secondary tl-link tl-link--action">Xem hoạt động demo</Link>;
+  return <Link to="/demo/journey" state={HOME_ACTIVITY_CONTEXT} className="tl-action tl-action--secondary tl-link tl-link--action">{t().view}</Link>;
 }

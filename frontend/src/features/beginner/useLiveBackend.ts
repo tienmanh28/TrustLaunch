@@ -27,6 +27,9 @@ import {draftMetadata, draftTerms, slugFor} from './createTerms';
 import {explain} from './flowErrors';
 import {CREATE_DRAFT, forget} from './saved';
 import type {Act, Backend, FlowError, FlowTx, ProjectInfo, ProjectItem, Role, World} from './types';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').useLiveBackend;
 
 const POLL_MS = 20_000, LISTED = 40n;
 const UNRESOLVED = new Set<FlowTx['phase']>(['awaiting_signature', 'pending', 'submission_unknown', 'confirmation_unknown']);
@@ -70,7 +73,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
   }, [services, describe]);
   const item = useCallback((record: RegistryProject, state: ProjectItem['state']): ProjectItem => {
     describeLater(record);
-    return {id: record.projectId, title: metadata.current.get(record.projectId)?.title ?? `Dự án ${record.projectId.slice(0, 8)}…`, state};
+    return {id: record.projectId, title: metadata.current.get(record.projectId)?.title ?? t().projectTitle(record.projectId.slice(0, 8)), state};
   }, [describeLater]);
   const record = useCallback(async (id: Hash) => {
     const known = records.current.get(id);
@@ -199,7 +202,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       adopt(provider);
       await reconnectWallet(async () => provider, chainId);
       await seeWallet();
-    } catch (cause) {setError({title: 'Chưa kết nối được ví', text: `${walletConnectionMessage(cause)} Chưa có gì được gửi đi.`, phase: 'wallet_unavailable'});}
+    } catch (cause) {setError({title: t().connectFailed, text: t().connectFailedText(walletConnectionMessage(cause)), phase: 'wallet_unavailable'});}
     finally {operation.current = false; setConnecting(false);}
   };
   const switchNetwork = async () => {
@@ -209,7 +212,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
       if (chainId === ANVIL_CHAIN_ID) await new SepoliaGateway(escrowConfigForProject(services!.config, services!.config.registryAddress)).switchToConfiguredChain();
       else await switchSelectedProviderToSepolia(selected.current, wallet.account);
       await seeWallet();
-    } catch (cause) {setError({title: 'Chưa chuyển được mạng', text: `${walletConnectionMessage(cause)} Bạn có thể tự chuyển mạng trong ví.`, phase: 'wrong_network'});}
+    } catch (cause) {setError({title: t().switchFailed, text: t().switchFailedText(walletConnectionMessage(cause)), phase: 'wrong_network'});}
     finally {operation.current = false; setConnecting(false);}
   };
 
@@ -232,17 +235,17 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     current.before = await countSent(registry.publicClient, account);
     if (act.via === 'create') {
       const seen = await inspectProvider(provider, chainId);
-      if (!sameAddress(seen.account, account) || seen.detectedChainId !== chainId) throw new Error('Ví đã đổi tài khoản hoặc mạng. Kiểm tra rồi bấm lại.');
+      if (!sameAddress(seen.account, account) || seen.detectedChainId !== chainId) throw new Error(t().walletChanged);
       await verifyCoordinatorTerms(registry.publicClient, reviewer, account);
       const block = await registry.publicClient.getBlock();
-      if (BigInt(act.draft.fundingDays) * 86_400n < SIGNING_MARGIN) throw new Error('Hạn góp vốn quá gần.');
+      if (BigInt(act.draft.fundingDays) * 86_400n < SIGNING_MARGIN) throw new Error(t().deadlineTooClose);
       if (!sameAddress(createdBy.current, account)) for (const entry of (await readPortfolio(registry, account)).created) created.current.add(entry.project.projectId.toLowerCase());
       let attempt = 1;
       while (created.current.has(projectIdFor(account, slugFor(act.draft.title, attempt)).toLowerCase())) attempt++;
       const input = buildRegistryCreateInput(account, draftTerms(act.draft, reviewer.coordinatorAddress, block.timestamp, slugFor(act.draft.title, attempt)), draftMetadata(act.draft), act.uri.trim(), block.timestamp);
       const fetched = await fetchVerifiedProjectMetadata(input.metadataURI, input.metadataHash, chainId === ANVIL_CHAIN_ID);
-      if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error('File thông tin dự án không khớp số cột mốc.');
-      if (!sessionValid()) throw new Error('Ví đã đổi phiên. Kiểm tra rồi bấm lại.');
+      if (fetched.metadata.milestones.length !== input.milestones.length) throw new Error(t().milestoneCount);
+      if (!sessionValid()) throw new Error(t().sessionChanged);
       current.makes = projectIdFor(account, input.slug); current.outcome = projectCreationOutcome(config.registryAddress, current.makes, account);
       const {project} = await registry.createProject(account, input, follow, provider.provider, sessionValid);
       created.current.add(project.projectId.toLowerCase());
@@ -251,19 +254,19 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     if (act.via === 'review') {current.outcome = reviewerActionOutcome(reviewer, account, act.action); await staking.execute(provider, account, act.action, follow, sessionValid); return;}
     // The test token does not belong to a project. The gateway only needs one real escrow to check its setup against.
     const some = id ?? (await registry.listProjectIds(0n, 1n)).projectIds[0];
-    if (!some) throw new Error('Mạng này chưa có dự án nào, nên trang chưa kiểm tra được token thử. Khi có dự án đầu tiên, bạn quay lại nhé.');
+    if (!some) throw new Error(t().noProjectYet);
     const entry = await record(some);
     if (act.via === 'badge') {
-      if (!credential) throw new Error('Chưa có cấu hình huy hiệu cho mạng này.');
+      if (!credential) throw new Error(t().noBadgeConfig);
       current.outcome = credentialIssueOutcome(credential.credentialAddress, credentialNftAbi, id!);
       await executeIssue(registry.publicClient, credential, provider, account, id!, entry.escrow, follow, sessionValid); return;
     }
     if (act.action.kind === 'submitEvidence') {
       const found = await checkFile(act.action.evidenceURI, act.action.evidenceHash);
-      if (found.status !== 'match') throw new Error('File ở đường dẫn không còn khớp với file của bạn. Bấm Kiểm tra file lại.');
+      if (found.status !== 'match') throw new Error(t().fileMismatch);
     }
     const terms = escrowConfigForProject(config, entry.escrow), gateway = new SepoliaGateway(terms), authorized = await gateway.authorizedAccount();
-    if (!sameAddress(authorized.account, account) || authorized.chainId !== chainId || !sessionValid()) throw new Error('Ví đã đổi tài khoản hoặc mạng. Kiểm tra rồi bấm lại.');
+    if (!sameAddress(authorized.account, account) || authorized.chainId !== chainId || !sessionValid()) throw new Error(t().walletChanged);
     current.outcome = escrowActionOutcome(terms, account, act.action);
     await gateway.execute(account, act.action, follow);
   };
@@ -318,7 +321,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
     operation.current = true; setBusy(true);
     try {
       const client = services.registry.publicClient, found = before.before === undefined ? 'nothing' : await sentSince(client, before.account, before.before);
-      if (found === 'waiting') return locked('Ví vừa gửi một giao dịch', 'Blockchain thấy ví này có một giao dịch đang chờ xác nhận. Đừng gửi lại. Đợi một chút rồi bấm nút bên dưới.');
+      if (found === 'waiting') return locked(t().walletSent, t().walletSentText);
       if (found === 'mined') {
         // Whatever was sent is on chain now, so the numbers must include it before the next step is offered.
         const block = await client.getBlockNumber(); if (block > minimum.current) minimum.current = block;
@@ -327,7 +330,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
         if (before.makes && await services.registry.readProject(before.makes).then(() => true, () => false)) {forget(CREATE_DRAFT); select.current(before.makes);}
       }
       unresolved.current = undefined; if (mounted.current) {setError(undefined); setTx({phase: 'idle'});}
-    } catch {locked('Chưa kiểm tra được', 'Trang chưa hỏi được blockchain xem ví đã gửi gì chưa. Để không gửi hai lần, bạn đợi một chút rồi bấm nút bên dưới.');}
+    } catch {locked(t().cannotCheck, t().cannotCheckText);}
     finally {operation.current = false; if (mounted.current) setBusy(false);}
   };
 
@@ -335,7 +338,7 @@ export function useLiveBackend(role: Role, projectId: Hash | undefined, selectPr
   return {
     simulated: false, chainName: chainId ? chainLabel(chainId) : '', account: wallet.account, walletReady: wallet.ready, correctNetwork: wallet.chainId === chainId, connecting, connect, switchNetwork,
     projectId, selectProject, world: fresh ? read.world : {}, mine: role !== 'reviewer' && mine && sameAddress(mine.key as Address, wallet.account) ? mine.items : undefined, open,
-    loading: !!services && (loading || !fresh && !readError), updating: updating || !fresh, readError: services ? readError : 'Chưa có cấu hình hợp đồng cho mạng này.', refresh: () => {++generation.current; return refresh();},
+    loading: !!services && (loading || !fresh && !readError), updating: updating || !fresh, readError: services ? readError : t().noContractConfig, refresh: () => {++generation.current; return refresh();},
     tx, busy: busy || UNRESOLVED.has(tx.phase) && operation.current, error,
     dismissError,
     recheck: () => recheck(), run, checkFile,

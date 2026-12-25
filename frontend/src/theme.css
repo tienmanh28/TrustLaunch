@@ -12,6 +12,17 @@ html[data-theme="light"] { color-scheme: light; }
 .theme-toggle:hover {background:var(--tl-accent-soft);border-color:var(--tl-accent-border);}
 .theme-toggle:focus-visible {outline:3px solid var(--tl-accent);outline-offset:3px;}
 @media(max-width:900px), (pointer:coarse) {.theme-toggle {width:44px;height:44px;}}
+/* The language button shares the theme button's look; phones show only the two-letter code. */
+.language-toggle {
+  display:inline-grid;place-items:center;flex-shrink:0;height:40px;min-width:40px;padding:0 12px;
+  border:1px solid var(--tl-border);border-radius:12px;background:var(--tl-glass);color:var(--tl-accent);
+  font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease;
+}
+.language-toggle:hover {background:var(--tl-accent-soft);border-color:var(--tl-accent-border);}
+.language-toggle:focus-visible {outline:3px solid var(--tl-accent);outline-offset:3px;}
+.language-code {display:none;}
+@media(max-width:900px), (pointer:coarse) {.language-toggle {min-width:44px;height:44px;}}
+@media(max-width:1200px) {.language-toggle {padding:0;}.language-name {display:none;}.language-code {display:inline;}}
 /* The 320px header reserves the new control without changing page geometry. */
 @media(max-width:360px) {
   .app-topbar .topbar-controls {gap:3px;}

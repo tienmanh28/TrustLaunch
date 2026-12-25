@@ -7,7 +7,6 @@ const {tmpdir} = require('node:os');
 const {join} = require('node:path');
 const net = require('node:net');
 const assert = require('node:assert/strict');
-const {IndexStore} = require('../src/indexer/store.ts');
 const {encodeAbiParameters, encodeEventTopics, parseAbiItem} = require('viem');
 const registry = '0x'+'1'.repeat(40), creator = '0x'+'2'.repeat(40);
 const digest = n => '0x'+n.toString(16).padStart(64, '0');
@@ -86,4 +85,6 @@ async function run(mode) {
     child.kill('SIGTERM'); await exited; db.close();
   }
 }
-(async () => {const results = []; for (const mode of ['DELETE','WAL']) results.push(await run(mode)); console.log(JSON.stringify({network:'loopback only', results}, null, 2));})().catch(error => {console.error(error); process.exitCode=1;});
+// These modules load their texts first, so they are imported, not required.
+let IndexStore;
+(async () => {({IndexStore} = await import('../src/indexer/store.ts'));const results = []; for (const mode of ['DELETE','WAL']) results.push(await run(mode)); console.log(JSON.stringify({network:'loopback only', results}, null, 2));})().catch(error => {console.error(error); process.exitCode=1;});

@@ -242,6 +242,9 @@ The interface text and the simulation describe the intended rules. They are not 
 - **IPFS is a manual step.** The website holds no pinning key. Users put the file on IPFS with a service of their choice. The website computes the CID, downloads the file from public gateways, and refuses to continue unless the bytes match. A slow or blocked gateway therefore blocks the step.
 - **Public RPC providers.** The Full DApp reads through public endpoints. When they are slow, the send button waits and says so.
 - **Not tested with real first-time users.** An automated tester that sees only the screen tried it, and automated accessibility checks ran. No person who uses a screen reader has tried it.
+- **Two languages, some data in one.** The interface is in English and Vietnamese. Text that people wrote on chain, evidence files, source titles and saved project data stay in the language they were written in, because translating them would change their hash.
+- **Amounts that could be read two ways are refused.** `1.000` is one thousand in Vietnamese and one in English, so the forms ask for `1000` or `1.5` instead of guessing. The rule is the same in both languages.
+- **The English text was not reviewed by a native speaker.** It was written with AI help, and separate AI passes compared the sentences about money and deadlines with the Vietnamese and with the contracts.
 
 ## 15. Dependencies and security headers
 

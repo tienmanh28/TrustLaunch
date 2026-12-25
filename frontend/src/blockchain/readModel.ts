@@ -2,6 +2,9 @@ import {loadHistoricalSnapshot, type HistoricalSnapshot} from './historicalSnaps
 import type {Address, Hex} from 'viem';
 import type {RegistryConfig} from './config';
 import type {RegistryGateway, RegistryProjectPage} from './registryGateway';
+import {messages} from '../i18n';
+
+const t = () => messages('sepolia').readModel;
 
 export interface IndexedProject {
   projectId: Hex;
@@ -32,21 +35,21 @@ export function historicalDiscovery(snapshot: HistoricalSnapshot, start: bigint)
   return {source: 'snapshot', page: {projectIds: projects.map(p => p.record.projectId),
     total: BigInt(snapshot.projects.length), snapshotBlock: snapshot.throughBlock},
     projects: projects.map(({record, createdBlock}) => ({...record, blockNumber: Number(createdBlock)})),
-    notice: `Bản lưu đến block ${snapshot.throughBlock}. Chưa đọc trực tiếp được Sepolia; có thể thiếu dự án mới.`};
+    notice: t().snapshotNotice(snapshot.throughBlock)};
 }
 
 export {boundedMap} from './readBatch';
 
-export const LIVE_NOTICE = 'Đọc trực tiếp từ Sepolia';
+const liveNotice = () => t().live;
 
 // Registry count/IDs are always live. A snapshot cannot hide post-snapshot creations.
 // No polling, no browser log replay, and no runtime indexer API.
 export async function discoverProjects(gateway: RegistryGateway, start: bigint, fetcher: Fetcher = fetch): Promise<DiscoveryResult> {
-  if (start < 0n || start > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Trang dự án không hợp lệ.');
+  if (start < 0n || start > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error(t().badProjectPage);
   const historical = loadHistoricalSnapshot(gateway.config, fetcher).catch(() => undefined);
   try {
     const page = await gateway.listProjectIds(start);
-    return {page, projects: [], source: 'rpc', notice: LIVE_NOTICE};
+    return {page, projects: [], source: 'rpc', notice: liveNotice()};
   } catch (rpcError) {
     const snapshot = await historical;
     if (snapshot) return historicalDiscovery(snapshot, start);
@@ -63,7 +66,7 @@ export interface IndexedActivityPage {
   nextStart?: number;
 }
 export function historicalActivityPage(snapshot: HistoricalSnapshot, projectId: Hex, start = 0): IndexedActivityPage {
-  if (!Number.isSafeInteger(start) || start < 0) throw new Error('Trang lịch sử không hợp lệ.');
+  if (!Number.isSafeInteger(start) || start < 0) throw new Error(t().badHistoryPage);
   const afterSnapshot = !snapshot.projects.some(p => p.record.projectId.toLowerCase() === projectId.toLowerCase());
   const rows = snapshot.activity.filter(row => row.project_id.toLowerCase() === projectId.toLowerCase())
     .sort((a,b) => b.block_number - a.block_number || b.log_index - a.log_index || a.tx_hash.localeCompare(b.tx_hash));

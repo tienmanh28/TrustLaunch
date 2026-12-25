@@ -1,6 +1,9 @@
 import {TechnicalValue} from './TechnicalValue';
 import type {ReactNode} from 'react';
 import './description-content.css';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').descriptionContent;
 // Display grouping only; prose is never treated as live state or contract configuration.
 const reference = /\b(Registry|ReviewCoordinator|ReviewerStaking|Coordinator|Creator|Reviewer|Escrow|Project ID|ProjectId|Chain ID)\s*:?\s*(0x[0-9a-fA-F]{40,64}|\d+)/g;
 function technicalText(text: string): ReactNode {
@@ -25,18 +28,18 @@ export function DescriptionContent({text, heading = 'h3'}: {text: string; headin
     else if (sentence.trim()) overview.push(sentence);
   }
   return <div className="description-content">
-    {overview.length > 0 && <section className="description-section"><Heading>Tóm tắt</Heading><div className="description-prose">{overview.map((paragraph, index) => <div key={index}>{summaryText(paragraph)}{index < overview.length - 1 ? ' ' : ''}</div>)}</div></section>}
-    {contracts.length > 0 && <section className="description-section"><Heading>Hợp đồng &amp; địa chỉ</Heading><dl className="description-fields">{contracts.map((field, index) => <div key={index}><dt>{field.label}</dt><dd><TechnicalValue value={field.value} label={field.label}/></dd></div>)}</dl></section>}
-    {notes.length > 0 && <aside className="description-notice"><Heading>Ghi chú quan trọng</Heading><ul>{notes.map((note, index) => <li key={index}>{technicalText(note)}</li>)}</ul></aside>}
+    {overview.length > 0 && <section className="description-section"><Heading>{t().summary}</Heading><div className="description-prose">{overview.map((paragraph, index) => <div key={index}>{summaryText(paragraph)}{index < overview.length - 1 ? ' ' : ''}</div>)}</div></section>}
+    {contracts.length > 0 && <section className="description-section"><Heading>{t().contracts}</Heading><dl className="description-fields">{contracts.map((field, index) => <div key={index}><dt>{field.label}</dt><dd><TechnicalValue value={field.value} label={field.label}/></dd></div>)}</dl></section>}
+    {notes.length > 0 && <aside className="description-notice"><Heading>{t().notes}</Heading><ul>{notes.map((note, index) => <li key={index}>{technicalText(note)}</li>)}</ul></aside>}
   </div>;
 }
 export function AcceptanceCriteria({items}: {items: {criteria: string}[]}) {
-  return <section className="description-section acceptance-section"><h3>Mục tiêu kiểm chứng</h3><ol className="acceptance-list">{items.map((item, index) => {
+  return <section className="description-section acceptance-section"><h3>{t().goals}</h3><ol className="acceptance-list">{items.map((item, index) => {
     const sentences = item.criteria.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ỹ])/), notices = sentences.filter(isNotice);
     const goal = sentences.filter(sentence => !isNotice(sentence)).join(' ');
-    return <li key={index}><span className="acceptance-number" aria-hidden="true">{index + 1}</span><div><h4>Cột mốc {index + 1}</h4>
+    return <li key={index}><span className="acceptance-number" aria-hidden="true">{index + 1}</span><div><h4>{t().milestone(index + 1)}</h4>
       {goal && <ul className="criteria-points">{goal.split(/;\s*/).map((point, i, points) => <li key={i}>{technicalText(point)}{i < points.length - 1 ? '; ' : ''}</li>)}</ul>}
-      {notices.length > 0 && <aside className="description-notice acceptance-notice"><h5>Ghi chú quan trọng</h5><ul>{notices.map((note, i) => <li key={i}>{technicalText(note)}</li>)}</ul></aside>}
+      {notices.length > 0 && <aside className="description-notice acceptance-notice"><h5>{t().notes}</h5><ul>{notices.map((note, i) => <li key={i}>{technicalText(note)}</li>)}</ul></aside>}
     </div></li>;
   })}</ol></section>;
 }

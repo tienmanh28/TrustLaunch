@@ -8,6 +8,9 @@ import {hash,uint} from '../../indexer/governance/model';
 import type {GovernanceGateway} from './gateway';
 import type {Action,Dashboard,Journal,Prepared} from './model';
 import {address} from './model';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').useGovernance;
 
 export const journalKey=(gateway:GovernanceGateway)=>'trustlaunch:governance:'+keccak256(new TextEncoder().encode(JSON.stringify(gateway.config.manifest)));
 export function loadJournal(gateway:GovernanceGateway):Journal|undefined {
@@ -27,7 +30,7 @@ export function useGovernance(gateway:GovernanceGateway,governor:Address) {
   const persist=(value:Journal|undefined,required=false)=>{
     const write=()=>value?sessionStorage.setItem(journalKey(gateway),JSON.stringify(value)):sessionStorage.removeItem(journalKey(gateway));
     if(required)write();pending.current=value;if(mounted.current)setJournal(value);
-    if(!required)try{write();}catch{if(mounted.current)setError('Không lưu được transaction context; giữ trang và sao chép hash.');}
+    if(!required)try{write();}catch{if(mounted.current)setError(t().contextNotSaved);}
   };
   const refresh=useCallback(async()=>{
     const id=++reads.current;if(mounted.current){setLoading(true);setPreview(undefined);}
@@ -75,12 +78,12 @@ export function useGovernance(gateway:GovernanceGateway,governor:Address) {
   const recheck=async()=>{
     const r=pending.current;if(op.current||!r?.hash||!r.prepared)return;op.current=true;setBusy(true);setError('');
     try{const receipt=await gateway.recheck(r.hash,r.prepared);setTx({phase:receipt.status==='success'?'confirmed':'reverted',hash:r.hash});persist(undefined);await refresh();}
-    catch{setError('Chưa xác minh đủ receipt/event/state; giữ hash và không gửi lại.');}finally{op.current=false;if(mounted.current)setBusy(false);}
+    catch{setError(t().recheckFailed);}finally{op.current=false;if(mounted.current)setBusy(false);}
   };
   useEffect(()=>{
     if(busy||preview||journal||!data?.proposals.some(p=>p.state==='Queued'))return;
     const timer=setInterval(()=>void refresh(),4000);return()=>clearInterval(timer);
   },[busy,preview,journal,data,refresh]);
-  const reason=journal?'Giao dịch trước chưa đối chiếu.':loading?'Đang đọc canonical state.':!data?'API/RPC unavailable; mọi action bị chặn.':!wallet?.account?'Wallet disconnected.':wallet.detectedChainId!==31337?'Wrong chain; dùng Anvil31337.':'';
+  const reason=journal?t().previousUnresolved:loading?t().readingState:!data?t().unavailable:!wallet?.account?'Wallet disconnected.':wallet.detectedChainId!==31337?t().wrongChain:'';
   return {data,wallet,preview,error,loading,busy,tx,journal,reason,refresh,connect,prepare,confirm,recheck,clearPreview:()=>setPreview(undefined)};
 }

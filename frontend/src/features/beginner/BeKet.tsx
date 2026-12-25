@@ -1,3 +1,6 @@
+import {messages} from '../../i18n';
+
+const t = () => messages('core').beKet;
 export type Mood = 'hi' | 'wait' | 'yay' | 'oops';
 /** Bé Két, the little vault that guides beginners. Decorative: the text next to it carries the meaning. */
 export function BeKet({mood = 'hi', className = 'beket'}: {mood?: Mood; className?: string}) {
@@ -25,5 +28,5 @@ export function Badge({title}: {title?: string}) {
     <path d="M40 78 28 126l18-8 10 13 10-46zM80 78l12 48-18-8-10 13-10-46z" fill="var(--bf-role)" opacity=".55"/>
     <circle cx="60" cy="52" r="46" fill="var(--bf-role)"/><circle cx="60" cy="52" r="37" fill="#ffc83d"/><circle cx="60" cy="52" r="37" fill="none" stroke="#0b1c49" strokeOpacity=".25" strokeWidth="2"/>
     <path d="m43 53 12 12 23-25" fill="none" stroke="#0b1c49" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-    <figcaption><strong>{title ?? 'Dự án của bạn'}</strong><span>Huy hiệu hoàn thành</span></figcaption></figure>;
+    <figcaption><strong>{title ?? t().yourProject}</strong><span>{t().completionBadge}</span></figcaption></figure>;
 }

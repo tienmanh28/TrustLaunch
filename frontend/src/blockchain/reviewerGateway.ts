@@ -11,6 +11,10 @@ import {recheckSubmission} from './submissionCheck';
 import {simulateBeforeSubmission, runTransaction, WrongNetworkError} from './transactions';
 import type {TransactionUpdate} from './types';
 import {checkReviewerSnapshot, validateReviewerAction, type ReviewerAction, type ReviewerSnapshot} from './reviewerModel';
+import {clientError} from './clientError';
+import {messages} from '../i18n';
+
+const t = () => messages('core').reviewerGateway;
 
 const bindingAbi = parseAbi([
   'function rewardCredit(address) view returns (uint256)',
@@ -36,9 +40,9 @@ export class ReviewerGateway {
     return this.readAccount(account, minimumBlock, pinnedBlock, true);
   }
   private async readAccount(account: Address, minimumBlock: bigint, pinnedBlock: bigint | undefined, displayOnly: boolean): Promise<ReviewerSnapshot> {
-    if (await this.publicClient.getChainId() !== this.config.chainId) throw new Error('Cấu hình RPC không đúng chain.');
+    if (await this.publicClient.getChainId() !== this.config.chainId) throw clientError('action_check', t().wrongRpcChain);
     const blockNumber = pinnedBlock ?? await this.publicClient.getBlockNumber();
-    if (blockNumber < minimumBlock) throw new Error('Stake snapshot RPC chưa đến block xác nhận giao dịch.');
+    if (blockNumber < minimumBlock) throw clientError('action_check', t().behindReceipt);
     const {stakingAddress: staking, coordinatorAddress: coordinator, mockUSDCAddress: token, registryAddress: registry} = this.config;
     const read = <T>(address: Address, abi: typeof bindingAbi | typeof mockUSDCAbi | typeof reviewerStakingAbi, functionName: string, args: readonly unknown[] = []) =>
       this.publicClient.readContract({address, abi, functionName, args, blockNumber} as never) as Promise<T>;
@@ -58,30 +62,30 @@ export class ReviewerGateway {
       read<bigint>(coordinator, bindingAbi, 'rewardCredit', [account]),
       uint('slashCredit', [account]),
     ]);
-    if (codes.some(code => !code || code === '0x') || !block.hash) throw new Error('Cấu hình hợp đồng chưa xác minh được bytecode.');
+    if (codes.some(code => !code || code === '0x') || !block.hash) throw clientError('action_check', t().noBytecode);
     const expected = [token, coordinator, registry, token, staking, token];
     if (bindings.slice(0, 6).some((value, i) => String(value).toLowerCase() !== expected[i].toLowerCase()) || bindings[6] !== 6)
-      throw new Error('Cấu hình hợp đồng hoặc token không phù hợp. Chưa thể giao dịch.');
+      throw clientError('action_check', t().bindingMismatch);
     const [principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay] = values;
     if (minimum !== 100_000_000n || bond !== 100_000_000n || max !== 4n || delay !== 172800n)
-      throw new Error('Cấu hình policy staking chưa được hỗ trợ.');
+      throw clientError('action_check', t().policyUnsupported);
     const snapshot = {rewardAvailable, compensationAvailable, account, blockNumber, blockHash: block.hash, timestamp: block.timestamp,
       principal, locked, pending, readyAt, active, available, capacity, eligible, balance, allowance, minimum, bond, max, delay};
     checkReviewerSnapshot(snapshot);
-    if ((await this.publicClient.getBlock({blockNumber})).hash !== block.hash) throw new Error('Stake snapshot đã thay đổi do reorg. Đọc lại chain.');
+    if ((await this.publicClient.getBlock({blockNumber})).hash !== block.hash) throw clientError('action_check', t().reorg);
     return snapshot;
   }
   async execute(selected: SelectedWalletProvider, account: Address, action: ReviewerAction, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
     if (isFinancialAction(action)) return executeFinancialClaim(this, selected, account, action, onUpdate, sessionValid);
     if (action.kind === 'registerProject' || action.kind === 'approveReviewBudget' || action.kind === 'cancelProposal' || action.kind === 'expireProposal' || action.kind === 'proposeReview' || action.kind === 'acceptReview' || action.kind === 'recordDecision' || action.kind === 'settleTimeout') return executeReview(this, selected, account, action, onUpdate, sessionValid);
     const verify = async () => {
-      if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
+      if (!sessionValid()) throw clientError('session_changed', t().sessionChanged);
       const current = await selectWalletProvider(this.config.chainId, selected);
-      if (current.provider !== selected.provider) throw new Error('Ví đã đổi provider. Đọc lại từ chain trước khi ký.');
+      if (current.provider !== selected.provider) throw clientError('action_check', t().providerChanged);
       const diagnostic = await inspectProvider(selected, this.config.chainId);
       if (diagnostic.detectedChainId !== this.config.chainId) throw new WrongNetworkError(this.config.chainId, diagnostic.detectedChainId ?? 0);
-      if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) throw new Error('Ví đã đổi account. Đọc lại từ chain trước khi ký.');
-      if (!sessionValid()) throw new Error('Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.');
+      if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) throw clientError('action_check', t().accountChanged);
+      if (!sessionValid()) throw clientError('session_changed', t().sessionChanged);
     };
     await verify();
     const fresh = await this.read(account);
@@ -103,9 +107,9 @@ export class ReviewerGateway {
       }, waitForReceipt: async hash => {
         const receipt = await this.publicClient.waitForTransactionReceipt({hash});
         if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
-        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
+        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error(t().receiptNoBlock);
         const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
-        if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error('Receipt chưa nằm trên chain canonical.');
+        if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error(t().receiptNotCanonical);
         return receipt;
       },
     });

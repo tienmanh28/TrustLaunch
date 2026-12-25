@@ -1,5 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {messages} from '../../i18n';
 import * as hashes from './hashLab';
+import {labErrorText} from './labErrorText';
 import {createPosSimulation, PosInputError} from './posModel';
 import {POS_VECTORS as REF} from './posModel.fixtures';
 import {createPosForm, POS_ALTERNATE_SEED, posBarWidth, posFraction, posInputError, posPercent, posPreset, posTerminal, preparePosForm, validatePosEvent, type PosEvent} from './posLabUi';
@@ -41,13 +43,13 @@ describe('PoS text adapters, exact preview and display-only percentages', () => 
     expect(posPercent({numerator: n, denominator: d})).toBe(text); expect(posFraction({numerator: n, denominator: d})).toBe(`${n} / ${d}`);
   });
   it('keeps undefined ratios distinct from zero and bars only display rounded nonnegative shares', () => {
-    expect(posFraction(null)).toBe('Chưa có selection'); expect(posPercent(null)).toBe('Chưa có selection'); expect(posBarWidth(null)).toBe('0%');
+    const empty = messages('lab').posLabPage.noSelection; expect(posFraction(null, empty)).toBe('Chưa có selection'); expect(posPercent(null, empty)).toBe('Chưa có selection'); expect(posBarWidth(null)).toBe('0%');
     expect(posBarWidth({numerator: 1n, denominator: 3n})).toBe('33.33%'); expect(posBarWidth({numerator: -1n, denominator: 3n})).toBe('0%');
     for (const r of [{numerator: 1n, denominator: 0n}, {numerator: 2n, denominator: 1n}, {numerator: -2n, denominator: 1n}]) expect(() => posPercent(r)).toThrow();
   });
   it('maps model error paths to bounded Vietnamese guidance without echoing raw inputs', () => {
-    expect(posInputError(new PosInputError('validators[1].id', 'Duplicate validator ID.')).message).toContain('bị trùng');
-    expect(posInputError(new PosInputError('totalEligibleStake', 'zero', 'NO_ELIGIBLE_STAKE')).message).toContain('lớn hơn 0');
+    expect(labErrorText('posLabUi', posInputError(new PosInputError('validators[1].id', 'Duplicate validator ID.')).message)).toContain('bị trùng');
+    expect(labErrorText('posLabUi', posInputError(new PosInputError('totalEligibleStake', 'zero', 'NO_ELIGIBLE_STAKE')).message)).toContain('lớn hơn 0');
     for (const path of ['validators[0].stake', 'validators[0].eligible', 'seed', 'startRound', 'roundCount', 'simulation.range', 'validators']) {
       expect(posInputError(new PosInputError(path, 'PRIVATE-POS-INPUT')).message).not.toContain('PRIVATE-POS-INPUT');
     }

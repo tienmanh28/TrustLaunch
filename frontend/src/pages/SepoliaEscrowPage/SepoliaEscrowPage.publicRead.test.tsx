@@ -5,7 +5,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {zeroHash} from 'viem';
 import {REMEDIATED_STACK} from '../../blockchain/config';
-import {UNKNOWN_REVIEWER_TEXT, UNTRUSTED_REVIEWER_TEXT} from '../../blockchain/releases';
+import {unknownReviewerText, untrustedReviewerText} from '../../blockchain/releases';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
@@ -49,7 +49,7 @@ it('an overdue activation is visible without a wallet', async () => {
   expect(document.querySelector('[data-testid="activation-overdue"]')).not.toBeNull(); expect(walletRequest).not.toHaveBeenCalled();
 });
 it('F8: a foreign reviewer, a foreign Registry and an unread binding each show a warning', async () => {
-  for (const [extra, warning] of [[{reviewer: stranger}, UNTRUSTED_REVIEWER_TEXT], [{enrollmentRegistry: stranger}, UNTRUSTED_REVIEWER_TEXT], [{enrollmentRegistry: undefined}, UNKNOWN_REVIEWER_TEXT]] as const) {
+  for (const [extra, warning] of [[{reviewer: stranger}, untrustedReviewerText()], [{enrollmentRegistry: stranger}, untrustedReviewerText()], [{enrollmentRegistry: undefined}, unknownReviewerText()]] as const) {
     await open(snapshot(extra)); expect(document.querySelector('[data-testid="reviewer-warning"]')?.textContent).toContain(warning);
     await act(async () => root.unmount()); sessionStorage.clear(); root = createRoot(document.getElementById('root')!);
   }

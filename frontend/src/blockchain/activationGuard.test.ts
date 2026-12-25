@@ -13,7 +13,7 @@ const fake={config:{chainId:11155111,escrowAddress:escrow},read:vi.fn(),publicCl
 beforeEach(()=>{vi.resetAllMocks();snapshot={creator,reviewer:reviewConfig.coordinatorAddress,fundingToken:reviewConfig.mockUSDCAddress,projectState:0,totalContributed:100n,fundingGoal:100n,blockNumber:100n,reviewPeriod:172800n,retryPeriod:172800n,milestones:[{}]} as OnchainSnapshot;fake.read.mockImplementation(async()=>snapshot);fake.publicClient.readContract.mockResolvedValue(projectId);fake.publicClient.getBlock.mockResolvedValue({hash:projectId});fake.publicClient.getCode.mockResolvedValue('0x');m.config.mockReturnValue(reviewConfig);const s=reviewFixture();Object.assign(s.project,{available:20_000_000n,reserved:0n,openProposal:zeroHash});m.review.mockResolvedValue(s);});
 const run=()=>guardActivation(fake as unknown as SepoliaGateway,creator);
 it('fresh external enrollment changes are read again, all Coordinator reads use same block',async()=>{
- const s=reviewFixture();s.project.exists=false;m.review.mockResolvedValue(s);await expect(run()).rejects.toThrow('chưa được đăng ký');
+ const s=reviewFixture();s.project.exists=false;m.review.mockResolvedValue(s);await expect(run()).rejects.toThrow('chưa đăng ký với hệ thống thẩm định');
  Object.assign(s.project,{exists:true,available:20_000_000n,reserved:0n,openProposal:zeroHash});await expect(run()).resolves.toMatchObject({blockNumber:100n});expect(m.review).toHaveBeenLastCalledWith(expect.anything(),projectId,creator,100n);expect(fake.read).toHaveBeenCalledTimes(2);
 });
 it('funding state, budget, periods and wrong Creator block activation',async()=>{

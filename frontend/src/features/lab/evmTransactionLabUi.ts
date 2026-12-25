@@ -16,24 +16,25 @@ type Analysis = {kind: 'transaction'; transaction: LabType2Transaction; fixtureB
 export type EvmReply = {id: number; section: EvmSection} & Analysis;
 class JsonInputError extends Error {constructor(public path: string, message: string) {super(message);}}
 function parseJson(text: string, path: string): unknown {
-  if (text.length > EVM_JSON_LIMIT) throw new JsonInputError(path, 'JSON vượt giới hạn 65.536 ký tự.');
-  try {return JSON.parse(text);} catch {throw new JsonInputError(path, 'Cần JSON hợp lệ. Với số lớn, hãy dùng chuỗi thập phân hoặc hex quantity.');}
+  if (text.length > EVM_JSON_LIMIT) throw new JsonInputError(path, 'jsonTooLong');
+  try {return JSON.parse(text);} catch {throw new JsonInputError(path, 'jsonInvalid');}
 }
 function sameTransaction(transaction: LabType2Transaction) {
   return evmJson(transaction) === evmJson(parseType2Transaction(PUBLIC_APPROVAL_TRANSACTION));
 }
+/** A code, not a sentence: this runs in the Worker, which has no language. The page writes the text (labErrorText). */
 function inputMessage(error: EvmTransactionInputError): string {
   const path = error.path;
-  if (path === 'transaction.chainId') return 'Chain ID phải là số nguyên dương trong uint256; không dùng number vượt precision an toàn.';
-  if (path === 'transaction.nonce') return 'Nonce cần số nguyên từ 0 đến 2⁶⁴ − 2, dùng chuỗi cho số lớn.';
-  if (/from|to$|address|args\[0\]/.test(path)) return 'Địa chỉ cần 20 byte và checksum đúng nếu dùng chữ hoa/thường.';
-  if (path.startsWith('args')) return 'Argument không hợp lệ: amount phải nằm trong uint256, không dùng số âm, float hoặc unsafe number.';
-  if (/calldata/i.test(path)) return 'Calldata phải là hex đủ bytes, có selector thuộc ABI ERC20 đã chọn và arguments canonical; không có bytes thừa.';
-  if (/mismatch|identifiers disagree/.test(error.message)) return 'Các identifiers của transaction, receipt hoặc logs không khớp; không thể ghép các bản ghi này.';
-  if (/gasUsed/.test(path)) return 'Gas used cần số nguyên không âm và không được vượt gas limit khi ghép/tính phí.';
-  if (/maxPriorityFeePerGas/.test(path)) return 'Priority fee cap cần số nguyên không âm và không được vượt max fee per gas.';
-  if (/Fee|gasLimit|Budget/.test(path)) return 'Thông số gas/fee cần số nguyên hợp lệ trong phạm vi model; budget không vượt uint256.';
-  return 'Dữ liệu không khớp schema/range của model. Kiểm tra trường được chỉ ra; không có kết luận thành công.';
+  if (path === 'transaction.chainId') return 'chainId';
+  if (path === 'transaction.nonce') return 'nonce';
+  if (/from|to$|address|args\[0\]/.test(path)) return 'address';
+  if (path.startsWith('args')) return 'argument';
+  if (/calldata/i.test(path)) return 'calldata';
+  if (/mismatch|identifiers disagree/.test(error.message)) return 'identifiers';
+  if (/gasUsed/.test(path)) return 'gasUsed';
+  if (/maxPriorityFeePerGas/.test(path)) return 'priorityFee';
+  if (/Fee|gasLimit|Budget/.test(path)) return 'gasOrFee';
+  return 'schema';
 }
 export function processEvmJob(job: EvmJob): EvmReply {
   const {id, section, form} = job, base = {id, section};

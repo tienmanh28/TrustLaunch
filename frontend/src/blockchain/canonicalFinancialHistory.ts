@@ -5,11 +5,14 @@ import {v2Deployment} from './deployments';
 import {readReviewerHistory, type ReviewerHistoryRead} from './reviewerHistoryGateway';
 import {projectReviewerHistory, validateReviewerHistorySnapshot, type ReviewerHistoryEntry, type ReviewerHistoryIdentity, type ReviewerHistoryLog, type ReviewerHistorySnapshot} from './reviewerHistory';
 import type {ReviewerGateway} from './reviewerGateway';
+import {messages} from '../i18n';
+
+const text = () => messages('sepolia').canonicalFinancialHistory;
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const MAX_LOGS = 20_000;
 export const SCAN_WINDOW = 2000n, MAX_SCAN_CALLS = 100;
-const OVER_CALL_LIMIT = 'Lịch sử vượt giới hạn đọc; chưa thể xác minh toàn bộ phạm vi.';
+const overCallLimit = () => text().overCallLimit;
 /** There is nothing to show here, and nothing failed: the project is not enrolled yet, or the range is longer than a browser may read. */
 export class HistoryUnavailable extends Error {}
 /** Bounded, canonical raw replay. A failed/partial range never becomes an empty successful history. */
@@ -19,10 +22,10 @@ export async function scanCanonicalHistory(gateway: ReviewerGateway, addresses: 
   signal.throwIfAborted();
   // The window never grows, so a range needing more than MAX_SCAN_CALLS windows is
   // certain to hit the limit below. Fail now instead of sending requests that cannot succeed.
-  if (from <= through && (through - from) / SCAN_WINDOW + 1n > BigInt(MAX_SCAN_CALLS)) throw new HistoryUnavailable(OVER_CALL_LIMIT);
+  if (from <= through && (through - from) / SCAN_WINDOW + 1n > BigInt(MAX_SCAN_CALLS)) throw new HistoryUnavailable(overCallLimit());
   while (from <= through) {
     signal.throwIfAborted();
-    if (++calls > MAX_SCAN_CALLS) throw new HistoryUnavailable(OVER_CALL_LIMIT);
+    if (++calls > MAX_SCAN_CALLS) throw new HistoryUnavailable(overCallLimit());
     const to = from + window - 1n < through ? from + window - 1n : through;
     let page;
     try {page = await gateway.publicClient.getLogs({address: addresses, fromBlock: from, toBlock: to});}
@@ -30,19 +33,19 @@ export async function scanCanonicalHistory(gateway: ReviewerGateway, addresses: 
     signal.throwIfAborted();
     for (const log of page) {
       if (log.removed || log.blockNumber === null || !log.blockHash || !log.transactionHash || log.logIndex === null
-        || log.blockNumber < from || log.blockNumber > to || !addresses.some(a => same(a, log.address))) throw new Error('Sự kiện không thuộc phạm vi canonical.');
+        || log.blockNumber < from || log.blockNumber > to || !addresses.some(a => same(a, log.address))) throw new Error(text().outOfRange);
       const key = String(log.blockNumber);
       let canonical = hashes.get(key);
       if (!canonical) {
         signal.throwIfAborted();
         const block = await gateway.publicClient.getBlock({blockNumber: log.blockNumber});
-        if (!block.hash) throw new Error('Không xác minh được block lịch sử.');
+        if (!block.hash) throw new Error(text().blockUnverified);
         canonical = block.hash; hashes.set(key, canonical);
       }
-      if (!same(canonical, log.blockHash)) throw new Error('Sự kiện lịch sử thuộc fork khác.');
+      if (!same(canonical, log.blockHash)) throw new Error(text().otherFork);
       logs.push({address: log.address, blockNumber: key, blockHash: log.blockHash, transactionHash: log.transactionHash,
         logIndex: log.logIndex, topics: log.topics, data: log.data});
-      if (logs.length > MAX_LOGS) throw new Error('Lịch sử vượt giới hạn sự kiện.');
+      if (logs.length > MAX_LOGS) throw new Error(text().tooManyEvents);
     }
     from = to + 1n;
   }
@@ -59,7 +62,7 @@ async function deploymentStart(gateway: ReviewerGateway, signal: AbortSignal): P
   const read = (functionName: 'policyHash' | 'REWARD_PER_REVIEW') => gateway.publicClient.readContract({address: c.coordinatorAddress, abi: coordinatorAbi, functionName});
   const [chain, policyHash, reward] = await Promise.all([gateway.publicClient.getChainId(), read('policyHash'), read('REWARD_PER_REVIEW')]);
   signal.throwIfAborted();
-  if (chain !== c.chainId) throw new Error('Lịch sử không khớp chain canonical.');
+  if (chain !== c.chainId) throw new Error(text().chainMismatch);
   const identity: ReviewerHistoryIdentity = {chainId: c.chainId, registry: v2.registry, coordinator: v2.coordinator, staking: v2.staking, token: v2.fundingToken,
     deploymentBlock: String(v2.coordinatorBlock), policyHash: policyHash as Hex, rewardPerReview: String(reward)};
   return {identity, logs: [], blockHashes: {}, from: v2.coordinatorBlock};
@@ -70,21 +73,21 @@ export async function readCanonicalReviewerHistory(gateway: ReviewerGateway, sig
   const pinned = async (): Promise<HistoryStart> => {const {snapshot} = await readReviewerHistory(gateway, signal); return {...snapshot, from: BigInt(snapshot.throughBlock) + 1n};};
   const start: HistoryStart = (await deploymentStart(gateway, signal)) ?? await pinned();
   const finalized = await gateway.publicClient.getBlock({blockTag: 'finalized'});
-  if (finalized.number === null || !finalized.hash || finalized.number < start.from - 1n) throw new Error('Mốc finalized không hợp lệ.');
+  if (finalized.number === null || !finalized.hash || finalized.number < start.from - 1n) throw new Error(text().badFinalized);
   const tail = await scanCanonicalHistory(gateway, [gateway.config.coordinatorAddress, gateway.config.stakingAddress], start.from, finalized.number, signal);
   const snapshot = validateReviewerHistorySnapshot({schemaVersion: 1, identity: start.identity, finality: 'finalized', throughBlock: String(finalized.number), throughBlockHash: finalized.hash,
     logs: [...start.logs, ...tail], blockHashes: {...start.blockHashes, ...Object.fromEntries(tail.map(l => [l.blockNumber, l.blockHash])), [String(finalized.number)]: finalized.hash}}, start.identity);
   const cutoff = await gateway.publicClient.getBlock({blockNumber: finalized.number});
   signal.throwIfAborted();
-  if (!cutoff.hash || !same(cutoff.hash, finalized.hash)) throw new Error('Mốc lịch sử đã thay đổi; đọc lại.');
+  if (!cutoff.hash || !same(cutoff.hash, finalized.hash)) throw new Error(text().cutoffChanged);
   // Validation replays strict joins, economic transitions, provenance and deduplication.
   return {snapshot, entries: projectReviewerHistory(snapshot.identity, snapshot.logs)};
 }
 
 export function projectFinancialHistory(history: ReviewerHistoryRead, projectId: Hex, escrow: Address, logs: ReviewerHistoryLog[]): ReviewerHistoryEntry[] {
   const enrolled = history.entries.find(e => e.event === 'ProjectRegistered' && e.projectId && same(e.projectId, projectId));
-  if (!enrolled) throw new HistoryUnavailable(`Lịch sử mới đọc tới block ${history.snapshot.throughBlock}. Lúc đó dự án chưa đăng ký hệ thống reviewer, nên chưa có gì để hiển thị ở đây. Trạng thái hiện tại xem ở phần trên.`);
-  if (!enrolled.escrow || !same(enrolled.escrow, escrow)) throw new Error('Không có liên kết escrow/dự án đã xác minh.');
+  if (!enrolled) throw new HistoryUnavailable(text().notEnrolledYet(history.snapshot.throughBlock));
+  if (!enrolled.escrow || !same(enrolled.escrow, escrow)) throw new Error(text().noLink);
   const rows = new Map(history.entries.filter(e => e.projectId && same(e.projectId, projectId)).map(e => [e.id, e]));
   const seen = new Map<string, string>(), positions = new Map(history.entries.map(e => [`${e.blockNumber}:${e.logIndex}`, e.id]));
   const blockHashes = new Map(history.entries.map(e => [e.blockNumber, e.blockHash.toLowerCase()]));
@@ -121,6 +124,6 @@ export async function readProjectFinancialHistory(gateway: ReviewerGateway, proj
   const logs = await scanCanonicalHistory(gateway, [escrow], gateway.config.registryDeploymentBlock, through, signal);
   const cutoff = await gateway.publicClient.getBlock({blockNumber: through});
   signal.throwIfAborted();
-  if (!cutoff.hash || !same(cutoff.hash, history.snapshot.throughBlockHash)) throw new Error('Mốc lịch sử đã thay đổi; đọc lại.');
+  if (!cutoff.hash || !same(cutoff.hash, history.snapshot.throughBlockHash)) throw new Error(text().cutoffChanged);
   return {...history, entries: projectFinancialHistory(history, projectId, escrow, logs)};
 }

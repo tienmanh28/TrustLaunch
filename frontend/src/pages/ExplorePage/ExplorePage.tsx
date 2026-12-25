@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
 import { ProjectCard } from '../../features/projects/ProjectCard';
+import {categoryLabel} from '../../features/projects/demoText';
 import { ProjectStatus, ProjectCategory } from '../../types';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
@@ -15,6 +16,9 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').explorePage;
 
 type SortOption = 'newest' | 'most_funded' | 'highest_goal' | 'ending_soon';
 
@@ -49,29 +53,29 @@ export const ExplorePage: React.FC = () => {
   };
 
   const statusOptions = [
-    { value: 'ALL', label: 'Tất cả trạng thái' },
-    { value: 'FUNDING', label: 'Đang gọi vốn' },
-    { value: 'IN_PROGRESS', label: 'Đang thực hiện' },
-    { value: 'VOTING', label: 'Đang biểu quyết' },
-    { value: 'COMPLETED', label: 'Hoàn thành' },
-    { value: 'TERMINATED', label: 'Đã chấm dứt' }
+    { value: 'ALL', label: t().allStatuses },
+    { value: 'FUNDING', label: t().statusFunding },
+    { value: 'IN_PROGRESS', label: t().statusInProgress },
+    { value: 'VOTING', label: t().statusVoting },
+    { value: 'COMPLETED', label: t().statusCompleted },
+    { value: 'TERMINATED', label: t().statusTerminated }
   ];
 
   const categoryOptions = [
-    { value: 'ALL', label: 'Tất cả danh mục' },
-    { value: 'Mã nguồn mở', label: 'Mã nguồn mở' },
-    { value: 'DeSci & Môi trường', label: 'DeSci & Môi trường' },
-    { value: 'Bảo mật & Quyền riêng tư', label: 'Bảo mật & Quyền riêng tư' },
-    { value: 'Công cụ lập trình', label: 'Công cụ lập trình' },
-    { value: 'Giáo dục & Xã hội', label: 'Giáo dục & Xã hội' },
-    { value: 'Cơ sở hạ tầng Web3', label: 'Cơ sở hạ tầng Web3' }
+    { value: 'ALL', label: t().allCategories },
+    { value: 'Mã nguồn mở', label: categoryLabel('Mã nguồn mở') },
+    { value: 'DeSci & Môi trường', label: categoryLabel('DeSci & Môi trường') },
+    { value: 'Bảo mật & Quyền riêng tư', label: categoryLabel('Bảo mật & Quyền riêng tư') },
+    { value: 'Công cụ lập trình', label: categoryLabel('Công cụ lập trình') },
+    { value: 'Giáo dục & Xã hội', label: categoryLabel('Giáo dục & Xã hội') },
+    { value: 'Cơ sở hạ tầng Web3', label: categoryLabel('Cơ sở hạ tầng Web3') }
   ];
 
   const sortOptions = [
-    { value: 'newest', label: 'Mới nhất' },
-    { value: 'most_funded', label: 'Đã huy động nhiều nhất' },
-    { value: 'highest_goal', label: 'Mục tiêu gọi vốn cao nhất' },
-    { value: 'ending_soon', label: 'Sắp kết thúc' }
+    { value: 'newest', label: t().sortNewest },
+    { value: 'most_funded', label: t().sortMostFunded },
+    { value: 'highest_goal', label: t().sortHighestGoal },
+    { value: 'ending_soon', label: t().sortEndingSoon }
   ];
 
   const filteredProjects = useMemo(() => {
@@ -115,10 +119,10 @@ export const ExplorePage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
-            Khám phá chiến dịch gọi vốn
+            {t().title}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Dữ liệu Demo Mode để trải nghiệm giao diện. Dự án live nằm trong mục Dự án on-chain.
+            {t().intro}
           </p>
         </div>
 
@@ -137,7 +141,7 @@ export const ExplorePage: React.FC = () => {
             size="sm"
             onClick={() => setHasError(prev => !prev)}
            className="tl-action tl-action--primary">
-            {hasError ? 'Tắt Error State' : 'Demo Error State'}
+            {hasError ? t().errorOff : 'Demo Error State'}
           </Button>
         </div>
       </div>
@@ -149,9 +153,9 @@ export const ExplorePage: React.FC = () => {
           <div className="md:col-span-5">
             <Input
               value={searchQuery}
-              aria-label="Tìm kiếm dự án"
+              aria-label={t().searchLabel}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm dự án, công nghệ, từ khóa..."
+              placeholder={t().searchPlaceholder}
               leftAddon={<Search className="w-4 h-4" />}
             />
           </div>
@@ -161,7 +165,7 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={statusOptions}
               value={statusFilter}
-              aria-label="Lọc theo trạng thái"
+              aria-label={t().filterStatus}
               onChange={e => updateParam('status', e.target.value)}
             />
           </div>
@@ -171,7 +175,7 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={categoryOptions}
               value={categoryFilter}
-              aria-label="Lọc theo danh mục"
+              aria-label={t().filterCategory}
               onChange={e => updateParam('category', e.target.value)}
             />
           </div>
@@ -181,7 +185,7 @@ export const ExplorePage: React.FC = () => {
             <Select
               options={sortOptions}
               value={sortBy}
-              aria-label="Sắp xếp dự án"
+              aria-label={t().sortLabel}
               onChange={e => updateParam('sort', e.target.value, 'newest')}
             />
           </div>
@@ -190,11 +194,11 @@ export const ExplorePage: React.FC = () => {
         {/* Active Filters Pill Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500">
           <div className="flex flex-wrap items-center gap-2">
-            <span>Hiển thị:</span>
+            <span>{t().showing}</span>
             <strong className="text-slate-900 dark:text-slate-100 font-sans tabular-nums">
               {filteredProjects.length}
             </strong>
-            <span>chiến dịch phù hợp</span>
+            <span>{t().matching(filteredProjects.length)}</span>
           </div>
 
           {(searchQuery || statusFilter !== 'ALL' || categoryFilter !== 'ALL') && (
@@ -202,7 +206,7 @@ export const ExplorePage: React.FC = () => {
               onClick={resetFilters}
               className="tl-action tl-action--utility tl-action--refresh text-xs font-medium text-teal-600 hover:text-teal-700"
             ><ActionIcon kind="refresh"/>
-              Xóa toàn bộ bộ lọc
+              {t().clearAll}
             </button>
           )}
         </div>
@@ -213,13 +217,13 @@ export const ExplorePage: React.FC = () => {
         <div className="p-8 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-2xl text-center space-y-3">
           <AlertCircle className="w-10 h-10 text-rose-600 mx-auto" />
           <h3 className="text-base font-bold text-rose-900 dark:text-rose-200">
-            Không thể tải danh sách chiến dịch từ RPC Sepolia
+            {t().errorTitle}
           </h3>
           <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-300 max-w-md mx-auto">
-            Đã có lỗi mô phỏng kết nối mạng lưới hoặc timeout gateway. Vui lòng bấm thử lại để đồng bộ lại dữ liệu.
+            {t().errorText}
           </p>
           <Button variant="outline" size="sm" onClick={() => setHasError(false)} className="tl-action tl-action--utility tl-action--refresh"><ActionIcon kind="refresh"/>
-            Thử lại kết nối
+            {t().errorRetry}
           </Button>
         </div>
       ) : isLoading ? (
@@ -243,9 +247,9 @@ export const ExplorePage: React.FC = () => {
         /* Empty State */
         <EmptyState
           icon={<FolderSearch className="w-6 h-6" />}
-          title="Không tìm thấy chiến dịch phù hợp"
-          description="Hãy thử thay đổi từ khóa tìm kiếm hoặc bỏ chọn các điều kiện trạng thái và danh mục."
-          actionLabel="Xóa bộ lọc"
+          title={t().emptyTitle}
+          description={t().emptyText}
+          actionLabel={t().clearFilters}
           onAction={resetFilters}
         />
       ) : (

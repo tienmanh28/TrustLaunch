@@ -1,0 +1,48 @@
+import type {ReactNode} from 'react';
+import {plural} from '../../text';
+import type vi from './reviewerInvitations.vi';
+
+const en: typeof vi = {
+  loadStopped: 'Loading stopped; the list may be incomplete.',
+  unread: "The invitations couldn't be read yet; try again or open the project with its Project ID.",
+  title: 'Reviewer tasks and invitations',
+  attentionLabel: 'Reviewer tasks that need attention',
+  attention: 'Needs your attention',
+  attentionCounts: (count: ReactNode, count2: ReactNode) => <>{count} {plural(count,'pending invitation','pending invitations')} · {count2} {plural(count2,'active review','active reviews')} on this page.</>,
+  checkBeforeAccept: 'Check the project, evidence, deadlines and collateral before you accept an invitation.',
+  openActiveHint: 'Open the active review to check the evidence and decide in time.',
+  checkInvitations: 'Check invitations',
+  openActive: 'Open the active review',
+  noTasks: 'There are no open tasks on this page. See your history or explore projects.',
+  listIncomplete: "The list is still incomplete; this doesn't mean you have no tasks.",
+  viewRewards: 'View credited rewards',
+  viewCollateral: 'View collateral',
+  technical: 'Invitation technical details',
+  reviewClosed: 'A review is no longer waiting for your decision, so the reason you were typing for it has been closed. See Previous decisions.',
+  connect: 'Connect a wallet to find invitations for you.',
+  lookupTool: 'Technical tools · project lookup',
+  openById: 'Open a project by its Project ID',
+  openProject: 'Open the project and read the invitation from the chain',
+  claimableRewards: (musdc: ReactNode) => <>Rewards you can claim: {musdc} · The wallet's total rewards across projects · Not transferred to the wallet yet.</>,
+  refresh: 'Refresh invitations',
+  readingState: 'Reading reviewer status...',
+  loading: 'Loading reviewer invitations...',
+  stop: 'Stop loading',
+  historyDegraded: 'The invitation history is incomplete. Current invitations are verified separately from the chain.',
+  scanned: (coordinatorDeploymentBlock: ReactNode, next: ReactNode, through: ReactNode) => <>Checked from block {coordinatorDeploymentBlock} to {next} · read at block {through}.</>,
+  rangeIncomplete: 'The history range is incomplete; the invitations shown are freshly read from the chain.',
+  loadMore: 'Load more of the list',
+  emptyPage: 'There are no invitations or active reviews on this page; see the next page.',
+  empty: 'You have no review tasks right now. When a creator invites you, the invitation appears here. Only accept after checking the evidence, the collateral and the deadlines.',
+  currentLabel: 'Current invitations',
+  pendingTitle: 'Pending invitations',
+  noPending: 'No pending invitation was found in the data read for this page.',
+  activeTitle: 'Reviews to handle',
+  activeHint: 'Check the evidence and the deadline before you decide.',
+  timeoutActions: 'Overdue actions · check the rules before you sign',
+  previous: 'Previous decisions · history',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+};
+
+export default en;

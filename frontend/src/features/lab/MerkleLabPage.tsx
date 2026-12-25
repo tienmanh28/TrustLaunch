@@ -3,9 +3,14 @@ import {ArrowDown, Check, Copy, GitBranch, Layers, Plus, RotateCcw, ShieldCheck,
 import {MAX_MERKLE_LEAF_BYTES, MAX_MERKLE_LEAVES} from './merkleLab';
 import {changedHash, changedLeaf, describeProof, originalTrial, utf8Size,
   type MerkleJob, type MerkleReply, type MerkleSnapshot, type MerkleTrial} from './merkleLabUi';
+import {labErrorText, type TextKey} from './labErrorText';
 import {writeClipboard} from '../../utils/clipboard';
 import {Button} from '../../components/ui/Button';
 import './merkle-lab.css';
+import {messages} from '../../i18n';
+
+const t = () => messages('lab').merkleLabPage;
+type Text = TextKey<ReturnType<typeof t>>;
 
 const SAMPLE = ['a', 'b', 'c'], PAGE_SIZE = 8;
 type Payload = Omit<Extract<MerkleJob, {kind: 'build'}>, 'id'> | Omit<Extract<MerkleJob, {kind: 'verify'}>, 'id'>;
@@ -14,8 +19,8 @@ export function MerkleLabPage() {
   const [leaves, setLeaves] = useState<string[]>([...SAMPLE]), [index, setIndex] = useState(0), [page, setPage] = useState(0);
   const [snapshot, setSnapshot] = useState<MerkleSnapshot | null>(null), [trial, setTrial] = useState<MerkleTrial | null>(null);
   const [busy, setBusy] = useState<'build' | 'verify' | null>(null), [valid, setValid] = useState<boolean | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({}), [systemError, setSystemError] = useState('');
-  const [notice, setNotice] = useState('Bắt đầu với mẫu 3 leaves hoặc nhập dữ liệu của bạn.');
+  const [errors, setErrors] = useState<Record<string, string>>({}), [systemError, setSystemError] = useState<Text | ''>('');
+  const [notice, setNotice] = useState<Text>('noticeStart');
   const [copied, setCopied] = useState(false), [copyBusy, setCopyBusy] = useState(false), [focusIndex, setFocusIndex] = useState<number | null>(null);
   const worker = useRef<Worker | null>(null), epoch = useRef(0), mounted = useRef(true), latestSnapshot = useRef(snapshot);
   const leafFields = useRef(new Map<number, HTMLTextAreaElement>());
@@ -28,32 +33,32 @@ export function MerkleLabPage() {
   }, [focusIndex]);
 
   const sizes = useMemo(() => leaves.map(utf8Size), [leaves]);
-  const sourceIssue = !leaves.length ? 'Cần ít nhất một leaf. Một leaf có nội dung rỗng vẫn hợp lệ.'
-    : sizes.some(size => size > MAX_MERKLE_LEAF_BYTES) ? 'Có leaf vượt giới hạn 1.024 byte UTF-8. Hãy sửa trước khi tạo cây.' : '';
+  const sourceIssue = !leaves.length ? t().needLeaf
+    : sizes.some(size => size > MAX_MERKLE_LEAF_BYTES) ? t().leafOverLimit : '';
   const pageCount = Math.max(1, Math.ceil(leaves.length / PAGE_SIZE)), currentPage = Math.min(page, pageCount - 1);
   const path = useMemo(() => snapshot ? describeProof(snapshot.proof) : [], [snapshot]);
 
   function invalidateTree() {
     dispose(); setBusy(null); setSnapshot(null); setTrial(null); setValid(null);
     setErrors({}); setSystemError(''); setCopied(false);
-    setNotice('Đầu vào đã đổi. Nhấn “Tạo cây và proof” để tạo cam kết mới.');
+    setNotice('noticeInputChanged');
   }
   function editTrial(change: Partial<MerkleTrial>) {
     dispose(); setBusy(null); setValid(null); setErrors({}); setSystemError('');
     setTrial(previous => previous ? {...previous, ...change} : null);
-    setNotice('Dữ liệu thử đã đổi; root cam kết gốc được giữ nguyên.');
+    setNotice('noticeTrialChanged');
   }
   function run(payload: Payload) {
     dispose(); const id = epoch.current;
     setValid(null); setErrors({}); setSystemError(''); setBusy(payload.kind);
-    setNotice(payload.kind === 'build' ? 'Đang tạo cây và proof trong Web Worker…' : 'Đang xác minh proof trong Web Worker…');
+    setNotice(payload.kind === 'build' ? 'noticeBuilding' : 'noticeVerifying');
     try {
       const instance = new Worker(new URL('./merkleLab.worker.ts', import.meta.url), {type: 'module'});
       worker.current = instance;
       const fail = () => {
         if (worker.current !== instance || epoch.current !== id) return;
-        dispose(); setBusy(null); setSystemError('Không thể hoàn tất tính toán. Hãy thử lại hoặc dùng trình duyệt hỗ trợ Web Worker.');
-        setNotice('Tác vụ đã dừng do lỗi Worker. Có thể sửa dữ liệu và thử lại.');
+        dispose(); setBusy(null); setSystemError('errorWorker');
+        setNotice('noticeWorkerStopped');
       };
       instance.onerror = event => {event.preventDefault(); fail();};
       instance.onmessageerror = fail;
@@ -63,25 +68,25 @@ export function MerkleLabPage() {
         const reply = event.data;
         if (reply.kind === 'built') {
           setSnapshot(reply.snapshot); setTrial(originalTrial(reply.snapshot)); setCopied(false);
-          setNotice('Đã tạo root và proof. Bạn có thể xác minh hoặc thử sửa dữ liệu.');
+          setNotice('noticeBuilt');
         } else if (reply.kind === 'verified') {
-          setValid(reply.valid); setNotice(reply.valid ? 'Proof khớp expected root.' : 'Proof không khớp expected root hoặc đường đi theo index.');
+          setValid(reply.valid); setNotice(reply.valid ? 'noticeValid' : 'noticeInvalid');
         } else if (reply.kind === 'input-error') {
-          setErrors(reply.errors); setNotice('Chưa xác minh: cần sửa định dạng đầu vào.');
+          setErrors(reply.errors); setNotice('noticeFormat');
         } else {
-          setSystemError('Không thể hoàn tất tính toán. Hãy thử lại.');
-          setNotice('Tác vụ đã dừng do lỗi tính toán.');
+          setSystemError('errorCompute');
+          setNotice('noticeComputeStopped');
         }
       };
       instance.postMessage({...payload, id} satisfies MerkleJob);
     } catch {
-      dispose(); setBusy(null); setSystemError('Không thể khởi tạo Web Worker. Tính toán chưa được thực hiện; hãy dùng trình duyệt hỗ trợ Worker.');
-      setNotice('Chưa thực hiện tính toán vì Worker chưa sẵn sàng.');
+      dispose(); setBusy(null); setSystemError('errorStart');
+      setNotice('noticeNotStarted');
     }
   }
   function reset() {
     invalidateTree(); setLeaves([...SAMPLE]); setIndex(0); setPage(0); setFocusIndex(0);
-    setNotice('Đã đặt lại mẫu 3 leaves. Hãy tạo cây để bắt đầu lại.');
+    setNotice('noticeReset');
   }
   async function copyRoot() {
     if (!snapshot) return;
@@ -91,27 +96,27 @@ export function MerkleLabPage() {
       await writeClipboard(root);
       if (mounted.current && latestSnapshot.current?.root === root) setCopied(true);
     } catch {
-      if (mounted.current && latestSnapshot.current?.root === root) setSystemError('Chưa sao chép được. Bạn có thể chọn và sao chép root trực tiếp.');
+      if (mounted.current && latestSnapshot.current?.root === root) setSystemError('errorCopy');
     } finally {if (mounted.current) setCopyBusy(false);}
   }
 
   return <div className="merkle-lab">
     <header className="mk-intro">
-      <div className="mk-eyebrow"><GitBranch size={17} aria-hidden="true"/>PHÒNG THÍ NGHIỆM BLOCKCHAIN</div>
+      <div className="mk-eyebrow"><GitBranch size={17} aria-hidden="true"/>{t().eyebrow}</div>
       <h1>Merkle Tree Lab</h1>
-      <p>Một root, một proof, một phần dữ liệu. Tạo cây của bạn rồi thay đổi từng chi tiết để xem điều gì còn được kiểm chứng.</p>
-      <div className="mk-badges"><span>Keccak-256</span><span>Chạy local · không cần ví</span><span>Không gửi dữ liệu lên server</span></div>
+      <p>{t().intro}</p>
+      <div className="mk-badges"><span>Keccak-256</span><span>{t().badgeLocal}</span><span>{t().badgeNoUpload}</span></div>
     </header>
 
     <div className="mk-workspace" aria-busy={busy !== null}>
       <section className="mk-panel" aria-labelledby="mk-input-title">
-        <div className="mk-panel-heading"><span className="mk-step">01</span><div><h2 id="mk-input-title">Dữ liệu của cây</h2><p>Mỗi ô là một leaf; giữ nguyên thứ tự và nội dung UTF-8.</p></div><span className="mk-count">{leaves.length} leaves</span></div>
+        <div className="mk-panel-heading"><span className="mk-step">01</span><div><h2 id="mk-input-title">{t().inputTitle}</h2><p>{t().inputHint}</p></div><span className="mk-count">{t().leafCount(leaves.length)}</span></div>
         <div className="mk-leaves">
           {leaves.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((leaf, offset) => {
             const item = currentPage * PAGE_SIZE + offset, tooLarge = sizes[item] > MAX_MERKLE_LEAF_BYTES;
             return <div className={'mk-leaf' + (item === index ? ' mk-leaf-selected' : '')} key={item}>
-              <div className="mk-leaf-heading"><label htmlFor={'mk-leaf-' + item}>Leaf #{item}</label><span>{sizes[item]} / 1.024 byte</span>
-                <button type="button" aria-label={'Xóa leaf #' + item} onClick={() => {
+              <div className="mk-leaf-heading"><label htmlFor={'mk-leaf-' + item}>Leaf #{item}</label><span>{t().leafSize(sizes[item])}</span>
+                <button type="button" aria-label={t().removeLeaf(item)} onClick={() => {
                   invalidateTree(); const next = leaves.filter((_, i) => i !== item);
                   const selected = item < index ? index - 1 : Math.min(index, next.length - 1);
                   setLeaves(next); setIndex(Math.max(0, selected)); setPage(Math.floor(Math.max(0, item - 1) / PAGE_SIZE));
@@ -121,107 +126,107 @@ export function MerkleLabPage() {
                 rows={2} value={leaf} maxLength={MAX_MERKLE_LEAF_BYTES + 1} spellCheck={false} aria-invalid={tooLarge}
                 aria-describedby={tooLarge ? 'mk-leaf-error-' + item : undefined}
                 onChange={event => {invalidateTree(); setLeaves(leaves.map((value, i) => i === item ? event.target.value : value));}}/>
-              {tooLarge && <p id={'mk-leaf-error-' + item} className="mk-field-error">Vượt 1.024 byte UTF-8.</p>}
+              {tooLarge && <p id={'mk-leaf-error-' + item} className="mk-field-error">{t().leafTooLarge}</p>}
             </div>;
           })}
         </div>
-        {pageCount > 1 && <nav className="mk-pagination" aria-label="Phân trang leaves">
-          <button type="button" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>Trang trước</button>
-          <span>Trang {currentPage + 1}/{pageCount}</span><button type="button" disabled={currentPage + 1 === pageCount} onClick={() => setPage(currentPage + 1)}>Trang sau</button>
+        {pageCount > 1 && <nav className="mk-pagination" aria-label={t().leafPages}>
+          <button type="button" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>{t().previousPage}</button>
+          <span>{t().pageOf(currentPage + 1, pageCount)}</span><button type="button" disabled={currentPage + 1 === pageCount} onClick={() => setPage(currentPage + 1)}>{t().nextPage}</button>
         </nav>}
         <button type="button" className="tl-action tl-action--secondary mk-add" disabled={leaves.length >= MAX_MERKLE_LEAVES}
           onClick={() => {invalidateTree(); const next = leaves.length; setLeaves([...leaves, '']); setPage(Math.floor(next / PAGE_SIZE)); setFocusIndex(next);}}>
-          <Plus size={16} aria-hidden="true"/>Thêm leaf</button>
-        <p className="mk-help">Tối đa 1.024 leaves × 1.024 byte UTF-8. Không trim, sắp xếp hay loại bỏ giá trị trùng. Leaf rỗng được phép.</p>
-        <label className="mk-select-label" htmlFor="mk-selected-index">Leaf được chọn (index bắt đầu từ 0)</label>
+          <Plus size={16} aria-hidden="true"/>{t().addLeaf}</button>
+        <p className="mk-help">{t().limits}</p>
+        <label className="mk-select-label" htmlFor="mk-selected-index">{t().selectedLeaf}</label>
         <select id="mk-selected-index" value={index} disabled={!leaves.length} onChange={event => {
           invalidateTree(); const next = Number(event.target.value); setIndex(next); setPage(Math.floor(next / PAGE_SIZE));
         }}>{leaves.map((_, i) => <option value={i} key={i}>Leaf #{i}</option>)}</select>
-        {(sourceIssue || errors.source) && <p role="alert" className="mk-field-error">{sourceIssue || errors.source}</p>}
+        {(sourceIssue || errors.source) && <p role="alert" className="mk-field-error">{sourceIssue || labErrorText('merkleLabUi', errors.source)}</p>}
         <div className="mk-actions">
           <Button size="sm" leftIcon={<GitBranch size={17}/>} disabled={!!sourceIssue || busy !== null}
-            onClick={() => run({kind: 'build', leaves, index})}>Tạo cây và proof</Button>
-          <button type="button" className="tl-action tl-action--secondary" onClick={reset}><RotateCcw size={15} aria-hidden="true"/>Đặt lại mẫu</button>
+            onClick={() => run({kind: 'build', leaves, index})}>{t().build}</Button>
+          <button type="button" className="tl-action tl-action--secondary" onClick={reset}><RotateCcw size={15} aria-hidden="true"/>{t().reset}</button>
         </div>
       </section>
 
       <section className="mk-panel mk-output" aria-labelledby="mk-root-title">
-        <div className="mk-panel-heading"><span className="mk-step">02</span><div><h2 id="mk-root-title">Root & đường proof</h2><p>Cam kết được giữ cố định cho lần thử bên dưới.</p></div></div>
+        <div className="mk-panel-heading"><span className="mk-step">02</span><div><h2 id="mk-root-title">{t().rootTitle}</h2><p>{t().rootHint}</p></div></div>
         {!snapshot ? <div className="mk-empty">
           <div className="mk-empty-tree" aria-hidden="true"><span>a</span><span>b</span><span>c</span><ArrowDown/><strong>Merkle Root</strong></div>
-          <h3>{busy === 'build' ? 'Đang tạo cam kết…' : 'Bắt đầu bằng một cam kết'}</h3>
-          <p>Nhấn “Tạo cây và proof”. Phép tính chạy trong Worker để giao diện vẫn phản hồi.</p>
+          <h3>{busy === 'build' ? t().creating : t().startTitle}</h3>
+          <p>{t().startHint}</p>
         </div> : <>
-          <div className="mk-root-box"><div><span className="mk-eyebrow">ROOT CAM KẾT</span><button type="button" className="tl-action tl-action--secondary" disabled={copyBusy} onClick={copyRoot}>
-            {copied ? <Check size={15} aria-hidden="true"/> : <Copy size={15} aria-hidden="true"/>}{copied ? 'Đã sao chép' : 'Sao chép root'}</button></div>
+          <div className="mk-root-box"><div><span className="mk-eyebrow">{t().committedRoot}</span><button type="button" className="tl-action tl-action--secondary" disabled={copyBusy} onClick={copyRoot}>
+            {copied ? <Check size={15} aria-hidden="true"/> : <Copy size={15} aria-hidden="true"/>}{copied ? t().copied : t().copyRoot}</button></div>
             <code data-testid="merkle-committed-root">{snapshot.root}</code>
-            <p>{snapshot.proof.leafCount} leaves · proof cho leaf #{snapshot.proof.leafIndex} · {path.length} sibling{path.length === 1 ? '' : 's'}</p>
+            <p>{t().summary(snapshot.proof.leafCount, snapshot.proof.leafIndex, path.length, path.length === 1 ? '' : 's')}</p>
           </div>
-          <div className="mk-path-title"><Layers size={17} aria-hidden="true"/><h3>Đường đi từ leaf tới root</h3></div>
-          <div className="mk-path-leaf"><span>Leaf #{snapshot.proof.leafIndex}</span><code>{snapshot.leaf === '' ? '(chuỗi rỗng)' : snapshot.leaf}</code></div>
-          {!path.length && <p className="mk-note">Cây một leaf: root là hash của leaf, proof không cần sibling.</p>}
+          <div className="mk-path-title"><Layers size={17} aria-hidden="true"/><h3>{t().pathTitle}</h3></div>
+          <div className="mk-path-leaf"><span>Leaf #{snapshot.proof.leafIndex}</span><code>{snapshot.leaf === '' ? t().emptyString : snapshot.leaf}</code></div>
+          {!path.length && <p className="mk-note">{t().singleLeaf}</p>}
           <ol className="mk-path" data-testid="merkle-proof-path">{path.map(row => <li key={row.level}>
-            <div className="mk-path-meta"><span>Tầng {row.level} · {row.width} nodes</span><strong>Sibling {row.position === 'left' ? 'trái' : 'phải'}</strong></div>
-            <code>{row.hash}</code>{row.duplicate && <span className="mk-duplicate">Nhân đôi node cuối — duplicate-last</span>}
+            <div className="mk-path-meta"><span>{t().pathLevel(row.level, row.width)}</span><strong>{row.position === 'left' ? t().siblingLeft : t().siblingRight}</strong></div>
+            <code>{row.hash}</code>{row.duplicate && <span className="mk-duplicate">{t().duplicateLast}</span>}
           </li>)}</ol>
-          <p className="mk-note">Mỗi sibling đại diện cho nhánh còn lại. Ghép đúng hướng ở từng tầng sẽ đi tới root mà không cần toàn bộ leaves.</p>
+          <p className="mk-note">{t().pathNote}</p>
         </>}
       </section>
     </div>
 
-    <div className="mk-live" role="status" aria-live="polite">{busy && <span className="mk-spinner" aria-hidden="true"/>}{notice}
-      {busy && <button type="button" className="tl-action tl-action--secondary" onClick={() => {dispose(); setBusy(null); setNotice('Đã dừng tính toán. Không nhận kết quả của tác vụ cũ.');}}>Dừng tính toán</button>}
+    <div className="mk-live" role="status" aria-live="polite">{busy && <span className="mk-spinner" aria-hidden="true"/>}{t()[notice]}
+      {busy && <button type="button" className="tl-action tl-action--secondary" onClick={() => {dispose(); setBusy(null); setNotice('noticeStopped');}}>{t().stop}</button>}
     </div>
-    {systemError && <p role="alert" className="mk-system-error">{systemError}</p>}
+    {systemError && <p role="alert" className="mk-system-error">{t()[systemError]}</p>}
 
     {snapshot && trial && <section className="mk-panel mk-verify" aria-labelledby="mk-verify-title">
-      <div className="mk-panel-heading"><span className="mk-step">03</span><div><h2 id="mk-verify-title">Xác minh & thử sửa dữ liệu</h2><p>Proof gốc đã sẵn sàng. Sửa một chi tiết rồi kiểm tra lại với expected root.</p></div><ShieldCheck aria-hidden="true"/></div>
-      <div className="mk-tamper" aria-label="Các thử nghiệm tampering">
-        <button type="button" onClick={() => editTrial({leaf: changedLeaf(trial.leaf)})}>Sửa leaf mẫu</button>
-        <button type="button" disabled={!trial.siblingHashes.length} onClick={() => editTrial({siblingHashes: trial.siblingHashes.map((value, i) => i === 0 ? changedHash(snapshot.proof.siblings[0].hash) : value)})}>Sửa sibling mẫu</button>
-        <button type="button" onClick={() => editTrial({root: changedHash(snapshot.root)})}>Dùng root khác</button>
-        <button type="button" onClick={() => editTrial({index: String(snapshot.proof.leafCount === 1 ? 1 : (snapshot.proof.leafIndex + 1) % snapshot.proof.leafCount)})}>Dùng index khác</button>
+      <div className="mk-panel-heading"><span className="mk-step">03</span><div><h2 id="mk-verify-title">{t().verifyTitle}</h2><p>{t().verifyHint}</p></div><ShieldCheck aria-hidden="true"/></div>
+      <div className="mk-tamper" aria-label={t().tamperLabel}>
+        <button type="button" onClick={() => editTrial({leaf: changedLeaf(trial.leaf)})}>{t().tamperLeaf}</button>
+        <button type="button" disabled={!trial.siblingHashes.length} onClick={() => editTrial({siblingHashes: trial.siblingHashes.map((value, i) => i === 0 ? changedHash(snapshot.proof.siblings[0].hash) : value)})}>{t().tamperSibling}</button>
+        <button type="button" onClick={() => editTrial({root: changedHash(snapshot.root)})}>{t().tamperRoot}</button>
+        <button type="button" onClick={() => editTrial({index: String(snapshot.proof.leafCount === 1 ? 1 : (snapshot.proof.leafIndex + 1) % snapshot.proof.leafCount)})}>{t().tamperIndex}</button>
       </div>
       <div className="mk-trial-grid">
-        <label>Leaf dùng để xác minh<textarea aria-label="Leaf dùng để xác minh" rows={2} spellCheck={false} maxLength={MAX_MERKLE_LEAF_BYTES + 1} value={trial.leaf}
+        <label>{t().trialLeaf}<textarea aria-label={t().trialLeaf} rows={2} spellCheck={false} maxLength={MAX_MERKLE_LEAF_BYTES + 1} value={trial.leaf}
           aria-invalid={!!errors.leaf} onChange={event => editTrial({leaf: event.target.value})}/></label>
         <label>Expected root<textarea aria-label="Expected root" rows={2} spellCheck={false} maxLength={130} value={trial.root}
           aria-invalid={!!errors.root} onChange={event => editTrial({root: event.target.value})}/></label>
-        <label>Index dùng để xác minh<input aria-label="Index dùng để xác minh" inputMode="numeric" maxLength={16} value={trial.index}
+        <label>{t().trialIndex}<input aria-label={t().trialIndex} inputMode="numeric" maxLength={16} value={trial.index}
           aria-invalid={!!errors.index} onChange={event => editTrial({index: event.target.value})}/></label>
       </div>
-      {trial.root !== snapshot.root && <p className="mk-note">Expected root hiện khác root cam kết gốc. Kết quả chỉ áp dụng cho expected root bạn nhập.</p>}
-      <details className="mk-proof-editor" open><summary>Sibling hashes có thể sửa ({trial.siblingHashes.length})</summary>
-        {!trial.siblingHashes.length && <p>Không có sibling trong proof một leaf.</p>}
-        {trial.siblingHashes.map((hash, level) => <label key={level}>Tầng {level} · sibling {snapshot.proof.siblings[level].position === 'left' ? 'trái' : 'phải'}
-          <input aria-label={'Sibling tầng ' + level} spellCheck={false} maxLength={130} value={hash} aria-invalid={!!errors['sibling-' + level]}
+      {trial.root !== snapshot.root && <p className="mk-note">{t().otherRoot}</p>}
+      <details className="mk-proof-editor" open><summary>{t().editableSiblings(trial.siblingHashes.length)}</summary>
+        {!trial.siblingHashes.length && <p>{t().noSiblings}</p>}
+        {trial.siblingHashes.map((hash, level) => <label key={level}>{t().siblingSide(level, snapshot.proof.siblings[level].position === 'left' ? t().left : t().right)}
+          <input aria-label={t().siblingAtLevel(level)} spellCheck={false} maxLength={130} value={hash} aria-invalid={!!errors['sibling-' + level]}
             onChange={event => editTrial({siblingHashes: trial.siblingHashes.map((value, i) => i === level ? event.target.value : value)})}/></label>)}
       </details>
       <div className="mk-actions"><Button size="sm" leftIcon={<ShieldCheck size={17}/>} disabled={busy !== null} onClick={() => run({kind: 'verify', snapshot, trial})}>
-        Xác minh proof</Button>
-        <button type="button" className="tl-action tl-action--secondary" onClick={() => {editTrial(originalTrial(snapshot)); setNotice('Đã khôi phục dữ liệu proof gốc; root cam kết không đổi.');}}>Khôi phục proof gốc</button>
+        {t().verify}</Button>
+        <button type="button" className="tl-action tl-action--secondary" onClick={() => {editTrial(originalTrial(snapshot)); setNotice('noticeRestored');}}>{t().restore}</button>
       </div>
       {Object.keys(errors).some(key => key !== 'source') && <div role="alert" className="mk-result mk-result-format" data-testid="merkle-result">
-        <strong>INPUT ERROR — Kiểm tra định dạng</strong><p>Chưa chạy kiểm chứng membership với đầu vào này.</p><ul>{Object.entries(errors).map(([key, message]) => <li key={key}>{message}</li>)}</ul>
+        <strong>{t().formatTitle}</strong><p>{t().formatHint}</p><ul>{Object.entries(errors).map(([key, message]) => <li key={key}>{labErrorText('merkleLabUi', message)}</li>)}</ul>
       </div>}
       {valid !== null && <div role="status" className={'mk-result ' + (valid ? 'mk-result-valid' : 'mk-result-invalid')} data-testid="merkle-result">
         {valid ? <Check size={22} aria-hidden="true"/> : <TriangleAlert size={22} aria-hidden="true"/>}
-        <div><strong>{valid ? 'VALID' : 'INVALID'}</strong><p>{valid ? 'Proof khớp expected root theo quy ước của lab. Điều này chỉ xác minh membership.'
-          : 'Định dạng hợp lệ, nhưng leaf, sibling, index hoặc expected root không khớp proof. Root gốc không được tính lại từ dữ liệu bạn sửa.'}</p></div>
+        <div><strong>{valid ? 'VALID' : 'INVALID'}</strong><p>{valid ? t().validText
+          : t().invalidText}</p></div>
       </div>}
     </section>}
 
     <section className="mk-learning" aria-labelledby="mk-learn-title">
-      <h2 id="mk-learn-title">Hiểu điều vừa được kiểm chứng</h2>
+      <h2 id="mk-learn-title">{t().learnTitle}</h2>
       <div className="mk-learning-grid">
-        <article><h3>Cây, root và proof</h3><p>Merkle Tree gom các hash thành từng cặp. Root là hash trên cùng, cam kết với dữ liệu theo quy ước của cây. Proof chỉ cần các sibling trên một đường đi.</p></article>
-        <article><h3>Quy ước của lab</h3><p>Leaf = Keccak-256(0x00 ‖ UTF-8). Node = Keccak-256(0x01 ‖ hash trái ‖ hash phải), mỗi hash 32 byte. Giữ thứ tự; không sorted-pair hashing.</p></article>
-        <article><h3>Ứng dụng blockchain</h3><p>Các cấu trúc Merkle giúp kiểm tra inclusion trong dữ liệu giao dịch hoặc trạng thái. Từng mạng dùng encoding/cấu trúc riêng; lab minh họa một binary tree có quy ước cụ thể.</p></article>
+        <article><h3>{t().learnTree}</h3><p>{t().learnTreeText}</p></article>
+        <article><h3>{t().learnConvention}</h3><p>{t().learnConventionText}</p></article>
+        <article><h3>{t().learnUse}</h3><p>{t().learnUseText}</p></article>
       </div>
-      <div className="mk-caution"><TriangleAlert size={21} aria-hidden="true"/><div><h3>Membership không xác thực toàn bộ cấu trúc tập dữ liệu</h3>
-        <p>Duplicate-last được áp dụng ở mỗi tầng lẻ. [A,B,C] và [A,B,C,C] có thể cùng root. Root không tự chứng minh số leaves, tính duy nhất hay vị trí duy nhất của dữ liệu trùng.</p>
-        <p>Giá trị trùng vẫn có index riêng; index/count trong proof là metadata phục vụ kiểm tra đường đi. Không dùng kết quả này để suy ra toàn bộ danh sách đã được xác thực.</p>
-        <p>Không cam kết tương thích trực tiếp với OpenZeppelin MerkleProof hoặc các airdrop tree khác. Không có dữ liệu, ví hay giao dịch được gửi tới blockchain.</p>
+      <div className="mk-caution"><TriangleAlert size={21} aria-hidden="true"/><div><h3>{t().cautionTitle}</h3>
+        <p>{t().cautionDuplicate}</p>
+        <p>{t().cautionIndex}</p>
+        <p>{t().cautionCompatibility}</p>
       </div></div>
     </section>
   </div>;

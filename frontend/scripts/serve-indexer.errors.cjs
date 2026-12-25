@@ -1,7 +1,5 @@
 // Real HTTP/process regression; all databases and metadata are disposable fixtures.
 const {Database}=require('bun:sqlite');
-const {IndexStore}=require('../src/indexer/store.ts');
-const {prepareProjectMetadata}=require('../src/blockchain/registry.ts');
 const {spawn}=require('node:child_process');
 const {mkdtempSync,mkdirSync,writeFileSync,readFileSync,renameSync,readdirSync}=require('node:fs');
 const {tmpdir}=require('node:os'),{join,resolve}=require('node:path');
@@ -80,4 +78,6 @@ async function run(mode,injection=false){
  }
  return result;
 }
-(async()=>{const results=[];for(const mode of ['DELETE','WAL']){results.push(await run(mode));results.push(await run(mode,true));}console.log(JSON.stringify({status:'PASS_REAL_HTTP_PROCESS_RECOVERY',network:'loopback only',results},null,2));})().catch(error=>{console.error(error);process.exitCode=1;});
+// These modules load their texts first, so they are imported, not required.
+let IndexStore, prepareProjectMetadata;
+(async()=>{({IndexStore} = await import('../src/indexer/store.ts')); ({prepareProjectMetadata} = await import('../src/blockchain/registry.ts'));const results=[];for(const mode of ['DELETE','WAL']){results.push(await run(mode));results.push(await run(mode,true));}console.log(JSON.stringify({status:'PASS_REAL_HTTP_PROCESS_RECOVERY',network:'loopback only',results},null,2));})().catch(error=>{console.error(error);process.exitCode=1;});

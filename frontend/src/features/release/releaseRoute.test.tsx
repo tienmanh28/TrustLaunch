@@ -5,7 +5,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {readLegacyRegistryConfig, REMEDIATED_STACK} from '../../blockchain/config';
 import {V2_TEST_STACK} from '../../blockchain/deployments.test-support';
-import {releaseInfo, reviewerWarning, UNKNOWN_REVIEWER_TEXT, UNTRUSTED_REVIEWER_TEXT} from '../../blockchain/releases';
+import {releaseInfo, reviewerWarning, unknownReviewerText, untrustedReviewerText} from '../../blockchain/releases';
 import {ReleaseScope, useRelease, useReleasePath} from './ReleaseContext';
 import {ReleaseNotice, ReleaseSwitch} from './ReleaseNotice';
 import {registrySource, withRelease} from './releaseRoute';
@@ -35,11 +35,11 @@ it('F8: warns unless both the reviewer and the enrollment Registry come from the
   expect(reviewerWarning(pair, v2)).toBeUndefined();
   expect(reviewerWarning({reviewer: REMEDIATED_STACK.coordinator, enrollmentRegistry: REMEDIATED_STACK.registry}, v1)).toBeUndefined();
   for (const bad of [{...pair, reviewer: V2_TEST_STACK.staking}, {...pair, enrollmentRegistry: V2_TEST_STACK.staking}, {...pair, enrollmentRegistry: null},
-    {reviewer: REMEDIATED_STACK.coordinator, enrollmentRegistry: REMEDIATED_STACK.registry}]) expect(reviewerWarning(bad, v2)).toBe(UNTRUSTED_REVIEWER_TEXT);
+    {reviewer: REMEDIATED_STACK.coordinator, enrollmentRegistry: REMEDIATED_STACK.registry}]) expect(reviewerWarning(bad, v2)).toBe(untrustedReviewerText());
   // Not read is never reported as fine.
-  expect(reviewerWarning({reviewer: pair.reviewer}, v2)).toBe(UNKNOWN_REVIEWER_TEXT);
-  expect(reviewerWarning({enrollmentRegistry: pair.enrollmentRegistry}, v2)).toBe(UNKNOWN_REVIEWER_TEXT);
-  expect(reviewerWarning({reviewer: V2_TEST_STACK.staking}, legacy)).toBe(UNTRUSTED_REVIEWER_TEXT);
+  expect(reviewerWarning({reviewer: pair.reviewer}, v2)).toBe(unknownReviewerText());
+  expect(reviewerWarning({enrollmentRegistry: pair.enrollmentRegistry}, v2)).toBe(unknownReviewerText());
+  expect(reviewerWarning({reviewer: V2_TEST_STACK.staking}, legacy)).toBe(untrustedReviewerText());
 });
 
 describe('page scope and notices', () => {
@@ -60,7 +60,7 @@ describe('page scope and notices', () => {
   it('labels v1 as superseded with both reasons and says refunds still work; v2 carries no notice', async () => {
     await show(<ReleaseNotice info={v1}/>);
     const notice = host.querySelector('[data-release-state="superseded"]')!;
-    expect(notice.textContent).toContain('đã được thay thế'); expect(notice.textContent).toContain('vẫn nhận hoàn tiền được');
+    expect(notice.textContent).toContain('đã được thay thế'); expect(notice.textContent).toContain('Khi dự án mở hoàn tiền, người đã góp vẫn nhận lại được');
     expect([...notice.querySelectorAll('a')].map(a => a.textContent)).toEqual(['Chi tiết lỗi H1', 'Chi tiết lỗi M1']);
     await show(<ReleaseNotice info={legacy}/>); expect(host.querySelector('[data-release-state="superseded"]')).not.toBeNull();
     await show(<ReleaseNotice info={v2}/>); expect(host.textContent).toBe('');

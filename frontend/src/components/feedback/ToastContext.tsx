@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const text = () => messages('core').toastContext;
 
 export type ToastType = 'success' | 'warning' | 'error' | 'info';
 
@@ -69,7 +72,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                   <span className="truncate max-w-[200px]">
                     {toast.txHash.slice(0, 10)}...{toast.txHash.slice(-6)}
                   </span>
-                  <span className="text-[10px] text-slate-400">(không on-chain)</span>
+                  <span className="text-[10px] text-slate-400">{text().notOnchain}</span>
                 </div>
               )}
             </div>
@@ -77,7 +80,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <button
               onClick={() => removeToast(toast.id)}
               className="tl-action tl-action--utility text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md transition-colors"
-              aria-label="Đóng thông báo"
+              aria-label={text().close}
             >
               <X className="w-4 h-4" />
             </button>

@@ -1,6 +1,10 @@
+import {clientError} from './clientError';
 import {keccak256, type Hex} from 'viem';
 import {verifyProjectMetadata} from './registry';
 import {PUBLIC_IPFS_GATEWAYS} from '../utils/ipfs';
+import {messages} from '../i18n';
+
+const t = () => messages('core').publicPinning;
 export interface PublicPin {uri: string; hash: Hex; size: number; fileId: string}
 export function configuredPinningUrl(): string | undefined {
   const value = import.meta.env.VITE_PUBLIC_PINNING_URL?.trim();
@@ -12,16 +16,16 @@ export function configuredPinningUrl(): string | undefined {
   return url.href;
 }
 export async function uploadPublicMetadata(endpoint: string, accessToken: string, bytes: Uint8Array, fetcher: typeof fetch = fetch): Promise<PublicPin> {
-  if (!accessToken.trim()) throw new Error('Cần mã truy cập upload, không phải Pinata JWT.');
-  if (bytes.length > 65536) throw new Error('Metadata vượt quá 64 KiB.');
+  if (!accessToken.trim()) throw clientError('upload_failed', t().needToken);
+  if (bytes.length > 65536) throw clientError('metadata_too_large', t().tooLarge);
   const hash = keccak256(bytes); verifyProjectMetadata(bytes, hash);
   const response = await fetcher(endpoint, {method: 'POST', credentials: 'omit',
     headers: {'content-type': 'application/json', authorization: `Bearer ${accessToken.trim()}`},
     body: new Blob([new Uint8Array(bytes)], {type: 'application/json'}), signal: AbortSignal.timeout(25000)});
-  if (!response.ok) throw new Error(`Upload HTTP ${response.status}. Kiểm tra Pinata trước khi upload lại nếu chưa rõ kết quả.`);
+  if (!response.ok) throw clientError('upload_failed', t().uploadFailed(response.status));
   const pin = await response.json() as PublicPin;
   if (pin.hash?.toLowerCase() !== hash.toLowerCase() || pin.size !== bytes.length || !pin.fileId
-    || !/^ipfs:\/\/(?:b[a-z2-7]{20,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(pin.uri)) throw new Error('Upload response không khớp metadata.');
+    || !/^ipfs:\/\/(?:b[a-z2-7]{20,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(pin.uri)) throw clientError('metadata_mismatch', t().responseMismatch);
   return pin;
 }
 export async function verifyPublicPin(pin: PublicPin, fetcher: typeof fetch = fetch): Promise<void> {
@@ -46,5 +50,5 @@ export async function verifyPublicPin(pin: PublicPin, fetcher: typeof fetch = fe
     if (bytes.length !== pin.size) throw new Error('Readback size mismatch');
     return;
   }
-  throw new Error('Chưa đọc lại được metadata công khai. CID đã giữ; thử lại readback, không upload lại.');
+  throw clientError('metadata_unread', t().notReadBack);
 }

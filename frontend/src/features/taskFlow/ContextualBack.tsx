@@ -12,6 +12,9 @@ import {
   useNavigationType,
 } from 'react-router-dom';
 import type {ReactNode} from 'react';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').contextualBack;
 const EntryContext = createContext('standalone');
 const PreviousContext = createContext(false);
 const marker = 'trustlaunchPreviousEntry';
@@ -63,7 +66,7 @@ export function ContextualBack({
       className="tl-action tl-action--secondary tl-link contextual-back"
       onClick={() => navigate(-1)}
     >
-      ← Quay lại trang trước
+      {t().back}
     </button>
   ) : (
     <Link

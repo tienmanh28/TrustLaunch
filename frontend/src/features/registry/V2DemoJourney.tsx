@@ -2,8 +2,11 @@ import {CircleCheck, ExternalLink} from 'lucide-react';
 import {explorerTransaction} from '../../blockchain/config';
 import journey from './v2DemoJourney.json';
 import './v2DemoJourney.css';
+import {messages} from '../../i18n';
 
-const WHO: Record<string, string> = {creator: 'Chủ dự án', reviewer: 'Người thẩm định', helper: 'Ví thứ ba'};
+const t = () => messages('core').v2DemoJourney;
+
+const WHO: Record<string, string> = {get creator() {return t().creator;}, get reviewer() {return t().reviewer;}, get helper() {return t().helper;}};
 export const V2_DEMO_PROJECT = journey.projectId;
 export const isV2Demo = (projectId?: string) => projectId?.toLowerCase() === V2_DEMO_PROJECT;
 
@@ -13,13 +16,13 @@ export const isV2Demo = (projectId?: string) => projectId?.toLowerCase() === V2_
  */
 export function V2DemoJourney() {
   return <section id="hanh-trinh" className="v2-journey" aria-labelledby="v2-journey-title">
-    <h2 id="v2-journey-title"><CircleCheck size={22} aria-hidden="true"/>Đã hoàn thành: {journey.steps.length} giao dịch thật</h2>
-    <p>Đây là dữ liệu lưu, đã đối chiếu với Sepolia tới block {journey.checkedAtBlock}. Bấm từng dòng để tự kiểm tra trên Etherscan.</p>
-    <ol>{journey.steps.map(({who, title, change, tx, block}, index) => <li key={tx} data-who={who}>
+    <h2 id="v2-journey-title"><CircleCheck size={22} aria-hidden="true"/>{t().title(journey.steps.length)}</h2>
+    <p>{t().intro(journey.checkedAtBlock)}</p>
+    <ol>{journey.steps.map(({who, tx, block}, index) => {const {title, change} = t().steps[index]; return <li key={tx} data-who={who}>
       <span className="v2-journey-number" aria-hidden="true">{index + 1}</span>
       <div><strong>{title}</strong><span className="v2-journey-who">{WHO[who]}</span><p>{change}</p>
-        <a className="tl-link tl-link--inline" href={explorerTransaction(tx as `0x${string}`)} target="_blank" rel="noreferrer" aria-label={`Xem giao dịch ${index + 1}, ${title}, trên Etherscan (mở tab mới)`}>{tx.slice(0, 10)}…{tx.slice(-6)} · block {block} <ExternalLink size={14} aria-hidden="true"/></a></div>
-    </li>)}</ol>
-    <p>Trung thực: đây là mạng thử với token thử, hợp đồng chưa được audit độc lập, và cả ba ví đều do cùng một người giữ. Dự án này cho thấy quy tắc chạy đúng, không cho thấy có ba bên độc lập.</p>
+        <a className="tl-link tl-link--inline" href={explorerTransaction(tx as `0x${string}`)} target="_blank" rel="noreferrer" aria-label={t().viewTransaction(index + 1, title)}>{tx.slice(0, 10)}…{tx.slice(-6)} · block {block} <ExternalLink size={14} aria-hidden="true"/></a></div>
+    </li>;})}</ol>
+    <p>{t().honest}</p>
   </section>;
 }

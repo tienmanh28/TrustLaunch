@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {expect, it, vi} from 'vitest';
 import {REMEDIATED_STACK} from '../../blockchain/config';
-import {releaseInfo, V2_NOT_DEPLOYED_TEXT} from '../../blockchain/releases';
+import {releaseInfo, v2NotDeployedText} from '../../blockchain/releases';
 import {ReleaseNotice, ReleaseSwitch} from './ReleaseNotice';
 import {registrySource, withRelease} from './releaseRoute';
 
@@ -20,7 +20,7 @@ it('before the v2 deployment: v1 stays the default, v2 cannot be selected, and t
   Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
   const host = document.createElement('div'), root = createRoot(host);
   await act(async () => root.render(<MemoryRouter><ReleaseNotice info={info}/><ReleaseSwitch path="/sepolia/projects" release="v1"/></MemoryRouter>));
-  expect(host.textContent).toContain(V2_NOT_DEPLOYED_TEXT); expect(host.textContent).not.toContain('đã được thay thế');
+  expect(host.textContent).toContain(v2NotDeployedText()); expect(host.textContent).not.toContain('đã được thay thế');
   expect(host.querySelector('nav')).toBeNull();
   await act(async () => root.unmount());
 });

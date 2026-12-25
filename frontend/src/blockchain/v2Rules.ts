@@ -1,3 +1,7 @@
+import {getLocale, messages} from '../i18n';
+import {MONTHS} from '../utils/chainTime';
+
+const text = () => messages('core').v2Rules;
 // Contract v2 schedule rules, mirrored from the MilestoneEscrow constructor
 // (contracts/src/MilestoneEscrow.sol). v2Rules.test.ts compares every constant with the compiled
 // contract, so a change on either side fails CI. The web applies these rules to every new project.
@@ -71,42 +75,44 @@ const pad = (value: number) => String(value).padStart(2, '0');
 export function formatLimit(seconds: bigint, round: 'up' | 'down' = 'down'): string {
   const minutes = round === 'up' ? (seconds + 59n) / 60n : seconds / 60n;
   const date = new Date(Number(minutes) * 60_000);
-  if (!Number.isFinite(date.getTime())) return `${seconds} (Unix giây)`;
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} lúc ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  if (!Number.isFinite(date.getTime())) return text().unixTime(seconds);
+  const day = getLocale() === 'vi' ? `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
+    : `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return text().limitAt(day, `${pad(date.getHours())}:${pad(date.getMinutes())}`);
 }
 const days = (seconds: bigint) => {
   const value = Number(seconds) / Number(DAY);
-  return `${Number.isInteger(value) ? value : value.toFixed(1).replace('.', ',')} ngày`;
+  return text().days(Number.isInteger(value) ? String(value) : value.toFixed(1));
 };
-const LIMIT_DAYS = {funding: days(V2_LIMITS.MAX_FUNDING_DURATION), project: days(V2_LIMITS.MAX_PROJECT_DURATION),
-  activation: days(V2_LIMITS.ACTIVATION_WINDOW), buffer: days(V2_LIMITS.MILESTONE_BUFFER)};
+const LIMIT_DAYS = {
+  get funding() {return days(V2_LIMITS.MAX_FUNDING_DURATION);}, get project() {return days(V2_LIMITS.MAX_PROJECT_DURATION);},
+  get activation() {return days(V2_LIMITS.ACTIVATION_WINDOW);}, get buffer() {return days(V2_LIMITS.MILESTONE_BUFFER);},
+};
 
 /** Plain-language reason with the closest accepted date. */
 export function scheduleIssueMessage(issue: ScheduleIssue): string {
   switch (issue.kind) {
     case 'funding-deadline-past':
-      return `Hạn góp vốn đã qua. Hãy chọn một thời điểm sau ${formatLimit(issue.now)}.`;
+      return text().fundingPast(formatLimit(issue.now));
     case 'funding-too-long':
-      return `Hạn góp vốn quá xa: tối đa ${LIMIT_DAYS.funding} kể từ bây giờ, tức muộn nhất ${formatLimit(issue.latest)}. Bạn đang chọn ${formatLimit(issue.actual)}.`;
+      return text().fundingTooLong(LIMIT_DAYS.funding, formatLimit(issue.latest), formatLimit(issue.actual));
     case 'review-period-too-long':
-      return `Thời gian đánh giá quá dài: tối đa ${days(issue.maximum)}, bạn đang nhập ${days(issue.actual)}.`;
+      return text().reviewTooLong(days(issue.maximum), days(issue.actual));
     case 'retry-period-too-long':
-      return `Thời gian nộp lại quá dài: tối đa ${days(issue.maximum)}, bạn đang nhập ${days(issue.actual)}.`;
+      return text().retryTooLong(days(issue.maximum), days(issue.actual));
     case 'deadline-spacing':
       return issue.index === 0
-        ? `Cột mốc 1 có hạn nộp quá sớm: sớm nhất là ${formatLimit(issue.required, 'up')}, bạn đang chọn ${formatLimit(issue.actual)}. `
-          + `Cần đủ ${LIMIT_DAYS.activation} để kích hoạt sau hạn góp vốn và thêm ${LIMIT_DAYS.buffer} dự phòng.`
-        : `Cột mốc ${issue.index + 1} có hạn nộp quá sát cột mốc ${issue.index}: sớm nhất là ${formatLimit(issue.required, 'up')}, bạn đang chọn ${formatLimit(issue.actual)}. `
-          + `Khoảng cách phải đủ cho 2 lần đánh giá, 1 lần nộp lại và thêm ${LIMIT_DAYS.buffer} dự phòng.`;
+        ? text().firstTooEarly(formatLimit(issue.required, 'up'), formatLimit(issue.actual), LIMIT_DAYS.activation, LIMIT_DAYS.buffer)
+        : text().nextTooClose(issue.index + 1, issue.index, formatLimit(issue.required, 'up'), formatLimit(issue.actual), LIMIT_DAYS.buffer);
     case 'project-too-long':
-      return `Dự án kéo dài quá lâu: hạn nộp cuối tối đa ${LIMIT_DAYS.project} kể từ bây giờ, tức muộn nhất ${formatLimit(issue.latest)}. Bạn đang chọn ${formatLimit(issue.actual)}.`;
+      return text().projectTooLong(LIMIT_DAYS.project, formatLimit(issue.latest), formatLimit(issue.actual));
   }
 }
 
 /** Thrown before any wallet request, so every message says that nothing was sent. */
 export class ScheduleError extends Error {
   constructor(public readonly issue: ScheduleIssue) {
-    super(`${scheduleIssueMessage(issue)} Chưa gửi giao dịch.`);
+    super(text().notSent(scheduleIssueMessage(issue)));
     this.name = 'ScheduleError';
   }
 }

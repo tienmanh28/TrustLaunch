@@ -2,8 +2,7 @@
 const assert=require('node:assert/strict'),{Database}=require('bun:sqlite'),{spawn}=require('node:child_process'),http=require('node:http'),net=require('node:net');
 const {mkdtempSync,mkdirSync,readFileSync,writeFileSync,cpSync,renameSync,existsSync}=require('node:fs'),{join,resolve}=require('node:path'),{tmpdir}=require('node:os');
 const root=resolve(__dirname,'..'),pin=require('../src/blockchain/reviewerHistoryPin.json'),deployment=require('../src/blockchain/phase3Deployment.json');
-const {encodeAbiParameters,decodeFunctionData,toFunctionSelector}=require('viem'),{projectRegistryAbi}=require('../src/blockchain/registry.ts'),{coordinatorAbi}=require('../src/blockchain/coordinatorAbi.ts'),{reviewerStakingAbi}=require('../src/blockchain/reviewerAbi.ts');
-const {IndexStore}=require('../src/indexer/store.ts');
+const {encodeAbiParameters,decodeFunctionData,toFunctionSelector}=require('viem');
 const evidence=process.env.ENG004_EVIDENCE_OUTPUT,folder=mkdtempSync(join(process.env.ENG004_FIXTURE_ROOT||tmpdir(),'eng004-packaging-')),sentinel='ENG004_FAKE_CREDENTIAL_SENTINEL',results=[],methods=[];
 const block=deployment.reviewCoordinator.blockNumber,hash=n=>'0x'+BigInt(n).toString(16).padStart(64,'0');
 function header(n){return {number:'0x'+BigInt(n).toString(16),hash:hash(n),parentHash:hash(BigInt(n)-1n),timestamp:'0x6b000000',gasLimit:'0x1c9c380',gasUsed:'0x0',difficulty:'0x0',totalDifficulty:'0x0',size:'0x100',extraData:'0x',miner:'0x'+'0'.repeat(40),nonce:'0x0000000000000000',logsBloom:'0x'+'0'.repeat(512),receiptsRoot:hash(1),stateRoot:hash(2),transactionsRoot:hash(3),mixHash:hash(4),baseFeePerGas:'0x1',transactions:[],uncles:[]};}
@@ -43,7 +42,9 @@ function child(script,environment,cwd=root,args=[],preload){
 }
 async function one(script,environment,expected=0,cwd=root,args=[]){const c=child(script,environment,cwd,args),exit=await c.finish();assert.deepEqual(exit,{code:expected,signal:null,forced:false},c.output());return {exit,output:c.output()};}
 async function get(p,path='/api/indexer/projects'){const r=await fetch(`http://127.0.0.1:${p}${path}`,{signal:AbortSignal.timeout(3000)});return {status:r.status,body:await r.json()};}
-(async()=>{
+// These modules load their texts first, so they are imported, not required.
+let projectRegistryAbi, coordinatorAbi, reviewerStakingAbi, IndexStore;
+(async()=>{({projectRegistryAbi} = await import('../src/blockchain/registry.ts')); ({coordinatorAbi} = await import('../src/blockchain/coordinatorAbi.ts')); ({reviewerStakingAbi} = await import('../src/blockchain/reviewerAbi.ts')); ({IndexStore} = await import('../src/indexer/store.ts'));
 const fixture=await rpc();try{
  const fresh=join(folder,'created-by-indexer.sqlite');assert(!existsSync(fresh));results.push({case:'indexer creates absent SQLite file',...await one('scripts/reindex-registry.ts',env(fresh,await port(),fixture.url))});assert(existsSync(fresh));
  for(const mode of ['DELETE','WAL']){

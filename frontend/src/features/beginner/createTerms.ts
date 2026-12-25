@@ -2,6 +2,9 @@ import {amountError, parseAmount} from './amount';
 import type {ProjectMetadata, ProjectTerms} from '../../blockchain/registry';
 import {POLICY_PERIOD_SECONDS} from './policy';
 import type {CreateDraft} from './types';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').createTerms;
 
 const DAY = 86_400n;
 export const FUNDING_DAYS = [7, 14, 30], WORK_DAYS = [14, 30, 60], MAX_MILESTONES = 5;
@@ -13,15 +16,16 @@ export function slugFor(title: string, attempt = 1): string {
   const suffix = attempt > 1 ? `-${attempt}` : '', stem = (base.length < 3 ? `du-an${base && `-${base}`}` : base).slice(0, 64 - suffix.length).replace(/-+$/, '');
   return stem + suffix;
 }
-export type DraftErrors = Partial<Record<string, string>>;
+/** A problem is kept as a function, so that a message on screen follows the language. */
+export type Message = () => string;
+export type DraftErrors = Partial<Record<string, Message>>;
 export function draftErrors(draft: CreateDraft): DraftErrors {
   const errors: DraftErrors = {};
-  if (!draft.title.trim()) errors.title = 'Bạn đặt giúp dự án một cái tên nhé.';
-  if (!draft.description.trim()) errors.description = 'Bạn viết một hai câu để người góp vốn hiểu dự án nhé.';
+  if (!draft.title.trim()) errors.title = () => t().titleMissing;
+  if (!draft.description.trim()) errors.description = () => t().descriptionMissing;
   draft.milestones.forEach((item, index) => {
-    if (!item.criteria.trim()) errors[`criteria-${index}`] = 'Bạn viết rõ thế nào là làm xong nhé. Người thẩm định sẽ dựa vào đây.';
-    const amount = amountError(item.amount);
-    if (amount) errors[`amount-${index}`] = item.amount.trim() ? amount : 'Bạn nhập số tiền cần nhé.';
+    if (!item.criteria.trim()) errors[`criteria-${index}`] = () => t().criteriaMissing;
+    if (amountError(item.amount)) errors[`amount-${index}`] = () => item.amount.trim() && amountError(item.amount) || t().amountMissing;
   });
   return errors;
 }

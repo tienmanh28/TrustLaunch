@@ -31,6 +31,9 @@ import {SepoliaEscrowPage} from '../SepoliaEscrowPage/SepoliaEscrowPage';
 import {readCredentialConfig} from '../../blockchain/credential';
 import {CredentialPanel} from '../../features/credential/CredentialPanel';
 import type {OnchainSnapshot} from '../../blockchain/types';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').sepoliaProjectPage;
 
 export function SepoliaProjectPage() {
   const [query] = useSearchParams();
@@ -88,7 +91,7 @@ function ActiveSepoliaProjectPage() {
 
   useEffect(() => {
     if (!gateway || !projectId || !isHex(projectId, {strict: true}) || projectId.length !== 66) {
-      setError(gateway ? 'Mã dự án (project ID) không hợp lệ.' : 'Registry chưa được cấu hình.');
+      setError(gateway ? t().badProjectId : t().registryMissing);
       setLoading(false);
       return;
     }
@@ -128,7 +131,7 @@ function ActiveSepoliaProjectPage() {
         const unknown = reverted instanceof ContractFunctionRevertedError && reverted.data?.errorName === 'UnknownProject';
         setUnknownProject(unknown);
         setVerifiedProject(undefined);
-        setError(unknown ? 'Không tìm thấy dự án trong Registry hiện tại.' : readableError(cause));
+        setError(unknown ? t().projectNotFound : readableError(cause));
       }
     }).finally(() => {
       if (!cancelled) setLoading(false);
@@ -163,40 +166,40 @@ function ActiveSepoliaProjectPage() {
   }, [gateway, project, criticalReady, projectVerified]);
 
 
-  const display = getProjectDisplayMetadata(projectId ?? '', {title: metadata?.title ?? `Dự án #${projectId?.slice(2, 8) ?? '—'}`, description: metadata?.description});
+  const display = getProjectDisplayMetadata(projectId ?? '', {title: metadata?.title ?? t().projectNumber(projectId?.slice(2, 8) ?? '—'), description: metadata?.description});
 
   return (
     <div className="tl-page-surface task-project-surface live-project-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
-      <ProjectContextHeader title={display.displayTitle} origin={origin} network={config ? chainLabel(config.chainId) : 'Chưa cấu hình mạng'} snapshot={currentSnapshot} verified={projectVerified && criticalReady} review={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined}/>
+      <ProjectContextHeader title={display.displayTitle} origin={origin} network={config ? chainLabel(config.chainId) : t().networkMissing} snapshot={currentSnapshot} verified={projectVerified && criticalReady} review={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined}/>
       <div className="project-overview rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">DỰ ÁN ON-CHAIN / {config ? chainLabel(config.chainId) : 'CHƯA CẤU HÌNH MẠNG'}</div>
+        <div className="project-overview-art"><ProjectVisual id={projectId ?? 'project'}/></div><div className="section-eyebrow">{t().eyebrow(config ? chainLabel(config.chainId) : t().eyebrowNoNetwork)}</div>
         <h1 className="text-2xl font-bold">{display.displayTitle} · {config ? chainLabel(config.chainId) : 'on-chain'}</h1>
         {config && <ReleaseNotice info={releaseInfo(config)}/>}
-        {loading && !project && <p className="mt-4 text-sm text-slate-500" role="status">Đang tải dữ liệu dự án…</p>}
+        {loading && !project && <p className="mt-4 text-sm text-slate-500" role="status">{t().loading}</p>}
         {/* One line in one place: a background read swaps the words and moves nothing below it. */}
-        {(projectVerified || loading && project) && <p role="status" className={`project-verified-badge my-3 text-sm ${projectVerified ? 'text-emerald-700' : 'text-slate-600 dark:text-slate-300'}`}>{!projectVerified ? 'Đang cập nhật dữ liệu dự án…' : advanced ? 'Đọc trực tiếp từ Sepolia · đã xác minh trong Registry' : '✓ Đã xác minh on-chain'}</p>}
-        {error && <p role="alert" className="mt-4 text-rose-700">{unknownProject ? 'Dự án không tồn tại' : 'Tạm không đọc được Sepolia'} · {/[.!?]$/.test(error) ? error : `${error}.`} Các thao tác đang khóa.</p>}
-        {unknownProject && release === 'v2' && <p className="mt-2">Dự án này không có trên bản v2. Nếu bạn mở từ một liên kết cũ, hãy <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={withRelease(`/sepolia/projects/${projectId}`, 'v1')}>tìm trên bản v1</Link>.</p>}
-        <button disabled={loading} className="tl-action tl-action--utility tl-action--refresh mt-3 text-sm disabled:text-slate-400" onClick={refreshLiveState}><ActionIcon kind="refresh"/>Cập nhật dự án</button>
-        {advanced && project && <div className="project-identity"><span title={project.projectId}>Mã dự án · {project.projectId.slice(0, 10)}…{project.projectId.slice(-6)}</span><span title={project.creator}>Creator · {project.creator.slice(0, 6)}…{project.creator.slice(-4)}</span></div>}
-        {project && <details className="project-technical-details mt-5"><summary className="tl-action tl-action--disclosure">Thông tin kỹ thuật · nguồn dữ liệu</summary><dl className="mt-3 space-y-3 break-all text-sm">
-          <div><dt className="font-semibold"><Term termKey="project-id">Mã dự án (projectId)</Term></dt><dd>{project.projectId}</dd></div>
+        {(projectVerified || loading && project) && <p role="status" className={`project-verified-badge my-3 text-sm ${projectVerified ? 'text-emerald-700' : 'text-slate-600 dark:text-slate-300'}`}>{!projectVerified ? t().updating : advanced ? t().verifiedExpert : t().verifiedBeginner}</p>}
+        {error && <p role="alert" className="mt-4 text-rose-700">{t().readError(unknownProject ? t().unknownProject : t().sepoliaUnavailable, /[.!?]$/.test(error) ? error : `${error}.`)}</p>}
+        {unknownProject && release === 'v2' && <p className="mt-2">{t().notOnV2(x => <Link className="tl-action tl-action--inline tl-link tl-link--inline" to={withRelease(`/sepolia/projects/${projectId}`, 'v1')}>{x}</Link>)}</p>}
+        <button disabled={loading} className="tl-action tl-action--utility tl-action--refresh mt-3 text-sm disabled:text-slate-400" onClick={refreshLiveState}><ActionIcon kind="refresh"/>{t().refresh}</button>
+        {advanced && project && <div className="project-identity"><span title={project.projectId}>{t().projectIdShort(project.projectId.slice(0, 10), project.projectId.slice(-6))}</span><span title={project.creator}>Creator · {project.creator.slice(0, 6)}…{project.creator.slice(-4)}</span></div>}
+        {project && <details className="project-technical-details mt-5"><summary className="tl-action tl-action--disclosure">{t().technicalDetails}</summary><dl className="mt-3 space-y-3 break-all text-sm">
+          <div><dt className="font-semibold"><Term termKey="project-id">{t().projectId}</Term></dt><dd>{project.projectId}</dd></div>
           <div><dt className="font-semibold">Creator</dt><dd>{project.creator}</dd></div>
           <div><dt className="font-semibold">Escrow</dt><dd>{config?.chainId === SEPOLIA_CHAIN_ID
             ? <a className="tl-action tl-action--inline tl-link tl-link--inline tl-link--external break-all" href={explorerAddress(project.escrow)} target="_blank" rel="noreferrer">{project.escrow}</a>
             : project.escrow}</dd></div>
-          <div><dt className="font-semibold">Đường dẫn metadata (URI)</dt><dd>{project.metadataURI}</dd></div>
-          <div><dt className="font-semibold">Hash của metadata</dt><dd>{project.metadataHash}</dd></div>
-          <div><dt className="font-semibold">Đọc tại block</dt><dd>{project.snapshotBlock.toString()}</dd></div>
-          {display.technicalFixtureLabel && <><div><dt className="font-semibold">Dữ liệu kiểm thử</dt><dd>{display.technicalFixtureLabel}</dd></div>{metadata && <><div><dt className="font-semibold">Tên trong metadata gốc</dt><dd>{metadata.title}</dd></div><div><dt className="font-semibold">Mô tả trong metadata gốc</dt><dd><DescriptionContent text={metadata.description}/></dd></div></>}</>}
+          <div><dt className="font-semibold">{t().metadataUri}</dt><dd>{project.metadataURI}</dd></div>
+          <div><dt className="font-semibold">{t().metadataHash}</dt><dd>{project.metadataHash}</dd></div>
+          <div><dt className="font-semibold">{t().readAtBlock}</dt><dd>{project.snapshotBlock.toString()}</dd></div>
+          {display.technicalFixtureLabel && <><div><dt className="font-semibold">{t().testData}</dt><dd>{display.technicalFixtureLabel}</dd></div>{metadata && <><div><dt className="font-semibold">{t().originalName}</dt><dd>{metadata.title}</dd></div><div><dt className="font-semibold">{t().originalDescription}</dt><dd><DescriptionContent text={metadata.description}/></dd></div></>}</>}
         </dl></details>}
         {(metadata || display.technicalFixtureLabel) && <section className="project-description mt-6 border-t border-slate-200 pt-4 dark:border-slate-800">
-          <h2 className="text-lg font-semibold">Thông tin dự án</h2>
+          <h2 className="text-lg font-semibold">{t().about}</h2>
           <DescriptionContent text={display.displayDescription ?? ''}/>
-          {metadata && <><p className="metadata-verification mt-2 text-xs text-emerald-700">{display.technicalFixtureLabel ? 'Metadata gốc và tiêu chí milestone khớp hash on-chain.' : 'Metadata và tiêu chí milestone khớp hash on-chain.'}</p>
-          <details className="mt-3"><summary className="tl-action tl-action--disclosure">Tiêu chí hoàn thành theo từng milestone</summary><AcceptanceCriteria items={metadata.milestones}/></details></>}
+          {metadata && <><p className="metadata-verification mt-2 text-xs text-emerald-700">{display.technicalFixtureLabel ? t().originalMetadataMatches : t().metadataMatches}</p>
+          <details className="mt-3"><summary className="tl-action tl-action--disclosure">{t().criteria}</summary><AcceptanceCriteria items={metadata.milestones}/></details></>}
         </section>}
-        {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">Không xác minh được metadata: {metadataError}. Điều khoản on-chain phía trên vẫn được đọc từ Registry.</p>}
+        {metadataError && <p role="alert" className="mt-5 text-sm text-amber-700">{t().metadataUnverified(metadataError)}</p>}
       </div>
 
       {isV2Demo(projectId) && <V2DemoJourney/>}
@@ -204,7 +207,7 @@ function ActiveSepoliaProjectPage() {
       {verifiedProject && gateway && <CredentialPanel key={`credential:${verifiedProject.projectId}`} config={credentialConfig} client={gateway.publicClient}
         projectId={verifiedProject.projectId} escrow={verifiedProject.escrow} creator={verifiedProject.creator} refreshVersion={refreshVersion}/>}
 
-      {!project && loading && <section aria-label="Đang tải bố cục dự án" className="space-y-6 animate-pulse">
+      {!project && loading && <section aria-label={t().loadingLayout} className="space-y-6 animate-pulse">
         <div className="h-64 rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({length: 5}, (_, index) =>
           <div key={index} className="h-28 rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/70" />)}</div>
@@ -218,8 +221,8 @@ function ActiveSepoliaProjectPage() {
         onSnapshotInvalidated={onSnapshotInvalidated} onSnapshotFailed={onSnapshotFailed} refreshVersion={refreshVersion} currentReview={criticalReady && currentReview?.blockNumber === currentSnapshot?.blockNumber ? currentReview : undefined} />}</div>
       {projectId && isHex(projectId, {strict: true}) && projectId.length === 66 && <ProjectReviewerPanel key={`review:${projectId}`} projectId={projectId} registryVerified={projectVerified} escrowAddress={project?.escrow}
         currentSnapshot={currentSnapshot} currentStateVerified={criticalReady} currentStateUpdating={loading || escrowReading} onRefresh={refreshLiveState} onReviewSnapshotReady={onReviewSnapshotReady}/>}
-      <section id="project-history" className="task-history-section" aria-label="Lịch sử dự án"><h2 className="text-lg font-semibold">Lịch sử dự án · chỉ đọc</h2>
-      {config && project && <details className="spaced-details my-3"><summary>Hoạt động trước đây · dữ liệu lịch sử</summary><HistoricalActivity key={`activity:${project.projectId}`} config={config} projectId={project.projectId}/></details>}
+      <section id="project-history" className="task-history-section" aria-label={t().historyLabel}><h2 className="text-lg font-semibold">{t().historyTitle}</h2>
+      {config && project && <details className="spaced-details my-3"><summary>{t().pastActivity}</summary><HistoricalActivity key={`activity:${project.projectId}`} config={config} projectId={project.projectId}/></details>}
       {historical && projectId && <HistoricalProject snapshot={historical} projectId={projectId} liveAvailable={projectVerified && criticalReady} />}
       {projectVerified && project && reviewerGateway && <ReviewerHistoryPanel key={`financial-history:${project.projectId}`} projectId={project.projectId} escrow={project.escrow} gateway={reviewerGateway}/>}
       </section>

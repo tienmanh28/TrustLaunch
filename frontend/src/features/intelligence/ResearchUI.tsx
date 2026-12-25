@@ -7,10 +7,13 @@ import { Term } from "../../components/ui/Term";
 import {
   classificationLabels,
   scopeLabels,
-  UNKNOWN,
+  unknownText,
   validateMetric,
   type FinancialMetric,
 } from "./model";
+import {getLocale, messages} from '../../i18n';
+
+const text = () => messages('research').researchUI;
 export function Classification({
   kind,
 }: {
@@ -29,7 +32,7 @@ export function SourceLinks({ ids }: { ids: string[] }) {
         const s = getSource(id);
         return s ? (
           <a key={id} href={`#source-${id}`}>
-            Nguồn: {s.publisher} · {s.reportingPeriod}
+            {text().sourceLink(s.publisher, s.reportingPeriod)}
           </a>
         ) : null;
       })}
@@ -39,10 +42,9 @@ export function SourceLinks({ ids }: { ids: string[] }) {
 export function SourceViewer({ ids }: { ids: string[] }) {
   return (
     <section className="bi-panel" id="sources">
-      <h2>Nguồn và phạm vi xác minh</h2>
+      <h2>{text().sourcesTitle}</h2>
       <p>
-        “Đã đối chiếu” nghĩa là đã đọc nguồn được ghi dưới đây; không phải kiểm
-        toán độc lập của TrustLaunch. Ngày kiểm tra: 08/10/2026.
+        {text().sourcesText}
       </p>
       {ids.map((id) => {
         const s = getSource(id);
@@ -50,40 +52,42 @@ export function SourceViewer({ ids }: { ids: string[] }) {
         return (
           <details className="bi-disclosure" key={id} id={`source-${id}`}>
             <summary>
-              {s.publisher} · {s.title}
+              {s.publisher} ·{" "}
+              <span lang={s.titleGloss === undefined ? undefined : "vi"}>{s.title}</span>
+              {s.titleGloss && s.titleGloss !== s.title && ` (${s.titleGloss})`}
               <span className="bi-badge">
                 {s.verificationStatus === "VERIFIED"
-                  ? "Đã đối chiếu nguồn"
+                  ? text().sourceChecked
                   : s.verificationStatus === "UNAVAILABLE"
-                    ? "Nguồn không truy cập được"
-                    : "Xác minh một phần"}
+                    ? text().sourceUnavailable
+                    : text().sourcePartial}
               </span>
             </summary>
             <dl>
-              <dt>Ngày công bố</dt>
-              <dd>{s.publicationDate ?? "Chưa xác minh ngày công bố"}</dd>
-              <dt>Kỳ / phiên bản</dt>
+              <dt>{text().publicationDate}</dt>
+              <dd>{s.publicationDate ?? text().publicationDateUnknown}</dd>
+              <dt>{text().period}</dt>
               <dd>{s.reportingPeriod}</dd>
-              <dt>Vị trí</dt>
+              <dt>{text().location}</dt>
               <dd>{s.section}</dd>
-              <dt>Kiểm toán</dt>
+              <dt>{text().audit}</dt>
               <dd>
                 {s.audited
-                  ? "Có phần BCTC đã kiểm toán; xem ý kiến trong PDF"
-                  : "Không phải BCTC đã kiểm toán"}
+                  ? text().audited
+                  : text().notAudited}
               </dd>
-              <dt>Kiểm tra nguồn</dt>
+              <dt>{text().sourceCheck}</dt>
               <dd>{s.verifiedAt}</dd>
               {s.documentSha256 && (
                 <>
-                  <dt><Term explain="Dấu vân tay số (hash) của file PDF: file bị sửa thì giá trị này đổi khác.">SHA-256</Term> của PDF đã đọc</dt>
+                  <dt>{text().sha(x => <Term explain={text().shaExplain}>{x}</Term>)}</dt>
                   <dd className="bi-hash">{s.documentSha256}</dd>
                 </>
               )}
             </dl>
             {s.note && <p>{s.note}</p>}
             <a href={s.url} target="_blank" rel="noreferrer">
-              Mở tài liệu gốc ↗
+              {text().openDocument}
             </a>
           </details>
         );
@@ -93,15 +97,19 @@ export function SourceViewer({ ids }: { ids: string[] }) {
 }
 /** Display big amounts without floating point conversion. */
 export function formatMetric(metric: FinancialMetric): string {
-  if (metric.value === null) return UNKNOWN;
-  if (metric.unit === "percent") return `${metric.value.replace(".", ",")}%`;
+  if (metric.value === null) return unknownText();
+  const [group, point] = getLocale() === "vi" ? [".", ","] : [",", "."];
+  if (metric.unit === "percent") return `${metric.value.replace(".", point)}%`;
   const billions = Decimal.parse(metric.value).divide(
     Decimal.parse("1000000000"),
     3,
   );
   const [whole, frac] = billions.split(".");
   const fractional = frac.replace(/0+$/, "");
-  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}${fractional ? "," + fractional : ""} tỷ ${metric.currency}`;
+  return text().billions(
+    `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, group)}${fractional ? point + fractional : ""}`,
+    metric.currency,
+  );
 }
 export function MetricCard({
   metric,
@@ -119,28 +127,27 @@ export function MetricCard({
       />
       <h3>{metric.label}</h3>
       <p className="bi-metric-value">
-        {unavailable ? UNKNOWN : formatMetric(metric)}
+        {unavailable ? unknownText() : formatMetric(metric)}
       </p>
       <small>
         {unavailable
-          ? "Chưa xác minh kỳ tài chính và phạm vi cho chỉ tiêu này"
+          ? text().metricNotVerified
           : `${metric.periodStart} → ${metric.periodEnd} · ${scopeLabels[metric.reportingScope]}`}
       </small>
       <details className="bi-disclosure">
         <summary>
-          {metric.formula ? "Cách tính chỉ số này" : "Xem nguồn và ý nghĩa"}
+          {metric.formula ? text().howCalculated : text().sourceAndMeaning}
         </summary>
         <p>{metric.interpretation}</p>
         {errors.length > 0 && (
-          <p>Chỉ số chưa đủ điều kiện hiển thị: {errors.join("; ")}</p>
+          <p>{text().cannotShow(errors.join("; "))}</p>
         )}
         {!unavailable && (
           <>
             <p>
-              Giá trị đầy đủ: {metric.value}{" "}
-              {metric.unit === "percent" ? "%" : metric.currency}
+              {text().fullValue(metric.value, metric.unit === "percent" ? "%" : metric.currency)}
             </p>
-            <p>Ngày công bố: {metric.publicationDate ?? "Chưa xác minh"}</p>
+            <p>{text().publishedOn(metric.publicationDate ?? text().notVerified)}</p>
             <p>{metric.sourcePage}</p>
             <SourceLinks ids={metric.sourceId ? [metric.sourceId] : []} />
           </>
@@ -148,7 +155,7 @@ export function MetricCard({
         {metric.formula && (
           <>
             <p>
-              <strong>Công thức:</strong> {metric.formula}
+              <strong>{text().formula}</strong> {metric.formula}
             </p>
             <ul>
               {metric.inputIds?.map((id) => {
@@ -161,7 +168,7 @@ export function MetricCard({
                     <small>{m.sourcePage}</small>
                   </li>
                 ) : (
-                  <li key={id}>Đầu vào chưa có dữ liệu</li>
+                  <li key={id}>{text().inputMissing}</li>
                 );
               })}
             </ul>
@@ -174,8 +181,8 @@ export function MetricCard({
 export function KnowledgeLibrary({ ids }: { ids?: string[] }) {
   return (
     <section className="bi-panel" id="knowledge">
-      <h2>Từ điển kinh tế dễ hiểu</h2>
-      <p>Nhấn vào thuật ngữ để xem cơ chế và ví dụ định tính.</p>
+      <h2>{text().glossaryTitle}</h2>
+      <p>{text().glossaryText}</p>
       <div className="bi-knowledge">
         {knowledge
           .filter((t) => !ids || ids.includes(t.id))
@@ -184,17 +191,15 @@ export function KnowledgeLibrary({ ids }: { ids?: string[] }) {
               <summary>{t.label}</summary>
               <p>{t.explanation}</p>
               <p>
-                <strong>Ví dụ:</strong> {t.example}
+                <strong>{text().example}</strong> {t.example}
               </p>
               {t.caseIds.map((id) => (
                 <Link key={id} to={`/research/${id}`}>
-                  Đọc tình huống{" "}
-                  {id === "golden-gate"
+                  {text().readCase(id === "golden-gate"
                     ? "Golden Gate"
                     : id === "openai"
                       ? "OpenAI"
-                      : "Vinhomes"}{" "}
-                  →
+                      : "Vinhomes")}
                 </Link>
               ))}
             </details>
@@ -207,15 +212,14 @@ export function CashFlowDiagram({ steps }: { steps: string[] }) {
   return (
     <figure className="bi-panel">
       <figcaption>
-        <h2>Các hướng đi của tiền</h2>
+        <h2>{text().flowTitle}</h2>
         <p>
-          Sơ đồ cơ chế định tính; không biểu diễn số tiền hoặc dòng tiền đã xảy
-          ra.
+          {text().flowText}
         </p>
       </figcaption>
       <ol className="bi-flow">
         {steps.map((s, i) => (
-          <li key={s}>
+          <li key={i}>
             <span>{i + 1}</span>
             {s}
           </li>
@@ -238,10 +242,9 @@ export function RevenueChart({ metrics }: { metrics: FinancialMetric[] }) {
   return (
     <figure className="bi-panel">
       <figcaption>
-        <h2>Doanh thu thuần theo kỳ đã xác minh</h2>
+        <h2>{text().revenueTitle}</h2>
         <p>
-          Phạm vi hợp nhất, cùng tiền tệ. Giá trị đầy đủ và nguồn có trong bảng
-          KPI.
+          {text().revenueText}
         </p>
       </figcaption>
       {revenue.map((m) => (
@@ -270,20 +273,19 @@ export function FinancialTable({ metrics }: { metrics: FinancialMetric[] }) {
   if (!rows.length) return null;
   return (
     <section className="bi-panel">
-      <h2>Bảng tài chính có nguồn</h2>
-      <div className="bi-table-wrap" tabIndex={0} role="group" aria-label="Bảng số liệu, cuộn ngang được">
+      <h2>{text().tableTitle}</h2>
+      <div className="bi-table-wrap" tabIndex={0} role="group" aria-label={text().tableLabel}>
         <table>
           <caption>
-            Giá trị đầy đủ, đơn vị đã chuẩn hóa; số liệu lịch sử của doanh
-            nghiệp thật
+            {text().tableCaption}
           </caption>
           <thead>
             <tr>
-              <th>Chỉ tiêu</th>
-              <th>Kỳ</th>
-              <th>Giá trị</th>
-              <th>Đơn vị / phạm vi</th>
-              <th>Nguồn</th>
+              <th>{text().metric}</th>
+              <th>{text().periodColumn}</th>
+              <th>{text().valueColumn}</th>
+              <th>{text().unitColumn}</th>
+              <th>{text().sourceColumn}</th>
             </tr>
           </thead>
           <tbody>

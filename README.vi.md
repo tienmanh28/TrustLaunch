@@ -4,9 +4,9 @@
 
 **Gọi vốn theo từng mốc, tiền do contract giữ, trên mạng thử nghiệm Sepolia của Ethereum.** Tiền góp nằm trong contract, không nằm trong tay chủ dự án. Contract trả dần theo từng mốc, và chỉ trả khi một người thẩm định có đặt cọc đã duyệt bằng chứng công khai. Dự án thất bại thì người góp lấy lại phần chưa trả.
 
-**Thử ngay, không cần ví: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Trạng thái](./PROJECT_STATUS.md) · [Kiến trúc](./docs/ARCHITECTURE.md) · [Bằng chứng](./EVIDENCE_INDEX.md) · [Hạn chế đã biết](./docs/KNOWN_LIMITATIONS.md)
+**Thử ngay, không cần ví: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/?lang=vi)** · [Trạng thái](./PROJECT_STATUS.md) · [Kiến trúc](./docs/ARCHITECTURE.md) · [Bằng chứng](./EVIDENCE_INDEX.md) · [Hạn chế đã biết](./docs/KNOWN_LIMITATIONS.md)
 
-> Dự án học tập và portfolio. Chỉ chạy trên testnet, token thử không có giá trị, **chưa được audit**.
+> Dự án học tập và portfolio. Chỉ chạy trên testnet, token thử không có giá trị, **chưa được audit**. Website có tiếng Việt và tiếng Anh.
 
 ![Màn hình đầu: "Hôm nay bạn muốn làm gì?" với ba lựa chọn: tạo dự án, góp vốn, thẩm định dự án](./docs/images/v2/home-desktop.png)
 
@@ -22,9 +22,9 @@ Gọi vốn kiểu thường: chủ dự án nhận hết tiền từ ngày đ�
 
 ## Thử trong hai phút
 
-1. Mở [trang bắt đầu](https://trustlaunch.pages.dev/) và chọn một vai. Trang chạy bản **mô phỏng** ngay trong trình duyệt, có ghi nhãn rõ, theo cùng luật với contract.
+1. Mở [trang bắt đầu](https://trustlaunch.pages.dev/?lang=vi) và chọn một vai. Trang chạy bản **mô phỏng** ngay trong trình duyệt, có ghi nhãn rõ, theo cùng luật với contract.
 2. Mỗi bước là một thẻ với một nút chính: làm gì, vì sao, ví sẽ hiện gì, tiền đang ở đâu. Có thể đổi giữa ba vai trên cùng một dự án, hoặc từ chối bằng chứng để xem đường hoàn tiền.
-3. Mở [dự án v2 thật](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): đã hoàn tất trên Sepolia, có link tới 15 giao dịch chính.
+3. Mở [dự án v2 thật](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96?lang=vi): đã hoàn tất trên Sepolia, có link tới 15 giao dịch chính.
 
 <p>
 <img src="./docs/images/v2/creator-phone.png" width="240" alt="Luồng chủ dự án trên điện thoại: một thẻ việc với một nút">
@@ -93,5 +93,20 @@ bun run dev               # Full DApp ở http://localhost:3000, thao tác ví t
 - Chủ dự án tự chọn người thẩm định. Người thẩm định mất cọc khi không trả lời, không mất cọc khi duyệt sai. Hash chứng minh file không bị đổi, không chứng minh nội dung đúng.
 - Phase 3 được nhận trong phạm vi đã điều chỉnh, có ghi lại sai lệch. Phase 4 (khiếu nại) mới làm **một phần**: xong 1 trong 6 kịch bản chạy thật, và mã nguồn Solidity của các contract khiếu nại **không có trong repo này**.
 - MetaMask từng hiện cảnh báo với tên miền demo, chưa rõ nguyên nhân. Xem demo không cần ví.
+
+## Tài liệu
+
+| Đọc | Để biết |
+|---|---|
+| [PROJECT_STATUS](./PROJECT_STATUS.md) | Cái gì đã xong, làm một phần, còn mở |
+| [ARCHITECTURE](./docs/ARCHITECTURE.md) | Các contract, đường đi của tiền, vòng đời dự án |
+| [SECURITY_MODEL](./docs/SECURITY_MODEL.md) | Ai làm được gì, thiết kế không bảo vệ được gì |
+| [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md) | Lỗi, giới hạn và rủi ro đã chấp nhận |
+| [DEVELOPMENT](./docs/DEVELOPMENT.md) | Cài đặt, kiểm thử, phát hành và quay lại bản cũ |
+| [EVIDENCE_INDEX](./EVIDENCE_INDEX.md) | Kiểm từng tuyên bố ở đâu |
+| [V2_SPEC](./docs/V2_SPEC.vi.md) | Mọi quy tắc của contract v2 kèm lý do |
+| [ARCHIVE](./docs/ARCHIVE.md) | Báo cáo cũ, link cố định theo commit |
+
+Các tài liệu trên viết bằng tiếng Anh, trừ V2_SPEC.
 
 Mã nguồn theo giấy phép [MIT](./LICENSE). Báo lỗi bảo mật: [SECURITY.md](./SECURITY.md).

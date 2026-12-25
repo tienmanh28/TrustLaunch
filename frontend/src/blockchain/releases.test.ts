@@ -9,7 +9,7 @@ import {milestoneEscrowAbi} from './abi';
 import {V2_TEST_STACK as V2} from './deployments.test-support';
 import {SepoliaGateway} from './gateway';
 import {RegistryGateway} from './registryGateway';
-import {releaseInfo, reviewerConfigFor, reviewerTrust, SUPERSEDED_CREATE_TEXT} from './releases';
+import {releaseInfo, reviewerConfigFor, reviewerTrust, supersededCreateText} from './releases';
 
 // Every test here runs with a chain index that marks v2 as current on Sepolia.
 const account = `0x${'a'.repeat(40)}` as const, other = `0x${'b'.repeat(40)}` as const, escrow = `0x${'e'.repeat(40)}` as const;
@@ -126,7 +126,7 @@ describe('transaction layer', () => {
   it('refuses to create a project in a superseded Registry before touching a wallet', async () => {
     const request = vi.fn();
     const gateway = new RegistryGateway({chainId: 11155111, registryAddress: REMEDIATED_STACK.registry, registryDeploymentBlock: 1n, mockUSDCAddress: V2.fundingToken});
-    await expect(gateway.createProject(account, {} as never, () => {}, {request} as never)).rejects.toThrow(SUPERSEDED_CREATE_TEXT);
+    await expect(gateway.createProject(account, {} as never, () => {}, {request} as never)).rejects.toThrow(supersededCreateText());
     expect(request).not.toHaveBeenCalled();
   });
 });

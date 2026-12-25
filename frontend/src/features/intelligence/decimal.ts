@@ -1,3 +1,6 @@
+import {messages} from '../../i18n';
+
+const t = () => messages('research').decimal;
 /** Exact decimal arithmetic with BigInt; only division rounds (half away from zero). */
 export class Decimal {
   private constructor(
@@ -6,7 +9,7 @@ export class Decimal {
   ) {}
   static parse(value: string): Decimal {
     if (!/^-?\d+(\.\d+)?$/.test(value) || value.length > 200)
-      throw new Error("Số thập phân không hợp lệ");
+      throw new Error(t().invalidDecimal);
     const [whole, fraction = ""] = value.split(".");
     return new Decimal(BigInt(whole + fraction), fraction.length);
   }
@@ -31,9 +34,9 @@ export class Decimal {
     );
   }
   divide(other: Decimal, digits = 6): string {
-    if (!other.coefficient) throw new Error("Không chia được cho 0");
+    if (!other.coefficient) throw new Error(t().divideByZero);
     if (!Number.isInteger(digits) || digits < 0 || digits > 18)
-      throw new Error("Độ chính xác không hợp lệ");
+      throw new Error(t().invalidPrecision);
     const numerator = this.coefficient * 10n ** BigInt(other.scale + digits);
     const denominator = other.coefficient * 10n ** BigInt(this.scale);
     let quotient = numerator / denominator;

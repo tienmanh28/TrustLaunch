@@ -30,13 +30,14 @@ export function describeProof(proof: MerkleProof) {
   });
 }
 
+/** Codes, not sentences: this runs in the Worker, which has no language. The page writes the text (labErrorText). */
 function inputMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
-  if (message.includes('1 to 1024')) return 'Cần từ 1 đến 1.024 leaves.';
-  if (message.includes('UTF-8 bytes')) return 'Mỗi leaf được có tối đa 1.024 byte UTF-8.';
-  if (message.includes('surrogate')) return 'Leaf chứa chuỗi Unicode không hợp lệ.';
-  if (message.includes('index')) return 'Index phải nằm trong danh sách leaves.';
-  return 'Kiểm tra lại danh sách leaves và index.';
+  if (message.includes('1 to 1024')) return 'leavesCount';
+  if (message.includes('UTF-8 bytes')) return 'leafBytes';
+  if (message.includes('surrogate')) return 'leafUnicode';
+  if (message.includes('index')) return 'leafIndex';
+  return 'leavesOrIndex';
 }
 
 /** Executed inside the Worker; inputs/errors are never logged or sent to a service. */
@@ -53,14 +54,14 @@ export function processMerkleJob(job: MerkleJob): MerkleReply {
   // Validate just one candidate leaf with the model. Discard this validation root:
   // it must NEVER replace trial.root or the snapshot's original commitment.
   try {createMerkleRoot([trial.leaf]);} catch (error) {errors.leaf = inputMessage(error);}
-  if (!hashFormat(trial.root)) errors.root = 'Expected root phải là 0x và đúng 64 ký tự hex.';
+  if (!hashFormat(trial.root)) errors.root = 'rootFormat';
   const index = Number(trial.index);
   if (!/^\d+$/.test(trial.index) || !Number.isSafeInteger(index) || index < 0 || index >= snapshot.proof.leafCount) {
-    errors.index = 'Index phải là số nguyên từ 0 đến ' + (snapshot.proof.leafCount - 1) + '.';
+    errors.index = 'indexRange:' + (snapshot.proof.leafCount - 1);
   }
-  if (trial.siblingHashes.length !== snapshot.proof.siblings.length) errors.proof = 'Số sibling không khớp proof gốc.';
+  if (trial.siblingHashes.length !== snapshot.proof.siblings.length) errors.proof = 'siblingCount';
   trial.siblingHashes.forEach((hash, level) => {
-    if (!hashFormat(hash)) errors['sibling-' + level] = 'Sibling tầng ' + level + ' phải là 0x và đúng 64 ký tự hex.';
+    if (!hashFormat(hash)) errors['sibling-' + level] = 'siblingFormat:' + level;
   });
   if (Object.keys(errors).length) return {id: job.id, kind: 'input-error', errors};
   const proof: MerkleProof = {leafIndex: index, leafCount: snapshot.proof.leafCount,

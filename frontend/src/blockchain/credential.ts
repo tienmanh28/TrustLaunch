@@ -8,6 +8,9 @@ import {runTransaction, simulateBeforeSubmission, WrongNetworkError} from './tra
 import type {TransactionUpdate} from './types';
 import {inspectProvider, selectWalletProvider, sessionWalletTransport, type SelectedWalletProvider} from './walletProvider';
 import {reconnectWallet} from './walletReconnect';
+import {messages} from '../i18n';
+
+const t = () => messages('core').credential;
 
 // Mirrors contracts/src/CredentialNFT.sol (checked against the source by credential.test.ts).
 export const typedCredentialNftAbi = parseAbi([
@@ -83,7 +86,7 @@ export async function readCredentialStatus(client: CredentialReadClient, config:
   const blockNumber = options.blockNumber ?? await client.getBlockNumber();
   if (config.readOnly) {
     if (!client.getChainId || await client.getChainId() !== config.chainId || config.runtimeHashes?.length !== 4)
-      throw new Error('Không xác minh được chain hoặc hồ sơ bytecode CredentialNFT.');
+      throw new Error(t().unverified);
     const matches = await Promise.all(config.runtimeHashes.map(async entry => {
       const runtime = await client.getCode({address: entry.address, blockNumber});
       return !!runtime && runtime !== '0x' && keccak256(runtime) === entry.hash;
@@ -123,19 +126,19 @@ export class CredentialPreflightError extends Error {}
 /** Permissionless issue(): fresh eligibility, wallet/session re-checks, simulation at the read block, canonical receipt. */
 export async function executeIssue(client: PublicClient, config: CredentialConfig, selected: SelectedWalletProvider, account: Address,
   projectId: Hash, escrow: Address, onUpdate: (update: TransactionUpdate) => void, sessionValid: () => boolean = () => true) {
-  if (config.readOnly) throw new CredentialPreflightError('CredentialNFT production chỉ đọc; mint chưa được mở.');
+  if (config.readOnly) throw new CredentialPreflightError(t().readOnly);
   const verify = async () => {
-    if (!sessionValid()) throw new CredentialPreflightError('Ví đã đổi phiên. Chuẩn bị lại trước khi ký.');
+    if (!sessionValid()) throw new CredentialPreflightError(t().sessionChanged);
     const current = await selectWalletProvider(config.chainId, selected);
-    if (current.provider !== selected.provider) throw new CredentialPreflightError('Ví đã đổi provider. Đọc lại từ chain.');
+    if (current.provider !== selected.provider) throw new CredentialPreflightError(t().providerChanged);
     const diagnostic = await inspectProvider(selected, config.chainId);
     if (diagnostic.detectedChainId !== config.chainId) throw new WrongNetworkError(config.chainId, diagnostic.detectedChainId ?? 0);
-    if (!sameAddress(diagnostic.account, account) || !sessionValid()) throw new CredentialPreflightError('Ví đã đổi account hoặc phiên. Chuẩn bị lại.');
+    if (!sameAddress(diagnostic.account, account) || !sessionValid()) throw new CredentialPreflightError(t().accountChanged);
   };
   await verify();
   const fresh = await readCredentialStatus(client, config, projectId, escrow);
-  if (fresh.kind === 'issued') throw new CredentialPreflightError('Credential đã được cấp cho dự án này; không gửi lại.');
-  if (fresh.kind !== 'eligible') throw new CredentialPreflightError('Dự án hiện không đủ điều kiện nhận credential.');
+  if (fresh.kind === 'issued') throw new CredentialPreflightError(t().alreadyIssued);
+  if (fresh.kind !== 'eligible') throw new CredentialPreflightError(t().notEligible);
   await verify();
   const wallet = createWalletClient({chain: chainForId(config.chainId), transport: sessionWalletTransport(selected.provider, sessionValid)});
   return runTransaction({expectedChainId: config.chainId, getChainId: () => wallet.getChainId(), onUpdate,
@@ -149,9 +152,9 @@ export async function executeIssue(client: PublicClient, config: CredentialConfi
     waitForReceipt: async hash => {
       const receipt = await client.waitForTransactionReceipt({hash});
       if (typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n
-        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error('Receipt chưa có block xác minh được.');
+        || typeof receipt.blockHash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(receipt.blockHash)) throw new Error(t().receiptNoBlock);
       const canonical = await client.getBlock({blockNumber: receipt.blockNumber});
-      if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error('Receipt chưa nằm trên chain canonical.');
+      if (!canonical.hash || canonical.hash.toLowerCase() !== receipt.blockHash.toLowerCase()) throw new Error(t().receiptNotCanonical);
       return receipt;
     }});
 }
@@ -162,6 +165,6 @@ export async function connectCredentialWallet(chainId: number, previous?: Select
   await reconnectWallet(async () => selected, chainId);
   const diagnostic = await inspectProvider(selected, chainId);
   if (diagnostic.detectedChainId !== chainId) throw new WrongNetworkError(chainId, diagnostic.detectedChainId ?? 0);
-  if (!diagnostic.account) throw new CredentialPreflightError('Ví chưa cấp quyền account cho website.');
+  if (!diagnostic.account) throw new CredentialPreflightError(t().noAccount);
   return {selected, account: diagnostic.account};
 }

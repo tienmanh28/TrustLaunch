@@ -1,0 +1,40 @@
+import type {ReactNode} from 'react';
+import type vi from './walletReconnectStatus.vi';
+
+const en: typeof vi = {
+  stageSelecting: 'Click received · choosing a provider',
+  stageRequesting: 'eth_requestAccounts called · waiting for the wallet (120 seconds at most)',
+  stageVerifying: 'Request resolved · reading eth_accounts and eth_chainId again on the same provider',
+  stageComplete: 'Account verified on the same provider',
+  stageFailed: "The connection hasn't been verified",
+  title: 'Wallet reconnection result',
+  accountUnchanged: ' · The account is the same as before you clicked.',
+  accountChanged: ' · The account is different from before you clicked.',
+  unknown: 'Unknown',
+  previousAccount: 'Account shown before you clicked:',
+  noPreviousAccount: 'No account was shown',
+  requestedAt: 'Request called:',
+  notCalled: 'Not called yet',
+  notRecorded: 'Not recorded yet',
+  returnedAccounts: 'Accounts returned by the request (in order):',
+  noReturnedAccounts: 'No valid account result yet',
+  readbackAccounts: 'eth_accounts read again on the same provider:',
+  noReadback: 'Not read again successfully yet',
+  firstAccount: 'First account used to connect:',
+  notVerified: 'Not verified yet',
+  chainReadback: 'Chain read again:',
+  none: 'none',
+  noProvider: 'No provider could be chosen',
+  startedAt: 'Started:',
+  elapsed: 'Time to the last update:',
+  errorStep: (stage: ReactNode, code: ReactNode, part: ReactNode) => <>Failed step: {stage} · Code: {code}{part}</>,
+  rejected: 'You declined the account connection request.',
+  requestPending: 'MetaMask has a pending request. Open the extension and deal with it before you reconnect.',
+  popupNote: "MetaMask can return an account that already has permission for this site without opening a popup. Reconnecting doesn't guarantee an account selection screen. This result stays when you read the chain again; F5 or the next connection replaces it.",
+  changeAccount: 'Change which account can connect to this site',
+  changeAccountSteps: 'Open MetaMask → the site icon → Manage permissions → Edit under Accounts. Choose the account you want to use for the site/origin above; if you need a single account, clear the old one and save. Keep the network that this page is set up for.',
+  changeAccountFallback: "You can also find the site in the All Permissions / Dapp connections menu (Connected sites in some versions). If you can't edit the list, Disconnect this site only, then come back to the page, connect and choose the account you want. After that, choose Read again from chain and check the full address and the role.",
+  metamaskGuide: "MetaMask's guide to connection permissions",
+};
+
+export default en;

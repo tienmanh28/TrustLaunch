@@ -12,14 +12,16 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 ### Added
 
+- Bản tiếng Anh cho cả website và Full DApp, kể cả lỗi, thông báo và nhãn cho trình đọc màn hình. Trang chọn theo `?lang=en` hoặc `?lang=vi`, rồi lựa chọn đã lưu, rồi ngôn ngữ trình duyệt. Nút đổi ngôn ngữ ở đầu trang giữ nguyên bước đang làm và chữ đã gõ.
 - Tài liệu tiếng Anh: [kiến trúc](./docs/ARCHITECTURE.md) (có sơ đồ contract, đường đi của tiền, vòng đời dự án), [mô hình bảo mật](./docs/SECURITY_MODEL.md), [giới hạn đã biết](./docs/KNOWN_LIMITATIONS.md), [hướng dẫn phát triển](./docs/DEVELOPMENT.md).
-- CI kiểm mọi link trong các file Markdown, kể cả link cố định tới commit cũ.
+- CI kiểm mọi link trong các file Markdown, kể cả link cố định tới commit cũ, và mở mọi trang bằng tiếng Anh để tìm chữ tiếng Việt còn sót.
 - Trang "Dùng thử" gom mọi bản mô phỏng vào một chỗ.
 
 ### Changed
 
 - Repo còn dưới 25 file Markdown (trước là 274). Báo cáo và bằng chứng cũ chuyển khỏi `main`; [docs/ARCHIVE.md](./docs/ARCHIVE.md) có link cố định tới từng file.
 - Menu của website còn 6 mục (trước là 21 mục trong 4 nhóm). Các trang con thành tab trong từng mục, tối đa 2 lần bấm là tới. Mọi đường dẫn cũ vẫn mở được.
+- Ô nhập tiền từ chối số đọc được theo hai cách, như `1.000` hay `1,000` (một nghìn hoặc một), và giải thích cách viết lại.
 - CI của frontend chia thành các job chạy song song, không bỏ kiểm tra nào. Các GitHub Actions chạy bằng Node 24 và vẫn ghim theo mã commit.
 
 ### Fixed

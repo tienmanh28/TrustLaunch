@@ -14,6 +14,9 @@ import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
 import { RouteScrollReset } from './RouteScrollReset';
 import { RoutePageTitle } from './RoutePageTitle';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').appLayout;
 
 function Preference() {
   const {pathname, search} = useLocation(), navigate = useNavigate(), {advanced} = useGuidedMode();
@@ -53,7 +56,7 @@ export const AppLayout: React.FC = () => {
         {isOwnerReview() && pathname !== '/' && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
         {/* This notice is about the older demo's saved data, which the beginner flow does not use. */}
         {!isOwnerReview() && !isBeginnerPath(pathname) && <DemoPersistenceNotice/>}
-        {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
+        {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">{t().demoNotice}</p>}
         <Preference/><RouteTaskNavigation/><Outlet />
       </main>
       <Footer />

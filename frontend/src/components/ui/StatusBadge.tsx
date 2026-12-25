@@ -1,6 +1,9 @@
 import React from 'react';
 import { ProjectStatus, MilestoneStatus } from '../../types';
 import { CircleDot, Clock, Vote, CheckCircle2, XCircle, ArrowUpRight } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').statusBadge;
 
 interface StatusBadgeProps {
   status: ProjectStatus | MilestoneStatus;
@@ -19,47 +22,47 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   switch (status) {
     case 'FUNDING':
-      label = 'Đang gọi vốn';
+      label = t().funding;
       colorClass = 'text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/50 border-teal-200/60 dark:border-teal-800/40';
       Icon = ArrowUpRight;
       break;
     case 'IN_PROGRESS':
-      label = 'Đang thực hiện';
+      label = t().inProgress;
       colorClass = 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 border-blue-200/60 dark:border-blue-800/40';
       Icon = Clock;
       break;
     case 'VOTING':
-      label = 'Đang biểu quyết';
+      label = t().voting;
       colorClass = 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/40';
       Icon = Vote;
       break;
     case 'COMPLETED':
-      label = 'Hoàn thành';
+      label = t().completed;
       colorClass = 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40';
       Icon = CheckCircle2;
       break;
     case 'TERMINATED':
-      label = 'Đã chấm dứt (Refund)';
+      label = t().terminated;
       colorClass = 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200/60 dark:border-rose-800/40';
       Icon = XCircle;
       break;
     case 'NOT_STARTED':
-      label = 'Chưa bắt đầu';
+      label = t().notStarted;
       colorClass = 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700';
       Icon = Clock;
       break;
     case 'APPROVED':
-      label = 'Đã thông qua';
+      label = t().approved;
       colorClass = 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/60 dark:border-emerald-800/40';
       Icon = CheckCircle2;
       break;
     case 'REJECTED':
-      label = 'Bị từ chối';
+      label = t().rejected;
       colorClass = 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200/60 dark:border-rose-800/40';
       Icon = XCircle;
       break;
     case 'RELEASED':
-      label = 'Đã giải ngân';
+      label = t().released;
       colorClass = 'text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-200 dark:border-teal-800/50';
       Icon = CheckCircle2;
       break;

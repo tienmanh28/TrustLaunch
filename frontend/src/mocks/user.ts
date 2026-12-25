@@ -1,4 +1,7 @@
 import { UserVoteRecord, UserRefundRecord, UserTransactionRecord } from '../types';
+import {messages} from '../i18n';
+
+const t = () => messages('core').user;
 
 export interface UserStats {
   totalContributedUSDC: number;
@@ -21,7 +24,7 @@ export const MOCK_USER_VOTES: UserVoteRecord[] = [
     projectId: 'opentrace',
     projectTitle: 'OpenTrace',
     milestoneId: 'ms-2',
-    milestoneTitle: 'Cột mốc 2: Giao diện Web3 Client & SDK Truy xuất Nguồn gốc Thực địa',
+    get milestoneTitle() {return t().opentraceStep2;},
     choice: 'APPROVE',
     votingWeightUSDC: 500,
     timestamp: '2026-09-20 11:30',
@@ -32,7 +35,7 @@ export const MOCK_USER_VOTES: UserVoteRecord[] = [
     projectId: 'aurora-gas-profiler',
     projectTitle: 'Aurora Layer 2 Gas Profiler',
     milestoneId: 'aurora-ms-1',
-    milestoneTitle: 'Cột mốc 1: CLI Gas Estimator hỗ trợ Foundry và Hardhat',
+    get milestoneTitle() {return t().auroraStep1;},
     choice: 'APPROVE',
     votingWeightUSDC: 300,
     timestamp: '2026-08-30 15:45',
@@ -47,7 +50,7 @@ export const MOCK_USER_REFUNDS: UserRefundRecord[] = [
     projectTitle: 'Decentralized Peer Tutor Guild',
     contractAddress: '0x6019284019284019284019284019284019284019',
     eligibleRefundUSDC: 240,
-    reason: 'Dự án đã chấm dứt do trở ngại pháp lý giáo dục. Cột mốc 2 (60% quỹ escrow còn lại) được bảo toàn trong smart contract.',
+    get reason() {return t().tutorRefundReason;},
     status: 'AVAILABLE'
   }
 ];

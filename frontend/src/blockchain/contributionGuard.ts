@@ -2,8 +2,11 @@ import {BaseError, ContractFunctionRevertedError, ContractFunctionZeroDataError,
 import {coordinatorAbi} from './coordinatorAbi';
 import {milestoneEscrowAbi} from './abi';
 import {REMEDIATED_STACK, type OnchainConfig} from './config';
-import {releaseInfo, reviewerTrust, SUPERSEDED_CONTRIBUTE_TEXT, UNTRUSTED_REVIEWER_TEXT} from './releases';
+import {releaseInfo, reviewerTrust, supersededContributeText, untrustedReviewerText} from './releases';
 import type {OnchainSnapshot} from './types';
+import {messages} from '../i18n';
+
+const t = () => messages('core').contributionGuard;
 
 // Known issue G2-H1 (docs/KNOWN_LIMITATIONS.md): a Phase 3 escrow accepts contributions before
 // its Coordinator enrollment. Once fully funded but not enrolled it can neither activate nor
@@ -83,17 +86,17 @@ export async function readReleaseContributionGuard(client: Reader, config: Pick<
   return readContributionGuard(client, config.escrowAddress, snapshot, release.coordinator ?? REMEDIATED_STACK.coordinator);
 }
 
-const hours = (seconds: bigint) => `${Number(seconds) / 3600} giờ`;
+const hours = (seconds: bigint) => t().hours(Number(seconds) / 3600);
 
 /** Plain-text reason, used where a <Term> cannot render (transaction errors). */
 export function contributionGuardMessage(guard: ContributionGuard): string | undefined {
-  if (guard.status === 'checking') return 'Đang kiểm tra dự án đã đăng ký với Coordinator chưa. Chưa thể góp vốn.';
+  if (guard.status === 'checking') return t().checking;
   if (guard.status === 'allowed') return undefined;
-  if (guard.reason === 'superseded') return `Chưa thể góp vốn: ${SUPERSEDED_CONTRIBUTE_TEXT}`;
-  if (guard.reason === 'untrusted-reviewer') return `Chưa thể góp vốn: ${UNTRUSTED_REVIEWER_TEXT} TrustLaunch chỉ mở góp vốn cho dự án dùng Coordinator của mình.`;
-  if (guard.reason === 'not-enrolled') return 'Chưa thể góp vốn: dự án chưa đăng ký với Coordinator. Nếu góp đủ vốn trước khi đăng ký, tiền sẽ bị giữ trong escrow và không hoàn lại được cho tới khi Creator đăng ký.';
-  if (guard.reason === 'terms-mismatch') return `Chưa thể góp vốn: thời hạn review / retry của dự án (${hours(guard.reviewPeriod)} / ${hours(guard.retryPeriod)}) khác quy định của Coordinator (${hours(guard.policyReviewPeriod)} / ${hours(guard.policyRetryPeriod)}). Dự án này không đăng ký được, nên tiền góp đủ sẽ bị khóa.`;
-  return 'Chưa thể góp vốn: chưa đọc được trạng thái đăng ký từ Sepolia. Hãy đọc lại từ chain.';
+  if (guard.reason === 'superseded') return t().superseded(supersededContributeText());
+  if (guard.reason === 'untrusted-reviewer') return t().untrusted(untrustedReviewerText());
+  if (guard.reason === 'not-enrolled') return t().notEnrolled;
+  if (guard.reason === 'terms-mismatch') return t().termsMismatch(hours(guard.reviewPeriod), hours(guard.retryPeriod), hours(guard.policyReviewPeriod), hours(guard.policyRetryPeriod));
+  return t().unread;
 }
 
 type CreateReader = Pick<PublicClient, 'readContract' | 'getCode'>;
@@ -106,7 +109,7 @@ type CreateReader = Pick<PublicClient, 'readContract' | 'getCode'>;
  * Every read that cannot be completed blocks (fail-closed).
  */
 export async function readCreateTermsBlock(client: CreateReader, input: {registry: Address; reviewer: Address; reviewPeriod: bigint; retryPeriod: bigint; blockNumber?: bigint}): Promise<string | undefined> {
-  const failed = 'Chưa thể tạo dự án: chưa đọc được reviewer từ Sepolia nên không xác nhận được điều khoản đăng ký với Coordinator. Hãy thử lại.';
+  const failed = t().createUnread;
   const {registry, reviewer, reviewPeriod, retryPeriod, blockNumber} = input;
   let code: string | undefined;
   try {
@@ -135,6 +138,6 @@ export async function readCreateTermsBlock(client: CreateReader, input: {registr
   }
   if (policy.some(value => typeof value !== 'bigint')) return failed;
   if (reviewPeriod !== policy[0] || retryPeriod !== policy[1])
-    return `Chưa thể tạo dự án: reviewer là Coordinator, nên thời gian đánh giá / nộp lại phải đúng quy định (${hours(policy[0])} / ${hours(policy[1])}); bạn đang nhập ${hours(reviewPeriod)} / ${hours(retryPeriod)}. Dự án như vậy không đăng ký được và tiền góp đủ sẽ bị khóa. Hãy dùng reviewer mặc định hoặc sửa thời hạn.`;
+    return t().createTerms(hours(policy[0]), hours(policy[1]), hours(reviewPeriod), hours(retryPeriod));
   return undefined;
 }

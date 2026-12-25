@@ -107,7 +107,14 @@ Commands for a new deployment and their rules are in the [v2 specification](./V2
 
 ## Text and languages
 
-Every sentence a user can see exists in Vietnamese and English. See `frontend/src/i18n`.
+Every sentence a user can see or hear exists in Vietnamese and English, in `frontend/src/i18n/messages/<bundle>/<file>.vi.ts` and `.en.ts` (`.tsx` when it contains markup). The English file has the type of the Vietnamese one, so a missing key fails `bun run lint`.
+
+- **Bundles:** `core`, `sepolia`, `lab`, `research` and `full`. A page names the bundles it needs in `lazyPage([...])`; only the active language is downloaded. The public build leaves `full` out.
+- **Whole sentences.** A value goes in through a function (`amount => \`You get ${amount} back.\``), never by gluing pieces together.
+- **Order of choice:** `?lang=en` or `?lang=vi`, then the saved choice, then the browser language (Vietnamese for `vi`, English for everything else). `EN` / `VI` in the header switches without leaving the page or losing typed text.
+- **Amounts.** `1.000` is a thousand in Vietnamese and one in English. The beginner forms accept an amount only when both readers would see the same number (`1000`, `12.5`, `12,5`, `1.000,50`) and refuse `1.000` and `1,000` with an explanation. Expert forms accept only plain digits with a dot. A switch of language never changes the value. Tests: `src/i18n/moneyInputs.test.tsx`.
+- **Data has no language.** Hashes, evidence files, call data and stored project text must not depend on the active language. Text from the chain is shown as written, inside an element with its own `lang`.
+- **Checks:** `src/i18n/dictionaries.test.ts` compares the two sides; `browser/english-website.e2e.ts` and `browser/english-dapp.e2e.ts` open every page in English and fail on any Vietnamese left. `src/preflight` is an internal tool and stays Vietnamese.
 
 ## CI
 

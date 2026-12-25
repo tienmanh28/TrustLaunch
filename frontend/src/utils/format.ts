@@ -1,6 +1,9 @@
+import {getLocale} from '../i18n';
 import {writeClipboard} from './clipboard';
+/** Digit grouping of the language in use: 1.000,5 in Vietnamese, 1,000.5 in English. */
+export const numberLocale = () => getLocale() === 'vi' ? 'vi-VN' : 'en-US';
 export function formatUSDC(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
+  return new Intl.NumberFormat(numberLocale(), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(amount);

@@ -6,6 +6,7 @@ import {ProjectVisual} from '../../components/ui/ProjectVisual';
 import React, { useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useProjects } from '../../features/projects/ProjectContext';
+import {categoryLabel} from '../../features/projects/demoText';
 import { useWallet } from '../../features/wallet/WalletContext';
 import { useToast } from '../../components/feedback/ToastContext';
 import { StatusBadge } from '../../components/ui/StatusBadge';
@@ -38,6 +39,9 @@ import {
   Layers,
   ArrowLeft
 } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').projectDetailPage;
 
 export const ProjectDetailPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -55,14 +59,14 @@ export const ProjectDetailPage: React.FC = () => {
     return (
       <div className="tl-page-surface max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-          Không tìm thấy dự án
+          {t().notFound}
         </h1>
         <p className="text-sm text-slate-500">
-          Không có dự án demo khớp với mã này. Dự án Registry nằm trong danh sách on-chain.
+          {t().notFoundText}
         </p>
         <Link to="/explore" className="tl-action tl-action--wrapper tl-link tl-link--cta">
           <Button as="span" variant="outline" leftIcon={<ArrowLeft className="w-4 h-4" />} className="tl-action tl-action--secondary">
-            Quay lại danh sách chiến dịch
+            {t().backToList}
           </Button>
         </Link>
       </div>
@@ -78,36 +82,36 @@ export const ProjectDetailPage: React.FC = () => {
       setCopiedContract(true);
       addToast({
         type: 'success',
-        title: 'Đã sao chép địa chỉ Escrow minh họa',
+        title: t().copiedTitle,
         message: project.contractAddress
       });
       setTimeout(() => setCopiedContract(false), 2000);
     } else {
-      addToast({type: 'error', title: 'Chưa sao chép được địa chỉ contract', message: 'Clipboard không khả dụng. Hãy chọn giá trị đầy đủ để sao chép.'});
+      addToast({type: 'error', title: t().copyFailedTitle, message: t().copyFailedText});
     }
   };
 
   const tabsList = [
-    { id: 'overview', label: 'Tổng quan' },
-    { id: 'economics', label: 'Kinh tế & Tác động' },
+    { id: 'overview', label: t().tabOverview },
+    { id: 'economics', label: t().tabEconomics },
     { id: 'milestones', label: 'Milestones', count: project.milestones.length },
-    { id: 'documents', label: 'Tài liệu & Pháp lý', count: project.documents.length },
-    { id: 'voting', label: 'Biểu quyết', count: project.milestones.filter(m => m.status === 'VOTING').length },
-    { id: 'activity', label: 'Hoạt động mô phỏng', count: project.activities.length }
+    { id: 'documents', label: t().tabDocuments, count: project.documents.length },
+    { id: 'voting', label: t().tabVoting, count: project.milestones.filter(m => m.status === 'VOTING').length },
+    { id: 'activity', label: t().tabActivity, count: project.activities.length }
   ];
 
   return (
     <div className="tl-page-surface detail-workspace max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Back breadcrumb */}
       <div>
-        <ContextualBack fallback="/explore" label="Khám phá demo"/>
+        <ContextualBack fallback="/explore" label={t().backLabel}/>
       </div>
 
       {/* Header Section */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
         {/* Banner image */}
         <div className="relative aspect-21/9 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden max-h-[300px]">
-          <ProjectVisual id={project.id} state={project.status} category={project.category}/>
+          <ProjectVisual id={project.id} state={project.status} category={categoryLabel(project.category)}/>
           <div className="absolute top-4 right-4 shadow-sm">
             <StatusBadge status={project.status} size="md" />
           </div>
@@ -118,13 +122,13 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div className="space-y-2 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-teal-700 dark:text-teal-400">{project.category}</span>
+                <span className="font-semibold text-teal-700 dark:text-teal-400">{categoryLabel(project.category)}</span>
                 <span>·</span>
-                <span>Founder: <strong className="text-slate-900 dark:text-slate-100">{project.founderName}</strong></span>
+                <span>{t().creatorIs(<strong className="text-slate-900 dark:text-slate-100">{project.founderName}</strong>)}</span>
                 <span>·</span>
                 <span className="inline-flex items-center gap-1 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Mô phỏng · nhãn mạng {project.network}</span>
+                  <span>{t().networkLabel(project.network)}</span>
                 </span>
               </div>
 
@@ -135,7 +139,7 @@ export const ProjectDetailPage: React.FC = () => {
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {project.tagline}
               </p>
-              <p role="note" className="text-xs text-slate-500 dark:text-slate-400">Dự án mô phỏng: mô tả, bằng chứng, địa chỉ và nhật ký là tình huống minh họa, không phải dữ liệu Sepolia đã xác minh hoặc trạng thái on-chain hiện tại.</p>
+              <p role="note" className="text-xs text-slate-500 dark:text-slate-400">{t().simulationNote}</p>
             </div>
 
             {/* Action CTAs */}
@@ -146,7 +150,7 @@ export const ProjectDetailPage: React.FC = () => {
                 onClick={() => setIsContributeModalOpen(true)}
                 leftIcon={<Coins className="w-5 h-5" />}
                className="tl-action tl-action--primary">
-                Góp vốn mô phỏng (Mock USDC)
+                {t().contribute}
               </Button>
 
               <Link to={`/founder/projects/${project.id}`} className="tl-action tl-action--wrapper tl-link tl-link--cta">
@@ -160,19 +164,19 @@ export const ProjectDetailPage: React.FC = () => {
           {/* Contract Address & External Links Strip */}
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-700 dark:text-slate-300">Địa chỉ Escrow minh họa:</span>
+              <span className="font-medium text-slate-700 dark:text-slate-300">{t().escrowAddress}</span>
               <span className="font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-900 dark:text-slate-100">
                 {truncateAddress(project.contractAddress, 8, 6)}
               </span>
               <button
                 onClick={handleCopyContract}
                 className="tl-action tl-action--utility tl-action--copy p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
-                title="Sao chép địa chỉ contract"
-                aria-label="Sao chép địa chỉ contract"
+                title={t().copyAddress}
+                aria-label={t().copyAddress}
               >
                 {copiedContract ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
-              <span className="text-xs text-slate-500">Địa chỉ demo</span>
+              <span className="text-xs text-slate-500">{t().demoAddress}</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -181,7 +185,7 @@ export const ProjectDetailPage: React.FC = () => {
                   className="flex items-center gap-1 hover:text-teal-600 transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  <span>Website dự án</span>
+                  <span>{t().website}</span>
                 </DemoResourceLink>
               )}
               {project.githubUrl && (
@@ -201,46 +205,46 @@ export const ProjectDetailPage: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Raised vs Goal */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Đã huy động / Mục tiêu</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t().raisedOfGoal}</span>
           <p className="font-sans text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
             {formatUSDC(project.totalRaisedUSDC)}{' '}
             <span className="text-xs text-slate-400 font-normal">/ {formatUSDC(project.fundingGoalUSDC)} Mock USDC</span>
           </p>
           <span className="text-[11px] text-teal-600 dark:text-teal-400 font-medium">
-            Đạt {percentage}% mục tiêu
+            {t().goalReached(percentage)}
           </span>
         </div>
 
         {/* Released to Founder */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tiền đã giải ngân</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t().paidOut}</span>
           <p className="font-sans text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatUSDC(project.totalReleasedUSDC)} Mock USDC
           </p>
           <span className="text-[11px] text-slate-400">
-            Nghiệm thu hoàn tất {releasedPercentage}%
+            {t().acceptedPercent(releasedPercentage)}
           </span>
         </div>
 
         {/* Remaining in Escrow */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Còn khóa trong Escrow</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t().lockedInEscrow}</span>
           <p className="font-sans text-xl font-bold tabular-nums text-teal-700 dark:text-teal-300">
             {formatUSDC(project.escrowBalanceUSDC)} Mock USDC
           </p>
           <span className="text-[11px] text-slate-400">
-            Số dư Escrow mô phỏng
+            {t().escrowBalance}
           </span>
         </div>
 
         {/* Contributors & Deadline */}
         <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tham gia & Thời hạn</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t().joinAndDeadline}</span>
           <p className="font-sans text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-            {project.contributorsCount} người góp
+            {t().contributors(project.contributorsCount)}
           </p>
           <span className="text-[11px] text-slate-400">
-            {project.daysRemaining > 0 ? `Còn ${project.daysRemaining} ngày` : 'Đã hoàn thành vòng gọi'}
+            {project.daysRemaining > 0 ? t().daysLeft(project.daysRemaining) : t().roundFinished}
           </span>
         </div>
       </div>
@@ -249,16 +253,16 @@ export const ProjectDetailPage: React.FC = () => {
       <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between text-xs gap-2">
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Phân bổ vốn trong Escrow mô phỏng:
+            {t().allocation}
           </span>
           <div className="flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-              <span>Đã giải ngân ({formatUSDC(project.totalReleasedUSDC)} Mock USDC)</span>
+              <span>{t().allocationPaid(formatUSDC(project.totalReleasedUSDC))}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-              <span>Vốn chưa giải ngân mô phỏng ({formatUSDC(project.escrowBalanceUSDC)} Mock USDC)</span>
+              <span>{t().allocationLocked(formatUSDC(project.escrowBalanceUSDC))}</span>
             </span>
           </div>
         </div>
@@ -285,7 +289,7 @@ export const ProjectDetailPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                Chi tiết dự án & Mục tiêu giải ngân
+                {t().detailsHeading}
               </h3>
               <div className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line space-y-3">
                 {project.detailedOverview}
@@ -293,16 +297,14 @@ export const ProjectDetailPage: React.FC = () => {
 
               <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
                 <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-                  Quy tắc của bản mô phỏng
+                  {t().rulesHeading}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-400">
                   <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Biểu quyết mô phỏng của người góp vốn</strong>
-                    Bản demo minh họa biểu quyết theo trọng số đóng góp; đây không phải cơ chế Reviewer của protocol Sepolia.
+                    {t().votingRule}
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl">
-                    <strong className="block text-slate-900 dark:text-slate-100 mb-1">Hoàn tiền mô phỏng</strong>
-                    Khi người tạo chấm dứt dự án demo, phần vốn còn lại được dùng để tính khoản hoàn. Người góp vốn nhận bằng thao tác riêng; không tự chuyển token.
+                    {t().refundRule}
                   </div>
                 </div>
               </div>
@@ -312,27 +314,27 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="lg:col-span-4 space-y-4">
               <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4 shadow-xs">
                 <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Thông tin chiến dịch
+                  {t().campaignInfo}
                 </h4>
                 <div className="space-y-3 text-xs text-slate-600 dark:text-slate-400">
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                    <span>Token đóng góp:</span>
+                    <span>{t().contributionToken}</span>
                     <span className="font-sans tabular-nums font-semibold text-slate-900 dark:text-slate-100">Mock USDC</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                    <span>Ngày khởi tạo:</span>
+                    <span>{t().startDate}</span>
                     <span className="font-sans tabular-nums">{project.startDate}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                    <span>Hạn kết thúc:</span>
+                    <span>{t().endDate}</span>
                     <span className="font-sans tabular-nums">{project.endDate}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                    <span>Mức góp tối thiểu:</span>
+                    <span>{t().minimum}</span>
                     <span className="font-sans tabular-nums font-semibold">{project.minContributionUSDC} Mock USDC</span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span>Mức góp tối đa:</span>
+                    <span>{t().maximum}</span>
                     <span className="font-sans tabular-nums font-semibold">{project.maxContributionUSDC} Mock USDC</span>
                   </div>
                 </div>
@@ -343,7 +345,7 @@ export const ProjectDetailPage: React.FC = () => {
                   onClick={() => setIsContributeModalOpen(true)}
                   leftIcon={<Coins className="w-4 h-4" />}
                 >
-                  Góp vốn ngay
+                  {t().contributeNow}
                 </Button>
               </div>
             </div>
@@ -359,10 +361,10 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'documents' && (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Tài liệu kỹ thuật & Cam kết pháp lý
+              {t().documentsHeading}
             </h3>
             {project.documents.length === 0 ? (
-              <p className="text-xs text-slate-500">Chưa có tài liệu bổ sung nào được tải lên cho chiến dịch này.</p>
+              <p className="text-xs text-slate-500">{t().noDocuments}</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {project.documents.map(doc => (
@@ -373,14 +375,14 @@ export const ProjectDetailPage: React.FC = () => {
                       </div>
                       <div>
                         <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{doc.title}</h4>
-                        <p className="text-xs text-slate-400 mt-0.5">{doc.fileSize} · Cập nhật: {doc.updatedAt}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">{t().documentMeta(doc.fileSize, doc.updatedAt)}</p>
                       </div>
                     </div>
                     {resourceLink(doc.url) ? <a href={resourceLink(doc.url)} target="_blank" rel="noreferrer">
                       <Button as="span" variant="subtle" size="sm" leftIcon={<ExternalLink className="w-3.5 h-3.5" />}>
-                        Xem PDF
+                        {t().viewPdf}
                       </Button>
-                    </a> : <span className="text-xs text-slate-500">Tài liệu demo · chưa có PDF</span>}
+                    </a> : <span className="text-xs text-slate-500">{t().noPdf}</span>}
                   </div>
                 ))}
               </div>
@@ -392,7 +394,7 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'voting' && (
           <div className="space-y-4">
             <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-800 dark:text-amber-300">
-              Biểu quyết này chỉ cập nhật dữ liệu mô phỏng trong trình duyệt, không ký hoặc gửi giao dịch blockchain. Trọng số dùng số Mock USDC đã góp trong demo; protocol Sepolia dùng Reviewer, không dùng phiếu góp vốn này.
+              {t().votingNote}
             </div>
             <MilestoneTimeline project={project} />
           </div>
@@ -402,7 +404,7 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'activity' && (
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Nhật ký hoạt động Escrow mô phỏng
+              {t().activityHeading}
             </h3>
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {project.activities.map(act => (
@@ -419,7 +421,7 @@ export const ProjectDetailPage: React.FC = () => {
 
                   <div className="flex sm:flex-col sm:items-end justify-between text-[11px] text-slate-400 font-sans tabular-nums">
                     <span>{act.timestamp}</span>
-                    <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
+                    <span className="text-xs text-slate-500 break-all" title={t().demoRecord}>
                       <span>Demo Tx: {act.txHash.slice(0, 8)}...</span>
                       
                     </span>

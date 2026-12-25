@@ -1,3 +1,4 @@
+import {hasErrorCode} from './clientError';
 import {escrowActionOutcome} from './actionOutcome';
 import {guardActivation} from './activationGuard';
 import {contributionGuardMessage, isMissingGetter, readReleaseContributionGuard} from './contributionGuard';
@@ -19,6 +20,9 @@ import {simulateBeforeSubmission, runTransaction, isMinedReceiptForSubmission} f
 import {inspectProvider, sessionWalletTransport, watchProviderChanges, selectWalletProvider, type SelectedWalletProvider, type WalletDiagnostic} from './walletProvider';
 import {reconnectWallet, type WalletReconnectOptions} from './walletReconnect';
 import type {OnchainEvent, OnchainMilestone, OnchainSnapshot, TransactionUpdate} from './types';
+import {messages} from '../i18n';
+
+const t = () => messages('core').gateway;
 
 export type AccountSnapshot = Pick<OnchainSnapshot,
   'account' | 'accountEthBalance' | 'accountTokenBalance' | 'accountAllowance' | 'accountContribution' | 'accountRefundClaimed'>;
@@ -44,7 +48,7 @@ export type ContractAction =
 
 export class WalletUnavailableError extends Error {
   constructor() {
-    super('Tab này không có ví trình duyệt. Hãy mở trang trong Chrome/Edge/Firefox có MetaMask hoặc ví tương thích được bật, rồi thử lại.');
+    super(t().noWallet);
   }
 }
 
@@ -85,7 +89,7 @@ export class SepoliaGateway {
 
   private async walletClient() {
     const selected = await selectWalletProvider(this.config.chainId, this.selectedWallet).catch(cause => {
-      if (cause instanceof Error && /không có ví EIP-1193/.test(cause.message)) throw new WalletUnavailableError();
+      if (hasErrorCode(cause, 'wallet_missing')) throw new WalletUnavailableError();
       throw cause;
     });
     this.selectedWallet = selected;
@@ -114,7 +118,7 @@ export class SepoliaGateway {
 
   private async assertRpcChain(): Promise<void> {
     const actual = await this.publicClient.getChainId();
-    if (actual !== this.config.chainId) throw new Error(`RPC trả chain ${actual}, cấu hình yêu cầu ${this.config.chainId}.`);
+    if (actual !== this.config.chainId) throw new Error(t().wrongRpcChain(actual, this.config.chainId));
   }
 
   // Account-only reads keep the project snapshot and event history stable when
@@ -199,14 +203,14 @@ export class SepoliaGateway {
       milestoneCount,
     ], accountValuesAtBlock, [enrollmentRegistry, activationDeadline]] = await Promise.all([blockAndCode, terms, accountValues, addedLater]);
     if (!tokenCode || tokenCode === '0x' || !escrowCode || escrowCode === '0x') {
-      throw new Error('Không tìm thấy bytecode tại địa chỉ cấu hình trên mạng đã chọn.');
+      throw new Error(t().noBytecode);
     }
 
     if (fundingToken.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) {
-      throw new Error('Escrow fundingToken không khớp với MockUSDC trong cấu hình.');
+      throw new Error(t().tokenMismatch);
     }
 
-    if (activationDeadline === null && releaseInfo(this.config).release === 'v2') throw new Error('Escrow v2 không trả về hạn kích hoạt; chưa thể tin dữ liệu này.');
+    if (activationDeadline === null && releaseInfo(this.config).release === 'v2') throw new Error(t().noActivationDeadline);
 
     const milestones = await Promise.all(
       Array.from({length: Number(milestoneCount)}, async (_, index) => {
@@ -304,22 +308,22 @@ export class SepoliaGateway {
 
   async execute(account: Address, action: ContractAction, onUpdate: (update: TransactionUpdate) => void) {
     const selected = this.selectedWallet;
-    if (!selected) throw new Error('Chưa xác minh provider. Hãy Đọc lại từ chain trước khi ký.');
+    if (!selected) throw new Error(t().walletUnverified);
     const wallet = createWalletClient({chain: chainForId(this.config.chainId), transport: sessionWalletTransport(selected.provider, () => !invalidated)});
     let invalidated = false;
     const unwatch = watchProviderChanges(selected.provider, () => {invalidated = true;});
     const verifySigner = async () => {
-      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
+      if (invalidated) throw new Error(t().sessionChanged);
       const diagnostic = await inspectProvider(selected, this.config.chainId);
-      if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
+      if (invalidated) throw new Error(t().sessionChanged);
       if (diagnostic.detectedChainId !== this.config.chainId || diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
-        throw new Error(`Provider/account không khớp: cần ${account} trên chain ${this.config.chainId}, nhận ${diagnostic.account ?? 'không có account'} trên ${diagnostic.detectedChainId}. Không gửi transaction.`);
+        throw new Error(t().walletMismatch(account, this.config.chainId, diagnostic.account ?? t().noAccount, diagnostic.detectedChainId));
       }
     };
     try {
       await this.assertRpcChain();
       const current = await selectWalletProvider(this.config.chainId, selected);
-      if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi; Đọc lại từ chain trước khi ký.');
+      if (current.provider !== selected.provider) throw new Error(t().providerChanged);
       await verifySigner();
       return await runTransaction({
         expectedChainId: this.config.chainId,
@@ -342,17 +346,17 @@ export class SepoliaGateway {
             ...(activation ? {blockNumber: activation.blockNumber} : {}),
           } as never));
           await verifySigner();
-          if (activation && (await this.publicClient.getBlock({blockNumber: activation.blockNumber})).hash !== activation.blockHash) throw new Error('Snapshot kích hoạt thay đổi; đọc lại chain.');
-          if (invalidated) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác.');
+          if (activation && (await this.publicClient.getBlock({blockNumber: activation.blockNumber})).hash !== activation.blockHash) throw new Error(t().activationChanged);
+          if (invalidated) throw new Error(t().sessionChanged);
           return () => wallet.writeContract({...simulation.request, account} as never);
         },
         waitForReceipt: async hash => {
           const receipt = await this.publicClient.waitForTransactionReceipt({hash});
           if (!isMinedReceiptForSubmission(receipt, hash))
-            throw new Error('Receipt chưa có block xác minh được.');
+            throw new Error(t().receiptNoBlock);
           const block = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
           if (!block.hash || block.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
-            throw new Error('Receipt chưa nằm trên chain canonical.');
+            throw new Error(t().receiptNotCanonical);
           return receipt;
         },
         onUpdate,
