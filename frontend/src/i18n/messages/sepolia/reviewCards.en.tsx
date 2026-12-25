@@ -19,7 +19,7 @@ const en: typeof vi = {
   invitedReviewer: 'Invited reviewer: ',
   invitationState: (nonce: ReactNode, part: ReactNode) => <>Invitation #{nonce} · On-chain status: {part}</>,
   open: 'Open',
-  closed: 'Closed; it may have been cancelled, expired or no longer match the current state. See the history for the reason',
+  closed: 'Closed; it may have been canceled, expired or no longer match the current state. See the history for the reason',
   invitationId: (id: ReactNode) => <>Invitation ID: {id}</>,
   historyTechnical: 'Invitation history technical details',
   acceptBy: (reviewerTime: ReactNode) => <>Accept by: {reviewerTime}</>,

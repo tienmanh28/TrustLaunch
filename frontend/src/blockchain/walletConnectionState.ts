@@ -30,7 +30,15 @@ export function disconnectWalletSession() {
 }
 export function authorizeWalletSession() { locallyDisconnected = false; }
 /** Takes the error itself or the `error` of a reconnect diagnostic, which names the case in `reason` and `timedOut`. */
+const told = new Set<string>();
+/** True for a sentence walletConnectionMessage gave, in either language: it already says what to do and needs no other advice. */
+export const isWalletConnectionMessage = (text: string) => told.has(text);
 export function walletConnectionMessage(error: unknown): string {
+  const text = connectionText(error);
+  told.add(text);
+  return text;
+}
+function connectionText(error: unknown): string {
   let current = error;
   for (let depth = 0; depth < 8 && current && typeof current === 'object'; depth++) {
     const item = current as {code?: number | string; reason?: string; timedOut?: boolean; message?: string; cause?: unknown};

@@ -55,7 +55,7 @@ async function rpc(method: string, params: unknown[]) {
   if (reply.error) throw Object.assign(new Error(reply.error.message), reply.error); return reply.result;
 }
 
-const site = await serve(dist), browser = await chromium.launch(), context = await browser.newContext({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'}), errors: string[] = [], external = new Set<string>();
+const site = await serve(dist), browser = await chromium.launch(), context = await browser.newContext({locale: 'vi-VN', viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'}), errors: string[] = [], external = new Set<string>();
 const cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS'};
 await context.route(url => url.hostname !== '127.0.0.1' && url.protocol.startsWith('http'), async route => {
   const request = route.request(), url = request.url();

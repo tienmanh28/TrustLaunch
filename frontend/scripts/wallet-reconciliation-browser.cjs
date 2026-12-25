@@ -7,7 +7,7 @@ const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce';
 const reviewer='0x87Dd4D01056B295dEAe4396d8A7603175361A270';
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:'/tmp/trustlaunch-project-c-browser/browsers/chromium-1243/chrome-linux64/chrome'});
- const context=await browser.newContext({viewport:{width:1440,height:1000}});
+ const context=await browser.newContext({locale: 'vi-VN', viewport:{width:1440,height:1000}});
  await context.addInitScript(({creator})=>{
   localStorage.setItem('trustlaunch.presentation','guided');localStorage.setItem('trustlaunch.onboarding','seen');
   const handlers={};window.qa={account:null,chain:'0xaa36a7',requests:[],mode:'pending'};

@@ -8,7 +8,7 @@ fs.mkdirSync(evidence,{recursive:true});
 (async()=>{
  const browser=await chromium.launch(process.env.QA_CHROMIUM_EXECUTABLE ? {executablePath: process.env.QA_CHROMIUM_EXECUTABLE} : {}),results=[],errors=[];
  try{
-  const page=await browser.newPage({hasTouch:true});page.on('pageerror',e=>errors.push(String(e)));
+  const page=await browser.newPage({locale: 'vi-VN', hasTouch:true});page.on('pageerror',e=>errors.push(String(e)));
   await page.route(/https:\/\//,r=>r.abort());
   for(const theme of ['light','dark']){
    await page.addInitScript(theme=>localStorage.setItem('trustlaunch-theme',theme),theme);

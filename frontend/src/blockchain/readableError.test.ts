@@ -2,6 +2,8 @@ import {ContractFunctionExecutionError, HttpRequestError, InsufficientFundsError
 import {describe, expect, it} from 'vitest';
 import {humanCreateError} from '../pages/SepoliaCreateProjectPage/createCopy';
 import {recoveryMessage} from '../features/guided/Guidance';
+import {applyLocaleForTest} from '../i18n';
+import {walletConnectionMessage} from './walletConnectionState';
 import {readableError, runTransaction, TransactionFlowError, WrongNetworkError} from './transactions';
 
 const abi = [{type: 'function', name: 'goal', inputs: [], outputs: [{type: 'uint256'}], stateMutability: 'view'}] as const satisfies Abi;
@@ -53,6 +55,16 @@ describe('readableError in Vietnamese', () => {
     expect(humanCreateError(offline)).toBe(offline);
     expect(recoveryMessage(offline)).toBe(offline);
     expect(recoveryMessage(readableError(new Error('RPC HTTP 429')))).toContain('quá tải');
+  });
+
+  it.each(['vi', 'en'] as const)('shows the wallet connection advice as it is, without calling a waiting request a refusal (%s)', async language => {
+    await applyLocaleForTest(language);
+    try {
+      for (const cause of [{code: -32002}, {code: 'wallet_timeout'}, {code: 4001}, {code: 4900}, {code: 'wallet_missing'}, new Error('odd')]) {
+        const text = walletConnectionMessage(cause);
+        expect(recoveryMessage(text)).toBe(text);
+      }
+    } finally {await applyLocaleForTest('vi');}
   });
 
   it('never shows a bare wallet or RPC error while the outcome of a transaction is unknown', async () => {

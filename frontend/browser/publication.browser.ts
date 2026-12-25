@@ -75,7 +75,8 @@ test('each main page has its own title and description in the first answer, wher
     const html = await answer.text(); expect(html, path).toContain(`<title>${fullTitle(title)}</title>`); expect(html.split(`content="${description}"`).length - 1, path).toBe(2);
   }));
   const image = await request.get(baseURL + SHARE_IMAGE); expect(image.status()).toBe(200); expect(image.headers()['content-type']).toBe('image/png');
-  await fixture(context, baseURL!); await page.goto('/'); await expect(page).toHaveTitle(PAGE_META['/'].title);
+  await fixture(context, baseURL!); await page.goto('/?lang=en'); await expect(page.locator('html')).toHaveAttribute('lang', 'en'); await expect(page).toHaveTitle(PAGE_META['/'].title);
+  await page.goto('/?lang=vi'); await expect(page).toHaveTitle('TrustLaunch — Gọi vốn theo từng cột mốc, minh bạch bằng blockchain');
   await page.goto('/lab?tool=merkle'); await expect(page).toHaveTitle(/Merkle.* \| TrustLaunch$/);
   for (const missing of [`/governance/proposals/${GOV}/99`, '/governance/proposals/0x1/1']) {await page.goto(missing); await expect(page).toHaveTitle('Không tìm thấy đề xuất | TrustLaunch');}
 });

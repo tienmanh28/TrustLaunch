@@ -6,7 +6,7 @@ const en: typeof vi = {
   exploreProjects: 'Explore projects',
   home: 'Home',
   projectsObjective: 'Read the goals and progress before choosing a project to join.',
-  dashboardObjective: 'Open a project you created or backed to continue the right task for your current wallet.',
+  dashboardObjective: 'Open a project you created or backed and pick up where this wallet left off.',
   reviewerObjective: 'Active invitations and reviews are at the top. Assets and history are below.',
   create: 'Create a fundraising project',
   createObjective: 'Fill in the project details, choose the deadlines and check everything before confirming in your wallet.',

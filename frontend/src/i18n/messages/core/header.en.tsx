@@ -37,6 +37,7 @@ const en: typeof vi = {
   openMode: (onchainLabel: ReactNode) => <>Open {onchainLabel} mode</>,
   disconnect: 'Disconnect wallet',
   faucetUsdc: 'Faucet +1,000 Mock USDC',
+  ethFaucet: 'Sepolia ETH faucet',
 };
 
 export default en;

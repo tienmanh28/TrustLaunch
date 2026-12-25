@@ -83,7 +83,7 @@ const en: typeof vi = {
   formatHint: 'Membership was not checked for this input.',
   validText: "The proof matches the expected root under this lab's convention. This verifies membership only.",
   invalidText: "The format is valid, but the leaf, a sibling, the index or the expected root doesn't match the proof. The original root is not recomputed from the data you changed.",
-  learnTitle: 'What you just verified',
+  learnTitle: 'What this lab checks',
   learnTree: 'Tree, root and proof',
   learnTreeText: "A Merkle tree combines hashes in pairs. The root is the hash at the top, a commitment to the data under the tree's convention. A proof needs only the siblings along one path.",
   learnConvention: "This lab's convention",

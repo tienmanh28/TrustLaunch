@@ -158,12 +158,11 @@ function profile(facts: ProfileFacts): DemoEconomicProfile {
           return own().factors[i].mechanism;
         },
         sourceIds,
-        ...(law && {
-          get jurisdiction() {
-            return text().dataLawJurisdiction;
-          },
-          effectiveDate: law.effectiveDate,
-        }),
+        // Not spread in from a second object: spreading reads the getter, and the texts may not be there yet.
+        get jurisdiction() {
+          return law && text().dataLawJurisdiction;
+        },
+        effectiveDate: law?.effectiveDate,
       }),
     ),
     risks: [

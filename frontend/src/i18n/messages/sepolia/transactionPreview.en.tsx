@@ -22,7 +22,7 @@ const en: typeof vi = {
   noMovement: 'No tokens move right now',
   finalizeEffect: (allocation: Value) => `Creates a payout of ${allocation}. No money moves to the wallet yet; withdraw it in a separate transaction.`,
   approveEffect: (amount: Value) => `Lets the escrow use ${amount}. Nothing is contributed yet; confirm the contribution in a separate transaction after this step.`,
-  submitEffect: "Records the evidence's fingerprint and URI. The reviewer reviews it afterwards; nothing is paid out yet.",
+  submitEffect: "Records the evidence's fingerprint and URI. The reviewer reviews it afterward; nothing is paid out yet.",
   timeoutEffect: 'The contract applies the missed-deadline rule for the current state. No refund is claimed yet; if refunds open, backers claim theirs in a separate action.',
   activateEffect: 'Starts work on the first milestone; nothing is paid out yet.',
   refundEffect: "Moves the project to refunds, and this can't be reversed. No money moves to backers' wallets yet; each person claims theirs in a separate transaction.",

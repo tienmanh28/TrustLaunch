@@ -3,7 +3,7 @@ import type vi from './reviewModel.vi';
 const en: typeof vi = {
   addressFormat: 'Enter a valid reviewer wallet address.',
   addressRefused: "This reviewer address is not allowed. Do not use the creator's wallet or a system contract address.",
-  invitationCancelled: 'Invitation cancelled',
+  invitationCancelled: 'Invitation canceled',
   invitationClosedExpired: 'Expired invitation cleared',
   invitationClosedStale: 'Outdated invitation cleared',
   invitationPending: 'Waiting for the reviewer',

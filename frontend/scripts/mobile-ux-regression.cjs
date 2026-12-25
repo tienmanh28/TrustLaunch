@@ -2,7 +2,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const origin=process.env.SMOKE_ORIGIN||'http://localhost:4312',out=path.resolve(__dirname,'../../docs/evidence/mobile-ux-2026-10-12');
 fs.mkdirSync(out,{recursive:true});
-(async()=>{const b=await chromium.launch(),p=await b.newPage({hasTouch:true});const results=[],errors=[];await p.addInitScript(()=>localStorage.setItem('trustlaunch-theme','dark')); p.on('pageerror',e=>errors.push(String(e)));
+(async()=>{const b=await chromium.launch(),p=await b.newPage({locale: 'vi-VN', hasTouch:true});const results=[],errors=[];await p.addInitScript(()=>localStorage.setItem('trustlaunch-theme','dark')); p.on('pageerror',e=>errors.push(String(e)));
 try{
 await p.route('**/src/blockchain/config.ts*',async r=>{const res=await r.fetch();await r.fulfill({response:res,body:(await res.text()).replace('function readRegistryConfig() {',"function readRegistryConfig() { return {chainId:11155111,registryAddress:'0x'+'1'.repeat(40),deploymentBlock:1n,mockUSDC:'0x'+'2'.repeat(40)};")});});
 await p.route('**/src/blockchain/readModel.ts*',async r=>{const res=await r.fetch();let body=await res.text();body=body.replace(/async function discoverProjects\([^]*?\) \{/,`$& const total=BigInt(window.fixtureTotal??41); await new Promise(r=>setTimeout(r,80)); return {source:'rpc',projects:[],notice:'Fixture',page:{total,snapshotBlock:1n,projectIds:Array.from({length:Number(total>start?total-start>20n?20n:total-start:0n)},(_,i)=>'0x'+(start+BigInt(i)+1n).toString(16).padStart(64,'0'))}};`);body=body.replace(/import \{ boundedMap \} from[^;]+;/,'const boundedMap = async () => [];');await r.fulfill({response:res,body});});

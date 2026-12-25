@@ -10,7 +10,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
 (async () => {
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE});
   const client = createPublicClient({cacheTime:0, transport: http(f.rpc)}), writes = [], errors = [];
-  const context = await browser.newContext({viewport: {width: 375, height: 950}}), page = await context.newPage();
+  const context = await browser.newContext({locale: 'vi-VN', viewport: {width: 375, height: 950}}), page = await context.newPage();
   page.on('pageerror', error => errors.push(String(error)));
   await page.route('https://example.test/**', route => route.fulfill({status: 503, body: 'Fixture metadata unavailable'}));
   await page.addInitScript(({rpc, creator}) => {

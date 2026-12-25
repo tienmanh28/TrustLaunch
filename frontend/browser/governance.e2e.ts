@@ -66,7 +66,7 @@ test('disconnected and wrong-chain wallets cannot prepare writes; connect is exp
   expect(await page.evaluate(()=>window.governanceTest.methods.includes('eth_requestAccounts'))).toBe(false);
   await page.getByRole('button',{name:'Connect local wallet',exact:true}).click();await expect(page.getByRole('button',{name:'Preview self-delegation',exact:true})).toBeEnabled();
   await page.evaluate(()=>{window.governanceTest.chain='0xaa36a7';window.governanceTest.emit('chainChanged','0xaa36a7');});
-  await expect(page.getByText('Wrong chain; dùng Anvil31337.',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Preview proposal',exact:true})).toBeDisabled();expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);
+  await expect(page.getByText('Wrong chain; dùng Anvil 31337.',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Preview proposal',exact:true})).toBeDisabled();expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);
 });
 test('rejection and account switch invalidate preview without automatic retry',async({page})=>{
   await provider(page);await open(page);await page.getByRole('button',{name:'Preview self-delegation',exact:true}).click();await expect(page.getByRole('region',{name:'Governance preview'})).toBeVisible();
@@ -92,7 +92,7 @@ test('invalid size is blocked; voting-only detail has no execution and zero snap
   await provider(page);await open(page);await page.getByLabel('Governor mode',{exact:true}).selectOption(getAddress(f.voting));
   await expect(page.getByRole('button',{name:'Preview proposal',exact:true})).toBeEnabled();
   await page.getByLabel('Proposed page size',{exact:true}).fill('101');await page.getByLabel('Proposal description',{exact:true}).fill('voting only local signal');
-  await page.getByRole('button',{name:'Preview proposal',exact:true}).click();await expect(page.getByRole('alert')).toContainText('từ1 đến100');expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);
+  await page.getByRole('button',{name:'Preview proposal',exact:true}).click();await expect(page.getByRole('alert')).toContainText('từ 1 đến 100');expect(await page.evaluate(()=>window.governanceTest.writes)).toBe(0);
   await page.getByLabel('Proposed page size',{exact:true}).fill('30');await page.getByRole('button',{name:'Preview proposal',exact:true}).click();await confirmed(page);
   await page.getByRole('link',{name:/^Proposal [0-9]+$/}).first().click();await client.mine({blocks:2});await refresh(page);
   await expect(page.getByText('State: Active',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Vote For',exact:true})).toBeDisabled();

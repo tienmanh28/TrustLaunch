@@ -10,7 +10,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
 (async () => {
  const browser = await chromium.launch({headless:true,executablePath:'/home/tienm/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome'});
  try {
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'vi-VN'});
   const walletMethods = [], rpcMethods = [], failures = [];
   context.on('requestfailed', r=>failures.push({url:r.url(),error:r.failure()?.errorText}));
   await context.addInitScript(({reviewer}) => {

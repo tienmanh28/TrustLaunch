@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 
 export default {
   waiting: <>Đang chờ<span className="wallet-pending-name"> MetaMask</span>…</>,
-  connect: 'Kết nối ví',
+  connect: <span>Kết nối ví</span>,
   status: 'Trạng thái ví',
   authorized: 'Đã cấp quyền tài khoản.',
   found: 'Đã tìm thấy ví; chưa cấp quyền tài khoản.',

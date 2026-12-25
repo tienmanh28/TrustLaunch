@@ -51,7 +51,7 @@ const en: typeof vi = {
   reasonField: 'Reason for the decision (not written to the blockchain)',
   loadFile: 'Or load the reason from a file (.md, .txt)',
   fileLoaded: (name: ReactNode, bytes: ReactNode, windows: ReactNode) => <>Loaded {name} · {bytes} {plural(bytes,'byte','bytes')}. The final line break is kept as is.{windows}</>,
-  windowsBreaks: ' The file uses Windows line breaks; the hash is computed with LF line breaks, so keep the "Download the reason .txt" copy to compare later.',
+  windowsBreaks: ' The file uses Windows line breaks; the hash is computed with LF line breaks, so keep the “Download the reason .txt” copy to compare later.',
   howStored: 'How the reason is stored and checked',
   onlyHash: (term: ReactNode) => <>Only the {term} of the reason is written to the blockchain, not its text. Keep your own copy of the text.</>,
   hashDetails: "Technical details: the hash is the Keccak-256 of the UTF-8 text; CRLF/CR become LF and spaces are kept as they are. The text stays in memory only and isn't saved or pinned to IPFS automatically.",

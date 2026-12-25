@@ -16,7 +16,7 @@ const en: typeof vi = {
   formChanged: 'The project details changed. Store the new version before you create the project.',
   storedUnread: "Couldn't check the stored details. Try checking again; don't store another copy until you know the result.",
   metadataLink: 'Check the link to the project details in the advanced options.',
-  rejected: 'You cancelled the request in your wallet. Check the transaction status before you try again.',
+  rejected: 'You canceled the request in your wallet. Check the transaction status before you try again.',
   wrongNetwork: "Your wallet isn't on the right network. Switch to the network shown, then check again.",
   insufficient: "Your wallet doesn't have enough to pay the network fee. Check your balance before you try again.",
   storage: "Couldn't store or check the project details. Check them in the advanced options before you try again.",
@@ -32,7 +32,7 @@ const en: typeof vi = {
   confirmationUnknown: "We couldn't determine the result. Check the transaction before you try again.",
   confirmed: 'The network confirmed the transaction.',
   notExecuted: "Your wallet's transaction succeeded, but the action wasn't carried out. Read the status again before you retry.",
-  userRejected: 'You cancelled the request in your wallet.',
+  userRejected: 'You canceled the request in your wallet.',
   reverted: "The transaction didn't succeed. Check the details before you try again.",
 };
 

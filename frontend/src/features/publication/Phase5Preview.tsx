@@ -37,7 +37,7 @@ export function VestingPreview() {
       if (connected && snapshot.funded && snapshot.releasable > 0n) setPreview({sender: SENDER, snapshot, vault: VAULT, chainId: 31337,
         data: encodeFunctionData({abi: vestingVaultAbi, functionName: 'claim'})});
     }, confirm: noop, recheck: noop, refresh: async () => {setPreview(undefined); setConnected(false); setScenario('partial');}};
-  return <>{scope()}<label className="mx-auto block max-w-6xl px-4">{t().vestingScenario}<select aria-label="Vesting Demo scenario" value={scenario} onChange={e => {setPreview(undefined); setScenario(e.target.value);}}>
+  return <>{scope()}<label className="demo-scenario mx-auto max-w-6xl px-4">{t().vestingScenario}<select aria-label="Vesting Demo scenario" value={scenario} onChange={e => {setPreview(undefined); setScenario(e.target.value);}}>
     <option value="partial">{t().partial}</option><option value="before">{t().beforeCliff}</option><option value="finished">{t().allClaimed}</option><option value="unfunded">{t().unfunded}</option></select></label>
     <VestingView state={state} vault={VAULT} demo/></>;
 }
@@ -68,7 +68,7 @@ export function GovernancePreview() {
       catch (cause) {setError(cause instanceof Error ? cause.message : t().invalidForm);}
     }};
   const display = {governors: () => governors, sandbox: () => SANDBOX, config: {manifest: {votingAsset: ASSET}}};
-  return <>{scope()}<label className="mx-auto block max-w-6xl px-4">{t().proposalState}<select aria-label="Governance Demo state" value={displayState} onChange={e => {clear(); setScenario(e.target.value as Proposal['state']);}}>
+  return <>{scope()}<label className="demo-scenario mx-auto max-w-6xl px-4">{t().proposalState}<select aria-label="Governance Demo state" value={displayState} onChange={e => {clear(); setScenario(e.target.value as Proposal['state']);}}>
     {states.map(value => <option key={value}>{value}</option>)}</select></label>
     <GovernanceView gateway={display} governor={selected.address} setGovernor={value => {clear(); setGovernor(value);}} state={state}
       routeGovernor={routeGovernor as Address | undefined} proposalId={params.proposalId} demo describe={text => text === DESCRIPTION ? t().proposalDescription : text}/></>;

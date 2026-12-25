@@ -61,7 +61,7 @@ const en: typeof vi = {
   approachEyebrow: '02 · THE TRUSTLAUNCH APPROACH',
   whyTitle: 'Why TrustLaunch?',
   whyBody: 'Instead of relying on promises alone, follow each step of the work before the money is paid out.',
-  riskNote: "TrustLaunch doesn't remove every risk. It's designed to reduce payouts made before real progress has been verified. It doesn't guarantee that a project succeeds, that a creator is always honest or that participants lose nothing.",
+  riskNote: "TrustLaunch doesn't remove every risk. It's designed to reduce payouts made before real progress has been verified. It doesn't guarantee that a project succeeds, that a creator is always honest or that nobody who takes part loses money.",
   howEyebrow: '03 · HOW IT WORKS',
   howTitle: 'How does TrustLaunch work?',
   howDetails: 'See how it works in detail →',

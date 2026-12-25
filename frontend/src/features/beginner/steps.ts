@@ -95,12 +95,14 @@ const MEANING: Record<string, string> = {get Approve() {return t().opApprove;}, 
   get 'Submit Evidence'() {return t().opSubmitEvidence;}, get 'Propose Review'() {return t().opProposeReview;}, get 'Cancel Proposal'() {return t().opCancelProposal;}, get 'Expire Proposal'() {return t().opExpireProposal;}, get 'Accept Review'() {return t().opAcceptReview;}, get 'Record Decision'() {return t().opRecordDecision;},
   get 'Settle Timeout'() {return t().opSettleTimeout;}, get 'Process Milestone Timeout'() {return t().opProcessMilestoneTimeout;}, get 'Trigger Funding Refund'() {return t().opTriggerFundingRefund;}, get 'Finalize Milestone'() {return t().opFinalizeMilestone;}, get 'Withdraw Released Funds'() {return t().opWithdrawReleasedFunds;}, get 'Claim Refund'() {return t().opClaimRefund;},
   get Issue() {return t().opIssue;}, get 'Close Project Budget'() {return t().opCloseProjectBudget;}, get 'Claim Project Refund'() {return t().opClaimProjectRefund;}, get 'Claim Slash Credit'() {return t().opClaimSlashCredit;}, get Stake() {return t().opStake;}, get 'Claim Rewards'() {return t().opClaimRewards;}, get 'Request Withdraw'() {return t().opRequestWithdraw;}, get Withdraw() {return t().opWithdraw;}};
-export const operationText = (operation: string) => MEANING[operation] ? `${operation} (${MEANING[operation]})` : operation;
+const plainWords = (text: string) => text.toLowerCase().replace(/\b(?:the|an?) /g, '');
+/** The name the wallet shows, plus what it means when that says something more: not "Submit Evidence (submit the evidence)". */
+export const operationText = (operation: string) => MEANING[operation] && plainWords(MEANING[operation]) !== plainWords(operation) ? `${operation} (${MEANING[operation]})` : operation;
 export interface TaskView {
   title: string; why: string; mood: Mood; wait?: boolean;
   facts: Fact[]; note?: string; box?: {strong: string; text: string};
   /** Signature n of m, and what the wallet will show for it. */
-  sign?: {index: number; total: number}; wallet?: WalletLine; button?: string; act?: Act;
+  sign?: {index: number; total: number; later?: boolean}; wallet?: WalletLine; button?: string; act?: Act;
   form?: 'create' | 'evidence' | 'invite' | 'choose' | 'fund' | 'decide' | 'invitation' | 'share';
   /** The only wallet that can do this step. */
   signer?: {address: Address; name: string};
@@ -163,7 +165,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
         {kind: 'info', text: t().bookReviewer}] : [],
       sign: {index: 1, total: 1}, wallet: {operation: 'Submit Evidence', money: free()}};
     case 'invite': return {...base, title: t().stepInvite, why: t().inviteWhy, form: 'invite', button: t().sendInvitation, signer: creator,
-      facts: m && review ? [{kind: 'due', text: t().inviteBefore(time(lastInvite(review)))}, {kind: 'risk', text: t().inviteRisk}] : [],
+      facts: m && review ? [{kind: 'due', text: t().inviteBefore(time(lastInvite(review)))}, {kind: 'risk', text: second ? t().inviteRiskLast : t().inviteRisk}] : [],
       sign: {index: 1, total: 1}, wallet: {operation: 'Propose Review', money: t().inviteMoney}};
     case 'expireInvitation': return {...base, mood: 'oops', title: s?.projectState === 1 ? t().invitationExpired : t().closeOldInvitation, button: t().closeOldInvitation, signer: creator,
       why: s?.projectState === 1 ? t().expiredWhy : t().expiredStoppedWhy,
@@ -223,11 +225,11 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     case 'ownProject': return {...base, mood: 'oops', title: t().ownProjectTitle, why: t().ownProjectWhy, facts: []};
     case 'closed': return {...base, mood: 'oops', title: t().closedTitle, why: t().closedWhy, facts: []};
     case 'track': {
-      const waiting = !s || s.projectState === 0 ? s && s.totalContributed >= s.fundingGoal ? t().waitingStart : t().waitingBackers
+      const waiting = !s || s.projectState === 0 ? s && s.totalContributed >= s.fundingGoal ? t().waitingStart : s ? t().waitingBackersFor(amountLabel(s.fundingGoal - s.totalContributed)) : t().waitingBackers
         : m?.state === 1 ? t().waitingWork : m?.state === 2 ? t().waitingReviewer : m?.state === 4 ? t().waitingResubmit : t().evidenceApproved;
       const due = !s ? undefined : s.projectState === 0 ? s.totalContributed >= s.fundingGoal ? s.activationDeadline : s.fundingDeadline : m?.state === 1 ? m.submissionDeadline : m?.state === 2 ? m.reviewDeadline : m?.state === 4 ? m.retryDeadline : undefined;
       return {...base, mood: 'wait', wait: true, title: t().stepFollow, why: t().followWhy(waiting), box: s && {strong: amountLabel(s.accountContribution), text: t().youPutIn},
-        facts: due ? [{kind: 'due', text: t().stepDue(time(due))}, {kind: 'info', text: m?.state === 2 && !second ? t().noReviewRisk : t().notDoneRisk}] : []};
+        facts: due ? s!.projectState === 0 && s!.totalContributed < s!.fundingGoal ? [{kind: 'due', text: t().fundingOpenUntil(time(due))}, {kind: 'info', text: t().fundingRisk}] : [{kind: 'due', text: t().stepDue(time(due))}, {kind: 'info', text: m?.state === 2 && !second ? t().noReviewRisk : t().notDoneRisk}] : []};
     }
     case 'triggerFundingRefund': return openRefund;
     case 'settleTimeout': case 'processTimeout': return {...base, mood: 'oops', title: t().overdueTitle, why: t().overdueWhy, button: t().recordOverdue, facts: [],
@@ -259,7 +261,7 @@ export function taskView(role: Role, task: string, world: World, amount = 0n): T
     case 'reward': {const owed = me?.rewardAvailable ?? 0n; return {...base, title: t().stepReviewFee, why: t().feeWhy, box: {strong: amountLabel(owed), text: t().waitingForYou}, button: t().collectFee(amountLabel(owed)),
       act: act({kind: 'claimRewards', amount: owed}), sign: {index: 1, total: 1}, wallet: {operation: 'Claim Rewards', money: t().receiveFee(amountLabel(owed))}};}
     case 'requestWithdraw': return {...base, title: t().stepWithdrawStake, why: t().withdrawStakeWhy, box: {strong: amountLabel(me!.available), text: t().canWithdraw}, button: t().requestWithdrawal,
-      facts: [{kind: 'info', text: t().noNewReviews}], act: act({kind: 'requestWithdraw', amount: me!.available}), sign: {index: 1, total: 2}, wallet: {operation: 'Request Withdraw', money: t().requestMoney}};
+      facts: [{kind: 'info', text: t().noNewReviews}], act: act({kind: 'requestWithdraw', amount: me!.available}), sign: {index: 1, total: 2, later: true}, wallet: {operation: 'Request Withdraw', money: t().requestMoney}};
     case 'waitStake': return {...base, mood: 'wait', wait: true, title: t().wait48Title, why: t().wait48Why, box: {strong: amountLabel(me!.pending), text: t().waitingWithdrawal},
       facts: [{kind: 'due', text: t().withdrawFrom(time(me!.readyAt, 'up'))}]};
     case 'withdrawStake': return {...base, title: t().stepWithdrawStake, why: t().wait48OverWhy, box: {strong: amountLabel(me!.pending), text: t().toYourWallet}, button: t().withdrawPending(amountLabel(me!.pending)),
@@ -303,7 +305,7 @@ export function lastReview(world: World): 'rejected' | 'late' | 'nobody' {
 }
 /** The message between two steps, or undefined when nothing worth stopping for has happened. */
 export function doneView(role: Role, before: Position, after: Position): DoneView | undefined {
-  const yay = (title: string, text: string): DoneView => ({mood: 'yay', title, text}), oops = (title: string, text: string): DoneView => ({mood: 'oops', title, text});
+  const yay = (title: string, text: string): DoneView => ({mood: 'yay', title, text}), oops = (title: string, text: string): DoneView => ({mood: 'oops', title, text}), note = (title: string, text: string): DoneView => ({mood: 'hi', title, text});
   const s = after.world.project, was = before.world.project;
   if (role === 'creator') {
     if (!s) return undefined;
@@ -341,7 +343,7 @@ export function doneView(role: Role, before: Position, after: Position): DoneVie
   if (before.step === 'invitation' && after.step === 'decide') return yay(t().acceptedTitle, t().acceptedText);
   if (before.step === 'decide' && before.task === 'missedDeadline') return oops(t().lateRecordedTitle, t().lateRecordedText);
   if (before.step === 'decide' && after.step === 'reward') return after.world.review?.review.state === 3
-    ? yay(t().decidedNoTitle, s?.projectState === 2 ? t().decidedNoLast : t().decidedNoAgain)
+    ? note(t().decidedNoTitle, s?.projectState === 2 ? t().decidedNoLast : t().decidedNoAgain)
     : yay(t().decidedYesTitle, t().decidedYesText);
   // An invitation can take the place of these two steps before anything was collected.
   if (before.step === 'reward' && (after.world.me?.rewardAvailable ?? 0n) < (before.world.me?.rewardAvailable ?? 0n)) return yay(t().feeInWallet(amountLabel(before.world.me?.rewardAvailable ?? 0n)), t().feeInWalletText);

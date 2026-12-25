@@ -59,7 +59,7 @@ export const SAMPLES: Record<Locale, Samples> = {
   },
   en: {
     drafts: [
-      {title: 'Rooftop vegetable garden', description: 'Turn the empty roof of our apartment block into a shared vegetable garden for 20 families.', fundingDays: 14, milestones: [{criteria: 'Build 10 vegetable beds, with a photo of each bed and a list of what was planted.', amount: '300', days: 30}]},
+      {title: 'Rooftop vegetable garden', description: 'Turn the empty roof of our apartment building into a shared vegetable garden for 20 families.', fundingDays: 14, milestones: [{criteria: 'Build 10 vegetable beds, with a photo of each bed and a list of what was planted.', amount: '300', days: 30}]},
       {title: 'Bookcase at the school gate', description: 'A small bookcase at the primary school gate that anyone can borrow from.', fundingDays: 14, milestones: [{criteria: 'Set up the bookcase with at least 100 books, with photos and a list of the books.', amount: '200', days: 14}]},
       {title: 'Free bike repair station', description: 'A small station with tools, so anyone can repair their own bike.', fundingDays: 14, milestones: [
         {criteria: 'Buy every tool on the list, with receipts.', amount: '150', days: 14}, {criteria: 'Open the station and record at least 20 bike repairs.', amount: '100', days: 30}]},

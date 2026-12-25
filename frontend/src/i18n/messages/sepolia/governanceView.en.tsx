@@ -22,7 +22,7 @@ const en: typeof vi = {
   votingOnlyGovernor: 'Voting-only; no queue/execute',
   useDemoWallet: 'Use the demo wallet',
   demoWallet: 'Demo wallet',
-  walletDisconnected: 'Wallet disconnected; you can read without connecting.',
+  walletDisconnected: 'No demo wallet is connected on this page yet. You can read everything without one.',
   demoFixture: 'Simulated fixture',
   demoNoLiveData: 'No API or live chain data.',
   apiAsOf: (apiBlock: Value) => `API as of ${apiBlock} · not finalized acceptance yet.`,

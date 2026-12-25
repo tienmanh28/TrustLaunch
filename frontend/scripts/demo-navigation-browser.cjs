@@ -4,7 +4,7 @@ const origin=process.env.SMOKE_ORIGIN||'http://127.0.0.1:4312';
 const out=process.env.NAV_EVIDENCE_DIR||path.resolve('../docs/evidence/demo-navigation-2026-10-12');
 fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch(process.env.QA_CHROMIUM_EXECUTABLE ? {executablePath: process.env.QA_CHROMIUM_EXECUTABLE} : {}),results=[];try{
-let p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+let p=await browser.newPage({locale: 'vi-VN', viewport:{width:390,height:844},hasTouch:true});
 await p.route(/https:\/\//,r=>r.abort());await p.addInitScript(()=>sessionStorage.clear());
 for(const theme of ['light','dark'])for(const width of [320,375,390,430,768,1024,1440]){
  await p.addInitScript(t=>localStorage.setItem('trustlaunch-theme',t),theme);await p.setViewportSize({width,height:844});assert.equal((await p.goto(origin+'/demo/journey')).status(),200);await p.locator('.journey-timeline').waitFor();
@@ -14,7 +14,7 @@ for(const theme of ['light','dark'])for(const width of [320,375,390,430,768,1024
  await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(100);await p.screenshot({path:path.join(out,`journey-${theme}-${width}-top.png`)});
  await p.screenshot({path:path.join(out,`journey-${theme}-${width}.png`),fullPage:true});results.push({theme,width,overflow:false,stages:9,fallbackCorrect:true});
 }
-await p.close();p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});await p.route(/https:\/\//,r=>r.abort());await p.goto(origin+'/about#smart-contract-escrow');await p.getByRole('link',{name:'Xem hoạt động demo',exact:true}).waitFor();await p.getByRole('link',{name:'Xem hoạt động demo',exact:true}).scrollIntoViewIfNeeded();await p.waitForTimeout(200);const a=await p.evaluate(()=>scrollY);const length=await p.evaluate(()=>history.length);
+await p.close();p=await browser.newPage({locale: 'vi-VN', viewport:{width:390,height:844},hasTouch:true});await p.route(/https:\/\//,r=>r.abort());await p.goto(origin+'/about#smart-contract-escrow');await p.getByRole('link',{name:'Xem hoạt động demo',exact:true}).waitFor();await p.getByRole('link',{name:'Xem hoạt động demo',exact:true}).scrollIntoViewIfNeeded();await p.waitForTimeout(200);const a=await p.evaluate(()=>scrollY);const length=await p.evaluate(()=>history.length);
 await p.getByRole('link',{name:'Xem hoạt động demo',exact:true}).tap();await p.locator('.journey-timeline').waitFor();assert.equal(await p.evaluate(()=>history.length),length+1);
 await p.locator('.journey-timeline summary').nth(4).tap();await p.evaluate(()=>scrollTo({top:1000,behavior:'instant'}));await p.waitForTimeout(200);const b=await p.evaluate(()=>scrollY);
 await p.locator('.journey-links a[href="/activity"]').evaluate(e=>e.click());await p.getByRole('heading',{name:'Nhật ký hoạt động mô phỏng',exact:true}).waitFor();await p.getByLabel('Tìm hoạt động',{exact:true}).fill('OpenTrace');await p.waitForTimeout(200);assert(new URL(p.url()).searchParams.get('q')==='OpenTrace');

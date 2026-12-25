@@ -86,6 +86,7 @@ export function CreateForm({backend, footer, locked, unfinished = false}: FormPr
   return <>{!backend.simulated && <details className="bf-more"><summary>{t().prepareTitle}</summary><ul className="bf-list">
       <li>{t().prepareWallet}</li>
       <li>{t().preparePinata}</li>
+      <li>{t().prepareReviewer}</li>
       <li>{t().prepareFees}</li></ul></details>}
     <ExampleButton backend={backend} disabled={locked} example={example} fill={examples => {example.fill({...draft, ...examples.draft()}); setErrors({});}} onRestore={() => setErrors({})}/>
     <Field label={t().titleLabel} error={errors.title?.()}>{props => <input {...props} value={draft.title} maxLength={120} placeholder={t().titleExample} onChange={event => edit({title: event.target.value})}/>}</Field>
@@ -93,7 +94,7 @@ export function CreateForm({backend, footer, locked, unfinished = false}: FormPr
     <Choices legend={t().fundingFor} value={draft.fundingDays} options={FUNDING_DAYS} disabled={locked} onChange={fundingDays => edit({fundingDays})}/>
     {draft.milestones.map((item, index) => <div key={index} className={many ? 'bf-milestone' : 'bf-plain'}>
       {many && <h3>{t().milestoneRemovable(index + 1, x => <button type="button" className="tl-action tl-action--utility" aria-label={t().removeMilestone(index + 1)} onClick={() => edit({milestones: draft.milestones.filter((_, i) => i !== index)})}>{x}</button>, <Trash2 aria-hidden="true"/>)}</h3>}
-      <Field label={many ? t().milestoneAmount : t().totalAmount} error={errors[`amount-${index}`]?.()}>{props => <input {...props} inputMode="decimal" value={item.amount} placeholder="1000" onChange={event => editMilestone(index, {amount: event.target.value})}/>}</Field>
+      <Field label={many ? t().milestoneAmount : t().totalAmount} error={errors[`amount-${index}`]?.()}>{props => <input {...props} inputMode="decimal" value={item.amount} placeholder="1000" onChange={event => {editMilestone(index, {amount: event.target.value}); setErrors(({[`amount-${index}`]: _, ...rest}) => rest);}}/>}</Field>
       <Field label={t().criteriaLabel} hint={t().criteriaHint} error={errors[`criteria-${index}`]?.()}>{props => <textarea {...props} rows={2} maxLength={4000} value={item.criteria} placeholder={t().criteriaExample} onChange={event => editMilestone(index, {criteria: event.target.value})}/>}</Field>
       <Choices legend={index === 0 ? t().firstWorkDays : t().nextWorkDays(index)} value={item.days} options={WORK_DAYS} disabled={locked} onChange={days => editMilestone(index, {days})}/>
     </div>)}

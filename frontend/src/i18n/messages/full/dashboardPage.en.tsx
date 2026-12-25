@@ -45,7 +45,7 @@ const en: typeof vi = {
   justNow: 'Just now',
   confirmRefund: 'Confirm the simulated refund',
   consequenceBalance: (eligibleRefundUSDC: Value, address: Value) => `The demo records a refund of ${eligibleRefundUSDC} Mock USDC and updates the balance of the demo wallet (${address}). No real tokens move.`,
-  consequenceRecord: `The demo refund record moves to "Claimed". This doesn't confirm any on-chain right or balance.`,
+  consequenceRecord: `The demo refund record moves to “Claimed”. This doesn't confirm any on-chain right or balance.`,
   consequenceStorage: 'The change is only saved in your browser, when storage is available. There is no Sepolia transaction.',
 };
 

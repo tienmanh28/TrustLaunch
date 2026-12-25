@@ -10,8 +10,10 @@ export async function vietnameseLeft(page: Page): Promise<string[]> {
     const letters = /[ăâđêôơưĂÂĐÊÔƠƯ\u1ea0-\u1ef9áàãạảéèẽẹẻíìĩỉịóòõọỏúùũụủýỳỹỷỵ]/i;
     // Common Vietnamese words written without any accent, and never an English word on this site.
     const words = /(?<![\w/.-])(xem|theo|trong|khi|xong|nhanh|trang|chung|minh hoa|quay|sang|thanh toan|tham gia|hai|cho|trao|theo dõi)(?![\w/.-])/i;
+    // A person's name on a demo project is the same in both languages.
+    const people = /Pham Minh Trang/g;
     const found = new Set<string>(), attributes = ['aria-label', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'title', 'placeholder', 'alt'];
-    const check = (text: string | null | undefined, where: string) => {const clean = text?.replace(/\s+/g, ' ').trim(); if (clean && (letters.test(clean.normalize('NFC')) || words.test(clean))) found.add(`${where}: ${clean.slice(0, 160)}`);};
+    const check = (text: string | null | undefined, where: string) => {const clean = text?.replace(/\s+/g, ' ').replace(people, '').trim(); if (clean && (letters.test(clean.normalize('NFC')) || words.test(clean))) found.add(`${where}: ${clean.slice(0, 160)}`);};
     const vietnamese = (element: Element | null) => element?.closest('[lang]')?.getAttribute('lang') === 'vi';
     if (document.documentElement.lang !== 'en') found.add(`<html lang="${document.documentElement.lang}">`);
     check(document.title, 'title');

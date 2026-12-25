@@ -24,7 +24,7 @@ const en: typeof vi = {
   network: (part: ReactNode) => <>Network: {part}</>,
   networkUnknown: 'Not verified',
   wallet: (slice: ReactNode, slice2: ReactNode) => <>Wallet {slice}…{slice2}</>,
-  walletRead: "This wallet's projects have been read · check your role in each project",
+  walletRead: "These are this wallet's projects · check your role in each one",
   attention: 'Needs your attention',
   continueAction: 'Continue',
   nothingToDo: 'Nothing to do yet. Open your projects to follow their progress.',

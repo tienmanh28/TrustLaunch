@@ -15,7 +15,7 @@ const en: typeof vi = {
   simulationFailed: "The transaction's test run failed; no transaction was sent.",
   preparationFailed: 'The check before sending failed; no transaction was sent.',
   confirmationUnknown: "The confirmation status couldn't be determined yet",
-  notExecuted: "The wallet's transaction succeeded but the action wasn't carried out; read the state again before you retry.",
+  notExecuted: "The wallet's transaction succeeded but the action wasn't carried out; refresh the project before you try again.",
   reverted: 'The transaction was reverted and has no effect',
   userRejected: 'You rejected the request in your wallet',
   wrongNetwork: 'The wallet is on another network; switch to Sepolia',

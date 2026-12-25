@@ -9,7 +9,7 @@ const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce', reviewer='0x87Dd4D01
  const browser=await chromium.launch({headless:true,executablePath:'/tmp/trustlaunch-project-c-browser/browsers/chromium-1243/chrome-linux64/chrome'});
  const report={checks:[],errors:[],violations:[],rpcMethods:{},walletRequests:[],stateChangingTransactions:0,walletSignatures:0};
  async function session(width,account){
-  const context=await browser.newContext({viewport:{width,height:1000},colorScheme:'dark'});
+  const context=await browser.newContext({locale: 'vi-VN', viewport:{width,height:1000},colorScheme:'dark'});
   await context.addInitScript(({account})=>{
    localStorage.setItem('trustlaunch.onboarding','seen');localStorage.setItem('trustlaunch.presentation','guided');
    if(!account)return;

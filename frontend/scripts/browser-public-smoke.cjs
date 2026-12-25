@@ -14,7 +14,7 @@ const assert = (value, message) => { if (!value) throw new Error(message); };
   const results = [];
   try {
     for (const mode of ['live', 'primary429', 'primaryTimeout', 'offline']) {
-      const context = await browser.newContext(); const page = await context.newPage();
+      const context = await browser.newContext({locale: 'vi-VN'}); const page = await context.newPage();
       const requests = []; const errors = []; const violations = [];
       page.on('pageerror', error => errors.push(String(error)));
       await page.route('**/*', async route => {

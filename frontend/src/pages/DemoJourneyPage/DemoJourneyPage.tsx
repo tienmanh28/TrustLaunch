@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {journeyProject as project, journeySteps} from './journey';
 import './journey.css';
 import {messages} from '../../i18n';
+import {formatUSDC} from '../../utils/format';
 
 const t = () => messages('sepolia').demoJourneyPage;
 export function DemoJourneyPage() {
@@ -24,7 +25,7 @@ export function DemoJourneyPage() {
         <dl>
           <div>
             <dt>{t().goal}</dt>
-            <dd>1.000 Mock USDC</dd>
+            <dd>{formatUSDC(1000)} Mock USDC</dd>
           </div>
           <div>
             <dt>{t().milestones}</dt>

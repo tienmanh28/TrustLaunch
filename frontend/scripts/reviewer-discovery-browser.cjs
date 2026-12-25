@@ -10,7 +10,7 @@ const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','
 (async () => {
  const browser = await chromium.launch({headless:true});
  try {
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'vi-VN'});
   const walletMethods = [], rpcMethods = [], failures = [];
   await context.route(/https:\/\/(ethereum-sepolia-rpc.publicnode.com|sepolia.gateway.tenderly.co)/, async route => {
    const body = route.request().postDataJSON();

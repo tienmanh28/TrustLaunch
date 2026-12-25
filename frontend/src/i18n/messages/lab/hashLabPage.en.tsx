@@ -9,7 +9,7 @@ const en: typeof vi = {
   noMatch: '✗ No match',
   checkYourself: 'Check it yourself: ',
   fileTooLarge: 'This file is larger than 5 MB. Choose a smaller one.',
-  eyebrow: 'PHASE 6 · LEARNING TOOL',
+  eyebrow: 'LEARNING TOOL',
   title: 'Hash Lab: use a hash to “seal” content',
   intro: (term: ReactNode) => <>A learning page that runs entirely in your browser: no wallet, no transactions, no connection to a blockchain (it makes no {term} calls).</>,
   usage: (term: ReactNode, term2: ReactNode, term3: ReactNode, term4: ReactNode) => <>In TrustLaunch, {term} is used for each <strong>{term2} and identifier</strong>: milestone evidence, metadata, {term3}, {term4}. This hash lab doesn't mine blocks. You can open the separate PoW and PoS simulations from the list of labs.</>,

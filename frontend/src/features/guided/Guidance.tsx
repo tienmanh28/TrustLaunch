@@ -1,3 +1,4 @@
+import {isWalletConnectionMessage} from '../../blockchain/walletConnectionState';
 import {ActionIcon} from '../../components/ui/ActionIcon';
 import {useId, type ReactNode} from 'react';
 import {useGuidedMode} from './GuidedMode';
@@ -46,10 +47,11 @@ export function DataStateGuide({state, detail, onRetry}: {state: 'loading' | 'em
 }
 /** Chooses advice for an error text, which can be a raw wallet message or one of our own sentences in either language. */
 export function recoveryMessage(error: string) {
+  if (isWalletConnectionMessage(error)) return error;
   if (/^(?:Không đọc được dữ liệu từ máy chủ RPC|Could not read data from the RPC server)/.test(error)) return error;
   if (/429|rate limit|too many/i.test(error)) return t().overloaded;
-  // Our own English sentences that contain "chain" or "reject" without meaning a wrong network or a refusal in the wallet.
-  const text = error.replace(/from the blockchain|rejected without a reason|^Milestone \S+ is rejected/, '');
+  // Our own sentences that contain "chain" or "reject" without meaning a wrong network or a refusal in the wallet.
+  const text = error.replace(/from the blockchain|từ chain|rejected without a reason|^Milestone \S+ is rejected/, '');
   if (/wrong.*network|chain|mạng khác|another network/i.test(text)) return t().wrongNetwork;
   if (/reject|denied|hủy|từ chối yêu cầu|declined the request/i.test(text)) return t().rejected;
   if (/insufficient|không đủ|not have enough|not enough(?! yet)/i.test(text)) return t().insufficient;

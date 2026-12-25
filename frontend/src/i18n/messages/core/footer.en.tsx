@@ -23,8 +23,8 @@ const en: typeof vi = {
   newCampaign: 'Create a new campaign',
   founderPortal: 'Sample creator portal',
   dashboard: 'Personal dashboard',
-  siteStatus: (link: Wrap, link2: Wrap) => <>This site only runs simulations and shows Sepolia data. It doesn't send transactions · Test tokens have no real value · The contracts haven't been independently audited · MetaMask has shown a warning for this domain and the cause isn't known yet (PROD-REPUTATION-001 OPEN). You don't need a wallet to view the site. {link('About')} · {link2('Technical docs')}</>,
-  copyright: '© 2026 TrustLaunch Protocol. A Web3 Portfolio architecture prototype.',
+  siteStatus: (link: Wrap, link2: Wrap) => <>This site only runs simulations and shows Sepolia data. It doesn't send transactions · Test tokens have no real value · The contracts haven't been independently audited · MetaMask has shown a warning for this domain, and we don't know why yet. You don't need a wallet to view the site. {link('About')} · {link2('Technical docs')}</>,
+  copyright: '© 2026 TrustLaunch Protocol. A web3 portfolio prototype.',
 };
 
 export default en;

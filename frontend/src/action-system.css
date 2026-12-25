@@ -67,3 +67,4 @@
 
 .ui-button.ui-button-ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .ui-button.ui-button-primary { background: var(--tl-accent); color: white; }
+.ui-button.tl-action--refresh {gap:8px;}

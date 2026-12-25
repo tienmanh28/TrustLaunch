@@ -387,8 +387,8 @@ const en: typeof vi = {
         },
         {
           name: 'Legal and distribution',
-          mechanism: 'Code licences or marketplace policies can restrict sales and integration.',
-          mitigation: 'Review licences and distribution channels.',
+          mechanism: 'Code licenses or marketplace policies can restrict sales and integration.',
+          mitigation: 'Review licenses and distribution channels.',
         },
       ],
       questions: [
@@ -411,12 +411,12 @@ const en: typeof vi = {
     },
     'peer-tutor-guild': {
       problem: 'Learners need a suitable, good tutor and a reliable timetable within what they can afford.',
-      marketValidation: 'UNESCO GEM 2023 analyses the benefits and limits of education technology. It does not confirm that the demo platform has a licence or that learners pay.',
+      marketValidation: 'UNESCO GEM 2023 analyses the benefits and limits of education technology. It does not confirm that the demo platform has a license or that learners pay.',
       customers: 'Students who need tutoring and student tutors. The payer may be the learner or a supporting organization.',
       consequence: 'A poor tutor match can waste time and tuition money and reduce trust.',
       value: 'Matching, scheduling, payment and dispute handling with a clear process.',
       willingnessToPay: 'People may pay if quality and reliability are better than in free matching groups. Learning results and repeat use need to be measured.',
-      competitors: 'Tutor groups, tutoring centres, online learning platforms and centralized marketplaces.',
+      competitors: 'Tutor groups, tutoring centers, online learning platforms and centralized marketplaces.',
       advantage: 'Quality selection and dispute resolution could be an advantage. An on-chain rating does not yet prove quality.',
       blockchain: 'Commitments and payment history between the parties could be checked, if that is really needed.',
       web2: 'A centralized platform with video, ratings and support may be easier to use than a blockchain wallet.',
@@ -456,7 +456,7 @@ const en: typeof vi = {
         },
         {
           name: 'Education and data protection requirements',
-          mechanism: 'Licences, minors, learner data and contracts must be reviewed for the place of operation. The legal conclusion in the demo has not been verified.',
+          mechanism: 'Licenses, minors, learner data and contracts must be reviewed for the place of operation. The legal conclusion in the demo has not been verified.',
         },
       ],
       risks: [

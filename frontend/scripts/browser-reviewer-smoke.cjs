@@ -33,7 +33,7 @@ function call(to,data) {
   const results=[];
   try {
     for(const width of [320,375,768,1280]) {
-      const context=await browser.newContext({viewport:{width,height:950}});const page=await context.newPage();const errors=[],rpc=[];
+      const context=await browser.newContext({locale: 'vi-VN', viewport:{width,height:950}});const page=await context.newPage();const errors=[],rpc=[];
       page.on('pageerror',e=>errors.push(String(e)));
       await page.addInitScript(({first})=>{
         let accounts=[],chain='0xaa36a7';const listeners={};window.__walletPrompts=0;

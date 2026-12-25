@@ -7,7 +7,7 @@ const assert = (condition, message) => {if (!condition) throw new Error(message)
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE});
   try {
-    const page = await browser.newPage(); const errors=[]; const rpc=[];
+    const page = await browser.newPage({locale: 'vi-VN'}); const errors=[]; const rpc=[];
     page.on('pageerror',error=>errors.push(String(error)));
     await page.addInitScript(account => {
       const handlers={}; window.__walletCalls=[];

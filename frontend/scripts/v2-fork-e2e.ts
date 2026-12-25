@@ -34,7 +34,7 @@ const check = (ok: unknown, message: string) => {if (!ok) throw new Error(messag
 type Site = {context: BrowserContext; page: Page; errors: string[]; wallet: string[]; external: string[]; files: Map<string, string>; hashes: Hex[]; waiting: Map<object, [string, number]>; use: (account?: Address) => Promise<void>};
 /** One browser context. `inject` adds the fake MetaMask; without it the visitor has no wallet at all. */
 async function open(browser: Browser, {inject = true, advanced = true, width = 1440, height = 900, account}: {inject?: boolean; advanced?: boolean; width?: number; height?: number; account?: Address} = {}): Promise<Site> {
-  const context = await browser.newContext({viewport: {width, height}, reducedMotion: 'reduce'});
+  const context = await browser.newContext({locale: 'vi-VN', viewport: {width, height}, reducedMotion: 'reduce'});
   const site: Site = {context, page: undefined as never, errors: [], wallet: [], external: [], files: new Map(), hashes: [], waiting: new Map(), use: async () => {}};
   let current = account, authorized = false; // like a real wallet, no account is revealed before Connect
   const cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS'};

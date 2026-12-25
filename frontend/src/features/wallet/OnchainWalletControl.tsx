@@ -46,7 +46,7 @@ export function OnchainWalletControl() {
   };
   return <div className="wallet-control relative flex items-center gap-1">
     <button className="tl-action tl-action--wallet topbar-wallet min-h-11 rounded-lg border px-3 text-sm" disabled={pending} onClick={() => void connect()}>
-      {pending ? <>{t().waiting}</> : wallet?.account ? `${wallet.account.slice(0,6)}…${wallet.account.slice(-4)}` : t().connect}
+      {pending ? <>{t().waiting}</> : wallet?.account ? <span><span className="wallet-address-start">{wallet.account.slice(0,6)}</span>…{wallet.account.slice(-4)}</span> : t().connect}
     </button>
     <HeaderPopover name="wallet-status" className="wallet-status-menu wallet-status-popover relative text-sm">
       <summary aria-label={t().status} className="tl-action tl-action--navigation wallet-status-heading"><Info size={16} aria-hidden="true" className="wallet-status-icon"/><span className="wallet-status-label">{t().status}</span></summary><div className="wallet-status-content">

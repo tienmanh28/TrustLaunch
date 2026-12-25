@@ -36,4 +36,5 @@ export default {
   openMode: (onchainLabel: ReactNode) => <>Mở {onchainLabel} Mode</>,
   disconnect: 'Ngắt kết nối ví',
   faucetUsdc: 'Faucet +1.000 Mock USDC',
+  ethFaucet: 'Faucet Sepolia ETH',
 };

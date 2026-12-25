@@ -120,7 +120,7 @@ export const Header: React.FC = () => {
             <Link to={isOnchainMode ? isOwnerReview() ? '/' : '/explore' : onchainPath} className="tl-action tl-action--navigation tl-link tl-link--navigation">{isOnchainMode ? isOwnerReview() ? t().trySimulation : t().exploreDemo : t().exploreProjects}</Link>
             {!isOwnerReview() && <Link to="/activity" className="tl-action tl-action--navigation tl-link tl-link--navigation">{t().demoActivity}</Link>}
             {!isOnchainMode && !simulation && wallet.isConnected && <button onClick={handleClaimFaucet} className="tl-action tl-action--secondary">{t().faucetUsdc}</button>}
-            <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">Faucet Sepolia ETH ↗</a>
+            <a href="https://www.alchemy.com/faucets/ethereum-sepolia" target="_blank" rel="noreferrer" className="tl-action tl-action--navigation tl-link tl-link--navigation tl-link--external">{t().ethFaucet} ↗</a>
           </div></HeaderPopover>
 
           <LanguageToggle/>

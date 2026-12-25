@@ -52,7 +52,7 @@ const en: typeof vi = {
   pendingStart: 'Starting the Worker…',
   pendingPause: 'Waiting for Pause…',
   pendingResume: 'Waiting for Resume…',
-  pendingCancel: 'Cancelling…',
+  pendingCancel: 'Canceling…',
   timeBudget: "The limit of 10 seconds of active time was reached. The Worker confirmed the counters as of the moment it stopped; nothing is inferred about the rounds that didn't run.",
   lastReportOnly: "The Worker was terminated because it didn't acknowledge Cancel. All the counters, the history and the charts below are from its latest report; the final number of rounds is not confirmed.",
   stopConfirmed: (status: ReactNode) => <>The Worker sent its final snapshot, and the number of rounds is confirmed as of the moment it stopped.{status}</>,

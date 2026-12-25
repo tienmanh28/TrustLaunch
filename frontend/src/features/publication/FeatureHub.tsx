@@ -44,7 +44,7 @@ export function FeatureCatalogue() {
       <div><h2 className="text-xl font-semibold">{title}</h2><p className="text-sm text-slate-600 dark:text-slate-300">{summary}</p></div>
       <FeatureCards group={group}/>
     </section>)}
-    <aside aria-label={t().limitsLabel} className="space-y-3 rounded-xl border border-[color:var(--tl-border)] p-4 text-sm"><h2 className="flex items-center gap-2 font-semibold"><Lock size={16} className="shrink-0" aria-hidden="true"/>{t().limitsTitle}</h2>
+    <aside aria-label={t().limitsLabel} className="space-y-3 rounded-xl border border-[color:var(--tl-border)] p-4 text-sm"><h2 className="flex flex-wrap items-center gap-2 font-semibold"><Lock size={16} className="shrink-0" aria-hidden="true"/>{t().limitsTitle}</h2>
       <ul className="grid gap-2 sm:grid-cols-2">{restrictedCapabilities.map(x => <li key={x.title}><KindBadge kind="RESTRICTED"/> <strong>{x.title}.</strong> {x.detail}</li>)}</ul>
       <p>{t().limitsStatus}</p>
       <p>{t().limitsRpc}</p>

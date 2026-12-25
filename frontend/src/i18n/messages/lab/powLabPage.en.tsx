@@ -44,7 +44,7 @@ const en: typeof vi = {
   pendingStart: 'Starting the Worker…',
   pendingPause: 'Waiting for Pause…',
   pendingResume: 'Waiting for Resume…',
-  pendingCancel: 'Cancelling…',
+  pendingCancel: 'Canceling…',
   timeBudget: 'The limit of 5 seconds of active time was reached. This is CANCELLED because of the time budget, not EXHAUSTED across every nonce.',
   lastReportOnly: "The Worker was terminated because it didn't respond to Cancel. The figures below are from its latest report; the final total of attempts is not confirmed.",
   stopConfirmed: 'The Worker confirmed that it stopped, and the number of attempts is confirmed as of that moment.',

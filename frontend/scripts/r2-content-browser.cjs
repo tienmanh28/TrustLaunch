@@ -9,7 +9,7 @@ fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch(process.env.QA_CHROMIUM_EXECUTABLE ? {executablePath: process.env.QA_CHROMIUM_EXECUTABLE} : {}),results=[],errors=[],sends=[];
  try{
   for(const theme of ['light','dark']){
-   const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+   const c=await browser.newContext({locale: 'vi-VN', viewport:{width:390,height:844},hasTouch:true});
    await c.route('**/*',r=>{let method='';try{method=JSON.parse(r.request().postData()||'{}').method||'';}catch{}if(/^(eth_send|wallet_send)/.test(method))sends.push(method);return new URL(r.request().url()).origin===origin?r.continue():r.abort();});
    await c.addInitScript(t=>{localStorage.setItem('trustlaunch-theme',t);localStorage.setItem('trustlaunch.onboarding','seen');},theme);
    const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));

@@ -22,7 +22,7 @@ const en: typeof vi = {
   refresh: 'Refresh data',
   overloaded: "The data service is overloaded. Wait a moment, then refresh; don't resend a transaction to try to fix this.",
   wrongNetwork: "You're on another network, or the network couldn't be verified. Switch to the project's network, then refresh.",
-  rejected: 'You cancelled the request in your wallet. If you already have a transaction hash, check the receipt before you send again.',
+  rejected: 'You canceled the request in your wallet. If you already have a transaction hash, check the receipt before you send again.',
   insufficient: "Check your wallet's mUSDC balance, available collateral and gas fee before you try again.",
   unfinished: "The action isn't complete. Refresh the status; if you have a transaction hash, check the receipt before you send again.",
   glossary: 'Web3 terms explained',

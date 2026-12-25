@@ -13,7 +13,7 @@ const en: typeof vi = {
   wrongNetwork: ' · The wallet is on another network; switch to Sepolia',
   loading: 'Reading the review status…',
   syncing: 'Syncing the review with the escrow status; the button that sends to your wallet will be ready in a few seconds.',
-  escrowUnread: `The latest escrow status couldn't be read, so you can't sign yet. What you typed is still here. Press "Read again from chain".`,
+  escrowUnread: `The latest escrow status couldn't be read, so you can't sign yet. What you typed is still here. Press “Read again from chain”.`,
   reviewStatus: 'Review status',
   attempt: 'Review attempt',
   budgetFunded: 'Review fee budget funded',

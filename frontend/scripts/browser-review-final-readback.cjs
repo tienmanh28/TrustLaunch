@@ -16,7 +16,7 @@ fs.mkdirSync(output, {recursive: true});
       {name:'timeout-awaiting-retry',fixture:f5,origin:process.env.FINAL_SUCCESS_ORIGIN || 'http://127.0.0.1:4314',project:2,text:'Đang chờ bằng chứng mới'},
       {name:'retry-exhausted-refunded',fixture:f4,origin:process.env.FINAL_RETRY_ORIGIN || 'http://127.0.0.1:4315',project:0,text:'Đã hết lượt đánh giá lại'},
     ]) {
-      const context = await browser.newContext(); const page = await context.newPage();
+      const context = await browser.newContext({locale: 'vi-VN'}); const page = await context.newPage();
       page.on('pageerror',e=>errors.push(String(e)));
       await page.route('https://example.test/**',r=>r.fulfill({status:503,body:'Local fixture: unavailable metadata'}));
       // Public mode deliberately has no injected wallet.

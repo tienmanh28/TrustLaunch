@@ -21,7 +21,7 @@ const pages = ['/', '/sepolia', '/sepolia/projects', ...(project ? [`/sepolia/pr
 const rows = [];
 // Pages of one round run together, each in its own browser context, so their request counts stay separate.
 for (let round = 0; round < Number(rounds); round++) await Promise.all(pages.map(async path => {
-  const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+  const context = await browser.newContext({locale: 'vi-VN', viewport: {width: 1440, height: 900}});
   await context.addInitScript(() => {
     // Counts EIP-6963 discovery events and every request sent to an injected provider.
     window.__wallet = 0;

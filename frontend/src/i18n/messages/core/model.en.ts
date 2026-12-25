@@ -24,7 +24,7 @@ const en: typeof vi = {
   waitCreator: 'Wait for the creator to start the project',
   waitCreatorText: "The funding goal is reached. On this page, only the creator's wallet can activate the project.",
   activate: 'Start the project',
-  activateText: 'The funding goal is reached. Finish the reviewer setup before you activate, if the contract requires it.',
+  activateText: 'The funding goal is reached. If the contract requires a reviewer, set that up before you activate.',
   openRefunds: 'Open refunds',
   lateActivationText: "The project was fully funded but missed the activation deadline, so it can't start. Once refunds are open, each backer gets their own money back in a separate action.",
   underfundedText: "Funding has ended and the goal wasn't reached. Someone has to open refunds, then each backer claims their own in a separate action.",

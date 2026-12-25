@@ -12,7 +12,7 @@ fs.mkdirSync(out, {recursive: true});
   try {
     // Seed only before fault injection, through captured native methods; never clear a user profile.
     async function context(fixture = {}) {
-      const c = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true});
+      const c = await browser.newContext({locale: 'vi-VN', viewport: {width: 390, height: 844}, hasTouch: true});
       await c.route('**/*', r => {
         let method = ''; try {method = JSON.parse(r.request().postData() || '{}').method || '';} catch {}
         if (/^(eth_send|wallet_send)/.test(method)) sends.push(method);

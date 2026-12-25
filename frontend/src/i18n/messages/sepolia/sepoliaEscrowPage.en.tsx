@@ -71,7 +71,7 @@ const en: typeof vi = {
   backerOrViewer: 'Backer or viewer',
   viewOnly: 'View only',
   fundingActions: 'Funding actions',
-  stepApprove: 'Step 1 of 2 · Approve token use first; the contribution needs its own confirmation afterwards.',
+  stepApprove: 'Step 1 of 2 · Approve token use first; the contribution needs its own confirmation afterward.',
   stepContribute: 'Contribution step · Token use is approved for the full amount. The money will move into the escrow.',
   waitingToContinue: "Waiting for the chain or the wallet/network to be verified, or an earlier transaction hasn't finished. You can't continue yet.",
   reviewerBudgetNote: 'Before anyone can contribute, the Creator must approve and deposit the review fee budget in separate transactions. The contract checks enrollment and that the project is fully funded.',

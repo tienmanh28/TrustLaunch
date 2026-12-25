@@ -15,7 +15,7 @@ const en: typeof vi = {
   preparationFailed: 'The check before sending failed; no transaction was sent.',
   submissionUnknown: "It isn't clear whether the transaction was sent; check your wallet and don't send it again.",
   confirmationUnknown: "The confirmation status couldn't be determined; check the hash before you send again.",
-  completionNote: (a: Wrap) => <>The actual completion block comes from the <code>MilestoneFinalized</code> event of the last milestone: see the {a("project's financial history")} on this page. The contract stores only the block of issue, so the project was completed at that block at the latest.</>,
+  completionNote: (a: Wrap) => <>The project was completed at this block or earlier: the badge contract only records when the badge was issued. For the exact moment, look for the last milestone's <code>MilestoneFinalized</code> event in the {a("project's financial history")} on this page.</>,
   title: 'Project completion credential',
   ineligible: 'Not eligible.',
   ineligibleNote: 'A credential is issued only to a project that is completed and was reviewed through the ReviewCoordinator; the contract checks every condition again at mint.',

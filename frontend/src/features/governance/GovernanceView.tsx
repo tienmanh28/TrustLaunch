@@ -46,7 +46,7 @@ export function GovernanceView({gateway,governor,setGovernor,state,routeGovernor
       </div>}
     </article>;
   }
-  return <section className="mx-auto max-w-6xl space-y-4 p-4">
+  return <section className="governance-view mx-auto max-w-6xl space-y-4 p-4">
     <header><h1 className="text-2xl font-bold">Governance Dashboard</h1><p>{demo ? t().demoNote : 'Full DApp development · Anvil 31337 · sandbox non-financial. PROD-REPUTATION-001 OPEN.'}</p></header>
     <nav className="flex gap-3"><Link to="/governance">Overview</Link><Link to="/governance/proposals">Proposals</Link></nav>
     <label>Governor mode<select aria-label="Governor mode" value={governor} disabled={state.busy||!!routeGovernor||!!state.journal} onChange={e=>{state.clearPreview();setGovernor(e.target.value as Address);}}>

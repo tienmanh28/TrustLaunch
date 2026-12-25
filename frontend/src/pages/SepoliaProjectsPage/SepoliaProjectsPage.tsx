@@ -18,6 +18,7 @@ import {RegistryGateway} from '../../blockchain/registryGateway';
 import {boundedMap, discoverProjects, historicalDiscovery, type DiscoveryResult} from '../../blockchain/readModel';
 import {readableError} from '../../blockchain/transactions';
 import {messages} from '../../i18n';
+import {isOwnerReview} from '../../app/presentation';
 
 const t = () => messages('sepolia').sepoliaProjectsPage;
 
@@ -97,7 +98,7 @@ function ProjectDirectory() {
   return (
     <div className="tl-page-surface discovery-workspace mx-auto max-w-6xl space-y-5 px-4 py-10">
       <h1 className="text-2xl font-bold">{t().title}</h1>
-      <div className="flex flex-wrap gap-3">{config && !releaseInfo(config).superseded && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">{t().createProject(chainLabel(config.chainId))}</Link>}
+      <div className="flex flex-wrap gap-3">{config && !isOwnerReview() && !releaseInfo(config).superseded && <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to="/sepolia/create">{t().createProject(chainLabel(config.chainId))}</Link>}
       <Link className="tl-action tl-action--secondary tl-link tl-link--action text-sm" to={releasePath('/sepolia/dashboard')}>{t().myProjects}</Link></div>
       <p>{t().intro}</p>
       <ReleaseSwitch path="/sepolia/projects" release={release}/>

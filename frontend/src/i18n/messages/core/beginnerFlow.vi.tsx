@@ -96,6 +96,7 @@ export default {
   whatNextText: 'Ở bản thật bạn chỉ cần chờ. Ở đây, bấm để xem chuyện gì xảy ra tiếp.',
   otherSituations: 'Mô phỏng: thử tình huống khác',
   project: (title: ReactNode) => <>Dự án: <strong>{title}</strong></>,
+  signNowAndLater: 'Ký 1 lần bây giờ, rồi 1 lần nữa sau 48 giờ',
   signTimes: (total: Value) => `Ký ${total} lần trong ví`,
   noSignature: 'Không cần ký',
   onlyWait: 'Không cần ký, chỉ cần chờ',
