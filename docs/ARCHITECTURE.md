@@ -74,7 +74,7 @@ stateDiagram-v2
     [*] --> Funding: createProject
     Funding --> Active: goal reached, activateProject
     Funding --> Refundable: goal missed at the deadline
-    Funding --> Refundable: fully funded, not started within 7 days
+    Funding --> Refundable: not started within 7 days after the funding deadline
     Active --> Active: milestone approved and finalized
     Active --> Completed: last milestone finalized
     Active --> Refundable: creator misses a deadline
@@ -87,7 +87,8 @@ One milestone goes through these states:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> InProgress
+    [*] --> Pending
+    Pending --> InProgress: project starts, or previous milestone finalized
     InProgress --> Submitted: creator submits evidence
     Submitted --> Approved: reviewer approves
     Submitted --> Rejected: first rejection or timeout
@@ -99,9 +100,9 @@ stateDiagram-v2
 ```
 
 1. **Create.** The registry deploys an escrow with a fixed goal, funding deadline, milestones and terms. None of them can be changed later.
-2. **Register for review.** The creator deposits the review budget. The escrow refuses contributions until this is done.
+2. **Register for review.** The creator deposits the review budget. The escrow refuses contributions until this is done. The contracts also accept a plain wallet address as reviewer, chosen at creation. Such a project skips this step and has no review fee, invitation or stake; the steps below describe the usual case with `ReviewCoordinator`.
 3. **Fund.** Backers contribute before the deadline, never above the goal.
-4. **Start.** Anyone can activate a fully funded project. If nobody does so within 7 days, the money becomes refundable.
+4. **Start.** Anyone can activate a fully funded project. If nobody does so within 7 days after the funding deadline, the money becomes refundable.
 5. **Submit evidence.** The creator submits a link and the hash of the file. The hash shows that the file has not changed. It does not show that the file is true.
 6. **Review.** The review window is 48 hours from submission. The creator invites a reviewer, who has up to 24 hours to accept and can only accept while at least 24 hours of the window are left, so there is always a day to read the evidence. If nobody decides in time, anyone can process the timeout. A rejection or timeout gives the creator one retry, within 48 hours. A second one makes the project refundable.
 7. **Finalize.** After an approval, anyone can finalize the milestone. That credits its amount to the creator and opens the next one.
@@ -120,7 +121,7 @@ A separate set of contracts on Sepolia, used for learning. Nothing in the escrow
 | `ProtocolGovernor` | Voting only. It cannot execute anything. |
 | `TimelockedProtocolGovernor` | Can make one bounded call, on `SandboxGovernanceConfig`, after a timelock. |
 | `SandboxGovernanceConfig` | A single display setting between 1 and 100. No app reads it as a rule. |
-| `SandboxGovernanceBootstrap` | Created the set in one transaction and handed over the roles. |
+| `SandboxGovernanceBootstrap` | Created the timelock, `SandboxGovernanceConfig` and `TimelockedProtocolGovernor` in one transaction and handed over the roles. |
 
 ## Two web apps from one codebase
 

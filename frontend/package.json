@@ -1,7 +1,7 @@
 {
   "name": "trustlaunch-frontend",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --mode full --port=3000 --host=127.0.0.1",

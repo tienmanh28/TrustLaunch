@@ -20,7 +20,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Test
 | Contracts | Deployed on Sepolia on 2026-12-24; addresses in [v2.json](contracts/deployments/11155111/v2.json). They fix G2-H1 and M1. v1 stays on Sepolia with those defects |
 | Demo project | **Completed** with real MetaMask signatures: funding, activation, evidence, review, payout, badge. 202 on-chain checks passed, 0 failed, at finalized block 12401701 ([result](docs/evidence/v2-deploy-20261223/DOI_CHIEU_BUOC_9_20.vi.md), Vietnamese). All three wallets belong to one person |
 | Source verification | Etherscan: verified for all 13 contracts, that is 7 from v1, 5 from v2 and the demo escrow. Sourcify: `exact_match` for the same 13. [Links](docs/evidence/v2-deploy-20261223/README.md#4-verify-source) |
-| Interface | Beginner flow for three roles: a labelled simulation on the public website, and real transactions in the Full DApp, which runs locally |
+| Interface | English and Vietnamese. Beginner flow for three roles: a labelled simulation on the public website, and real transactions in the Full DApp, which runs locally |
 | Independent audit | None |
 
 ## What you can verify yourself
@@ -30,7 +30,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Test
 - **The Phase 5 run:** [17 verified transactions and 1 owner-approved skipped step](docs/PHASE5_SEPOLIA_ACCEPTANCE_EVIDENCE.md).
 - **The first badge (v1):** [CredentialNFT](https://sepolia.etherscan.io/address/0xF4AC81A27e1112130D11d332b80D065742deC9a5), [minted for project D2](https://sepolia.etherscan.io/tx/0x108e7d0e19af0bf5cc6bb3c69d2e4dceacb3b4866a00cef55586de3541249aa6) to its creator.
 - **The labs:** `/lab` runs Hash, Merkle, Signature, EVM Transaction, PoW and PoS in the browser, without a wallet or RPC.
-- **Tests at v2.0.0 (local run, 2026-12-24), all passing:** 393 Foundry tests (35 suites), 3,893 frontend unit tests, 199 indexer tests and 170 Playwright browser tests.
+- **Tests at v2.1.0 (local run, 2026-12-26), all passing:** 393 Foundry tests (35 suites), 4,207 frontend unit tests, 199 indexer tests and 188 Playwright browser tests.
 - **CI:** [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions) is public.
 
 ## Open items
@@ -40,7 +40,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Test
 | PROD-REPUTATION-001 | MetaMask once warned about the demo domain. The domain was not on its public phishing lists on 2026-12-24, but the cause was never found | OPEN ([details](docs/KNOWN_LIMITATIONS.md#4-prod-reputation-001--hosted-domain-warning)) |
 | G2-H1, G2-M1, M1, F3, F4 | Defects of the v1 contracts | Open on chain for v1, blocked in the interface where possible, fixed in v2 ([details](docs/KNOWN_LIMITATIONS.md)) |
 | G1 and G7 (Phase 3) | Independent confirmation of old events needs an RPC operator separate from Infura for blocks 11910840 to 11934089. Everything else in G1 passed. G7 waits for G1 only in §8.7 | BLOCKED |
-| Phase 4 live scenarios | Unchallenged waits for Finalize. Primary-overturn stopped after a successful [SubmitEvidence](https://sepolia.etherscan.io/tx/0x4b9e3169ed58e63b2b2913996159cc8a42fb20589a8c77accd677ac0d6b5816e). Primary-uphold, Backup and Fallback-reject were not run | Deferred by the owner |
+| Phase 4 live scenarios | Done: Objective-timeout. Unchallenged waits for Finalize. Primary-overturn stopped after a successful [SubmitEvidence](https://sepolia.etherscan.io/tx/0x4b9e3169ed58e63b2b2913996159cc8a42fb20589a8c77accd677ac0d6b5816e). Primary-uphold, Backup and Fallback-reject were not run. The advanced recovery run (P4-ADVANCED-RECOVERY) stopped at seal 94, after 33 finalized transactions | Deferred by the owner |
 | P4-SOURCE | The Solidity source of the appeal contracts is not in this repository | Open; found on the author's machine on 2026-12-25, publication is left for v3 ([details](docs/KNOWN_LIMITATIONS.md)) |
 | FSA-M03 | The older transaction gateways of Phases 1 to 3 do not follow a transaction that the wallet speeds up or replaces | Open |
 | P509-03 | Two tabs can preview the same transaction | Accepted residual |

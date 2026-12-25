@@ -55,7 +55,7 @@ With the coordinator's 48-hour periods that is `D_N + 144 hours + 1 second`. If 
 
 - **The creator picks the reviewer.** Only the project creator can call `ReviewCoordinator.proposeReview`. The coordinator rejects the creator's own address and the system contracts. It cannot detect a second wallet that the same person controls, nor bribery or collusion.
 - **Only inactivity is punished.** A reviewer locks 100 mUSDC per review and loses 10 mUSDC of it if they miss the deadline. A wrong approval or rejection costs nothing, and either decision earns the 10 mUSDC reward.
-- **A reviewer timeout counts as a rejection.** The first one opens a retry window. A second rejection or timeout makes the project refundable. The creator bears that outcome, beyond receiving the 10 mUSDC penalty.
+- **A reviewer timeout counts as a rejection.** The first one opens a retry window. A second rejection or timeout makes the project refundable. The creator bears that outcome; the only compensation is the 10 mUSDC taken from a reviewer who missed the deadline.
 
 An approval therefore proves only that the assigned reviewer signed a decision. It does not prove that the milestone was checked correctly or independently.
 
@@ -107,8 +107,8 @@ FOUNDRY_AUTO_DETECT_REMAPPINGS=false forge build src/ProjectRegistry.sol src/Rev
 ## 7. Publication and deployment
 
 - **No independent security audit** of any contract. No claim about mainnet or real use. Production token economics and treasury policy are out of scope.
-- **Phases 3 and 4 are partial.** Exact labels are in [PROJECT_STATUS](../PROJECT_STATUS.md).
-- **The public website is read-only.** It cannot sign or send a transaction, also after a wallet is connected.
+- **Phase 4 is partial. Phase 3 is done only in a revised scope; its original scope is partial.** Exact labels are in [PROJECT_STATUS](../PROJECT_STATUS.md).
+- **The public website is read-only.** It cannot sign or send a transaction, even after a wallet is connected.
 - **A merge to `main` publishes the website** (Owner decision of 2026-12-17). How to merge without publishing, and how to roll back, is in [DEVELOPMENT](./DEVELOPMENT.md#release-and-rollback). Before that date automatic publishing was on at first and later off; the exact timeline is in the older version of this page linked at the top.
 - **The rollback procedure is written down but was never used.**
 - **Data can be unavailable or old.** A public RPC can fail. Snapshots carry a cut-off date. A matching IPFS hash proves the content, not that a gateway will serve it tomorrow.

@@ -10,6 +10,10 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-26
+
+Contract giữ nguyên như 2.0.0 (PR #PRNUM). Chi tiết ở [docs/releases/v2.1.0.md](./docs/releases/v2.1.0.md).
+
 ### Added
 
 - Bản tiếng Anh cho cả website và Full DApp, kể cả lỗi, thông báo và nhãn cho trình đọc màn hình. Trang chọn theo `?lang=en` hoặc `?lang=vi`, rồi lựa chọn đã lưu, rồi ngôn ngữ trình duyệt. Nút đổi ngôn ngữ ở đầu trang giữ nguyên bước đang làm và chữ đã gõ.
@@ -22,11 +26,16 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 - Repo còn dưới 25 file Markdown (trước là 274). Báo cáo và bằng chứng cũ chuyển khỏi `main`; [docs/ARCHIVE.md](./docs/ARCHIVE.md) có link cố định tới từng file.
 - Menu của website còn 6 mục (trước là 21 mục trong 4 nhóm). Các trang con thành tab trong từng mục, tối đa 2 lần bấm là tới. Mọi đường dẫn cũ vẫn mở được.
 - Ô nhập tiền từ chối số đọc được theo hai cách, như `1.000` hay `1,000` (một nghìn hoặc một), và giải thích cách viết lại.
+- Trang nhắc chủ dự án từ sớm là cần tìm người thẩm định độc lập, và nói rõ chain chỉ lưu dấu vân tay của lý do từ chối, không lưu lời. Người góp vốn đang chờ thấy hạn gây quỹ và điều gì xảy ra nếu không đủ vốn.
+- Ảnh xem trước khi chia sẻ link dùng tiếng Anh.
 - CI của frontend chia thành các job chạy song song, không bỏ kiểm tra nào. Các GitHub Actions chạy bằng Node 24 và vẫn ghim theo mã commit.
 
 ### Fixed
 
 - Trang của một đề xuất không tồn tại nay có tiêu đề và link quay lại.
+- Trên điện thoại, khi đã nối ví, nút menu không còn che nút trạng thái ví.
+- Website công khai không còn hiện nút "Tạo dự án" mà nó không thực hiện được.
+- Gõ lại số tiền thì lời báo lỗi cũ của ô đó biến mất.
 
 ### Security
 
@@ -71,6 +80,7 @@ Contract v2 được deploy ở địa chỉ mới trên Sepolia (PR #25). Chi t
 
 Bản phát hành đầu tiên. Chi tiết ở [RELEASE_NOTES.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/RELEASE_NOTES.md).
 
-[Unreleased]: https://github.com/tienmanh28/TrustLaunch/compare/v2.0.0...main
+[Unreleased]: https://github.com/tienmanh28/TrustLaunch/compare/v2.1.0...main
+[2.1.0]: https://github.com/tienmanh28/TrustLaunch/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/tienmanh28/TrustLaunch/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/tienmanh28/TrustLaunch/releases/tag/v1.0.0

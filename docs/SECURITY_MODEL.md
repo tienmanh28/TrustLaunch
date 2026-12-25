@@ -19,7 +19,7 @@ Three goals follow. Nobody takes more than their share. Money is never paid twic
 |---|---|---|
 | Contribute | Anyone | Only while funding, before the deadline, never above the goal, and only after the project is registered for review |
 | Start a fully funded project | Anyone | Within 7 days after the funding deadline at the latest |
-| Submit evidence | Creator | Only for the current milestone, before its deadline |
+| Submit evidence | Creator | Only for the current milestone, before its deadline; after a first rejection or timeout, once more within the 48-hour retry window |
 | Approve or reject | The one reviewer who accepted | Through `ReviewCoordinator`, before the review deadline |
 | Finalize an approved milestone | Anyone | Only credits the creator |
 | Process a missed deadline | Anyone | Only after the deadline |
@@ -27,6 +27,8 @@ Three goals follow. Nobody takes more than their share. Money is never paid twic
 | Claim a refund | Each backer, for themselves | Once, and only when the project is refundable |
 | Issue a badge | Anyone | Always goes to the creator, only for a completed project |
 | Change terms, pause, upgrade, seize funds | Nobody | No such function exists |
+
+The table describes projects that use `ReviewCoordinator`. The contracts also accept a plain wallet as reviewer: that wallet decides alone, with no registration, invitation or stake.
 
 The last row works both ways: no administrator can take the money, and none can rescue it either.
 

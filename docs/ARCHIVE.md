@@ -1,6 +1,6 @@
 # Archive
 
-In v2.1.0, 1,004 files that nobody needs day to day left `main`: old plans, checkpoints, reviews and raw evidence of finished phases. **Nothing was deleted from history.** Every link below opens the file as it was at commit [`8cf8bea2`](https://github.com/tienmanh28/TrustLaunch/tree/8cf8bea22c5a82590543b77ea0ab3c945575e242), the last commit before the move. Most are in Vietnamese.
+In v2.1.0, 1,008 files that nobody needs day to day left `main`: old plans, checkpoints, reviews and raw evidence of finished phases. **Nothing was deleted from history.** Every link below opens the file as it was at commit [`8cf8bea2`](https://github.com/tienmanh28/TrustLaunch/tree/8cf8bea22c5a82590543b77ea0ab3c945575e242), the last commit before the move. Most are in Vietnamese.
 
 These files describe the project on the day they were written. For the current state, read [PROJECT_STATUS](../PROJECT_STATUS.md).
 
@@ -17,7 +17,7 @@ git worktree add ../trustlaunch-archive 8cf8bea2   # everything
 |---|---|---:|---:|
 | Kept | Still correct and still needed, or read by code, tests, scripts, CI or the website | 18 | 104 |
 | Merged | The useful part moved into a living document; the original is archived | 17 | 0 |
-| Archived | Only the record matters | 239 | 748 |
+| Archived | Only the record matters | 239 | 752 |
 
 Counts cover `docs/` and every Markdown file at `8cf8bea2`. v2.1.0 adds five documents, so the repository now has 23 Markdown files.
 
@@ -675,6 +675,7 @@ Counts cover `docs/` and every Markdown file at `8cf8bea2`. v2.1.0 adds five doc
 
 ## Interface and quality checks
 
+- Screenshots of the v2.0.0 README, replaced in v2.1.0: [home-desktop.png](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/images/v2/home-desktop.png), [creator-phone.png](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/images/v2/creator-phone.png), [contributor-phone.png](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/images/v2/contributor-phone.png), [reviewer-phone.png](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/images/v2/reviewer-phone.png)
 - [DEMO_ECONOMIC_PROFILES.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/DEMO_ECONOMIC_PROFILES.md): Hồ sơ kinh tế sáu demo
 - [FINAL_INTEGRATION_QA_2026-10-08.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/FINAL_INTEGRATION_QA_2026-10-08.md): TrustLaunch final pre-production integration audit — 2026-10-08
 - [FINAL_LEARNING_DELIVERABLE_SPEC.vi.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/FINAL_LEARNING_DELIVERABLE_SPEC.vi.md): Đặc tả bàn giao giáo trình TrustLaunch cuối dự án
