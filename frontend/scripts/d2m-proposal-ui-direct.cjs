@@ -1,15 +1,16 @@
 // Production build + synthetic read-only wallet. Every RPC method is allowlisted.
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/tmp/trustlaunch-ui-debug/node_modules/playwright');
-const {writeFileSync} = require('node:fs');
+const {mkdirSync, writeFileSync} = require('node:fs');
 const {resolve} = require('node:path');
 const out = resolve(__dirname, '../../docs/evidence/phase3-d2m-proposal-ui-debug-2026-10-11');
+mkdirSync(out, {recursive: true});
 const target = '0x22d7edcc6b25f222062febd29053830bf99622a0edc4b0768007122715459840';
 const reviewer = '0x87Dd4D01056B295dEAe4396d8A7603175361A270';
 const allowed = ['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','eth_getLogs','eth_blockNumber'];
 (async () => {
  const browser = await chromium.launch({headless:true,executablePath:'/home/tienm/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome'});
  try {
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'vi-VN'});
   const walletMethods = [], rpcMethods = [], failures = [];
   context.on('requestfailed', r=>failures.push({url:r.url(),error:r.failure()?.errorText}));
   await context.addInitScript(({reviewer}) => {

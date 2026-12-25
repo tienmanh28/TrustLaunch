@@ -1,5 +1,5 @@
 // Read-only before/after fixture guard; no wallet client or private key.
-import {writeFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createPublicClient, createTransport, type Address} from 'viem';
 import {sepolia} from 'viem/chains';
@@ -30,4 +30,5 @@ if(s.review.state!==1||s.review.snapshot.attempt!==1||s.review.snapshot.deadline
  ||s.account!.locked!==100_000_000n||s.account!.available!==0n||s.account!.pending!==0n||s.account!.active!==1n)throw Error('D2-M state differs from expected running attempt');
 const report={status:'PASS',stage:process.env.AUDIT_STAGE||'before',snapshotBlock:s.blockNumber,blockHash:s.blockHash,timestamp:s.timestamp,state,methods,liveTransactions:0,walletSignatures:0};
 const output=JSON.stringify(report,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n';
+mkdirSync(resolve(import.meta.dirname,'../../docs/evidence/phase3-wallet-session-2026-10-09'),{recursive:true});
 writeFileSync(resolve(import.meta.dirname,'../../docs/evidence/phase3-wallet-session-2026-10-09/fixture-'+report.stage+'.json'),output);console.log(output);

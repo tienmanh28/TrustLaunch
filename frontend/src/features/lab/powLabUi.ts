@@ -30,16 +30,17 @@ export function preparePowForm(input: unknown): PreparedPow {
     difficultyBits: Number(BigInt(form.difficultyBits)), probabilityDenominator: 1n << BigInt(form.difficultyBits),
     targetHex: powHex256(target), headerHex: bytesToHex(encodePowHeader(header)), initialHash: hashPowHeader(header), initialProgress};
 }
+/** `message` is a code, not a sentence: the Worker calls this too and has no language. The page writes the text (labErrorText). */
 export function powInputError(error: unknown): {path: string; message: string} {
   const path = error instanceof PowInputError ? error.path : 'form';
-  const message = path === 'payload' ? 'Payload cần UTF-8 hợp lệ, tối đa 1024 bytes; không thay thế surrogate lỗi.'
-    : /Hash/.test(path) ? 'Hash cần đúng 32 byte hex (0x và 64 ký tự hex).'
-      : /difficulty/.test(path) ? 'Difficulty bits phải là số nguyên từ 1 đến 20.'
-        : /maxAttempts/.test(path) ? 'Budget phải là số nguyên từ 1 đến 100000 attempts.'
-          : /range/.test(path) ? 'Start nonce + budget vượt miền uint64; giảm budget hoặc start nonce.'
-            : /target/.test(path) ? 'Target cần số nguyên từ 1 đến 2²⁵⁶ − 1; có thể dùng canonical hex quantity.'
-              : /nonce|Nonce|height/.test(path) ? 'Nonce/height cần số nguyên uint64; dùng chuỗi để giữ chính xác, không số âm hoặc float.'
-                : 'Dữ liệu không hợp lệ trong phạm vi model. Hãy kiểm tra lại các trường.';
+  const message = path === 'payload' ? 'payload'
+    : /Hash/.test(path) ? 'hash'
+      : /difficulty/.test(path) ? 'difficulty'
+        : /maxAttempts/.test(path) ? 'budget'
+          : /range/.test(path) ? 'range'
+            : /target/.test(path) ? 'target'
+              : /nonce|Nonce|height/.test(path) ? 'nonceOrHeight'
+                : 'other';
   return {path, message};
 }
 export type PowCommand = {type: 'START'; jobId: number; form: PowForm} | {type: 'PAUSE' | 'RESUME' | 'CANCEL'; jobId: number};

@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { validateCatalog } from "../src/features/intelligence/validation";
 import { caseStudies } from "../src/features/intelligence/cases";
 import { profiles } from "../src/features/intelligence/profiles";
@@ -21,6 +21,7 @@ const report = {
   ],
 };
 if (process.argv.includes("--write-evidence")) {
+  mkdirSync(new URL("../../docs/evidence/business-intelligence/", import.meta.url), { recursive: true });
   writeFileSync(
     new URL(
       "../../docs/evidence/business-intelligence/source-lineage.json",

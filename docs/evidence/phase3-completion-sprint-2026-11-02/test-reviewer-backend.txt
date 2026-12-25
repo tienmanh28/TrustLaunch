@@ -1,2 +1,0 @@
-$ bun scripts/reviewer-backend.acceptance.cjs
-{"status":"PASS_ENG004_PACKAGING","cases":45,"rpcMethods":["eth_chainId","eth_getCode","eth_call","eth_getBlockByNumber","eth_getLogs"],"readOnlyRpcCalls":187,"fixture":"/tmp/eng004-packaging-7CdWwD"}

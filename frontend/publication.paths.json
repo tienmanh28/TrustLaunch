@@ -3,6 +3,7 @@
   "routes": [
     "/",
     "/features",
+    "/dung-thu",
     "/about",
     "/docs",
     "/bat-dau",

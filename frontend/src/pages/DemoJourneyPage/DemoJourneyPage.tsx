@@ -2,45 +2,46 @@ import {isOwnerReview, isPortfolioPublic} from '../../app/presentation';
 import {Link} from 'react-router-dom';
 import {journeyProject as project, journeySteps} from './journey';
 import './journey.css';
+import {messages} from '../../i18n';
+import {formatUSDC} from '../../utils/format';
+
+const t = () => messages('sepolia').demoJourneyPage;
 export function DemoJourneyPage() {
   return (
     <article className="journey-page tl-page-surface">
       <header className="journey-hero">
-        <p className="journey-eyebrow">VÍ DỤ SEPOLIA · TOKEN THỬ NGHIỆM</p>
-        <h1>Hành trình một dự án được tài trợ</h1>
-        <p>Hiểu cách tiền được giữ, kiểm tra và giải ngân qua từng cột mốc.</p>
+        <p className="journey-eyebrow">{t().eyebrow}</p>
+        <h1>{t().title}</h1>
+        <p>{t().intro}</p>
         <small>
-          Lịch sử Project B đã đối chiếu receipt và trạng thái đến 03/10/2026.
-          Không phải khoản đầu tư hay số dư hiện tại.
+          {t().historyNote}
         </small>
       </header>
-      <section className="journey-snapshot" aria-label="Dự án minh họa">
-        <h2>Project B · thử nghiệm vòng đời escrow</h2>
+      <section className="journey-snapshot" aria-label={t().exampleLabel}>
+        <h2>{t().projectTitle}</h2>
         <p>
-          Dự án kiểm chứng quy trình tài trợ bằng hai báo cáo nghiệm thu, từ góp
-          vốn đến Creator rút token.
+          {t().projectText}
         </p>
         <dl>
           <div>
-            <dt>Mục tiêu</dt>
-            <dd>1.000 Mock USDC</dd>
+            <dt>{t().goal}</dt>
+            <dd>{formatUSDC(1000)} Mock USDC</dd>
           </div>
           <div>
-            <dt>Cột mốc</dt>
+            <dt>{t().milestones}</dt>
             <dd>2 · 300 / 700</dd>
           </div>
           <div>
-            <dt>Kết quả đã ghi nhận</dt>
-            <dd>Hoàn tất · đã rút 1.000</dd>
+            <dt>{t().result}</dt>
+            <dd>{t().resultText}</dd>
           </div>
         </dl>
         <p className="journey-currency">
-          Mock USDC có 6 chữ số thập phân, dùng cho thử nghiệm, không có giá trị
-          tiền thật.
+          {t().tokenNote}
         </p>
       </section>
       <section aria-labelledby="journey-stages">
-        <h2 id="journey-stages">Từ góp vốn đến nhận thanh toán</h2>
+        <h2 id="journey-stages">{t().flowTitle}</h2>
         <ol className="journey-timeline">
           {journeySteps.map((step, index) => (
             <li key={step.tx}>
@@ -52,10 +53,10 @@ export function DemoJourneyPage() {
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>
                 <details>
-                  <summary>Bằng chứng Sepolia</summary>
+                  <summary>{t().evidenceTitle}</summary>
                   <dl>
                     <div>
-                      <dt>Sự kiện</dt>
+                      <dt>{t().event}</dt>
                       <dd>{step.event}</dd>
                     </div>
                     <div>
@@ -63,7 +64,7 @@ export function DemoJourneyPage() {
                       <dd>{step.block}</dd>
                     </div>
                     <div>
-                      <dt>Giao dịch</dt>
+                      <dt>{t().transaction}</dt>
                       <dd>{step.tx}</dd>
                     </div>
                   </dl>
@@ -73,7 +74,7 @@ export function DemoJourneyPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Xem giao dịch trên Etherscan ↗
+                    {t().viewTransaction}
                   </a>
                 </details>
               </div>
@@ -83,24 +84,17 @@ export function DemoJourneyPage() {
       </section>
       <section className="journey-refund">
         <p className="journey-eyebrow">
-          TÌNH HUỐNG GIẢ ĐỊNH · KHÔNG XẢY RA Ở PROJECT B
+          {t().hypothetical}
         </p>
-        <h2>Nếu cột mốc tiếp theo thất bại?</h2>
+        <h2>{t().failTitle}</h2>
         <p>
-          Sau lần từ chối đầu, Creator có một cơ hội sửa bằng chứng trong hạn.
-          Hai lần từ chối hoặc hết hạn theo điều kiện hợp đồng có thể mở hoàn
-          tiền.
+          {t().failText}
         </p>
         <p>
-          Ví dụ: đã finalize 300 trên tổng 1.000 Mock USDC, quỹ hoàn tiền còn
-          700. Người góp vốn tự gọi claimRefund để nhận phần theo tỷ lệ đóng
-          góp; có thể có làm tròn.
+          {t().refundExample}
         </p>
         <p>
-          <strong>
-            Khoản đã ghi nhận cho Creator rút không thuộc quỹ hoàn tiền. Token
-            Creator đã rút không tự động được thu hồi.
-          </strong> TrustLaunch không bảo đảm hoàn lại toàn bộ vốn.
+          {t().refundLimit}
         </p>
       </section>
       <footer className="journey-links">
@@ -108,13 +102,13 @@ export function DemoJourneyPage() {
           className="tl-action tl-action--secondary tl-link"
           to={`/sepolia/projects/${project.id}?registry=legacy`}
         >
-          Xem dự án Sepolia · chỉ đọc
+          {t().viewProject}
         </Link>
         {!isPortfolioPublic() && !isOwnerReview() && <Link className="tl-action tl-action--secondary tl-link" to="/activity">
-          Nhật ký hoạt động mô phỏng
+          {t().activityLog}
         </Link>}
         <details>
-          <summary>Hợp đồng và nguồn kiểm chứng</summary>
+          <summary>{t().sourcesTitle}</summary>
           <p>
             Escrow: <code>{project.escrow}</code>
           </p>
@@ -122,8 +116,7 @@ export function DemoJourneyPage() {
             Project ID: <code>{project.id}</code>
           </p>
           <p>
-            Dữ liệu lưu trong hồ sơ của Project B; không truy vấn xác nhận
-            mới khi mở trang.
+            {t().sourcesNote}
           </p>
           <a
             className="tl-link"
@@ -131,7 +124,7 @@ export function DemoJourneyPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Xem hợp đồng Sepolia ↗
+            {t().viewContract}
           </a>
         </details>
       </footer>

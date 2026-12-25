@@ -6,10 +6,14 @@ import {createPublicClient, createWalletClient, custom, decodeEventLog, keccak25
 import {milestoneEscrowAbi} from './abi';
 import {ANVIL_CHAIN_ID, chainForId, type RegistryConfig} from './config';
 import {projectRegistryAbi} from './registry';
-import {releaseInfo, SUPERSEDED_CREATE_TEXT} from './releases';
+import {clientError} from './clientError';
+import {releaseInfo, supersededCreateText} from './releases';
 import {fetchVerifiedProjectMetadata, projectIdFor, type ProjectMetadata, type RegistryCreateInput} from './registry';
 import {simulateBeforeSubmission, runTransaction, readableError, TransactionFlowError, isMinedReceiptForSubmission} from './transactions';
 import type {TransactionUpdate} from './types';
+import {messages} from '../i18n';
+
+const t = () => messages('core').registryGateway;
 
 export interface RegistryProject {
   projectId: Hex;
@@ -42,8 +46,8 @@ export class RegistryGateway {
         this.publicClient.getCode({address: this.config.registryAddress, blockNumber: block}),
         this.publicClient.readContract({address: this.config.registryAddress, abi: projectRegistryAbi, functionName: 'fundingToken', blockNumber: block}),
       ]);
-      if (!code || code === '0x') throw new Error('Không tìm thấy Registry trên mạng đã chọn.');
-      if (token.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) throw new Error('Funding token của Registry không khớp cấu hình.');
+      if (!code || code === '0x') throw clientError('check_failed', t().noRegistry);
+      if (token.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) throw clientError('check_failed', t().tokenMismatch);
       return token;
     })();
     this.registryVerification = {block, promise};
@@ -53,17 +57,17 @@ export class RegistryGateway {
 
   private async assertRpcChain(): Promise<void> {
     const actual = await this.publicClient.getChainId();
-    if (actual !== this.config.chainId) throw new Error(`RPC trả chain ${actual}, cấu hình yêu cầu ${this.config.chainId}.`);
+    if (actual !== this.config.chainId) throw clientError('wrong_chain', t().wrongRpcChain(actual, this.config.chainId));
   }
 
   async createProject(account: Address, input: RegistryCreateInput, onUpdate: (update: TransactionUpdate) => void, provider?: EIP1193Provider, sessionValid: () => boolean = () => true): Promise<{project: RegistryProject; hash: Hash}> {
     if (this.config.readOnly) throw new Error('LEGACY REGISTRY is read-only.');
-    if (releaseInfo(this.config).superseded) throw new Error(SUPERSEDED_CREATE_TEXT);
+    if (releaseInfo(this.config).superseded) throw clientError('superseded_release', supersededCreateText());
     const selectedProvider = provider ?? window.ethereum;
-    if (!selectedProvider) throw new Error('Không tìm thấy ví EIP-1193.');
+    if (!selectedProvider) throw clientError('wallet_missing', t().noWallet);
     let invalidated = false;
     const unwatch = watchProviderChanges(selectedProvider, () => {invalidated = true;});
-    const verifySession = () => {if (invalidated || !sessionValid()) throw new Error('Ví đã đổi phiên; kiểm tra và xác nhận lại dự án trước khi ký.');};
+    const verifySession = () => {if (invalidated || !sessionValid()) throw clientError('session_changed', t().sessionChanged);};
     try {
       await this.assertRpcChain();
       verifySession();
@@ -77,7 +81,7 @@ export class RegistryGateway {
           verifySession();
           const [authorized] = await wallet.getAddresses();
           if (!authorized || authorized.toLowerCase() !== account.toLowerCase()) {
-            throw new Error('Ví đã đổi account; hãy kiểm tra và xác nhận lại điều khoản.');
+            throw clientError('check_failed', t().accountChanged);
           }
           const snapshotBlock = await this.publicClient.getBlockNumber();
           const [code, token] = await Promise.all([
@@ -85,7 +89,7 @@ export class RegistryGateway {
             this.publicClient.readContract({address: this.config.registryAddress, abi: projectRegistryAbi, functionName: 'fundingToken', blockNumber: snapshotBlock}),
           ]);
           if (!code || code === '0x' || token.toLowerCase() !== this.config.mockUSDCAddress.toLowerCase()) {
-            throw new Error('Registry hoặc funding token không khớp cấu hình.');
+            throw clientError('check_failed', t().bindingMismatch);
           }
           const simulation = await simulateBeforeSubmission(() => this.publicClient.simulateContract({
             account,
@@ -96,11 +100,11 @@ export class RegistryGateway {
           }));
           const [beforeWrite] = await wallet.getAddresses();
           if (!beforeWrite || beforeWrite.toLowerCase() !== account.toLowerCase()) {
-            throw new Error('Ví đã đổi account trước khi gửi giao dịch.');
+            throw clientError('check_failed', t().accountChangedBeforeSend);
           }
           const chainBeforeWrite = await wallet.getChainId();
           if (chainBeforeWrite !== this.config.chainId) {
-            throw new Error(`Provider đã đổi sang chain ${chainBeforeWrite} trước khi gửi giao dịch; yêu cầu ${this.config.chainId}. Chưa gửi giao dịch.`);
+            throw clientError('wrong_chain', t().chainChangedBeforeSend(chainBeforeWrite, this.config.chainId));
           }
           verifySession();
           return () => wallet.writeContract(simulation.request);
@@ -108,10 +112,10 @@ export class RegistryGateway {
         waitForReceipt: async hash => {
           const receipt = await this.publicClient.waitForTransactionReceipt({hash});
           if (!isMinedReceiptForSubmission(receipt, hash))
-            throw new Error('Receipt chưa có block xác minh được.');
+            throw new Error(t().receiptNoBlock);
           const block = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
           if (!block.hash || block.hash.toLowerCase() !== receipt.blockHash.toLowerCase())
-            throw new Error('Receipt chưa nằm trên chain canonical.');
+            throw new Error(t().receiptNotCanonical);
           return receipt;
         },
         onUpdate,
@@ -126,13 +130,13 @@ export class RegistryGateway {
         });
         if (created.length !== 1 || created[0].projectId.toLowerCase() !== expectedId.toLowerCase()
           || created[0].creator.toLowerCase() !== account.toLowerCase()) {
-          throw new Error('Receipt không có ProjectCreated khớp creator và project ID.');
+          throw new Error(t().noCreatedEvent);
         }
         const project = await this.readProject(expectedId);
         if (project.escrow.toLowerCase() !== created[0].escrow.toLowerCase()
           || project.metadataHash.toLowerCase() !== input.metadataHash.toLowerCase()
           || project.metadataURI !== input.metadataURI) {
-          throw new Error('Dữ liệu Registry sau giao dịch không khớp receipt hoặc metadata.');
+          throw new Error(t().registryDataMismatch);
         }
         const readEscrow = (functionName: 'reviewer' | 'fundingGoal' | 'fundingDeadline' | 'milestoneCount') =>
           this.publicClient.readContract({
@@ -143,7 +147,7 @@ export class RegistryGateway {
         ]);
         if ((reviewer as Address).toLowerCase() !== input.reviewer.toLowerCase() || fundingGoal !== input.fundingGoal
           || fundingDeadline !== input.fundingDeadline || milestoneCount !== BigInt(input.milestones.length)) {
-          throw new Error('Điều khoản escrow sau giao dịch không khớp dữ liệu đã ký.');
+          throw new Error(t().escrowTermsMismatch);
         }
         const milestones = await Promise.all(input.milestones.map((_, index) => this.publicClient.readContract({
           address: project.escrow,
@@ -155,12 +159,12 @@ export class RegistryGateway {
         if (milestones.some((milestone, index) => milestone.allocation !== input.milestones[index].allocation
           || milestone.submissionDeadline !== input.milestones[index].submissionDeadline
           || milestone.criteriaHash.toLowerCase() !== input.milestones[index].criteriaHash.toLowerCase())) {
-          throw new Error('Milestone escrow sau giao dịch không khớp dữ liệu đã ký.');
+          throw new Error(t().milestoneMismatch);
         }
         return {project, hash: receipt.transactionHash};
       } catch (error) {
         onUpdate({phase: 'confirmation_unknown', hash: receipt.transactionHash,
-          message: `Giao dịch đã thành công nhưng chưa đọc lại được dự án: ${readableError(error)} Không gửi lại; mở explorer để kiểm tra rồi đọc lại trang.`});
+          message: t().createdButUnread(readableError(error))});
         throw new TransactionFlowError('confirmation_unknown', error, receipt.transactionHash);
       }
     } finally {unwatch();}
@@ -176,7 +180,7 @@ export class RegistryGateway {
   }
 
   async listProjectIds(start = 0n, limit = 20n, atBlock?: bigint): Promise<RegistryProjectPage> {
-    if (start < 0n || limit < 1n || limit > 20n) throw new Error('Trang dự án không hợp lệ.');
+    if (start < 0n || limit < 1n || limit > 20n) throw new Error(t().invalidPage);
     await this.assertRpcChain();
     const snapshotBlock = atBlock ?? await this.publicClient.getBlockNumber();
     const [, total] = await Promise.all([
@@ -213,7 +217,7 @@ export class RegistryGateway {
     if (!escrowCode || escrowCode === '0x' || reverseId.toLowerCase() !== projectId.toLowerCase()
       || creator.toLowerCase() !== record.creator.toLowerCase()
       || escrowToken.toLowerCase() !== fundingToken.toLowerCase()) {
-      throw new Error('Dữ liệu dự án không khớp giữa Registry và escrow.');
+      throw new Error(t().projectMismatch);
     }
     return {...record, projectId, snapshotBlock};
   }
@@ -223,13 +227,13 @@ export class RegistryGateway {
     const count = await this.publicClient.readContract({
       address: project.escrow, abi: milestoneEscrowAbi, functionName: 'milestoneCount', blockNumber: project.snapshotBlock,
     });
-    if (count !== BigInt(metadata.milestones.length)) throw new Error('Số milestone trong metadata không khớp escrow.');
+    if (count !== BigInt(metadata.milestones.length)) throw new Error(t().metadataCountMismatch);
     const milestones = await Promise.all(metadata.milestones.map((_, index) => this.publicClient.readContract({
       address: project.escrow, abi: milestoneEscrowAbi, functionName: 'getMilestone', args: [BigInt(index)], blockNumber: project.snapshotBlock,
     })));
     if (milestones.some((milestone, index) => milestone.criteriaHash.toLowerCase()
       !== keccak256(toBytes(metadata.milestones[index].criteria)).toLowerCase())) {
-      throw new Error('Tiêu chí milestone trong metadata không khớp escrow.');
+      throw new Error(t().metadataCriteriaMismatch);
     }
     return metadata;
   }

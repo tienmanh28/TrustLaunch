@@ -1,7 +1,0 @@
-$ bun scripts/public-assets-scan.ts
-{
-  "status": "PASS",
-  "files": 37,
-  "bytes": 1731659,
-  "findings": []
-}

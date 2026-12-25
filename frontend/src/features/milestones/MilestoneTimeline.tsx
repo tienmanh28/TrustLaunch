@@ -18,6 +18,9 @@ import {
   ThumbsDown,
   Clock
 } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').milestoneTimeline;
 
 interface MilestoneTimelineProps {
   project: Project;
@@ -56,7 +59,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="text-xs font-sans tabular-nums font-semibold text-slate-400">
-                      CỘT MỐC {ms.order}
+                      {t().milestone(ms.order)}
                     </span>
                     <StatusBadge status={ms.status} size="sm" />
                   </div>
@@ -64,7 +67,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                   <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Hạn: {ms.deadline}</span>
+                      <span>{t().due(ms.deadline)}</span>
                     </span>
                     <span>·</span>
                     <span className="font-sans tabular-nums font-bold text-teal-700 dark:text-teal-400 tabular-nums">
@@ -89,9 +92,9 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <FileText className="w-4 h-4 text-teal-600" />
-                        <span>Bằng chứng nghiệm thu (Proof of Delivery):</span>
+                        <span>{t().proof}</span>
                       </span>
-                      <span className="text-slate-400">Nộp ngày: {ms.proof.submittedAt}</span>
+                      <span className="text-slate-400">{t().submitted(ms.proof.submittedAt)}</span>
                     </div>
 
                     <p className="text-xs text-slate-600 dark:text-slate-400 italic">
@@ -121,11 +124,11 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       <div className="flex items-center gap-2">
                         <Vote className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                         <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                          {isVoting ? 'Đang mở biểu quyết cộng đồng' : 'Kết quả biểu quyết cuối cùng'}
+                          {isVoting ? t().votingOpen : t().votingResult}
                         </span>
                       </div>
                       <span className="text-xs text-slate-500">
-                        Hạn kết thúc: {ms.voting.endsAt}
+                        {t().votingEnds(ms.voting.endsAt)}
                       </span>
                     </div>
 
@@ -134,11 +137,11 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       <div className="flex justify-between items-center">
                         <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                           <ThumbsUp className="w-3.5 h-3.5" />
-                          <span>Đồng ý (Approve): {formatUSDC(ms.voting.votesFor)}</span>
+                          <span>{t().votesFor(formatUSDC(ms.voting.votesFor))}</span>
                         </span>
                         <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400 font-medium">
                           <ThumbsDown className="w-3.5 h-3.5" />
-                          <span>Từ chối (Reject): {formatUSDC(ms.voting.votesAgainst)}</span>
+                          <span>{t().votesAgainst(formatUSDC(ms.voting.votesAgainst))}</span>
                         </span>
                       </div>
 
@@ -166,8 +169,8 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                       </div>
 
                       <div className="flex justify-between text-[11px] text-slate-400 pt-0.5">
-                        <span>Tổng số phiếu: {ms.voting.totalVoters} ví tham gia</span>
-                        <span>Quorum đạt: {ms.voting.quorumPercentage}%</span>
+                        <span>{t().totalVotes(ms.voting.totalVoters)}</span>
+                        <span>{t().quorum(ms.voting.quorumPercentage)}</span>
                       </div>
                     </div>
 
@@ -178,10 +181,10 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                           {ms.voting.userVoted ? (
                             <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Bạn đã bỏ phiếu ({ms.voting.userVoted === 'FOR' ? 'Đồng ý' : 'Từ chối'})</span>
+                              <span>{t().youVoted(ms.voting.userVoted === 'FOR' ? t().approve : t().reject)}</span>
                             </span>
                           ) : (
-                            'Bạn có quyền biểu quyết dựa trên số Mock USDC đã góp.'
+                            t().canVote
                           )}
                         </span>
 
@@ -191,7 +194,7 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                           onClick={() => setSelectedMilestoneForVote(ms)}
                           leftIcon={<Vote className="w-4 h-4" />}
                          className="tl-action tl-action--primary">
-                          {ms.voting.userVoted ? 'Đổi phiếu bầu' : 'Biểu quyết ngay'}
+                          {ms.voting.userVoted ? t().changeVote : t().voteNow}
                         </Button>
                       </div>
                     )}
@@ -203,9 +206,9 @@ export const MilestoneTimeline: React.FC<MilestoneTimelineProps> = ({ project })
                   <div className="flex items-center justify-between p-3 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-xl border border-emerald-200/60 dark:border-emerald-900/40 text-xs">
                     <span className="text-emerald-800 dark:text-emerald-300 font-medium flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Đã giải ngân {formatUSDC(ms.amountUSDC)} Mock USDC thành công vào ngày {ms.releasedAt}</span>
+                      <span>{t().paidOut(formatUSDC(ms.amountUSDC), ms.releasedAt)}</span>
                     </span>
-                    <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
+                    <span className="text-xs text-slate-500 break-all" title={t().demoOnly}>
                       <span>Demo Tx: {truncateTxHash(ms.releaseTxHash)}</span>
                       
                     </span>

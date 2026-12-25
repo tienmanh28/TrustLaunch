@@ -3,6 +3,9 @@ import {isOwnerReview} from '../../app/presentation';
 import { Link, useLocation } from 'react-router-dom';
 import { BarChart3, ChevronRight, Code2, Compass, ExternalLink, FileText, Globe, Info, LayoutGrid, Play, Plus, ShieldCheck, TrendingUp, UserRound, Users, type LucideIcon } from 'lucide-react';
 import {ANVIL_CHAIN_ID, configuredChainId} from '../../blockchain/config';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').footer;
 
 const FooterNavContent = ({icon: Icon, children, external = false}: {icon: LucideIcon; children: React.ReactNode; external?: boolean}) => (
   <>
@@ -27,7 +30,7 @@ export const Footer: React.FC = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
           <span className="footer-info-icon"><Info className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" /></span>
           <span>
-            <strong>Môi trường thử nghiệm <span className="footer-network-name">{isAnvil ? 'Anvil local' : 'Sepolia Testnet'}</span>:</strong> Token và giao dịch trên trang này chỉ dùng cho thử nghiệm.
+            {t().testnetNotice(isAnvil ? 'Anvil local' : 'Sepolia Testnet')}
           </span>
         </div>
       </div>
@@ -50,47 +53,47 @@ export const Footer: React.FC = () => {
               <span className="text-lg font-bold">TrustLaunch</span>
             </div>
             <p className="footer-description text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
-              Nền tảng gọi vốn theo từng cột mốc minh bạch bằng smart contract escrow trên {isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet'}. Tiền chỉ được trả khi công việc đã được kiểm tra và duyệt.
+              {t().description(isAnvil ? 'Anvil local' : 'Ethereum Sepolia testnet')}
             </p>
             <div className="footer-metadata">
-              <span><ShieldCheck size={17} aria-hidden="true" />Escrow theo milestone</span>
-              <span><Code2 size={17} aria-hidden="true" />Mã nguồn mở</span>
+              <span><ShieldCheck size={17} aria-hidden="true" />{t().milestoneEscrow}</span>
+              <span><Code2 size={17} aria-hidden="true" />{t().openSource}</span>
             </div>
           </div>
 
           {/* Navigation links */}
-          <nav className="footer-navigation" aria-label="Khám phá">
+          <nav className="footer-navigation" aria-label={t().explore}>
             <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">
-              <Compass size={18} aria-hidden="true" />Khám phá
+              <Compass size={18} aria-hidden="true" />{t().explore}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {site ? <>
-                <li><Link to="/" className={footerLink}><FooterNavContent icon={Play}>Đi thử một vòng</FooterNavContent></Link></li>
-                <li><Link to="/bat-dau/gop-von" className={footerLink}><FooterNavContent icon={Users}>Thử góp vốn</FooterNavContent></Link></li>
-                <li><Link to="/bat-dau/tham-dinh" className={footerLink}><FooterNavContent icon={BarChart3}>Thử thẩm định dự án</FooterNavContent></Link></li>
-                <li><Link to="/sepolia/projects" className={footerLink}><FooterNavContent icon={FileText}>Dự án thật trên Sepolia</FooterNavContent></Link></li>
+                <li><Link to="/" className={footerLink}><FooterNavContent icon={Play}>{t().tryRound}</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/gop-von" className={footerLink}><FooterNavContent icon={Users}>{t().tryBacking}</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/tham-dinh" className={footerLink}><FooterNavContent icon={BarChart3}>{t().tryReviewing}</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/projects" className={footerLink}><FooterNavContent icon={FileText}>{t().realProjects}</FooterNavContent></Link></li>
               </> : <>
-              <li><Link to="/explore" className={footerLink}><FooterNavContent icon={Play}>Chiến dịch demo</FooterNavContent></Link></li>
-              <li><Link to="/explore?status=VOTING" className={footerLink}><FooterNavContent icon={BarChart3}>Đang biểu quyết</FooterNavContent></Link></li>
-              <li><Link to="/explore?status=FUNDING" className={footerLink}><FooterNavContent icon={Users}>Đang gọi vốn</FooterNavContent></Link></li>
-              <li><Link to="/activity" className={footerLink}><FooterNavContent icon={FileText}>Hoạt động demo</FooterNavContent></Link></li>
+              <li><Link to="/explore" className={footerLink}><FooterNavContent icon={Play}>{t().demoCampaigns}</FooterNavContent></Link></li>
+              <li><Link to="/explore?status=VOTING" className={footerLink}><FooterNavContent icon={BarChart3}>{t().voting}</FooterNavContent></Link></li>
+              <li><Link to="/explore?status=FUNDING" className={footerLink}><FooterNavContent icon={Users}>{t().funding}</FooterNavContent></Link></li>
+              <li><Link to="/activity" className={footerLink}><FooterNavContent icon={FileText}>{t().demoActivity}</FooterNavContent></Link></li>
               </>}
             </ul>
           </nav>
 
           {/* Founder & Contributor */}
-          <nav className="footer-navigation" aria-label={site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}>
+          <nav className="footer-navigation" aria-label={site ? t().forCreators : t().forFounders}>
             <h4 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">
-              <UserRound size={18} aria-hidden="true" />{site ? 'Dành cho chủ dự án' : 'Dành cho Founder'}
+              <UserRound size={18} aria-hidden="true" />{site ? t().forCreators : t().forFounders}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {site ? <>
-                <li><Link to="/bat-dau/tao-du-an" className={footerLink}><FooterNavContent icon={Plus}>Thử tạo dự án</FooterNavContent></Link></li>
-                <li><Link to="/sepolia/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Dự án của tôi trên Sepolia</FooterNavContent></Link></li>
+                <li><Link to="/bat-dau/tao-du-an" className={footerLink}><FooterNavContent icon={Plus}>{t().tryCreating}</FooterNavContent></Link></li>
+                <li><Link to="/sepolia/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>{t().myProjects}</FooterNavContent></Link></li>
               </> : <>
-              <li><Link to={createPath} className={footerLink}><FooterNavContent icon={Plus}>Tạo chiến dịch mới</FooterNavContent></Link></li>
-              <li><Link to="/founder/projects/opentrace" className={footerLink}><FooterNavContent icon={LayoutGrid}>Founder Portal mẫu</FooterNavContent></Link></li>
-              <li><Link to="/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>Bảng điều khiển cá nhân</FooterNavContent></Link></li>
+              <li><Link to={createPath} className={footerLink}><FooterNavContent icon={Plus}>{t().newCampaign}</FooterNavContent></Link></li>
+              <li><Link to="/founder/projects/opentrace" className={footerLink}><FooterNavContent icon={LayoutGrid}>{t().founderPortal}</FooterNavContent></Link></li>
+              <li><Link to="/dashboard" className={footerLink}><FooterNavContent icon={TrendingUp}>{t().dashboard}</FooterNavContent></Link></li>
               </>}
               {!isAnvil && <li>
                 <a
@@ -99,7 +102,7 @@ export const Footer: React.FC = () => {
                   rel="noreferrer"
                   className={`${footerLink} tl-link--external`}
                 >
-                  <FooterNavContent icon={Globe} external>Sepolia Explorer</FooterNavContent>
+                  <FooterNavContent icon={Globe} external>Etherscan Sepolia</FooterNavContent>
                 </a>
               </li>}
             </ul>
@@ -108,8 +111,8 @@ export const Footer: React.FC = () => {
 
         <div className="footer-bottom mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            © 2026 TrustLaunch Protocol. Mẫu thử nghiệm kiến trúc Web3 Portfolio.
-            {isOwnerReview() && <p className="footer-status mt-1">Trang này chỉ mô phỏng và xem dữ liệu Sepolia, không gửi giao dịch · Token thử không có giá trị thật · Hợp đồng chưa được audit độc lập · MetaMask từng cảnh báo tên miền này, chưa rõ nguyên nhân (PROD-REPUTATION-001 OPEN); xem trang không cần ví. <Link to="/about" className="tl-link tl-link--navigation underline">Giới thiệu</Link> · <Link to="/docs" className="tl-link tl-link--navigation underline">Tài liệu kỹ thuật</Link></p>}
+            {t().copyright}
+            {isOwnerReview() && <p className="footer-status mt-1">{t().siteStatus(x => <Link to="/about" className="tl-link tl-link--navigation underline">{x}</Link>, x => <Link to="/docs" className="tl-link tl-link--navigation underline">{x}</Link>)}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">

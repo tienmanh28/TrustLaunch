@@ -2,11 +2,11 @@
 
 **Milestone escrow for crowdfunding, on Ethereum's Sepolia testnet.** Backers' money sits in a contract, not with the project. It is paid out one milestone at a time, only after a staked reviewer has accepted public evidence. If the project fails, the backers take back what was not released.
 
-**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Status](./PROJECT_STATUS.md) · [Demo guide](./DEMO_GUIDE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
+**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/?lang=en)** · [Status](./PROJECT_STATUS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
 
-> Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The interface is in Vietnamese.
+> Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The site is in English and Vietnamese.
 
-![First screen: "What do you want to do today?" with three choices: create a project, back a project, review a project](./docs/images/v2/home-desktop.png)
+![First screen: "What would you like to do today?" with three choices: create a project, back a project, review a project](./docs/images/en/home-desktop.png)
 
 ## The problem
 
@@ -20,14 +20,14 @@ In ordinary crowdfunding the creator receives everything on day one, and backers
 
 ## Try it in two minutes
 
-1. Open [the start page](https://trustlaunch.pages.dev/) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
+1. Open [the start page](https://trustlaunch.pages.dev/?lang=en) and pick a role. The site plays a **simulation** in your browser, clearly labelled, with the same rules as the contracts.
 2. Each step is one card with one button: what to do, why, what your wallet would show, and where the money is. Switch between the three roles on the same project, or choose to reject the evidence and see the refund path.
-3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96): completed on Sepolia, with explorer links for its 15 main transactions.
+3. Open the [real v2 project](https://trustlaunch.pages.dev/sepolia/projects/0x9db2e7f89aab7a2f43534c1b2685fc4ac3888231c2ce987cfd8d3c1c27326a96?lang=en): completed on Sepolia, with explorer links for its 15 main transactions.
 
 <p>
-<img src="./docs/images/v2/creator-phone.png" width="240" alt="Creator flow on a phone: one task card with one button">
-<img src="./docs/images/v2/contributor-phone.png" width="240" alt="Backer flow on a phone">
-<img src="./docs/images/v2/reviewer-phone.png" width="240" alt="Reviewer flow on a phone">
+<img src="./docs/images/en/creator-phone.png" width="240" alt="Creator flow on a phone: one task card with one button">
+<img src="./docs/images/en/backer-phone.png" width="240" alt="Backer flow on a phone">
+<img src="./docs/images/en/reviewer-phone.png" width="240" alt="Reviewer flow on a phone">
 </p>
 
 The public website can never sign or send a transaction. The same interface with real wallet actions is the **Full DApp**, which runs locally (see [Run it](#run-it)).
@@ -44,7 +44,7 @@ flowchart LR
     Wallet --> Coordinator[ReviewCoordinator]
     Registry -->|creates one per project| Escrow[MilestoneEscrow]
     Coordinator -->|decision| Escrow
-    Coordinator <-->|lock, slash, reward| Staking[ReviewerStaking]
+    Coordinator <-->|lock, release, slash| Staking[ReviewerStaking]
     Escrow -->|project completed| NFT[CredentialNFT, soulbound]
     UI --> IPFS[IPFS evidence, checked against its hash]
 ```
@@ -85,7 +85,7 @@ The first command compares signer, target, event values, fees and balances: 202 
 
 ## What went wrong, and what I did about it
 
-- **H1, high severity, found in v1.** A project that was fully funded before its creator registered it for review could neither start nor refund. With unusual review terms the money was locked for good. v1 cannot be changed, so the website blocks that path there. v2 refuses contributions before registration, rejects such terms when the project is created, and makes the money refundable if the project is not started within 7 days.
+- **H1, high severity, found in v1.** A project that was fully funded before its creator registered it for review could neither start nor refund. With unusual review terms the money was locked for good. v1 cannot be changed, so the website blocks that path there. v2 refuses contributions before registration, rejects such terms when the project is created, and makes the money refundable if the project is not started within 7 days after the funding deadline.
 - **M1, medium severity, found in v1.** Two milestone deadlines could be so close that finishing the first late made the second expire at once. v2 enforces the spacing in the constructor.
 - **A wallet that wrapped the call.** At step 8 of the live run MetaMask sent the contribution inside `redeemDelegations` (EIP-7702). The money arrived, but the signing tool had approved a different target and stopped. That exposed a real defect in the website: it trusted the receipt status, and an outer transaction can succeed while the inner call fails. The website now accepts only the event of the TrustLaunch contract as proof ([incident record](./docs/evidence/v2-deploy-20261223/SU_CO_BUOC_8.vi.md), Vietnamese).
 
@@ -93,7 +93,7 @@ Details and what is still open: [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md)
 
 ## Tests
 
-Last full local run, 2026-12-24: 393 Foundry tests (35 suites), 3,893 frontend unit tests, 199 indexer tests and 170 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
+Last full local run, 2026-12-26: 393 Foundry tests (35 suites), 4,207 frontend unit tests, 199 indexer tests and 188 Playwright browser tests in the suites that CI runs. Also run, locally only: the six beginner-flow scenarios on a fork of Sepolia, in English, once with plain wallets and once with MetaMask smart-account (EIP-7702) wallets. CI: [GitHub Actions](https://github.com/tienmanh28/TrustLaunch/actions).
 
 ## Run it
 
@@ -107,7 +107,7 @@ bun run dev:portfolio     # public website, read-only
 bun run dev               # Full DApp on http://localhost:3000, real wallet actions on Sepolia
 ```
 
-`bun run build` writes the public site to `dist`; `bun run build:full` writes the Full DApp to `dist-full`, which is never published. More: [frontend/README](./frontend/README.md), [contracts/README](./contracts/README.md).
+`bun run build` writes the public site to `dist`; `bun run build:full` writes the Full DApp to `dist-full`, which is never published. More: [DEVELOPMENT](./docs/DEVELOPMENT.md).
 
 ## Honest limits
 
@@ -123,7 +123,20 @@ bun run dev               # Full DApp on http://localhost:3000, real wallet acti
 contracts/          Solidity sources, tests, deployment manifests
 frontend/src/       React app, chain access, simulation, local indexer
 frontend/browser/   Playwright tests
-docs/               Design notes, limitations and dated evidence (mostly Vietnamese)
+docs/               Living documents, deployment evidence, release notes
 ```
+
+## Documents
+
+| Read this | To find out |
+|---|---|
+| [PROJECT_STATUS](./PROJECT_STATUS.md) | What is done, partial and open |
+| [ARCHITECTURE](./docs/ARCHITECTURE.md) | The contracts, how money moves, the life of a project |
+| [SECURITY_MODEL](./docs/SECURITY_MODEL.md) | Who can do what, and what the design does not protect against |
+| [KNOWN_LIMITATIONS](./docs/KNOWN_LIMITATIONS.md) | Defects, limits and accepted risks |
+| [DEVELOPMENT](./docs/DEVELOPMENT.md) | Setup, tests, release and rollback |
+| [EVIDENCE_INDEX](./EVIDENCE_INDEX.md) | Where each claim can be checked |
+| [V2_SPEC](./docs/V2_SPEC.vi.md) (Vietnamese) | Every rule of the v2 contracts, with its reason |
+| [ARCHIVE](./docs/ARCHIVE.md) | Older reports, each linked at a fixed commit |
 
 License: [MIT](./LICENSE). Reporting a security problem: [SECURITY.md](./SECURITY.md).

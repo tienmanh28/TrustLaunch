@@ -1,0 +1,47 @@
+import type {ReactNode} from 'react';
+import type {Value} from '../../text';
+import type vi from './registryProjectCard.vi';
+
+const en: typeof vi = {
+  none: 'Not available',
+  openMetadataNewTab: 'Open metadata in a new tab',
+  openMetadata: 'Open metadata',
+  historicalTitle: 'Old Project D · replaced',
+  legacyTitle: 'First-generation project',
+  projectNumber: (slice: Value) => `Project #${slice}`,
+  historicalBadge: 'History · replaced',
+  supersededBadge: 'v1 · replaced',
+  legacyDescription: 'Old registry · read-only',
+  defaultDescription: "Explore the project's goal, progress and evidence.",
+  progressLabel: 'Project progress',
+  unknown: 'Unknown',
+  raised: 'Funds raised',
+  fullyFunded: 'Fully funded',
+  fundingProgress: 'Funding progress',
+  milestonesDone: (completedMilestones: ReactNode, count: ReactNode) => <>{completedMilestones} / {count} completed</>,
+  milestoneProgress: 'Milestone progress',
+  stepReviewing: 'A reviewer is checking the evidence',
+  stepCompleted: 'All milestones are completed',
+  stepOverdue: 'Activation deadline passed · refunds can be opened',
+  stepFunding: 'Raising money',
+  stepRefund: 'Refunds can be claimed',
+  stepSeeProject: 'See the evidence and reviewer status in the project',
+  noVerifiedProgress: 'No verified progress in this list yet. Open the project to check its status.',
+  viewProject: 'View project ',
+  technicalToggle: 'Technical details ',
+  technicalHeading: 'Technical details',
+  fullDescription: 'Full description',
+  raisedAmount: 'Funds raised (mUSDC)',
+  goalAmount: 'Goal (mUSDC)',
+  raisedRaw: 'Funds raised (raw amount)',
+  goalRaw: 'Goal (raw amount)',
+  completedMilestones: 'Milestones completed',
+  stateCode: 'Project state code',
+  fundingToken: 'Funding token',
+  testData: 'Test data',
+  originalTitle: 'Name in the original metadata',
+  emptyTitle: 'No projects yet.',
+  emptyText: 'Projects will appear here once the system finds them.',
+};
+
+export default en;

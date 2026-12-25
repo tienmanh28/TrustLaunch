@@ -5,7 +5,7 @@ const origin = process.argv[2] ?? 'http://127.0.0.1:4328', evidence = resolve(pr
 const parsed = new URL(origin);
 if (!(parsed.origin === 'http://127.0.0.1:4328' || parsed.protocol === 'https:' && /^(?:[a-z0-9-]+\.)?trustlaunch\.pages\.dev$/.test(parsed.hostname))) throw new Error('Unexpected verification origin');
 await mkdir(evidence, {recursive: true});
-const browser = await chromium.launch({headless: true}), page = await browser.newPage({viewport: {width: 1440, height: 1000}});
+const browser = await chromium.launch({headless: true}), page = await browser.newPage({locale: 'vi-VN', viewport: {width: 1440, height: 1000}});
 const reads = new Set(['eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getBalance', 'eth_getLogs']);
 const errors = [], writes = [], rpc = [];
 page.on('pageerror', error => errors.push(error.message));

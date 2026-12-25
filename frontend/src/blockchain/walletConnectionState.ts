@@ -1,3 +1,6 @@
+import {messages} from '../i18n';
+
+const t = () => messages('core').walletConnectionState;
 // Shared for the lifetime of the tab, including route changes. Availability is
 // independent of account authorization; a transport connection is not login.
 export const WALLET_SESSION_EVENT = 'trustlaunch:wallet-session';
@@ -26,16 +29,25 @@ export function disconnectWalletSession() {
   notifyWalletSession();
 }
 export function authorizeWalletSession() { locallyDisconnected = false; }
+/** Takes the error itself or the `error` of a reconnect diagnostic, which names the case in `reason` and `timedOut`. */
+const told = new Set<string>();
+/** True for a sentence walletConnectionMessage gave, in either language: it already says what to do and needs no other advice. */
+export const isWalletConnectionMessage = (text: string) => told.has(text);
 export function walletConnectionMessage(error: unknown): string {
+  const text = connectionText(error);
+  told.add(text);
+  return text;
+}
+function connectionText(error: unknown): string {
   let current = error;
   for (let depth = 0; depth < 8 && current && typeof current === 'object'; depth++) {
-    const item = current as {code?: number; message?: string; cause?: unknown};
-    if (item.code === -32002 || /already pending|already processing/i.test(item.message ?? '')) return 'MetaMask đang có yêu cầu kết nối chờ xử lý. Mở tiện ích MetaMask để chấp thuận hoặc hủy yêu cầu đó, rồi bấm Đọc lại ví. Không cần bấm kết nối thêm.';
-    if (item.code === 4001) return 'Bạn đã từ chối kết nối ví. Khi sẵn sàng, bấm Kết nối ví và chấp thuận trong MetaMask.';
-    if (item.code === 4900 || item.code === 4901) return 'Ví đang mất kết nối. Mở MetaMask, kiểm tra mạng rồi bấm Đọc lại ví.';
-    if (/không có ví EIP-1193/.test(item.message ?? '')) return 'Chưa tìm thấy ví trong trình duyệt này. Bật tiện ích MetaMask rồi tải lại trang.';
-    if (/sau .*giây|Request có thể vẫn/.test(item.message ?? '')) return 'Ví chưa phản hồi. Mở MetaMask để xử lý yêu cầu đang chờ, rồi bấm Đọc lại ví. Yêu cầu chưa được hủy; không cần bấm kết nối thêm.';
+    const item = current as {code?: number | string; reason?: string; timedOut?: boolean; message?: string; cause?: unknown};
+    if (item.code === -32002 || /already pending|already processing/i.test(item.message ?? '')) return t().alreadyPending;
+    if (item.code === 4001) return t().declined;
+    if (item.code === 4900 || item.code === 4901) return t().disconnected;
+    if (item.code === 'wallet_missing' || item.reason === 'wallet_missing') return t().missing;
+    if (item.code === 'wallet_timeout' || item.timedOut) return t().noResponse;
     current = item.cause;
   }
-  return 'Chưa thể kết nối ví. Mở MetaMask, kiểm tra quyền kết nối của trang rồi bấm Đọc lại ví.';
+  return t().failed;
 }

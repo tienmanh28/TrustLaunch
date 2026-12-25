@@ -1,0 +1,15 @@
+export default {
+  chainName: 'Mạng mô phỏng, không phải blockchain thật',
+  fileMissing: 'Chưa thấy file.',
+  actedForYou: 'Lúc bạn ở vai khác, bản mô phỏng đã làm thay vài bước cho ví này. Muốn tự làm hết thì bấm nút làm lại từ đầu ở góc trên.',
+  simulationMark: 'MÔ PHỎNG',
+  title: 'Ví mô phỏng',
+  compare: 'Ví thật cũng hiện một cửa sổ như thế này. So với trang rồi hãy xác nhận.',
+  action: 'Thao tác',
+  details: 'Nội dung',
+  money: 'Tiền',
+  network: 'Mạng',
+  simulated: 'Mô phỏng',
+  confirm: 'Xác nhận',
+  cancel: 'Huỷ, chưa gửi',
+};

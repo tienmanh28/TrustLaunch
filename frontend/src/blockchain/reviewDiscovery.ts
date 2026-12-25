@@ -4,6 +4,9 @@ import {readProjectReview} from './reviewGateway';
 import type {ProjectReviewSnapshot} from './reviewModel';
 import {sameAddress} from './reviewModel';
 import {readReviewerHistory} from './reviewerHistoryGateway';
+import {messages} from '../i18n';
+
+const t = () => messages('core').reviewDiscovery;
 const proposed = parseAbiItem('event ReviewProposed(bytes32 indexed proposalId, bytes32 indexed reviewId, address indexed proposedReviewer, bytes32 projectId, uint256 milestoneId, uint8 attempt, uint256 nonce, uint256 acceptBy, uint256 reviewDeadline, bytes32 evidenceHash, bytes32 criteriaHash)');
 const accepted = parseAbiItem('event ReviewAccepted(bytes32 indexed reviewId, bytes32 indexed proposalId, address indexed assignedReviewer, bytes32 projectId, uint256 milestoneId, uint8 attempt, uint256 deadline)');
 export interface DiscoveryCursor {next: bigint; through: bigint; hash: Hash; candidates: Hash[]; account: Address}
@@ -13,11 +16,11 @@ const prunedHistory = (cause: unknown) => /pruned.*history|history.*pruned|histo
 export async function discoverInvitations(gateway: ReviewerGateway, account: Address, previous?: DiscoveryCursor, page = 0, signal?: AbortSignal, pinnedBlock?: bigint): Promise<InvitationDiscovery> {
   const client = gateway.publicClient, blockNumber = pinnedBlock ?? await client.getBlockNumber();
   const block = await client.getBlock({blockNumber});
-  if (!block.hash) throw new Error('Chưa đọc được block canonical.');
+  if (!block.hash) throw new Error(t().blockUnread);
   let cursor = previous;
   if (cursor && (!sameAddress(cursor.account, account) || cursor.through > blockNumber || (await client.getBlock({blockNumber: cursor.through})).hash !== cursor.hash)) cursor = undefined;
   const fromBlock = gateway.config.coordinatorDeploymentBlock ?? gateway.config.registryDeploymentBlock;
-  if (fromBlock > blockNumber) throw new Error('Cấu hình block triển khai vượt quá chain hiện tại.');
+  if (fromBlock > blockNumber) throw new Error(t().deploymentAhead);
   const recentStart = blockNumber - RECENT_BLOCKS + 1n > fromBlock ? blockNumber - RECENT_BLOCKS + 1n : fromBlock;
   const candidates = new Set((cursor?.candidates ?? []).map(id => id.toLowerCase() as Hash));
   const historyErrors: string[] = [];
@@ -105,7 +108,7 @@ export async function discoverInvitations(gateway: ReviewerGateway, account: Add
     for (const card of group) if (card.proposalHistoryError) historyErrors.push(card.proposalHistoryError);
     cards.push(...group.filter(s => sameAddress(s.proposal.proposedReviewer, account) || sameAddress(s.review.assignedReviewer, account) || s.attempts?.some(a => sameAddress(a.review.assignedReviewer, account))));
   }
-  if ((await client.getBlock({blockNumber})).hash !== block.hash) throw new Error('Lịch sử lời mời đã thay đổi do reorg. Đọc lại chain.');
+  if ((await client.getBlock({blockNumber})).hash !== block.hash) throw new Error(t().reorg);
   signal?.throwIfAborted();
   // Budget-only partial coverage can continue automatically. Explicit old-log
   // failures remain visible but must not block a directly verified invitation.

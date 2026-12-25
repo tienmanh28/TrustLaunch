@@ -1,4 +1,4 @@
-import {writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import {createPublicClient, http, getAddress} from 'viem';
 import {sepolia} from 'viem/chains';
 import deployment from '../src/blockchain/phase3Deployment.json';
@@ -25,5 +25,6 @@ const state=await read(project.escrow,milestoneEscrowAbi,'projectState');const m
 const enrolled=await read(C,coordinatorAbi,'isEnrolledEscrow',[project.escrow]);
 check(Number(state)===0&&Number(milestone.state)===0&&!enrolled,'D2 state changed');
 const report={status:'PASS',observedAtUTC:new Date().toISOString(),chainId,blockNumber,blockHash:block.hash,deployment,bindings,discovery:{total,ids},d2:{projectId:id,...project,state:'Funding',milestone0:'Pending',enrollmentAcknowledgement:enrolled},sepoliaTransactions:0};
+mkdirSync('../docs/evidence/phase3-high2',{recursive:true});
 writeFileSync('../docs/evidence/phase3-high2/'+(process.argv[2]||'rpc-readback')+'.json',JSON.stringify(report,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
 console.log(JSON.stringify({status:report.status,blockNumber:String(blockNumber),d2:report.d2}));

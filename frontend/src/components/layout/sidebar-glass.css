@@ -78,10 +78,4 @@
 @media(prefers-reduced-motion:reduce) {.app-sidebar.sidebar-glass,.sidebar-glass .sidebar-link,.sidebar-glass .sidebar-network a {transition:none;}}
 /* Published website: grouped navigation generated from the feature catalog. */
 .sidebar-glass .site-nav {margin-top:18px;}
-.sidebar-glass .site-nav-group .sidebar-caption {margin:18px 0 6px;text-transform:uppercase;}
 .sidebar-glass .site-nav .sidebar-link {min-height:40px;padding-block:8px;margin:2px 0;}
-.sidebar-glass .site-nav .sidebar-sublink {min-height:34px;padding:6px 12px 6px 36px;font-size:12px;}
-.sidebar-glass .site-nav .sidebar-sublink.is-active {background:#dff0ff;color:var(--sidebar-ink);box-shadow:inset 3px 0 0 var(--sidebar-blue);}
-.sidebar-glass .site-nav .sidebar-sublink.is-active > svg {color:var(--sidebar-blue);}
-.sidebar-glass .site-nav .sidebar-sublink.is-active::after {display:none;}
-html[data-theme="dark"] .sidebar-glass .site-nav .sidebar-sublink.is-active {background:var(--tl-blue-soft);color:var(--tl-ink);}

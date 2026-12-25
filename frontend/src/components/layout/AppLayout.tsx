@@ -1,6 +1,7 @@
 import React, {useRef} from 'react';
 import {isOwnerReview} from '../../app/presentation';
 import './site-shell.css';
+import {SectionTabs} from '../../features/publication/SectionTabs';
 import {OwnerReviewNotice} from '../../features/publication/OwnerReviewNotice';
 import {DemoPersistenceNotice} from '../../features/persistence/DemoPersistenceNotice';
 import {ContextualNavigation} from '../../features/taskFlow/ContextualBack';
@@ -13,6 +14,9 @@ import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
 import { RouteScrollReset } from './RouteScrollReset';
 import { RoutePageTitle } from './RoutePageTitle';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').appLayout;
 
 function Preference() {
   const {pathname, search} = useLocation(), navigate = useNavigate(), {advanced} = useGuidedMode();
@@ -46,11 +50,13 @@ export const AppLayout: React.FC = () => {
       <Sidebar />
       <Header />
       <main className="workspace flex-1">
+        {/* A beginner flow is one task from start to end, so it shows no way sideways; the menu still leads back. */}
+        {isOwnerReview() && !isBeginnerPath(pathname) && <SectionTabs/>}
         {/* The start page and the simulation say MÔ PHỎNG themselves, right where the visitor acts. */}
         {isOwnerReview() && pathname !== '/' && !isBeginnerPath(pathname) && <OwnerReviewNotice/>}
         {/* This notice is about the older demo's saved data, which the beginner flow does not use. */}
         {!isOwnerReview() && !isBeginnerPath(pathname) && <DemoPersistenceNotice/>}
-        {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">Demo / mô phỏng: số liệu và thao tác chỉ lưu trong trình duyệt, chưa được xác minh trên Sepolia. Không tạo giao dịch blockchain hoặc chuyển token thật.</p>}
+        {demo && <p role="note" className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700">{t().demoNotice}</p>}
         <Preference/><RouteTaskNavigation/><Outlet />
       </main>
       <Footer />

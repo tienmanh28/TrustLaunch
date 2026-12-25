@@ -2,16 +2,19 @@ import {useLocation} from 'react-router-dom';
 import {useProjectPersistenceIssues} from '../projects/ProjectContext';
 import {useWalletPersistenceIssues} from '../wallet/WalletContext';
 import type {MockStorageKey, PersistenceReason} from './safePersistence';
+import {messages} from '../../i18n';
+
+const t = () => messages('core').demoPersistenceNotice;
 
 const labels: Record<MockStorageKey, string> = {
-  trustlaunch_projects: 'Dự án', trustlaunch_votes: 'Biểu quyết', trustlaunch_refunds: 'Hoàn tiền',
-  trustlaunch_activities: 'Hoạt động', trustlaunch_wallet: 'Ví mô phỏng',
+  get trustlaunch_projects() {return t().projects;}, get trustlaunch_votes() {return t().votes;}, get trustlaunch_refunds() {return t().refunds;},
+  get trustlaunch_activities() {return t().activities;}, get trustlaunch_wallet() {return t().wallet;},
 };
-const messages: Record<PersistenceReason, string> = {
-  'read-failed': 'Không thể đọc dữ liệu mô phỏng đã lưu; phần bị ảnh hưởng đang dùng dữ liệu mẫu trong bộ nhớ.',
-  'invalid-data': 'Một phần dữ liệu mô phỏng chưa thể đọc an toàn; dữ liệu gốc được giữ nguyên và phần này dùng dữ liệu mẫu tạm.',
-  'write-failed': 'Không thể lưu một phần thay đổi mô phỏng; thay đổi ở phần này chỉ còn trong bộ nhớ.',
-  'external-change': 'Dữ liệu mô phỏng đã thay đổi ở một tab khác; trang này tạm ngừng lưu phần bị ảnh hưởng để giữ dữ liệu mới.',
+const reasonTexts: Record<PersistenceReason, string> = {
+  get 'read-failed'() {return t().readFailed;},
+  get 'invalid-data'() {return t().invalidData;},
+  get 'write-failed'() {return t().writeFailed;},
+  get 'external-change'() {return t().externalChange;},
 };
 
 export function DemoPersistenceNotice() {
@@ -19,10 +22,10 @@ export function DemoPersistenceNotice() {
   const issues = [...useWalletPersistenceIssues(), ...useProjectPersistenceIssues()];
   if (!issues.length) return null;
   const reasons = [...new Set(issues.map(issue => issue.reason))];
-  return <aside role="status" aria-live="polite" aria-label="Lưu dữ liệu mô phỏng"
+  return <aside role="status" aria-live="polite" aria-label={t().label}
     className="mx-auto max-w-6xl px-4 pt-4 text-sm text-slate-700 dark:text-slate-200">
-    <p>{reasons.map(reason => messages[reason]).join(' ')} Thay đổi chưa lưu có thể mất khi tải lại trang.</p>
-    <p>Phần bị ảnh hưởng: {issues.map(issue => labels[issue.key]).join(', ')}.</p>
-    {pathname.startsWith('/sepolia') && <p>Giới hạn lưu dữ liệu mô phỏng không thay đổi kết nối ví hoặc thao tác Sepolia.</p>}
+    <p>{t().unsaved(reasons.map(reason => reasonTexts[reason]).join(' '))}</p>
+    <p>{t().affected(issues.map(issue => labels[issue.key]).join(', '))}</p>
+    {pathname.startsWith('/sepolia') && <p>{t().walletUnaffected}</p>}
   </aside>;
 }

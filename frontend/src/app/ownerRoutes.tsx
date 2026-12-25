@@ -1,36 +1,37 @@
-import {lazy, Suspense, type ReactNode} from 'react';
 import {Link, Navigate, useParams, useSearchParams, type RouteObject} from 'react-router-dom';
-import {FeatureHub} from '../features/publication/FeatureHub';
+import {FeatureHub, TryPage} from '../features/publication/FeatureHub';
 import {StartPage} from '../features/publication/StartPage';
-import {RouteLoading} from '../components/feedback/RouteLoading';
+import {lazyPage, LocaleBoundary} from '../i18n/LocaleBoundary';
+import {messages} from '../i18n';
 
-const About = lazy(() => import('../pages/HomePage/HomePage').then(m => ({default: m.HomePage})));
-const TechnicalDocs = lazy(() => import('../features/publication/TechnicalDocsPage').then(m => ({default: m.TechnicalDocsPage})));
+const t = () => messages('core').ownerRoutes;
 
-const Journey = lazy(() => import('../pages/DemoJourneyPage/DemoJourneyPage').then(m => ({default: m.DemoJourneyPage})));
-const Escrow = lazy(() => import('../pages/SepoliaEscrowPage/SepoliaEscrowPage').then(m => ({default: m.SepoliaEscrowPage})));
-const ChainProject = lazy(() => import('../pages/SepoliaProjectPage/SepoliaProjectPage').then(m => ({default: m.SepoliaProjectPage})));
-const ChainProjects = lazy(() => import('../pages/SepoliaProjectsPage/SepoliaProjectsPage').then(m => ({default: m.SepoliaProjectsPage})));
-const ChainDashboard = lazy(() => import('../pages/SepoliaDashboardPage/SepoliaDashboardPage').then(m => ({default: m.SepoliaDashboardPage})));
-const Reviewer = lazy(() => import('../pages/SepoliaReviewerPage/SepoliaReviewerPage').then(m => ({default: m.SepoliaReviewerPage})));
-const Evidence = lazy(() => import('../pages/EvidencePage/EvidencePage').then(m => ({default: m.EvidencePage})));
-const Credential = lazy(() => import('../features/publication/ReadOnlyCredentialPage').then(m => ({default: m.ReadOnlyCredentialPage})));
-const Vesting = lazy(() => import('../features/publication/Phase5Preview').then(m => ({default: m.VestingPreview})));
-const Governance = lazy(() => import('../features/publication/Phase5Preview').then(m => ({default: m.GovernancePreview})));
-const Phase5 = lazy(() => import('../features/publication/Phase5Evidence').then(m => ({default: m.Phase5Evidence})));
-const Challenge = lazy(() => import('../features/phase4/Phase4Workbench').then(m => ({default: m.Phase4Workbench})));
-const Lab = lazy(() => import('../features/lab/LabPage').then(m => ({default: m.LabPage})));
-const Research = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchPage})));
-const ResearchDetail = lazy(() => import('../features/intelligence/ResearchPages').then(m => ({default: m.ResearchDetailPage})));
-const Economics = lazy(() => import('../features/intelligence/EconomicsPage').then(m => ({default: m.EconomicsPage})));
-const NotFound = lazy(() => import('../pages/NotFoundPage/NotFoundPage').then(m => ({default: m.NotFoundPage})));
-const SimBeginner = lazy(() => import('../features/beginner/SimBeginnerPage').then(m => ({default: m.SimBeginnerPage})));
-const page = (child: ReactNode) => <Suspense fallback={<RouteLoading/>}>{child}</Suspense>;
+const About = lazyPage(['sepolia'], () => import('../pages/HomePage/HomePage').then(m => m.HomePage));
+const TechnicalDocs = lazyPage(['sepolia'], () => import('../features/publication/TechnicalDocsPage').then(m => m.TechnicalDocsPage));
+
+const Journey = lazyPage(['sepolia'], () => import('../pages/DemoJourneyPage/DemoJourneyPage').then(m => m.DemoJourneyPage));
+const Escrow = lazyPage(['sepolia'], () => import('../pages/SepoliaEscrowPage/SepoliaEscrowPage').then(m => m.SepoliaEscrowPage));
+const ChainProject = lazyPage(['sepolia'], () => import('../pages/SepoliaProjectPage/SepoliaProjectPage').then(m => m.SepoliaProjectPage));
+const ChainProjects = lazyPage(['sepolia'], () => import('../pages/SepoliaProjectsPage/SepoliaProjectsPage').then(m => m.SepoliaProjectsPage));
+const ChainDashboard = lazyPage(['sepolia'], () => import('../pages/SepoliaDashboardPage/SepoliaDashboardPage').then(m => m.SepoliaDashboardPage));
+const Reviewer = lazyPage(['sepolia'], () => import('../pages/SepoliaReviewerPage/SepoliaReviewerPage').then(m => m.SepoliaReviewerPage));
+const Evidence = lazyPage<{publicReadOnly?: boolean}>(['sepolia'], () => import('../pages/EvidencePage/EvidencePage').then(m => m.EvidencePage));
+const Credential = lazyPage(['sepolia'], () => import('../features/publication/ReadOnlyCredentialPage').then(m => m.ReadOnlyCredentialPage));
+const Vesting = lazyPage(['sepolia'], () => import('../features/publication/Phase5Preview').then(m => m.VestingPreview));
+const Governance = lazyPage(['sepolia'], () => import('../features/publication/Phase5Preview').then(m => m.GovernancePreview));
+const Phase5 = lazyPage(['sepolia'], () => import('../features/publication/Phase5Evidence').then(m => m.Phase5Evidence));
+const Challenge = lazyPage(['sepolia'], () => import('../features/phase4/Phase4Workbench').then(m => m.Phase4Workbench));
+const Lab = lazyPage(['lab'], () => import('../features/lab/LabPage').then(m => m.LabPage));
+const Research = lazyPage(['research'], () => import('../features/intelligence/ResearchPages').then(m => m.ResearchPage));
+const ResearchDetail = lazyPage(['research'], () => import('../features/intelligence/ResearchPages').then(m => m.ResearchDetailPage));
+const Economics = lazyPage(['research'], () => import('../features/intelligence/EconomicsPage').then(m => m.EconomicsPage));
+const NotFound = lazyPage(['sepolia'], () => import('../pages/NotFoundPage/NotFoundPage').then(m => m.NotFoundPage));
+const SimBeginner = lazyPage([], () => import('../features/beginner/SimBeginnerPage').then(m => m.SimBeginnerPage));
 
 function RestrictedOnchainCreate() {
-  return <section className="mx-auto max-w-6xl space-y-3 px-4 py-6"><h1 className="text-2xl font-bold">Tạo dự án on-chain: RESTRICTED</h1>
-    <p>Đăng ký on-chain tạo contract và cần giao dịch cùng cấu hình metadata/pinning. Website công khai chỉ đọc nên chức năng này bị khóa; không tự mở quyền này.</p>
-    <Link className="tl-action tl-action--primary tl-solid" to="/bat-dau/tao-du-an">Thử tạo dự án, bản mô phỏng</Link></section>;
+  return <section className="mx-auto max-w-6xl space-y-3 px-4 py-6"><h1 className="text-2xl font-bold">{t().createTitle}</h1>
+    <p>{t().createText}</p>
+    <Link className="tl-action tl-action--primary tl-solid" to="/bat-dau/tao-du-an">{t().createTry}</Link></section>;
 }
 /** Older demo project links: the economics tab is study material and has its own page; the rest is the contributor flow. */
 function OldDemoProject() {
@@ -41,22 +42,22 @@ const moved = (to: string) => <Navigate to={to} replace/>;
 
 // Explicit allowlist: no deploy/admin/local server entry point is imported.
 export const presentationRoutes: RouteObject[] = [
-  {index: true, element: <StartPage/>}, {path: 'features', element: <FeatureHub/>},
-  {path: 'bat-dau', element: moved('/')}, {path: 'bat-dau/:flow', element: page(<SimBeginner/>)},
-  {path: 'about', element: page(<About/>)}, {path: 'docs', element: page(<TechnicalDocs/>)},
+  {index: true, element: <LocaleBoundary>{() => <StartPage/>}</LocaleBoundary>}, {path: 'features', element: <LocaleBoundary>{() => <FeatureHub/>}</LocaleBoundary>}, {path: 'dung-thu', element: <LocaleBoundary>{() => <TryPage/>}</LocaleBoundary>},
+  {path: 'bat-dau', element: moved('/')}, {path: 'bat-dau/:flow', element: <SimBeginner/>},
+  {path: 'about', element: <About/>}, {path: 'docs', element: <TechnicalDocs/>},
   // The older browser-only demo was merged into the beginner simulation. Its links keep working.
   {path: 'explore', element: moved('/bat-dau/gop-von')}, {path: 'projects/:projectId', element: <OldDemoProject/>},
   {path: 'create', element: moved('/bat-dau/tao-du-an')}, {path: 'dashboard', element: moved('/bat-dau/gop-von')},
   {path: 'founder/projects/:projectId', element: moved('/bat-dau/tao-du-an')}, {path: 'activity', element: moved('/')},
-  {path: 'demo/journey', element: page(<Journey/>)}, {path: 'sepolia', element: page(<Escrow/>)},
-  {path: 'sepolia/projects', element: page(<ChainProjects/>)}, {path: 'sepolia/projects/:projectId', element: page(<ChainProject/>)},
-  {path: 'sepolia/dashboard', element: page(<ChainDashboard/>)}, {path: 'sepolia/reviewer', element: page(<Reviewer/>)},
-  {path: 'sepolia/create', element: <RestrictedOnchainCreate/>},
-  {path: 'sepolia/evidence', element: page(<Evidence publicReadOnly/>)}, {path: 'credentials', element: page(<Credential/>)},
-  {path: 'vesting', element: page(<Vesting/>)}, {path: 'governance', element: page(<Governance/>)},
-  {path: 'governance/proposals', element: page(<Governance/>)}, {path: 'governance/proposals/:governor/:proposalId', element: page(<Governance/>)},
-  {path: 'phase5', element: page(<Phase5/>)}, {path: 'challenges', element: page(<Challenge/>)},
-  {path: 'lab', element: page(<Lab/>)}, {path: 'research', element: page(<Research/>)},
-  {path: 'research/:caseId', element: page(<ResearchDetail/>)}, {path: 'research/mo-hinh/:projectId', element: page(<Economics/>)}, {path: '404', element: page(<NotFound/>)},
+  {path: 'demo/journey', element: <Journey/>}, {path: 'sepolia', element: <Escrow/>},
+  {path: 'sepolia/projects', element: <ChainProjects/>}, {path: 'sepolia/projects/:projectId', element: <ChainProject/>},
+  {path: 'sepolia/dashboard', element: <ChainDashboard/>}, {path: 'sepolia/reviewer', element: <Reviewer/>},
+  {path: 'sepolia/create', element: <LocaleBoundary>{() => <RestrictedOnchainCreate/>}</LocaleBoundary>},
+  {path: 'sepolia/evidence', element: <Evidence publicReadOnly/>}, {path: 'credentials', element: <Credential/>},
+  {path: 'vesting', element: <Vesting/>}, {path: 'governance', element: <Governance/>},
+  {path: 'governance/proposals', element: <Governance/>}, {path: 'governance/proposals/:governor/:proposalId', element: <Governance/>},
+  {path: 'phase5', element: <Phase5/>}, {path: 'challenges', element: <Challenge/>},
+  {path: 'lab', element: <Lab/>}, {path: 'research', element: <Research/>},
+  {path: 'research/:caseId', element: <ResearchDetail/>}, {path: 'research/mo-hinh/:projectId', element: <Economics/>}, {path: '404', element: <NotFound/>},
   {path: '*', element: <Navigate to="/404" replace/>},
 ];

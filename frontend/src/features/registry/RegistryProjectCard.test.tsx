@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {expect, it, vi} from 'vitest';
 import {RegistryProjectCard, RegistryEmptyState, shortenValue} from './RegistryProjectCard';
-import {UNKNOWN_REVIEWER_TEXT, UNTRUSTED_REVIEWER_TEXT, type ReleaseInfo} from '../../blockchain/releases';
+import {unknownReviewerText, untrustedReviewerText, type ReleaseInfo} from '../../blockchain/releases';
 import {decodeSnapshot} from '../../blockchain/historicalSnapshot';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import snapshot from '../../../public/historical/sepolia-v1.json';
@@ -45,7 +45,7 @@ it('renders arbitrary counts, copies full values and preserves independent detai
     await act(async () => root.render(<MemoryRouter><RegistryProjectCard project={record}/></MemoryRouter>));
     copy.mockRejectedValueOnce(new Error('Unavailable'));
     await act(async () => (host.querySelector('[aria-label="Copy project ID"]') as HTMLButtonElement).click());
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('Copy unavailable');
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('Chưa sao chép được');
     await act(async () => root.render(<RegistryEmptyState/>));
     expect(host.textContent).toContain('Chưa có dự án nào.');
   } finally {await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();}
@@ -132,7 +132,7 @@ it('marks a superseded deployment and warns when the reviewer is not the TrustLa
   await show({...raw, reviewer: stack.coordinator, enrollmentRegistry: stack.registry}, release);
   expect(host.textContent).toContain('v1 · đã được thay thế'); expect(warning()).toBeUndefined();
   await show({...raw, reviewer: stack.registry, enrollmentRegistry: stack.registry}, {...release, superseded: false});
-  expect(host.textContent).not.toContain('đã được thay thế'); expect(warning()).toBe(UNTRUSTED_REVIEWER_TEXT);
-  await show({...raw, reviewer: stack.coordinator, enrollmentRegistry: undefined}, release); expect(warning()).toBe(UNKNOWN_REVIEWER_TEXT);
+  expect(host.textContent).not.toContain('đã được thay thế'); expect(warning()).toBe(untrustedReviewerText());
+  await show({...raw, reviewer: stack.coordinator, enrollmentRegistry: undefined}, release); expect(warning()).toBe(unknownReviewerText());
   await act(async () => root.unmount());
 });

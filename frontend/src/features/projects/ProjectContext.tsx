@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { Project, Milestone, ProjectActivityEvent, UserVoteRecord, UserRefundRecord } from '../../types';
 import { MOCK_PROJECTS } from '../../mocks/projects';
 import { MOCK_USER_VOTES, MOCK_USER_REFUNDS } from '../../mocks/user';
@@ -6,6 +6,10 @@ import { MOCK_GLOBAL_ACTIVITIES, GlobalActivityItem } from '../../mocks/activity
 import {useSafePersistedState} from '../persistence/useSafePersistedState';
 import type {PersistenceIssue} from '../persistence/safePersistence';
 import {isPersistedProjects, isPersistedVotes, isPersistedRefunds, isPersistedActivities} from './persistedProjectState';
+import {localizedActivities, localizedProjects, localizedRefunds, localizedVotes} from './demoText';
+import {messages, useLocale} from '../../i18n';
+
+const t = () => messages('core').projectContext;
 
 interface ProjectContextType {
   projects: Project[];
@@ -39,8 +43,17 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const persistenceIssues = [projectIssue, voteIssue, refundIssue, activityIssue]
     .filter((issue): issue is PersistenceIssue => issue !== null);
 
+  // What pages show. Every change below works on the saved records, so switching language writes nothing.
+  const locale = useLocale();
+  const shown = useMemo(() => ({
+    projects: localizedProjects(projects),
+    userVotes: localizedVotes(userVotes, projects),
+    userRefunds: localizedRefunds(userRefunds),
+    globalActivities: localizedActivities(globalActivities, projects, userVotes)
+  }), [projects, userVotes, userRefunds, globalActivities, locale]);
+
   const getProjectById = (id: string) => {
-    return projects.find(p => p.id === id);
+    return shown.projects.find(p => p.id === id);
   };
 
   const generateTxHash = () => {
@@ -64,9 +77,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const newActivity: ProjectActivityEvent = {
         id: `act-${Date.now()}`,
         type: 'CONTRIBUTION_RECEIVED',
-        titleVi: `Đóng góp mới: ${amount} Mock USDC`,
-        description: `Ví demo ${contributorAddress.slice(0, 6)}...${contributorAddress.slice(-4)} đã góp ${amount} Mock USDC vào escrow.`,
-        timestamp: 'Vừa xong',
+        titleVi: t().contributed(amount),
+        description: t().contributedDescription(contributorAddress.slice(0, 6), contributorAddress.slice(-4), amount),
+        timestamp: t().justNow,
         txHash,
         actorAddress: contributorAddress,
         amountUSDC: amount,
@@ -88,11 +101,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGlobalActivities(prev => [{
       id: `g-${Date.now()}`,
       projectId,
-      projectTitle: target?.title || 'Dự án',
+      projectTitle: target?.title || t().project,
       type: 'CONTRIBUTION_RECEIVED',
-      titleVi: 'Đóng góp vốn mới',
-      description: `Góp ${amount} Mock USDC vào hợp đồng Escrow.`,
-      timestamp: 'Vừa xong',
+      titleVi: t().contributedGlobal,
+      description: t().contributedGlobalDescription(amount),
+      timestamp: t().justNow,
       txHash,
       actorAddress: contributorAddress,
       amountUSDC: amount,
@@ -143,9 +156,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     setUserVotes(prev => [{
       projectId,
-      projectTitle: proj?.title || 'Dự án',
+      projectTitle: proj?.title || t().project,
       milestoneId,
-      milestoneTitle: ms?.title || 'Cột mốc',
+      milestoneTitle: ms?.title || t().milestone,
       choice,
       votingWeightUSDC: weightUSDC,
       timestamp: new Date().toLocaleString('vi-VN'),
@@ -156,11 +169,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGlobalActivities(prev => [{
       id: `g-${Date.now()}`,
       projectId,
-      projectTitle: proj?.title || 'Dự án',
+      projectTitle: proj?.title || t().project,
       type: 'VOTE_CAST',
-      titleVi: choice === 'APPROVE' ? 'Bỏ phiếu ĐỒNG Ý' : 'Bỏ phiếu TỪ CHỐI',
-      description: `Bỏ phiếu với quyền trọng ${weightUSDC} Mock USDC cho ${ms?.title.slice(0, 30)}...`,
-      timestamp: 'Vừa xong',
+      titleVi: choice === 'APPROVE' ? t().votedApprove : t().votedReject,
+      description: t().votedDescription(weightUSDC, ms?.title.slice(0, 30)),
+      timestamp: t().justNow,
       txHash,
       actorAddress: voterAddress,
       amountUSDC: weightUSDC,
@@ -254,11 +267,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGlobalActivities(prev => [{
       id: `g-${Date.now()}`,
       projectId,
-      projectTitle: proj?.title || 'Dự án',
+      projectTitle: proj?.title || t().project,
       type: 'FUNDS_RELEASED',
-      titleVi: 'Giải ngân cột mốc',
-      description: `Smart contract giải ngân thành công cho cột mốc.`,
-      timestamp: 'Vừa xong',
+      titleVi: t().paidOut,
+      description: t().paidOutDescription,
+      timestamp: t().justNow,
       txHash,
       actorAddress: proj?.founderAddress || '0x000',
       status: 'CONFIRMED'
@@ -287,7 +300,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
           projectTitle: proj.title,
           contractAddress: proj.contractAddress,
           eligibleRefundUSDC: refundable,
-          reason: `Dự án chấm dứt: ${reason}`,
+          reason: t().terminated(reason),
           status: 'AVAILABLE'
         }, ...prev]);
       }
@@ -323,11 +336,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGlobalActivities(prev => [{
       id: `g-${Date.now()}`,
       projectId,
-      projectTitle: 'Dự án',
+      projectTitle: t().project,
       type: 'REFUND_CLAIMED',
-      titleVi: 'Rút hoàn tiền Escrow',
-      description: `Rút ${refundedAmount} Mock USDC hoàn trả về ví.`,
-      timestamp: 'Vừa xong',
+      titleVi: t().refunded,
+      description: t().refundedDescription(refundedAmount),
+      timestamp: t().justNow,
       txHash,
       actorAddress: userAddress,
       amountUSDC: refundedAmount,
@@ -356,9 +369,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         {
           id: `act-${Date.now()}`,
           type: 'PROJECT_CREATED',
-          titleVi: 'Chiến dịch được khởi tạo trên Sepolia',
-          description: `Triển khai hợp đồng ký quỹ Escrow cho mục tiêu ${newProjectData.fundingGoalUSDC} Mock USDC.`,
-          timestamp: 'Vừa xong',
+          titleVi: t().created,
+          description: t().createdDescription(newProjectData.fundingGoalUSDC),
+          timestamp: t().justNow,
           txHash,
           actorAddress: newProjectData.founderAddress,
           status: 'CONFIRMED'
@@ -373,9 +386,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       projectId: newId,
       projectTitle: createdProject.title,
       type: 'PROJECT_CREATED',
-      titleVi: 'Khởi tạo chiến dịch mới',
-      description: `Chiến dịch ${createdProject.title} được triển khai trên Sepolia Testnet.`,
-      timestamp: 'Vừa xong',
+      titleVi: t().createdGlobal,
+      description: t().createdGlobalDescription(createdProject.title),
+      timestamp: t().justNow,
       txHash,
       actorAddress: createdProject.founderAddress,
       status: 'CONFIRMED'
@@ -387,7 +400,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <ProjectContext.Provider
       value={{
-        projects,
+        ...shown,
         persistenceIssues,
         getProjectById,
         contributeToProject,
@@ -397,10 +410,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         releaseMilestoneFunds,
         terminateProject,
         claimRefund,
-        createProject,
-        userVotes,
-        userRefunds,
-        globalActivities
+        createProject
       }}
     >
       {children}

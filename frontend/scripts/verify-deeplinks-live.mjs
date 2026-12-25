@@ -34,7 +34,7 @@ await inParallel(targets, 6, async path => {for (const variant of [path, path.le
 const browser = await chromium.launch({headless: true});
 const views = [{width: 1440, height: 1000}, {width: 390, height: 844}].flatMap(viewport => [0, 1, 2].map(part => ({viewport, part})));
 await inParallel(views, views.length, async ({viewport, part}) => {
-  const page = await browser.newPage({viewport}), errors = [];
+  const page = await browser.newPage({locale: 'vi-VN', viewport}), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => Object.defineProperty(window, 'ethereum', {value: {request: async () => {throw new Error('wallet must not be used');}}, configurable: true}));
   for (const path of targets.filter((_, i) => i % 3 === part)) {

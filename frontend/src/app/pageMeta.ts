@@ -1,7 +1,10 @@
 import pages from './pageMeta.json' with {type: 'json'};
 
 export interface PageMeta {title: string; description: string}
-/** Titles and descriptions of the main pages of the public website, for browsers, search engines and shared links. */
+/**
+ * English titles and descriptions of the main pages, written into the static HTML for search engines and shared links.
+ * The page itself then uses the visitor's language (i18n/messages/core/pageMeta).
+ */
 export const PAGE_META: Record<string, PageMeta> = pages;
 export const SITE = 'TrustLaunch', SITE_URL = 'https://trustlaunch.pages.dev', SHARE_IMAGE = '/assets/trustlaunch-share.png';
 export const fullTitle = (title: string) => title.startsWith(SITE) ? title : `${title} | ${SITE}`;

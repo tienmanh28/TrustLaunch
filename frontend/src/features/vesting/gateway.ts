@@ -8,6 +8,9 @@ import type {TransactionUpdate} from '../../blockchain/types';
 import {vestingTokenAbi, vestingTokenRuntime, vestingVaultAbi, vestingVaultRuntime} from './bindings';
 import {requireVestingDevelopment, validateVestingConfig, type VestingConfig} from './config';
 import type {VestingSnapshot} from './model';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').vestingGateway;
 
 export const CLAIM_DATA = encodeFunctionData({abi: vestingVaultAbi, functionName: 'claim'});
 export interface PreparedClaim {sender: Address; snapshot: VestingSnapshot; vault: Address; data: Hex; chainId: 31337}
@@ -15,18 +18,18 @@ export interface VerifiedClaim {receipt: TransactionReceipt; snapshot: VestingSn
 type Range = Readonly<{start: number; length: number}>;
 type Profile = {bytes: number; ranges: readonly Range[]; groups: readonly (readonly Range[])[]; hash: Hex};
 export function verifyVestingRuntime(code: Hex | undefined, profile: Profile, expectedWords?: readonly Hex[]) {
-  if (!code || code.length !== 2 + profile.bytes * 2) throw new Error('Contract code không khớp build Phase5 local.');
+  if (!code || code.length !== 2 + profile.bytes * 2) throw new Error(t().codeMismatch);
   const words = profile.groups.map(group => {
     const value = code.slice(2 + group[0].start * 2, 2 + (group[0].start + group[0].length) * 2).toLowerCase();
     if (group.some(r => code.slice(2 + r.start * 2, 2 + (r.start + r.length) * 2).toLowerCase() !== value))
-      throw new Error('Các immutable references không nhất quán; từ chối contract.');
+      throw new Error(t().immutableReferencesInconsistent);
     return value;
   });
   if (expectedWords && words.sort().join(',') !== expectedWords.map(x => x.slice(2).toLowerCase()).sort().join(','))
-    throw new Error('Immutable runtime values không khớp getters của vault.');
+    throw new Error(t().immutableValuesMismatch);
   let normalized = code.slice(2);
   for (const {start, length} of profile.ranges) normalized = normalized.slice(0, start * 2) + '0'.repeat(length * 2) + normalized.slice((start + length) * 2);
-  if (keccak256(`0x${normalized}`) !== profile.hash) throw new Error('Runtime contract không khớp build Phase5 đã kiểm chứng.');
+  if (keccak256(`0x${normalized}`) !== profile.hash) throw new Error(t().runtimeMismatch);
 }
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export class VestingGateway {
@@ -40,12 +43,12 @@ export class VestingGateway {
   }
   private async assertRpc() {
     requireVestingDevelopment();
-    if (await this.publicClient.getChainId() !== 31337) throw new Error('RPC không phải Anvil chain 31337; thao tác bị chặn.');
+    if (await this.publicClient.getChainId() !== 31337) throw new Error(t().notAnvil);
   }
   async read(minimumBlock = 0n, atBlock?: bigint): Promise<VestingSnapshot> {
     await this.assertRpc();
     const block = await this.publicClient.getBlock(atBlock === undefined ? {blockTag: 'latest'} : {blockNumber: atBlock});
-    if (block.number === null || !block.hash || block.number < minimumBlock) throw new Error('RPC chưa trả block đủ mới.');
+    if (block.number === null || !block.hash || block.number < minimumBlock) throw new Error(t().blockTooOld);
     const base = {address: this.config.vault, abi: vestingVaultAbi, blockNumber: block.number} as const;
     const vaultCode = await this.publicClient.getCode({address: base.address, blockNumber: block.number});
     verifyVestingRuntime(vaultCode, vestingVaultRuntime);
@@ -69,24 +72,24 @@ export class VestingGateway {
     ]);
     if (!Number.isInteger(decimals) || decimals < 0 || decimals > 255 || allocation <= 0n || start >= end || cliff < start || cliff > end
       || fundedAllocation !== (funded ? allocation : 0n) || released > vested || vested > allocation || releasable !== vested - released)
-      throw new Error('Vesting snapshot không nhất quán; không được claim.');
+      throw new Error(t().snapshotInconsistent);
     const canonical = await this.publicClient.getBlock({blockNumber: block.number});
-    if (canonical.hash !== block.hash) throw new Error('Block snapshot thay đổi; đọc lại chain.');
+    if (canonical.hash !== block.hash) throw new Error(t().snapshotChanged);
     return {blockNumber: block.number, blockHash: block.hash, timestamp: block.timestamp, asset: getAddress(asset), beneficiary: getAddress(beneficiary),
       allocation, start, cliff, end, funded, fundedAllocation, vested, released, releasable, decimals, name, symbol, beneficiaryBalance};
   }
   private async verifySigner(selected: SelectedWalletProvider, sender: Address, valid: () => boolean) {
     requireVestingDevelopment();
-    if (!valid()) throw new Error('Ví/phiên đã thay đổi; chuẩn bị lại claim.');
+    if (!valid()) throw new Error(t().sessionChanged);
     const current = await selectWalletProvider(31337, selected);
-    if (current.provider !== selected.provider) throw new Error('Provider đã thay đổi.');
+    if (current.provider !== selected.provider) throw new Error(t().providerChanged);
     const wallet = await inspectProvider(selected, 31337);
-    if (!valid() || wallet.detectedChainId !== 31337 || !wallet.account || !same(wallet.account, sender)) throw new Error('Sai account hoặc chain; chuẩn bị lại claim trên Anvil.');
+    if (!valid() || wallet.detectedChainId !== 31337 || !wallet.account || !same(wallet.account, sender)) throw new Error(t().wrongAccountOrChain);
   }
   async prepare(selected: SelectedWalletProvider, sender: Address, valid: () => boolean): Promise<PreparedClaim> {
     await this.verifySigner(selected, sender, valid);
     const snapshot = await this.read();
-    if (!snapshot.funded || snapshot.releasable === 0n) throw new Error('Không có token có thể claim tại block hiện tại.');
+    if (!snapshot.funded || snapshot.releasable === 0n) throw new Error(t().nothingToClaim);
     await simulateBeforeSubmission(() => this.publicClient.simulateContract({address: this.config.vault, abi: vestingVaultAbi,
       functionName: 'claim', account: sender, blockNumber: snapshot.blockNumber}));
     await this.verifySigner(selected, sender, valid);
@@ -94,8 +97,8 @@ export class VestingGateway {
   }
   async send(prepared: PreparedClaim, selected: SelectedWalletProvider, onUpdate: (u: TransactionUpdate) => void, valid: () => boolean): Promise<VerifiedClaim> {
     requireVestingDevelopment();
-    if (this.operation || this.unresolved) throw new Error('Claim trước chưa được đối chiếu; không gửi lại.');
-    if (!same(prepared.vault, this.config.vault) || prepared.chainId !== 31337 || prepared.data !== CLAIM_DATA) throw new Error('Claim preview không khớp cấu hình.');
+    if (this.operation || this.unresolved) throw new Error(t().previousClaimUnresolved);
+    if (!same(prepared.vault, this.config.vault) || prepared.chainId !== 31337 || prepared.data !== CLAIM_DATA) throw new Error(t().previewMismatch);
     this.operation = true;
     let invalidated = false;
     const unwatch = watchProviderChanges(selected.provider, () => {invalidated = true;});
@@ -108,10 +111,10 @@ export class VestingGateway {
         prepareSignature: async () => {
           await this.verifySigner(selected, prepared.sender, sessionValid);
           const old = await this.publicClient.getBlock({blockNumber: prepared.snapshot.blockNumber});
-          if (old.hash !== prepared.snapshot.blockHash) throw new Error('Preview snapshot không còn canonical.');
+          if (old.hash !== prepared.snapshot.blockHash) throw new Error(t().previewNotCanonical);
           const fresh = await this.read();
           if (!fresh.funded || fresh.releasable === 0n || fresh.released !== prepared.snapshot.released)
-            throw new Error('Trạng thái claim đã thay đổi; đọc lại và xem preview mới.');
+            throw new Error(t().claimStateChanged);
           const simulation = await simulateBeforeSubmission(() => this.publicClient.simulateContract({address: this.config.vault,
             abi: vestingVaultAbi, functionName: 'claim', account: prepared.sender, blockNumber: fresh.blockNumber}));
           await this.verifySigner(selected, prepared.sender, sessionValid);
@@ -119,7 +122,7 @@ export class VestingGateway {
         },
         waitForReceipt: async hash => {
           const r = await this.publicClient.waitForTransactionReceipt({hash, timeout: 30_000, pollingInterval: 500,
-            onReplaced: () => {throw new Error('Transaction đã bị thay thế; cần đối chiếu hash gốc.');}});
+            onReplaced: () => {throw new Error(t().transactionReplaced);}});
           if (r.status === 'success') verified = await this.verifyClaim(r, hash, prepared.sender);
           else await this.verifyReceiptIdentity(r, hash, prepared.sender);
           return r;
@@ -130,21 +133,21 @@ export class VestingGateway {
           onUpdate(u);
         },
       });
-      if (!verified || receipt.status !== 'success') throw new Error('Chưa xác minh được claim.');
+      if (!verified || receipt.status !== 'success') throw new Error(t().claimUnverified);
       return verified;
     } finally {this.operation = false; unwatch();}
   }
   private async verifyReceiptIdentity(receipt: TransactionReceipt, hash: Hash, sender: Address) {
-    if (!isMinedReceiptForSubmission(receipt, hash)) throw new Error('Receipt chưa chứng minh giao dịch đã mined.');
+    if (!isMinedReceiptForSubmission(receipt, hash)) throw new Error(t().receiptNotMined);
     const [block, tx] = await Promise.all([this.publicClient.getBlock({blockNumber: receipt.blockNumber}), this.publicClient.getTransaction({hash})]);
     if (block.hash !== receipt.blockHash || tx.hash !== hash || tx.blockHash !== receipt.blockHash || tx.blockNumber !== receipt.blockNumber || !tx.to
       || !same(tx.to, this.config.vault) || !same(tx.from, sender) || tx.input !== CLAIM_DATA || tx.value !== 0n
-      || tx.chainId !== 31337) throw new Error('Receipt/transaction không khớp claim đã gửi.');
+      || tx.chainId !== 31337) throw new Error(t().receiptMismatch);
   }
   private async verifyClaim(receipt: TransactionReceipt, hash: Hash, sender: Address): Promise<VerifiedClaim> {
     await this.verifyReceiptIdentity(receipt, hash, sender);
     if (receipt.logs.some(log => log.removed || log.transactionHash !== hash || log.blockHash !== receipt.blockHash
-      || log.blockNumber !== receipt.blockNumber)) throw new Error('Receipt log scope không khớp canonical claim.');
+      || log.blockNumber !== receipt.blockNumber)) throw new Error(t().receiptLogMismatch);
     const events = receipt.logs.filter(log => same(log.address, this.config.vault)).flatMap(log => {
       try {
         const event = decodeEventLog({abi: vestingVaultAbi, data: log.data, topics: log.topics});
@@ -155,9 +158,9 @@ export class VestingGateway {
     const event = events[0];
     if (events.length !== 1 || !same(event.caller, sender) || !same(event.beneficiary, snapshot.beneficiary)
       || event.amount <= 0n || event.totalReleased < event.amount || event.totalReleased > snapshot.allocation
-      || snapshot.released < event.totalReleased) throw new Error('Receipt không có Claimed event/state hợp lệ.');
+      || snapshot.released < event.totalReleased) throw new Error(t().noValidEvent);
     const canonical = await this.publicClient.getBlock({blockNumber: receipt.blockNumber});
-    if (canonical.hash !== receipt.blockHash) throw new Error('Receipt block đã thay đổi.');
+    if (canonical.hash !== receipt.blockHash) throw new Error(t().receiptBlockChanged);
     return {receipt, snapshot, amount: event.amount, totalReleased: event.totalReleased};
   }
   async recheck(hash: Hash, sender: Address) {

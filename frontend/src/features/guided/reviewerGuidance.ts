@@ -1,22 +1,25 @@
 import {musdc, type ReviewerAction} from '../../blockchain/reviewerModel';
 import type {ActionGuide} from './Guidance';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').reviewerGuidance;
 export function reviewerActionGuide(action: ReviewerAction): ActionGuide {
   const amount = 'amount' in action ? musdc(action.amount) : '';
   switch (action.kind) {
-    case 'approve': case 'approveReviewBudget': return {task:`Cho phép hợp đồng sử dụng tối đa ${amount}.`,money:'Không. Đây chỉ là cấp quyền token, chưa nạp tiền.',next:'Sau khi giao dịch được xác nhận, làm tiếp thao tác nạp bảo đảm hoặc đăng ký ngân sách bằng giao dịch riêng.'};
-    case 'stake': return {task:`Nạp ${amount} làm khoản bảo đảm reviewer.`,money:`Có. ${amount} chuyển từ ví vào hợp đồng Staking.`,next:'Khoản nạp được cộng vào stake. Nhận nhiệm vụ là thao tác riêng.'};
-    case 'requestWithdraw': return {task:`Yêu cầu rút ${amount} bảo đảm khả dụng.`,money:'Chưa. Khoản yêu cầu được giữ riêng, không thể dùng làm bảo đảm mới.',next:'Chờ 48 giờ từ block xác nhận rồi thực hiện giao dịch rút tiền.'};
-    case 'cancelWithdraw': return {task:'Hủy yêu cầu rút bảo đảm.',money:'Không chuyển token về ví.',next:'Khoản giữ chờ rút trở lại khả dụng. Yêu cầu rút mới bắt đầu thời gian chờ mới.'};
-    case 'withdraw': return {task:'Rút khoản bảo đảm đã đến hạn.',money:'Có. Khoản chờ rút chuyển từ Staking về ví.',next:'Stake giảm bằng số đã rút; không rút khoản đang khóa cho đánh giá.'};
-    case 'registerProject': return {task:'Thiết lập hệ thống reviewer cho dự án.',money:`Có. ${amount} ngân sách reviewer chuyển từ ví Creator vào Coordinator; tách biệt tiền contributor.`,next:'Ngân sách dành cho các lần review. Dự án còn cần đủ vốn và kích hoạt riêng.'};
-    case 'proposeReview': return {task:'Mời reviewer kiểm tra bằng chứng của cột mốc.',money:'Không chuyển token. Dành trước 10 mUSDC trong ngân sách reviewer.',next:'Reviewer cần nhận lời mời trước hạn; chưa khóa stake khi chỉ được mời.'};
-    case 'acceptReview': return {task:'Nhận nhiệm vụ đánh giá bằng chứng.',money:'Không chuyển token giữa ví và hợp đồng. 100 mUSDC stake khả dụng bị khóa làm bảo đảm.',next:'Kiểm tra bằng chứng và đưa ra quyết định trước hạn. Nhận nhiệm vụ không gia hạn đồng hồ.',risk:'Nếu đã nhận nhưng không quyết định đúng hạn, 10 mUSDC bị phạt khi xử lý quá hạn; phần bảo đảm còn lại được giải phóng.'};
-    case 'recordDecision': return {task:action.approved?'Xác nhận bằng chứng đáp ứng tiêu chí cột mốc.':'Xác nhận bằng chứng chưa đáp ứng tiêu chí cột mốc.',money:'Không trả token về ví ngay. Giải phóng bảo đảm và ghi có 10 mUSDC thưởng cho quyết định hợp lệ.',next:action.approved?'Cột mốc được duyệt; cần hoàn tất và rút tiền dự án bằng thao tác riêng.':'Lần 1 mở cơ hội gửi lại bằng chứng; lần 2 đưa dự án sang hoàn tiền. Nhận thưởng bằng giao dịch riêng.'};
-    case 'settleTimeout': return {task:'Xử lý reviewer đã nhận nhưng không phản hồi trước hạn.',money:'Không trả token về ví ngay. Phạt 10 mUSDC stake, ghi có khoản bù cho Creator và giải phóng 90 mUSDC còn lại.',next:'Lần 1 mở thời gian gửi lại bằng chứng; lần 2 đưa dự án sang hoàn tiền. Creator nhận khoản bù bằng giao dịch riêng.',risk:'Chỉ thực hiện khi thời gian on-chain đã qua hạn đánh giá và review chưa được xử lý.'};
-    case 'cancelProposal': case 'expireProposal': return {task:action.kind==='cancelProposal'?'Hủy lời mời reviewer.':'Dọn lời mời đã hết hạn hoặc không còn đúng trạng thái.',money:'Không chuyển token. Phần ngân sách dành trước trở lại khả dụng.',next:'Có thể mời lại khi trạng thái cho phép. Reviewer chưa nhận không bị phạt.'};
-    case 'closeProjectBudget': return {task:`Chốt ${amount} ngân sách reviewer chưa dùng.`,money:'Không chuyển token. Chuyển ngân sách chưa dùng thành khoản Creator có thể nhận lại.',next:'Nhận ngân sách hoàn bằng giao dịch riêng sau khi giao dịch này được xác nhận.'};
-    case 'claimProjectRefund': return {task:`Nhận ${amount} ngân sách reviewer chưa dùng của dự án.`,money:`Có. ${amount} chuyển từ Coordinator về ví Creator.`,next:'Khoản ngân sách có thể nhận giảm về 0. Đây không phải hoàn tiền contributor.'};
-    case 'claimRewards': return {task:`Nhận ${amount} phần thưởng reviewer của ví.`,money:`Có. ${amount} chuyển từ Coordinator về ví.`,next:'Phần thưởng ghi có của ví giảm về 0; không rút stake. Đây là tổng trên các dự án.'};
-    case 'claimSlashCredit': return {task:`Nhận ${amount} khoản bù quá hạn của Creator.`,money:`Có. ${amount} chuyển từ Staking về ví Creator.`,next:'Khoản bù ghi có của ví giảm về 0; đây là tổng trên các dự án, không phải phần thưởng reviewer.'};
+    case 'approve': case 'approveReviewBudget': return {task:t().approveTask(amount),money:t().approveMoney,next:t().approveNext};
+    case 'stake': return {task:t().stakeTask(amount),money:t().stakeMoney(amount),next:t().stakeNext};
+    case 'requestWithdraw': return {task:t().requestTask(amount),money:t().requestMoney,next:t().requestNext};
+    case 'cancelWithdraw': return {task:t().cancelWithdrawTask,money:t().cancelWithdrawMoney,next:t().cancelWithdrawNext};
+    case 'withdraw': return {task:t().withdrawTask,money:t().withdrawMoney,next:t().withdrawNext};
+    case 'registerProject': return {task:t().registerTask,money:t().registerMoney(amount),next:t().registerNext};
+    case 'proposeReview': return {task:t().proposeTask,money:t().proposeMoney,next:t().proposeNext};
+    case 'acceptReview': return {task:t().acceptTask,money:t().acceptMoney,next:t().acceptNext,risk:t().acceptRisk};
+    case 'recordDecision': return {task:action.approved?t().decisionApproveTask:t().decisionRejectTask,money:t().decisionMoney,next:action.approved?t().decisionApproveNext:t().decisionRejectNext};
+    case 'settleTimeout': return {task:t().timeoutTask,money:t().timeoutMoney,next:t().timeoutNext,risk:t().timeoutRisk};
+    case 'cancelProposal': case 'expireProposal': return {task:action.kind==='cancelProposal'?t().cancelInvitationTask:t().expireInvitationTask,money:t().invitationMoney,next:t().invitationNext};
+    case 'closeProjectBudget': return {task:t().closeTask(amount),money:t().closeMoney,next:t().closeNext};
+    case 'claimProjectRefund': return {task:t().refundTask(amount),money:t().refundMoney(amount),next:t().refundNext};
+    case 'claimRewards': return {task:t().rewardsTask(amount),money:t().rewardsMoney(amount),next:t().rewardsNext};
+    case 'claimSlashCredit': return {task:t().slashTask(amount),money:t().slashMoney(amount),next:t().slashNext};
   }
 }

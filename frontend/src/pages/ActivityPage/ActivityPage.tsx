@@ -21,6 +21,9 @@ import {
   Lock,
   Layers
 } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').activityPage;
 
 export const ActivityPage: React.FC = () => {
   const { globalActivities, projects } = useProjects();
@@ -31,17 +34,17 @@ export const ActivityPage: React.FC = () => {
   const setSearchQuery=(v:string)=>update('q',v), setSelectedType=(v:string)=>update('type',v), setSelectedProject=(v:string)=>update('project',v);
 
   const eventTypeOptions = [
-    { value: 'ALL', label: 'Tất cả loại sự kiện' },
-    { value: 'CONTRIBUTION_RECEIVED', label: 'Đóng góp vốn' },
-    { value: 'VOTE_CAST', label: 'Bỏ phiếu biểu quyết' },
-    { value: 'FUNDS_RELEASED', label: 'Giải ngân cột mốc' },
-    { value: 'REFUND_CLAIMED', label: 'Rút hoàn tiền Escrow' },
-    { value: 'PROJECT_CREATED', label: 'Khởi tạo chiến dịch' },
-    { value: 'PROOF_SUBMITTED', label: 'Nộp bằng chứng' }
+    { value: 'ALL', label: t().allTypes },
+    { value: 'CONTRIBUTION_RECEIVED', label: t().typeContribution },
+    { value: 'VOTE_CAST', label: t().typeVote },
+    { value: 'FUNDS_RELEASED', label: t().typeRelease },
+    { value: 'REFUND_CLAIMED', label: t().typeRefund },
+    { value: 'PROJECT_CREATED', label: t().typeCreated },
+    { value: 'PROOF_SUBMITTED', label: t().typeProof }
   ];
 
   const projectOptions = [
-    { value: 'ALL', label: 'Tất cả dự án' },
+    { value: 'ALL', label: t().allProjects },
     ...projects.map(p => ({ value: p.id, label: p.title }))
   ];
 
@@ -94,14 +97,14 @@ export const ActivityPage: React.FC = () => {
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-sans tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold uppercase tracking-wider">
-              Dữ liệu mô phỏng trong trình duyệt
+              {t().eyebrow}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
-            Nhật ký hoạt động mô phỏng
+            {t().title}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Quan sát nhiều dự án demo. Địa chỉ, mã giao dịch và thời gian là dữ liệu minh họa, không phải bằng chứng Sepolia.
+            {t().intro}
           </p>
         </div>
       </div>
@@ -111,17 +114,17 @@ export const ActivityPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5">
             <Input
-              label="Tìm hoạt động"
+              label={t().searchLabel}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo địa chỉ ví (0x…), mã giao dịch (tx hash) hoặc tên sự kiện"
+              placeholder={t().searchPlaceholder}
               leftAddon={<Search className="w-4 h-4" />}
             />
           </div>
 
           <div className="md:col-span-4">
             <Select
-              label="Loại sự kiện"
+              label={t().typeLabel}
               options={eventTypeOptions}
               value={selectedType}
               onChange={e => setSelectedType(e.target.value as any)}
@@ -130,7 +133,7 @@ export const ActivityPage: React.FC = () => {
 
           <div className="md:col-span-3">
             <Select
-              label="Dự án"
+              label={t().projectLabel}
               options={projectOptions}
               value={selectedProject}
               onChange={e => setSelectedProject(e.target.value)}
@@ -139,7 +142,7 @@ export const ActivityPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between text-xs text-slate-400 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
-          <span>Tìm thấy {filteredActivities.length} hoạt động mô phỏng</span>
+          <span>{t().found(filteredActivities.length)}</span>
           {(searchQuery || selectedType !== 'ALL' || selectedProject !== 'ALL') && (
             <button
               onClick={() => {
@@ -147,7 +150,7 @@ export const ActivityPage: React.FC = () => {
               }}
               className="tl-action tl-action--utility tl-action--refresh text-teal-600"
             ><ActionIcon kind="refresh"/>
-              Đặt lại bộ lọc
+              {t().resetFilters}
             </button>
           )}
         </div>
@@ -158,8 +161,8 @@ export const ActivityPage: React.FC = () => {
         {filteredActivities.length === 0 ? (
           <EmptyState
             icon={<Activity className="w-6 h-6" />}
-            title="Không có sự kiện nào phù hợp"
-            description="Hãy thử thay đổi điều kiện tìm kiếm hoặc chọn tất cả loại sự kiện."
+            title={t().emptyTitle}
+            description={t().emptyText}
           />
         ) : (
           filteredActivities.map(item => (
@@ -185,7 +188,7 @@ export const ActivityPage: React.FC = () => {
                       {item.projectTitle}
                     </Link>
                     <span className="text-[10px] font-sans tabular-nums bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded">
-                      Mô phỏng
+                      {t().simulated}
                     </span>
                   </div>
 
@@ -194,11 +197,11 @@ export const ActivityPage: React.FC = () => {
                   </p>
 
                   <div className="flex items-center gap-3 text-[11px] text-slate-400 pt-0.5">
-                    <span>Thực hiện bởi: Ví demo <span className="font-mono text-slate-600 dark:text-slate-300">{truncateAddress(item.actorAddress, 6, 4)}</span></span>
+                    <span>{t().actor(truncateAddress(item.actorAddress, 6, 4))}</span>
                     {item.amountUSDC !== undefined && (
                       <>
                         <span>·</span>
-                        <span>Giá trị: <strong className="font-sans tabular-nums text-slate-700 dark:text-slate-200">{formatUSDC(item.amountUSDC)} USDC</strong></span>
+                        <span>{t().value(formatUSDC(item.amountUSDC))}</span>
                       </>
                     )}
                   </div>
@@ -208,8 +211,8 @@ export const ActivityPage: React.FC = () => {
               {/* Tx Hash & Timestamp */}
               <div className="flex sm:flex-col sm:items-end justify-between text-[11px] font-sans tabular-nums text-slate-400 shrink-0">
                 <span>{item.timestamp}</span>
-                <span className="text-xs text-slate-500 break-all" title="Dữ liệu demo · không có giao dịch explorer">
-                  <span>Mã demo: {truncateTxHash(item.txHash)}</span>
+                <span className="text-xs text-slate-500 break-all" title={t().demoRecord}>
+                  <span>{t().demoCode(truncateTxHash(item.txHash))}</span>
 
                 </span>
               </div>

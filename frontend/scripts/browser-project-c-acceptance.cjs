@@ -15,7 +15,7 @@ const save = () => fs.writeFileSync(path.join(dir,'browser-production-2026-10-05
 (async()=>{
   const browser=await chromium.launch({headless:true});
   try {
-    const context=await browser.newContext();
+    const context=await browser.newContext({locale: 'vi-VN'});
     await context.route('**/*',async route=>{
       const req=route.request();
       if(req.method()==='POST') {

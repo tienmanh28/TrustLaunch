@@ -12,6 +12,9 @@ import {votingAssetBinding} from './walletBindings';
 import {planGovernance} from './plan';
 import {requireGovernanceDevelopment,validateGovernanceConfig,type GovernanceConfig} from './config';
 import {address,allowedPageSize,decodeSandbox,equal,states,type Action,type Dashboard,type Prepared,type Proposal,type Mode} from './model';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').governanceGateway;
 
 const digest=(s:string)=>keccak256(new TextEncoder().encode(s));
 export class GovernanceGateway {
@@ -25,12 +28,12 @@ export class GovernanceGateway {
   sandbox(){return this.config.manifest.contracts.find(x=>x.kind==='SandboxGovernanceConfig')!.address;}
   timelock(){return this.config.manifest.contracts.find(x=>x.kind==='TimelockController')!.address;}
   private governor(g:Address) {
-    const d=this.governors().find(x=>equal(x.address,g));if(!d)throw new Error('Governor ngoài manifest.');return d as {address:Address;kind:Mode};
+    const d=this.governors().find(x=>equal(x.address,g));if(!d)throw new Error(t().governorNotInManifest);return d as {address:Address;kind:Mode};
   }
   async rpcBlock(at?:bigint):Promise<Block> {
-    requireGovernanceDevelopment();if(await this.client.getChainId()!==31337)throw new Error('RPC không phải Anvil31337.');
+    requireGovernanceDevelopment();if(await this.client.getChainId()!==31337)throw new Error(t().notAnvil);
     const b=await this.client.getBlock(at===undefined?{blockTag:'latest'}:{blockNumber:at});
-    if(b.number===null||!hash(b.hash))throw new Error('Chưa có canonical block.');
+    if(b.number===null||!hash(b.hash))throw new Error(t().noCanonicalBlock);
     return {number:b.number,hash:b.hash,parentHash:b.parentHash,timestamp:b.timestamp};
   }
   async call(target:Address,kind:Kind|'asset',fn:string,args:readonly unknown[],b:bigint):Promise<any> {
@@ -40,11 +43,11 @@ export class GovernanceGateway {
     for(const c of this.config.manifest.contracts) {
       verifyCode(await this.client.getCode({address:c.address,blockNumber:b.number}),c.kind);
       if(c.kind.endsWith('Governor')) {
-        if(!equal(await this.call(c.address,c.kind,'token',[],b.number),this.config.manifest.votingAsset))throw new Error('Sai voting asset.');
-        if(c.kind==='TimelockedProtocolGovernor'&&(!equal(await this.call(c.address,c.kind,'timelock',[],b.number),this.timelock())||!equal(await this.call(c.address,c.kind,'sandbox',[],b.number),this.sandbox())))throw new Error('Sai sandbox bindings.');
+        if(!equal(await this.call(c.address,c.kind,'token',[],b.number),this.config.manifest.votingAsset))throw new Error(t().wrongVotingAsset);
+        if(c.kind==='TimelockedProtocolGovernor'&&(!equal(await this.call(c.address,c.kind,'timelock',[],b.number),this.timelock())||!equal(await this.call(c.address,c.kind,'sandbox',[],b.number),this.sandbox())))throw new Error(t().wrongSandboxBindings);
       }
     }
-    if(!equal(await this.call(this.sandbox(),'SandboxGovernanceConfig','timelock',[],b.number),this.timelock()))throw new Error('Sai authority.');
+    if(!equal(await this.call(this.sandbox(),'SandboxGovernanceConfig','timelock',[],b.number),this.timelock()))throw new Error(t().wrongAuthority);
     verifyVestingRuntime(await this.client.getCode({address:this.config.manifest.votingAsset,blockNumber:b.number}),
       {...votingAssetBinding.profile,ranges:votingAssetBinding.profile.groups.flat()});
   }
@@ -52,21 +55,21 @@ export class GovernanceGateway {
     const rows:any[]=[];let apiBlock:Block|undefined;
     for(let offset=0;offset<1000;offset+=100) {
       const r=await this.fetcher(`/api/governance/proposals?limit=100&offset=${offset}`,{cache:'no-store',credentials:'omit'});
-      if(!r.ok)throw new Error('Indexer unavailable/503; không coi là danh sách rỗng.');
-      const body=await r.json();if(body.schemaVersion!==1||body.chainId!==31337||body.status!=='canonical-as-of'||body.finalized!==false||!Array.isArray(body.data)||!hash(body.asOf?.hash))throw new Error('API contract không hợp lệ.');
+      if(!r.ok)throw new Error(t().indexerUnavailable);
+      const body=await r.json();if(body.schemaVersion!==1||body.chainId!==31337||body.status!=='canonical-as-of'||body.finalized!==false||!Array.isArray(body.data)||!hash(body.asOf?.hash))throw new Error(t().apiInvalid);
       const b:Block={number:BigInt(uint(body.asOf.number)),hash:body.asOf.hash,parentHash:body.asOf.parentHash,timestamp:BigInt(uint(body.asOf.timestamp))};
-      if(apiBlock&&apiBlock.hash!==b.hash)throw new Error('API đổi snapshot giữa pages; đọc lại.');apiBlock=b;
-      if((await this.rpcBlock(b.number)).hash!==b.hash)throw new Error('API snapshot không canonical.');
+      if(apiBlock&&apiBlock.hash!==b.hash)throw new Error(t().apiSnapshotChanged);apiBlock=b;
+      if((await this.rpcBlock(b.number)).hash!==b.hash)throw new Error(t().apiNotCanonical);
       rows.push(...body.data);if(body.data.length<100)return {rows,block:apiBlock};
     }
-    throw new Error('Vượt giới hạn1000 proposals của UI local.');
+    throw new Error(t().tooManyProposals);
   }
   async read(sender:Address|undefined,selected:Address):Promise<Dashboard> {
     const api=await this.indexed(),b=await this.rpcBlock();await this.identities(b);const g=this.governor(selected),asset=this.config.manifest.votingAsset;
     const proposals:Proposal[]=[];const ids=new Set<string>();
     for(const row of api.rows) {
       const c=this.governor(address(row.governor)),id=uint(row.proposalId),key=`${c.address}:${id}`;
-      if(ids.has(key)||row.kind!==c.kind)throw new Error('API proposal scope trùng/sai.');ids.add(key);
+      if(ids.has(key)||row.kind!==c.kind)throw new Error(t().proposalScopeInvalid);ids.add(key);
       const a=row.proposal;if(!a||typeof a.description!=='string'||!Array.isArray(a.targets)||!Array.isArray(a.values)||!Array.isArray(a.calldatas))throw new Error('Proposal metadata invalid.');
       const targets=a.targets.map((x:string)=>getAddress(x)) as Address[],values=a.values.map((x:string)=>BigInt(uint(x))) as bigint[],calldatas=a.calldatas as Hex[];
       if(targets.length!==values.length||targets.length!==calldatas.length||!targets.length||calldatas.some(x=>!/^0x(?:[0-9a-fA-F]{2})*$/.test(x)))throw new Error('Invalid proposal payload.');
@@ -91,7 +94,7 @@ export class GovernanceGateway {
     if(!Number.isInteger(decimals)||decimals<0||decimals>255)throw new Error('Invalid decimals.');
     const [balance,power,delegate,thresholdPower]=sender?await Promise.all([this.call(asset,'asset','balanceOf',[sender],b.number),this.call(asset,'asset','getVotes',[sender],b.number),
       this.call(asset,'asset','delegates',[sender],b.number),b.number>0n?this.call(asset,'asset','getPastVotes',[sender,b.number-1n],b.number):0n]):[0n,0n,zeroAddress,0n];
-    if((await this.rpcBlock(b.number)).hash!==b.hash)throw new Error('Reorg trong lúc đọc.');
+    if((await this.rpcBlock(b.number)).hash!==b.hash)throw new Error(t().reorgWhileReading);
     return {block:b,apiBlock:api.block.number,proposals,pageSize,minDelay,decimals,symbol,threshold,balance,power,delegate,thresholdPower};
   }
   plan(input:Action) {
@@ -99,22 +102,22 @@ export class GovernanceGateway {
   }
 
   private async signer(selected:SelectedWalletProvider,sender:Address,valid:()=>boolean) {
-    requireGovernanceDevelopment();if(!valid())throw new Error('Phiên ví thay đổi.');
+    requireGovernanceDevelopment();if(!valid())throw new Error(t().sessionChanged);
     const chosen=await selectWalletProvider(31337,selected),w=await inspectProvider(selected,31337);
-    if(chosen.provider!==selected.provider||!valid()||w.detectedChainId!==31337||!w.account||!equal(w.account,sender))throw new Error('Sai ví/chain hoặc phiên thay đổi.');
+    if(chosen.provider!==selected.provider||!valid()||w.detectedChainId!==31337||!w.account||!equal(w.account,sender))throw new Error(t().wrongWalletOrChain);
   }
   async prepare(input:Action,selected:SelectedWalletProvider,sender:Address,valid:()=>boolean):Promise<Prepared> {
     await this.signer(selected,sender,valid);const plan=this.plan(input),s=await this.read(sender,plan.g.address),p=s.proposals.find(p=>equal(p.governor,plan.g.address)&&p.id===input.proposalId);
-    if(input.kind==='propose'&&s.thresholdPower<s.threshold)throw new Error('Chưa đủ past delegated votes cho threshold.');
+    if(input.kind==='propose'&&s.thresholdPower<s.threshold)throw new Error(t().belowThreshold);
     if(['vote','queue','execute'].includes(input.kind)) {
-      if(!p||p.size===null)throw new Error('Proposal ngoài UI allowlist hoặc chưa indexed.');
-      if(input.kind==='vote'&&(p.state!=='Active'||p.hasVoted||!p.snapshotPower||p.snapshotPower<=0n))throw new Error('Vote cần Active, snapshot power >0 và chưa voted.');
-      if(input.kind!=='vote'&&(String(p.size)!==input.size||p.description!==input.description))throw new Error('Payload khác proposal đã duyệt.');
-      if(input.kind==='queue'&&p.state!=='Succeeded')throw new Error('Chưa Succeeded.');
-      if(input.kind==='execute'&&(p.state!=='Queued'||!p.ready||p.done))throw new Error('Timelock chưa Ready hoặc đã Done.');
+      if(!p||p.size===null)throw new Error(t().proposalNotAllowed);
+      if(input.kind==='vote'&&(p.state!=='Active'||p.hasVoted||!p.snapshotPower||p.snapshotPower<=0n))throw new Error(t().voteNotAllowed);
+      if(input.kind!=='vote'&&(String(p.size)!==input.size||p.description!==input.description))throw new Error(t().payloadMismatch);
+      if(input.kind==='queue'&&p.state!=='Succeeded')throw new Error(t().notSucceeded);
+      if(input.kind==='execute'&&(p.state!=='Queued'||!p.ready||p.done))throw new Error(t().timelockNotReady);
       if(input.kind!=='vote') {
         const role=await this.call(this.timelock(),'TimelockController',input.kind==='queue'?'PROPOSER_ROLE':'EXECUTOR_ROLE',[],s.block.number);
-        if(!await this.call(this.timelock(),'TimelockController','hasRole',[role,plan.g.address],s.block.number)||await this.call(this.timelock(),'TimelockController','hasRole',[role,zeroAddress],s.block.number))throw new Error('Sai Timelock roles.');
+        if(!await this.call(this.timelock(),'TimelockController','hasRole',[role,plan.g.address],s.block.number)||await this.call(this.timelock(),'TimelockController','hasRole',[role,zeroAddress],s.block.number))throw new Error(t().wrongTimelockRoles);
       }
     }
     await simulateBeforeSubmission(()=>this.client.simulateContract({address:plan.target,abi:plan.abi,functionName:plan.fn,args:plan.args,account:sender,blockNumber:s.block.number}));
@@ -123,38 +126,38 @@ export class GovernanceGateway {
   }
   async verify(receipt:TransactionReceipt,hashValue:Hash,p:Prepared) {
     const plan=this.plan(p.input),b=await this.rpcBlock(receipt.blockNumber);
-    if(!isMinedReceiptForSubmission(receipt,hashValue)||receipt.blockHash!==b.hash||!equal(p.to,plan.target)||p.data!==plan.data)throw new Error('Receipt identity chưa xác minh.');
+    if(!isMinedReceiptForSubmission(receipt,hashValue)||receipt.blockHash!==b.hash||!equal(p.to,plan.target)||p.data!==plan.data)throw new Error(t().receiptUnverified);
     const tx=await this.client.getTransaction({hash:hashValue});
-    if(tx.hash!==hashValue||tx.blockHash!==b.hash||tx.blockNumber!==receipt.blockNumber||!tx.to||!equal(tx.to,p.to)||!equal(tx.from,p.sender)||tx.input!==p.data||tx.value!==0n||tx.chainId!==31337)throw new Error('Transaction khác preview.');
+    if(tx.hash!==hashValue||tx.blockHash!==b.hash||tx.blockNumber!==receipt.blockNumber||!tx.to||!equal(tx.to,p.to)||!equal(tx.from,p.sender)||tx.input!==p.data||tx.value!==0n||tx.chainId!==31337)throw new Error(t().transactionMismatch);
     await this.identities(b);if(receipt.status==='reverted'){if((await this.rpcBlock(b.number)).hash!==b.hash)throw new Error('Reverted receipt reorg.');return receipt;}
     if(receipt.logs.some(l=>l.removed||l.transactionHash!==hashValue||l.blockHash!==b.hash||l.blockNumber!==b.number))throw new Error('Receipt log scope mismatch.');
     const events=(target:Address,abi:Abi,name:string)=>receipt.logs.filter(l=>equal(l.address,target)).flatMap(l=>{try{const e=decodeEventLog({abi,data:l.data,topics:l.topics});return e.eventName===name?[e.args as any]:[];}catch{return [];}});
-    const one=(target:Address,abi:Abi,name:string)=>{const list=events(target,abi,name);if(list.length!==1)throw new Error('Thiếu/nhân đôi '+name);return list[0];};
+    const one=(target:Address,abi:Abi,name:string)=>{const list=events(target,abi,name);if(list.length!==1)throw new Error(t().eventCount(name));return list[0];};
     const input=p.input,read=(fn:string,args:readonly unknown[]=[])=>this.call(plan.g.address,plan.g.kind,fn,args,b.number);
     if(input.kind==='delegate') {
       const e=one(plan.target,plan.abi,'DelegateChanged');
-      if(!equal(e.delegator,p.sender)||!equal(e.toDelegate,input.delegate!)||!equal(await this.call(plan.target,'asset','delegates',[p.sender],b.number),input.delegate!))throw new Error('Delegation chưa xác minh.');
+      if(!equal(e.delegator,p.sender)||!equal(e.toDelegate,input.delegate!)||!equal(await this.call(plan.target,'asset','delegates',[p.sender],b.number),input.delegate!))throw new Error(t().delegationUnverified);
     }else if(input.kind==='propose') {
       const e=one(plan.target,plan.abi,'ProposalCreated');
       const id=await read('getProposalId',[plan.args[0],plan.args[1],plan.args[2],digest(input.description!)]);
-      if(e.proposalId!==id||!equal(e.proposer,p.sender)||!equal(await read('proposalProposer',[id]),p.sender)||await read('proposalSnapshot',[id])!==e.voteStart)throw new Error('Proposal chưa xác minh.');
+      if(e.proposalId!==id||!equal(e.proposer,p.sender)||!equal(await read('proposalProposer',[id]),p.sender)||await read('proposalSnapshot',[id])!==e.voteStart)throw new Error(t().proposalUnverified);
     }else {
       const id=BigInt(input.proposalId!);
       if(input.kind==='vote') {
         const e=one(plan.target,plan.abi,'VoteCast'),snapshot=await read('proposalSnapshot',[id]);
         const weight=await this.call(this.config.manifest.votingAsset,'asset','getPastVotes',[p.sender,snapshot],b.number);
-        if(e.proposalId!==id||!equal(e.voter,p.sender)||e.support!==input.support||e.weight!==weight||weight<=0n||!await read('hasVoted',[id,p.sender]))throw new Error('Vote chưa xác minh.');
+        if(e.proposalId!==id||!equal(e.voter,p.sender)||e.support!==input.support||e.weight!==weight||weight<=0n||!await read('hasVoted',[id,p.sender]))throw new Error(t().voteUnverified);
       }else {
         const op=await this.call(this.timelock(),'TimelockController','hashOperationBatch',[plan.args[0],plan.args[1],plan.args[2],zeroHash,toHex((BigInt(plan.g.address)<<96n)^BigInt(digest(input.description!)),{size:32})],b.number);
-        const e=one(plan.target,plan.abi,input.kind==='queue'?'ProposalQueued':'ProposalExecuted');if(e.proposalId!==id)throw new Error('Sai proposal event.');
+        const e=one(plan.target,plan.abi,input.kind==='queue'?'ProposalQueued':'ProposalExecuted');if(e.proposalId!==id)throw new Error(t().wrongProposalEvent);
         const call=one(this.timelock(),governanceContracts.TimelockController.abi as Abi,input.kind==='queue'?'CallScheduled':'CallExecuted');
-        if(call.id!==op||call.index!==0n||!equal(call.target,this.sandbox())||call.value!==0n||call.data!==(plan.args[2] as Hex[])[0])throw new Error('Sai operation event.');
+        if(call.id!==op||call.index!==0n||!equal(call.target,this.sandbox())||call.value!==0n||call.data!==(plan.args[2] as Hex[])[0])throw new Error(t().wrongOperationEvent);
         if(input.kind==='queue') {
-          if(await read('state',[id])!==5||await this.call(this.timelock(),'TimelockController','getTimestamp',[op],b.number)!==e.etaSeconds)throw new Error('Queue chưa xác minh.');
+          if(await read('state',[id])!==5||await this.call(this.timelock(),'TimelockController','getTimestamp',[op],b.number)!==e.etaSeconds)throw new Error(t().queueUnverified);
         }else {
           const changed=one(this.sandbox(),governanceContracts.SandboxGovernanceConfig.abi as Abi,'DisplayPageSizeChanged');
           if(await read('state',[id])!==7||!await this.call(this.timelock(),'TimelockController','isOperationDone',[op],b.number)||changed.newValue!==BigInt(input.size!)
-            ||await this.call(this.sandbox(),'SandboxGovernanceConfig','displayPageSize',[],b.number)!==BigInt(input.size!))throw new Error('Execution/config chưa xác minh.');
+            ||await this.call(this.sandbox(),'SandboxGovernanceConfig','displayPageSize',[],b.number)!==BigInt(input.size!))throw new Error(t().executionUnverified);
         }
       }
     }
@@ -162,17 +165,17 @@ export class GovernanceGateway {
   }
   async send(p:Prepared,selected:SelectedWalletProvider,update:(u:TransactionUpdate)=>void,valid:()=>boolean) {
     requireGovernanceDevelopment();
-    if(this.busy||this.unresolved)throw new Error('Giao dịch trước chưa đối chiếu.');this.busy=true;
+    if(this.busy||this.unresolved)throw new Error(t().previousUnresolved);this.busy=true;
     let changed=false;const stop=watchProviderChanges(selected.provider,()=>{changed=true;});const active=()=>!changed&&valid();
     const wallet=createWalletClient({chain:foundry,transport:sessionWalletTransport(selected.provider,active)});
     try{return await runTransaction({expectedChainId:31337,getChainId:()=>wallet.getChainId(),prepareSignature:async()=>{
-      if((await this.rpcBlock(BigInt(p.blockNumber))).hash!==p.blockHash)throw new Error('Preview không còn canonical.');
-      const fresh=await this.prepare(p.input,selected,p.sender,active);if(fresh.to!==p.to||fresh.data!==p.data)throw new Error('Preview thay đổi.');
+      if((await this.rpcBlock(BigInt(p.blockNumber))).hash!==p.blockHash)throw new Error(t().previewNotCanonical);
+      const fresh=await this.prepare(p.input,selected,p.sender,active);if(fresh.to!==p.to||fresh.data!==p.data)throw new Error(t().previewChanged);
       const estimate=await this.client.estimateGas({account:p.sender,to:p.to,data:p.data,value:0n,blockTag:'pending'});
       // Checkpoint writes may cost more in the mined block than in latest-block simulation. Local-only bounded margin.
-      const gas=estimate+estimate/2n+20000n;if(gas>2000000n)throw new Error('Gas vượt giới hạn UI local.');
+      const gas=estimate+estimate/2n+20000n;if(gas>2000000n)throw new Error(t().gasTooHigh);
       await this.signer(selected,p.sender,active);return ()=>wallet.sendTransaction({account:p.sender,to:p.to,data:p.data,value:0n,gas});
-    },waitForReceipt:async hashValue=>this.verify(await this.client.waitForTransactionReceipt({hash:hashValue,timeout:30000,pollingInterval:500,onReplaced:()=>{throw new Error('Replacement cần đối chiếu.');}}),hashValue,p),
+    },waitForReceipt:async hashValue=>this.verify(await this.client.waitForTransactionReceipt({hash:hashValue,timeout:30000,pollingInterval:500,onReplaced:()=>{throw new Error(t().replacementUnresolved);}}),hashValue,p),
       onUpdate:u=>{if(['awaiting_signature','pending','submission_unknown','confirmation_unknown'].includes(u.phase))this.unresolved=true;
         if(['confirmed','reverted','user_rejected'].includes(u.phase))this.unresolved=false;update(u);}});
     }finally{this.busy=false;stop();}

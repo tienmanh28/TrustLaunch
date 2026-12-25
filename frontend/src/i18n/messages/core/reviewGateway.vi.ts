@@ -1,0 +1,15 @@
+export default {
+  snapshotBehind: 'Stake snapshot RPC chưa đến block xác nhận giao dịch.',
+  policyUnsupported: 'Cấu hình policy đánh giá chưa được hỗ trợ.',
+  escrowUnsupported: 'Cấu hình hợp đồng giữ vốn không phù hợp.',
+  reorg: 'Stake snapshot đã thay đổi do reorg. Đọc lại chain.',
+  sessionChanged: 'Ví đã đổi phiên. Chuẩn bị lại thao tác trước khi ký.',
+  providerChanged: 'Ví đã đổi provider. Đọc lại từ chain trước khi ký.',
+  accountChanged: 'Ví đã đổi account. Đọc lại từ chain trước khi ký.',
+  budgetChanged: 'Ngân sách đã thay đổi; xác nhận lại.',
+  attemptChanged: 'Milestone hoặc lần đánh giá đã thay đổi.',
+  rationaleHash: 'Hash lý do quyết định phải là bytes32 khác zero.',
+  invitationChanged: 'Lời mời đã thay đổi hoặc đã đóng.',
+  receiptNoBlock: 'Receipt chưa có block xác minh được.',
+  receiptNotCanonical: 'Receipt chưa nằm trên chain canonical.',
+};

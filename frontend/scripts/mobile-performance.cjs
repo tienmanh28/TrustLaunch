@@ -5,7 +5,7 @@ const output=process.env.PERF_OUTPUT||'/tmp/trustlaunch-performance.json';
 const runs=Number(process.env.PERF_RUNS||3),windowMs=15000;
 (async()=>{const browser=await chromium.launch(),results=[];
 try{for(const returning of [false,true])for(let run=1;run<=runs;run++){
- const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const context=await browser.newContext({locale: 'vi-VN', viewport:{width:390,height:844},hasTouch:true});
  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  if(returning)await context.addInitScript(()=>localStorage.setItem('trustlaunch.onboarding','seen'));
  const page=await context.newPage(),cdp=await context.newCDPSession(page);

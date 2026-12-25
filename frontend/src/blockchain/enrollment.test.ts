@@ -17,7 +17,7 @@ it('enrollment creator, terms, balance, allowance, duplicate and late gates', ()
 it('activation Phase 3 enrollment/budget/config gates preserve legacy reviewer', () => {
  const r = ready(); const s = {creator, reviewer: reviewConfig.coordinatorAddress, reviewPeriod: 172800n, retryPeriod: 172800n, milestones: [{}]} as OnchainSnapshot;
  const p = {...r.project, available: 20_000_000n, reserved: 0n, openProposal: zeroHash};
- expect(phase3ActivationReasons(s, p, reviewConfig.coordinatorAddress).join()).toContain('chưa được đăng ký');
+ expect(phase3ActivationReasons(s, p, reviewConfig.coordinatorAddress).join()).toContain('chưa đăng ký với hệ thống thẩm định');
  p.exists = true; expect(phase3ActivationReasons(s, p, reviewConfig.coordinatorAddress)).toEqual([]);
  p.available = 0n; expect(phase3ActivationReasons(s, p, reviewConfig.coordinatorAddress).join()).toContain('Ngân sách');
  s.reviewer = creator; expect(phase3ActivationReasons(s, p, reviewConfig.coordinatorAddress)).toEqual([]);

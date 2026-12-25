@@ -1,2 +1,0 @@
-ethereum-sepolia-rpc.publicnode.com oldest 12356608 baseFee min/median/max wei 22 27 58 p90 tip max 999999978 median 999999960
-sepolia.gateway.tenderly.co oldest 12356608 baseFee min/median/max wei 22 27 58 p90 tip max 2500000000 median 999999973

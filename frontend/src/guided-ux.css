@@ -32,7 +32,7 @@ main :where(table) { width: 100%; }
 
 .display-options button {scroll-margin-top: 120px;}
 /* Presentation-only mode tabs, directory actions and native wallet disclosure. */
-.display-options {display:inline-flex;gap:4px;padding:4px;border:1px solid var(--tl-border);border-radius:14px;background:var(--tl-surface);}
+.display-options {display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--tl-border);border-radius:14px;background:var(--tl-surface);}
 .display-options button {border-color:transparent;border-radius:10px;font-size:.875rem;font-weight:600;color:var(--tl-muted,#64748b);cursor:pointer;transition:background-color 160ms,border-color 160ms,color 160ms,box-shadow 160ms;}
 .display-options button:hover {background:var(--tl-accent-soft,#f0fdfa);color:var(--tl-accent);}
 .display-options button[aria-pressed="true"] {background:var(--tl-accent);color:white;box-shadow:var(--tl-button-shadow);}
@@ -83,3 +83,9 @@ main :where(table) { width: 100%; }
 .app-topbar .wallet-control:has(.wallet-network-warning) {position:static;}
 .app-topbar .wallet-network-warning {position:absolute;left:16px;right:16px;bottom:8px;margin:0;padding:8px 10px;border:1px solid var(--tl-border);border-radius:8px;background:var(--tl-surface);line-height:1.5;}
 @media(max-width:600px) {.app-topbar:has(.wallet-network-warning) {padding-bottom:96px;}}
+
+/* The governance and unlock previews use plain form controls: give each one a visible box and space from its label. */
+.governance-view label,.demo-scenario {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.governance-view :is(input,textarea,select),.demo-scenario select {min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--tl-border);border-radius:10px;background:var(--tl-surface);color:inherit;}
+.governance-view :is(input,textarea) {flex:1 1 220px;min-width:0;}
+

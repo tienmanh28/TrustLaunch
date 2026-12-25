@@ -1,6 +1,9 @@
 import React, { useEffect, useId, useRef } from 'react';
 import {createPortal} from 'react-dom';
 import { X } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').modal;
 
 export interface ModalProps {
   isOpen: boolean;
@@ -116,7 +119,7 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            aria-label="Đóng cửa sổ"
+            aria-label={t().close}
             className="tl-action tl-action--utility shrink-0 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" aria-hidden="true" />

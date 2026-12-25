@@ -15,6 +15,9 @@ import {
 import { MOCK_PROJECTS } from "../../mocks/projects";
 import { isOwnerReview } from "../../app/presentation";
 import "./intelligence.css";
+import {messages} from '../../i18n';
+
+const t = () => messages('research').researchPages;
 /** The public site has no demo project page, only its economic model. */
 const economicsPath = (id: string) =>
   isOwnerReview() ? `/research/mo-hinh/${id}` : `/projects/${id}?tab=economics`;
@@ -29,7 +32,7 @@ export function ResearchPage() {
       .toLocaleLowerCase("vi");
   const results = caseStudies.filter(
     (c) =>
-      (industry === "all" || industry === c.organization.industry) &&
+      (industry === "all" || industry === c.organization.industryId) &&
       normalize(
         `${c.organization.name} ${c.summary} ${c.organization.industry}`,
       ).includes(normalize(query.trim())),
@@ -38,12 +41,11 @@ export function ResearchPage() {
     <div className="tl-page-surface bi-page">
       <header className="bi-hero">
         <span className="bi-eyebrow">
-          THƯ VIỆN NGHIÊN CỨU · KHÔNG CẦN KẾT NỐI VÍ
+          {t().eyebrow}
         </span>
-        <h1>Nghiên cứu kinh doanh</h1>
+        <h1>{t().title}</h1>
         <p>
-          Hiểu doanh nghiệp giải quyết vấn đề gì, kiếm tiền từ đâu và vì sao gọi
-          vốn thành công vẫn có thể thất bại.
+          {t().intro}
         </p>
         <div className="bi-legend">
           <Classification kind="REAL_REPORTED" />
@@ -53,34 +55,32 @@ export function ResearchPage() {
       </header>
       <aside className="bi-notice">
         <strong>
-          Doanh nghiệp thật và dự án demo là hai phạm vi khác nhau.
+          {t().scopeTitle}
         </strong>
         <p>
-          Số tiền mock/mUSDC dùng thực hành không phải tiền kinh doanh thật. Các
-          doanh nghiệp được nghiên cứu không được giới thiệu là đang sử dụng
-          TrustLaunch.
+          {t().scopeText}
         </p>
       </aside>
       <section className="bi-panel">
         <div className="bi-controls">
           <label>
-            Tìm doanh nghiệp hoặc mô hình
+            {t().searchLabel}
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tên, lĩnh vực hoặc chủ đề..."
+              placeholder={t().searchPlaceholder}
             />
           </label>
           <label>
-            Lọc lĩnh vực
+            {t().industryLabel}
             <select
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
             >
-              <option value="all">Tất cả lĩnh vực</option>
+              <option value="all">{t().allIndustries}</option>
               {caseStudies.map((c) => (
-                <option key={c.organization.id}>
+                <option key={c.organization.id} value={c.organization.industryId}>
                   {c.organization.industry}
                 </option>
               ))}
@@ -88,8 +88,7 @@ export function ResearchPage() {
           </label>
         </div>
         <p role="status">
-          {results.length} tình huống nghiên cứu · Dữ liệu được xác minh một
-          phần
+          {t().resultCount(results.length)}
         </p>
       </section>
       <div className="bi-grid">
@@ -120,15 +119,15 @@ export function ResearchPage() {
                     <Link
                       to={`/research/${c.organization.id}#source-${headline.sourceId}`}
                     >
-                      Xem nguồn KPI →
+                      {t().kpiSource}
                     </Link>
                   )}
                 </div>
               )}
-              <small>Kỳ đã xác minh trong thư viện: {c.verifiedPeriod}</small>
+              <small>{t().verifiedPeriod(c.verifiedPeriod)}</small>
               <p>{c.coverage}</p>
               <Link to={`/research/${c.organization.id}`}>
-                Đọc mô hình và kiểm tra nguồn →
+                {t().readCase}
               </Link>
             </article>
           );
@@ -136,15 +135,14 @@ export function ResearchPage() {
       </div>
       {results.length === 0 && (
         <p className="bi-panel">
-          Không có kết quả phù hợp. Hãy đổi từ khóa hoặc lĩnh vực.
+          {t().noResults}
         </p>
       )}
       <KnowledgeLibrary />
       <section className="bi-panel">
-        <h2>Thực hành với 6 dự án minh họa</h2>
+        <h2>{t().practiceTitle}</h2>
         <p>
-          Phân tích giả thuyết kinh doanh của từng demo, không gán số liệu doanh
-          nghiệp thật.
+          {t().practiceText}
         </p>
         <div className="bi-link-grid">
           {MOCK_PROJECTS.map((p) => (
@@ -163,65 +161,64 @@ export function ResearchDetailPage() {
   if (!c)
     return (
       <div className="tl-page-surface bi-page">
-        <h1>Không tìm thấy nghiên cứu</h1>
-        <Link to="/research">Quay lại thư viện</Link>
+        <h1>{t().notFound}</h1>
+        <Link to="/research">{t().backToLibrary}</Link>
       </div>
     );
+  const metrics = c.metrics;
   return (
     <div className="tl-page-surface bi-page">
-      <Link to="/research">← Nghiên cứu kinh doanh</Link>
+      <Link to="/research">{t().backToResearch}</Link>
       <header className="bi-hero">
         <span className="bi-eyebrow">
-          DOANH NGHIỆP THẬT · {c.organization.industry}
+          {t().realCompany(c.organization.industry)}
         </span>
         <h1>{c.organization.name}</h1>
         <p>{c.summary}</p>
-        <small>Kỳ đã xác minh trong thư viện: {c.verifiedPeriod}</small>
+        <small>{t().verifiedPeriod(c.verifiedPeriod)}</small>
       </header>
       <aside className="bi-notice">
-        <strong>Dữ liệu được xác minh một phần</strong>
+        <strong>{t().partlyVerified}</strong>
         <p>
-          {c.coverage} Số liệu lịch sử không được trình bày như kết quả hiện
-          tại.
+          {t().historicalNote(c.coverage)}
         </p>
       </aside>
-      <nav className="bi-section-nav" aria-label="Mục nghiên cứu">
+      <nav className="bi-section-nav" aria-label={t().navLabel}>
         {c.sections.map((s) => (
           <a key={s.id} href={`#${s.id}`}>
             {s.title}
           </a>
         ))}
-        <a href="#financial-metrics">Bảng số liệu</a>
-        <a href="#sources">Nguồn và phương pháp tính</a>
+        <a href="#financial-metrics">{t().navMetrics}</a>
+        <a href="#sources">{t().navSources}</a>
       </nav>
       {c.sections.map((s) => (
         <section id={s.id} key={s.id} className="bi-panel">
           <Classification kind={s.classification} />
           <h2>{s.title}</h2>
-          {s.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
+          {s.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
           <SourceLinks ids={s.sourceIds} />
         </section>
       ))}
       <section className="bi-panel" id="financial-metrics">
-        <h2>Số liệu và cách tính</h2>
+        <h2>{t().metricsTitle}</h2>
         <p>
-          KPI có nguồn được tách khỏi phân tích giáo dục. Số chưa biết không
-          được thay bằng 0.
+          {t().metricsText}
         </p>
         <div className="bi-grid">
-          {c.metrics.map((m) => (
-            <MetricCard key={m.id} metric={m} all={c.metrics} />
+          {metrics.map((m) => (
+            <MetricCard key={m.id} metric={m} all={metrics} />
           ))}
         </div>
       </section>
-      <FinancialTable metrics={c.metrics} />
-      <RevenueChart metrics={c.metrics} />
+      <FinancialTable metrics={metrics} />
+      <RevenueChart metrics={metrics} />
       <CashFlowDiagram steps={c.cashFlow} />
       {c.funding.length > 0 && (
         <section className="bi-panel">
-          <h2>Mốc công bố vốn</h2>
+          <h2>{t().fundingTitle}</h2>
           <ol className="bi-timeline">
             {c.funding.map((f) => (
               <li key={f.date}>
@@ -229,13 +226,13 @@ export function ResearchDetailPage() {
                 <h3>{f.title}</h3>
                 <span className="bi-badge">
                   {f.stage === "COMMITMENT"
-                    ? "Cam kết"
+                    ? t().stageCommitment
                     : f.stage === "CLOSED"
-                      ? "Đã đóng vòng vốn"
-                      : "Thông báo"}
+                      ? t().stageClosed
+                      : t().stageAnnouncement}
                 </span>
                 <p>{f.description}</p>
-                <p>Tiền thực nhận: {f.cashReceived ?? "Chưa xác minh"}</p>
+                <p>{t().cashReceived(f.cashReceived ?? t().cashNotVerified)}</p>
                 <SourceLinks ids={[f.sourceId]} />
               </li>
             ))}
@@ -268,10 +265,9 @@ export function ResearchDetailPage() {
         }
       />
       <section className="bi-panel">
-        <h2>Liên hệ khái niệm với demo</h2>
+        <h2>{t().demoLinkTitle}</h2>
         <p>
-          Chỉ liên hệ bài học; không dùng KPI của {c.organization.name} làm kết
-          quả demo.
+          {t().demoLinkText(c.organization.name)}
         </p>
         {c.demoIds.map((id) => (
           <p key={id}>

@@ -106,14 +106,14 @@ test('four labs, Hash/Merkle/Signature regressions, back/forward and deep-link r
   await page.goto('/lab'); const nav = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'});
   await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab'); await page.getByLabel('Văn bản', {exact: true}).fill('abc');
   await expect(page.getByRole('region', {name: 'Tính hash', exact: true})).toContainText('0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45');
-  await nav.getByRole('link', {name: 'Merkle Tree', exact: true}).click(); await action(page, 'Tạo cây và proof').click(); await expect(page.getByTestId('merkle-committed-root')).toBeVisible();
+  await nav.getByRole('link', {name: 'Cây Merkle', exact: true}).click(); await action(page, 'Tạo cây và proof').click(); await expect(page.getByTestId('merkle-committed-root')).toBeVisible();
   await action(page, 'Xác minh proof').click(); await expect(page.getByTestId('merkle-result').locator('strong')).toHaveText('VALID');
-  await nav.getByRole('link', {name: 'Signature / EIP-712', exact: true}).click(); await action(page, 'Phân tích và xác minh').click();
+  await nav.getByRole('link', {name: 'Chữ ký', exact: true}).click(); await action(page, 'Phân tích và xác minh').click();
   await expect(page.getByTestId('sig-crypto-result').locator(':scope > strong')).toHaveText('VALID');
-  await nav.getByRole('link', {name: 'EVM Transaction', exact: true}).click(); await run(page, 'Phân tích transaction', 'evm-current-hash');
+  await nav.getByRole('link', {name: 'Giao dịch EVM', exact: true}).click(); await run(page, 'Phân tích transaction', 'evm-current-hash');
   await page.goBack(); await expect(page.getByRole('heading', {level: 1})).toContainText('Signature / EIP-712');
   await page.goForward(); await page.reload(); await expect(page).toHaveURL(/tool=evm/); await run(page, 'Phân tích transaction', 'evm-current-hash');
-  await nav.getByRole('link', {name: 'Hash Commitment', exact: true}).click(); await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
+  await nav.getByRole('link', {name: 'Mã băm', exact: true}).click(); await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
 });
 
 for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [1440, 'light']] as const) {

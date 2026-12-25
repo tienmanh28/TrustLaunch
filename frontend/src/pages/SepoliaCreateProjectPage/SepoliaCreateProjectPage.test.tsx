@@ -10,6 +10,8 @@ import {projectRegistryAbi} from '../../blockchain/registry';
 import type {ReviewerConfig} from '../../blockchain/config';
 import {deadlineParts} from '../../components/ui/createDeadline';
 import {reviewConfig} from '../../blockchain/reviewFixtures.test-support';
+import {applyLocaleForTest, messages} from '../../i18n';
+import {LocaleBoundary} from '../../i18n/LocaleBoundary';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
 const mocks = vi.hoisted(() => ({
@@ -55,7 +57,7 @@ async function click(text: string) {
 }
 async function render() {
   await act(async () => {
-    root.render(<MemoryRouter><SepoliaCreateProjectPage /></MemoryRouter>);
+    root.render(<MemoryRouter><LocaleBoundary>{() => <SepoliaCreateProjectPage/>}</LocaleBoundary></MemoryRouter>);
   });
   await act(async () => { await pass(100); });
 }
@@ -425,6 +427,35 @@ it('accepts 1000.000001 exactly and clears only verified success',async()=>{
   const encode=(v:typeof input)=>encodeFunctionData({abi:projectRegistryAbi,functionName:'createProject',args:[v]});
   expect(encode(input)).toBe(encode(legacy));
   expect(sessionStorage.getItem('trustlaunch:create-draft:v1')).toBeNull();
+});
+it('sends the same project when the language changes after typing',async()=>{
+  const send=async(english:boolean)=>{
+    await act(async()=>applyLocaleForTest('vi'));await render();await fill();await setText('Mục tiêu (mUSDC)','1000.5');await setText('Milestone 1: phân bổ (mUSDC)','400.5');
+    await setText('Thời gian đánh giá (giờ)','48');const before=formValues();
+    if(english)await act(async()=>applyLocaleForTest('en'));
+    expect(formValues()).toEqual(before);
+    const texts=messages('full').sepoliaCreateProjectPage;
+    await click(texts.connectMetaMask);if(english)await act(async()=>{await pass(100);});
+    await click(texts.create);
+    expect(mocks.create).toHaveBeenCalledTimes(1);const input=mocks.create.mock.calls[0][1];
+    mocks.create.mockClear();await act(async()=>root.unmount());sessionStorage.clear();
+    document.body.innerHTML='<div id="root"></div>';root=createRoot(document.getElementById('root')!);authorized=false;
+    return input;
+  };
+  try {
+    const vietnamese=await send(false),english=await send(true);
+    expect(english).toEqual(vietnamese);expect(english.fundingGoal).toBe(1_000_500_000n);expect(english.reviewPeriod).toBe(172_800n);
+    expect(english.milestones.map((m:{allocation:bigint})=>m.allocation)).toEqual([400_500_000n,600_000_000n]);
+  } finally {await act(async()=>applyLocaleForTest('vi'));}
+});
+it.each(['1.000','1,000','12.345','1.000,5'])('refuses the goal %j in English too, before any wallet request',async value=>{
+  await render();await fill();await setText('Mục tiêu (mUSDC)',value);
+  try {
+    await act(async()=>applyLocaleForTest('en'));request.mockClear();
+    await click(messages('full').sepoliaCreateProjectPage.create);expect(request).not.toHaveBeenCalled();noSideEffects();
+    const box=[...document.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]')].find(node=>node.value===value)!;
+    expect(box.getAttribute('aria-invalid')).toBe('true');
+  } finally {await act(async()=>applyLocaleForTest('vi'));}
 });
 it.each(['rejection','rpc','pending'])('retains draft after %s',async mode=>{
   mocks.create.mockImplementation(async(_a:unknown,_i:unknown,update:(v:unknown)=>void)=>{if(mode==='pending')update({phase:'confirmation_unknown',hash:`0x${'1'.repeat(64)}`});throw Error(mode==='rejection'?'User rejected request':'RPC unavailable');});

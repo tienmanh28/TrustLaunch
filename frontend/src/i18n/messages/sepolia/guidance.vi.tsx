@@ -1,0 +1,28 @@
+import type {ReactNode} from 'react';
+
+export default {
+  explain: (term: ReactNode) => <>{term} · Giải thích</>,
+  progress: 'Tiến độ',
+  step: (current: ReactNode, total: ReactNode) => <>Bước {current} / {total}</>,
+  actionLabel: 'Giải thích thao tác',
+  whatTitle: 'Bạn sắp làm gì?',
+  moneyTitle: 'Tiền có di chuyển không?',
+  signTitle: 'Bạn có phải ký giao dịch không?',
+  sign: 'Có. Ví sẽ yêu cầu xác nhận một giao dịch; phí gas tính riêng.',
+  afterTitle: 'Sau bước này điều gì xảy ra?',
+  irreversible: 'Chỉ tiếp tục khi đúng ví và mạng. Giao dịch đã xác nhận không có nút hoàn tác.',
+  web3Details: 'Chi tiết Web3',
+  nextStep: 'BƯỚC TIẾP THEO',
+  loading: 'Đang đọc và kiểm tra dữ liệu. Chưa thể kết luận danh sách trống.',
+  empty: 'Hiện chưa có dữ liệu phù hợp cho ví này.',
+  error: 'Chưa đọc được dữ liệu. Đây không phải là kết quả danh sách trống.',
+  stale: 'Dữ liệu trước đó đang được kiểm tra lại. Thao tác tài chính tạm khóa.',
+  dataState: 'Trạng thái dữ liệu',
+  refresh: 'Đọc lại dữ liệu',
+  overloaded: 'Dịch vụ đọc dữ liệu đang quá tải. Chờ một chút rồi đọc lại; không gửi lại giao dịch để thử khắc phục.',
+  wrongNetwork: 'Bạn đang ở mạng khác hoặc chưa xác minh được mạng. Hãy chuyển sang mạng của dự án rồi đọc lại.',
+  rejected: 'Bạn đã hủy yêu cầu trong ví. Nếu đã có mã giao dịch, kiểm tra receipt trước khi gửi lại.',
+  insufficient: 'Kiểm tra số dư mUSDC, khoản bảo đảm khả dụng và phí gas của ví trước khi thử lại.',
+  unfinished: 'Chưa hoàn tất thao tác. Đọc lại trạng thái; nếu có mã giao dịch, kiểm tra receipt trước khi gửi lại.',
+  glossary: 'Giải thích thuật ngữ Web3',
+};

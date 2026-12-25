@@ -1,0 +1,131 @@
+export default {
+  /** Titles published in Vietnamese are quoted as published; the English version adds a gloss. */
+  /** Titles stay in the language of the document, so a reader can find it. The Vietnamese ones are explained in English. */
+  titleGlosses: {
+    'golden-gate-ir': 'Quan hệ cổ đông — Báo cáo',
+    'golden-gate-2025': 'Báo cáo thường niên 2025 — BCTC hợp nhất đã kiểm toán',
+    'vinhomes-2025': 'Báo cáo thường niên Vinhomes 2025 — BCTC hợp nhất đã kiểm toán',
+    'vinhomes-ir': 'Báo cáo tài chính Vinhomes',
+    'vn-personal-data': 'Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15',
+  },
+  'openai-founding': {
+    publisher: 'OpenAI',
+    reportingPeriod: '2015',
+    section: 'Giới thiệu và cam kết tài trợ ban đầu',
+    note: '',
+  },
+  'openai-funding': {
+    publisher: 'OpenAI',
+    reportingPeriod: 'Thông báo 27/02/2026',
+    section: 'Thông báo vốn và đối tác',
+    note: 'Thông báo lịch sử; không xác nhận toàn bộ tiền đã được chuyển, không phải báo cáo doanh thu.',
+  },
+  'openai-structure': {
+    publisher: 'OpenAI',
+    reportingPeriod: 'Cơ cấu tại đợt tái cấu trúc 28/10/2025',
+    section: 'Equity holders; quyền kiểm soát Foundation',
+    note: 'Tỷ lệ sở hữu lịch sử không phải bảng sở hữu hiện tại sau các vòng vốn mới.',
+  },
+  'openai-products': {
+    publisher: 'OpenAI',
+    reportingPeriod: 'Trang sản phẩm kiểm tra 08/10/2026',
+    section: 'Gói doanh nghiệp, hợp đồng tùy chỉnh và API',
+    note: 'Không dùng giá niêm yết để suy ra doanh thu hoặc lợi nhuận.',
+  },
+  'golden-gate-ir': {
+    publisher: 'Golden Gate',
+    reportingPeriod: 'Danh mục kiểm tra 08/10/2026',
+    section: 'Danh mục báo cáo thường niên và tài chính',
+    note: '',
+  },
+  'golden-gate-2025': {
+    publisher: 'Golden Gate / EY Việt Nam',
+    reportingPeriod: '01/01/2025–31/12/2025; cột so sánh 2024',
+    section: 'PDF 47: kiểm toán; PDF 50: B02; PDF 51: B03; trang in 92–101',
+    note: 'Đã tải và đọc tài liệu chính thức. Chi phí được chuẩn hóa thành số dương để trừ; không gán cho Vuvuzela hoặc từng cửa hàng.',
+  },
+  'vinhomes-2025': {
+    publisher: 'Vinhomes / EY Việt Nam',
+    reportingPeriod: '01/01/2025–31/12/2025; cột so sánh 2024',
+    section: 'PDF 89: kiểm toán; PDF 92: B02; PDF 93: B03; trang in 176–185',
+    note: 'Đã tải và đọc PDF chính thức. Ngày ký kiểm toán 23/03/2026; chưa xác minh ngày công bố bản thường niên. Đơn vị gốc triệu VND, chuẩn hóa × 1.000.000; không phải số liệu một dự án.',
+  },
+  'vinhomes-ir': {
+    publisher: 'Vinhomes',
+    reportingPeriod: 'Danh mục báo cáo',
+    section: 'Trang báo cáo',
+    note: 'Trang trả HTTP 403 qua công cụ; dùng PDF chính thức thay thế.',
+  },
+  'who-water': {
+    publisher: 'WHO',
+    reportingPeriod: 'Tài liệu sức khỏe cộng đồng',
+    section: 'Rủi ro ô nhiễm và quản lý an toàn nước',
+    note: '',
+  },
+  gs1: {
+    publisher: 'GS1',
+    reportingPeriod: 'Hướng dẫn phiên bản 2.0',
+    section: 'Giới thiệu và chia sẻ sự kiện chuỗi cung ứng',
+    note: '',
+  },
+  'w3c-vc': {
+    publisher: 'W3C',
+    reportingPeriod: 'W3C Recommendation 2.0',
+    section: 'Trust model; zero-knowledge proofs; privacy',
+    note: '',
+  },
+  'ethereum-gas': {
+    publisher: 'Ethereum.org',
+    reportingPeriod: 'Tài liệu kiểm tra 08/10/2026',
+    section: 'Gas, phí và thực thi EVM',
+    note: '',
+  },
+  unesco: {
+    publisher: 'UNESCO',
+    reportingPeriod: 'GEM Report 2023',
+    section: 'Vai trò và hạn chế của công nghệ trong giáo dục',
+    note: '',
+  },
+  'fao-soil': {
+    publisher: 'FAO',
+    reportingPeriod: 'Tài liệu môi trường 2023',
+    section: 'Khó khăn đo và theo dõi carbon đất',
+    note: '',
+  },
+  'openai-2025-funding': {
+    publisher: 'OpenAI',
+    reportingPeriod: 'Thông báo 31/03/2025',
+    section: 'Vốn công bố và định giá sau vòng vốn',
+    note: 'Thông báo 40 tỷ USD và định giá post-money 300 tỷ USD; không xác nhận tiền thực nhận.',
+  },
+  claude: {
+    publisher: 'Anthropic',
+    reportingPeriod: 'Trang sản phẩm kiểm tra 08/10/2026',
+    section: 'Sản phẩm AI',
+    note: '',
+  },
+  gemini: {
+    publisher: 'Google',
+    reportingPeriod: 'Trang sản phẩm kiểm tra 08/10/2026',
+    section: 'Sản phẩm AI',
+    note: '',
+  },
+  gdpr: {
+    publisher: 'Council of the EU',
+    reportingPeriod: 'EU; áp dụng từ 25/05/2018',
+    section: 'Phạm vi và nghĩa vụ xử lý dữ liệu',
+    note: 'Ngày công bố ở đây là ngày rà soát ghi trên nguồn. Không kết luận tuân thủ cho doanh nghiệp hoặc demo.',
+  },
+  'vn-personal-data': {
+    publisher: 'Bộ Công an Việt Nam',
+    reportingPeriod: 'Việt Nam; có hiệu lực 01/01/2026',
+    section: 'Thuộc tính văn bản: số ký hiệu, tình trạng, ngày hiệu lực',
+    note: 'Đối chiếu thuộc tính văn bản; chưa phân tích đầy đủ điều khoản hoặc văn bản hướng dẫn cho mỗi dự án.',
+  },
+  'bis-chips': {
+    publisher: 'BIS / U.S. Department of Commerce',
+    reportingPeriod: 'Hoa Kỳ; thông báo lịch sử tháng 05/2025',
+    section: 'PDF trang 1',
+    note: 'PDF ghi 12/05/2025; trang tin BIS liệt kê 13/05/2025. Lưu ngày của chính PDF. Không dùng thông báo lịch sử để kết luận lệnh cấm hiện tại.',
+  },
+};

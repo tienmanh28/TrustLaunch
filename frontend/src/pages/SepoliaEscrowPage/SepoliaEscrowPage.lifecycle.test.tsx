@@ -6,8 +6,10 @@ import type {Address} from 'viem';
 import type {OnchainSnapshot} from '../../blockchain/types';
 import type {AccountSnapshot, SepoliaGateway} from '../../blockchain/gateway';
 import {REMEDIATED_STACK} from '../../blockchain/config';
-import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import {notExecutedText, TransactionFlowError} from '../../blockchain/transactions';
 import {GuidedModeProvider} from '../../features/guided/GuidedMode';
+import {applyLocaleForTest, messages} from '../../i18n';
+import {LocaleBoundary} from '../../i18n/LocaleBoundary';
 import {SepoliaEscrowPage} from './SepoliaEscrowPage';
 
 // These tests describe v1 while it was the current release; v2 has its own (*.release.test.tsx, releases.test.ts).
@@ -127,7 +129,7 @@ beforeEach(async () => {
   mocks.gateway = view.gateway;
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
-  await act(async () => { root.render(<StrictMode><SepoliaEscrowPage projectConfig={config} /></StrictMode>); });
+  await act(async () => { root.render(<StrictMode><LocaleBoundary>{() => <SepoliaEscrowPage projectConfig={config}/>}</LocaleBoundary></StrictMode>); });
 });
 
 afterEach(async () => {
@@ -192,7 +194,7 @@ describe('Sepolia project escrow lifecycle', () => {
     const hash = `0x${'f'.repeat(64)}` as const;
     view.gateway.execute.mockImplementation(async (_account, _action, onUpdate) => {
       onUpdate({phase:'pending',hash}); onUpdate({phase:'not_executed',hash,receiptBlockNumber:11800190n});
-      throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash, 11800190n);
+      throw new TransactionFlowError('not_executed', new Error(notExecutedText()), hash, 11800190n);
     });
     await click('Chốt milestone');
     expect(document.querySelector('[role="dialog"] [data-testid="wrapped-call-note"]')?.textContent).toContain('Redeem Delegations');
@@ -355,6 +357,22 @@ it.each([false, true, 'unavailable'])('R4 activation requires fresh enrollment a
 });
 
 
+it('reads the contribution the same way after a switch to English',async()=>{
+  view.funding();await click('Đọc lại từ chain');
+  const input=document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
+  const fill=async(value:string)=>{await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});};
+  await fill('1000.5');
+  try {
+    await act(async()=>applyLocaleForTest('en'));
+    expect(document.querySelector('input[inputmode="decimal"]')).toBe(input);expect(input.value).toBe('1000.5');
+    const page=messages('sepolia').sepoliaEscrowPage;
+    for(const unclear of ['1.000','1,000','12.345','1.000,5']){await fill(unclear);expect(button(page.contributeButton).disabled).toBe(true);}
+    await fill('1000.5');await click(page.approveButton);await click(messages('sepolia').transactionPreview.continue);
+    expect(view.gateway.execute).toHaveBeenCalledTimes(1);
+    expect(view.gateway.execute).toHaveBeenCalledWith(creator,{kind:'approve',amount:1_000_500_000n},expect.any(Function));
+  } finally {await act(async()=>applyLocaleForTest('vi'));}
+});
+
 it('rejects invalid contribution amounts and revalidates at final confirmation', async()=>{
   view.funding();await click('Đọc lại từ chain');
   const input=document.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
@@ -384,12 +402,12 @@ it('reads Phase3 enrollment only while funding; activated projects avoid the dup
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800191n),reviewer:REMEDIATED_STACK.coordinator}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).not.toHaveBeenCalled();
-  expect(document.body.textContent).not.toContain('Trước khi kích hoạt, Creator cần');
+  expect(document.body.textContent).not.toContain('Trước khi nhận góp vốn, Creator cần');
   view.gateway.read.mockImplementation(async account => ({...snapshot(account,11800192n),reviewer:REMEDIATED_STACK.coordinator,projectState:0}));
   await click('Đọc lại từ chain');
   expect(view.gateway.publicClient.readContract).toHaveBeenCalledWith(expect.objectContaining({functionName:'isEnrolledEscrow',blockNumber:11800192n}));
   expect(view.gateway.execute).not.toHaveBeenCalled();
-  expect(document.body.textContent).toContain('Trước khi kích hoạt, Creator cần');
+  expect(document.body.textContent).toContain('Trước khi nhận góp vốn, Creator cần');
 });
 
 describe('G2-H1 contribution guard (known issue, docs/KNOWN_LIMITATIONS.md)', () => {

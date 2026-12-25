@@ -3,6 +3,10 @@ import {requireOwnerWalletMethod, requireOwnerWalletReadConsent} from '../app/ow
 import {locallyDisconnected, WALLET_SESSION_EVENT} from './walletConnectionState';
 import {createPublicClient, createWalletClient, custom, http, type Address, type EIP1193Provider} from 'viem';
 import {chainForId, SEPOLIA_CHAIN_ID} from './config';
+import {clientError} from './clientError';
+import {messages} from '../i18n';
+
+const t = () => messages('core').walletProvider;
 
 type Injected = EIP1193Provider & {isMetaMask?: boolean; providers?: Injected[]; isConnected?: () => boolean};
 type Announcement = {info?: {rdns?: string; name?: string; uuid?: string}; provider?: EIP1193Provider};
@@ -10,8 +14,9 @@ const disconnectedProviders = new WeakSet<object>();
 const WALLET_READ_TIMEOUT_MS = 8_000;
 
 export class WalletRequestTimeoutError extends Error {
+  readonly code = 'wallet_timeout';
   constructor(readonly method: string, readonly timeoutMs: number) {
-    super(`Ví không phản hồi ${method} sau ${timeoutMs / 1000} giây. Request có thể vẫn đang chờ trong MetaMask; hãy kiểm tra ví trước khi thử lại.`);
+    super(t().timeout(method, timeoutMs / 1000));
   }
 }
 
@@ -64,7 +69,7 @@ function bindingValid(binding: WalletBinding | undefined, provider: EIP1193Provi
   return !binding?.selected || binding.available && binding.selected.provider === provider
     && (generation === undefined || binding.generation === generation);
 }
-function staleBindingError() {return new Error('Provider/phiên ví đã thay đổi hoặc không còn hiện diện; chưa xác minh ví. Đọc lại trước khi chuẩn bị thao tác.');}
+function staleBindingError() {return new Error(t().staleBinding);}
 
 async function candidates(): Promise<SelectedWalletProvider[]> {
   const announced: Announcement[] = [];
@@ -90,9 +95,9 @@ async function candidates(): Promise<SelectedWalletProvider[]> {
   const injected = window.ethereum as Injected | undefined;
   for (const provider of injected?.providers?.filter(provider => provider.isMetaMask) ?? []) add(provider, 'MetaMask', 'legacy', undefined, true);
   if (injected?.isMetaMask) add(injected, 'MetaMask', 'legacy', undefined, true);
-  for (const item of announced) add(item.provider, item.info?.name || 'Ví EIP-6963', 'eip6963', item.info?.uuid);
-  for (const provider of injected?.providers ?? []) add(provider, 'Ví injected', 'legacy');
-  add(injected, 'window.ethereum (chưa xác định ví)', 'window.ethereum');
+  for (const item of announced) add(item.provider, item.info?.name || t().eip6963Wallet, 'eip6963', item.info?.uuid);
+  for (const provider of injected?.providers ?? []) add(provider, t().injectedWallet, 'legacy');
+  add(injected, t().unknownWallet, 'window.ethereum');
   return result.map(item => ({...item, candidateCount: result.length}));
 }
 
@@ -101,7 +106,7 @@ export async function selectWalletProvider(expectedChainId?: number, previous?: 
   requireFullDapp();
   requireOwnerWalletReadConsent();
   const binding = tabBinding();
-  if (!binding) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
+  if (!binding) throw clientError('wallet_missing', t().noWallet);
   if (binding.selecting) return binding.selecting;
   const selecting = (async () => {
     const found = await candidates();
@@ -118,7 +123,7 @@ export async function selectWalletProvider(expectedChainId?: number, previous?: 
       if (!available) throw staleBindingError();
       return {...retained, candidateCount: found.length};
     }
-    if (!found.length) throw new Error('Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.');
+    if (!found.length) throw clientError('wallet_missing', t().noWallet);
     const metamask = found.filter(item => item.isMetaMask);
     const preferred = metamask.length ? metamask : found;
     let selected = preferred[0];
@@ -186,10 +191,10 @@ export function sessionWalletTransport(provider: EIP1193Provider, sessionValid: 
     requireFullDapp();
     requireOwnerWalletMethod(args.method);
     if (signing.has(args.method)) {
-      if (!sessionValid() || !bindingValid(binding, provider, generation)) throw new Error('Ví đã đổi phiên; chuẩn bị lại thao tác trước khi ký.');
+      if (!sessionValid() || !bindingValid(binding, provider, generation)) throw clientError('session_changed', t().sessionChanged);
       // One operation gets one dispatch, including viem method-namespace
       // fallback after ambiguous -32000/invalid-input responses. Never resend.
-      if (signingDispatched) throw new Error('Không gửi lại yêu cầu chưa rõ kết quả. Kiểm tra hoạt động trong ví.');
+      if (signingDispatched) throw new Error(t().neverResend);
       signingDispatched = true;
     }
     return await provider.request(args) as never;
@@ -280,7 +285,7 @@ export async function switchSelectedProviderToAnvil(
     diagnostic = await inspectProvider(selected, expectedChainId);
   }
   if (diagnostic.detectedChainId !== expectedChainId) {
-    throw new Error(`MetaMask đã nhận yêu cầu đổi mạng nhưng ví vẫn ở mạng khác (chain ID ${diagnostic.detectedChainId}); cần chain ID ${expectedChainId}. Chưa có giao dịch nào được gửi.`);
+    throw new Error(t().stillOtherNetwork(diagnostic.detectedChainId, expectedChainId));
   }
   return diagnostic;
 }
@@ -297,10 +302,10 @@ export async function switchSelectedProviderToSepolia(
     diagnostic = await inspectProvider(selected, SEPOLIA_CHAIN_ID);
   }
   if (diagnostic.detectedChainId !== SEPOLIA_CHAIN_ID) {
-    throw new Error(`MetaMask đã nhận yêu cầu đổi mạng nhưng ví vẫn ở mạng khác (chain ID ${diagnostic.detectedChainId}); cần Sepolia (chain ID ${SEPOLIA_CHAIN_ID}). Chưa có giao dịch nào được gửi.`);
+    throw new Error(t().stillNotSepolia(diagnostic.detectedChainId, SEPOLIA_CHAIN_ID));
   }
   if (expectedAccount && diagnostic.account?.toLowerCase() !== expectedAccount.toLowerCase()) {
-    throw new Error(`Ví đã đổi sang tài khoản khác sau khi chuyển mạng; cần tài khoản ${expectedAccount}. Chưa có giao dịch nào được gửi.`);
+    throw clientError('action_check', t().accountChanged(expectedAccount));
   }
   return diagnostic;
 }

@@ -7,6 +7,8 @@ import { useToast } from '../../components/feedback/ToastContext';
 import { Milestone, ProjectCategory } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import {DemoAmountInput} from '../../features/projects/DemoAmountInput';
+import {categoryLabel} from '../../features/projects/demoText';
 import { Select } from '../../components/ui/Select';
 import { Textarea } from '../../components/ui/Textarea';
 import { formatUSDC } from '../../utils/format';
@@ -26,6 +28,9 @@ import {
   ExternalLink,
   ShieldCheck
 } from 'lucide-react';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').createProjectPage;
 
 interface FormData {
   // Step 1
@@ -69,10 +74,8 @@ export const CreateProjectPage: React.FC = () => {
 
   const [formData, setFormData] = useState<FormData>({
     title: 'Decentralized Climate Data Oracle',
-    tagline: 'Mạng lưới cung cấp dữ liệu khí hậu thời gian thực cho các smart contract bảo hiểm nông nghiệp.',
-    detailedOverview: `Dự án phát triển mạng lưới node phi tập trung ghi nhận nhiệt độ, lượng mưa và hạn hán từ các trạm khí tượng tư nhân.
-Dữ liệu được chuẩn hóa và cung cấp qua API on-chain Sepolia để tự động hóa việc chi trả bảo hiểm hạn hán cho nông dân.
-Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn thành các node trạm đo thực địa.`,
+    tagline: t().exampleTagline,
+    detailedOverview: t().exampleOverview,
     category: 'DeSci & Môi trường',
     websiteUrl: 'https://climate-oracle.demo',
     logoUrl: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=200&q=80',
@@ -87,22 +90,22 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
     milestones: [
       {
         id: 'new-ms-1',
-        title: 'Cột mốc 1: Triển khai 10 trạm đo mẫu và smart contract Adapter',
-        description: 'Lắp đặt 10 trạm thử nghiệm tại Đồng bằng sông Cửu Long và kết nối feed dữ liệu lên testnet.',
+        title: t().exampleStep1,
+        description: t().exampleStep1Description,
         deadline: '2026-10-25',
         releasePercentage: 35
       },
       {
         id: 'new-ms-2',
-        title: 'Cột mốc 2: Xây dựng SDK cho các dApp bảo hiểm đối tác',
-        description: 'Phát hành thư viện TypeScript và hợp đồng mẫu bảo hiểm nông nghiệp tự động giải ngân.',
+        title: t().exampleStep2,
+        description: t().exampleStep2Description,
         deadline: '2026-11-10',
         releasePercentage: 35
       },
       {
         id: 'new-ms-3',
-        title: 'Cột mốc 3: Báo cáo kiểm toán dữ liệu và bàn giao mã nguồn mở',
-        description: 'Kiểm toán độ trễ và tính xác thực dữ liệu từ viện khí tượng độc lập.',
+        title: t().exampleStep3,
+        description: t().exampleStep3Description,
         deadline: '2026-11-30',
         releasePercentage: 30
       }
@@ -120,43 +123,43 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
     const newErrors: Record<string, string> = {};
 
     if (step === 1) {
-      if (!formData.title.trim()) newErrors.title = 'Tên dự án không được để trống.';
-      if (!formData.tagline.trim()) newErrors.tagline = 'Mô tả ngắn không được để trống.';
-      if (formData.tagline.length < 20) newErrors.tagline = 'Mô tả ngắn cần ít nhất 20 ký tự.';
-      if (!formData.detailedOverview.trim()) newErrors.detailedOverview = 'Mô tả chi tiết không được để trống.';
+      if (!formData.title.trim()) newErrors.title = t().titleRequired;
+      if (!formData.tagline.trim()) newErrors.tagline = t().taglineRequired;
+      if (formData.tagline.length < 20) newErrors.tagline = t().taglineTooShort;
+      if (!formData.detailedOverview.trim()) newErrors.detailedOverview = t().overviewRequired;
     }
 
     if (step === 2) {
-      if (formData.fundingGoalUSDC <= 0) newErrors.fundingGoalUSDC = 'Mục tiêu gọi vốn phải lớn hơn 0.';
-      if (!formData.startDate) newErrors.startDate = 'Vui lòng chọn ngày bắt đầu.';
-      if (!formData.endDate) newErrors.endDate = 'Vui lòng chọn ngày kết thúc.';
+      if (formData.fundingGoalUSDC <= 0) newErrors.fundingGoalUSDC = t().goalPositive;
+      if (!formData.startDate) newErrors.startDate = t().startRequired;
+      if (!formData.endDate) newErrors.endDate = t().endRequired;
       if (formData.startDate && formData.endDate && new Date(formData.endDate) <= new Date(formData.startDate)) {
-        newErrors.endDate = 'Ngày kết thúc phải sau ngày bắt đầu.';
+        newErrors.endDate = t().endAfterStart;
       }
-      if (formData.minContributionUSDC <= 0) newErrors.minContributionUSDC = 'Mức đóng góp tối thiểu phải lớn hơn 0.';
+      if (formData.minContributionUSDC <= 0) newErrors.minContributionUSDC = t().minimumPositive;
       if (formData.maxContributionUSDC < formData.minContributionUSDC) {
-        newErrors.maxContributionUSDC = 'Mức tối đa phải lớn hơn hoặc bằng mức tối thiểu.';
+        newErrors.maxContributionUSDC = t().maximumAtLeastMinimum;
       }
     }
 
     if (step === 3) {
       if (formData.milestones.length === 0) {
-        newErrors.milestones = 'Dự án cần ít nhất một cột mốc giải ngân.';
+        newErrors.milestones = t().milestoneRequired;
       }
       if (totalPercentage !== 100) {
-        newErrors.milestonesTotal = `Tổng tỷ lệ các cột mốc phải bằng chính xác 100% (Hiện tại: ${totalPercentage}%).`;
+        newErrors.milestonesTotal = t().totalMustBe100(totalPercentage);
       }
       formData.milestones.forEach((m, idx) => {
-        if (!m.title.trim()) newErrors[`ms_title_${idx}`] = 'Tên cột mốc không được để trống.';
-        if (!m.deadline) newErrors[`ms_deadline_${idx}`] = 'Cần chọn thời hạn hoàn thành.';
-        if (m.releasePercentage <= 0) newErrors[`ms_percent_${idx}`] = 'Tỷ lệ giải ngân phải lớn hơn 0%.';
+        if (!m.title.trim()) newErrors[`ms_title_${idx}`] = t().milestoneTitleRequired;
+        if (!m.deadline) newErrors[`ms_deadline_${idx}`] = t().milestoneDeadlineRequired;
+        if (m.releasePercentage <= 0) newErrors[`ms_percent_${idx}`] = t().percentPositive;
       });
     }
 
     if (step === 4) {
-      if (!wallet.isConnected) newErrors.wallet = 'Bạn cần kết nối ví mô phỏng để tạo dự án demo; không triển khai hợp đồng thật.';
-      if (!wallet.isCorrectNetwork) newErrors.network = 'Hãy chọn nhãn mạng Sepolia trong ví mô phỏng.';
-      if (!formData.agreedTerms) newErrors.terms = 'Bạn cần đồng ý với điều khoản mô phỏng.';
+      if (!wallet.isConnected) newErrors.wallet = t().walletRequired;
+      if (!wallet.isCorrectNetwork) newErrors.network = t().networkRequired;
+      if (!formData.agreedTerms) newErrors.terms = t().termsRequired;
     }
 
     setErrors(newErrors);
@@ -185,7 +188,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         ...prev.milestones,
         {
           id: `new-ms-${Date.now()}`,
-          title: `Cột mốc ${newOrder}: `,
+          title: t().newMilestoneTitle(newOrder),
           description: '',
           deadline: '',
           releasePercentage: defaultPercent
@@ -247,7 +250,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         category: formData.category,
         status: 'FUNDING',
         founderAddress: wallet.address,
-        founderName: 'Nhà sáng lập (Bạn)',
+        founderName: t().demoFounder,
         network: 'Sepolia',
         bannerUrl: formData.bannerUrl,
         logoUrl: formData.logoUrl,
@@ -262,8 +265,8 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
 
       addToast({
         type: 'success',
-        title: 'Đã tạo dự án minh họa!',
-        message: `Dự án ${formData.title} đã được lưu trong trình duyệt để thử nghiệm.`,
+        title: t().createdTitle,
+        message: t().createdMessage(formData.title),
         txHash: created.txHash
       });
 
@@ -272,10 +275,10 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
   };
 
   const stepNames = [
-    'Thông tin cơ bản',
-    'Thiết lập gọi vốn',
-    'Cột mốc',
-    'Kiểm tra & tạo'
+    t().stepBasics,
+    t().stepFunding,
+    t().stepMilestones,
+    t().stepReview
   ];
 
   return (
@@ -283,10 +286,10 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
-          Tạo dự án minh họa
+          {t().createSample}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Thực hành gọi vốn theo từng cột mốc với dữ liệu mô phỏng trong trình duyệt.
+          {t().intro}
         </p>
       </div>
 
@@ -298,11 +301,11 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         {currentStep === 1 && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-3">
-              Bước 1: Thông tin cơ bản dự án
+              {t().headingBasics}
             </h2>
 
             <Input
-              label="Tên dự án"
+              label={t().titleLabel}
               required
               value={formData.title}
               onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -311,48 +314,48 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             />
 
             <Input
-              label="Mô tả ngắn gọn (Tagline)"
+              label={t().taglineLabel}
               required
               value={formData.tagline}
               onChange={e => setFormData({ ...formData, tagline: e.target.value })}
               errorMessage={errors.tagline}
-              helperText="Tóm tắt giá trị cốt lõi của dự án trong 1-2 câu ngắn gọn."
+              helperText={t().taglineHelp}
             />
 
             <Select
-              label="Danh mục dự án"
+              label={t().categoryLabel}
               required
               value={formData.category}
               onChange={e => setFormData({ ...formData, category: e.target.value as ProjectCategory })}
               options={[
-                { value: 'Mã nguồn mở', label: 'Mã nguồn mở' },
-                { value: 'DeSci & Môi trường', label: 'DeSci & Môi trường' },
-                { value: 'Bảo mật & Quyền riêng tư', label: 'Bảo mật & Quyền riêng tư' },
-                { value: 'Công cụ lập trình', label: 'Công cụ lập trình' },
-                { value: 'Giáo dục & Xã hội', label: 'Giáo dục & Xã hội' },
-                { value: 'Cơ sở hạ tầng Web3', label: 'Cơ sở hạ tầng Web3' }
+                { value: 'Mã nguồn mở', label: categoryLabel('Mã nguồn mở') },
+                { value: 'DeSci & Môi trường', label: categoryLabel('DeSci & Môi trường') },
+                { value: 'Bảo mật & Quyền riêng tư', label: categoryLabel('Bảo mật & Quyền riêng tư') },
+                { value: 'Công cụ lập trình', label: categoryLabel('Công cụ lập trình') },
+                { value: 'Giáo dục & Xã hội', label: categoryLabel('Giáo dục & Xã hội') },
+                { value: 'Cơ sở hạ tầng Web3', label: categoryLabel('Cơ sở hạ tầng Web3') }
               ]}
             />
 
             <Textarea
-              label="Mô tả chi tiết & Kế hoạch sử dụng vốn"
+              label={t().overviewLabel}
               required
               rows={5}
               value={formData.detailedOverview}
               onChange={e => setFormData({ ...formData, detailedOverview: e.target.value })}
               errorMessage={errors.detailedOverview}
-              helperText="Giới thiệu cách thực hiện dự án, lý do gọi vốn và kế hoạch sử dụng tiền."
+              helperText={t().overviewHelp}
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
-                label="Website dự án"
+                label={t().websiteLabel}
                 value={formData.websiteUrl}
                 onChange={e => setFormData({ ...formData, websiteUrl: e.target.value })}
                 placeholder="https://..."
               />
               <Input
-                label="Đường dẫn ảnh bìa"
+                label={t().bannerLabel}
                 value={formData.bannerUrl}
                 onChange={e => setFormData({ ...formData, bannerUrl: e.target.value })}
                 placeholder="https://..."
@@ -365,34 +368,33 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         {currentStep === 2 && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-3">
-              Bước 2: Thiết lập vòng gọi vốn
+              {t().headingFunding}
             </h2>
 
             <div className="p-3 bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 rounded-xl text-xs text-teal-900 dark:text-teal-200">
-              <strong>Demo mô phỏng:</strong> Mock USDC là số liệu trong trình duyệt để thử gọi vốn theo cột mốc; không chuyển token hoặc triển khai hợp đồng Sepolia.
+              {t().demoNote}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                label="Mục tiêu gọi vốn (Mock USDC)"
-                type="number"
+              <DemoAmountInput
+                label={t().goalLabel}
                 required
                 value={formData.fundingGoalUSDC}
-                onChange={e => setFormData({ ...formData, fundingGoalUSDC: Number(e.target.value) })}
+                onAmount={value => setFormData({ ...formData, fundingGoalUSDC: value })}
                 errorMessage={errors.fundingGoalUSDC}
                 rightAddon={<span className="text-xs font-sans tabular-nums font-bold text-slate-400">USDC</span>}
               />
 
               <Input
-                label="Token thanh toán"
+                label={t().tokenLabel}
                 disabled
-                value="Mock USDC (mô phỏng)"
+                value={t().tokenValue}
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
-                label="Ngày bắt đầu"
+                label={t().startLabel}
                 type="date"
                 required
                 value={formData.startDate}
@@ -401,7 +403,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               />
 
               <Input
-                label="Ngày kết thúc"
+                label={t().endLabel}
                 type="date"
                 required
                 value={formData.endDate}
@@ -411,19 +413,17 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                label="Mức đóng góp tối thiểu (USDC)"
-                type="number"
+              <DemoAmountInput
+                label={t().minimumLabel}
                 value={formData.minContributionUSDC}
-                onChange={e => setFormData({ ...formData, minContributionUSDC: Number(e.target.value) })}
+                onAmount={value => setFormData({ ...formData, minContributionUSDC: value })}
                 errorMessage={errors.minContributionUSDC}
               />
 
-              <Input
-                label="Mức đóng góp tối đa (USDC)"
-                type="number"
+              <DemoAmountInput
+                label={t().maximumLabel}
                 value={formData.maxContributionUSDC}
-                onChange={e => setFormData({ ...formData, maxContributionUSDC: Number(e.target.value) })}
+                onAmount={value => setFormData({ ...formData, maxContributionUSDC: value })}
                 errorMessage={errors.maxContributionUSDC}
               />
             </div>
@@ -436,10 +436,10 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Bước 3: Cột mốc
+                  {t().headingMilestones}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Chia dự án thành các cột mốc. Tổng tỷ lệ giải ngân cần bằng 100%.
+                  {t().milestonesIntro}
                 </p>
               </div>
 
@@ -449,7 +449,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                 onClick={addMilestone}
                 leftIcon={<Plus className="w-4 h-4" />}
               >
-                Thêm cột mốc
+                {t().addMilestone}
               </Button>
             </div>
 
@@ -469,7 +469,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                 )}
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider block">
-                    Tổng tỷ lệ phân bổ:
+                    {t().totalLabel}
                   </span>
                   <span className="text-base font-bold font-sans tabular-nums">
                     {totalPercentage}% / 100%
@@ -478,9 +478,9 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               </div>
 
               <div className="text-xs font-medium">
-                {totalPercentage === 100 && '✓ Tổng tỷ lệ đã đủ 100%.'}
-                {totalPercentage < 100 && `Cần thêm ${remainingPercentage}% nữa để đạt 100%.`}
-                {totalPercentage > 100 && `Đã vượt quá 100% (thừa ${totalPercentage - 100}%). Vui lòng giảm bớt.`}
+                {totalPercentage === 100 && t().totalComplete}
+                {totalPercentage < 100 && t().totalMissing(remainingPercentage)}
+                {totalPercentage > 100 && t().totalOver(totalPercentage - 100)}
               </div>
             </div>
 
@@ -500,7 +500,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-sans tabular-nums font-bold text-slate-500 uppercase tracking-wider">
-                        Cột mốc #{index + 1}
+                        {t().milestoneNumber(index + 1)}
                       </span>
                       <div className="flex items-center gap-1">
                         <button
@@ -508,7 +508,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                           onClick={() => moveMilestone(index, 'up')}
                           disabled={index === 0}
                           className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                          title="Di chuyển lên"
+                          title={t().moveUp}
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
@@ -517,7 +517,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                           onClick={() => moveMilestone(index, 'down')}
                           disabled={index === formData.milestones.length - 1}
                           className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                          title="Di chuyển xuống"
+                          title={t().moveDown}
                         >
                           <ArrowDown className="w-4 h-4" />
                         </button>
@@ -525,7 +525,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                           type="button"
                           onClick={() => removeMilestone(index)}
                           className="p-1 text-rose-500 hover:text-rose-700 ml-2"
-                          title="Xóa cột mốc này"
+                          title={t().removeMilestone}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -533,24 +533,24 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                     </div>
 
                     <Input
-                      label="Tên cột mốc"
+                      label={t().milestoneTitleLabel}
                       value={ms.title}
                       onChange={e => updateMilestone(index, 'title', e.target.value)}
-                      placeholder="VD: Cột mốc 1: Hoàn thiện Smart Contract"
+                      placeholder={t().milestoneTitlePlaceholder}
                       errorMessage={errors[`ms_title_${index}`]}
                     />
 
                     <Textarea
-                      label="Mô tả kết quả bàn giao"
+                      label={t().deliverableLabel}
                       rows={2}
                       value={ms.description}
                       onChange={e => updateMilestone(index, 'description', e.target.value)}
-                      placeholder="Chi tiết sản phẩm, commit GitHub, bản thử nghiệm..."
+                      placeholder={t().deliverablePlaceholder}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <Input
-                        label="Hạn hoàn thành"
+                        label={t().deadlineLabel}
                         type="date"
                         value={ms.deadline}
                         onChange={e => updateMilestone(index, 'deadline', e.target.value)}
@@ -558,7 +558,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                       />
 
                       <Input
-                        label="Tỷ lệ giải ngân (%)"
+                        label={t().percentLabel}
                         type="number"
                         min={1}
                         max={100}
@@ -570,7 +570,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
 
                       <div className="w-full">
                         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                          Số tiền tương ứng
+                          {t().equivalentAmount}
                         </label>
                         <div className="py-2.5 px-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-sans tabular-nums font-semibold text-teal-700 dark:text-teal-400">
                           {formatUSDC(equivalentUSDC)} USDC
@@ -588,7 +588,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
         {currentStep === 4 && (
           <div className="space-y-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-3">
-              Bước 4: Kiểm tra & tạo
+              {t().headingReview}
             </h2>
 
             {/* Campaign Summary Card */}
@@ -596,24 +596,24 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               <div className="flex justify-between items-center pb-2 border-b border-slate-200/60 dark:border-slate-700">
                 <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">{formData.title}</span>
                 <span className="bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 px-2 py-0.5 rounded font-semibold">
-                  {formData.category}
+                  {categoryLabel(formData.category)}
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <span className="text-slate-400 block">Mục tiêu:</span>
+                  <span className="text-slate-400 block">{t().goalSummary}</span>
                   <span className="font-sans tabular-nums font-bold text-slate-900 dark:text-slate-100">{formatUSDC(formData.fundingGoalUSDC)} USDC</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Thời hạn:</span>
+                  <span className="text-slate-400 block">{t().periodSummary}</span>
                   <span>{formData.startDate} → {formData.endDate}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Số cột mốc:</span>
-                  <span className="font-semibold">{formData.milestones.length} giai đoạn</span>
+                  <span className="text-slate-400 block">{t().milestoneCountSummary}</span>
+                  <span className="font-semibold">{t().milestoneCount(formData.milestones.length)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Nhãn mạng mô phỏng:</span>
+                  <span className="text-slate-400 block">{t().networkSummary}</span>
                   <span className="font-sans tabular-nums text-emerald-600 font-semibold">Sepolia Testnet</span>
                 </div>
               </div>
@@ -622,7 +622,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
             {/* Verification Checklist */}
             <div className="space-y-3">
               <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Kiểm tra trước khi tạo:
+                {t().checklistTitle}
               </h3>
 
               <div className="space-y-2 text-xs">
@@ -632,7 +632,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Tổng tỷ lệ giải ngân các cột mốc bằng 100% ({totalPercentage}%)</span>
+                  <span>{t().checkTotal(totalPercentage)}</span>
                 </div>
 
                 <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
@@ -641,7 +641,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Mục tiêu gọi vốn lớn hơn 0 ({formatUSDC(formData.fundingGoalUSDC)} Mock USDC)</span>
+                  <span>{t().checkGoal(formatUSDC(formData.fundingGoalUSDC))}</span>
                 </div>
 
                 <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
@@ -650,7 +650,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Ví demo của người khởi tạo ({wallet.isConnected ? `${wallet.address}, địa chỉ mô phỏng` : 'chưa kết nối'})</span>
+                  <span>{t().checkWallet(wallet.isConnected ? t().simulatedAddress(wallet.address) : t().notConnected)}</span>
                 </div>
 
                 <div className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
@@ -659,7 +659,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
-                  <span>Nhãn mạng ví mô phỏng ({wallet.network})</span>
+                  <span>{t().checkNetwork(wallet.network)}</span>
                 </div>
               </div>
             </div>
@@ -674,7 +674,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
                   className="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
                 <span className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Tôi hiểu rằng chiến dịch này chỉ được tạo trong <strong>dữ liệu mô phỏng của trình duyệt</strong>, không triển khai hợp đồng hoặc chuyển token. Biểu quyết demo không thay thế quy trình Reviewer của protocol Sepolia.
+                  {t().terms}
                 </span>
               </label>
               {errors.terms && (
@@ -693,7 +693,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               onClick={handleBack}
               leftIcon={<ArrowLeft className="w-4 h-4" />}
             >
-              Quay lại
+              {t().back}
             </Button>
           ) : (
             <div />
@@ -706,7 +706,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               onClick={handleNext}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              Tiếp tục
+              {t().next}
             </Button>
           ) : (
             <Button
@@ -716,7 +716,7 @@ Vốn huy động được khóa trong Escrow và chỉ giải ngân khi hoàn t
               isLoading={isSubmitting}
               leftIcon={<ShieldCheck className="w-5 h-5" />}
             >
-              Tạo dự án minh họa
+              {t().createSample}
             </Button>
           )}
         </div>

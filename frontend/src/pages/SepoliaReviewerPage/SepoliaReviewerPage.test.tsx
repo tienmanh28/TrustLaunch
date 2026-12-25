@@ -7,7 +7,7 @@ import {SepoliaReviewerPage} from './SepoliaReviewerPage';
 import {ReviewerGateway} from '../../blockchain/reviewerGateway';
 import {reviewerFixture} from '../../blockchain/reviewerFixtures.test-support';
 import {inspectProvider, selectWalletProvider} from '../../blockchain/walletProvider';
-import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import {notExecutedText, TransactionFlowError} from '../../blockchain/transactions';
 import type {ReviewerAction, ReviewerSnapshot} from '../../blockchain/reviewerModel';
 import type {TransactionUpdate} from '../../blockchain/types';
 import {router} from '../../app/router';
@@ -87,7 +87,7 @@ it.each(['approve','stake'])('shows failed %s without optimistic balances and pr
 });
 it('reports a wallet transaction that did not carry out the action as a failure, re-reads the chain and allows a retry',async()=>{
   mocks.execute.mockImplementation(async (_p:unknown,_a:unknown,_action:unknown,update:(u:TransactionUpdate)=>void)=>{
-    update({phase:'pending',hash});update({phase:'not_executed',hash,receiptBlockNumber:100n});throw new TransactionFlowError('not_executed',new Error(NOT_EXECUTED),hash,100n);
+    update({phase:'pending',hash});update({phase:'not_executed',hash,receiptBlockNumber:100n});throw new TransactionFlowError('not_executed',new Error(notExecutedText()),hash,100n);
   });
   await mount();const reads=mocks.read.mock.calls.length;await input('stake-amount','100');await click('Cấp quyền mUSDC');
   expect(document.querySelector('[role="alert"]')!.textContent).toContain('chưa được thực hiện');expect(body()).toContain(hash);expect(body()).not.toContain('✓ Thao tác');
@@ -97,7 +97,7 @@ it('applies the same rule when an unknown receipt is checked again',async()=>{
   mocks.execute.mockImplementation(async (_p:unknown,_a:unknown,_action:unknown,update:(u:TransactionUpdate)=>void)=>{
     update({phase:'pending',hash});update({phase:'confirmation_unknown',hash});throw new TransactionFlowError('confirmation_unknown',new Error('timeout'),hash);
   });
-  mocks.recheck.mockRejectedValue(new TransactionFlowError('not_executed',new Error(NOT_EXECUTED),hash,100n));
+  mocks.recheck.mockRejectedValue(new TransactionFlowError('not_executed',new Error(notExecutedText()),hash,100n));
   await mount();await input('stake-amount','100');await click('Cấp quyền mUSDC');expect(button('Cấp quyền mUSDC').disabled).toBe(true);
   await click('Kiểm tra lại');
   expect(mocks.recheck).toHaveBeenCalledWith(hash,first,{kind:'approve',amount:100_000_000n});

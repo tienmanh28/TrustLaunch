@@ -1,7 +1,0 @@
-{
-  "status": "FAIL",
-  "phase": "preflight",
-  "reason": "spawnSync git EPERM",
-  "tx": null,
-  "nextAction": "STOP; read-only reconciliation only"
-}

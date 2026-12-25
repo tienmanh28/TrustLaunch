@@ -1,18 +1,21 @@
 import {getAddress, isAddress, zeroAddress, type Address} from 'viem';
 import {requireFullDapp} from '../../app/presentation';
 import {configuredChainId} from '../../blockchain/config';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').vestingConfig;
 
 export type VestingConfig = Readonly<{chainId: 31337; rpcUrl: string; vault: Address}>;
 export function requireVestingDevelopment() {
   requireFullDapp();
-  if (!import.meta.env.DEV) throw new Error('Vesting chỉ khả dụng trong Full DApp development trên Anvil local.');
+  if (!import.meta.env.DEV) throw new Error(t().developmentOnly);
 }
 export function validateVestingConfig(config: VestingConfig): VestingConfig {
   requireVestingDevelopment();
   const url = new URL(config.rpcUrl);
   if (config.chainId !== 31337 || url.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(url.hostname)
-    || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('Vesting chỉ hỗ trợ Anvil loopback HTTP chain 31337.');
-  if (!isAddress(config.vault) || getAddress(config.vault) === zeroAddress) throw new Error('Thiếu địa chỉ vesting vault hợp lệ.');
+    || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error(t().loopbackOnly);
+  if (!isAddress(config.vault) || getAddress(config.vault) === zeroAddress) throw new Error(t().vaultMissing);
   return Object.freeze({...config, vault: getAddress(config.vault), rpcUrl: url.href});
 }
 export function readVestingConfig(): VestingConfig | undefined {

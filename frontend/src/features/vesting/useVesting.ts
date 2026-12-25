@@ -7,6 +7,9 @@ import type {TransactionUpdate} from '../../blockchain/types';
 import {loadClaimJournal, saveClaimJournal, type ClaimJournal} from './journal';
 import {vestingError, type VestingSnapshot} from './model';
 import type {PreparedClaim, VestingGateway} from './gateway';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').useVesting;
 
 export function useVesting(gateway: VestingGateway) {
   const [snapshot, setSnapshot] = useState<VestingSnapshot>();
@@ -27,7 +30,7 @@ export function useVesting(gateway: VestingGateway) {
     pending.current = value;
     if (mounted.current) setJournal(value);
     if (!required) try {saveClaimJournal(gateway.config, value);} catch {
-      if (mounted.current) setError('Không lưu được ngữ cảnh giao dịch. Giữ trang và sao chép hash trước khi rời đi.');
+      if (mounted.current) setError(t().contextNotSaved);
     }
   }, [gateway]);
   const refresh = useCallback(async () => {
@@ -37,7 +40,7 @@ export function useVesting(gateway: VestingGateway) {
       const data = await gateway.read(minimum.current);
       if (mounted.current && readEpoch.current === version) {setSnapshot(data); setError('');}
     } catch {
-      if (mounted.current && readEpoch.current === version) {setSnapshot(undefined); setError('RPC/state chưa xác minh được. Claim bị chặn; thử Đọc lại từ chain.');}
+      if (mounted.current && readEpoch.current === version) {setSnapshot(undefined); setError(t().stateUnverified);}
     } finally {if (mounted.current && readEpoch.current === version) setLoading(false);}
   }, [gateway]);
   const inspect = useCallback(async () => {
@@ -127,11 +130,11 @@ export function useVesting(gateway: VestingGateway) {
       ++readEpoch.current;
       setSnapshot(result.snapshot); setTx({phase: result.receipt.status === 'success' ? 'confirmed' : 'reverted', hash: record.hash});
       persist(undefined);
-    } catch {setError('Chưa đối chiếu được receipt/event/state. Giữ hash và không gửi claim mới.');}
+    } catch {setError(t().recheckFailed);}
     finally {operation.current = false; if (mounted.current) setBusy(false);}
   };
-  const reason = journal ? 'Claim trước chưa đối chiếu; không gửi lại.' : loading ? 'Đang đọc state từ chain.' : !snapshot ? 'Chưa có snapshot xác minh.'
-    : !wallet?.account ? 'Kết nối ví để gửi claim.' : wallet.detectedChainId !== 31337 ? 'Ví đang sai mạng; chuyển sang Anvil local (31337).'
-    : !snapshot.funded ? 'Vault chưa fund.' : snapshot.releasable === 0n ? 'Chưa có token có thể claim.' : '';
+  const reason = journal ? t().previousClaimUnresolved : loading ? t().readingState : !snapshot ? t().noSnapshot
+    : !wallet?.account ? t().connectToClaim : wallet.detectedChainId !== 31337 ? t().wrongNetwork
+    : !snapshot.funded ? t().vaultNotFunded : snapshot.releasable === 0n ? t().nothingToClaim : '';
   return {snapshot, wallet, preview, tx, txSender, journal, error, loading, busy, reason, connect, prepare, confirm, refresh, recheck};
 }

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import React, {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
+import {clientError} from '../../blockchain/clientError';
 import {MemoryRouter} from 'react-router-dom';
 import {beforeEach, afterEach, describe, expect, it, vi} from 'vitest';
 import {SepoliaDashboardPage} from './SepoliaDashboardPage';
@@ -43,8 +44,11 @@ it('clears live balances on wrong chain and does not read Demo or request wallet
   expect(document.body.textContent).not.toContain(first);expect(document.body.textContent).toContain('Ví cần ở mạng Sepolia');
   expect(readPortfolio).toHaveBeenCalledTimes(1);
 });
-it.each(['Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.', 'Chưa có tài khoản được cấp quyền. Kết nối ví rồi đọc lại.'])('treats disconnected wallet as an intentional state: %s', async message => {
-  vi.mocked(inspectSelectedWallet).mockRejectedValueOnce(new Error(message));
+it.each([
+  ['no wallet in this tab', () => vi.mocked(inspectSelectedWallet).mockRejectedValueOnce(clientError('wallet_missing', 'Tab không có ví EIP-1193. Hãy mở bằng browser có MetaMask.'))],
+  ['no account allowed', () => vi.mocked(inspectSelectedWallet).mockResolvedValueOnce({selected:{provider:{}},diagnostic:{account:undefined,detectedChainId:11155111}} as never)],
+])('treats disconnected wallet as an intentional state: %s', async (_name, arrange) => {
+  arrange();
   await act(async()=>root.render(<MemoryRouter><SepoliaDashboardPage/></MemoryRouter>));
   expect(document.body.textContent).toContain('Kết nối ví để xem dự án của bạn');
   expect(document.querySelector('[role="alert"]')).toBeNull();

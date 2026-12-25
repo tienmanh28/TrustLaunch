@@ -5,7 +5,7 @@ import {getAddress, type Hash, type PublicClient} from 'viem';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {CredentialPanel} from './CredentialPanel';
 import type {CredentialConfig, CredentialStatus} from '../../blockchain/credential';
-import {NOT_EXECUTED, TransactionFlowError} from '../../blockchain/transactions';
+import {notExecutedText, TransactionFlowError} from '../../blockchain/transactions';
 import type {TransactionUpdate} from '../../blockchain/types';
 import type {SelectedWalletProvider} from '../../blockchain/walletProvider';
 
@@ -129,7 +129,7 @@ it('says so when the wallet transaction succeeded but the contract did not mint,
   const connect = vi.fn().mockResolvedValue({selected: {} as SelectedWalletProvider, account: CALLER});
   const issue = vi.fn(async (_wallet: unknown, onUpdate: (u: TransactionUpdate) => void) => {
     onUpdate({phase: 'pending', hash}); onUpdate({phase: 'not_executed', hash});
-    throw new TransactionFlowError('not_executed', new Error(NOT_EXECUTED), hash);
+    throw new TransactionFlowError('not_executed', new Error(notExecutedText()), hash);
   });
   await render({read, connect, issue});
   await act(async () => button('Mint credential')!.click());

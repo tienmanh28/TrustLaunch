@@ -1,0 +1,28 @@
+import type {ReactNode} from 'react';
+
+export default {
+  allTypes: 'Tất cả loại sự kiện',
+  typeContribution: 'Đóng góp vốn',
+  typeVote: 'Bỏ phiếu biểu quyết',
+  typeRelease: 'Giải ngân cột mốc',
+  typeRefund: 'Rút hoàn tiền Escrow',
+  typeCreated: 'Khởi tạo chiến dịch',
+  typeProof: 'Nộp bằng chứng',
+  allProjects: 'Tất cả dự án',
+  eyebrow: 'Dữ liệu mô phỏng trong trình duyệt',
+  title: 'Nhật ký hoạt động mô phỏng',
+  intro: 'Quan sát nhiều dự án demo. Địa chỉ, mã giao dịch và thời gian là dữ liệu minh họa, không phải bằng chứng Sepolia.',
+  searchLabel: 'Tìm hoạt động',
+  searchPlaceholder: 'Tìm theo địa chỉ ví (0x…), mã giao dịch (tx hash) hoặc tên sự kiện',
+  typeLabel: 'Loại sự kiện',
+  projectLabel: 'Dự án',
+  found: (count: ReactNode) => <>Tìm thấy {count} hoạt động mô phỏng</>,
+  resetFilters: 'Đặt lại bộ lọc',
+  emptyTitle: 'Không có sự kiện nào phù hợp',
+  emptyText: 'Hãy thử thay đổi điều kiện tìm kiếm hoặc chọn tất cả loại sự kiện.',
+  simulated: 'Mô phỏng',
+  actor: (actorAddress: ReactNode) => <>Thực hiện bởi: Ví demo <span className="font-mono text-slate-600 dark:text-slate-300">{actorAddress}</span></>,
+  value: (amountUSDC: ReactNode) => <>Giá trị: <strong className="font-sans tabular-nums text-slate-700 dark:text-slate-200">{amountUSDC} USDC</strong></>,
+  demoRecord: 'Dữ liệu demo · không có giao dịch explorer',
+  demoCode: (txHash: ReactNode) => <>Mã demo: {txHash}</>,
+};

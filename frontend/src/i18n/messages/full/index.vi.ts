@@ -1,0 +1,25 @@
+import activityPage from './activityPage.vi';
+import contributeModal from './contributeModal.vi';
+import createCopy from './createCopy.vi';
+import createDraft from './createDraft.vi';
+import createPreflight from './createPreflight.vi';
+import createProjectPage from './createProjectPage.vi';
+import dashboardPage from './dashboardPage.vi';
+import explorePage from './explorePage.vi';
+import founderDashboardPage from './founderDashboardPage.vi';
+import governanceConfig from './governanceConfig.vi';
+import governanceGateway from './governanceGateway.vi';
+import governancePage from './governancePage.vi';
+import milestoneTimeline from './milestoneTimeline.vi';
+import projectDetailPage from './projectDetailPage.vi';
+import publicMetadataUpload from './publicMetadataUpload.vi';
+import sepoliaCreateProjectPage from './sepoliaCreateProjectPage.vi';
+import useGovernance from './useGovernance.vi';
+import useLiveBackend from './useLiveBackend.vi';
+import useVesting from './useVesting.vi';
+import vestingConfig from './vestingConfig.vi';
+import vestingGateway from './vestingGateway.vi';
+import vestingPage from './vestingPage.vi';
+import voteModal from './voteModal.vi';
+
+export default {activityPage, contributeModal, createCopy, createDraft, createPreflight, createProjectPage, dashboardPage, explorePage, founderDashboardPage, governanceConfig, governanceGateway, governancePage, milestoneTimeline, projectDetailPage, publicMetadataUpload, sepoliaCreateProjectPage, useGovernance, useLiveBackend, useVesting, vestingConfig, vestingGateway, vestingPage, voteModal};

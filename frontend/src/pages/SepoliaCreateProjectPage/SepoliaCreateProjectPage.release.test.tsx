@@ -3,7 +3,7 @@ import {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
-import {SUPERSEDED_CREATE_TEXT} from '../../blockchain/releases';
+import {supersededCreateText} from '../../blockchain/releases';
 import {SepoliaCreateProjectPage} from './SepoliaCreateProjectPage';
 
 vi.mock('../../blockchain/deploymentBundle.json', async () => ({default: (await import('../../blockchain/deployments.test-support')).v2TestBundle()}));
@@ -19,7 +19,7 @@ const open = (path: string) => act(async () => root.render(<MemoryRouter initial
 
 it('v1 superseded: no form at all, only the reason and a way to v2', async () => {
   await open('/sepolia/create?registry=v1');
-  expect(document.body.textContent).toContain(SUPERSEDED_CREATE_TEXT);
+  expect(document.body.textContent).toContain(supersededCreateText());
   expect(document.querySelector('form, input, textarea, button:not(.term-trigger)')).toBeNull();
   expect([...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '/sepolia/create')).toBe(true);
 });

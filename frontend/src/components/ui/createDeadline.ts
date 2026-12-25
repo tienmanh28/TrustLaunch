@@ -1,3 +1,6 @@
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').createDeadline;
 /** UI adapters only. Canonical deadlines remain the existing Unix-second strings. */
 const pad = (value: number) => String(value).padStart(2, '0');
 export function deadlineParts(value: string): {date: string; time: string} {
@@ -23,20 +26,28 @@ export function presetDeadline(days: number, now = new Date()): string {
   date.setHours(23, 59, 0, 0);
   return String(Math.floor(date.getTime() / 1000));
 }
+export type DeadlineIssue = 'missing' | 'invalid' | 'past';
+export function deadlineIssue(value: string, now = Date.now()): DeadlineIssue | undefined {
+  if (!value) return 'missing';
+  if (!/^\d+$/.test(value) || !Number.isFinite(new Date(Number(value) * 1000).getTime())) return 'invalid';
+  if (Number(value) <= now / 1000) return 'past';
+}
 export function deadlineMessage(value: string, now = Date.now()): string | undefined {
-  if (!value) return 'Hãy chọn ngày kết thúc.';
-  if (!/^\d+$/.test(value) || !Number.isFinite(new Date(Number(value) * 1000).getTime())) return 'Thời gian này chưa phù hợp. Hãy chọn thời gian khác.';
-  if (Number(value) <= now / 1000) return 'Ngày này đã qua. Hãy chọn một ngày khác.';
+  const issue = deadlineIssue(value, now);
+  if (issue === 'missing') return t().missing;
+  if (issue === 'invalid') return t().invalid;
+  if (issue === 'past') return t().past;
 }
 export function formatDeadline(value: string): string {
   const parts = deadlineParts(value);
-  return parts.date ? `${parts.date} lúc ${parts.time}` : 'Chưa chọn';
+  const [day, month, year] = parts.date.split('/');
+  return parts.date ? t().dateTime(day, month, year, parts.time) : t().notChosen;
 }
 export function localTimezone(value: string): string {
   const date = value && /^\d+$/.test(value) ? new Date(Number(value) * 1000) : new Date();
   const minutes = -date.getTimezoneOffset();
-  if (!Number.isFinite(minutes)) return 'Giờ địa phương';
-  return `Giờ địa phương (GMT${minutes >= 0 ? '+' : '−'}${Math.floor(Math.abs(minutes) / 60)}${minutes % 60 ? ':' + pad(Math.abs(minutes) % 60) : ''})`;
+  if (!Number.isFinite(minutes)) return t().localTime;
+  return t().localTimeOffset(minutes >= 0 ? '+' : '−', Math.floor(Math.abs(minutes) / 60), minutes % 60 ? ':' + pad(Math.abs(minutes) % 60) : '');
 }
 
 /** Format digit entry for mobile keyboards that do not expose / or :. */

@@ -1,5 +1,0 @@
-?? docs/PHASE3_FRONTEND_DESIGN.vi.md
-?? docs/PHASE3_SEPOLIA_GATE3_FRONTEND_READONLY.vi.md
-?? docs/evidence/phase3-sepolia/gate3/
-?? frontend/poc/
-?? frontend/public/assets/trustlaunch-brand-source.png.png

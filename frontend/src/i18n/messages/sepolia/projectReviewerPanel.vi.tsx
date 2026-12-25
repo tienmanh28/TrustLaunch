@@ -1,0 +1,26 @@
+import type {ReactNode} from 'react';
+
+export default {
+  olderBlock: 'RPC trả block cũ hơn lần đọc trước; hãy đọc lại.',
+  chainUnread: 'Chưa đọc được chain; thử Đọc lại từ chain. Thao tác tạm khóa.',
+  title: 'Đánh giá milestone',
+  reviewerTasks: 'Nhiệm vụ Reviewer',
+  refresh: 'Đọc lại từ chain',
+  connectWallet: 'Kết nối ví',
+  notConfigured: 'Hệ thống reviewer chưa được cấu hình trên Sepolia.',
+  walletNetwork: (detectedChainId: ReactNode, detectedChainId2: ReactNode) => <>Mạng của ví: {detectedChainId}{detectedChainId2}</>,
+  wrongNetwork: ' · Ví đang ở mạng khác; chuyển sang Sepolia',
+  loading: 'Đang đọc trạng thái đánh giá…',
+  syncing: 'Đang đồng bộ đánh giá với trạng thái escrow; nút gửi sang ví chờ vài giây.',
+  escrowUnread: 'Chưa đọc được trạng thái escrow mới nên chưa thể ký. Nội dung bạn đã nhập vẫn còn. Bấm "Đọc lại từ chain".',
+  reviewStatus: 'Trạng thái đánh giá',
+  attempt: 'Lần đánh giá',
+  budgetFunded: 'Ngân sách reviewer đã cấp',
+  readAt: (blockNumber: ReactNode, currentMilestone: ReactNode, currentMilestone2: ReactNode, min: ReactNode) => <>Đọc tại block {blockNumber} · Milestone {currentMilestone} (ID {currentMilestone2}) · Lần hiện tại {min} / 2</>,
+  unsupported: 'Dự án này không dùng hệ thống reviewer có tài sản bảo đảm.',
+  setupIncomplete: 'Chưa hoàn tất thiết lập hệ thống đánh giá.',
+  noActiveReviewer: 'Chưa có reviewer đang hoạt động.',
+  activeReviewer: 'Đã có reviewer đang hoạt động; không thể mời ví khác.',
+  budgetSummary: 'Ngân sách reviewer · tách biệt với giải ngân Creator',
+  timeoutActions: 'Thao tác quá hạn',
+};

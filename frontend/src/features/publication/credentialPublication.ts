@@ -2,6 +2,9 @@ import {getAddress, parseAbi, type Address, type Hash, type PublicClient} from '
 import {isOwnerReview} from '../../app/presentation';
 import type {CredentialConfig, CredentialSnapshot} from '../../blockchain/credential';
 import profile from './credentialPublication.json';
+import {messages} from '../../i18n';
+
+const t = () => messages('sepolia').credentialPublication;
 
 /** Owner-authorized read profile; independent from the development mint configuration. */
 export function readPublishedCredentialConfig(): CredentialConfig | null {
@@ -26,7 +29,7 @@ export async function verifyPublishedBindings(client: PublicClient, blockNumber:
   ] as const;
   await Promise.all(checks.map(async ([address, functionName, expected]) => {
     const actual = await client.readContract({address: address as Address, abi: bindingAbi, functionName, blockNumber});
-    if (actual.toLowerCase() !== expected.toLowerCase()) throw new Error('Issuer / Registry / Coordinator binding không khớp.');
+    if (actual.toLowerCase() !== expected.toLowerCase()) throw new Error(t().bindingMismatch);
   }));
 }
 
@@ -35,14 +38,14 @@ export const credentialMetadataAbi = parseAbi(['function tokenURI(uint256) view 
 /** No remote metadata fetch or HTML rendering. The v1 contract produces bounded inline UTF-8 JSON. */
 export function parseCredentialMetadata(uri: string, snapshot: CredentialSnapshot): Record<string, string> {
   const prefix = 'data:application/json;utf8,';
-  if (!uri.startsWith(prefix) || uri.length > 32_768) throw new Error('Metadata không đúng định dạng inline v1.');
+  if (!uri.startsWith(prefix) || uri.length > 32_768) throw new Error(t().badFormat);
   const data: unknown = JSON.parse(uri.slice(prefix.length));
-  if (!data || typeof data !== 'object') throw new Error('Metadata JSON không hợp lệ.');
+  if (!data || typeof data !== 'object') throw new Error(t().badJson);
   const m = data as Record<string, unknown>;
   const expected = {registry: profile.registry.address, projectId: snapshot.projectId, escrow: snapshot.escrow, creator: snapshot.creator,
     fundingGoal: snapshot.fundingGoal.toString(), milestoneCount: snapshot.milestoneCount.toString(), issuedAtBlock: snapshot.issuedAtBlock.toString()};
-  if (typeof m.name !== 'string' || typeof m.description !== 'string') throw new Error('Metadata thiếu trường v1.');
+  if (typeof m.name !== 'string' || typeof m.description !== 'string') throw new Error(t().missingField);
   for (const [key, value] of Object.entries(expected)) if (typeof m[key] !== 'string' || m[key].toLowerCase() !== value.toLowerCase())
-    throw new Error(`Metadata không khớp snapshot: ${key}.`);
+    throw new Error(t().snapshotMismatch(key));
   return Object.fromEntries(['name', 'description', ...Object.keys(expected)].map(key => [key, m[key] as string]));
 }

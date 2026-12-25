@@ -4,11 +4,14 @@ import {readVestingConfig} from './config';
 import {VestingGateway} from './gateway';
 import {useVesting} from './useVesting';
 import {VestingView} from './VestingView';
+import {messages} from '../../i18n';
+
+const t = () => messages('full').vestingPage;
 
 export function VestingPage() {
   const gateway = useMemo(() => {const config = readVestingConfig(); return config ? new VestingGateway(config) : undefined;}, []);
-  if (isPortfolioPublic() || !import.meta.env.DEV || !gateway) return <section className="mx-auto max-w-6xl p-4"><h1>Vesting development chưa được cấu hình</h1>
-    <p>Chỉ hỗ trợ Full DApp development, Anvil loopback chain 31337 và vault đã triển khai local. Không có claim trên Portfolio Public hoặc Sepolia trong task này.</p></section>;
+  if (isPortfolioPublic() || !import.meta.env.DEV || !gateway) return <section className="mx-auto max-w-6xl p-4"><h1>{t().notConfiguredTitle}</h1>
+    <p>{t().notConfiguredText}</p></section>;
   return <VestingDashboard gateway={gateway}/>;
 }
 export function VestingDashboard({gateway}: {gateway: VestingGateway}) {

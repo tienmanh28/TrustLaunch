@@ -1,5 +1,8 @@
 import { Decimal } from "./decimal";
 import { validDate, type FinancialMetric } from "./model";
+import {messages} from '../../i18n';
+
+const t = () => messages('research').engine;
 export type CalculationResult =
   | {
       ok: true;
@@ -37,19 +40,18 @@ const codes: Record<Operation, string[]> = {
   OWNERSHIP: ["NEW_PRIMARY_CAPITAL", "POST_MONEY"],
 };
 export const formulas: Record<Operation, string> = {
-  GROSS_PROFIT: "Doanh thu thuần − Giá vốn",
-  GROSS_MARGIN: "Lợi nhuận gộp / Doanh thu thuần × 100",
-  OPERATING_MARGIN: "Lợi nhuận hoạt động / Doanh thu thuần × 100",
-  NET_MARGIN: "Lợi nhuận sau thuế / Doanh thu thuần × 100",
-  REVENUE_GROWTH:
-    "(Doanh thu kỳ này − Doanh thu kỳ trước) / Doanh thu kỳ trước × 100",
-  COST_RATIO: "Giá vốn / Doanh thu thuần × 100",
-  NET_DEBT: "Nợ chịu lãi − Tiền và tương đương tiền",
-  ROE: "Lợi nhuận sau thuế / Vốn chủ sở hữu bình quân × 100",
-  ROA: "Lợi nhuận sau thuế / Tổng tài sản bình quân × 100",
-  ROI: "Lãi đầu tư ròng sau chi phí / Vốn đầu tư × 100",
-  POST_MONEY: "Định giá trước vòng vốn + Vốn cổ phần mới",
-  OWNERSHIP: "Vốn cổ phần mới / Định giá sau vòng vốn × 100",
+  get GROSS_PROFIT() {return t().formula_GROSS_PROFIT;},
+  get GROSS_MARGIN() {return t().formula_GROSS_MARGIN;},
+  get OPERATING_MARGIN() {return t().formula_OPERATING_MARGIN;},
+  get NET_MARGIN() {return t().formula_NET_MARGIN;},
+  get REVENUE_GROWTH() {return t().formula_REVENUE_GROWTH;},
+  get COST_RATIO() {return t().formula_COST_RATIO;},
+  get NET_DEBT() {return t().formula_NET_DEBT;},
+  get ROE() {return t().formula_ROE;},
+  get ROA() {return t().formula_ROA;},
+  get ROI() {return t().formula_ROI;},
+  get POST_MONEY() {return t().formula_POST_MONEY;},
+  get OWNERSHIP() {return t().formula_OWNERSHIP;},
 };
 const fail = (reason: string): CalculationResult => ({ ok: false, reason });
 export function calculate(
@@ -58,9 +60,9 @@ export function calculate(
   digits = 2,
 ): CalculationResult {
   if (!Object.prototype.hasOwnProperty.call(codes, operation))
-    return fail("Phép tính không được hỗ trợ");
+    return fail(t().unsupported);
   if (inputs.length !== 2 || inputs.some((m) => !m || m.value === null))
-    return fail("Thiếu dữ liệu đầu vào");
+    return fail(t().missingInput);
   const [a, b] = inputs as FinancialMetric[];
   if (
     [a, b].some(
@@ -69,7 +71,7 @@ export function calculate(
         !["REAL_REPORTED", "REAL_CALCULATED"].includes(m.dataClassification),
     )
   )
-    return fail("Đầu vào chưa được xác minh");
+    return fail(t().inputNotVerified);
   if (
     [a, b].some((m) =>
       m.dataClassification === "REAL_REPORTED"
@@ -77,12 +79,12 @@ export function calculate(
         : !m.formula || !m.inputIds?.length,
     )
   )
-    return fail("Thiếu nguồn hoặc công thức đầu vào");
+    return fail(t().missingSource);
   if (
     a.metricCode !== codes[operation][0] ||
     b.metricCode !== codes[operation][1]
   )
-    return fail("Sai loại chỉ số đầu vào");
+    return fail(t().wrongMetric);
   if (
     !a.currency ||
     !["VND", "USD"].includes(a.currency) ||
@@ -90,9 +92,9 @@ export function calculate(
     a.unit !== "money" ||
     b.unit !== "money"
   )
-    return fail("Tiền tệ hoặc đơn vị không tương thích");
+    return fail(t().incompatibleUnits);
   if (a.entityId !== b.entityId || a.reportingScope !== b.reportingScope)
-    return fail("Khác doanh nghiệp hoặc phạm vi báo cáo");
+    return fail(t().differentScope);
   if (
     [a, b].some(
       (m) =>
@@ -101,7 +103,7 @@ export function calculate(
         m.periodStart > m.periodEnd,
     )
   )
-    return fail("Kỳ dữ liệu không hợp lệ");
+    return fail(t().invalidPeriod);
   if (operation === "REVENUE_GROWTH") {
     const duration = (m: FinancialMetric) =>
       Date.parse(m.periodEnd) - Date.parse(m.periodStart);
@@ -111,34 +113,34 @@ export function calculate(
       a.periodStart.slice(5) !== b.periodStart.slice(5) ||
       a.periodEnd.slice(5) !== b.periodEnd.slice(5)
     )
-      return fail("Kỳ so sánh không tương thích");
+      return fail(t().incomparablePeriods);
   } else if (a.periodStart !== b.periodStart || a.periodEnd !== b.periodEnd)
-    return fail("Khác kỳ báo cáo");
+    return fail(t().differentPeriods);
   if (operation === "ROI" && a.reportingScope !== "INVESTOR")
-    return fail("ROI cần dòng lợi ích của chính nhà đầu tư");
+    return fail(t().roiNeedsInvestor);
   if (
     ["POST_MONEY", "OWNERSHIP"].includes(operation) &&
     a.reportingScope !== "ANNOUNCEMENT"
   )
-    return fail("Cần phạm vi vòng vốn");
+    return fail(t().needsRoundScope);
   try {
     const av = Decimal.parse(a.value!),
       bv = Decimal.parse(b.value!);
     const monetary = ["GROSS_PROFIT", "NET_DEBT", "POST_MONEY"].includes(
       operation,
     );
-    if (!monetary && bv.coefficient <= 0n) return fail("Mẫu số phải lớn hơn 0");
+    if (!monetary && bv.coefficient <= 0n) return fail(t().denominatorPositive);
     if (
       (operation === "GROSS_PROFIT" && bv.coefficient < 0n) ||
       (operation === "COST_RATIO" && av.coefficient < 0n) ||
       (["NET_DEBT", "POST_MONEY"].includes(operation) &&
         (av.coefficient < 0n || bv.coefficient < 0n))
     )
-      return fail("Giá vốn, tiền, nợ hoặc vốn phải được chuẩn hóa không âm");
+      return fail(t().mustBeNonNegative);
     if (operation === "OWNERSHIP" && av.subtract(bv).coefficient > 0n)
-      return fail("Vốn mới không thể vượt định giá sau vốn trong mô hình này");
+      return fail(t().capitalAboveValuation);
     if (["POST_MONEY", "OWNERSHIP"].includes(operation) && av.coefficient < 0n)
-      return fail("Định giá hoặc vốn không được âm");
+      return fail(t().negativeValuation);
     let result: Decimal;
     if (operation === "POST_MONEY") result = av.add(bv);
     else if (monetary) result = av.subtract(bv);
@@ -151,11 +153,11 @@ export function calculate(
       value: result.divide(monetary ? Decimal.parse("1") : bv, digits),
       formula: formulas[operation],
       inputIds: [a.id, b.id],
-      rounding: `${digits} chữ số thập phân; làm tròn nửa ra xa 0`,
+      rounding: t().rounding(digits),
     };
   } catch (error) {
     return fail(
-      error instanceof Error ? error.message : "Dữ liệu không hợp lệ",
+      error instanceof Error ? error.message : t().invalidData,
     );
   }
 }
@@ -173,9 +175,9 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
     flows.length < 2 ||
     flows.some((f) => !validDate(f.date) || !f.verified || !f.sourceId)
   )
-    return fail("Cần dòng tiền có ngày và nguồn đã xác minh");
+    return fail(t().flowsNeedDates);
   if (flows.some((f) => !["VND", "USD"].includes(f.currency) || !f.investorId))
-    return fail("Thiếu tiền tệ hoặc nhà đầu tư");
+    return fail(t().missingCurrencyOrInvestor);
   if (
     flows.some(
       (f) =>
@@ -183,9 +185,9 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
         f.investorId !== flows[0].investorId,
     )
   )
-    return fail("Dòng tiền khác tiền tệ hoặc nhà đầu tư");
+    return fail(t().flowsDiffer);
   if (!Number.isInteger(digits) || digits < 0 || digits > 8)
-    return fail("Độ chính xác không hợp lệ");
+    return fail(t().invalidPrecision);
   let sorted: (DatedCashFlow & { amountNumber: number })[];
   try {
     sorted = flows
@@ -195,7 +197,7 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
       }))
       .sort((a, b) => a.date.localeCompare(b.date));
   } catch {
-    return fail("Số tiền không hợp lệ");
+    return fail(t().invalidAmount);
   }
   if (
     sorted.some(
@@ -204,7 +206,7 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
         Math.abs(f.amountNumber) > Number.MAX_SAFE_INTEGER,
     )
   )
-    return fail("Dòng tiền vượt độ chính xác của nghiệm số");
+    return fail(t().beyondPrecision);
   // Aggregate simultaneous flows, then reject multiple sign changes to avoid selecting a misleading root.
   const grouped = new Map<string, number>();
   for (const f of sorted)
@@ -214,7 +216,7 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
     .slice(1)
     .filter(([, v], i) => Math.sign(v) !== Math.sign(sequence[i][1])).length;
   if (sequence.length < 2 || sequence[0][1] >= 0 || changes !== 1)
-    return fail("Thiếu hai chiều dòng tiền hoặc có thể có nhiều nghiệm IRR");
+    return fail(t().multipleRoots);
   const start = Date.parse(sequence[0][0]);
   const npv = (rate: number) =>
     sequence.reduce(
@@ -232,7 +234,7 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
     !Number.isFinite(npv(low)) ||
     Math.sign(npv(low)) === Math.sign(npv(high))
   )
-    return fail("Không tìm thấy nghiệm trong miền hỗ trợ");
+    return fail(t().noRoot);
   for (let i = 0; i < 200; i++) {
     const mid = (low + high) / 2;
     if (Math.sign(npv(mid)) === Math.sign(npv(low))) low = mid;
@@ -245,16 +247,16 @@ export function xirr(flows: DatedCashFlow[], digits = 4): CalculationResult {
       Decimal.parse("1"),
       digits,
     ),
-    formula: "Σ CFᵢ / (1 + r)^((ngàyᵢ − ngày₀)/365) = 0",
+    formula: t().xirrFormula,
     inputIds: flows.map((f) => f.sourceId),
-    rounding: `Nghiệm số; ${digits} chữ số thập phân, cơ sở 365 ngày; không chọn nghiệm khi nhiều lần đổi dấu`,
+    rounding: t().xirrRounding(digits),
   };
 }
 export function irr(
   flows: Omit<DatedCashFlow, "date">[],
   start = "2001-01-01",
 ): CalculationResult {
-  if (!validDate(start)) return fail("Ngày gốc không hợp lệ");
+  if (!validDate(start)) return fail(t().invalidStart);
   return xirr(
     flows.map((f, i) => ({
       ...f,

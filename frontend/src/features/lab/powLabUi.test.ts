@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {labErrorText} from './labErrorText';
 import {createPowSearch, POW_UINT256_MAX, PowInputError} from './powModel';
 import {POW_VECTORS as REF} from './powModel.fixtures';
 import {createPowForm, createPowTamper, flipPowHash, powInputError, powPreset, preparePowForm,
@@ -72,7 +73,7 @@ describe('PoW form/model/protocol adapters', () => {
   it('keeps tampering invalid inputs separate from a valid-but-failed comparison', () => {
     const p = preparePowForm(createPowForm()), proof = {nonce: 376n, hash: REF.main.solution.hash}, form = createPowTamper(p.template, proof);
     expect(() => verifyPowTamper(p.template, proof, {...form, target: '0'})).toThrow(PowInputError);
-    expect(powInputError(new PowInputError('search.range', 'private raw exception')).message).toContain('vượt miền uint64');
+    expect(labErrorText('powLabUi', powInputError(new PowInputError('search.range', 'private raw exception')).message)).toContain('vượt miền uint64');
     expect(powInputError(new PowInputError('header.previousHash', 'raw input')).message).not.toContain('raw input');
   });
 });

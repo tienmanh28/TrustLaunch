@@ -1,238 +1,177 @@
+import { messages } from "../../i18n";
 import type { SourceReference } from "./model";
+type SourceTexts = ReturnType<typeof messages<"research">>["sources"];
+type SourceId = Exclude<keyof SourceTexts, "titleGlosses">;
+/** Identity, address and dates are data. The words around them are read when they are shown, in the current language. */
 const source = (
-  id: string,
+  id: SourceId,
   title: string,
-  publisher: string,
   url: string,
   publicationDate: string | null,
-  reportingPeriod: string,
-  section: string,
-  audited = false,
-  note = "",
+  extra: Partial<
+    Pick<
+      SourceReference,
+      "audited" | "verificationStatus" | "documentSha256"
+    >
+  > = {},
 ): SourceReference => ({
   id,
   title,
-  publisher,
+  get titleGloss() {
+    const glosses: Partial<Record<SourceId, string>> =
+      messages("research").sources.titleGlosses;
+    return glosses[id];
+  },
+  get publisher() {
+    return messages("research").sources[id].publisher;
+  },
   url,
   publicationDate,
-  reportingPeriod,
-  section,
-  audited,
-  note,
+  get reportingPeriod() {
+    return messages("research").sources[id].reportingPeriod;
+  },
+  get section() {
+    return messages("research").sources[id].section;
+  },
+  audited: false,
+  get note() {
+    return messages("research").sources[id].note;
+  },
   verifiedAt: "2026-10-08",
   verificationStatus: "VERIFIED",
+  ...extra,
 });
 export const sources: SourceReference[] = [
   source(
     "openai-founding",
     "Introducing OpenAI",
-    "OpenAI",
     "https://openai.com/index/introducing-openai/",
     "2015-12-11",
-    "2015",
-    "Giới thiệu và cam kết tài trợ ban đầu",
   ),
   source(
     "openai-funding",
     "Scaling AI for everyone",
-    "OpenAI",
     "https://openai.com/index/scaling-ai-for-everyone/",
     "2026-02-27",
-    "Thông báo 27/02/2026",
-    "Thông báo vốn và đối tác",
-    false,
-    "Thông báo lịch sử; không xác nhận toàn bộ tiền đã được chuyển, không phải báo cáo doanh thu.",
   ),
   source(
     "openai-structure",
     "Our structure",
-    "OpenAI",
     "https://openai.com/our-structure/",
     "2025-10-28",
-    "Cơ cấu tại đợt tái cấu trúc 28/10/2025",
-    "Equity holders; quyền kiểm soát Foundation",
-    false,
-    "Tỷ lệ sở hữu lịch sử không phải bảng sở hữu hiện tại sau các vòng vốn mới.",
   ),
   source(
     "openai-products",
     "Business pricing",
-    "OpenAI",
     "https://openai.com/business/pricing/",
     null,
-    "Trang sản phẩm kiểm tra 08/10/2026",
-    "Gói doanh nghiệp, hợp đồng tùy chỉnh và API",
-    false,
-    "Không dùng giá niêm yết để suy ra doanh thu hoặc lợi nhuận.",
   ),
   source(
     "golden-gate-ir",
     "Quan hệ cổ đông — Báo cáo",
-    "Golden Gate",
     "https://ggg.com.vn/quan-he-co-dong/",
     null,
-    "Danh mục kiểm tra 08/10/2026",
-    "Danh mục báo cáo thường niên và tài chính",
   ),
   source(
     "golden-gate-2025",
     "Báo cáo thường niên 2025 — BCTC hợp nhất đã kiểm toán",
-    "Golden Gate / EY Việt Nam",
     "https://ggg.com.vn/wp-content/uploads/2026/04/Bao-cao-thuong-nien-2025-Updated_signed.pdf",
     "2026-04-20",
-    "01/01/2025–31/12/2025; cột so sánh 2024",
-    "PDF 47: kiểm toán; PDF 50: B02; PDF 51: B03; trang in 92–101",
-    true,
-    "Đã tải và đọc tài liệu chính thức. Chi phí được chuẩn hóa thành số dương để trừ; không gán cho Vuvuzela hoặc từng cửa hàng.",
+    {
+      audited: true,
+      documentSha256:
+        "3ae889c64cf71d77599fc941c92796a6be38306fb1330693477723667b488f63",
+    },
   ),
   source(
     "vinhomes-2025",
     "Báo cáo thường niên Vinhomes 2025 — BCTC hợp nhất đã kiểm toán",
-    "Vinhomes / EY Việt Nam",
     "https://storage.googleapis.com/vinhomes-data-02/VIE_Vinhomes%20AR%202025%201-6_260411_Compressed_compressed.pdf",
     null,
-    "01/01/2025–31/12/2025; cột so sánh 2024",
-    "PDF 89: kiểm toán; PDF 92: B02; PDF 93: B03; trang in 176–185",
-    true,
-    "Đã tải và đọc PDF chính thức. Ngày ký kiểm toán 23/03/2026; chưa xác minh ngày công bố bản thường niên. Đơn vị gốc triệu VND, chuẩn hóa × 1.000.000; không phải số liệu một dự án.",
+    {
+      audited: true,
+      documentSha256:
+        "58e21026c1f68d1474b7cebc5602910e3cb74b85ba7fdb6f13215205e7708771",
+    },
   ),
-  {
-    ...source(
-      "vinhomes-ir",
-      "Báo cáo tài chính Vinhomes",
-      "Vinhomes",
-      "https://vinhomes.vn/vi/bao-cao-tai-chinh",
-      null,
-      "Danh mục báo cáo",
-      "Trang báo cáo",
-      false,
-      "Trang trả HTTP 403 qua công cụ; dùng PDF chính thức thay thế.",
-    ),
-    verificationStatus: "UNAVAILABLE",
-  },
+  source(
+    "vinhomes-ir",
+    "Báo cáo tài chính Vinhomes",
+    "https://vinhomes.vn/vi/bao-cao-tai-chinh",
+    null,
+    { verificationStatus: "UNAVAILABLE" },
+  ),
   source(
     "who-water",
     "Drinking-water",
-    "WHO",
     "https://www.who.int/news-room/fact-sheets/detail/drinking-water",
     "2023-09-13",
-    "Tài liệu sức khỏe cộng đồng",
-    "Rủi ro ô nhiễm và quản lý an toàn nước",
   ),
   source(
     "gs1",
     "EPCIS and CBV Implementation Guideline 2.0",
-    "GS1",
     "https://ref.gs1.org/guidelines/epcis-cbv/2.0.0/",
     null,
-    "Hướng dẫn phiên bản 2.0",
-    "Giới thiệu và chia sẻ sự kiện chuỗi cung ứng",
   ),
   source(
     "w3c-vc",
     "Verifiable Credentials Data Model v2.0",
-    "W3C",
     "https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/",
     "2025-05-15",
-    "W3C Recommendation 2.0",
-    "Trust model; zero-knowledge proofs; privacy",
   ),
   source(
     "ethereum-gas",
     "Gas and fees",
-    "Ethereum.org",
     "https://ethereum.org/developers/docs/gas/",
     null,
-    "Tài liệu kiểm tra 08/10/2026",
-    "Gas, phí và thực thi EVM",
   ),
   source(
     "unesco",
     "Technology in education: A tool on whose terms?",
-    "UNESCO",
     "https://www.unesco.org/gem-report/en/publication/technology",
     null,
-    "GEM Report 2023",
-    "Vai trò và hạn chế của công nghệ trong giáo dục",
   ),
-];
-sources.push(
   source(
     "fao-soil",
     "Global Assessment of Soil Carbon in Grasslands",
-    "FAO",
     "https://www.fao.org/newsroom/detail/fao-publishes-its-first-global-assessment-of-soil-carbon-in-grasslands/en",
     "2023-02-14",
-    "Tài liệu môi trường 2023",
-    "Khó khăn đo và theo dõi carbon đất",
   ),
-);
-sources.find((s) => s.id === "golden-gate-2025")!.documentSha256 =
-  "3ae889c64cf71d77599fc941c92796a6be38306fb1330693477723667b488f63";
-sources.find((s) => s.id === "vinhomes-2025")!.documentSha256 =
-  "58e21026c1f68d1474b7cebc5602910e3cb74b85ba7fdb6f13215205e7708771";
-sources.push(
   source(
     "openai-2025-funding",
     "New funding to build towards AGI",
-    "OpenAI",
     "https://openai.com/index/march-funding-updates/",
     "2025-03-31",
-    "Thông báo 31/03/2025",
-    "Vốn công bố và định giá sau vòng vốn",
-    false,
-    "Thông báo 40 tỷ USD và định giá post-money 300 tỷ USD; không xác nhận tiền thực nhận.",
   ),
   source(
     "claude",
     "Claude product overview",
-    "Anthropic",
     "https://claude.com/product/overview",
     null,
-    "Trang sản phẩm kiểm tra 08/10/2026",
-    "Sản phẩm AI",
   ),
   source(
     "gemini",
     "Gemini — AI assistant",
-    "Google",
     "https://gemini.google/about/",
     null,
-    "Trang sản phẩm kiểm tra 08/10/2026",
-    "Sản phẩm AI",
   ),
   source(
     "gdpr",
     "The general data protection regulation",
-    "Council of the EU",
     "https://www.consilium.europa.eu/en/policies/data-protection-regulation/",
     "2026-05-22",
-    "EU; áp dụng từ 25/05/2018",
-    "Phạm vi và nghĩa vụ xử lý dữ liệu",
-    false,
-    "Ngày công bố ở đây là ngày rà soát ghi trên nguồn. Không kết luận tuân thủ cho doanh nghiệp hoặc demo.",
   ),
   source(
     "vn-personal-data",
     "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15",
-    "Bộ Công an Việt Nam",
     "https://bocongan.gov.vn/chinh-sach-phap-luat/co-so-du-lieu-van-ban/luat-bao-ve-du-lieu-ca-nhan-1753688803",
     null,
-    "Việt Nam; có hiệu lực 01/01/2026",
-    "Thuộc tính văn bản: số ký hiệu, tình trạng, ngày hiệu lực",
-    false,
-    "Đối chiếu thuộc tính văn bản; chưa phân tích đầy đủ điều khoản hoặc văn bản hướng dẫn cho mỗi dự án.",
   ),
   source(
     "bis-chips",
     "Rescission of AI Diffusion Rule; chip-related controls",
-    "BIS / U.S. Department of Commerce",
     "https://media.bis.gov/sites/default/files/documents/05.07%20Recission%20of%20AI%20Diffusion%20Press%20Release%20(1)_0.pdf",
     "2025-05-12",
-    "Hoa Kỳ; thông báo lịch sử tháng 05/2025",
-    "PDF trang 1",
-    false,
-    "PDF ghi 12/05/2025; trang tin BIS liệt kê 13/05/2025. Lưu ngày của chính PDF. Không dùng thông báo lịch sử để kết luận lệnh cấm hiện tại.",
   ),
-);
+];
 export const getSource = (id: string) => sources.find((s) => s.id === id);

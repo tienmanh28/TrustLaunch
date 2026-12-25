@@ -10,7 +10,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
 (async () => {
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE});
   const client = createPublicClient({transport: http(f.rpc)}), writes = [], errors = [], viewportStates = [];
-  const context = await browser.newContext({viewport: {width: 375, height: 950}}), page = await context.newPage();
+  const context = await browser.newContext({locale: 'vi-VN', viewport: {width: 375, height: 950}}), page = await context.newPage();
   page.on('pageerror', error => errors.push(String(error)));
   await page.route('https://example.test/**', route => route.fulfill({status: 503, body: 'Fixture metadata unavailable'}));
   await page.addInitScript(({rpc, creator}) => {
@@ -143,6 +143,7 @@ const coordinatorAbi = parseAbi(['function getProject(bytes32) view returns((boo
   for(const hash of hashes){const tx=await client.getTransaction({hash});const r=await client.getTransactionReceipt({hash});assert(r.status==='success','browser receipt');const abi=tx.to.toLowerCase()===f.registry.toLowerCase()?artifact('ProjectRegistry'):tx.to.toLowerCase()===f.coordinator.toLowerCase()?artifact('ReviewCoordinator'):tx.to.toLowerCase()===f.token.toLowerCase()?artifact('MockUSDC'):artifact('MilestoneEscrow');const decoded=decodeFunctionData({abi,data:tx.input});receipts.push({kind:decoded.functionName,hash,sender:tx.from,target:tx.to,block:String(r.blockNumber),blockHash:r.blockHash});}
   assert(errors.length===0,errors.join('\n'));
   const evidence={label:'ANVIL / LOCAL ONLY — NOT SEPOLIA ACCEPTANCE',status:'PASS',projectId:id,fixture:f,flows:{creation:true,approvalSeparate:true,enrollmentBudget:'40 mUSDC',activationUnenrolledBlocked:true,activationReady:true,cancelReplacement:true,permissionlessExpiry:true,expiryReplacementBlockedByMinimumWindow:true,replacementAfterRetry:true,externalAcceptBlocksPreparedCancel:true,cancelFirstBlocksStaleAccept:true},expiryBoundaries,receipts,viewportStates,errors};
+  require('node:fs').mkdirSync('../docs/evidence/phase3-frontend-final-review', {recursive: true});
   require('node:fs').writeFileSync('../docs/evidence/phase3-frontend-final-review/high-blockers-anvil-browser.json',JSON.stringify(evidence,null,2));
   console.log(JSON.stringify(evidence,null,2)); await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

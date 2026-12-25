@@ -123,7 +123,7 @@ describe('a review that ran out of time', () => {
   });
   it('says the project stops when the second review is missed, and that it already stopped when it did', () => {
     const sim = fresh(); refuseOnce(sim); sim.chain.acceptReview(PEOPLE.reviewer, sim.current!); sim.chain.warp(2n * DAY + 1n);
-    expect(facts(sim, 'creator')).toContain('dự án dừng và hoàn tiền');
+    expect(facts(sim, 'creator')).toContain('dự án dừng và mở hoàn tiền');
     sim.chain.processTimeout(PEOPLE.contributor, sim.current!, 0n);
     expect(at(sim, 'creator').task).toBe('settleTimeout'); expect(facts(sim, 'creator')).toContain('Dự án đã dừng');
   });
@@ -134,9 +134,9 @@ describe('a review that ran out of time', () => {
       return sim;
     };
     const sim = backed(); reach(sim, 'creator', 'waitDecision');
-    expect(facts(sim, 'contributor')).toContain('được nộp lại một lần'); expect(facts(sim, 'contributor')).not.toContain('Quá hạn mà không xong thì bạn nhận lại tiền');
+    expect(facts(sim, 'contributor')).toContain('được nộp lại một lần'); expect(facts(sim, 'contributor')).not.toContain('Quá hạn mà không xong thì bạn nhận lại phần của mình');
     const second = backed(); refuseOnce(second);
-    expect(facts(second, 'contributor')).toContain('Quá hạn mà không xong thì bạn nhận lại tiền');
+    expect(facts(second, 'contributor')).toContain('Quá hạn mà không xong thì bạn nhận lại phần của mình');
   });
 });
 

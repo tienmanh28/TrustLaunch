@@ -1,0 +1,15 @@
+export default {
+  fundTitle: 'Gọi vốn',
+  fundText: 'Đóng góp được giữ trong escrow theo điều khoản dự án.',
+  fundState: 'Đang gọi vốn → Đang thực hiện',
+  workTitle: 'Thực hiện cột mốc',
+  workText: 'Creator nộp bằng chứng hoàn thành milestone; dấu vân tay được ghi on-chain.',
+  workState: 'Đã nộp bằng chứng',
+  reviewTitle: 'Xác minh',
+  reviewText: 'Reviewer đánh giá theo tiêu chí. Reviewer đặt khoản bảo đảm để giữ đúng hạn; điều đó không bảo đảm chất lượng hoặc độc lập danh tính.',
+  reviewState: 'Đánh giá → Quyết định',
+  payTitle: 'Giải ngân hoặc hoàn vốn',
+  payText: 'Cột mốc được duyệt và hoàn tất tạo khoản giải ngân; Creator rút bằng giao dịch riêng. Hoàn vốn chỉ mở theo điều kiện dự án và quỹ còn lại.',
+  payState: 'Đã duyệt → Đã chốt → Rút · hoặc hoàn tiền',
+  label: 'Quy trình protocol minh họa, không phải trạng thái một dự án',
+};

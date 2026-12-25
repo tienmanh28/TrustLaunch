@@ -34,25 +34,27 @@ export function preparePosForm(input: unknown): PreparedPos {
   if (form.validators.some(v => typeof v.stake !== 'string')) throw new PosInputError('validators', 'Expected text stake fields.');
   return {form: structuredClone(form), snapshot: job.validatorSnapshot, seed: job.seed, startRound: initialProgress.startRound, roundCount: job.roundCount, initialProgress};
 }
+/** `message` is a code, not a sentence: the Worker calls this too and has no language. The page writes the text (labErrorText). */
 export function posInputError(error: unknown): {path: string; message: string} {
   const path = error instanceof PosInputError ? error.path : 'form';
-  const message = error instanceof PosInputError && error.code === 'NO_ELIGIBLE_STAKE' ? 'Cần ít nhất một validator eligible có stake dương; tổng eligible stake phải lớn hơn 0.'
-    : path.endsWith('.id') ? error instanceof PosInputError && error.message.includes('Duplicate') ? 'ID validator bị trùng. Mỗi validator cần một ID duy nhất.' : 'ID cần 1–64 ký tự ASCII (chữ, số, _ hoặc -); không trim hay gộp ID.'
-      : path.endsWith('.stake') ? 'Stake cần số nguyên decimal từ 0 đến 2²⁵⁶ − 1, không âm, float, hex hoặc leading zero.'
-        : path.endsWith('.eligible') ? 'Eligibility cần boolean rõ ràng.'
-          : path === 'totalEligibleStake' ? 'Tổng eligible stake phải lớn hơn 0 và không vượt 2²⁵⁶ − 1.'
-            : path === 'seed' ? 'Seed cần 0x và đúng 64 ký tự hex (32 bytes); đây là seed mẫu công khai.'
-              : path === 'roundCount' ? 'Số rounds/job phải là số nguyên từ 1 đến 1024.'
-                : path === 'startRound' || path === 'round' ? 'Round index cần số nguyên uint64, không dùng số âm hoặc float.'
-                  : path === 'simulation.range' ? 'Start round + số rounds vượt miền uint64; giảm index hoặc budget.'
-                    : path.startsWith('validators') ? 'Danh sách cần 1–128 validators hợp lệ, không fields phụ hoặc ID trùng.'
-                      : 'Dữ liệu không hợp lệ; kiểm tra validators, seed và round budget.';
+  const message = error instanceof PosInputError && error.code === 'NO_ELIGIBLE_STAKE' ? 'noEligibleStake'
+    : path.endsWith('.id') ? error instanceof PosInputError && error.message.includes('Duplicate') ? 'duplicateId' : 'idFormat'
+      : path.endsWith('.stake') ? 'stake'
+        : path.endsWith('.eligible') ? 'eligible'
+          : path === 'totalEligibleStake' ? 'totalStake'
+            : path === 'seed' ? 'seed'
+              : path === 'roundCount' ? 'roundCount'
+                : path === 'startRound' || path === 'round' ? 'roundIndex'
+                  : path === 'simulation.range' ? 'range'
+                    : path.startsWith('validators') ? 'validators'
+                      : 'other';
   return {path, message};
 }
-export const posFraction = (r: PosRatio | null) => r ? `${r.numerator} / ${r.denominator}` : 'Chưa có selection';
+/** `empty` is the page's text for a share that is not defined yet (no selection). */
+export const posFraction = (r: PosRatio | null, empty = '') => r ? `${r.numerator} / ${r.denominator}` : empty;
 /** Round to 2 decimal percent ONLY for text/CSS. Never used for model selection. */
-export function posPercent(r: PosRatio | null): string {
-  if (!r) return 'Chưa có selection';
+export function posPercent(r: PosRatio | null, empty = ''): string {
+  if (!r) return empty;
   if (typeof r.numerator !== 'bigint' || typeof r.denominator !== 'bigint' || r.denominator <= 0n
     || r.numerator > r.denominator || r.numerator < -r.denominator) throw Error('Invalid display ratio');
   const n = r.numerator < 0n ? -r.numerator : r.numerator, scaled = (n * 10000n + r.denominator / 2n) / r.denominator;

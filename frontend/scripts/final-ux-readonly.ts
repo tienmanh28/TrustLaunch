@@ -1,4 +1,4 @@
-import {writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import {createPublicClient, http} from 'viem';
 import {sepolia} from 'viem/chains';
 import deployment from '../src/blockchain/phase3Deployment.json';
@@ -16,6 +16,7 @@ const gateway=new ReviewerGateway(config);
 const [viewer,creatorSnapshot,reviewerSnapshot,review]=await Promise.all([escrow.read(undefined,block.number),escrow.read(creator,block.number),gateway.read(reviewer,0n,block.number),readProjectReview(gateway,id,creator,block.number)]);
 const checks={projectCompleted:viewer.projectState===3,milestoneReleased:viewer.milestones[0].state===5,creatorCredit:creatorSnapshot.creatorWithdrawable===1_000_000n,reward:reviewerSnapshot.rewardAvailable===10_000_000n,stake:reviewerSnapshot.available===100_000_000n,locked:reviewerSnapshot.locked===0n,active:reviewerSnapshot.active===0n,budgetAvailable:review.project.available===10_000_000n,budgetReserved:review.project.reserved===0n,sameState:review.projectState===viewer.projectState && review.milestone.state===viewer.milestones[0].state};
 const report={status:Object.values(checks).every(Boolean)?'PASS':'FAIL',observedAtUTC:new Date().toISOString(),chainId:await client.getChainId(),block,checks,viewer,creator:creatorSnapshot,reviewer:reviewerSnapshot,review,nextAction:getProjectNextAction(creatorSnapshot,creator,true,review),stateChangingTransactions:0,walletSignatures:0};
+mkdirSync('../docs/evidence/final-ux-cleanup-2026-10-08',{recursive:true});
 writeFileSync('../docs/evidence/final-ux-cleanup-2026-10-08/live-d2-readonly.json',JSON.stringify(report,(_,v)=>typeof v==='bigint'?v.toString():v,2));
 console.log(JSON.stringify({status:report.status,block:String(block.number),checks,nextAction:report.nextAction}));
 if(report.status!=='PASS')process.exitCode=1;

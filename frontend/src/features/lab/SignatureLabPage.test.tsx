@@ -165,7 +165,7 @@ describe('Signature UI with the real approved model behind a controlled Worker',
   it('keeps all three labs reachable at their existing query locations', async () => {
     await act(async () => root.render(<MemoryRouter initialEntries={['/lab?tool=signature']}><LabPage/></MemoryRouter>));
     expect(document.querySelector('h1')?.textContent).toBe('Signature / EIP-712 Lab');
-    for (const [name, title] of [['Hash Commitment', 'Hash Lab'], ['Merkle Tree', 'Merkle Tree Lab'], ['Signature / EIP-712', 'Signature / EIP-712 Lab']]) {
+    for (const [name, title] of [['Mã băm', 'Hash Lab'], ['Cây Merkle', 'Merkle Tree Lab'], ['Chữ ký', 'Signature / EIP-712 Lab']]) {
       const link = [...document.querySelectorAll('a')].find(a => a.textContent === name)!;
       await act(async () => link.click()); expect(document.querySelector('h1')?.textContent).toContain(title);
     }

@@ -1,5 +1,5 @@
 // Uses UI discovery/hydration with a strict read-only RPC allowlist.
-import {readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {ReviewerGateway} from '../src/blockchain/reviewerGateway';
 import {discoverInvitations} from '../src/blockchain/reviewDiscovery';
@@ -55,5 +55,6 @@ const report={status:'PASS',account,manualProjectIdInput:false,complete:result.c
     collateralLocked:card.account.bond,lockState:card.lock[2],evidenceHash:card.review.snapshot.evidenceHash},
   methods,liveTransactions:0,walletSignatures:0,deployments:0};
 const bytes=JSON.stringify(report,(_,v)=>typeof v==='bigint'?String(v):v,2)+'\n';
+mkdirSync(resolve(root,'docs/evidence/phase3-reviewer-discovery-2026-10-09'),{recursive:true});
 writeFileSync(resolve(root,'docs/evidence/phase3-reviewer-discovery-2026-10-09/live.json'),bytes);
 console.log(bytes);

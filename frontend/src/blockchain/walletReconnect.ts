@@ -2,6 +2,9 @@ import {markExternalWalletRequestPending, setWalletRequestPending, walletRequest
 import {getAddress, isAddress, type Address} from 'viem';
 import {inspectProvider, walletRequestWithTimeout, WalletRequestTimeoutError, type SelectedWalletProvider} from './walletProvider';
 import {authorizeOwnerWalletReads} from '../app/ownerWalletPolicy';
+import {messages} from '../i18n';
+
+const t = () => messages('core').walletReconnect;
 
 export type WalletReconnectDiagnostic = {
   startedAt: string;
@@ -17,7 +20,7 @@ export type WalletReconnectDiagnostic = {
   readbackAccounts?: readonly Address[];
   chainId?: number;
   accountUnchanged?: boolean;
-  error?: {message: string; code?: number; stage: string; timedOut: boolean};
+  error?: {message: string; code?: number; reason?: 'wallet_missing'; stage: string; timedOut: boolean};
 };
 
 export type WalletReconnectOptions = {
@@ -27,17 +30,18 @@ export type WalletReconnectOptions = {
 };
 
 // Wallets can reject with plain {code, message} objects, not only Error instances.
-function connectionError(cause: unknown): {message: string; code?: number} {
+function connectionError(cause: unknown): {message: string; code?: number; reason?: 'wallet_missing'} {
   let current = cause;
   let message: string | undefined;
   let code: number | undefined;
+  let missing = false;
   for (let depth = 0; depth < 8 && current && typeof current === 'object'; depth += 1) {
     const item = current as {message?: unknown; code?: unknown; cause?: unknown};
-    if (!message && typeof item.message === 'string') message = item.message;
+    if (!message && typeof item.message === 'string') {message = item.message; missing = item.code === 'wallet_missing';}
     if (typeof item.code === 'number') code = item.code;
     current = item.cause;
   }
-  return {message: message ?? (typeof cause === 'string' ? cause : 'Không đọc được kết quả kết nối ví.'), code};
+  return {message: message ?? (typeof cause === 'string' ? cause : t().resultUnread), code, ...missing && {reason: 'wallet_missing' as const}};
 }
 
 export async function reconnectWallet(
@@ -47,7 +51,7 @@ export async function reconnectWallet(
   authorizeOwnerWalletReads();
   const revision = walletSessionRevision;
   const verifySession = () => {
-    if (walletSessionRevision !== revision) throw new Error('Phiên kết nối đã bị ngắt; phản hồi cũ không kết nối lại website.');
+    if (walletSessionRevision !== revision) throw new Error(t().sessionEnded);
   };
   setWalletRequestPending(true);
   let providerRequestStarted = false;
@@ -86,10 +90,10 @@ export async function reconnectWallet(
     emit({requestStatus: 'resolved', settledAt: new Date().toISOString()});
     verifySession();
     if (!Array.isArray(accounts) || !accounts.every(value => typeof value === 'string' && isAddress(value, {strict: false}))) {
-      throw new Error('eth_requestAccounts trả dữ liệu account không hợp lệ.');
+      throw new Error(t().accountsInvalid);
     }
     emit({returnedAccounts: [...accounts]});
-    if (!accounts.length) throw new Error('eth_requestAccounts đã resolve nhưng trả [] — site chưa có account được cấp quyền.');
+    if (!accounts.length) throw new Error(t().accountsEmpty);
     const account = getAddress(accounts[0]);
     emit({stage: 'verifying_accounts'});
     const readback = async () => {
@@ -104,7 +108,9 @@ export async function reconnectWallet(
       diagnostic = await readback();
     }
     if (diagnostic.account?.toLowerCase() !== account.toLowerCase()) {
-      throw new Error(`MetaMask trả ${account} khi kết nối nhưng provider dùng để ký vẫn trả ${diagnostic.account ?? 'không có account'}. Hãy kiểm tra quyền kết nối của site trong MetaMask rồi kết nối lại.`);
+      throw new Error(diagnostic.account
+        ? t().accountMismatch(account, diagnostic.account)
+        : t().accountAbsent(account));
     }
     emit({stage: 'complete', accountUnchanged: options.previousAccount
       ? options.previousAccount.toLowerCase() === account.toLowerCase() : undefined});

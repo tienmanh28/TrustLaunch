@@ -106,12 +106,12 @@ test('byte validation, source changes, repeated edits and reset reject stale res
 test('Hash Lab stays the default and navigation/back/refresh remain local', async ({page}) => {
   await page.goto('/lab'); await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
   const nav = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'});
-  await nav.getByRole('link', {name: 'Merkle Tree', exact: true}).click(); await build(page); await verify(page, 'VALID');
+  await nav.getByRole('link', {name: 'Cây Merkle', exact: true}).click(); await build(page); await verify(page, 'VALID');
   await page.reload(); await expect(page.getByRole('heading', {level: 1})).toHaveText('Merkle Tree Lab');
   await expect(pinned(page)).toHaveCount(0); await page.goBack();
   await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
   await page.goForward(); await expect(page.getByRole('heading', {level: 1})).toHaveText('Merkle Tree Lab');
-  await nav.getByRole('link', {name: 'Hash Commitment', exact: true}).click();
+  await nav.getByRole('link', {name: 'Mã băm', exact: true}).click();
   await expect(page.getByRole('heading', {level: 1})).toContainText('Hash Lab');
 });
 
@@ -119,7 +119,7 @@ for (const [width, theme] of [[360, 'light'], [390, 'dark'], [768, 'light'], [14
   test(`responsive keyboard workflow at ${width}px / ${theme}`, async ({context, page}, testInfo) => {
     await context.addInitScript(theme => localStorage.setItem('trustlaunch-theme', theme), theme);
     await page.setViewportSize({width, height: 900}); await page.goto('/lab?tool=merkle');
-    const merkleLink = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'}).getByRole('link', {name: 'Merkle Tree', exact: true});
+    const merkleLink = page.getByRole('navigation', {name: 'Chọn phòng thí nghiệm'}).getByRole('link', {name: 'Cây Merkle', exact: true});
     await merkleLink.focus(); await page.keyboard.press('Tab'); await expect(action(page, 'Xóa leaf #0')).toBeFocused();
     await page.keyboard.press('Tab'); await expect(leaf(page, 0)).toBeFocused();
     expect(await leaf(page, 0).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');

@@ -30,7 +30,7 @@ it('covers the original beginner terms and every term added by the copy survey',
 });
 
 it('keeps the glossary and Term free of Full DApp dependencies so the public bundle can use them', () => {
-  expect(imports(source('./glossary.ts'))).toEqual([]);
+  expect(imports(source('./glossary.ts'))).toEqual(['../../i18n']);
   expect(imports(source('./Term.tsx')).sort()).toEqual(['../layout/useBoundedPopover', './glossary', './term.css', 'react']);
   expect(imports(source('../layout/useBoundedPopover.ts'))).toEqual(['react']);
 });

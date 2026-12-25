@@ -208,8 +208,8 @@ describe('interactive PoS: real model, CRUD, charts and bounded Worker lifecycle
   it('keeps all six labs reachable, preserves Hash default/fallback and cleans up on navigation', async () => {
     await act(async () => root.render(<MemoryRouter initialEntries={['/lab?tool=pos']}><LabPage/></MemoryRouter>));
     await click('Start mô phỏng'); const old = worker();
-    for (const [name, heading] of [['Hash Commitment', 'Hash Lab'], ['Merkle Tree', 'Merkle Tree Lab'], ['Signature / EIP-712', 'Signature / EIP-712 Lab'],
-      ['EVM Transaction', 'EVM Transaction Lab'], ['PoW Simulation', 'Proof of Work Lab'], ['PoS Simulation', 'Proof of Stake Lab']]) {
+    for (const [name, heading] of [['Mã băm', 'Hash Lab'], ['Cây Merkle', 'Merkle Tree Lab'], ['Chữ ký', 'Signature / EIP-712 Lab'],
+      ['Giao dịch EVM', 'EVM Transaction Lab'], ['Đào khối (PoW)', 'Proof of Work Lab'], ['Chọn người tạo khối (PoS)', 'Proof of Stake Lab']]) {
       const link = [...document.querySelectorAll('a')].find(a => a.textContent === name)!; await act(async () => link.click());
       expect(document.querySelector('h1')?.textContent).toContain(heading); expect(link.getAttribute('aria-current')).toBe('page');
     }
