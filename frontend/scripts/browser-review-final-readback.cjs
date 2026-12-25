@@ -5,6 +5,7 @@ const assert = (value, message) => {if (!value) throw new Error(message);};
 const f5 = JSON.parse(fs.readFileSync('/tmp/trustlaunch-step5-anvil.json'));
 const f4 = JSON.parse(fs.readFileSync('/tmp/trustlaunch-step2-anvil.json'));
 const output = process.env.FINAL_EVIDENCE_DIR || '../docs/evidence/phase3-frontend-final-review';
+fs.mkdirSync(output, {recursive: true});
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE});
   const results = [], errors = [];

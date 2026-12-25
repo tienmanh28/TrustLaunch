@@ -1,6 +1,6 @@
 // Read-only profiling of disposable Anvil. Never changes deployment manifests.
 import assert from 'node:assert/strict';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import type {Address, Hash} from 'viem';
 import {ReviewerGateway} from '../src/blockchain/reviewerGateway';
 import {readProjectReview} from '../src/blockchain/reviewGateway';
@@ -52,5 +52,6 @@ globalThis.fetch = originalFetch;
 const report = {scope: 'ANVIL / LOCAL ONLY — NOT SEPOLIA ACCEPTANCE', chainId: 31337, config,
   measurement: 'Gateway critical snapshots only; excludes parent Registry/escrow page, discovery, metadata, provider inspection and simulation. All project write classes share readProjectReview; staking/global claims share read. No writes sent.',
   fallback: 'Anvil has no configured Multicall3 deployment; pinned individual eth_call requests are counted honestly.', results};
+mkdirSync('../docs/evidence/phase3-frontend-final-review', {recursive: true});
 writeFileSync(process.env.REVIEW_RPC_EVIDENCE_PATH || '../docs/evidence/phase3-frontend-final-review/rpc-reads.json', JSON.stringify(report, (_key, value) => typeof value === 'bigint' ? String(value) : value, 2));
 console.log(JSON.stringify(results.map(({logicalReads, ...result}) => result), null, 2));

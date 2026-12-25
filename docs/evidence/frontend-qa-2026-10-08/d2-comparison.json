@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "beforeBlock": "11865245",
-  "afterBlock": "11865393",
-  "stateIdentical": true,
-  "stateChangingTransactions": 0,
-  "walletSignatures": 0,
-  "D2J": "PAUSED / UNCHANGED"
-}

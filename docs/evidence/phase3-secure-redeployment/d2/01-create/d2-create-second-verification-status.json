@@ -1,9 +1,0 @@
-{
-  "status": "UNKNOWN",
-  "phase": "independent RPC verification",
-  "errorName": "RpcRequestError",
-  "reason": "Operation failed; inspect recorded public evidence. No retry or replacement transaction is permitted.",
-  "recordedAtUTC": "2026-10-06T03:03:47.194Z",
-  "signedHash": "0xbf0c602200c3337cd37752c98f427cb534aab4e142ced43fbad09080f4e8dd2d",
-  "nextAction": "STOP; read-only reconciliation only if a signed hash exists"
-}

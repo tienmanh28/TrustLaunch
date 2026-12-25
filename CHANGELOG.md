@@ -10,6 +10,15 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 
 ## [Unreleased]
 
+### Added
+
+- Tài liệu tiếng Anh: [kiến trúc](./docs/ARCHITECTURE.md) (có sơ đồ contract, đường đi của tiền, vòng đời dự án), [mô hình bảo mật](./docs/SECURITY_MODEL.md), [giới hạn đã biết](./docs/KNOWN_LIMITATIONS.md), [hướng dẫn phát triển](./docs/DEVELOPMENT.md).
+- CI kiểm mọi link trong các file Markdown, kể cả link cố định tới commit cũ.
+
+### Changed
+
+- Repo còn dưới 25 file Markdown (trước là 274). Báo cáo và bằng chứng cũ chuyển khỏi `main`; [docs/ARCHIVE.md](./docs/ARCHIVE.md) có link cố định tới từng file.
+
 ## [2.0.0] - 2026-12-25
 
 Contract v2 được deploy ở địa chỉ mới trên Sepolia (PR #25). Chi tiết ở [docs/releases/v2.0.0.md](./docs/releases/v2.0.0.md).
@@ -46,7 +55,7 @@ Contract v2 được deploy ở địa chỉ mới trên Sepolia (PR #25). Chi t
 
 ## [1.0.0] - 2026-11-05
 
-Bản phát hành đầu tiên. Chi tiết ở [RELEASE_NOTES.md](./RELEASE_NOTES.md).
+Bản phát hành đầu tiên. Chi tiết ở [RELEASE_NOTES.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/RELEASE_NOTES.md).
 
 [Unreleased]: https://github.com/tienmanh28/TrustLaunch/compare/v2.0.0...main
 [2.0.0]: https://github.com/tienmanh28/TrustLaunch/compare/v1.0.0...v2.0.0

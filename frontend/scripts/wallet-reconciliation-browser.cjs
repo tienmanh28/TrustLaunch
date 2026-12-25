@@ -2,6 +2,7 @@ process.env.LD_LIBRARY_PATH = '/tmp/trustlaunch-project-c-browser/libs/usr/lib/x
 const {chromium}=require('/tmp/trustlaunch-project-c-browser/node_modules/playwright');
 const fs=require('node:fs');
 const out='../docs/evidence/wallet-reconciliation-2026-10-08';
+fs.mkdirSync(out,{recursive:true});
 const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce';
 const reviewer='0x87Dd4D01056B295dEAe4396d8A7603175361A270';
 (async()=>{

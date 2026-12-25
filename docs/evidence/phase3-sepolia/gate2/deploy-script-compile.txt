@@ -1,2 +1,0 @@
-No files changed, compilation skipped
-2026-10-05T18:25:32.560610Z  WARN evm::traces: failed to flush signature cache err=failed to create file "/home/tienm/.foundry/cache/signatures": Read-only file system (os error 30)

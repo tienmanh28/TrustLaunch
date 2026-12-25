@@ -1,6 +1,7 @@
 const {chromium}=require('/tmp/trustlaunch-project-c-browser/node_modules/playwright');
 const fs=require('node:fs'),path=require('node:path');
 const out=path.resolve(__dirname,'../../docs/evidence/final-ux-cleanup-2026-10-08');
+fs.mkdirSync(out,{recursive:true});
 const phase=process.argv[2]||'all';
 const base='http://127.0.0.1:3011', id='0x5f738245f07113f5646582c9f56386390176bb6a7512b70395c5e0a05810be38';
 const creator='0x3Ca48bD05892e03DB071f3ACD704AB1d578471Ce', reviewer='0x87Dd4D01056B295dEAe4396d8A7603175361A270';

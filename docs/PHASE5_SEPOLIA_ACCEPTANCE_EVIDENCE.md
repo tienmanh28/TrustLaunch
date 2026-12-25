@@ -50,4 +50,4 @@ Everything on this page is public on-chain data. You can check any row on [Sepol
 ## Limits
 
 - This is a sandbox with a test voting token and no treasury. It is not a production token launch or a mainnet claim.
-- The skip of step 13 is recorded as a residual. The lesson (a 20-block voting window is too short for manual signing) is in the [status register](./STATUS_REGISTER.md).
+- The skip of step 13 is recorded as a residual. The lesson (a 20-block voting window is too short for manual signing) is in the [status register](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/STATUS_REGISTER.md).

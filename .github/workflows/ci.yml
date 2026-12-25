@@ -15,11 +15,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          # docs/ARCHIVE.md links files at an older commit; the link check looks them up in git.
+          fetch-depth: 0
       # These fixtures need no RPC, credentials or external retained evidence.
       - run: python3 -m unittest discover -s scripts/tests -p 'test_phase3_evidence.py' -v
       # Vendored OpenZeppelin bytes must match SOURCE.json (whole set, unlisted files and import closure).
       - run: python3 -m unittest discover -s scripts/tests -p 'test_vendor_pins.py' -v
       - run: python3 scripts/verify_vendor_pins.py
+      # Every internal link, heading anchor and permanent link in the Markdown files must resolve.
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_markdown_links.py' -v
+      - run: python3 scripts/check_markdown_links.py
 
   frontend:
     runs-on: ubuntu-24.04

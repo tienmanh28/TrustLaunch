@@ -1,4 +1,0 @@
-$ bun scripts/check-public-runtime.ts
-PASS: no local API/Anvil RPC in production assets; pinned static snapshot shipped; no server worker.
-PASS: canonical Phase 3 stack present in production assets; historical snapshot preserved.
-PASS: D3 indexed reviewer history and consumer integrity pin shipped.

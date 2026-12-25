@@ -4,7 +4,7 @@
 
 **Gọi vốn theo từng mốc, tiền do contract giữ, trên mạng thử nghiệm Sepolia của Ethereum.** Tiền góp nằm trong contract, không nằm trong tay chủ dự án. Contract trả dần theo từng mốc, và chỉ trả khi một người thẩm định có đặt cọc đã duyệt bằng chứng công khai. Dự án thất bại thì người góp lấy lại phần chưa trả.
 
-**Thử ngay, không cần ví: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Trạng thái](./PROJECT_STATUS.md) · [Hướng dẫn xem demo](./DEMO_GUIDE.md) · [Bằng chứng](./EVIDENCE_INDEX.md) · [Hạn chế đã biết](./docs/KNOWN_LIMITATIONS.md)
+**Thử ngay, không cần ví: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Trạng thái](./PROJECT_STATUS.md) · [Kiến trúc](./docs/ARCHITECTURE.md) · [Bằng chứng](./EVIDENCE_INDEX.md) · [Hạn chế đã biết](./docs/KNOWN_LIMITATIONS.md)
 
 > Dự án học tập và portfolio. Chỉ chạy trên testnet, token thử không có giá trị, **chưa được audit**.
 

@@ -1,6 +1,7 @@
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const origin='https://trustlaunch.pages.dev', out='../docs/evidence/phase3-high2/';
+mkdirSync(out,{recursive:true});
 const paths=['index.html','historical/sepolia-v1.json',...readdirSync('dist/assets').filter(x=>/\.(js|css)$/.test(x)).map(x=>'assets/'+x)];
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const results=await Promise.all(paths.map(async path=>{

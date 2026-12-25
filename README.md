@@ -2,7 +2,7 @@
 
 **Milestone escrow for crowdfunding, on Ethereum's Sepolia testnet.** Backers' money sits in a contract, not with the project. It is paid out one milestone at a time, only after a staked reviewer has accepted public evidence. If the project fails, the backers take back what was not released.
 
-**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Status](./PROJECT_STATUS.md) · [Demo guide](./DEMO_GUIDE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
+**Try it now, no wallet needed: [trustlaunch.pages.dev](https://trustlaunch.pages.dev/)** · [Status](./PROJECT_STATUS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Evidence](./EVIDENCE_INDEX.md) · [Known limitations](./docs/KNOWN_LIMITATIONS.md) · [Tiếng Việt](./README.vi.md)
 
 > Learning and portfolio project. Testnet only, test tokens with no value, **not audited**. The interface is in Vietnamese.
 
@@ -107,7 +107,7 @@ bun run dev:portfolio     # public website, read-only
 bun run dev               # Full DApp on http://localhost:3000, real wallet actions on Sepolia
 ```
 
-`bun run build` writes the public site to `dist`; `bun run build:full` writes the Full DApp to `dist-full`, which is never published. More: [frontend/README](./frontend/README.md), [contracts/README](./contracts/README.md).
+`bun run build` writes the public site to `dist`; `bun run build:full` writes the Full DApp to `dist-full`, which is never published. More: [DEVELOPMENT](./docs/DEVELOPMENT.md).
 
 ## Honest limits
 

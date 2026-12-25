@@ -4,7 +4,7 @@
 - Trạng thái: **ĐẶC TẢ, Owner đã quyết Q1–Q9 (2026-12-18), CHƯA TRIỂN KHAI.** File này không sửa `contracts/src` hay `frontend/src` và không ký, deploy hay push gì. Đây không phải kết luận nghiệm thu: không có mục nào ở đây là PASS.
 - Phạm vi: sửa G2-H1 (`docs/KNOWN_LIMITATIONS.md` §9) và M1 (§1) với thay đổi contract nhỏ nhất, thêm kế hoạch triển khai lại miễn phí và lặp lại được. Không dùng proxy upgradeable và không thêm tính năng nào ngoài hai lỗi này.
 - Cách gọi trong tài liệu: **V2-A** là đặc tả này. **V2-B** là bước cài đặt contract, test và frontend. **V2-C** là bước triển khai lên Sepolia, cần Owner ký.
-- Bằng chứng đo trong lúc thiết kế nằm ở [`docs/evidence/v2-spec-20261218/`](./evidence/v2-spec-20261218/). Trong đó chỉ có địa chỉ, số liệu công khai và một prototype nháp. Đường dẫn máy cục bộ đã được thay bằng `<scratch>`.
+- Bằng chứng đo trong lúc thiết kế nằm ở [`docs/evidence/v2-spec-20261218/`](https://github.com/tienmanh28/TrustLaunch/tree/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218). Trong đó chỉ có địa chỉ, số liệu công khai và một prototype nháp. Đường dẫn máy cục bộ đã được thay bằng `<scratch>`.
 - Công cụ: forge 1.8.4, solc 0.8.30 (`prague`, optimizer 200 runs), Slither 0.11.6, Anvil 1.8.4.
 
 **Cập nhật 2026-12-23 (V2-B1.7).** Phần contract đã được cài trên nhánh `feat/v2-contracts-20261218` và đã deploy lên Sepolia ngày 2026-12-24. Sau review độc lập ngày 2026-12-23, Owner quyết thêm các trần thời gian (§0.3). Khi §0.3 khác một câu viết ngày 2026-12-18 thì §0.3 đúng.
@@ -60,7 +60,7 @@ Thực hiện ở bước frontend (V2-B3), không thuộc V2-B1.
   - (a) Ước lượng lại gas bằng bytecode cuối trên 2 RPC, rồi tính gas limit dự định = ước lượng × 1,3. **Không** hạ gas limit về 2^24.
   - (b) **Cổng chặn:** mô phỏng đúng tx đó (cùng `from`, initcode, tham số constructor) với đúng gas limit dự định, trên **cả 2 RPC**. Mỗi RPC chạy cả `eth_estimateGas` và `eth_call`, đều truyền trường `gas`. Bất kỳ lời gọi nào lỗi thì **dừng**, không ký.
   - (c) Nếu lỗi, phân biệt trần gas của **nhà cung cấp RPC** cho lệnh mô phỏng với luật của mạng, bằng cách thử thêm RPC khác. Chỉ tính là mô phỏng được khi có ít nhất 2 nguồn độc lập.
-- Phải có `eth_estimateGas` vì `eth_call` không áp trần. Đo ngày 2026-12-23: một tx đốt khoảng 21M gas tính toán vẫn qua `eth_call` trên mainnet, còn `eth_estimateGas` từ chối ở cả hai RPC, trên mainnet lẫn Sepolia. Cũng trên Sepolia, hai tx deploy được chấp nhận. Điều này khớp với cách tách gas của EIP-8037. Bằng chứng: [`v2b16-gas-limit-simulation.txt`](./evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt).
+- Phải có `eth_estimateGas` vì `eth_call` không áp trần. Đo ngày 2026-12-23: một tx đốt khoảng 21M gas tính toán vẫn qua `eth_call` trên mainnet, còn `eth_estimateGas` từ chối ở cả hai RPC, trên mainnet lẫn Sepolia. Cũng trên Sepolia, hai tx deploy được chấp nhận. Điều này khớp với cách tách gas của EIP-8037. Bằng chứng: [`v2b16-gas-limit-simulation.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b16-gas-limit-simulation.txt).
 - **Mạng chưa có Glamsterdam:** ước lượng riêng từ đầu, không dùng lại số của Sepolia. Chi phí lưu code ở đó thấp hơn nhiều (200 gas/byte thay vì 1.530), nhưng nếu mạng đã có EIP-7825 thì trần 2^24 áp cho **toàn bộ** gas của giao dịch, và giới hạn initcode là 49.152 byte.
 
 **R-5. Test sát biên và mutation check.**
@@ -82,7 +82,7 @@ Review tìm ra 8 điểm, F1–F8. Trong đó F3 (Medium) là: thời hạn khô
 - R là `reviewPeriod`, Y là `retryPeriod`. Khoảng dư 1 ngày thay cho `+ 1` giây trước đây.
 - Owner giữ đường reviewer EOA và không thêm tính năng nào khác.
 - Với các trần này, mọi khoản tiền có mốc ra tính được bằng số: xem §2.4.
-- Cách xử lý từng phát hiện F1–F8: [KNOWN_LIMITATIONS §11](./KNOWN_LIMITATIONS.md#11-independent-review-2026-12-23-findings-f1f8). Bằng chứng test, mutation, Halmos và gas: [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
+- Cách xử lý từng phát hiện F1–F8: [KNOWN_LIMITATIONS §11](./KNOWN_LIMITATIONS.md#11-independent-review-2026-12-23-findings-f1f8). Bằng chứng test, mutation, Halmos và gas: [V2B17_DURATION_CAPS](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
 
 ---
 
@@ -118,7 +118,7 @@ Lưu ý ràng buộc theo vòng: Registry không biết Coordinator (Coordinator
 
 ### 1.2 So bytecode v1 với v2 (đo thực tế)
 
-Cách so: build `main` (v1) và một bản nháp v2 (cherry-pick M1 cộng prototype H1 ở §2) bằng cùng compiler. So initcode, runtime, và runtime sau khi bỏ CBOR metadata. Bằng chứng: [`gate1-bytecode.txt`](./evidence/v2-spec-20261218/gate1-bytecode.txt).
+Cách so: build `main` (v1) và một bản nháp v2 (cherry-pick M1 cộng prototype H1 ở §2) bằng cùng compiler. So initcode, runtime, và runtime sau khi bỏ CBOR metadata. Bằng chứng: [`gate1-bytecode.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate1-bytecode.txt).
 
 | Contract | Initcode giống | Runtime giống | Runtime giống khi bỏ metadata | Kết luận |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ Cách so: build `main` (v1) và một bản nháp v2 (cherry-pick M1 cộng prot
 ### 1.4 Số dư Mock USDC còn dùng được không
 
 Có. Số dư nằm trong storage của MockUSDC, không nằm trong Registry. Registry v2 dùng đúng token đó.
-- Đọc trên cả publicnode và Tenderly ở block 12357595-12357597, hai nguồn khớp nhau ([`gate5-balances.txt`](./evidence/v2-spec-20261218/gate5-balances.txt)):
+- Đọc trên cả publicnode và Tenderly ở block 12357595-12357597, hai nguồn khớp nhau ([`gate5-balances.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate5-balances.txt)):
   - creator `0x3Ca4…71Ce` có 1.837,999999 mUSDC;
   - deployer `0x778e…F008` và reviewer `0x87Dd…A270` có 0.
 - `faucet()` cho 1.000 mUSDC mỗi lần, cách nhau tối thiểu 1 ngày, tổng tối đa 10.000 mUSDC mỗi địa chỉ (`contracts/src/mocks/MockUSDC.sol:61`).
@@ -161,7 +161,7 @@ Có. Số dư nằm trong storage của MockUSDC, không nằm trong Registry. R
 
 ## 2. Gate 2: thiết kế sửa contract
 
-Toàn bộ thay đổi mã nguồn nằm trong **một file**, `MilestoneEscrow.sol`. Prototype nháp có +57/−13 dòng, đã gồm M1: [`escrow-v2-prototype.diff`](./evidence/v2-spec-20261218/escrow-v2-prototype.diff). Registry, Coordinator, Staking và CredentialNFT không sửa mã nguồn; chúng chỉ đổi bytecode vì metadata và initcode nhúng (§1.2).
+Toàn bộ thay đổi mã nguồn nằm trong **một file**, `MilestoneEscrow.sol`. Prototype nháp có +57/−13 dòng, đã gồm M1: [`escrow-v2-prototype.diff`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/escrow-v2-prototype.diff). Registry, Coordinator, Staking và CredentialNFT không sửa mã nguồn; chúng chỉ đổi bytecode vì metadata và initcode nhúng (§1.2).
 
 ### 2.1 G2-H1: hạn kích hoạt
 
@@ -263,7 +263,7 @@ mốc tiền ra = max(t, T0 + MAX_PROJECT_DURATION) + 2·MAX_REVIEW_PERIOD + MAX
 - **"Ra được" nghĩa là gì:** tiền chuyển sang trạng thái mà chủ của nó tự rút được. Contributor vẫn phải tự gọi `claimRefund`, creator tự gọi `withdrawReleasedFunds`.
 - **Stake của reviewer:** cộng thêm 48 giờ chờ rút của `ReviewerStaking`, tính từ lúc yêu cầu rút.
 - **Hai mốc trong bảng là chặt:** hai unit test đi đúng tới từng giây của chúng (`test_ExitBound_ReachedExactlyAtTheCaps`, `test_ExitBound_ReachedExactlyWithCoordinatorTerms`).
-- **Invariant đỏ khi bỏ trần:** bỏ riêng từng trần trong bốn trần thì ít nhất một invariant hoặc test về mốc tiền ra thất bại. Bảng mutation ở [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
+- **Invariant đỏ khi bỏ trần:** bỏ riêng từng trần trong bốn trần thì ít nhất một invariant hoặc test về mốc tiền ra thất bại. Bảng mutation ở [V2B17_DURATION_CAPS](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
 
 ### 2.5 Các kịch bản tấn công và kết luận
 
@@ -285,7 +285,7 @@ mốc tiền ra = max(t, T0 + MAX_PROJECT_DURATION) + 2·MAX_REVIEW_PERIOD + MAX
 `contracts/test/KnownIssues.t.sol` hiện kiểm hành vi lỗi: 4/4 qua trên `main` (forge 1.8.4).
 - Trên `main` của v2, file này được thay bằng bản hồi quy, kiểm hành vi đúng.
 - Bản kiểm hành vi lỗi chỉ còn chạy ở worktree của tag v1 (§3).
-- Prototype: [`KnownIssues.v2-regression.t.sol.txt`](./evidence/v2-spec-20261218/KnownIssues.v2-regression.t.sol.txt).
+- Prototype: [`KnownIssues.v2-regression.t.sol.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/KnownIssues.v2-regression.t.sol.txt).
 
 | Test v1 (kiểm lỗi) | Test v2 (hồi quy) |
 |---|---|
@@ -297,7 +297,7 @@ mốc tiền ra = max(t, T0 + MAX_PROJECT_DURATION) + 2·MAX_REVIEW_PERIOD + MAX
 
 Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 - 7 test hồi quy cộng 4 test khoảng cách của nhánh M1: 11/11 qua.
-- Toàn bộ suite: 332 qua, 8 thất bại ([tóm tắt](./evidence/v2-spec-20261218/gate2-prototype-fulltest-summary.txt)).
+- Toàn bộ suite: 332 qua, 8 thất bại ([tóm tắt](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate2-prototype-fulltest-summary.txt)).
   - 8 thất bại tương ứng 5 test riêng biệt. 3 test bị đếm hai lần vì `D2MWaitingWindowTest` kế thừa `ReviewCoordinatorTest`.
   - Cả 5 test cố ý dựa vào hành vi cũ (góp trước enroll, chu kỳ 72h, Coordinator cũ không có `REVIEW_PERIOD`). V2-B viết lại chúng:
     - `testAtomicRegistrationFailureAndActivationRequiresEnrollment`
@@ -314,7 +314,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 - Runtime: Escrow 8.699 B (còn 15.877 B tới giới hạn EIP-170 là 24.576 B), Registry 15.835 B (còn 8.741 B), Coordinator 17.875 B, Staking 5.941 B, CredentialNFT 7.389 B.
 - `forge test`: 382 qua, 0 thất bại, 34 suite (Forge 1.8.4 đếm mỗi nhóm invariant là một test; đếm từng hàm là 404).
 - Slither: danh sách phát hiện giống lần review (7 với lệnh dưới đây, 50 khi không lọc). Khác biệt duy nhất là độ phức tạp của constructor, 18 → 22.
-- Halmos phải chạy với `--solver z3`. Yices 2.6.4, solver mặc định, đôi khi trả phản ví dụ vi phạm chính truy vấn. Chi tiết ở [V2B17_DURATION_CAPS](./evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
+- Halmos phải chạy với `--solver z3`. Yices 2.6.4, solver mặc định, đôi khi trả phản ví dụ vi phạm chính truy vấn. Chi tiết ở [V2B17_DURATION_CAPS](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-contracts-20261218/V2B17_DURATION_CAPS.vi.md).
 
 - **Contract:** 1 file, khoảng +57/−13 dòng (`MilestoneEscrow.sol`). Runtime trên prototype: Escrow 8.603 B, Registry 15.350 B, Coordinator 17.875 B, CredentialNFT 7.389 B, đều dưới 24.576 B.
 - **Test:** khoảng 22 test (7 hồi quy, 4 khoảng cách, 5 viết lại, 1 invariant suite mới cho I1-I4, 2 fuzz cho I4 và I5), khoảng 450-600 dòng test.
@@ -322,7 +322,7 @@ Kết quả trên prototype nháp, ngoài repo (forge 1.8.4):
 - **Phân tích tĩnh:**
   - Slither: chạy cùng lệnh trên v1 và v2: `slither . --filter-paths "lib/|test/|script/" --exclude-informational --exclude-optimization --exclude-low`.
     - Tiêu chí: không có phát hiện mới mức ≥ Medium.
-    - Đo trên prototype: v1 có 7, v2 có 7, nội dung giống nhau ([v1](./evidence/v2-spec-20261218/gate2-slither-v1.txt), [prototype](./evidence/v2-spec-20261218/gate2-slither-prototype.txt)).
+    - Đo trên prototype: v1 có 7, v2 có 7, nội dung giống nhau ([v1](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate2-slither-v1.txt), [prototype](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate2-slither-prototype.txt)).
     - `reentrancy-no-eth` ở `contribute` là cảnh báo đã có từ trước và được `nonReentrant` chặn.
   - Aderyn: Q8, Owner đã quyết chạy một lần trong V2-B (nếu cài được miễn phí), lưu kết quả vào evidence, không làm cổng CI.
 
@@ -477,7 +477,7 @@ Ba cách lấy số liệu:
   - với deploy thì override thêm nonce của deployer, để tránh `contract address collision`.
 - Các tx còn lại lấy `gasUsed` khi diễn tập trên fork, nhân 1,01. Tỉ lệ giữa ước lượng thật và fork đo được là khoảng 1,008.
 
-Hai RPC cho kết quả giống hệt nhau ở mọi tx ([`gate5-real-estimates.json`](./evidence/v2-spec-20261218/gate5-real-estimates.json)).
+Hai RPC cho kết quả giống hệt nhau ở mọi tx ([`gate5-real-estimates.json`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate5-real-estimates.json)).
 
 | # | Tx | Ký | Gas | Nguồn |
 |---|---|---|---|---|
@@ -511,7 +511,7 @@ Lưu ý: chi phí gas trên Sepolia hiện cao bất thường so với mainnet;
 - Tx `0x07438ddc…7c9d` dùng 56.083.240 gas với status 1, xác nhận trên cả hai RPC. Như vậy trần 2^24 không áp cho **tổng** gas của giao dịch trên Sepolia.
 - Block gas limit là 199.804.499. Xem rủi ro R2 ở §9.
 
-**Đo lại ngày 2026-12-23 với bytecode V2-B1.7 (`87f1122c`), block 12392059.** Publicnode và Tenderly cho cùng một số ([`v2b17-real-estimates.json`](./evidence/v2-spec-20261218/v2b17-real-estimates.json)). `eth_estimateGas` và `eth_call` với đúng gas limit × 1,3 đều thành công trên cả hai RPC.
+**Đo lại ngày 2026-12-23 với bytecode V2-B1.7 (`87f1122c`), block 12392059.** Publicnode và Tenderly cho cùng một số ([`v2b17-real-estimates.json`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b17-real-estimates.json)). `eth_estimateGas` và `eth_call` với đúng gas limit × 1,3 đều thành công trên cả hai RPC.
 
 | Tx | V2-B1 | V2-B1.7 | Chênh | Gas limit × 1,3 |
 |---|---|---|---|---|
@@ -528,11 +528,11 @@ Nội dung demo thật dài hơn dữ liệu của các lần diễn tập trư�
 
 ### 5.3 Quy ra ETH, hệ số an toàn 3×, so với số dư
 
-- Giá đo ngày 2026-12-18 trên cả hai RPC ([`gate5-feehistory.txt`](./evidence/v2-spec-20261218/gate5-feehistory.txt)):
+- Giá đo ngày 2026-12-18 trên cả hai RPC ([`gate5-feehistory.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate5-feehistory.txt)):
   - base fee của 1024 block gần nhất: thấp nhất 22 wei, trung vị 27 wei, cao nhất 58 wei;
   - tip p90: trung vị khoảng 1 gwei, cao nhất 2,5 gwei.
 - Lập ngân sách ở ba mức: giá quan sát được, khoảng 1 gwei (mức tip MetaMask thường đề xuất), và **3 gwei** (stress).
-- Chi tiết ở [`gate5-cost-table.txt`](./evidence/v2-spec-20261218/gate5-cost-table.txt).
+- Chi tiết ở [`gate5-cost-table.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate5-cost-table.txt).
 
 | Ví | Số dư hiện tại (2 RPC khớp) | Gas (gồm tx tuỳ chọn) | Chi phí ở 3 gwei | **× 3** | Đủ? |
 |---|---|---|---|---|---|
@@ -627,7 +627,7 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
 ### 5.7 Diễn tập trên fork Anvil (đã làm trong V2-A, với prototype nháp)
 
 - Fork Sepolia tại block 12357605. Deployer có nonce 16, nên địa chỉ trên fork trùng địa chỉ CREATE dự đoán trên mạng thật.
-- Đã chạy đủ 21 tx; log ở [`gate5-rehearsal.txt`](./evidence/v2-spec-20261218/gate5-rehearsal.txt).
+- Đã chạy đủ 21 tx; log ở [`gate5-rehearsal.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/gate5-rehearsal.txt).
 - Kết quả:
   - project tới `projectState = 3` (`Completed`);
   - credential thuộc creator, `locked = true`;
@@ -638,12 +638,12 @@ Hiện thực ở V2-B2: `frontend/scripts/v2-deploy.ts` (server), `frontend/src
   - Không tua thời gian; mọi tx dùng gas limit = ước lượng × 1,3.
   - Kết quả giống lần trước: `projectState = 3`, credential `locked = true`.
   - Toàn bộ chuỗi chạy trong 26 giây; tx cuối còn cách D0 khoảng 11 ngày.
-  - Log: [`v2b1-rehearsal.txt`](./evidence/v2-spec-20261218/v2b1-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
+  - Log: [`v2b1-rehearsal.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b1-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
 - Bổ sung V2-B1.7 (2026-12-23): đã diễn tập lại 21 tx trên fork tại block 12392060 với bytecode `87f1122c`.
   - Không tua thời gian; mọi tx dùng gas limit = ước lượng × 1,3; 21/21 thành công.
   - D0 = `activationDeadline` + 86.400 giây, đúng mức tối thiểu mới. `projectState = 3`, credential `locked = true`.
   - Toàn bộ chuỗi chạy trong 19 giây; tx cuối còn cách D0 khoảng 11 ngày. Các trần mới không ảnh hưởng demo 19 chữ ký.
-  - Log: [`v2b17-rehearsal.txt`](./evidence/v2-spec-20261218/v2b17-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
+  - Log: [`v2b17-rehearsal.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b17-rehearsal.txt). Đây vẫn không phải bằng chứng trên Sepolia.
 - Bổ sung V2-B2 (2026-12-23): đã diễn tập trọn hàng đợi 20 bước **qua trang ký** với ví giả trên fork, contract phụ nguyên tử, kèm 18 tình huống xấu.
   - Kết quả: `projectState = 3`, NFT thuộc creator, 46 phép kiểm sau deploy khớp, không bước nào bị gửi trùng.
   - Bảng tình huống: [`README.md`](./evidence/v2-deploy-20261223/README.md). Đây vẫn không phải bằng chứng trên Sepolia.
@@ -672,8 +672,8 @@ Cách đo:
 - Gas limit theo Q7 là ước lượng × 1,3. Trên fork, mô phỏng với đúng gas limit đó đều thành công ở cả 21 tx, nên không tx nào phải dùng × 1,5.
 
 Evidence:
-- [`v2b1-real-estimates.json`](./evidence/v2-spec-20261218/v2b1-real-estimates.json)
-- [`v2b1-rehearsal.txt`](./evidence/v2-spec-20261218/v2b1-rehearsal.txt)
+- [`v2b1-real-estimates.json`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b1-real-estimates.json)
+- [`v2b1-rehearsal.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b1-rehearsal.txt)
 
 Đính chính (2026-12-23): cột "Gas limit × 1,3" dưới đây tính từ fork `gasUsed`. Theo Q7, gas limit tính từ ước lượng thật là 31.526.898 (Registry), 49.124.397 (Coordinator), 15.559.382 (CredentialNFT) và 19.457.280 (createProject). Kết luận ở cột cuối không đổi.
 
@@ -693,11 +693,11 @@ Kiểm lại trên chain ngày 2026-12-18, qua publicnode, 301 block tới block
 - 78 tx có status 1 và `gasUsed` trên 2^24. Lớn nhất là 50.567.513, tx `0x620c56e6…d394` ở block 12.357.569.
 - Block gas limit là 200.000.000.
 
-Kết luận: tại thời điểm đo, Sepolia **không** áp giới hạn 2^24 cho tổng gas của mỗi tx ([`v2b1-scan-2pow24.jsonl`](./evidence/v2-spec-20261218/v2b1-scan-2pow24.jsonl)).
+Kết luận: tại thời điểm đo, Sepolia **không** áp giới hạn 2^24 cho tổng gas của mỗi tx ([`v2b1-scan-2pow24.jsonl`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b1-scan-2pow24.jsonl)).
 
 #### 5.8.2 (Lịch sử) Trần kích thước contract nếu 2^24 áp cho tổng gas
 
-Đo trên fork bằng initcode `PUSH2 n PUSH1 0 RETURN`, tức là deploy n byte và không có logic constructor ([`v2b1-deposit-cost.txt`](./evidence/v2-spec-20261218/v2b1-deposit-cost.txt)):
+Đo trên fork bằng initcode `PUSH2 n PUSH1 0 RETURN`, tức là deploy n byte và không có logic constructor ([`v2b1-deposit-cost.txt`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-spec-20261218/v2b1-deposit-cost.txt)):
 - Chi phí xấp xỉ 207.668 + 1.530 × n gas.
 - Với trần 2^24, runtime tối đa khoảng **10.800 byte** khi không có constructor.
 - Mục tiêu thiết kế là **≤ 10.000 byte runtime cho mỗi contract**, để còn chỗ cho constructor và initcode.

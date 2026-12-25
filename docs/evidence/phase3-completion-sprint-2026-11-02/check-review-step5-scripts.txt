@@ -1,1 +1,0 @@
-$ tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types node scripts/setup-review-step5-anvil.ts

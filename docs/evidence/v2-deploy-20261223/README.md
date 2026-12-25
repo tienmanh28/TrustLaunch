@@ -1,10 +1,10 @@
 # V2-B2: bằng chứng chuẩn bị deploy (2026-12-23)
 
-> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đi hết bước 3–20 và ở trạng thái Completed. Đối chiếu độc lập bước 9–20 trên hai RPC: [202 mục đạt, 0 sai](./DOI_CHIEU_BUOC_9_20.vi.md). Source của 5 contract v2 và Escrow demo đã lên Sourcify, `exact_match` cả sáu, và đã verify trên Etherscan (§4). Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](./HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
+> **Cập nhật 24/12/2026:** contract v2 đã deploy lên Sepolia (bước 1–2), dự án demo đã đi hết bước 3–20 và ở trạng thái Completed. Đối chiếu độc lập bước 9–20 trên hai RPC: [202 mục đạt, 0 sai](./DOI_CHIEU_BUOC_9_20.vi.md). Source của 5 contract v2 và Escrow demo đã lên Sourcify, `exact_match` cả sáu, và đã verify trên Etherscan (§4). Xem [sự cố bước 8](./SU_CO_BUOC_8.vi.md) và [hướng dẫn bước 9–20](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-deploy-20261223/HUONG_DAN_BUOC_9_20.vi.md). Phần dưới là hồ sơ chuẩn bị, viết trước buổi ký.
 
 Khi viết phần này, chưa có giao dịch deploy nào được ký hoặc gửi lên Sepolia. Mọi số liệu ở đây đến từ lệnh chỉ đọc trên Sepolia hoặc từ fork Anvil trên máy.
 
-Buổi ký làm theo [CHECKLIST_V2C.vi.md](./CHECKLIST_V2C.vi.md); trước đó phải đưa ba file demo lên IPFS theo [PIN_IPFS.vi.md](./PIN_IPFS.vi.md).
+Buổi ký làm theo [CHECKLIST_V2C.vi.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-deploy-20261223/CHECKLIST_V2C.vi.md); trước đó phải đưa ba file demo lên IPFS theo [PIN_IPFS.vi.md](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-deploy-20261223/PIN_IPFS.vi.md).
 
 ## 1. Contract phụ `V2CoreDeployment`
 
@@ -104,7 +104,7 @@ V2-B4 (2026-12-23) xử lý nốt bước 8 (`contribute`), cũng mở cho mọi
 
 ### File demo phải công khai trước khi ký (bổ sung ở V2-B4, 2026-12-23)
 
-Bước 3, 13 và 16 ghi hash của một file lên chain. Ở mạng thật, trang ký tải file đó theo CID từ gateway công khai và so từng byte trước khi mở nút ký, và so lại khi bấm ký. Diễn tập dùng một gateway cục bộ. Hướng dẫn pin: [`PIN_IPFS.vi.md`](./PIN_IPFS.vi.md).
+Bước 3, 13 và 16 ghi hash của một file lên chain. Ở mạng thật, trang ký tải file đó theo CID từ gateway công khai và so từng byte trước khi mở nút ký, và so lại khi bấm ký. Diễn tập dùng một gateway cục bộ. Hướng dẫn pin: [`PIN_IPFS.vi.md`](https://github.com/tienmanh28/TrustLaunch/blob/8cf8bea22c5a82590543b77ea0ab3c945575e242/docs/evidence/v2-deploy-20261223/PIN_IPFS.vi.md).
 
 | # | Tình huống | Kỳ vọng | Kết quả |
 |---:|---|---|---|
