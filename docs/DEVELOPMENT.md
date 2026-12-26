@@ -31,6 +31,39 @@ The contracts in `contracts/src` are live on Sepolia, and tests compare the comp
 
 `bun run check:sepolia-bytecode` compares everything deployed with its source. It rebuilds v1 from the tag `v1-sepolia-final`.
 
+## The v3 contracts
+
+v3 is written but not deployed. It lives beside v2 because some names are the same, such as `MilestoneEscrow`:
+
+| | v2 and Phase 5 | v3 |
+|---|---|---|
+| Source, tests, scripts | `contracts/src`, `test`, `script` | `src/v3`, `test/v3`, `script/v3` |
+| Foundry profile | default | `FOUNDRY_PROFILE=v3` |
+| Output | `contracts/out`, read by the frontend | `contracts/out-v3` |
+
+The default profile skips the three `v3` folders, and the Chainlink remapping exists only in the `v3` profile. **Do not edit `contracts/remappings.txt`**: its content is part of the metadata hash of every deployed contract. Do not move the v3 source either, because the path is part of the hash too.
+
+The rules are in [V3_SPEC](V3_SPEC.vi.md) (Vietnamese). When a test and the specification disagree, the specification decides. Run these in `contracts` with Forge 1.8.4:
+
+```bash
+export FOUNDRY_PROFILE=v3
+forge fmt --check && forge build --sizes --skip test && forge test
+forge coverage --report lcov --report-file cache-v3/lcov.info
+python3 test/v3/tools/check_coverage.py cache-v3/lcov.info   # at least 95% of the branches of each contract
+python3 simulation/v3_economics.py --check                   # the published economic numbers
+python3 simulation/v3_scenarios.py --check                   # the scenarios of the differential test
+```
+
+Not in CI, because they are slow or need the network:
+
+- Mutation testing: `python3 test/v3/tools/mutate.py --out <folder outside the repository> --jobs 6`. It continues where it stopped.
+- Three whole projects on a fork of Sepolia with the real Chainlink wrapper: `python3 script/v3/fork_scenarios.py <result file outside the repository>`
+- Whether the five deployment transactions fit under the gas cap, asked from two public RPCs: `python3 script/v3/check_deploy_gas.py`
+
+`script/v3/DeployV3.s.sol` is a draft. It refuses every chain that is not a local node.
+
+If you index the pool, note that `WordStored` can be emitted for a draw that has already failed, when Chainlink answers late. That number is never used.
+
 ## Tests
 
 | What | Command | Folder |
@@ -118,7 +151,7 @@ Every sentence a user can see or hear exists in Vietnamese and English, in `fron
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request. The frontend work is split into jobs that run side by side: checks and unit tests, the public website (4 parts), the Full DApp (3 parts) and the suites that need a local chain. The job named `frontend` passes only when all of them pass. All GitHub Actions are pinned to a commit hash; keep it that way when updating them.
+`.github/workflows/ci.yml` runs on every pull request. The frontend work is split into jobs that run side by side: checks and unit tests, the public website (4 parts), the Full DApp (3 parts) and the suites that need a local chain. The job named `frontend` passes only when all of them pass. The v3 contracts have two jobs, `contracts-v3` (format, sizes, tests) and `contracts-v3-coverage`. All GitHub Actions are pinned to a commit hash; keep it that way when updating them.
 
 ## Release and rollback
 

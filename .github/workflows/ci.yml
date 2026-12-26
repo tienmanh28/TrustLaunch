@@ -259,3 +259,45 @@ jobs:
       - run: forge fmt --check
       - run: forge build
       - run: forge test
+
+  # v3 lives beside v2 until it is deployed: same compiler settings, its own profile, output and cache.
+  contracts-v3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      FOUNDRY_PROFILE: v3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - run: forge fmt --check
+      # Fails when a contract passes the runtime or initcode limit. Tests are left out: they may be larger.
+      - run: forge build --sizes --skip test
+      # The scenarios of the differential test must come from the current economic model.
+      - run: python3 simulation/v3_scenarios.py --check
+      - run: forge test
+
+  # Coverage compiles without the optimizer, so it has its own job. At least 95% of the branches of every v3 contract.
+  contracts-v3-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      FOUNDRY_PROFILE: v3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - run: forge coverage --report lcov --report-file cache-v3/lcov.info
+      - run: python3 test/v3/tools/check_coverage.py cache-v3/lcov.info

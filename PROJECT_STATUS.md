@@ -61,4 +61,4 @@ Of 33 recorded transactions, 29 are FINALIZED_SUCCESS and four are FINALIZED_SUC
 
 ## Next
 
-Nothing is scheduled. A v3 would start with an appeal process and a way to choose reviewers that the creator does not control.
+v3 is **in progress**: reviewers drawn at random from a staked pool, and an appeal process. The [specification](./docs/V3_SPEC.vi.md) is approved and the contracts and tests are written. They are not deployed and not independently reviewed, and the website does not use them yet.

@@ -13,7 +13,16 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 ### Added
 
 - Mã nguồn bản thử Phase 4 ở [contracts/phase4](./contracts/phase4/README.md), khớp bytecode đang chạy trên Sepolia. Phase 4 vẫn PARTIAL.
-- Đặc tả v3 ở [docs/V3_SPEC.vi.md](./docs/V3_SPEC.vi.md) và mô phỏng kinh tế có seed cố định ở [contracts/simulation](./contracts/simulation/v3_economics.py). Chưa có contract v3.
+- Đặc tả v3 ở [docs/V3_SPEC.vi.md](./docs/V3_SPEC.vi.md) và mô phỏng kinh tế có seed cố định ở [contracts/simulation](./contracts/simulation/v3_economics.py). Owner duyệt đặc tả ngày 26/12/2026; mọi chỗ đổi sau đó nằm ở mục 13 của đặc tả.
+- Sáu contract v3 ở [contracts/src/v3](./contracts/src/v3), kèm bộ test riêng và script deploy nháp chỉ chạy trên máy. **Chưa deploy, chưa review độc lập.** Website và địa chỉ đang dùng vẫn là v2.
+  - Người thẩm định được bốc ngẫu nhiên từ một nhóm có cọc, chủ dự án không còn tự chọn.
+  - Mỗi quyết định duyệt hoặc từ chối có 3 ngày công khai để khiếu nại. Hội đồng 3 người, cũng bốc ngẫu nhiên, bỏ phiếu kín rồi mở phiếu.
+  - Quyết định bị lật thì người thẩm định mất cọc.
+- CI build, test và đo độ phủ nhánh của v3 trong job riêng.
+
+### Changed
+
+- `scripts/verify_vendor_pins.py` kiểm cả file Chainlink và `ReentrancyGuard` mới thêm. Bytecode của v2 và Phase 5 không đổi.
 
 ## [2.1.0] - 2026-12-26
 

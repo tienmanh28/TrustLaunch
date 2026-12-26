@@ -23,6 +23,7 @@ Section numbers are stable: code comments, tests and older documents refer to th
 | [13](#13-phase-4-appeal-contracts-a-partial-trial) | The deployed appeal contracts are a partial trial with known weaknesses | Phase 4 | Not applicable |
 | [14](#14-beginner-mode-and-the-public-simulation) | Limits of Beginner mode and the simulation | Not applicable | Applies |
 | [15](#15-dependencies-and-security-headers) | Dependencies and security headers | Website only | Website only |
+| [16](#16-v3-contracts-written-not-deployed) | The v3 contracts are not deployed; known ways to cheat remain | Not applicable | Not applicable |
 
 The v1 contracts cannot be changed. The website blocks the dangerous paths it controls, but anyone can still call a v1 contract directly.
 
@@ -261,3 +262,19 @@ Phase 4 stays PARTIAL. The offline simulation on the website describes the inten
 - `connect-src` names three RPC providers and three IPFS gateways. Changing a provider in the code without changing this file blocks it. `check:publication` compares the two.
 - The website cannot load project metadata or evidence from any other host. The page then says that it could not verify the metadata, and still shows the on-chain terms.
 - The headers protect the published website only. The Full DApp runs on your own machine through Vite and does not send them.
+
+## 16. v3 contracts: written, not deployed
+
+v3 replaces the reviewer chosen by the creator (§2) and the Phase 4 trial (§13). The source is in `contracts/src/v3` and the rules are in [V3_SPEC](V3_SPEC.vi.md), in Vietnamese. **Nothing of v3 is on Sepolia, and no independent review of the code has happened.** v1 and v2 projects keep their own rules.
+
+These weaknesses come from the design and will still be there after a deployment. Section 10.3 of the specification lists all of them, R1 to R15, with their cost:
+
+- **One person can hold many seats.** The pool cannot tell people apart, and the test token is free. Cheating on a project of 500 mUSDC starts to pay at about 31% of the seats.
+- **People can be bribed.** Buying two of the three jurors costs about 70 mUSDC, and possibly almost nothing through a contract that pays only when the bribe fails.
+- **Somebody has to watch.** A wrong approval that nobody challenges within 3 days is paid out and cannot be reversed.
+- **Chainlink is trusted.** If it stops answering, projects end in refunds. If it worked together with a creator, it could choose the reviewer and the jury.
+- **A file that cannot be opened is hard to judge.** The chain does not know whether a link works, so hiding a file and showing it later can cost an honest challenger their deposit (R14).
+- **A small pool can be blocked.** Fake projects can keep honest reviewers busy. The published safe region is narrow: see section 9.3 of the specification for the pool sizes, the share of dishonest seats and the number of projects it covers.
+- **Losing on purpose is possible.** Someone who accepts a loss can make a good project end in refunds.
+
+The economic numbers come from a simulation with a model of how people behave. They are not measurements of real users.
