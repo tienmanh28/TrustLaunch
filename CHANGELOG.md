@@ -13,6 +13,7 @@ Một bản có nhiều loại thay đổi thì lấy bậc cao nhất. Thay đ�
 ### Added
 
 - Mã nguồn bản thử Phase 4 ở [contracts/phase4](./contracts/phase4/README.md), khớp bytecode đang chạy trên Sepolia. Phase 4 vẫn PARTIAL.
+- Đặc tả v3 ở [docs/V3_SPEC.vi.md](./docs/V3_SPEC.vi.md) và mô phỏng kinh tế có seed cố định ở [contracts/simulation](./contracts/simulation/v3_economics.py). Chưa có contract v3.
 
 ## [2.1.0] - 2026-12-26
 

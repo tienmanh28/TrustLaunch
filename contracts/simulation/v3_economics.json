@@ -1,0 +1,1042 @@
+{
+ "seed": 20261226,
+ "constants": {
+  "SEAT": 200,
+  "MAX_MILESTONE": 500,
+  "MAX_REJECTIONS": 2,
+  "MAX_ATTEMPTS": 3,
+  "FEE": 10,
+  "BOND": 75,
+  "BOUNTY": 40,
+  "JUROR_FEE": 15,
+  "MINORITY_SLASH": 20,
+  "SILENT_SLASH": 40,
+  "FALSE_REJECT_SLASH": 25
+ },
+ "assumptions": {
+  "error": 0.05,
+  "review_effort": 3,
+  "juror_effort": 2,
+  "challenge_effort": 2,
+  "vrf_fee": 1
+ },
+ "check_majority_formula": [
+  {
+   "p": 0.1,
+   "formula": 0.028,
+   "simulated": 0.02791,
+   "runs": 200000
+  },
+  {
+   "p": 0.2,
+   "formula": 0.104,
+   "simulated": 0.104435,
+   "runs": 200000
+  },
+  {
+   "p": 0.3,
+   "formula": 0.216,
+   "simulated": 0.216015,
+   "runs": 200000
+  },
+  {
+   "p": 0.5,
+   "formula": 0.5,
+   "simulated": 0.500015,
+   "runs": 200000
+  }
+ ],
+ "protection": {
+  "fixed_100_no_error_no_bounty": [
+   {
+    "p": 0.1,
+    "break_even_value": 3471.4
+   },
+   {
+    "p": 0.2,
+    "break_even_value": 861.5
+   },
+   {
+    "p": 0.3,
+    "break_even_value": 363.0
+   }
+  ],
+  "stake_follows_value": [
+   {
+    "value": 500,
+    "stake_needed_at_p25": 200,
+    "honest_wallets_able": 60,
+    "cartel_share_of_eligible": 0.2,
+    "cartel_ev": -71.9
+   },
+   {
+    "value": 1000,
+    "stake_needed_at_p25": 350,
+    "honest_wallets_able": 30,
+    "cartel_share_of_eligible": 0.234,
+    "cartel_ev": -55.1
+   },
+   {
+    "value": 2000,
+    "stake_needed_at_p25": 650,
+    "honest_wallets_able": 15,
+    "cartel_share_of_eligible": 0.282,
+    "cartel_ev": 73.5
+   },
+   {
+    "value": 5000,
+    "stake_needed_at_p25": 1600,
+    "honest_wallets_able": 6,
+    "cartel_share_of_eligible": 0.407,
+    "cartel_ev": 1261.4
+   },
+   {
+    "value": 10000,
+    "stake_needed_at_p25": 3150,
+    "honest_wallets_able": 0,
+    "cartel_share_of_eligible": 1.0,
+    "cartel_ev": 10075.0
+   }
+  ],
+  "cap_by_seat": [
+   {
+    "seat": 100,
+    "p": 0.1,
+    "largest_safe_milestone": 1411
+   },
+   {
+    "seat": 100,
+    "p": 0.2,
+    "largest_safe_milestone": 524
+   },
+   {
+    "seat": 100,
+    "p": 0.25,
+    "largest_safe_milestone": 361
+   },
+   {
+    "seat": 100,
+    "p": 0.3,
+    "largest_safe_milestone": 241
+   },
+   {
+    "seat": 150,
+    "p": 0.1,
+    "largest_safe_milestone": 2073
+   },
+   {
+    "seat": 150,
+    "p": 0.2,
+    "largest_safe_milestone": 760
+   },
+   {
+    "seat": 150,
+    "p": 0.25,
+    "largest_safe_milestone": 521
+   },
+   {
+    "seat": 150,
+    "p": 0.3,
+    "largest_safe_milestone": 373
+   },
+   {
+    "seat": 200,
+    "p": 0.1,
+    "largest_safe_milestone": 2735
+   },
+   {
+    "seat": 200,
+    "p": 0.2,
+    "largest_safe_milestone": 995
+   },
+   {
+    "seat": 200,
+    "p": 0.25,
+    "largest_safe_milestone": 680
+   },
+   {
+    "seat": 200,
+    "p": 0.3,
+    "largest_safe_milestone": 486
+   },
+   {
+    "seat": 300,
+    "p": 0.1,
+    "largest_safe_milestone": 4059
+   },
+   {
+    "seat": 300,
+    "p": 0.2,
+    "largest_safe_milestone": 1466
+   },
+   {
+    "seat": 300,
+    "p": 0.25,
+    "largest_safe_milestone": 999
+   },
+   {
+    "seat": 300,
+    "p": 0.3,
+    "largest_safe_milestone": 712
+   }
+  ]
+ },
+ "selection": {
+  "rules_at_p": 0.25,
+  "rejected_smaller_seats": [
+   [
+    50,
+    10,
+    -66.83,
+    -10.04
+   ],
+   [
+    100,
+    20,
+    -27.81,
+    -2.04
+   ],
+   [
+    150,
+    30,
+    4.17,
+    5.95
+   ]
+  ],
+  "chosen_seat": 200,
+  "chosen_bounty": 40,
+  "cartel_loss_at_cap": 36.15,
+  "minority_slash": [
+   {
+    "minority_slash": 0,
+    "honest": 11.44,
+    "random_vote": 10.57
+   },
+   {
+    "minority_slash": 10,
+    "honest": 10.4,
+    "random_vote": 7.62
+   },
+   {
+    "minority_slash": 20,
+    "honest": 9.36,
+    "random_vote": 4.67
+   },
+   {
+    "minority_slash": 30,
+    "honest": 8.32,
+    "random_vote": 1.72
+   }
+  ],
+  "false_reject_slash": [
+   {
+    "slash": 0,
+    "always_reject": 2.14,
+    "honest": 3.63
+   },
+   {
+    "slash": 10,
+    "always_reject": -5.72,
+    "honest": 3.09
+   },
+   {
+    "slash": 25,
+    "always_reject": -17.51,
+    "honest": 2.28
+   },
+   {
+    "slash": 50,
+    "always_reject": -37.17,
+    "honest": 0.94
+   },
+   {
+    "slash": 100,
+    "always_reject": -76.47,
+    "honest": -1.75
+   }
+  ],
+  "bond": [
+   {
+    "bond": 45,
+    "honest_challenger": 19.96,
+    "frivolous_challenger": -30.96
+   },
+   {
+    "bond": 60,
+    "honest_challenger": 16.96,
+    "frivolous_challenger": -42.96
+   },
+   {
+    "bond": 75,
+    "honest_challenger": 13.95,
+    "frivolous_challenger": -54.95
+   },
+   {
+    "bond": 100,
+    "honest_challenger": 8.94,
+    "frivolous_challenger": -74.94
+   },
+   {
+    "bond": 150,
+    "honest_challenger": -1.08,
+    "frivolous_challenger": -114.92
+   }
+  ]
+ },
+ "break_even_value": [
+  {
+   "p": 0.0,
+   "challenge_chance": 1.0,
+   "value": 21939
+  },
+  {
+   "p": 0.0,
+   "challenge_chance": 0.95,
+   "value": 3310
+  },
+  {
+   "p": 0.0,
+   "challenge_chance": 0.9,
+   "value": 1675
+  },
+  {
+   "p": 0.0,
+   "challenge_chance": 0.8,
+   "value": 771
+  },
+  {
+   "p": 0.0,
+   "challenge_chance": 0.5,
+   "value": 197
+  },
+  {
+   "p": 0.1,
+   "challenge_chance": 1.0,
+   "value": 2735
+  },
+  {
+   "p": 0.1,
+   "challenge_chance": 0.95,
+   "value": 1727
+  },
+  {
+   "p": 0.1,
+   "challenge_chance": 0.9,
+   "value": 1126
+  },
+  {
+   "p": 0.1,
+   "challenge_chance": 0.8,
+   "value": 617
+  },
+  {
+   "p": 0.1,
+   "challenge_chance": 0.5,
+   "value": 179
+  },
+  {
+   "p": 0.2,
+   "challenge_chance": 1.0,
+   "value": 995
+  },
+  {
+   "p": 0.2,
+   "challenge_chance": 0.95,
+   "value": 848
+  },
+  {
+   "p": 0.2,
+   "challenge_chance": 0.9,
+   "value": 655
+  },
+  {
+   "p": 0.2,
+   "challenge_chance": 0.8,
+   "value": 425
+  },
+  {
+   "p": 0.2,
+   "challenge_chance": 0.5,
+   "value": 147
+  },
+  {
+   "p": 0.25,
+   "challenge_chance": 1.0,
+   "value": 680
+  },
+  {
+   "p": 0.25,
+   "challenge_chance": 0.95,
+   "value": 606
+  },
+  {
+   "p": 0.25,
+   "challenge_chance": 0.9,
+   "value": 492
+  },
+  {
+   "p": 0.25,
+   "challenge_chance": 0.8,
+   "value": 340
+  },
+  {
+   "p": 0.25,
+   "challenge_chance": 0.5,
+   "value": 128
+  },
+  {
+   "p": 0.3,
+   "challenge_chance": 1.0,
+   "value": 486
+  },
+  {
+   "p": 0.3,
+   "challenge_chance": 0.95,
+   "value": 436
+  },
+  {
+   "p": 0.3,
+   "challenge_chance": 0.9,
+   "value": 368
+  },
+  {
+   "p": 0.3,
+   "challenge_chance": 0.8,
+   "value": 268
+  },
+  {
+   "p": 0.3,
+   "challenge_chance": 0.5,
+   "value": 109
+  },
+  {
+   "p": 0.4,
+   "challenge_chance": 1.0,
+   "value": 252
+  },
+  {
+   "p": 0.4,
+   "challenge_chance": 0.95,
+   "value": 223
+  },
+  {
+   "p": 0.4,
+   "challenge_chance": 0.9,
+   "value": 197
+  },
+  {
+   "p": 0.4,
+   "challenge_chance": 0.8,
+   "value": 155
+  },
+  {
+   "p": 0.4,
+   "challenge_chance": 0.5,
+   "value": 72
+  }
+ ],
+ "break_even_share_at_cap": [
+  {
+   "panel_error": 0.0,
+   "challenge_chance": 1.0,
+   "p": 0.331
+  },
+  {
+   "panel_error": 0.0,
+   "challenge_chance": 0.95,
+   "p": 0.315
+  },
+  {
+   "panel_error": 0.0,
+   "challenge_chance": 0.9,
+   "p": 0.285
+  },
+  {
+   "panel_error": 0.05,
+   "challenge_chance": 1.0,
+   "p": 0.295
+  },
+  {
+   "panel_error": 0.05,
+   "challenge_chance": 0.95,
+   "p": 0.279
+  },
+  {
+   "panel_error": 0.05,
+   "challenge_chance": 0.9,
+   "p": 0.247
+  },
+  {
+   "panel_error": 0.1,
+   "challenge_chance": 1.0,
+   "p": 0.256
+  },
+  {
+   "panel_error": 0.1,
+   "challenge_chance": 0.95,
+   "p": 0.239
+  },
+  {
+   "panel_error": 0.1,
+   "challenge_chance": 0.9,
+   "p": 0.205
+  },
+  {
+   "panel_error": 0.2,
+   "challenge_chance": 1.0,
+   "p": 0.163
+  },
+  {
+   "panel_error": 0.2,
+   "challenge_chance": 0.95,
+   "p": 0.143
+  },
+  {
+   "panel_error": 0.2,
+   "challenge_chance": 0.9,
+   "p": 0.104
+  }
+ ],
+ "minimum_challenge_chance": [
+  {
+   "value": 50,
+   "p": 0.1,
+   "chance": 0.212
+  },
+  {
+   "value": 50,
+   "p": 0.2,
+   "chance": 0.238
+  },
+  {
+   "value": 50,
+   "p": 0.25,
+   "chance": 0.259
+  },
+  {
+   "value": 100,
+   "p": 0.1,
+   "chance": 0.353
+  },
+  {
+   "value": 100,
+   "p": 0.2,
+   "chance": 0.395
+  },
+  {
+   "value": 100,
+   "p": 0.25,
+   "chance": 0.429
+  },
+  {
+   "value": 250,
+   "p": 0.1,
+   "chance": 0.589
+  },
+  {
+   "value": 250,
+   "p": 0.2,
+   "chance": 0.656
+  },
+  {
+   "value": 250,
+   "p": 0.25,
+   "chance": 0.708
+  },
+  {
+   "value": 500,
+   "p": 0.1,
+   "chance": 0.757
+  },
+  {
+   "value": 500,
+   "p": 0.2,
+   "chance": 0.841
+  },
+  {
+   "value": 500,
+   "p": 0.25,
+   "chance": 0.904
+  }
+ ],
+ "small_pool_majority": [
+  {
+   "seats": 8,
+   "cartel": 2,
+   "share": 0.25,
+   "endless_pool": 0.1562,
+   "exact": 0.1429
+  },
+  {
+   "seats": 8,
+   "cartel": 3,
+   "share": 0.375,
+   "endless_pool": 0.3164,
+   "exact": 0.3714
+  },
+  {
+   "seats": 10,
+   "cartel": 2,
+   "share": 0.2,
+   "endless_pool": 0.104,
+   "exact": 0.0833
+  },
+  {
+   "seats": 20,
+   "cartel": 4,
+   "share": 0.2,
+   "endless_pool": 0.104,
+   "exact": 0.097
+  },
+  {
+   "seats": 50,
+   "cartel": 10,
+   "share": 0.2,
+   "endless_pool": 0.104,
+   "exact": 0.1018
+  },
+  {
+   "seats": 200,
+   "cartel": 40,
+   "share": 0.2,
+   "endless_pool": 0.104,
+   "exact": 0.1035
+  }
+ ],
+ "roles": [
+  {
+   "p": 0.0,
+   "reviewer": {
+    "honest": 5.91,
+    "always_approve": -25.23,
+    "always_reject": -16.64,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 11.34,
+    "random_vote": -0.84,
+    "always_overturn": 8.61,
+    "support_fraud": -16.59,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 36.17,
+    "frivolous": -77.17
+   },
+   "creator": {
+    "honest": 136.21,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": -155.43
+   }
+  },
+  {
+   "p": 0.1,
+   "reviewer": {
+    "honest": 4.99,
+    "always_approve": -24.03,
+    "always_reject": -16.89,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 11.02,
+    "random_vote": 1.84,
+    "always_overturn": 9.29,
+    "support_fraud": -10.59,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 30.45,
+    "frivolous": -71.45
+   },
+   "creator": {
+    "honest": 125.27,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": -127.33
+   }
+  },
+  {
+   "p": 0.2,
+   "reviewer": {
+    "honest": 3.34,
+    "always_approve": -21.92,
+    "always_reject": -17.27,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 10.07,
+    "random_vote": 3.88,
+    "always_overturn": 9.34,
+    "support_fraud": -5.22,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 20.31,
+    "frivolous": -61.31
+   },
+   "creator": {
+    "honest": 103.98,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": -71.89
+   }
+  },
+  {
+   "p": 0.25,
+   "reviewer": {
+    "honest": 2.28,
+    "always_approve": -20.59,
+    "always_reject": -17.51,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 9.36,
+    "random_vote": 4.67,
+    "always_overturn": 9.13,
+    "support_fraud": -2.77,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 13.95,
+    "frivolous": -54.95
+   },
+   "creator": {
+    "honest": 89.45,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": -36.15
+   }
+  },
+  {
+   "p": 0.3,
+   "reviewer": {
+    "honest": 1.09,
+    "always_approve": -19.12,
+    "always_reject": -17.81,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 8.49,
+    "random_vote": 5.3,
+    "always_overturn": 8.76,
+    "support_fraud": -0.48,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 6.93,
+    "frivolous": -47.93
+   },
+   "creator": {
+    "honest": 72.39,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": 3.74
+   }
+  },
+  {
+   "p": 0.4,
+   "reviewer": {
+    "honest": -1.63,
+    "always_approve": -15.9,
+    "always_reject": -18.53,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 6.28,
+    "random_vote": 6.08,
+    "always_overturn": 7.55,
+    "support_fraud": 3.63,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": -8.5,
+    "frivolous": -32.5
+   },
+   "creator": {
+    "honest": 31.07,
+    "junk_without_seats": -16.63,
+    "fraud_with_own_reviewer": 97.95
+   }
+  }
+ ],
+ "monte_carlo_fraud": [
+  {
+   "seats": 10,
+   "cartel_seats": 2,
+   "value": 100,
+   "self_challenge": false,
+   "fraud_paid": 0.0248,
+   "cartel_net_per_milestone": -92.15
+  },
+  {
+   "seats": 10,
+   "cartel_seats": 2,
+   "value": 100,
+   "self_challenge": true,
+   "fraud_paid": 0.0251,
+   "cartel_net_per_milestone": -77.64
+  },
+  {
+   "seats": 10,
+   "cartel_seats": 2,
+   "value": 500,
+   "self_challenge": false,
+   "fraud_paid": 0.0233,
+   "cartel_net_per_milestone": -82.98
+  },
+  {
+   "seats": 10,
+   "cartel_seats": 2,
+   "value": 500,
+   "self_challenge": true,
+   "fraud_paid": 0.0253,
+   "cartel_net_per_milestone": -66.88
+  },
+  {
+   "seats": 20,
+   "cartel_seats": 4,
+   "value": 100,
+   "self_challenge": false,
+   "fraud_paid": 0.0464,
+   "cartel_net_per_milestone": -83.43
+  },
+  {
+   "seats": 20,
+   "cartel_seats": 4,
+   "value": 100,
+   "self_challenge": true,
+   "fraud_paid": 0.0483,
+   "cartel_net_per_milestone": -70.9
+  },
+  {
+   "seats": 20,
+   "cartel_seats": 4,
+   "value": 500,
+   "self_challenge": false,
+   "fraud_paid": 0.0478,
+   "cartel_net_per_milestone": -62.93
+  },
+  {
+   "seats": 20,
+   "cartel_seats": 4,
+   "value": 500,
+   "self_challenge": true,
+   "fraud_paid": 0.0452,
+   "cartel_net_per_milestone": -52.62
+  },
+  {
+   "seats": 50,
+   "cartel_seats": 10,
+   "value": 100,
+   "self_challenge": false,
+   "fraud_paid": 0.0614,
+   "cartel_net_per_milestone": -77.41
+  },
+  {
+   "seats": 50,
+   "cartel_seats": 10,
+   "value": 100,
+   "self_challenge": true,
+   "fraud_paid": 0.0626,
+   "cartel_net_per_milestone": -66.52
+  },
+  {
+   "seats": 50,
+   "cartel_seats": 10,
+   "value": 500,
+   "self_challenge": false,
+   "fraud_paid": 0.0615,
+   "cartel_net_per_milestone": -52.73
+  },
+  {
+   "seats": 50,
+   "cartel_seats": 10,
+   "value": 500,
+   "self_challenge": true,
+   "fraud_paid": 0.0602,
+   "cartel_net_per_milestone": -43.7
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 40,
+   "value": 100,
+   "self_challenge": false,
+   "fraud_paid": 0.0683,
+   "cartel_net_per_milestone": -74.99
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 40,
+   "value": 100,
+   "self_challenge": true,
+   "fraud_paid": 0.0644,
+   "cartel_net_per_milestone": -65.33
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 40,
+   "value": 500,
+   "self_challenge": false,
+   "fraud_paid": 0.0661,
+   "cartel_net_per_milestone": -48.59
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 40,
+   "value": 500,
+   "self_challenge": true,
+   "fraud_paid": 0.0654,
+   "cartel_net_per_milestone": -39.05
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 60,
+   "value": 100,
+   "self_challenge": false,
+   "fraud_paid": 0.1663,
+   "cartel_net_per_milestone": -74.84
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 60,
+   "value": 100,
+   "self_challenge": true,
+   "fraud_paid": 0.1641,
+   "cartel_net_per_milestone": -69.8
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 60,
+   "value": 500,
+   "self_challenge": false,
+   "fraud_paid": 0.1636,
+   "cartel_net_per_milestone": -11.11
+  },
+  {
+   "seats": 200,
+   "cartel_seats": 60,
+   "value": 500,
+   "self_challenge": true,
+   "fraud_paid": 0.162,
+   "cartel_net_per_milestone": -4.95
+  }
+ ],
+ "honest_projects": [
+  {
+   "hostile_share": 0.0,
+   "silent": 0.0,
+   "good_milestone_paid": 0.9979,
+   "appeals_without_decision": 0.0
+  },
+  {
+   "hostile_share": 0.0,
+   "silent": 0.1,
+   "good_milestone_paid": 0.995,
+   "appeals_without_decision": 0.0053
+  },
+  {
+   "hostile_share": 0.0,
+   "silent": 0.3,
+   "good_milestone_paid": 0.9556,
+   "appeals_without_decision": 0.0268
+  },
+  {
+   "hostile_share": 0.1,
+   "silent": 0.0,
+   "good_milestone_paid": 0.9776,
+   "appeals_without_decision": 0.0
+  },
+  {
+   "hostile_share": 0.1,
+   "silent": 0.1,
+   "good_milestone_paid": 0.9722,
+   "appeals_without_decision": 0.0081
+  },
+  {
+   "hostile_share": 0.1,
+   "silent": 0.3,
+   "good_milestone_paid": 0.9179,
+   "appeals_without_decision": 0.0271
+  },
+  {
+   "hostile_share": 0.2,
+   "silent": 0.0,
+   "good_milestone_paid": 0.9408,
+   "appeals_without_decision": 0.0
+  },
+  {
+   "hostile_share": 0.2,
+   "silent": 0.1,
+   "good_milestone_paid": 0.9243,
+   "appeals_without_decision": 0.0086
+  },
+  {
+   "hostile_share": 0.2,
+   "silent": 0.3,
+   "good_milestone_paid": 0.8546,
+   "appeals_without_decision": 0.0278
+  },
+  {
+   "hostile_share": 0.3,
+   "silent": 0.0,
+   "good_milestone_paid": 0.8776,
+   "appeals_without_decision": 0.0
+  },
+  {
+   "hostile_share": 0.3,
+   "silent": 0.1,
+   "good_milestone_paid": 0.8587,
+   "appeals_without_decision": 0.0094
+  },
+  {
+   "hostile_share": 0.3,
+   "silent": 0.3,
+   "good_milestone_paid": 0.7785,
+   "appeals_without_decision": 0.0254
+  }
+ ],
+ "exact_against_simulated": [
+  {
+   "p": 0.1,
+   "exact": -40.1,
+   "simulated": -39.82,
+   "standard_error": 0.38
+  },
+  {
+   "p": 0.2,
+   "exact": -37.58,
+   "simulated": -37.48,
+   "standard_error": 0.67
+  },
+  {
+   "p": 0.3,
+   "exact": -1.44,
+   "simulated": -1.75,
+   "standard_error": 0.95
+  }
+ ],
+ "splitting_wallets": [
+  {
+   "honest_seats_per_wallet": 1,
+   "honest_wallets": 40,
+   "cartel_majority": 0.0978
+  },
+  {
+   "honest_seats_per_wallet": 2,
+   "honest_wallets": 20,
+   "cartel_majority": 0.0999
+  },
+  {
+   "honest_seats_per_wallet": 5,
+   "honest_wallets": 8,
+   "cartel_majority": 0.1059
+  },
+  {
+   "honest_seats_per_wallet": 10,
+   "honest_wallets": 4,
+   "cartel_majority": 0.121
+  }
+ ],
+ "bribery": {
+  "needed_if_bribe_is_not_trusted": 70,
+  "milestone": 500,
+  "profitable": true,
+  "note": "Two reachable jurors who take bribes break any milestone above this sum."
+ }
+}

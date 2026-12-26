@@ -39,6 +39,8 @@ jobs:
       # Every internal link, heading anchor and permanent link in the Markdown files must resolve.
       - run: python3 -m unittest discover -s scripts/tests -p 'test_markdown_links.py' -v
       - run: python3 scripts/check_markdown_links.py
+      # The v3 economic simulation must reproduce its committed results exactly.
+      - run: python3 contracts/simulation/v3_economics.py --check
 
   # The website and DApp checks run as parallel jobs; the "frontend" job at the end passes only when all of them did.
   frontend-checks:

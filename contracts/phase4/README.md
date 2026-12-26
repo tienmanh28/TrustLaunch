@@ -17,6 +17,8 @@ cd contracts/phase4 && forge test            # Forge 1.8.4
 python3 contracts/phase4/verify_onchain.py   # from the repository root
 ```
 
+The v3 design is in [docs/V3_SPEC.vi.md](../../docs/V3_SPEC.vi.md).
+
 ## Does it match Sepolia?
 
 Yes, checked on 2026-12-26 through publicnode and Tenderly. All runtime bytes are equal, including the metadata hash, except the immutable values that the constructor writes into the code. The script prints those values.
