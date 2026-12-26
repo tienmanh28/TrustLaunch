@@ -31,7 +31,8 @@ interface IMilestoneEscrow {
     }
 
     /// @param amount Paid to the creator when the milestone is released.
-    /// @param workDuration Time to submit, counted from the moment the previous milestone is released.
+    /// @param workDuration Time to submit, counted from the moment the previous milestone is released, or from full
+    /// funding for the first milestone.
     struct Terms {
         uint128 amount;
         uint64 workDuration;

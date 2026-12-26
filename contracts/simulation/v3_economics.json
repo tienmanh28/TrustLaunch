@@ -1626,14 +1626,14 @@
    "silent": 0.1,
    "good_milestone_paid": 0.9884,
    "undecided_appeals": 0.1049,
-   "cost_to_the_vandal": 100.5
+   "cost_to_the_vandal": 100.4
   },
   {
    "hostile_share": 0.1,
    "silent": 0.3,
    "good_milestone_paid": 0.8578,
    "undecided_appeals": 0.5054,
-   "cost_to_the_vandal": 88.3
+   "cost_to_the_vandal": 88.1
   },
   {
    "hostile_share": 0.2,
@@ -1647,14 +1647,14 @@
    "silent": 0.1,
    "good_milestone_paid": 0.947,
    "undecided_appeals": 0.1619,
-   "cost_to_the_vandal": 120.9
+   "cost_to_the_vandal": 120.7
   },
   {
    "hostile_share": 0.2,
    "silent": 0.3,
    "good_milestone_paid": 0.7499,
    "undecided_appeals": 0.6099,
-   "cost_to_the_vandal": 96.0
+   "cost_to_the_vandal": 95.6
   },
   {
    "hostile_share": 0.24,
@@ -1668,14 +1668,14 @@
    "silent": 0.1,
    "good_milestone_paid": 0.918,
    "undecided_appeals": 0.178,
-   "cost_to_the_vandal": 125.4
+   "cost_to_the_vandal": 125.2
   },
   {
    "hostile_share": 0.24,
    "silent": 0.3,
    "good_milestone_paid": 0.6895,
    "undecided_appeals": 0.675,
-   "cost_to_the_vandal": 92.4
+   "cost_to_the_vandal": 91.9
   }
  ],
  "locking_honest_seats": {

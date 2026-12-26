@@ -21,6 +21,7 @@ import math
 import random
 import sys
 from functools import lru_cache
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 SEED = 20261226
@@ -341,8 +342,9 @@ def play(rng, game, seats, cartel, silent=0.0, vandal=False):
                 led.move("court", challenger, k["BOND"])
                 led.move("creator", reviewer, k["FEE"])
                 voters = [j for j, v in votes.items() if v is not None]
+                share = min(k["JUROR_FEE"], led.net["court"] / len(voters)) if voters else 0
                 for j in voters:
-                    led.move("court", j, min(k["JUROR_FEE"], led.net["court"] / len(voters)))
+                    led.move("court", j, share)
                 led.move("court", "burn", led.net["court"])
                 continue
             winners = [j for j, v in votes.items() if v == result]
@@ -651,27 +653,31 @@ def review_income(wallets, own, load):
     return C["FEE"] * own / wallets * sum(miss ** i for i in range(C["DRAW_WINDOW"] // C["REDRAW_DELAY"] + 1))
 
 
-def joint_limits():
+def limit_row(cell):
+    """One row of joint_limits()."""
+    d, (low, high), u = C["REDRAW_DELAY"], *cell
+
+    def excess(m):
+        """Largest gain over honest review in the row, with the pool where it happens."""
+        return max((lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS)
+                    - review_income(n, own, u), n, own) for n in range(low, high + 1) for own in range(1, n // 5 + 1))
+    m, now, after = 0, None, excess(1)  # 0 targets: the cell is outside the published region
+    while after[0] <= MARGIN:
+        m, now, after = m + 1, after, excess(m + 2)
+    return {"wallets": [low, high], "busy_share": u, "largest_safe_targets": m, "excess_at_limit": round(now[0], 1) if now else None,
+            "excess_one_more": round(after[0], 1), "worst_pool_one_more": f"{after[2]}/{after[1]}"}
+
+
+def joint_limits(each):
     """How many projects may be attacked at the same time, at the worst corner of the published region.
 
     Corner: 10% of honest jurors and 5% of honest reviewers never answer, locks at the cheap price. A number of targets is
     inside the region when the attack earns at most MARGIN more per target than honest review, for every pool size of the
     row and every number of attacker wallets up to 20%. `busy` is the share of honest wallets that other people's projects
-    hold; what the attacker holds itself is counted by the locks.
+    hold; what the attacker holds itself is counted by the locks. each: map, or the map of a process pool.
     """
-    rows, d = [], C["REDRAW_DELAY"]
-    for low, high in ((8, 11), (12, 19), (20, 24), (25, 39), (40, 60)):
-        for u in (0.0, 0.1, 0.2, 0.3):
-            def excess(m):
-                """Largest gain over honest review in the row, with the pool where it happens."""
-                return max((lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS)
-                            - review_income(n, own, u), n, own) for n in range(low, high + 1) for own in range(1, n // 5 + 1))
-            m, now, after = 0, None, excess(1)  # 0 targets: the cell is outside the published region
-            while after[0] <= MARGIN:
-                m, now, after = m + 1, after, excess(m + 2)
-            rows.append({"wallets": [low, high], "busy_share": u, "largest_safe_targets": m, "excess_at_limit": round(now[0], 1) if now else None,
-                         "excess_one_more": round(after[0], 1), "worst_pool_one_more": f"{after[2]}/{after[1]}"})
-    return rows
+    rows = ((8, 11), (12, 19), (20, 24), (25, 39), (40, 60))
+    return list(each(limit_row, [(row, u) for row in rows for u in (0.0, 0.1, 0.2, 0.3)]))
 
 
 def project_cap():
@@ -683,28 +689,28 @@ def project_cap():
             for n, own in ((8, 1), (12, 2), (20, 4), (40, 8)) for u in (0.0, 0.3)]
 
 
-def multi_milestone(limits):
+def split_row(r):
+    """One row of multi_milestone(): r is a row of joint_limits()."""
+    d, (low, high), u, m = C["REDRAW_DELAY"], r["wallets"], r["busy_share"], r["largest_safe_targets"]
+
+    def excess(sizes, n, own):
+        cont = 0.0
+        for i in reversed(range(len(sizes))):
+            cont = lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS, value=sum(sizes[i:]), cont=cont)
+        return cont - len(sizes) * review_income(n, own, u)
+    pools = [(n, own) for n in range(low, high + 1) for own in {max(1, n // 5 - 1), n // 5}]
+    return {"wallets": [low, high], "busy_share": u, "targets": m, "excess_one_milestone": r["excess_at_limit"],
+            **{f"excess_{k}": round(max(excess(s, n, own) for n, own in pools), 1) for k, s in MILESTONE_SPLITS}}
+
+
+def multi_milestone(limits, each):
     """The table of joint_limits() is for projects of one milestone. Gain over honest review per project, same corner and
     same number of targets, when the goal of 500 is split and the attacker tries again at every milestone.
 
     The later a large milestone comes, the more the attacker can still win back after the small ones, so an uneven split
     is worse than an even one only when a later part is the larger one."""
-    d = C["REDRAW_DELAY"]
-
-    def excess(sizes, n, own, m, u):
-        cont = 0.0
-        for i in reversed(range(len(sizes))):
-            cont = lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS, value=sum(sizes[i:]), cont=cont)
-        return cont - len(sizes) * review_income(n, own, u)
     assert min(500 // C["MIN_MILESTONE"], 5) == 5
-    rows = []
-    for r in limits:
-        (low, high), u, m = r["wallets"], r["busy_share"], r["largest_safe_targets"]
-        if m:
-            pools = [(n, own) for n in range(low, high + 1) for own in {max(1, n // 5 - 1), n // 5}]
-            rows.append({"wallets": [low, high], "busy_share": u, "targets": m, "excess_one_milestone": r["excess_at_limit"],
-                         **{f"excess_{k}": round(max(excess(s, n, own, m, u) for n, own in pools), 1)
-                            for k, s in MILESTONE_SPLITS}})
+    rows = list(each(split_row, [r for r in limits if r["largest_safe_targets"]]))
     # the published region covers one milestone, and two when the second is not larger than the first
     assert max(r[f"excess_{k}"] for r in rows for k in ("2x250", "400_100")) <= MARGIN_PROJECT
     return rows
@@ -825,7 +831,7 @@ def reviewer_silence():
                 for u in (0.0, 0.3)}} for s in (0.0, 0.05, 0.1, 0.2, 0.3)]
 
 
-def locking():
+def locking(each):
     """Which wait before a new draw makes locks useless, and what is left of the attack."""
     pools = ((8, 1), (8, 2), (12, 2), (12, 3), (16, 3), (16, 4), (20, 4), (20, 5), (40, 8), (40, 10))
     delays = [{"delay": d, "draws_per_attempt": C["DRAW_WINDOW"] // d + 1,
@@ -852,9 +858,9 @@ def locking():
     # the same 8 day lock when a case without a panel gives the whole bond back
     free = [{"wallets": n, "attacker_wallets": own, "targets": m, "whole_bond_back": round(lock_attack(n, own, d, m, locks=((5, 20), (8, 20))), 1),
              "fee_kept": round(lock_attack(n, own, d, m), 1)} for n, own, m in ((12, 2, 2), (20, 4, 3))]
-    limits = joint_limits()
+    limits = joint_limits(each)
     return {"delays": delays, "chosen_delay": rows, "busy_pool": busy, "joint_limits": limits,
-            "multi_milestone": multi_milestone(limits), "table_reading": table_reading(limits),
+            "multi_milestone": multi_milestone(limits, each), "table_reading": table_reading(limits),
             "trap_evidence": trap_evidence(), "other_targets": other_targets(),
             "no_panel_fee": free, "reviewer_silence": reviewer_silence(),
             "full_block_cost_per_honest_seat": {"creator_submits_again_at_once": full_block(0), "creator_waits_7_days": full_block(7),
@@ -954,12 +960,24 @@ def bribery(k=C):
 
 
 def build():
-    rng = random.Random(SEED)
+    # Rows without random numbers run side by side. What shares rng stays in one process, in the order of random_parts.
+    with ProcessPoolExecutor() as pool:
+        numbers = pool.submit(random_parts, random.Random(SEED))
+        limits = locking(pool.map)
+        return assemble(numbers.result(), limits)
+
+
+def random_parts(rng):
+    return {"majority": panel_check(rng), "crossed": cross_check(rng, 40000), "small": small_pools(rng, 15000),
+            "honest": honest_projects(rng, 8000)}
+
+
+def assemble(numbers, limits):
     cap = C["MAX_GOAL"]
     return {
         "seed": SEED, "constants": C, "assumptions": A,
-        "check_majority_formula": panel_check(rng),
-        "exact_against_simulated": cross_check(rng, 40000),
+        "check_majority_formula": numbers["majority"],
+        "exact_against_simulated": numbers["crossed"],
         "protection": compare_protection(),
         "selection": selection(),
         "one_approval": {
@@ -981,9 +999,9 @@ def build():
         "small_pool_majority": [{"seats": n, "cartel": a, "share": round(a / n, 3), "endless_pool": round(majority(a / n), 4),
                                  "exact": round(finite_panel(n, a, 1), 4)}
                                 for n, a in ((8, 2), (8, 3), (10, 2), (20, 4), (50, 10), (200, 40))],
-        "small_pools": small_pools(rng, 15000),
-        "honest_projects": honest_projects(rng, 8000),
-        "locking_honest_seats": locking(),
+        "small_pools": numbers["small"],
+        "honest_projects": numbers["honest"],
+        "locking_honest_seats": limits,
         "wallets_and_seats": wallets_and_seats(),
         "hidden_evidence": hidden_evidence(),
         "bribery": bribery(),

@@ -387,25 +387,28 @@ Pool **không gọi ngược** Coordinator hay Court khi bốc xong. Hai module 
 
 `collect(from, amount)` kéo token từ `from` đã `approve` cho **Pool**. Chỉ hai module gọi được, và cả hai chỉ truyền chính người đang gọi: Court truyền `msg.sender`; Registry truyền `msg.sender` của `createProject` cho Coordinator. Contract thật phải giữ điều này, vì `approve` dư của người khác nằm trong tầm với của `collect`.
 
-Kích thước và gas của nguyên mẫu (giới hạn 24.576 runtime, 49.152 initcode):
+Kích thước và gas của contract v3 (giới hạn 24.576 runtime, 49.152 initcode). Trong ngoặc là nguyên mẫu. Gas đo trên fork Sepolia với wrapper thật, block 12416008, bằng [fork_scenarios.py](../contracts/script/v3/fork_scenarios.py):
 
-| Contract | Runtime | Initcode | Gas deploy trên fork Sepolia |
+| Contract | Runtime | Initcode | Gas deploy |
 |---|---|---|---|
-| ReviewerPool | 13.674 | 14.300 | 21.466.886 |
-| ReviewCoordinator | 12.817 | 13.250 | 20.134.729 |
-| AppealCourt | 9.988 | 10.321 | 15.762.354 |
-| ProjectRegistry | 10.409 | 12.418 | 16.345.449 |
-| MilestoneEscrow | 7.365 | 8.720 | nằm trong `createProject` |
+| ReviewerPool | 13.405 (13.674) | 14.054 (14.300) | 21.050.664 (21.466.886) |
+| ReviewCoordinator | 12.256 (12.817) | 12.653 (13.250) | 19.268.772 (20.134.729) |
+| AppealCourt | 10.813 (9.988) | 11.184 (10.321) | 17.037.117 (15.762.354) |
+| ProjectRegistry | 10.384 (10.409) | 12.818 (12.418) | 16.425.584 (16.345.449) |
+| MilestoneEscrow | 7.125 (7.365) | 8.462 (8.720) | nằm trong `createProject` |
+| CredentialNFT | 6.892 | 7.713 | 11.105.030 |
 
-| Hàm | Gas trên fork Sepolia | | Hàm | Gas trên fork Sepolia |
-|---|---|---|---|---|
-| `stake()` | 450.405 | | `challenge`, kèm xin bốc | 1.342.964 |
-| `createProject`, 1 milestone | 12.323.113 | | `commit` | 164.270 |
-| `contribute`, làm dự án chạy | 499.818 | | `reveal` | 80.444 |
-| `submit`, kèm xin bốc | 1.360.298 | | `Court.settle`, lật | 987.556 |
-| `processDraws`, 1 người | 426.906 | | `Coordinator.settle` | 88.298 |
-| `processDraws`, 3 người | 412.730 | | Chainlink trả số | 152.567 |
-| `decide`, duyệt | 81.281 | | `decide`, `Unavailable` | 473.537 |
+| Hàm | Gas | Nguyên mẫu | | Hàm | Gas | Nguyên mẫu |
+|---|---|---|---|---|---|---|
+| `stake()` | 435.359 | 450.405 | | `challenge`, kèm xin bốc | 1.335.713 | 1.342.964 |
+| `createProject`, 1 milestone | 11.950.767 | 12.323.113 | | `commit` | 162.683 | 164.270 |
+| `contribute`, làm dự án chạy | 489.244 | 499.818 | | `reveal` | 78.542 | 80.444 |
+| `submit`, kèm xin bốc | 1.361.983 | 1.360.298 | | `Court.settle`, lật | 991.805 | 987.556 |
+| `processDraws`, 1 người | 425.393 | 426.906 | | `Coordinator.settle`, sau khi lật | 88.232 | 88.298 |
+| `processDraws`, 3 người | 412.530 | 412.730 | | Chainlink trả số, cả giao dịch | 155.002 | 152.567 |
+| `decide`, duyệt | 79.700 | 81.281 | | `decide`, `Unavailable` | 476.328 | 473.537 |
+
+Không dòng nào lệch quá 20%; lớn nhất là AppealCourt, +8,1%, vì có đủ event, lỗi và hàm đọc hằng số mà nguyên mẫu chưa có. Lần gọi đầu tiên của một loại có thể đắt hơn bảng: suất đầu tiên 816.989, phiếu mở đầu tiên 169.894. Riêng callback của Chainlink tốn 131.396 trên hạn mức 300.000. Chưa đo `processDraws` ở trường hợp phải thử rất nhiều suất.
 
 Số này cao vì Sepolia đang chạy hardfork Amsterdam, tính phí ghi state cao hơn luật `prague` nhiều lần.
 
@@ -521,6 +524,8 @@ Nguyên mẫu chỉ để thử rủi ro và đo. Chỗ nào nguyên mẫu khác
 
 `t` là `block.timestamp`. "Module" là Coordinator hoặc Court. Mọi hàm **người ngoài gọi được** mà có chuyển token, gửi ETH hoặc gọi Pool đều `nonReentrant`, trừ các hàm chỉ dành cho module.
 
+Cột "Lỗi" liệt kê đủ các lỗi có thể gặp, **không** phải thứ tự kiểm tra. Khi một lời gọi sai nhiều điều cùng lúc, lỗi nào hiện ra trước không phải là cam kết. "Lỗi của `requestDraw`" là `Underpaid` và `RefundFailed`.
+
 ### 5.1 ReviewerPool
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
@@ -544,7 +549,7 @@ Nguyên mẫu chỉ để thử rủi ro và đo. Chỗ nào nguyên mẫu khác
 
 Module gọi `slashReview`, `slashJuror` hay `release` cho suất không có việc tương ứng thì revert `NothingToDo`. Hai module của v3 không bao giờ làm vậy; đây là lớp chặn thứ hai cho tiền cọc.
 
-Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdrawSeat` chỉ cần xem lượt ở đầu hàng đợi, không phải lặp. Suất không còn trong `live` có `position = type(uint32).max`. Không dùng 0, vì 0 là một vị trí thật.
+Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdrawSeat` chỉ cần xem lượt ở đầu hàng đợi, không phải lặp. Gỡ một suất khỏi `live` thì suất đứng **cuối** danh sách chuyển vào chỗ trống. Vì thế chỉ được gỡ khi hàng đợi trống: gỡ lúc khác là đổi người mà một số ngẫu nhiên đã xin trỏ tới. Suất không còn trong `live` có `position = type(uint32).max`. Không dùng 0, vì 0 là một vị trí thật.
 
 `owner` của suất **không bao giờ bị xoá**, kể cả sau khi rút. Nguyên mẫu đầu xoá `owner`, nên người cũ có thể rút, cọc lại bằng cùng ví, rồi ngồi hội đồng của chính milestone đó. Test `test_rejoinedWalletStaysExcluded` tái hiện lỗi này.
 
@@ -578,11 +583,11 @@ Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdraw
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
 | `openBudget(projectId, creator, milestones)` | Registry | Nhóm có ≥ 8 ví | Thu `80 × milestones` từ chủ dự án | `BudgetOpened` | `Unauthorized`, `PoolTooSmall` |
-| `submit(projectId, milestone, hash, uri)` payable | Chủ dự án | Đúng milestone đang làm, hash khác 0, URI 1–256 byte | `onSubmit`, ghi `submittedAt`; có ETH thì xin 1 người, 0 ETH thì để sau | `Submitted` | `UnknownProject`, `Unauthorized`, `BadEvidence`, `WrongState` |
-| `requestReviewer(projectId, milestone, attempt)` payable | Ai cũng được | Đã nộp, chưa settle, Escrow còn InReview ở lần này, lượt cuối `Failed` hoặc chưa xin, `t <= submittedAt + 14 ngày`; nếu đã từng xin thì thêm `t > requestedAt + 6 ngày` | Ghi `drawPlusOne` (là `Pool.drawCount() + 1`, đọc ngay trước) và `requestedAt` **trước** khi gọi `requestDraw`; xin 1 người, ETH dư về người gọi | `DrawRequested` của Pool | `WrongState`, `TooLate`, `TooEarly` |
+| `submit(projectId, milestone, hash, uri)` payable | Chủ dự án | Đúng milestone đang làm, hash khác 0, URI 1–256 byte | `onSubmit`, ghi `submittedAt`; có ETH thì xin 1 người, 0 ETH thì để sau | `Submitted` | `UnknownProject`, `Unauthorized`, `BadEvidence`, `WrongState`, `TooLate`, lỗi của `requestDraw` |
+| `requestReviewer(projectId, milestone, attempt)` payable | Ai cũng được | Đã nộp, chưa settle, Escrow còn InReview ở lần này, lượt cuối `Failed` hoặc chưa xin, `t <= submittedAt + 14 ngày`; nếu đã từng xin thì thêm `t > requestedAt + 6 ngày` | Ghi `drawPlusOne` (là `Pool.drawCount() + 1`, đọc ngay trước) và `requestedAt` **trước** khi gọi `requestDraw`; xin 1 người, ETH dư về người gọi | `DrawRequested` của Pool | `UnknownProject`, `WrongState`, `TooLate`, `TooEarly`, lỗi của `requestDraw` |
 | `decide(projectId, milestone, attempt, decision, reportHash, uri)` | Người được bốc | `decision` khác `None` (không thì `WrongState`), lượt `Found`, chưa quyết, `t <= resolvedAt + 2 ngày`, báo cáo có hash và URI 1–256 byte | `Approved`, `Rejected`: ghi quyết định, gọi `onDecision`. `Unavailable`: xem dưới bảng | `Decided`, thêm `Settled` nếu `Unavailable` | `WrongState`, `Unauthorized`, `TooLate`, `BadEvidence` |
 | `settle(projectId, milestone, attempt)` | Ai cũng được | Theo bảng dưới, chưa settle | Trả phí hoặc phạt, nhả suất | `Settled` | `WrongState`, `TooEarly` |
-| `closeBudget(projectId)` | Ai cũng được | Dự án đã kết thúc, mọi lần nộp đã settle | Ngân sách còn lại vào `credit` của chủ dự án | `BudgetClosed` | `TooEarly` khi dự án chưa kết thúc hoặc còn lần nộp chưa settle; `WrongState` khi ngân sách bằng 0, kể cả gọi lần hai |
+| `closeBudget(projectId)` | Ai cũng được | Dự án đã kết thúc, mọi lần nộp đã settle | Ngân sách còn lại vào `credit` của chủ dự án | `BudgetClosed` | `UnknownProject`; `TooEarly` khi dự án chưa kết thúc hoặc còn lần nộp chưa settle; `WrongState` khi ngân sách bằng 0, kể cả gọi lần hai |
 | `onChallenge(projectId, milestone, challenger)` | Court | Quyết định duyệt: khác chủ dự án và khác người thẩm định. Quyết định từ chối: là chủ dự án | `Escrow.onChallenge` | | `Unauthorized`, `WrongState` |
 | `onVerdict(projectId, milestone, attempt, verdict)` | Court | | Báo Escrow nếu lần nộp chưa đóng (quá 10 ngày thì báo `Undecided`); lật thì chuyển 200 của người thẩm định sang Court | | `Unauthorized` |
 
@@ -606,8 +611,8 @@ Mỗi lần nộp lưu ở `attempts(projectId, milestone, attempt)`: `drawPlusO
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
-| `challenge(projectId, milestone, hash, uri)` payable | §2.4 | Escrow ở Held, trong 3 ngày, dự án có thật | Thu 75, ghi `publicUntil = stageSince + 3 ngày`; có ETH thì xin 3 người | `Challenged` | `BadEvidence`, `UnknownProject` và lỗi của `onChallenge` |
-| `requestPanel(caseId)` payable | Ai cũng được | Chưa xử, lượt cuối `Failed` hoặc chưa xin, `t <= challengedAt + 3 ngày` | Xin 3 người | `DrawRequested` của Pool | `WrongState`, `TooLate` |
+| `challenge(projectId, milestone, hash, uri)` payable | §2.4 | Escrow ở Held, trong 3 ngày, dự án có thật | Thu 75, ghi `publicUntil = stageSince + 3 ngày`; có ETH thì xin 3 người | `Challenged` | `BadEvidence`, `UnknownProject`, `Inexact`, lỗi của `onChallenge` ở Coordinator và Escrow (gồm `TooLate`), lỗi của `requestDraw` |
+| `requestPanel(caseId)` payable | Ai cũng được | Chưa xử, lượt cuối `Failed` hoặc chưa xin, `t <= challengedAt + 3 ngày` | Xin 3 người | `DrawRequested` của Pool | `WrongState`, `TooLate`, lỗi của `requestDraw` |
 | `addEvidence(caseId, hash, uri)` | Ai cũng được | Chưa xử xong | Chỉ phát event | `EvidenceAdded` | `WrongState`, `BadEvidence` |
 | `commit(caseId, sealed)` | Thành viên | `t <= max(resolvedAt + 2 ngày, publicUntil)`, chưa niêm phong, `sealed` khác 0 (không thì `WrongState`) | Ghi phiếu kín | `Committed` | `NotJuror`, `WrongState`, `TooLate` |
 | `reveal(caseId, vote, salt)` | Thành viên | Sau hạn niêm phong, trong 1 ngày. Chưa mở phiếu và vụ chưa xử (không thì `WrongState`). `vote` là 1 hoặc 2 và hash khớp phiếu đã niêm phong (không thì `BadReveal`) | Ghi phiếu | `Revealed` | `NotJuror`, `WrongState`, `TooEarly`, `TooLate`, `BadReveal` |
@@ -627,7 +632,7 @@ Court tìm Escrow qua `COORDINATOR.REGISTRY()`, nên không cần giữ địa c
 | constructor | Người deploy | Mọi liên kết và hằng số chung khớp (§8.2) | | | `BadBinding` |
 | `CredentialNFT.issue(projectId)` | Ai cũng được | Escrow Completed | Như v2 | Như v2 | Như v2 |
 
-`projectId = keccak256(abi.encode(creator, keccak256(bytes(slug))))`, như v2. CredentialNFT v3 giữ luật của v2 (không chuyển được, không quản trị, `tokenId` như cũ). Chỉ đổi cách đọc Escrow, và bỏ kiểm `reviewer()` vì Registry v3 đã bảo đảm.
+`projectId = keccak256(abi.encode(creator, keccak256(bytes(slug))))`, như v2. CredentialNFT v3 giữ luật của v2 (không chuyển được, không quản trị, `tokenId` như cũ). Khác v2 ở bốn chỗ: đọc Escrow theo interface mới; bỏ kiểm `reviewer()` và `CreatorMismatch` vì Registry v3 tự tạo Escrow nên đã bảo đảm; `UnknownProject` kèm `projectId`; câu mô tả trong `tokenURI` nói đúng luật v3. `tokenURI` vẫn là JSON để trần (`data:application/json;utf8,`), không phải Base64. Gọi `issue` lần hai thì revert `ERC721InvalidSender(address(0))` của OpenZeppelin, như v2.
 
 ## 6. Interface
 
@@ -786,7 +791,7 @@ interface IProjectRegistry {
 }
 ```
 
-Interface trong `contracts/src/v3/interfaces/` có thêm, không bớt: khai báo lỗi, hàm đọc cho mọi hằng số ở §4, và bốn hàm đọc `Escrow.raised`, `Escrow.creatorCredit`, `Escrow.refundPool`, `Court.caseCount`. Tham số `seat` tên là `seatId`, vì trùng tên với hàm `seat`.
+Interface trong `contracts/src/v3/interfaces/` có thêm, không bớt: khai báo lỗi, hàm đọc cho mọi hằng số ở §4, `Coordinator.BUDGET_PER_MILESTONE`, và bốn hàm đọc `Escrow.raised`, `Escrow.creatorCredit`, `Escrow.refundPool`, `Court.caseCount`. Pool còn có `getBalance()`, `getLinkToken()` và lỗi `OnlyVRFWrapperCanFulfill` thừa hưởng từ Chainlink. Tham số `seat` tên là `seatId`, vì trùng tên với hàm `seat`.
 
 Tham số constructor, theo thứ tự: Pool `(token, wrapper, coordinator, court)`; Coordinator `(pool, registry, court)`; Court `(pool, coordinator)`; Registry `(token, wrapper, pool, coordinator, court)`; Escrow `(creator, coordinator, token, fundingDeadline, terms)`; CredentialNFT `(coordinator)`.
 
@@ -846,9 +851,22 @@ Thứ tự với nonce `n`: Pool (`n`), Coordinator (`n+1`), Court (`n+2`), Regi
 
 Trước khi Registry có thật, giao diện và manifest không công bố địa chỉ Pool, để không ai cọc sớm. Ai lỡ cọc vẫn rút được, vì `requestExit` và `withdrawSeat` không cần Coordinator.
 
-Tổng gas khoảng 73,7 triệu cho 4 giao dịch, lớn nhất 21,5 triệu (Pool). CredentialNFT v2 tốn 11,9 triệu, bản v3 chưa đo.
+**Trần gas mỗi giao dịch.** EIP-7825 đặt trần 16.777.216 gas, và Pool, Coordinator, Court đều vượt con số đó. Đã hỏi `eth_estimateGas` và `eth_call` ngày 26/12/2026 với bytecode thật, ví deploy thật và nonce thật, trên 2 RPC công khai (PublicNode, Tenderly) bằng [check_deploy_gas.py](../contracts/script/v3/check_deploy_gas.py). Hai nơi trả về cùng số, **không giao dịch nào bị chặn**:
 
-**Trần gas mỗi giao dịch.** EIP-7825 đặt trần 16.777.216 gas, và Pool (21,5 triệu) cùng Coordinator (20,1 triệu) vượt con số đó. Giao dịch deploy v2 dùng 62,8 triệu gas vẫn được nhận trên Sepolia ngày 24/12/2026, nên tổng gas trong receipt không phải thứ bị chặn. Tôi suy ra gas ghi state được đếm riêng, nhưng **chưa xác minh** cho từng giao dịch của v3. Prompt 4 phải kiểm bằng `eth_estimateGas` trên RPC thật trước khi Owner ký. Nếu bị chặn thì phải tách Pool và Coordinator thành nhiều contract nhỏ hơn, tức là sửa đặc tả.
+| Giao dịch | `eth_estimateGas` | Gas limit nên đặt (× 1,3) |
+|---|---|---|
+| ReviewerPool | 21.218.912 | 27.584.585 |
+| ReviewCoordinator | 19.422.878 | 25.249.741 |
+| AppealCourt | 17.173.499 | 22.325.548 |
+| ProjectRegistry | 16.557.125 | 21.524.262 |
+| CredentialNFT | 11.194.332 | 14.552.631 |
+| **Tổng** | **85.566.746** | |
+
+Phép thử đối chứng: tính nonce lệch đi thì node từ chối giao dịch Registry với `BadBinding()`.
+
+Trên fork, phần thực thi suy ra được của mỗi giao dịch nhiều nhất là 259.494 gas, tức 1,5% của trần; phần còn lại là gas ghi state, được Sepolia đếm riêng. Đây là số suy ra: node chỉ trả tổng.
+
+Giới hạn của cách đo: bốn giao dịch sau phụ thuộc contract trước đó, nên phép đo giả lập code ở địa chỉ dự kiến với storage trống, từng giao dịch một. Trên RPC thật chưa giao dịch nào được gửi. Luật gas của Sepolia có thể đổi, nên công cụ ở prompt 4 phải đo lại ngay trước mỗi lần ký.
 
 ### 8.3 Build lại v2 sau v3
 
@@ -1136,7 +1154,7 @@ Mỗi ví chỉ cần một lần faucet (1.000 mUSDC).
 - **Milestone 2 bốc từ 7 suất:** người thẩm định của B đã bị cắt cọc nên không còn đủ điều kiện cho tới khi nạp bù và chờ 7 ngày. Người đã thẩm định milestone 1 vẫn được bốc cho milestone 2.
 - **Đừng lỡ ngày 10:** B có đúng 1 ngày để ba ví mở phiếu. Lỡ thì cả ba mất 40 và kết quả là `Undecided`.
 - **Chữ ký:** khoảng 62: deploy 5, tám người thẩm định 24, chủ dự án 4, người góp vốn 5, A 9, B 15. Bước tuỳ chọn thêm khoảng 6.
-- **ETH thử:** khoảng 123 triệu gas, tức 0,12 ETH ở 1 gwei. Chuẩn bị 0,3 ETH. Bốn lần xin số tốn khoảng 0,0021 ETH. **LINK: 0.**
+- **ETH thử:** khoảng 128 triệu gas (cộng từ số đo trên fork), tức 0,13 ETH ở 1 gwei. Chuẩn bị 0,3 ETH. Bốn lần xin số tốn khoảng 0,0021 ETH. **LINK: 0.**
 - **Đã giảm chữ ký bằng cách:** đủ vốn thì tự chạy, vào nhóm là đồng ý, `approve` một lần, `settle` gộp giải ngân với trả phí. Gộp giao dịch của ví (ERC-5792) có thể giảm thêm nhưng **chưa xác minh** ví nào hỗ trợ trên Sepolia.
 - **Không rút ngắn hằng số để demo nhanh.** Bản tua nhanh chạy trên Anvil.
 
@@ -1177,3 +1195,8 @@ Owner duyệt cả 10 quyết định ngày 26/12/2026. Riêng dòng 4: contract
 | D10 | §9.3, §12 | Bảng giới hạn không nói cách tra | Cách đọc bảng bốn bước. Dự án 2 milestone ở cột 30% chỉ tính 1 dự án bị nhắm | Y1. Vùng công bố hẹp lại để giữ đúng mức 4 Owner đã duyệt |
 | D11 | §5.2–§5.4 | Thiếu bốn lần ghi trạng thái, mốc đếm, điều kiện lỗi của `closeBudget` | Ghi đủ | Y2, Y6 |
 | D12 | §2.4, §12 | `uri` của `decide` mơ hồ; chưa nói nên gọi `settle` hay `finalize` | `uri` là file báo cáo; giao diện gọi `settle` | Y3, Y4 |
+| D13 | §5, §5.3, §5.4 | Cột lỗi thiếu `UnknownProject`, `TooLate` và lỗi của `requestDraw`; không nói có phải thứ tự kiểm không | Ghi đủ; nói rõ không phải thứ tự | So từng hàm với code |
+| D14 | §5.1 | Không nói danh sách sắp lại ra sao khi gỡ một suất | Suất cuối chuyển vào chỗ trống | Người ngoài cần luật này để tự tính lại kết quả bốc |
+| D15 | §5.5, §6 | "Như v2" cho CredentialNFT; thiếu vài hàm đọc | Liệt kê bốn chỗ khác, cách mã hoá, lỗi khi cấp hai lần, hàm thừa hưởng | Người viết test phải đoán |
+| D16 | §2.7, §8.2, §11 | Số của nguyên mẫu; trần gas "chưa xác minh" | Số của contract v3; đã hỏi 2 RPC | Đo xong ở prompt 2 |
+| D17 | `v3_economics.py` | Hoà 1–1 với 1 người im lặng: người mở phiếu thứ hai nhận 12,5, đốt 12,5 | 15 mỗi người, đốt 10, đúng §2.5 | Script chia lại số dư sau khi đã trả người đầu. Đặc tả và contract vốn đúng. Chỉ 6 trên 2.124 số đổi, nhiều nhất 0,5; không số nào ở tài liệu này đổi |

@@ -10,8 +10,9 @@ import {IReviewCoordinator} from "./interfaces/IReviewCoordinator.sol";
 import {IReviewerPool} from "./interfaces/IReviewerPool.sol";
 
 /// @title AppealCourt
-/// @notice Anyone can put a bond behind the claim that a decision is wrong. Three drawn jurors judge the
-/// milestone's evidence with sealed votes, and the losing side pays.
+/// @notice A bond can be put behind the claim that a decision is wrong: against an approval by anyone except the
+/// creator and the reviewer, against a rejection by the creator only. Three drawn jurors judge the milestone's
+/// evidence with sealed votes, and the losing side pays.
 /// @dev Holds no token and no ETH. Between transactions its ReviewerPool funds are exactly BOND for each
 /// unsettled case, which is what makes every payout below affordable.
 contract AppealCourt is IAppealCourt, ReentrancyGuard {
@@ -90,7 +91,7 @@ contract AppealCourt is IAppealCourt, ReentrancyGuard {
     // ------------------------------------------------------------------------------------------------ votes
 
     /// @inheritdoc IAppealCourt
-    function commit(uint256 caseId, bytes32 sealedVote) external {
+    function commit(uint256 caseId, bytes32 sealedVote) external nonReentrant {
         Case storage c = _openCase(caseId);
         (uint256 juror, uint64 sealingEnds) = _jurorSeat(c);
         if (block.timestamp > sealingEnds) revert TooLate();
@@ -101,7 +102,7 @@ contract AppealCourt is IAppealCourt, ReentrancyGuard {
     }
 
     /// @inheritdoc IAppealCourt
-    function reveal(uint256 caseId, uint8 vote, bytes32 salt) external {
+    function reveal(uint256 caseId, uint8 vote, bytes32 salt) external nonReentrant {
         Case storage c = _openCase(caseId);
         (uint256 juror, uint64 sealingEnds) = _jurorSeat(c);
         if (block.timestamp <= sealingEnds) revert TooEarly();
