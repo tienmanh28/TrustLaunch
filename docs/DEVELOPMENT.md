@@ -47,7 +47,7 @@ The rules are in [V3_SPEC](V3_SPEC.vi.md) (Vietnamese). When a test and the spec
 
 ```bash
 export FOUNDRY_PROFILE=v3
-forge fmt --check && forge build --sizes --skip test && forge test
+forge fmt --check && forge build --sizes src/v3 && forge test
 forge coverage --no-match-path 'test/v3/{invariant,differential,halmos}/*' --report lcov --report-file cache-v3/lcov.info
 python3 test/v3/tools/check_coverage.py cache-v3/lcov.info   # at least 95% of the branches of each contract
 python3 simulation/v3_economics.py --check                   # the published economic numbers
