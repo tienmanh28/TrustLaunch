@@ -2,16 +2,21 @@
  "seed": 20261226,
  "constants": {
   "SEAT": 200,
-  "MAX_MILESTONE": 500,
-  "MAX_REJECTIONS": 2,
-  "MAX_ATTEMPTS": 3,
-  "FEE": 10,
+  "RESERVE": 40,
+  "MAX_GOAL": 500,
+  "MIN_MILESTONE": 100,
+  "MAX_STRIKES": 3,
+  "MAX_ATTEMPTS": 4,
+  "FEE": 20,
   "BOND": 75,
   "BOUNTY": 40,
   "JUROR_FEE": 15,
   "MINORITY_SLASH": 20,
-  "SILENT_SLASH": 40,
-  "FALSE_REJECT_SLASH": 25
+  "REVIEWER_SILENT": 40,
+  "JUROR_SILENT": 40,
+  "NO_PANEL_FEE": 20,
+  "DRAW_WINDOW": 14,
+  "REDRAW_DELAY": 6
  },
  "assumptions": {
   "error": 0.05,
@@ -44,6 +49,50 @@
    "formula": 0.5,
    "simulated": 0.500015,
    "runs": 200000
+  }
+ ],
+ "exact_against_simulated": [
+  {
+   "attacker": "fraud",
+   "p": 0.1,
+   "exact": -14.51,
+   "simulated": -14.47,
+   "standard_error": 0.12
+  },
+  {
+   "attacker": "fraud",
+   "p": 0.25,
+   "exact": -10.0,
+   "simulated": -10.06,
+   "standard_error": 0.25
+  },
+  {
+   "attacker": "fraud",
+   "p": 0.4,
+   "exact": 126.83,
+   "simulated": 124.68,
+   "standard_error": 2.04
+  },
+  {
+   "attacker": "sabotage",
+   "p": 0.1,
+   "exact": 2.31,
+   "simulated": 2.28,
+   "standard_error": 0.03
+  },
+  {
+   "attacker": "sabotage",
+   "p": 0.25,
+   "exact": 5.97,
+   "simulated": 5.87,
+   "standard_error": 0.1
+  },
+  {
+   "attacker": "sabotage",
+   "p": 0.4,
+   "exact": 64.55,
+   "simulated": 62.89,
+   "standard_error": 1.26
   }
  ],
  "protection": {
@@ -182,381 +231,1230 @@
   ]
  },
  "selection": {
-  "rules_at_p": 0.25,
-  "rejected_smaller_seats": [
-   [
-    50,
-    10,
-    -66.83,
-    -10.04
-   ],
-   [
-    100,
-    20,
-    -27.81,
-    -2.04
-   ],
-   [
-    150,
-    30,
-    4.17,
-    5.95
-   ]
+  "p": 0.25,
+  "seat": [
+   {
+    "seat": 100,
+    "bounty": 20,
+    "one_approval": 27.81,
+    "fraud": 9.45,
+    "honest_challenger": -2.04
+   },
+   {
+    "seat": 150,
+    "bounty": 30,
+    "one_approval": -4.17,
+    "fraud": -6.86,
+    "honest_challenger": 5.95
+   },
+   {
+    "seat": 200,
+    "bounty": 40,
+    "one_approval": -36.15,
+    "fraud": -10.0,
+    "honest_challenger": 13.95
+   },
+   {
+    "seat": 250,
+    "bounty": 50,
+    "one_approval": -68.14,
+    "fraud": -9.78,
+    "honest_challenger": 21.94
+   },
+   {
+    "seat": 300,
+    "bounty": 60,
+    "one_approval": -100.12,
+    "fraud": -9.48,
+    "honest_challenger": 29.94
+   }
   ],
-  "chosen_seat": 200,
-  "chosen_bounty": 40,
-  "cartel_loss_at_cap": 36.15,
+  "reviewer_silent_slash": [
+   {
+    "slash": 20,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": 2.78
+   },
+   {
+    "slash": 30,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": 1.78
+   },
+   {
+    "slash": 40,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": 0.78
+   },
+   {
+    "slash": 50,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": -0.22
+   },
+   {
+    "slash": 75,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": -2.72
+   },
+   {
+    "slash": 125,
+    "sabotage_q1": 500.0,
+    "honest_but_silent_10_percent": -7.72
+   }
+  ],
+  "strikes_and_attempts": [
+   {
+    "strikes": 2,
+    "attempts": 3,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 7.9,
+    "sabotage_0.25": 15.4
+   },
+   {
+    "strikes": 2,
+    "attempts": 4,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 4.7,
+    "sabotage_0.25": 6.3
+   },
+   {
+    "strikes": 3,
+    "attempts": 3,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 7.8,
+    "sabotage_0.25": 15.1
+   },
+   {
+    "strikes": 3,
+    "attempts": 4,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 4.7,
+    "sabotage_0.25": 6.0
+   },
+   {
+    "strikes": 3,
+    "attempts": 5,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 4.5,
+    "sabotage_0.25": 5.6
+   },
+   {
+    "strikes": 4,
+    "attempts": 5,
+    "fraud_0.2": -11.6,
+    "fraud_0.25": -10.0,
+    "sabotage_0.2": 4.5,
+    "sabotage_0.25": 5.6
+   }
+  ],
+  "fee": [
+   {
+    "fee": 10,
+    "honest_p0": -0.01,
+    "honest_p10": -0.9,
+    "honest_p20": -2.79,
+    "honest_p25": -4.02
+   },
+   {
+    "fee": 15,
+    "honest_p0": 4.75,
+    "honest_p10": 3.84,
+    "honest_p20": 1.91,
+    "honest_p25": 0.65
+   },
+   {
+    "fee": 20,
+    "honest_p0": 9.51,
+    "honest_p10": 8.57,
+    "honest_p20": 6.6,
+    "honest_p25": 5.32
+   },
+   {
+    "fee": 25,
+    "honest_p0": 14.27,
+    "honest_p10": 13.31,
+    "honest_p20": 11.3,
+    "honest_p25": 9.98
+   },
+   {
+    "fee": 30,
+    "honest_p0": 19.03,
+    "honest_p10": 18.05,
+    "honest_p20": 15.99,
+    "honest_p25": 14.65
+   }
+  ],
   "minority_slash": [
    {
-    "minority_slash": 0,
+    "slash": 0,
     "honest": 11.44,
     "random_vote": 10.57
    },
    {
-    "minority_slash": 10,
+    "slash": 10,
     "honest": 10.4,
     "random_vote": 7.62
    },
    {
-    "minority_slash": 20,
+    "slash": 20,
     "honest": 9.36,
     "random_vote": 4.67
    },
    {
-    "minority_slash": 30,
+    "slash": 30,
     "honest": 8.32,
     "random_vote": 1.72
-   }
-  ],
-  "false_reject_slash": [
-   {
-    "slash": 0,
-    "always_reject": 2.14,
-    "honest": 3.63
-   },
-   {
-    "slash": 10,
-    "always_reject": -5.72,
-    "honest": 3.09
-   },
-   {
-    "slash": 25,
-    "always_reject": -17.51,
-    "honest": 2.28
-   },
-   {
-    "slash": 50,
-    "always_reject": -37.17,
-    "honest": 0.94
-   },
-   {
-    "slash": 100,
-    "always_reject": -76.47,
-    "honest": -1.75
    }
   ],
   "bond": [
    {
     "bond": 45,
     "honest_challenger": 19.96,
-    "frivolous_challenger": -30.96
+    "groundless_challenger": -30.96,
+    "fraud": -9.86,
+    "sabotage": 6.11
    },
    {
     "bond": 60,
     "honest_challenger": 16.96,
-    "frivolous_challenger": -42.96
+    "groundless_challenger": -42.96,
+    "fraud": -9.97,
+    "sabotage": 6.0
    },
    {
     "bond": 75,
     "honest_challenger": 13.95,
-    "frivolous_challenger": -54.95
+    "groundless_challenger": -54.95,
+    "fraud": -10.0,
+    "sabotage": 5.97
    },
    {
     "bond": 100,
     "honest_challenger": 8.94,
-    "frivolous_challenger": -74.94
+    "groundless_challenger": -74.94,
+    "fraud": -10.0,
+    "sabotage": 5.92
    },
    {
     "bond": 150,
     "honest_challenger": -1.08,
-    "frivolous_challenger": -114.92
+    "groundless_challenger": -114.92,
+    "fraud": -10.0,
+    "sabotage": 5.87
+   }
+  ],
+  "overturned_rejection": [
+   {
+    "p": 0.1,
+    "attempt_is_void": -14.5,
+    "money_released_at_once": -14.5
+   },
+   {
+    "p": 0.2,
+    "attempt_is_void": -11.6,
+    "money_released_at_once": -0.9
+   },
+   {
+    "p": 0.25,
+    "attempt_is_void": -10.1,
+    "money_released_at_once": 67.2
+   },
+   {
+    "p": 0.3,
+    "attempt_is_void": -7.5,
+    "money_released_at_once": 139.4
+   }
+  ],
+  "challenge_of_rejections": [
+   {
+    "p": 0.1,
+    "sabotage_if_rejections_cannot_be_challenged": 3.9,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.2,
+    "sabotage_if_rejections_cannot_be_challenged": 12.6,
+    "sabotage": 4.7
+   },
+   {
+    "p": 0.25,
+    "sabotage_if_rejections_cannot_be_challenged": 21.5,
+    "sabotage": 6.0
+   },
+   {
+    "p": 0.3,
+    "sabotage_if_rejections_cannot_be_challenged": 37.2,
+    "sabotage": 10.1
    }
   ]
  },
- "break_even_value": [
+ "one_approval": {
+  "break_even_value": [
+   {
+    "p": 0.0,
+    "challenge_chance": 1.0,
+    "value": 21939
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.95,
+    "value": 3310
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.9,
+    "value": 1675
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.8,
+    "value": 771
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.5,
+    "value": 197
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 1.0,
+    "value": 2735
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "value": 1727
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "value": 1126
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "value": 617
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.5,
+    "value": 179
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 1.0,
+    "value": 995
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "value": 848
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "value": 655
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "value": 425
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.5,
+    "value": 147
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 1.0,
+    "value": 680
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "value": 606
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "value": 492
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "value": 340
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.5,
+    "value": 128
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 1.0,
+    "value": 486
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.95,
+    "value": 436
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.9,
+    "value": 368
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.8,
+    "value": 268
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.5,
+    "value": 109
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 1.0,
+    "value": 252
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.95,
+    "value": 223
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.9,
+    "value": 197
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.8,
+    "value": 155
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.5,
+    "value": 71
+   }
+  ],
+  "break_even_share_at_cap": [
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 1.0,
+    "p": 0.313
+   },
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 0.95,
+    "p": 0.3
+   },
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 0.9,
+    "p": 0.269
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 1.0,
+    "p": 0.295
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 0.95,
+    "p": 0.279
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 0.9,
+    "p": 0.247
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 1.0,
+    "p": 0.256
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 0.95,
+    "p": 0.239
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 0.9,
+    "p": 0.205
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 1.0,
+    "p": 0.163
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 0.95,
+    "p": 0.143
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 0.9,
+    "p": 0.104
+   }
+  ],
+  "minimum_challenge_chance": [
+   {
+    "value": 50,
+    "p": 0.1,
+    "chance": 0.213
+   },
+   {
+    "value": 50,
+    "p": 0.2,
+    "chance": 0.24
+   },
+   {
+    "value": 50,
+    "p": 0.25,
+    "chance": 0.261
+   },
+   {
+    "value": 100,
+    "p": 0.1,
+    "chance": 0.353
+   },
+   {
+    "value": 100,
+    "p": 0.2,
+    "chance": 0.395
+   },
+   {
+    "value": 100,
+    "p": 0.25,
+    "chance": 0.429
+   },
+   {
+    "value": 250,
+    "p": 0.1,
+    "chance": 0.589
+   },
+   {
+    "value": 250,
+    "p": 0.2,
+    "chance": 0.656
+   },
+   {
+    "value": 250,
+    "p": 0.25,
+    "chance": 0.708
+   },
+   {
+    "value": 500,
+    "p": 0.1,
+    "chance": 0.757
+   },
+   {
+    "value": 500,
+    "p": 0.2,
+    "chance": 0.841
+   },
+   {
+    "value": 500,
+    "p": 0.25,
+    "chance": 0.904
+   }
+  ]
+ },
+ "whole_game": {
+  "silent_jurors": [
+   {
+    "silent_honest_jurors": 0.0,
+    "p": 0.2,
+    "fraud": -11.6,
+    "one_approval": -65.4,
+    "sabotage": 4.7
+   },
+   {
+    "silent_honest_jurors": 0.05,
+    "p": 0.2,
+    "fraud": -11.7,
+    "one_approval": -57.1,
+    "sabotage": 4.7
+   },
+   {
+    "silent_honest_jurors": 0.1,
+    "p": 0.2,
+    "fraud": -11.7,
+    "one_approval": -48.1,
+    "sabotage": 4.8
+   },
+   {
+    "silent_honest_jurors": 0.15,
+    "p": 0.2,
+    "fraud": -11.8,
+    "one_approval": -38.6,
+    "sabotage": 4.9
+   },
+   {
+    "silent_honest_jurors": 0.2,
+    "p": 0.2,
+    "fraud": -11.9,
+    "one_approval": -28.6,
+    "sabotage": 5.1
+   },
+   {
+    "silent_honest_jurors": 0.3,
+    "p": 0.2,
+    "fraud": -12.0,
+    "one_approval": -7.9,
+    "sabotage": 12.9
+   },
+   {
+    "silent_honest_jurors": 0.4,
+    "p": 0.2,
+    "fraud": -9.5,
+    "one_approval": 13.0,
+    "sabotage": 59.9
+   },
+   {
+    "silent_honest_jurors": 0.0,
+    "p": 0.25,
+    "fraud": -10.0,
+    "one_approval": -25.4,
+    "sabotage": 6.0
+   },
+   {
+    "silent_honest_jurors": 0.05,
+    "p": 0.25,
+    "fraud": -10.0,
+    "one_approval": -16.8,
+    "sabotage": 6.0
+   },
+   {
+    "silent_honest_jurors": 0.1,
+    "p": 0.25,
+    "fraud": -10.1,
+    "one_approval": -7.7,
+    "sabotage": 6.8
+   },
+   {
+    "silent_honest_jurors": 0.15,
+    "p": 0.25,
+    "fraud": -9.6,
+    "one_approval": 1.8,
+    "sabotage": 8.7
+   },
+   {
+    "silent_honest_jurors": 0.2,
+    "p": 0.25,
+    "fraud": -7.3,
+    "one_approval": 11.5,
+    "sabotage": 13.6
+   },
+   {
+    "silent_honest_jurors": 0.3,
+    "p": 0.25,
+    "fraud": -2.4,
+    "one_approval": 31.2,
+    "sabotage": 46.3
+   },
+   {
+    "silent_honest_jurors": 0.4,
+    "p": 0.25,
+    "fraud": 8.6,
+    "one_approval": 50.7,
+    "sabotage": 107.2
+   }
+  ],
+  "largest_safe_share": [
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 1.0,
+    "largest_safe_share": {
+     "fraud": 0.355,
+     "sabotage": 0.311
+    }
+   },
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 0.95,
+    "largest_safe_share": {
+     "fraud": 0.341,
+     "sabotage": 0.311
+    }
+   },
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 0.9,
+    "largest_safe_share": {
+     "fraud": 0.319,
+     "sabotage": 0.311
+    }
+   },
+   {
+    "panel_error": 0.0,
+    "challenge_chance": 0.8,
+    "largest_safe_share": {
+     "fraud": 0.269,
+     "sabotage": 0.311
+    }
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 1.0,
+    "largest_safe_share": {
+     "fraud": 0.325,
+     "sabotage": 0.251
+    }
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 0.95,
+    "largest_safe_share": {
+     "fraud": 0.308,
+     "sabotage": 0.254
+    }
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 0.9,
+    "largest_safe_share": {
+     "fraud": 0.283,
+     "sabotage": 0.257
+    }
+   },
+   {
+    "panel_error": 0.05,
+    "challenge_chance": 0.8,
+    "largest_safe_share": {
+     "fraud": 0.224,
+     "sabotage": 0.263
+    }
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 1.0,
+    "largest_safe_share": {
+     "fraud": 0.271,
+     "sabotage": 0.13
+    }
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 0.95,
+    "largest_safe_share": {
+     "fraud": 0.254,
+     "sabotage": 0.133
+    }
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 0.9,
+    "largest_safe_share": {
+     "fraud": 0.224,
+     "sabotage": 0.136
+    }
+   },
+   {
+    "panel_error": 0.1,
+    "challenge_chance": 0.8,
+    "largest_safe_share": {
+     "fraud": 0.149,
+     "sabotage": 0.142
+    }
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 1.0,
+    "largest_safe_share": {
+     "fraud": 0.013,
+     "sabotage": 0.01
+    }
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 0.95,
+    "largest_safe_share": {
+     "fraud": 0.013,
+     "sabotage": 0.01
+    }
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 0.9,
+    "largest_safe_share": {
+     "fraud": 0.0,
+     "sabotage": 0.01
+    }
+   },
+   {
+    "panel_error": 0.2,
+    "challenge_chance": 0.8,
+    "largest_safe_share": {
+     "fraud": 0.0,
+     "sabotage": 0.008
+    }
+   }
+  ],
+  "profit": [
+   {
+    "p": 0.0,
+    "challenge_chance": 1.0,
+    "fraud": -16.9,
+    "sabotage": 0.0
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.95,
+    "fraud": -16.9,
+    "sabotage": 0.0
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.9,
+    "fraud": -16.4,
+    "sabotage": 0.0
+   },
+   {
+    "p": 0.0,
+    "challenge_chance": 0.8,
+    "fraud": -14.1,
+    "sabotage": 0.0
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 1.0,
+    "fraud": -14.5,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "fraud": -14.5,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "fraud": -14.0,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "fraud": -11.9,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 1.0,
+    "fraud": -11.6,
+    "sabotage": 4.7
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "fraud": -11.6,
+    "sabotage": 4.7
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "fraud": -10.9,
+    "sabotage": 4.6
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "fraud": -4.5,
+    "sabotage": 4.6
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 1.0,
+    "fraud": -10.1,
+    "sabotage": 6.0
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "fraud": -10.0,
+    "sabotage": 6.0
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "fraud": -8.7,
+    "sabotage": 5.9
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "fraud": 22.4,
+    "sabotage": 5.9
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 1.0,
+    "fraud": -7.5,
+    "sabotage": 10.1
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.95,
+    "fraud": -2.6,
+    "sabotage": 10.1
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.9,
+    "fraud": 19.0,
+    "sabotage": 10.1
+   },
+   {
+    "p": 0.3,
+    "challenge_chance": 0.8,
+    "fraud": 71.6,
+    "sabotage": 10.0
+   },
+   {
+    "p": 0.33,
+    "challenge_chance": 1.0,
+    "fraud": 6.7,
+    "sabotage": 16.0
+   },
+   {
+    "p": 0.33,
+    "challenge_chance": 0.95,
+    "fraud": 27.9,
+    "sabotage": 16.0
+   },
+   {
+    "p": 0.33,
+    "challenge_chance": 0.9,
+    "fraud": 54.7,
+    "sabotage": 15.9
+   },
+   {
+    "p": 0.33,
+    "challenge_chance": 0.8,
+    "fraud": 105.4,
+    "sabotage": 15.9
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 1.0,
+    "fraud": 103.3,
+    "sabotage": 64.6
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.95,
+    "fraud": 126.8,
+    "sabotage": 64.5
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.9,
+    "fraud": 149.5,
+    "sabotage": 64.6
+   },
+   {
+    "p": 0.4,
+    "challenge_chance": 0.8,
+    "fraud": 192.0,
+    "sabotage": 65.0
+   },
+   {
+    "p": 0.5,
+    "challenge_chance": 1.0,
+    "fraud": 276.1,
+    "sabotage": 186.0
+   },
+   {
+    "p": 0.5,
+    "challenge_chance": 0.95,
+    "fraud": 290.5,
+    "sabotage": 186.2
+   },
+   {
+    "p": 0.5,
+    "challenge_chance": 0.9,
+    "fraud": 304.4,
+    "sabotage": 186.3
+   },
+   {
+    "p": 0.5,
+    "challenge_chance": 0.8,
+    "fraud": 330.2,
+    "sabotage": 186.6
+   }
+  ],
+  "reviewer_monopoly": [
+   {
+    "p": 0.1,
+    "q": 0.5,
+    "fraud": -8.1,
+    "sabotage": 38.2,
+    "income_of_honest_review": 10.0
+   },
+   {
+    "p": 0.1,
+    "q": 0.75,
+    "fraud": -4.0,
+    "sabotage": 169.2,
+    "income_of_honest_review": 15.0
+   },
+   {
+    "p": 0.1,
+    "q": 1.0,
+    "fraud": 0.0,
+    "sabotage": 500.0,
+    "income_of_honest_review": 20.0
+   },
+   {
+    "p": 0.25,
+    "q": 0.5,
+    "fraud": -6.7,
+    "sabotage": 42.1,
+    "income_of_honest_review": 10.0
+   },
+   {
+    "p": 0.25,
+    "q": 0.75,
+    "fraud": -3.3,
+    "sabotage": 178.9,
+    "income_of_honest_review": 15.0
+   },
+   {
+    "p": 0.25,
+    "q": 1.0,
+    "fraud": 0.0,
+    "sabotage": 500.0,
+    "income_of_honest_review": 20.0
+   }
+  ],
+  "jurors_with_empty_reserve": [
+   {
+    "p": 0.1,
+    "fraud": -14.3,
+    "sabotage": 2.3
+   },
+   {
+    "p": 0.2,
+    "fraud": -11.3,
+    "sabotage": 4.7
+   },
+   {
+    "p": 0.25,
+    "fraud": -9.7,
+    "sabotage": 6.0
+   },
+   {
+    "p": 0.3,
+    "fraud": -0.0,
+    "sabotage": 11.0
+   }
+  ],
+  "seats_joining_together": [
+   {
+    "honest_seats": 20,
+    "new_seats": 5,
+    "p": 0.2,
+    "fraud": -11.6,
+    "deposit": 1200
+   },
+   {
+    "honest_seats": 20,
+    "new_seats": 10,
+    "p": 0.333,
+    "fraud": 32.2,
+    "deposit": 2400
+   },
+   {
+    "honest_seats": 20,
+    "new_seats": 20,
+    "p": 0.5,
+    "fraud": 290.5,
+    "deposit": 4800
+   },
+   {
+    "honest_seats": 60,
+    "new_seats": 20,
+    "p": 0.25,
+    "fraud": -10.0,
+    "deposit": 4800
+   },
+   {
+    "honest_seats": 60,
+    "new_seats": 60,
+    "p": 0.5,
+    "fraud": 290.5,
+    "deposit": 14400
+   }
+  ]
+ },
+ "roles": [
   {
    "p": 0.0,
-   "challenge_chance": 1.0,
-   "value": 21939
-  },
-  {
-   "p": 0.0,
-   "challenge_chance": 0.95,
-   "value": 3310
-  },
-  {
-   "p": 0.0,
-   "challenge_chance": 0.9,
-   "value": 1675
-  },
-  {
-   "p": 0.0,
-   "challenge_chance": 0.8,
-   "value": 771
-  },
-  {
-   "p": 0.0,
-   "challenge_chance": 0.5,
-   "value": 197
+   "reviewer": {
+    "honest": 9.51,
+    "always_approve": -19.02,
+    "always_reject": -145.14,
+    "coin": -82.08,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 11.34,
+    "random_vote": -0.84,
+    "always_overturn": 8.61,
+    "support_fraud": -16.59,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 36.17,
+    "frivolous": -77.17
+   },
+   "creator": {
+    "honest": 131.0,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": -16.87
+   }
   },
   {
    "p": 0.1,
-   "challenge_chance": 1.0,
-   "value": 2735
-  },
-  {
-   "p": 0.1,
-   "challenge_chance": 0.95,
-   "value": 1727
-  },
-  {
-   "p": 0.1,
-   "challenge_chance": 0.9,
-   "value": 1126
-  },
-  {
-   "p": 0.1,
-   "challenge_chance": 0.8,
-   "value": 617
-  },
-  {
-   "p": 0.1,
-   "challenge_chance": 0.5,
-   "value": 179
-  },
-  {
-   "p": 0.2,
-   "challenge_chance": 1.0,
-   "value": 995
+   "reviewer": {
+    "honest": 8.57,
+    "always_approve": -19.86,
+    "always_reject": -145.6,
+    "coin": -82.73,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 11.02,
+    "random_vote": 1.84,
+    "always_overturn": 9.29,
+    "support_fraud": -10.59,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 30.45,
+    "frivolous": -71.45
+   },
+   "creator": {
+    "honest": 134.09,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": -14.51
+   }
   },
   {
    "p": 0.2,
-   "challenge_chance": 0.95,
-   "value": 848
-  },
-  {
-   "p": 0.2,
-   "challenge_chance": 0.9,
-   "value": 655
-  },
-  {
-   "p": 0.2,
-   "challenge_chance": 0.8,
-   "value": 425
-  },
-  {
-   "p": 0.2,
-   "challenge_chance": 0.5,
-   "value": 147
-  },
-  {
-   "p": 0.25,
-   "challenge_chance": 1.0,
-   "value": 680
-  },
-  {
-   "p": 0.25,
-   "challenge_chance": 0.95,
-   "value": 606
+   "reviewer": {
+    "honest": 6.6,
+    "always_approve": -21.57,
+    "always_reject": -146.26,
+    "coin": -83.91,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 10.07,
+    "random_vote": 3.88,
+    "always_overturn": 9.34,
+    "support_fraud": -5.22,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 20.31,
+    "frivolous": -61.31
+   },
+   "creator": {
+    "honest": 133.24,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": -11.61
+   }
   },
   {
    "p": 0.25,
-   "challenge_chance": 0.9,
-   "value": 492
-  },
-  {
-   "p": 0.25,
-   "challenge_chance": 0.8,
-   "value": 340
-  },
-  {
-   "p": 0.25,
-   "challenge_chance": 0.5,
-   "value": 128
+   "reviewer": {
+    "honest": 5.32,
+    "always_approve": -22.68,
+    "always_reject": -146.64,
+    "coin": -84.66,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 9.36,
+    "random_vote": 4.67,
+    "always_overturn": 9.13,
+    "support_fraud": -2.77,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 13.95,
+    "frivolous": -54.95
+   },
+   "creator": {
+    "honest": 129.76,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": -10.0
+   }
   },
   {
    "p": 0.3,
-   "challenge_chance": 1.0,
-   "value": 486
-  },
-  {
-   "p": 0.3,
-   "challenge_chance": 0.95,
-   "value": 436
-  },
-  {
-   "p": 0.3,
-   "challenge_chance": 0.9,
-   "value": 368
-  },
-  {
-   "p": 0.3,
-   "challenge_chance": 0.8,
-   "value": 268
-  },
-  {
-   "p": 0.3,
-   "challenge_chance": 0.5,
-   "value": 109
-  },
-  {
-   "p": 0.4,
-   "challenge_chance": 1.0,
-   "value": 252
+   "reviewer": {
+    "honest": 3.87,
+    "always_approve": -23.92,
+    "always_reject": -147.05,
+    "coin": -85.48,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 8.49,
+    "random_vote": 5.3,
+    "always_overturn": 8.76,
+    "support_fraud": -0.48,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": 6.93,
+    "frivolous": -47.93
+   },
+   "creator": {
+    "honest": 123.11,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": -2.56
+   }
   },
   {
    "p": 0.4,
-   "challenge_chance": 0.95,
-   "value": 223
-  },
-  {
-   "p": 0.4,
-   "challenge_chance": 0.9,
-   "value": 197
-  },
-  {
-   "p": 0.4,
-   "challenge_chance": 0.8,
-   "value": 155
-  },
-  {
-   "p": 0.4,
-   "challenge_chance": 0.5,
-   "value": 72
-  }
- ],
- "break_even_share_at_cap": [
-  {
-   "panel_error": 0.0,
-   "challenge_chance": 1.0,
-   "p": 0.331
-  },
-  {
-   "panel_error": 0.0,
-   "challenge_chance": 0.95,
-   "p": 0.315
-  },
-  {
-   "panel_error": 0.0,
-   "challenge_chance": 0.9,
-   "p": 0.285
-  },
-  {
-   "panel_error": 0.05,
-   "challenge_chance": 1.0,
-   "p": 0.295
-  },
-  {
-   "panel_error": 0.05,
-   "challenge_chance": 0.95,
-   "p": 0.279
-  },
-  {
-   "panel_error": 0.05,
-   "challenge_chance": 0.9,
-   "p": 0.247
-  },
-  {
-   "panel_error": 0.1,
-   "challenge_chance": 1.0,
-   "p": 0.256
-  },
-  {
-   "panel_error": 0.1,
-   "challenge_chance": 0.95,
-   "p": 0.239
-  },
-  {
-   "panel_error": 0.1,
-   "challenge_chance": 0.9,
-   "p": 0.205
-  },
-  {
-   "panel_error": 0.2,
-   "challenge_chance": 1.0,
-   "p": 0.163
-  },
-  {
-   "panel_error": 0.2,
-   "challenge_chance": 0.95,
-   "p": 0.143
-  },
-  {
-   "panel_error": 0.2,
-   "challenge_chance": 0.9,
-   "p": 0.104
-  }
- ],
- "minimum_challenge_chance": [
-  {
-   "value": 50,
-   "p": 0.1,
-   "chance": 0.212
-  },
-  {
-   "value": 50,
-   "p": 0.2,
-   "chance": 0.238
-  },
-  {
-   "value": 50,
-   "p": 0.25,
-   "chance": 0.259
-  },
-  {
-   "value": 100,
-   "p": 0.1,
-   "chance": 0.353
-  },
-  {
-   "value": 100,
-   "p": 0.2,
-   "chance": 0.395
-  },
-  {
-   "value": 100,
-   "p": 0.25,
-   "chance": 0.429
-  },
-  {
-   "value": 250,
-   "p": 0.1,
-   "chance": 0.589
-  },
-  {
-   "value": 250,
-   "p": 0.2,
-   "chance": 0.656
-  },
-  {
-   "value": 250,
-   "p": 0.25,
-   "chance": 0.708
-  },
-  {
-   "value": 500,
-   "p": 0.1,
-   "chance": 0.757
-  },
-  {
-   "value": 500,
-   "p": 0.2,
-   "chance": 0.841
-  },
-  {
-   "value": 500,
-   "p": 0.25,
-   "chance": 0.904
+   "reviewer": {
+    "honest": 0.63,
+    "always_approve": -26.68,
+    "always_reject": -147.92,
+    "coin": -87.3,
+    "silent": -40
+   },
+   "juror": {
+    "honest": 6.28,
+    "random_vote": 6.08,
+    "always_overturn": 7.55,
+    "support_fraud": 3.63,
+    "silent": -40
+   },
+   "challenger": {
+    "honest": -8.5,
+    "frivolous": -32.5
+   },
+   "creator": {
+    "honest": 96.19,
+    "junk_without_seats": -17.87,
+    "fraud_with_seats": 126.83
+   }
   }
  ],
  "small_pool_majority": [
@@ -603,440 +1501,1662 @@
    "exact": 0.1035
   }
  ],
- "roles": [
+ "small_pools": [
   {
-   "p": 0.0,
-   "reviewer": {
-    "honest": 5.91,
-    "always_approve": -25.23,
-    "always_reject": -16.64,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 11.34,
-    "random_vote": -0.84,
-    "always_overturn": 8.61,
-    "support_fraud": -16.59,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": 36.17,
-    "frivolous": -77.17
-   },
-   "creator": {
-    "honest": 136.21,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": -155.43
-   }
+   "seats": 8,
+   "attacker_seats": 2,
+   "attacker": "fraud",
+   "milestone_paid": 0.0085,
+   "attacker_net": -9.78
   },
   {
-   "p": 0.1,
-   "reviewer": {
-    "honest": 4.99,
-    "always_approve": -24.03,
-    "always_reject": -16.89,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 11.02,
-    "random_vote": 1.84,
-    "always_overturn": 9.29,
-    "support_fraud": -10.59,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": 30.45,
-    "frivolous": -71.45
-   },
-   "creator": {
-    "honest": 125.27,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": -127.33
-   }
+   "seats": 8,
+   "attacker_seats": 2,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9996,
+   "attacker_net": 5.58
   },
   {
-   "p": 0.2,
-   "reviewer": {
-    "honest": 3.34,
-    "always_approve": -21.92,
-    "always_reject": -17.27,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 10.07,
-    "random_vote": 3.88,
-    "always_overturn": 9.34,
-    "support_fraud": -5.22,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": 20.31,
-    "frivolous": -61.31
-   },
-   "creator": {
-    "honest": 103.98,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": -71.89
-   }
+   "seats": 12,
+   "attacker_seats": 3,
+   "attacker": "fraud",
+   "milestone_paid": 0.0087,
+   "attacker_net": -9.51
   },
   {
-   "p": 0.25,
-   "reviewer": {
-    "honest": 2.28,
-    "always_approve": -20.59,
-    "always_reject": -17.51,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 9.36,
-    "random_vote": 4.67,
-    "always_overturn": 9.13,
-    "support_fraud": -2.77,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": 13.95,
-    "frivolous": -54.95
-   },
-   "creator": {
-    "honest": 89.45,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": -36.15
-   }
-  },
-  {
-   "p": 0.3,
-   "reviewer": {
-    "honest": 1.09,
-    "always_approve": -19.12,
-    "always_reject": -17.81,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 8.49,
-    "random_vote": 5.3,
-    "always_overturn": 8.76,
-    "support_fraud": -0.48,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": 6.93,
-    "frivolous": -47.93
-   },
-   "creator": {
-    "honest": 72.39,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": 3.74
-   }
-  },
-  {
-   "p": 0.4,
-   "reviewer": {
-    "honest": -1.63,
-    "always_approve": -15.9,
-    "always_reject": -18.53,
-    "silent": -40
-   },
-   "juror": {
-    "honest": 6.28,
-    "random_vote": 6.08,
-    "always_overturn": 7.55,
-    "support_fraud": 3.63,
-    "silent": -40
-   },
-   "challenger": {
-    "honest": -8.5,
-    "frivolous": -32.5
-   },
-   "creator": {
-    "honest": 31.07,
-    "junk_without_seats": -16.63,
-    "fraud_with_own_reviewer": 97.95
-   }
-  }
- ],
- "monte_carlo_fraud": [
-  {
-   "seats": 10,
-   "cartel_seats": 2,
-   "value": 100,
-   "self_challenge": false,
-   "fraud_paid": 0.0248,
-   "cartel_net_per_milestone": -92.15
-  },
-  {
-   "seats": 10,
-   "cartel_seats": 2,
-   "value": 100,
-   "self_challenge": true,
-   "fraud_paid": 0.0251,
-   "cartel_net_per_milestone": -77.64
-  },
-  {
-   "seats": 10,
-   "cartel_seats": 2,
-   "value": 500,
-   "self_challenge": false,
-   "fraud_paid": 0.0233,
-   "cartel_net_per_milestone": -82.98
-  },
-  {
-   "seats": 10,
-   "cartel_seats": 2,
-   "value": 500,
-   "self_challenge": true,
-   "fraud_paid": 0.0253,
-   "cartel_net_per_milestone": -66.88
+   "seats": 12,
+   "attacker_seats": 3,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9994,
+   "attacker_net": 5.54
   },
   {
    "seats": 20,
-   "cartel_seats": 4,
-   "value": 100,
-   "self_challenge": false,
-   "fraud_paid": 0.0464,
-   "cartel_net_per_milestone": -83.43
+   "attacker_seats": 4,
+   "attacker": "fraud",
+   "milestone_paid": 0.0069,
+   "attacker_net": -11.07
   },
   {
    "seats": 20,
-   "cartel_seats": 4,
-   "value": 100,
-   "self_challenge": true,
-   "fraud_paid": 0.0483,
-   "cartel_net_per_milestone": -70.9
+   "attacker_seats": 4,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9995,
+   "attacker_net": 4.55
   },
   {
    "seats": 20,
-   "cartel_seats": 4,
-   "value": 500,
-   "self_challenge": false,
-   "fraud_paid": 0.0478,
-   "cartel_net_per_milestone": -62.93
+   "attacker_seats": 5,
+   "attacker": "fraud",
+   "milestone_paid": 0.0085,
+   "attacker_net": -9.82
   },
   {
    "seats": 20,
-   "cartel_seats": 4,
-   "value": 500,
-   "self_challenge": true,
-   "fraud_paid": 0.0452,
-   "cartel_net_per_milestone": -52.62
+   "attacker_seats": 5,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9991,
+   "attacker_net": 5.71
   },
   {
    "seats": 50,
-   "cartel_seats": 10,
-   "value": 100,
-   "self_challenge": false,
-   "fraud_paid": 0.0614,
-   "cartel_net_per_milestone": -77.41
+   "attacker_seats": 10,
+   "attacker": "fraud",
+   "milestone_paid": 0.0068,
+   "attacker_net": -11.07
   },
   {
    "seats": 50,
-   "cartel_seats": 10,
-   "value": 100,
-   "self_challenge": true,
-   "fraud_paid": 0.0626,
-   "cartel_net_per_milestone": -66.52
+   "attacker_seats": 10,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9989,
+   "attacker_net": 4.73
   },
   {
    "seats": 50,
-   "cartel_seats": 10,
-   "value": 500,
-   "self_challenge": false,
-   "fraud_paid": 0.0615,
-   "cartel_net_per_milestone": -52.73
+   "attacker_seats": 15,
+   "attacker": "fraud",
+   "milestone_paid": 0.081,
+   "attacker_net": -11.07
   },
   {
    "seats": 50,
-   "cartel_seats": 10,
-   "value": 500,
-   "self_challenge": true,
-   "fraud_paid": 0.0602,
-   "cartel_net_per_milestone": -43.7
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 40,
-   "value": 100,
-   "self_challenge": false,
-   "fraud_paid": 0.0683,
-   "cartel_net_per_milestone": -74.99
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 40,
-   "value": 100,
-   "self_challenge": true,
-   "fraud_paid": 0.0644,
-   "cartel_net_per_milestone": -65.33
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 40,
-   "value": 500,
-   "self_challenge": false,
-   "fraud_paid": 0.0661,
-   "cartel_net_per_milestone": -48.59
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 40,
-   "value": 500,
-   "self_challenge": true,
-   "fraud_paid": 0.0654,
-   "cartel_net_per_milestone": -39.05
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 60,
-   "value": 100,
-   "self_challenge": false,
-   "fraud_paid": 0.1663,
-   "cartel_net_per_milestone": -74.84
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 60,
-   "value": 100,
-   "self_challenge": true,
-   "fraud_paid": 0.1641,
-   "cartel_net_per_milestone": -69.8
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 60,
-   "value": 500,
-   "self_challenge": false,
-   "fraud_paid": 0.1636,
-   "cartel_net_per_milestone": -11.11
-  },
-  {
-   "seats": 200,
-   "cartel_seats": 60,
-   "value": 500,
-   "self_challenge": true,
-   "fraud_paid": 0.162,
-   "cartel_net_per_milestone": -4.95
+   "attacker_seats": 15,
+   "attacker": "sabotage",
+   "milestone_paid": 0.9751,
+   "attacker_net": 7.9
   }
  ],
  "honest_projects": [
   {
    "hostile_share": 0.0,
    "silent": 0.0,
-   "good_milestone_paid": 0.9979,
-   "appeals_without_decision": 0.0
+   "good_milestone_paid": 1.0,
+   "undecided_appeals": 0.0,
+   "cost_to_the_vandal": 0.0
   },
   {
    "hostile_share": 0.0,
    "silent": 0.1,
-   "good_milestone_paid": 0.995,
-   "appeals_without_decision": 0.0053
+   "good_milestone_paid": 0.9995,
+   "undecided_appeals": 0.0026,
+   "cost_to_the_vandal": 0.0
   },
   {
    "hostile_share": 0.0,
    "silent": 0.3,
-   "good_milestone_paid": 0.9556,
-   "appeals_without_decision": 0.0268
+   "good_milestone_paid": 0.9875,
+   "undecided_appeals": 0.0152,
+   "cost_to_the_vandal": 0.0
   },
   {
    "hostile_share": 0.1,
    "silent": 0.0,
-   "good_milestone_paid": 0.9776,
-   "appeals_without_decision": 0.0
+   "good_milestone_paid": 0.9994,
+   "undecided_appeals": 0.0,
+   "cost_to_the_vandal": 99.9
   },
   {
    "hostile_share": 0.1,
    "silent": 0.1,
-   "good_milestone_paid": 0.9722,
-   "appeals_without_decision": 0.0081
+   "good_milestone_paid": 0.9884,
+   "undecided_appeals": 0.1049,
+   "cost_to_the_vandal": 100.5
   },
   {
    "hostile_share": 0.1,
    "silent": 0.3,
-   "good_milestone_paid": 0.9179,
-   "appeals_without_decision": 0.0271
+   "good_milestone_paid": 0.8578,
+   "undecided_appeals": 0.5054,
+   "cost_to_the_vandal": 88.3
   },
   {
    "hostile_share": 0.2,
    "silent": 0.0,
-   "good_milestone_paid": 0.9408,
-   "appeals_without_decision": 0.0
+   "good_milestone_paid": 0.9854,
+   "undecided_appeals": 0.0,
+   "cost_to_the_vandal": 120.7
   },
   {
    "hostile_share": 0.2,
    "silent": 0.1,
-   "good_milestone_paid": 0.9243,
-   "appeals_without_decision": 0.0086
+   "good_milestone_paid": 0.947,
+   "undecided_appeals": 0.1619,
+   "cost_to_the_vandal": 120.9
   },
   {
    "hostile_share": 0.2,
    "silent": 0.3,
-   "good_milestone_paid": 0.8546,
-   "appeals_without_decision": 0.0278
+   "good_milestone_paid": 0.7499,
+   "undecided_appeals": 0.6099,
+   "cost_to_the_vandal": 96.0
   },
   {
-   "hostile_share": 0.3,
+   "hostile_share": 0.24,
    "silent": 0.0,
-   "good_milestone_paid": 0.8776,
-   "appeals_without_decision": 0.0
+   "good_milestone_paid": 0.9742,
+   "undecided_appeals": 0.0,
+   "cost_to_the_vandal": 127.7
   },
   {
-   "hostile_share": 0.3,
+   "hostile_share": 0.24,
    "silent": 0.1,
-   "good_milestone_paid": 0.8587,
-   "appeals_without_decision": 0.0094
+   "good_milestone_paid": 0.918,
+   "undecided_appeals": 0.178,
+   "cost_to_the_vandal": 125.4
   },
   {
-   "hostile_share": 0.3,
+   "hostile_share": 0.24,
    "silent": 0.3,
-   "good_milestone_paid": 0.7785,
-   "appeals_without_decision": 0.0254
+   "good_milestone_paid": 0.6895,
+   "undecided_appeals": 0.675,
+   "cost_to_the_vandal": 92.4
   }
  ],
- "exact_against_simulated": [
-  {
-   "p": 0.1,
-   "exact": -40.1,
-   "simulated": -39.82,
-   "standard_error": 0.38
+ "locking_honest_seats": {
+  "delays": [
+   {
+    "delay": 1,
+    "draws_per_attempt": 15,
+    "no_reviewer_when_half_are_busy": 0.0,
+    "sabotage": {
+     "2/8 x1": 6.4,
+     "2/8 x2": 42.3,
+     "2/8 x3": 194.9,
+     "2/8 x5": 316.9,
+     "3/16 x1": 4.3,
+     "3/16 x2": 5.1,
+     "3/16 x3": 10.9,
+     "3/16 x5": 165.9,
+     "4/16 x1": 5.9,
+     "4/16 x2": 14.4,
+     "4/16 x3": 137.0,
+     "4/16 x5": 282.2,
+     "4/20 x1": 4.6,
+     "4/20 x2": 5.1,
+     "4/20 x3": 11.0,
+     "4/20 x5": 162.5
+    }
+   },
+   {
+    "delay": 2,
+    "draws_per_attempt": 8,
+    "no_reviewer_when_half_are_busy": 0.0039,
+    "sabotage": {
+     "2/8 x1": 6.1,
+     "2/8 x2": 80.4,
+     "2/8 x3": 220.3,
+     "2/8 x5": 332.2,
+     "3/16 x1": 4.3,
+     "3/16 x2": 4.6,
+     "3/16 x3": 9.5,
+     "3/16 x5": 161.9,
+     "4/16 x1": 5.9,
+     "4/16 x2": 8.1,
+     "4/16 x3": 73.1,
+     "4/16 x5": 243.9,
+     "4/20 x1": 4.6,
+     "4/20 x2": 4.7,
+     "4/20 x3": 6.7,
+     "4/20 x5": 120.5
+    }
+   },
+   {
+    "delay": 3,
+    "draws_per_attempt": 5,
+    "no_reviewer_when_half_are_busy": 0.0312,
+    "sabotage": {
+     "2/8 x1": 6.0,
+     "2/8 x2": 70.9,
+     "2/8 x3": 213.9,
+     "2/8 x5": 328.4,
+     "3/16 x1": 4.3,
+     "3/16 x2": 4.5,
+     "3/16 x3": 7.1,
+     "3/16 x5": 133.0,
+     "4/16 x1": 5.9,
+     "4/16 x2": 6.7,
+     "4/16 x3": 29.8,
+     "4/16 x5": 208.5,
+     "4/20 x1": 4.6,
+     "4/20 x2": 4.6,
+     "4/20 x3": 5.6,
+     "4/20 x5": 73.8
+    }
+   },
+   {
+    "delay": 5,
+    "draws_per_attempt": 3,
+    "no_reviewer_when_half_are_busy": 0.125,
+    "sabotage": {
+     "2/8 x1": 5.9,
+     "2/8 x2": 70.0,
+     "2/8 x3": 213.4,
+     "2/8 x5": 328.0,
+     "3/16 x1": 4.3,
+     "3/16 x2": 4.4,
+     "3/16 x3": 5.4,
+     "3/16 x5": 121.4,
+     "4/16 x1": 5.9,
+     "4/16 x2": 6.0,
+     "4/16 x3": 18.2,
+     "4/16 x5": 178.8,
+     "4/20 x1": 4.6,
+     "4/20 x2": 4.6,
+     "4/20 x3": 5.0,
+     "4/20 x5": 46.9
+    }
+   },
+   {
+    "delay": 6,
+    "draws_per_attempt": 3,
+    "no_reviewer_when_half_are_busy": 0.125,
+    "sabotage": {
+     "2/8 x1": 5.9,
+     "2/8 x2": 70.0,
+     "2/8 x3": 213.4,
+     "2/8 x5": 328.0,
+     "3/16 x1": 4.3,
+     "3/16 x2": 4.4,
+     "3/16 x3": 5.4,
+     "3/16 x5": 121.4,
+     "4/16 x1": 5.9,
+     "4/16 x2": 6.0,
+     "4/16 x3": 18.2,
+     "4/16 x5": 178.8,
+     "4/20 x1": 4.6,
+     "4/20 x2": 4.6,
+     "4/20 x3": 5.0,
+     "4/20 x5": 46.9
+    }
+   },
+   {
+    "delay": 7,
+    "draws_per_attempt": 3,
+    "no_reviewer_when_half_are_busy": 0.125,
+    "sabotage": {
+     "2/8 x1": 5.9,
+     "2/8 x2": 70.0,
+     "2/8 x3": 213.4,
+     "2/8 x5": 328.0,
+     "3/16 x1": 4.3,
+     "3/16 x2": 4.4,
+     "3/16 x3": 5.4,
+     "3/16 x5": 121.4,
+     "4/16 x1": 5.9,
+     "4/16 x2": 6.0,
+     "4/16 x3": 18.2,
+     "4/16 x5": 178.8,
+     "4/20 x1": 4.6,
+     "4/20 x2": 4.6,
+     "4/20 x3": 5.0,
+     "4/20 x5": 46.9
+    }
+   }
+  ],
+  "chosen_delay": [
+   {
+    "wallets": 8,
+    "attacker_wallets": 1,
+    "without_locks": 2.9,
+    "sabotage_by_targets": {
+     "1": 2.9,
+     "2": 5.7,
+     "3": 120.6,
+     "5": 272.3,
+     "10": 386.2
+    },
+    "old_rule_by_targets": {
+     "1": 3.0,
+     "2": 10.0,
+     "3": 173.3
+    },
+    "targets_until_locks_pay": 2
+   },
+   {
+    "wallets": 8,
+    "attacker_wallets": 2,
+    "without_locks": 5.7,
+    "sabotage_by_targets": {
+     "1": 5.9,
+     "2": 70.0,
+     "3": 213.4,
+     "5": 328.0,
+     "10": 414.0
+    },
+    "old_rule_by_targets": {
+     "1": 10.6,
+     "2": 200.0,
+     "3": 300.0
+    },
+    "targets_until_locks_pay": 2
+   },
+   {
+    "wallets": 12,
+    "attacker_wallets": 2,
+    "without_locks": 3.8,
+    "sabotage_by_targets": {
+     "1": 3.8,
+     "2": 4.2,
+     "3": 17.5,
+     "5": 196.1,
+     "10": 348.1
+    },
+    "old_rule_by_targets": {
+     "1": 4.3,
+     "2": 12.0,
+     "3": 166.7
+    },
+    "targets_until_locks_pay": 3
+   },
+   {
+    "wallets": 12,
+    "attacker_wallets": 3,
+    "without_locks": 5.8,
+    "sabotage_by_targets": {
+     "1": 5.8,
+     "2": 8.0,
+     "3": 89.0,
+     "5": 253.4,
+     "10": 376.7
+    },
+    "old_rule_by_targets": {
+     "1": 26.3,
+     "2": 230.0,
+     "3": 320.0
+    },
+    "targets_until_locks_pay": 2
+   },
+   {
+    "wallets": 16,
+    "attacker_wallets": 3,
+    "without_locks": 4.3,
+    "sabotage_by_targets": {
+     "1": 4.3,
+     "2": 4.4,
+     "3": 5.4,
+     "5": 121.4,
+     "10": 310.7
+    },
+    "old_rule_by_targets": {
+     "1": 13.8,
+     "2": 110.0,
+     "3": 240.0
+    },
+    "targets_until_locks_pay": 3
+   },
+   {
+    "wallets": 16,
+    "attacker_wallets": 4,
+    "without_locks": 5.9,
+    "sabotage_by_targets": {
+     "1": 5.9,
+     "2": 6.0,
+     "3": 18.2,
+     "5": 178.8,
+     "10": 339.4
+    },
+    "old_rule_by_targets": {
+     "1": 260.0,
+     "2": 380.0,
+     "3": 420.0
+    },
+    "targets_until_locks_pay": 3
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "without_locks": 4.6,
+    "sabotage_by_targets": {
+     "1": 4.6,
+     "2": 4.6,
+     "3": 5.0,
+     "5": 46.9,
+     "10": 273.5
+    },
+    "old_rule_by_targets": {
+     "1": 180.0,
+     "2": 340.0,
+     "3": 393.3
+    },
+    "targets_until_locks_pay": 4
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 5,
+    "without_locks": 5.9,
+    "sabotage_by_targets": {
+     "1": 5.9,
+     "2": 5.9,
+     "3": 7.7,
+     "5": 104.1,
+     "10": 302.1
+    },
+    "old_rule_by_targets": {
+     "1": 200.0,
+     "2": 350.0,
+     "3": 400.0
+    },
+    "targets_until_locks_pay": 3
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "without_locks": 4.6,
+    "sabotage_by_targets": {
+     "1": 4.6,
+     "2": 4.6,
+     "3": 4.6,
+     "5": 4.8,
+     "10": 57.4
+    },
+    "old_rule_by_targets": {
+     "1": 4.6,
+     "2": 180.0,
+     "3": 286.7
+    },
+    "targets_until_locks_pay": 7
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 10,
+    "without_locks": 5.9,
+    "sabotage_by_targets": {
+     "1": 5.9,
+     "2": 5.9,
+     "3": 5.9,
+     "5": 6.1,
+     "10": 114.9
+    },
+    "old_rule_by_targets": {
+     "1": 5.9,
+     "2": 200.0,
+     "3": 300.0
+    },
+    "targets_until_locks_pay": 6
+   }
+  ],
+  "busy_pool": [
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.0,
+    "sabotage": 4.6,
+    "with_locks": 4.6,
+    "income_of_honest_review": 4.0,
+    "no_reviewer_in_one_attempt": 0.0
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.3,
+    "sabotage": 6.1,
+    "with_locks": 6.1,
+    "income_of_honest_review": 5.2,
+    "no_reviewer_in_one_attempt": 0.0138
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.5,
+    "sabotage": 9.2,
+    "with_locks": 9.3,
+    "income_of_honest_review": 6.2,
+    "no_reviewer_in_one_attempt": 0.064
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.7,
+    "sabotage": 42.6,
+    "with_locks": 49.9,
+    "income_of_honest_review": 7.5,
+    "no_reviewer_in_one_attempt": 0.1756
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.0,
+    "sabotage": 4.6,
+    "with_locks": 4.6,
+    "income_of_honest_review": 4.0,
+    "no_reviewer_in_one_attempt": 0.0
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.3,
+    "sabotage": 6.2,
+    "with_locks": 6.2,
+    "income_of_honest_review": 5.2,
+    "no_reviewer_in_one_attempt": 0.0138
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.5,
+    "sabotage": 11.5,
+    "with_locks": 11.5,
+    "income_of_honest_review": 6.2,
+    "no_reviewer_in_one_attempt": 0.064
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.7,
+    "sabotage": 48.8,
+    "with_locks": 48.8,
+    "income_of_honest_review": 7.5,
+    "no_reviewer_in_one_attempt": 0.1756
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 5,
+    "busy_share": 0.0,
+    "sabotage": 5.9,
+    "with_locks": 5.9,
+    "income_of_honest_review": 5.0,
+    "no_reviewer_in_one_attempt": 0.0
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 5,
+    "busy_share": 0.3,
+    "sabotage": 7.8,
+    "with_locks": 7.8,
+    "income_of_honest_review": 6.4,
+    "no_reviewer_in_one_attempt": 0.0114
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 5,
+    "busy_share": 0.5,
+    "sabotage": 16.5,
+    "with_locks": 17.5,
+    "income_of_honest_review": 7.6,
+    "no_reviewer_in_one_attempt": 0.0527
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 5,
+    "busy_share": 0.7,
+    "sabotage": 61.8,
+    "with_locks": 71.5,
+    "income_of_honest_review": 9.0,
+    "no_reviewer_in_one_attempt": 0.1447
+   }
+  ],
+  "joint_limits": [
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.0,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 1.2,
+    "excess_one_more": 20.3,
+    "worst_pool_one_more": "2/10"
+   },
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.1,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 1.4,
+    "excess_one_more": 61.9,
+    "worst_pool_one_more": "1/8"
+   },
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.2,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 2.1,
+    "excess_one_more": 110.0,
+    "worst_pool_one_more": "1/8"
+   },
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.3,
+    "largest_safe_targets": 0,
+    "excess_at_limit": null,
+    "excess_one_more": 3.6,
+    "worst_pool_one_more": "2/10"
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.0,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 1.3,
+    "excess_one_more": 3.1,
+    "worst_pool_one_more": "2/12"
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.1,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 1.4,
+    "excess_one_more": 7.2,
+    "worst_pool_one_more": "2/12"
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.2,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 1.6,
+    "excess_one_more": 20.1,
+    "worst_pool_one_more": "2/12"
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.3,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 2.2,
+    "excess_one_more": 48.1,
+    "worst_pool_one_more": "2/12"
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.0,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 1.3,
+    "excess_one_more": 4.7,
+    "worst_pool_one_more": "4/20"
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.1,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 1.6,
+    "excess_one_more": 9.8,
+    "worst_pool_one_more": "4/20"
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.2,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 2.4,
+    "excess_one_more": 24.1,
+    "worst_pool_one_more": "4/20"
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.3,
+    "largest_safe_targets": 1,
+    "excess_at_limit": 2.2,
+    "excess_one_more": 7.0,
+    "worst_pool_one_more": "4/20"
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.0,
+    "largest_safe_targets": 3,
+    "excess_at_limit": 1.6,
+    "excess_one_more": 7.0,
+    "worst_pool_one_more": "5/25"
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.1,
+    "largest_safe_targets": 3,
+    "excess_at_limit": 2.5,
+    "excess_one_more": 16.8,
+    "worst_pool_one_more": "5/25"
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.2,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 1.9,
+    "excess_one_more": 7.7,
+    "worst_pool_one_more": "5/25"
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.3,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 2.6,
+    "excess_one_more": 19.6,
+    "worst_pool_one_more": "5/25"
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.0,
+    "largest_safe_targets": 5,
+    "excess_at_limit": 1.9,
+    "excess_one_more": 6.3,
+    "worst_pool_one_more": "8/40"
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.1,
+    "largest_safe_targets": 4,
+    "excess_at_limit": 1.7,
+    "excess_one_more": 4.7,
+    "worst_pool_one_more": "8/40"
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.2,
+    "largest_safe_targets": 3,
+    "excess_at_limit": 1.9,
+    "excess_one_more": 3.1,
+    "worst_pool_one_more": "8/40"
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.3,
+    "largest_safe_targets": 2,
+    "excess_at_limit": 2.8,
+    "excess_one_more": 3.3,
+    "worst_pool_one_more": "8/40"
+   }
+  ],
+  "multi_milestone": [
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.0,
+    "targets": 1,
+    "excess_one_milestone": 1.2,
+    "excess_2x250": 2.0,
+    "excess_5x100": 4.5
+   },
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.1,
+    "targets": 1,
+    "excess_one_milestone": 1.4,
+    "excess_2x250": 2.2,
+    "excess_5x100": 4.8
+   },
+   {
+    "wallets": [
+     8,
+     11
+    ],
+    "busy_share": 0.2,
+    "targets": 1,
+    "excess_one_milestone": 2.1,
+    "excess_2x250": 2.9,
+    "excess_5x100": 5.6
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.0,
+    "targets": 1,
+    "excess_one_milestone": 1.3,
+    "excess_2x250": 2.1,
+    "excess_5x100": 4.6
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.1,
+    "targets": 1,
+    "excess_one_milestone": 1.4,
+    "excess_2x250": 2.2,
+    "excess_5x100": 4.9
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.2,
+    "targets": 1,
+    "excess_one_milestone": 1.6,
+    "excess_2x250": 2.5,
+    "excess_5x100": 5.4
+   },
+   {
+    "wallets": [
+     12,
+     19
+    ],
+    "busy_share": 0.3,
+    "targets": 1,
+    "excess_one_milestone": 2.2,
+    "excess_2x250": 3.2,
+    "excess_5x100": 6.6
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.0,
+    "targets": 2,
+    "excess_one_milestone": 1.3,
+    "excess_2x250": 2.1,
+    "excess_5x100": 4.7
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.1,
+    "targets": 2,
+    "excess_one_milestone": 1.6,
+    "excess_2x250": 2.4,
+    "excess_5x100": 5.1
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.2,
+    "targets": 2,
+    "excess_one_milestone": 2.4,
+    "excess_2x250": 3.2,
+    "excess_5x100": 6.1
+   },
+   {
+    "wallets": [
+     20,
+     24
+    ],
+    "busy_share": 0.3,
+    "targets": 1,
+    "excess_one_milestone": 2.2,
+    "excess_2x250": 3.2,
+    "excess_5x100": 6.8
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.0,
+    "targets": 3,
+    "excess_one_milestone": 1.6,
+    "excess_2x250": 2.4,
+    "excess_5x100": 4.9
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.1,
+    "targets": 3,
+    "excess_one_milestone": 2.5,
+    "excess_2x250": 3.2,
+    "excess_5x100": 5.7
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.2,
+    "targets": 2,
+    "excess_one_milestone": 1.9,
+    "excess_2x250": 2.7,
+    "excess_5x100": 5.8
+   },
+   {
+    "wallets": [
+     25,
+     39
+    ],
+    "busy_share": 0.3,
+    "targets": 2,
+    "excess_one_milestone": 2.6,
+    "excess_2x250": 3.7,
+    "excess_5x100": 7.3
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.0,
+    "targets": 5,
+    "excess_one_milestone": 1.9,
+    "excess_2x250": 2.6,
+    "excess_5x100": 5.1
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.1,
+    "targets": 4,
+    "excess_one_milestone": 1.7,
+    "excess_2x250": 2.5,
+    "excess_5x100": 5.3
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.2,
+    "targets": 3,
+    "excess_one_milestone": 1.9,
+    "excess_2x250": 2.8,
+    "excess_5x100": 5.9
+   },
+   {
+    "wallets": [
+     40,
+     60
+    ],
+    "busy_share": 0.3,
+    "targets": 2,
+    "excess_one_milestone": 2.8,
+    "excess_2x250": 3.9,
+    "excess_5x100": 7.3
+   }
+  ],
+  "trap_evidence": {
+   "lock_price": [
+    {
+     "reviewer_error": 0.05,
+     "price": 16.9
+    },
+    {
+     "reviewer_error": 0.15,
+     "price": 10.7
+    },
+    {
+     "reviewer_error": 0.25,
+     "price": 4.6
+    },
+    {
+     "reviewer_error": 0.32,
+     "price": 0.2
+    }
+   ],
+   "limits": [
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 2
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 3
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 2
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 5
+    },
+    {
+     "reviewer_error": 0.05,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 2
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 2
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 3
+    },
+    {
+     "reviewer_error": 0.15,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      8,
+      11
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      12,
+      19
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      20,
+      24
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      25,
+      39
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.0,
+     "largest_safe_targets": 1
+    },
+    {
+     "reviewer_error": 0.25,
+     "wallets": [
+      40,
+      60
+     ],
+     "busy_share": 0.3,
+     "largest_safe_targets": 0
+    }
+   ]
   },
-  {
-   "p": 0.2,
-   "exact": -37.58,
-   "simulated": -37.48,
-   "standard_error": 0.67
+  "other_targets": [
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.2,
+    "targets": 2,
+    "excess": 2.4,
+    "excess_other_targets_busy": 4.8
+   },
+   {
+    "wallets": 25,
+    "attacker_wallets": 5,
+    "busy_share": 0.1,
+    "targets": 3,
+    "excess": 2.5,
+    "excess_other_targets_busy": 8.1
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.0,
+    "targets": 5,
+    "excess": 1.9,
+    "excess_other_targets_busy": 6.4
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.2,
+    "targets": 3,
+    "excess": 1.9,
+    "excess_other_targets_busy": 2.5
+   },
+   {
+    "wallets": 60,
+    "attacker_wallets": 12,
+    "busy_share": 0.3,
+    "targets": 2,
+    "excess": 2.8,
+    "excess_other_targets_busy": 3.4
+   }
+  ],
+  "no_panel_fee": [
+   {
+    "wallets": 12,
+    "attacker_wallets": 2,
+    "targets": 2,
+    "whole_bond_back": 17.1,
+    "fee_kept": 4.2
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "targets": 3,
+    "whole_bond_back": 24.3,
+    "fee_kept": 5.0
+   }
+  ],
+  "reviewer_silence": [
+   {
+    "reviewer_silent": 0.0,
+    "fraud_p20": -11.7,
+    "sabotage_4_of_20_busy_0": 4.7,
+    "sabotage_4_of_20_busy_30": 6.3
+   },
+   {
+    "reviewer_silent": 0.05,
+    "fraud_p20": -11.2,
+    "sabotage_4_of_20_busy_0": 5.3,
+    "sabotage_4_of_20_busy_30": 7.4
+   },
+   {
+    "reviewer_silent": 0.1,
+    "fraud_p20": -10.6,
+    "sabotage_4_of_20_busy_0": 6.5,
+    "sabotage_4_of_20_busy_30": 9.1
+   },
+   {
+    "reviewer_silent": 0.2,
+    "fraud_p20": -9.4,
+    "sabotage_4_of_20_busy_0": 12.8,
+    "sabotage_4_of_20_busy_30": 20.0
+   },
+   {
+    "reviewer_silent": 0.3,
+    "fraud_p20": -8.2,
+    "sabotage_4_of_20_busy_0": 26.9,
+    "sabotage_4_of_20_busy_30": 37.5
+   }
+  ],
+  "full_block_cost_per_honest_seat": {
+   "creator_submits_again_at_once": 180,
+   "creator_waits_7_days": 240,
+   "cheap_locks": [
+    153,
+    204
+   ]
   },
-  {
-   "p": 0.3,
-   "exact": -1.44,
-   "simulated": -1.75,
-   "standard_error": 0.95
-  }
- ],
- "splitting_wallets": [
-  {
-   "honest_seats_per_wallet": 1,
-   "honest_wallets": 40,
-   "cartel_majority": 0.0978
+  "project_cap": [
+   {
+    "wallets": 8,
+    "attacker_wallets": 1,
+    "busy_share": 0.0,
+    "excess_by_refund": {
+     "500": 0.8,
+     "1000": 41.2,
+     "1500": 530.0,
+     "2500": 1530.0
+    }
+   },
+   {
+    "wallets": 8,
+    "attacker_wallets": 1,
+    "busy_share": 0.3,
+    "excess_by_refund": {
+     "500": 3.5,
+     "1000": 319.4,
+     "1500": 819.4,
+     "2500": 1819.4
+    }
+   },
+   {
+    "wallets": 12,
+    "attacker_wallets": 2,
+    "busy_share": 0.0,
+    "excess_by_refund": {
+     "500": 0.9,
+     "1000": 8.8,
+     "1500": 205.2,
+     "2500": 1205.2
+    }
+   },
+   {
+    "wallets": 12,
+    "attacker_wallets": 2,
+    "busy_share": 0.3,
+    "excess_by_refund": {
+     "500": 1.8,
+     "1000": 103.5,
+     "1500": 591.6,
+     "2500": 1591.6
+    }
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.0,
+    "excess_by_refund": {
+     "500": 1.3,
+     "1000": 4.2,
+     "1500": 30.1,
+     "2500": 570.4
+    }
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "busy_share": 0.3,
+    "excess_by_refund": {
+     "500": 2.2,
+     "1000": 22.6,
+     "1500": 196.8,
+     "2500": 1146.9
+    }
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.0,
+    "excess_by_refund": {
+     "500": 1.4,
+     "1000": 5.9,
+     "1500": 13.4,
+     "2500": 41.6
+    }
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "busy_share": 0.3,
+    "excess_by_refund": {
+     "500": 2.3,
+     "1000": 14.7,
+     "1500": 35.1,
+     "2500": 217.2
+    }
+   }
+  ],
+  "large_pools": [
+   {
+    "wallets": 60,
+    "excess": 2.9
+   },
+   {
+    "wallets": 80,
+    "excess": 3.1
+   },
+   {
+    "wallets": 100,
+    "excess": 3.3
+   },
+   {
+    "wallets": 200,
+    "excess": 3.7
+   }
+  ]
+ },
+ "wallets_and_seats": {
+  "big_honest_wallets": [
+   {
+    "honest_wallets": 4,
+    "seats_each": 5,
+    "attacker_seats": 5,
+    "attacker_share": 0.2,
+    "fraud": 181.8
+   },
+   {
+    "honest_wallets": 4,
+    "seats_each": 10,
+    "attacker_seats": 10,
+    "attacker_share": 0.2,
+    "fraud": 198.7
+   },
+   {
+    "honest_wallets": 5,
+    "seats_each": 10,
+    "attacker_seats": 12,
+    "attacker_share": 0.194,
+    "fraud": 38.0
+   },
+   {
+    "honest_wallets": 5,
+    "seats_each": 6,
+    "attacker_seats": 10,
+    "attacker_share": 0.25,
+    "fraud": 70.4
+   },
+   {
+    "honest_wallets": 6,
+    "seats_each": 5,
+    "attacker_seats": 10,
+    "attacker_share": 0.25,
+    "fraud": 17.6
+   },
+   {
+    "honest_wallets": 20,
+    "seats_each": 1,
+    "attacker_seats": 5,
+    "attacker_share": 0.2,
+    "fraud": -11.7
+   },
+   {
+    "honest_wallets": 40,
+    "seats_each": 1,
+    "attacker_seats": 10,
+    "attacker_share": 0.2,
+    "fraud": -11.6
+   },
+   {
+    "honest_wallets": 50,
+    "seats_each": 1,
+    "attacker_seats": 12,
+    "attacker_share": 0.194,
+    "fraud": -11.8
+   }
+  ],
+  "one_seat_per_wallet_worst_case_up_to_25_percent": [
+   {
+    "honest_wallets": 6,
+    "fraud": -10.1
+   },
+   {
+    "honest_wallets": 8,
+    "fraud": -11.9
+   },
+   {
+    "honest_wallets": 9,
+    "fraud": -10.0
+   },
+   {
+    "honest_wallets": 12,
+    "fraud": -10.0
+   },
+   {
+    "honest_wallets": 15,
+    "fraud": -10.0
+   },
+   {
+    "honest_wallets": 20,
+    "fraud": -10.7
+   },
+   {
+    "honest_wallets": 30,
+    "fraud": -10.0
+   },
+   {
+    "honest_wallets": 45,
+    "fraud": -10.0
+   },
+   {
+    "honest_wallets": 60,
+    "fraud": -10.0
+   }
+  ]
+ },
+ "hidden_evidence": {
+  "p": 0.2,
+  "challenger_if_junk": 20.3,
+  "challenger_if_valid": -77.5,
+  "belief_needed_to_challenge": 0.79,
+  "belief_needed_with_500_at_stake": 0.13,
+  "attacker_gain_per_baited_challenge": 41.2,
+  "fraud_by_challenge_chance": {
+   "0.95": -11.2,
+   "0.9": -10.4,
+   "0.8": -1.1,
+   "0.7": 41.5,
+   "0.5": 124.4
   },
-  {
-   "honest_seats_per_wallet": 2,
-   "honest_wallets": 20,
-   "cartel_majority": 0.0999
-  },
-  {
-   "honest_seats_per_wallet": 5,
-   "honest_wallets": 8,
-   "cartel_majority": 0.1059
-  },
-  {
-   "honest_seats_per_wallet": 10,
-   "honest_wallets": 4,
-   "cartel_majority": 0.121
-  }
- ],
+  "fraud_pays_below": 0.79
+ },
  "bribery": {
-  "needed_if_bribe_is_not_trusted": 70,
+  "two_jurors_who_do_not_trust_the_briber": 70,
+  "one_juror_when_the_briber_owns_another": 35,
+  "contract_that_pays_only_the_loser": 0,
   "milestone": 500,
-  "profitable": true,
-  "note": "Two reachable jurors who take bribes break any milestone above this sum."
+  "note": "Drawn jurors who can be reached and take bribes break any milestone. No constant here prevents it."
  }
 }

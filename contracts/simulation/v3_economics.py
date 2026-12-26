@@ -5,36 +5,53 @@
     python3 contracts/simulation/v3_economics.py --check    # fail if the JSON would change
 
 Standard library only. The seed is fixed and only Random.random() is used, so a run always gives the same file.
-Amounts are mUSDC. Two methods check each other: exact expectations by enumeration (an endless pool) and a
-Monte Carlo run with a real ledger (a finite pool, no wallet drawn twice). The ledger must balance in every run.
+Amounts are mUSDC. Two methods check each other: exact expectations (enumeration and dynamic programming over
+strikes and attempts, an endless pool) and a Monte Carlo run of the same strategies with a real ledger (a finite
+pool, no wallet drawn twice). The ledger must balance in every run.
 
-The cartel is one attacker that owns the creator, a share p of the seats (one seat per wallet) and any
-number of other wallets. The numbers for effort, error rates and watchers are assumptions, not measurements.
+Two attackers are studied. "fraud": the creator sends worthless evidence and owns a share p of the seats.
+"sabotage": the contributor who paid for the milestone wants the money back although the work is good, and owns a
+share p of the seats. Both may own any number of other wallets. The numbers for effort, error rates and watchers
+are assumptions, not measurements.
 """
 import argparse
 import itertools
 import json
+import math
 import random
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 SEED = 20261226
 OUT = Path(__file__).with_name("v3_economics.json")
 
-# Proposed constants, chosen by select_constants() below.
+# Proposed constants, chosen by selection() below.
 C = {
-    "SEAT": 200,            # stake behind one seat; a wrong approval loses all of it
-    "MAX_MILESTONE": 500,   # largest milestone allocation
-    "MAX_REJECTIONS": 2,     # a milestone fails at the second rejection (or overturned approval)
-    "MAX_ATTEMPTS": 3,      # ... or when three submissions end without a release
-    "FEE": 10,              # reviewer fee per attempt, from the creator's review budget
-    "BOND": 75,             # challenge bond
+    "SEAT": 200,            # taken whole from a reviewer whose decision (either way) is overturned
+    "RESERVE": 40,          # second part of a seat deposit, the only part jury duty can take
+    "MAX_GOAL": 500,        # largest sum of all milestones: a failed milestone refunds everything that is left
+    "MIN_MILESTONE": 100,   # smallest milestone: every milestone gives a saboteur three new strikes to win
+    "MAX_STRIKES": 3,       # upheld or unchallenged rejections plus overturned approvals; the third ends the project
+    "MAX_ATTEMPTS": 4,      # ... or the fourth submission without a release
+    "FEE": 20,              # reviewer fee per attempt, from the creator's review budget
+    "BOND": 75,             # challenge bond, the same against an approval and against a rejection
     "BOUNTY": 40,           # paid to a winning challenger out of the lost seat
     "JUROR_FEE": 15,        # per juror who voted with the result, from the losing side
     "MINORITY_SLASH": 20,   # juror who voted against the result
-    "SILENT_SLASH": 40,     # reviewer or juror who did not answer in time
-    "FALSE_REJECT_SLASH": 25,  # first rejection, when the same evidence is later approved
+    "REVIEWER_SILENT": 40,  # reviewer who did not answer in time
+    "JUROR_SILENT": 40,     # juror who did not open a vote in time
+    "NO_PANEL_FEE": 20,     # kept from the bond and burned when a case ends and no panel was ever asked for
+    "DRAW_WINDOW": 14,      # days after a submission in which a new reviewer draw may be asked for
+    "REDRAW_DELAY": 6,      # days between two reviewer draws of one attempt
 }
+# Ways to keep one wallet busy with a dummy project, (days, cost): 2 days to decide and 3 of waiting for one fee; or 3 days
+# more with a challenge at the last second that never asks for a panel, which burns NO_PANEL_FEE.
+LOCKS = ((5, C["FEE"]), (8, C["FEE"] + C["NO_PANEL_FEE"]))
+# Bad evidence in a dummy project makes a lock cheaper: 5% of the reviewers stay silent (no fee), and 5% of the others approve
+# by mistake, which the attacker challenges for no fee and about 45 of bounty. .95 * (.95 * 20 - .05 * 45) + 1 for the VRF = 17.
+CHEAP_LOCKS = ((5, 17), (8, 17 + C["NO_PANEL_FEE"]))
+MARGIN = 3                  # largest gain over honest review of a 500 milestone that still counts as no reason to attack
 # Assumptions about people.
 A = {"error": 0.05, "review_effort": 3, "juror_effort": 2, "challenge_effort": 2, "vrf_fee": 1}
 
@@ -49,6 +66,51 @@ def corrupt(p, error):
     return p + (1 - p) * error
 
 
+def honest_votes(n, error, silent=0.0):
+    """[(chance, wrong votes, right votes)] of n honest jurors."""
+    rows = {}
+    for votes in itertools.product((0, 1, 2), repeat=n):
+        chance = 1.0
+        for v in votes:
+            chance *= ((1 - silent) * error, (1 - silent) * (1 - error), silent)[v]
+        key = votes.count(0), votes.count(1)
+        rows[key] = rows.get(key, 0.0) + chance
+    return [(chance, wrong, right) for (wrong, right), chance in rows.items() if chance]
+
+
+def endless_panel(p, error, silent=0.0):
+    """[(chance of n attacker jurors, n, votes of the others)] for a panel of 3 from an endless pool."""
+    return [(math.comb(3, n) * p ** n * (1 - p) ** (3 - n), n, honest_votes(3 - n, error, silent)) for n in range(4)]
+
+
+def panel_value(rows, win, lose, tie, rest=None, k=C):
+    """Best expected result of an appeal for the attacker, and how many of its n jurors vote for its goal.
+
+    win, lose, tie: what follows when the panel gives the attacker's goal, the opposite, or has no two equal votes.
+    rest: "win" or "lose" when the attacker's own reviewer is upheld in that case and gets the rest of the bond.
+    An attacker juror who cannot turn the vote may as well vote honestly and be paid, so every split is tried.
+    """
+    total, plan = 0.0, {}
+    for chance, own, others in rows:
+        best = None
+        for x in range(own, -1, -1):
+            value = 0.0
+            for part, wrong, right in others:
+                for_goal, against, y = x + wrong, own - x + right, own - x
+                if for_goal >= 2:
+                    value += part * (win + x * k["JUROR_FEE"] - y * k["MINORITY_SLASH"]
+                                     + (k["BOND"] - for_goal * k["JUROR_FEE"]) * (rest == "win"))
+                elif against >= 2:
+                    value += part * (lose + y * k["JUROR_FEE"] - x * k["MINORITY_SLASH"]
+                                     + (k["BOND"] - against * k["JUROR_FEE"]) * (rest == "lose"))
+                else:
+                    value += part * (tie + own * k["JUROR_FEE"])
+            if best is None or value > best + 1e-9:
+                best, plan[own] = value, x
+        total += chance * best
+    return total, plan
+
+
 def approval_ev(p, value, c, k=C, error=A["error"], strategy="best"):
     """Cartel profit once ITS reviewer sits on a bad milestone and approves it. Exact, endless pool.
 
@@ -56,24 +118,9 @@ def approval_ev(p, value, c, k=C, error=A["error"], strategy="best"):
     which takes the only challenge slot and wins the bounty back when the panel overturns. The reviewer fee is
     left out because the creator pays it to its own reviewer.
     """
-    def appeal(own_challenge):
-        total = 0.0
-        for jurors in itertools.product(("cartel", "wrong", "right"), repeat=3):
-            chance = 1.0
-            for j in jurors:
-                chance *= {"cartel": p, "wrong": (1 - p) * error, "right": (1 - p) * (1 - error)}[j]
-            own = jurors.count("cartel")
-            if jurors.count("right") <= 1:          # approval upheld: milestone paid
-                gain = value + own * k["JUROR_FEE"]
-                gain += k["BOND"] - (3 - jurors.count("right")) * k["JUROR_FEE"]  # rest of the bond to the reviewer
-                gain -= k["BOND"] if own_challenge else 0
-            else:                                   # overturned
-                gain = -k["SEAT"] - own * k["MINORITY_SLASH"] + (k["BOUNTY"] if own_challenge else 0)
-            total += chance * gain
-        return total
-
-    wait = c * appeal(False) + (1 - c) * value
-    own = appeal(True)
+    rows = endless_panel(p, error)
+    wait = c * panel_value(rows, value, -k["SEAT"], 0, "win", k)[0] + (1 - c) * value
+    own = panel_value(rows, value - k["BOND"], k["BOUNTY"] - k["SEAT"], 0, "win", k)[0]
     return {"wait": wait, "self": own, "best": max(wait, own)}[strategy]
 
 
@@ -117,98 +164,210 @@ class Ledger:
         return self.net
 
 
-def draw(rng, seats, cartel_seats, excluded, count):
-    """Rejection sampling of distinct one-seat wallets. Wallets below cartel_seats belong to the cartel."""
+class Game:
+    """Best play of one attacker over all attempts of one milestone. Exact, endless pool.
+
+    p: attacker's share of the panel draw. q: its share of the reviewer draw (q = 1: every honest seat is locked by
+    other reviews). c: chance that the honest side challenges a wrong decision. options() lists what the attacker can
+    do once the reviewer is known: "own" (its seat), "right" or "wrong" (an honest reviewer who is right or wrong).
+    pays_on_reversal: the rejected rule that an overturned rejection releases the money at once.
+    silent: chance that an honest juror never opens a vote. reviewer_silent: the same for an honest reviewer.
+    """
+
+    def __init__(self, kind, p, q=None, c=1.0, value=None, k=C, error=A["error"], pays_on_reversal=False, silent=0.0,
+                 reviewer_silent=0.0):
+        self.kind, self.p, self.q, self.c, self.k = kind, p, p if q is None else q, c, k
+        self.v = k["MAX_GOAL"] if value is None else value
+        self.error, self.direct, self.reviewer_silent = error, pays_on_reversal, reviewer_silent
+        self.rows = endless_panel(p, error, silent)
+        self.start = lru_cache(None)(self._start)
+        self.options = lru_cache(None)(self._options)
+
+    def _start(self, strikes, attempts):
+        """Expected profit from here on, before the next reviewer is drawn."""
+        if strikes == self.k["MAX_STRIKES"] or attempts == self.k["MAX_ATTEMPTS"]:
+            return self.v if self.kind == "sabotage" else 0.0
+        best = {who: max(self.options(strikes, attempts, who).values()) for who in ("own", "right", "wrong")}
+        honest = (1 - self.error) * best["right"] + self.error * best["wrong"]
+        if self.reviewer_silent:                        # no answer in time: the attempt is void
+            honest += self.reviewer_silent * (self.start(strikes, attempts + 1) - honest)
+        ahead = self.q * best["own"] + (1 - self.q) * honest
+        # after the first attempt a fraudulent creator may also walk away
+        return max(0.0, ahead) if self.kind == "fraud" and attempts else ahead
+
+    def appeal(self, strikes, attempts, who, act):
+        """Arguments of panel_value for a challenged decision."""
+        k, own = self.k, who == "own"
+        void, strike = self.start(strikes, attempts + 1), self.start(strikes + 1, attempts + 1)
+        seat, fee = k["SEAT"] * own, k["FEE"]
+        if self.kind == "sabotage":
+            if act == "approve_and_challenge":          # goal: the approval falls
+                return k["BOUNTY"] + strike - seat, fee * own - k["BOND"], void + fee * own, "lose" if own else None
+            # goal: the rejection stands
+            return strike + fee * own, (0.0 if self.direct else void) - seat, void + fee * own, "win" if own else None
+        cost = 0 if own else fee                        # fraud: the creator pays the fee, to itself when own
+        if act == "challenge_rejection":                # goal: the rejection falls
+            return k["BOUNTY"] + (self.v if self.direct else void), strike - k["BOND"] - fee, void - fee, None
+        paid = act == "approve_and_challenge"           # goal: the approval stands
+        return (self.v - cost - k["BOND"] * paid, strike - seat + k["BOUNTY"] * paid, void - cost, "win" if own else None)
+
+    def after_appeal(self, strikes, attempts, who, act):
+        return panel_value(self.rows, *self.appeal(strikes, attempts, who, act), k=self.k)[0]
+
+    def jurors(self, strikes, attempts, who, act):
+        """How many of n attacker jurors vote for its goal, by n."""
+        return panel_value(self.rows, *self.appeal(strikes, attempts, who, act), k=self.k)[1]
+
+    def _options(self, strikes, attempts, who):
+        k, own, c = self.k, who == "own", self.c
+        void, strike = self.start(strikes, attempts + 1), self.start(strikes + 1, attempts + 1)
+        out = {}
+        if self.kind == "sabotage":                     # released = 0, refunded = value
+            if own or who == "right":                   # the reviewer approved
+                out["approve"] = k["FEE"] * own
+                out["approve_and_challenge"] = self.after_appeal(strikes, attempts, who, "approve_and_challenge")
+            if own or who == "wrong":                   # the reviewer rejected; the creator challenges with chance c
+                out["reject"] = (c * self.after_appeal(strikes, attempts, who, "reject")
+                                 + (1 - c) * (strike + k["FEE"] * own))
+            if own:
+                out["silent"] = void - k["REVIEWER_SILENT"]
+                out["unavailable"] = void               # "I cannot download it": no fee, no loss, no strike
+            return out
+        if own or who == "wrong":                       # approved
+            out["approve"] = (c * self.after_appeal(strikes, attempts, who, "approve")
+                              + (1 - c) * (self.v - (0 if own else k["FEE"])))
+            out["approve_and_challenge"] = self.after_appeal(strikes, attempts, who, "approve_and_challenge")
+        if own:                                         # rejecting its own bad work costs nothing but the attempt
+            out["reject"] = strike
+            out["silent"] = void - k["REVIEWER_SILENT"]
+            out["unavailable"] = void - k["FEE"]
+        if who == "right":
+            out["accept_rejection"] = strike - k["FEE"]
+            out["unavailable"] = void - k["FEE"]        # the creator keeps the file offline; the fee is burned
+            out["challenge_rejection"] = self.after_appeal(strikes, attempts, who, "challenge_rejection")
+        return out
+
+    def quits(self, strikes, attempts):
+        return self.kind == "fraud" and attempts > 0 and self.start(strikes, attempts) == 0
+
+    def best(self, strikes, attempts, who):
+        choice = self.options(strikes, attempts, who)
+        return max(choice, key=choice.get)
+
+    def profit(self):
+        return self.start(0, 0)
+
+    def excess(self):
+        """Profit above what the same seats earn by honest review of this milestone."""
+        return self.profit() - (self.q * self.k["FEE"] if self.kind == "sabotage" else 0)
+
+
+def draw(rng, seats, excluded, count):
+    """Rejection sampling of distinct one-seat wallets."""
     found = []
     while len(found) < count:
+        if len(excluded) + len(found) == seats:
+            return None
         wallet = int(rng.random() * seats)
         if wallet not in excluded and wallet not in found:
             found.append(wallet)
     return found
 
 
-def play(rng, seats, cartel_seats, value, good, c, k=C, error=A["error"], silent=0.0, frivolous=0.0,
-         self_challenge=False, cartel_is_creator=True):
-    """One milestone, resubmitted with the same evidence until it is paid or fails. Returns (released, balance changes, facts)."""
-    led, facts = Ledger(), {"appeals": 0, "no_decision": 0, "overturned": 0, "attempts": 0, "rejections": 0}
-    reviewers, held_reject, released = [], None, False    # held_reject: rejection that the next attempt can prove wrong
+def play(rng, game, seats, cartel, silent=0.0, vandal=False):
+    """One milestone with the strategy of `game`, a finite pool and a ledger. Wallets below `cartel` are the attacker's.
 
-    def verdict(wallet):  # True = approve, None = silent
-        if wallet < cartel_seats:
-            return cartel_is_creator or not good
-        if rng.random() < silent:
-            return None
-        return good if rng.random() >= error else not good
-
-    while facts["attempts"] < k["MAX_ATTEMPTS"] and facts["rejections"] < k["MAX_REJECTIONS"]:
-        facts["attempts"] += 1
-        prior, held_reject = held_reject, None
-        reviewer = draw(rng, seats, cartel_seats, set(reviewers), 1)[0]
-        reviewers.append(reviewer)
-        vote = verdict(reviewer)
-        if vote is None:
-            led.move(reviewer, "burn", k["SILENT_SLASH"])
-            continue
-        if not vote:
-            led.move("creator", reviewer, k["FEE"])
-            held_reject = reviewer
-            facts["rejections"] += 1
-            continue
-        own = reviewer < cartel_seats and cartel_is_creator and self_challenge
-        challenged = own or rng.random() < (frivolous if good else c)
-        if not challenged:
-            led.move("creator", reviewer, k["FEE"])
-            released = True
+    silent: chance that an honest reviewer or juror never answers. vandal: the attacker (of good work) rejects and
+    challenges whenever it can, whatever it costs. Returns (released, balance changes, facts).
+    """
+    k, led, reviewers = game.k, Ledger(), []
+    facts = {"appeals": 0, "undecided": 0, "attempts": 0}
+    strikes, released, good = 0, False, game.kind == "sabotage"
+    while strikes < k["MAX_STRIKES"] and facts["attempts"] < k["MAX_ATTEMPTS"] and not released:
+        tried = facts["attempts"]
+        if game.quits(strikes, tried):
             break
-        facts["appeals"] += 1
-        challenger = "cartel_challenger" if own else "challenger"
-        led.move(challenger, "court", k["BOND"])
-        panel = draw(rng, seats, cartel_seats, set(reviewers), 3)
-        votes = {j: verdict(j) for j in panel}
-        yes, no = list(votes.values()).count(True), list(votes.values()).count(False)
-        result = True if yes >= 2 else False if no >= 2 else None
-        for j, v in votes.items():
-            if v is None:
-                led.move(j, "court" if result is None else "burn", k["SILENT_SLASH"])
-            elif result is not None and v != result:
-                led.move(j, "burn", k["MINORITY_SLASH"])
-        if result is None:                       # not released; the silent jurors pay those who did vote
-            facts["no_decision"] += 1
-            led.move("creator", reviewer, k["FEE"])
-            led.move("court", challenger, k["BOND"])
-            for j, v in votes.items():
-                if v is not None:
-                    led.move("court", j, k["JUROR_FEE"])
-            led.move("court", "burn", (3 - yes - no) * k["SILENT_SLASH"] - (yes + no) * k["JUROR_FEE"])
+        facts["attempts"] += 1
+        reviewer = draw(rng, seats, reviewers, 1)[0]
+        reviewers.append(reviewer)
+        own = reviewer < cartel
+        if not own and rng.random() < silent:
+            led.move(reviewer, "burn", k["REVIEWER_SILENT"])
             continue
-        winners = [j for j, v in votes.items() if v == result]
-        if result:
-            led.move("creator", reviewer, k["FEE"])
+        who = "own" if own else "wrong" if rng.random() < game.error else "right"
+        act = game.best(strikes, tried, who)
+        if vandal:
+            act = "approve_and_challenge" if who == "right" else "reject"
+        if act == "silent":
+            led.move(reviewer, "burn", k["REVIEWER_SILENT"])
+            continue
+        if act == "unavailable":                        # ends the attempt at once; nobody is paid
+            led.move("creator", "burn", k["FEE"])
+            continue
+        approved = act.startswith("approve")
+        # an attacker acts by its strategy; otherwise the honest side answers a wrong decision with chance c
+        by_attacker = act in ("approve_and_challenge", "challenge_rejection")
+        challenged = by_attacker or (approved != good and rng.random() < game.c)
+        upheld = True
+        if challenged:
+            facts["appeals"] += 1
+            challenger = "attacker" if by_attacker else "honest_challenger"
+            # what the attacker's jurors want: fraud: the approval stands; sabotage: no approval stands
+            goal = approved != good
+            led.move(challenger, "court", k["BOND"])
+            votes, panel = {}, draw(rng, seats, reviewers, 3)
+            mine = sum(j < cartel for j in panel)
+            for_goal = mine if vandal else game.jurors(strikes, tried, who, act)[mine]
+            for j in panel:
+                if j < cartel:
+                    votes[j] = goal if for_goal > 0 else not goal
+                    for_goal -= 1
+                elif rng.random() < silent:
+                    votes[j] = None
+                else:
+                    votes[j] = (approved == good) != (rng.random() < game.error)
+            tally = list(votes.values())
+            result = True if tally.count(True) >= 2 else False if tally.count(False) >= 2 else None
+            for j, v in votes.items():
+                if v is None:
+                    led.move(j, "court", k["JUROR_SILENT"])
+                elif result is not None and v != result:
+                    led.move(j, "court", k["MINORITY_SLASH"])
+            if result is None:
+                facts["undecided"] += 1
+                led.move("court", challenger, k["BOND"])
+                led.move("creator", reviewer, k["FEE"])
+                voters = [j for j, v in votes.items() if v is not None]
+                for j in voters:
+                    led.move("court", j, min(k["JUROR_FEE"], led.net["court"] / len(voters)))
+                led.move("court", "burn", led.net["court"])
+                continue
+            winners = [j for j, v in votes.items() if v == result]
+            if not result:
+                led.move(reviewer, "court", k["SEAT"])
+                led.move("court", challenger, k["BOND"] + k["BOUNTY"])
             for j in winners:
                 led.move("court", j, k["JUROR_FEE"])
-            led.move("court", reviewer, k["BOND"] - len(winners) * k["JUROR_FEE"])
-            released = True
-            break
-        facts["overturned"] += 1
-        facts["rejections"] += 1
-        led.move(reviewer, "court", k["SEAT"])
-        led.move("court", challenger, k["BOND"] + k["BOUNTY"])
-        for j in winners:
-            led.move("court", j, k["JUROR_FEE"])
-        led.move("court", "burn", k["SEAT"] - k["BOUNTY"] - len(winners) * k["JUROR_FEE"])
-    if released:
-        led.move("contributors", "creator", value)
-        if prior is not None:                    # same evidence, now approved: the previous rejection was wrong
-            led.move(prior, "creator", k["FEE"])
-            led.move(prior, "burn", k["FALSE_REJECT_SLASH"])
+            if result:
+                led.move("court", reviewer, k["BOND"] - len(winners) * k["JUROR_FEE"])
+            led.move("court", "burn", led.net["court"])
+            upheld = result
+        if upheld:
+            led.move("creator", reviewer, k["FEE"])
+        released = approved and upheld
+        strikes += approved != upheld if approved else upheld
+    led.move("contributor", "creator" if released else "contributor", game.v)
     net = led.close()
-    assert net.get("court", 0) == 0
+    assert abs(net.get("court", 0)) < 1e-9
     return released, net, facts
 
 
-def cartel_net(net, cartel_seats):
-    keys = ("creator", "cartel_challenger")
-    return sum(v for who, v in net.items() if who in keys or (isinstance(who, int) and who < cartel_seats))
+def attacker_net(game, net, cartel, released):
+    """Fraud: everything the creator side gained. Sabotage: refund counted as profit, release as zero."""
+    total = net.get("attacker", 0) + sum(v for who, v in net.items() if isinstance(who, int) and who < cartel)
+    if game.kind == "fraud":
+        return total + net.get("creator", 0)
+    return total + (0 if released else game.v)
 
 
 def panel_check(rng, runs=200000):
@@ -229,31 +388,155 @@ def finite_panel(seats, cartel, excluded_honest):
     return (two + three) / total
 
 
-def reviewer_ev(kind, p, good_rate, c, k=C):
-    """One honest-pool reviewer, first attempt. The creator resubmits the same evidence after a rejection."""
-    err, w = A["error"], corrupt(p, A["error"])
-    flip_good = majority(w)            # panel wrongly overturns good work (cartel hostile to it)
-    flip_bad = majority(w)             # panel wrongly keeps a bad approval
-    frivolous = 0.1
-    second_ok = (1 - p) * (1 - err) + p     # a good resubmission is approved by the second reviewer
-    second_bad = corrupt(p, err) * (1 - c * (1 - flip_bad))
-    ev_approve_good = k["FEE"] - frivolous * flip_good * (k["SEAT"] + k["FEE"]) \
-        + frivolous * (1 - flip_good) * (k["BOND"] - 3 * k["JUROR_FEE"])
-    ev_approve_bad = (1 - c * (1 - flip_bad)) * k["FEE"] - c * (1 - flip_bad) * k["SEAT"] \
-        + c * flip_bad * (k["BOND"] - 3 * k["JUROR_FEE"])
-    ev_reject_good = k["FEE"] - second_ok * (k["FEE"] + k["FALSE_REJECT_SLASH"])
-    ev_reject_bad = k["FEE"] - second_bad * (k["FEE"] + k["FALSE_REJECT_SLASH"])
-    g = good_rate
-    if kind == "honest":
-        return g * ((1 - err) * ev_approve_good + err * ev_reject_good) \
-            + (1 - g) * ((1 - err) * ev_reject_bad + err * ev_approve_bad) - A["review_effort"]
-    if kind == "always_approve":
-        return g * ev_approve_good + (1 - g) * ev_approve_bad
-    if kind == "always_reject":
-        return g * ev_reject_good + (1 - g) * ev_reject_bad
+def cross_check(rng, runs):
+    """The ledger must agree with the exact expectation (big pool, so draws are nearly independent)."""
+    rows = []
+    for kind in ("fraud", "sabotage"):
+        for p in (0.1, 0.25, 0.4):
+            game, seats = Game(kind, p, c=0.95), 4000
+            cartel, total, squares = int(seats * p), 0.0, 0.0
+            for _ in range(runs):
+                released, net, _ = play(rng, game, seats, cartel)
+                x = attacker_net(game, net, cartel, released)
+                total, squares = total + x, squares + x * x
+            mean = total / runs
+            error = ((squares / runs - mean * mean) / runs) ** 0.5
+            assert abs(mean - game.profit()) < 4 * error, (kind, p, mean, game.profit(), error)
+            rows.append({"attacker": kind, "p": p, "exact": round(game.profit(), 2), "simulated": round(mean, 2),
+                         "standard_error": round(error, 2)})
+    return rows
+
+
+class Pool:
+    """Fraud with an exact finite pool: `honest` wallets with `per_wallet` seats each against single-seat attackers.
+
+    Everybody who reviewed the milestone is excluded by wallet, so a big honest wallet takes all its seats with it.
+    """
+
+    def __init__(self, honest, per_wallet, cartel, c=0.95):
+        self.k, self.c, self.h, self.a, self.each = C, c, honest, cartel, per_wallet
+        self.start = lru_cache(None)(self._start)
+        self.panel = lru_cache(None)(self._panel)
+
+    def _panel(self, h, a):
+        """Rows for panel_value, or [] when three different wallets cannot be found."""
+        rows = {0: 1.0}
+        if h + a < 3:
+            return []
+        for n in range(3):
+            step = {}
+            for own, chance in rows.items():
+                left_h, left_a = (h - (n - own)) * self.each, a - own
+                for who, x in ((own + 1, left_a), (own, left_h)):
+                    if x > 0:
+                        step[who] = step.get(who, 0.0) + chance * x / (left_h + left_a)
+            rows = step
+        return [(chance, own, honest_votes(3 - own, A["error"])) for own, chance in rows.items()]
+
+    def _start(self, strikes, attempts, h, a):
+        if strikes == C["MAX_STRIKES"] or attempts == C["MAX_ATTEMPTS"] or h + a == 0:
+            return 0.0
+        total = h * self.each + a
+        ahead = a / total * self.best(strikes, attempts, h, a - 1, "own") if a else 0.0
+        if h:
+            ahead += h * self.each / total * ((1 - A["error"]) * self.best(strikes, attempts, h - 1, a, "right")
+                                              + A["error"] * self.best(strikes, attempts, h - 1, a, "wrong"))
+        return max(0.0, ahead) if attempts else ahead
+
+    def best(self, strikes, attempts, h, a, who):
+        k, v, own = C, C["MAX_GOAL"], who == "own"
+        void, strike = self.start(strikes, attempts + 1, h, a), self.start(strikes + 1, attempts + 1, h, a)
+        fee, seat, rest = 0 if own else k["FEE"], k["SEAT"] * own, "win" if own else None
+        rows = self.panel(h, a)
+
+        def appeal(win, lose, tie, rest=None):          # no panel: the attempt is void, the bond comes back
+            return panel_value(rows, win, lose, tie, rest)[0] if rows else tie
+        if who == "right":
+            return max(strike - fee, void - fee, appeal(k["BOUNTY"] + void, strike - k["BOND"] - fee, void - fee))
+        approved = max(self.c * appeal(v - fee, strike - seat, void - fee, rest) + (1 - self.c) * (v - fee),
+                       appeal(v - fee - k["BOND"], strike - seat + k["BOUNTY"], void - fee, rest))
+        return max(approved, strike, void - k["FEE"]) if own else approved
+
+    def profit(self):
+        return self.start(0, 0, self.h, self.a)
+
+
+def wallets_and_seats():
+    """Why one wallet may hold one seat only."""
+    big = [{"honest_wallets": h, "seats_each": s, "attacker_seats": a, "attacker_share": round(a / (h * s + a), 3),
+            "fraud": round(Pool(h, s, a).profit(), 1)}
+           for h, s, a in ((4, 5, 5), (4, 10, 10), (5, 10, 12), (5, 6, 10), (6, 5, 10), (20, 1, 5), (40, 1, 10), (50, 1, 12))]
+    worst = [{"honest_wallets": h, "fraud": round(max(Pool(h, 1, a).profit() for a in range(1, h // 3 + 1)), 1)}
+             for h in (6, 8, 9, 12, 15, 20, 30, 45, 60)]
+    assert all(r["fraud"] < 0 for r in worst)
+    assert abs(Pool(30000, 1, 10000).profit() - Game("fraud", 0.25, c=0.95).profit()) < 0.1
+    return {"big_honest_wallets": big, "one_seat_per_wallet_worst_case_up_to_25_percent": worst}
+
+
+def small_pools(rng, runs):
+    """The same strategies in small pools, where one wallet more or less matters."""
+    rows = []
+    for seats, cartel in ((8, 2), (12, 3), (20, 4), (20, 5), (50, 10), (50, 15)):
+        for kind in ("fraud", "sabotage"):
+            game, total, paid = Game(kind, cartel / seats), 0.0, 0
+            for _ in range(runs):
+                released, net, _ = play(rng, game, seats, cartel)
+                total += attacker_net(game, net, cartel, released)
+                paid += released
+            rows.append({"seats": seats, "attacker_seats": cartel, "attacker": kind, "milestone_paid": round(paid / runs, 4),
+                         "attacker_net": round(total / runs, 2)})
+    return rows
+
+
+def honest_projects(rng, runs):
+    """Good work: how often is it paid when hostile seats attack at any cost and people are silent?"""
+    rows = []
+    for cartel in (0, 5, 10, 12):
+        for silent in (0.0, 0.1, 0.3):
+            game, ok, undecided, cost = Game("sabotage", cartel / 50, value=0), 0, 0, 0.0
+            for _ in range(runs):
+                released, net, facts = play(rng, game, 50, cartel, silent=silent, vandal=cartel > 0)
+                ok += released
+                undecided += facts["undecided"]
+                cost -= attacker_net(game, net, cartel, released)
+            rows.append({"hostile_share": cartel / 50, "silent": silent, "good_milestone_paid": round(ok / runs, 4),
+                         "undecided_appeals": round(undecided / runs, 4), "cost_to_the_vandal": round(cost / runs, 1)})
+    return rows
+
+
+def reviewer_ev(kind, p, k=C, good_rate=0.8, answered=0.95, groundless=0.1):
+    """One honest-pool reviewer, one job. Wrong decisions are challenged with chance `answered`, right ones with
+    `groundless`; attacker jurors (share p) always vote against this reviewer."""
     if kind == "silent":
-        return -k["SILENT_SLASH"]
-    raise ValueError(kind)
+        return -k["REVIEWER_SILENT"]
+    good = corrupt(p, A["error"])                         # chance that a juror votes against a right decision
+    bad = corrupt(p, 1 - A["error"])                      # ... against a wrong one
+
+    def outcome(against, challenged):
+        lost = majority(against)
+        votes = sum(n * (3 if n == 2 else 1) * (1 - against) ** n * against ** (3 - n) for n in (2, 3))
+        upheld = (1 - lost) * k["BOND"] - votes * k["JUROR_FEE"]   # rest of the bond when the decision stands
+        return k["FEE"] * (1 - challenged * lost) + challenged * (upheld - lost * k["SEAT"])
+    right, wrong = outcome(good, groundless), outcome(bad, answered)
+    chance = {"honest": 1 - A["error"], "always_approve": good_rate, "always_reject": 1 - good_rate, "coin": 0.5}[kind]
+    return chance * right + (1 - chance) * wrong - (A["review_effort"] if kind == "honest" else 0)
+
+
+def creator_ev(p, work_cost=0.7):
+    """A creator without seats at the cap. Honest work costs 70% of the milestone; junk costs nothing."""
+    value, w = C["MAX_GOAL"], majority(corrupt(p, A["error"]))
+    attacked, reject = 0.1, corrupt(p, A["error"])
+
+    @lru_cache(None)
+    def honest(strikes, attempts):
+        if strikes == C["MAX_STRIKES"] or attempts == C["MAX_ATTEMPTS"]:
+            return 0.0
+        void, strike = honest(strikes, attempts + 1), honest(strikes + 1, attempts + 1)
+        approved = (1 - attacked * w) * (value - C["FEE"]) + attacked * w * strike
+        fight = (1 - w) * (C["BOUNTY"] + void) + w * (strike - C["BOND"] - C["FEE"])
+        return (1 - reject) * approved + reject * max(fight, strike - C["FEE"]) - A["vrf_fee"]
+    return {"honest": round(honest(0, 0) - work_cost * value, 2),
+            "junk_without_seats": round(Game("fraud", 0.0, c=0.95).profit() - A["vrf_fee"], 2)}
 
 
 def juror_ev(kind, p, valid_rate, k=C):
@@ -269,7 +552,7 @@ def juror_ev(kind, p, valid_rate, k=C):
     coin = 0.5 * pay(coherent(True)) + 0.5 * pay(coherent(False))
     overturn = valid_rate * pay(coherent(True)) + (1 - valid_rate) * pay(coherent(False))
     return {"honest": honest, "random_vote": coin, "always_overturn": overturn,
-            "support_fraud": pay(coherent(False)), "silent": -k["SILENT_SLASH"]}[kind]
+            "support_fraud": pay(coherent(False)), "silent": -k["JUROR_SILENT"]}[kind]
 
 
 def challenger_ev(kind, p, k=C):
@@ -300,190 +583,362 @@ def compare_protection():
     return {"fixed_100_no_error_no_bounty": fixed100, "stake_follows_value": scaling, "cap_by_seat": caps}
 
 
-def select_constants():
-    """Smallest numbers that satisfy every rule. MAX_MILESTONE and the design share 25% are policy inputs."""
-    p, rows = 0.25, []
-    for seat in range(50, 401, 50):
-        for bounty in range(10, seat // 2 + 1, 10):
-            k = dict(C, SEAT=seat, BOUNTY=bounty)
-            margin = -approval_ev(p, C["MAX_MILESTONE"], 1.0, k)
-            ok = (margin >= 0.1 * seat                                     # fraud loses at least a tenth of the stake
-                  and challenger_ev("honest", p, k) >= 5                   # an honest challenge pays
-                  and seat - bounty - 3 * k["JUROR_FEE"] >= 0)
-            rows.append((ok, seat, bounty, round(margin, 2), round(challenger_ev("honest", p, k), 2)))
-    good = [r for r in rows if r[0]]
-    first = good[0]
-    # A bigger bounty for the same seat only helps self-challenges; keep it at a fifth of the seat at most.
-    choice = [r for r in good if r[1] == first[1] and r[2] <= first[1] // 5][-1]
-    juror = []
-    for minority in (0, 10, 20, 30):
-        k = dict(C, MINORITY_SLASH=minority)
-        juror.append({"minority_slash": minority, "honest": round(juror_ev("honest", p, 0.8, k), 2),
-                      "random_vote": round(juror_ev("random_vote", p, 0.8, k), 2)})
-    false_reject = [{"slash": x, "always_reject": round(reviewer_ev("always_reject", p, 0.8, 0.9, dict(C, FALSE_REJECT_SLASH=x)), 2),
-                     "honest": round(reviewer_ev("honest", p, 0.8, 0.9, dict(C, FALSE_REJECT_SLASH=x)), 2)}
-                    for x in (0, 10, 25, 50, 100)]
-    bonds = [{"bond": b, "honest_challenger": round(challenger_ev("honest", p, dict(C, BOND=b)), 2),
-              "frivolous_challenger": round(challenger_ev("frivolous", p, dict(C, BOND=b)), 2)} for b in (45, 60, 75, 100, 150)]
-    return {"rules_at_p": p, "rejected_smaller_seats": [r[1:] for r in rows if r[1] < first[1] and r[2] == r[1] // 5 // 10 * 10],
-            "chosen_seat": choice[1], "chosen_bounty": choice[2], "cartel_loss_at_cap": choice[3],
-            "minority_slash": juror, "false_reject_slash": false_reject, "bond": bonds}
+def lock_attack(wallets, own, delay, targets=1, load=0.0, skip_busy=False, silent=0.0, reviewer_silent=0.0, locks=LOCKS,
+                value=C["MAX_GOAL"], cont=0.0):
+    """Sabotage by keeping honest reviewers busy with dummy projects. Returns the best profit per target.
 
-
-def project_ev(q, value, k=C, error=A["error"]):
-    """Exact cartel profit on one bad milestone: every challenge happens, its own reviewer challenges itself."""
-    def panel(own_reviewer):
-        """(chance upheld, total gain when upheld, total gain when overturned), gains weighted by chance."""
-        up = gain_up = gain_over = 0.0
-        for jurors in itertools.product((0, 1, 2), repeat=3):    # 0 cartel, 1 honest but wrong, 2 honest and right
-            chance = 1.0
-            for j in jurors:
-                chance *= (q, (1 - q) * error, (1 - q) * (1 - error))[j]
-            own, right = jurors.count(0), jurors.count(2)
-            if right <= 1:
-                up += chance
-                gain_up += chance * (value + own * k["JUROR_FEE"] - (3 - right) * k["JUROR_FEE"] * own_reviewer
-                                     - k["FEE"] * (not own_reviewer))
-            else:
-                gain_over += chance * (-own * k["MINORITY_SLASH"] - (k["SEAT"] - k["BOUNTY"]) * own_reviewer)
-        return up, gain_up, gain_over
-
-    def value_of(rejections_left, held):
-        if rejections_left == 0:
-            return 0.0
-        total = (1 - q) * (1 - error) * (-k["FEE"] + value_of(rejections_left - 1, True))
-        for chance, own_reviewer in ((q, True), ((1 - q) * error, False)):
-            up, gain_up, gain_over = panel(own_reviewer)
-            total += chance * (gain_up + up * held * k["FEE"] + gain_over
-                               + (1 - up) * value_of(rejections_left - 1, False))
-        return total
-    return value_of(k["MAX_REJECTIONS"], False)
-
-
-def cross_check(rng, runs):
-    """The ledger simulation must agree with the exact expectation (big pool, so drawing is nearly independent)."""
-    rows = []
-    for share in (0.1, 0.2, 0.3):
-        cartel, total, squares = int(4000 * share), 0, 0
-        for _ in range(runs):
-            x = cartel_net(play(rng, 4000, cartel, C["MAX_MILESTONE"], False, 1.0, self_challenge=True)[1], cartel)
-            total, squares = total + x, squares + x * x
-        mean = total / runs
-        error = ((squares / runs - mean * mean) / runs) ** 0.5
-        exact = project_ev(share, C["MAX_MILESTONE"])
-        assert abs(mean - exact) < 4 * error, (share, mean, exact, error)
-        rows.append({"p": share, "exact": round(exact, 2), "simulated": round(mean, 2), "standard_error": round(error, 2)})
-    return rows
-
-
-def splitting(rng, runs):
-    """Same 20% of seats for the cartel, always split into single-seat wallets. Honest seats: split or in big wallets.
-
-    One draw is neutral. A panel needs three different wallets, so big honest wallets lose a little weight.
+    value: what a contributor who paid for the whole project gets back when it fails.
+    cont: what the attack on the later milestones is worth once this one is released (0 in a project of one milestone).
+    locks: (days, cost for each honest wallet that is not busy anyway) of every kind of lock the attacker can choose from.
+    load: share of the honest wallets that other people's projects keep busy. silent, reviewer_silent: chance that an
+    honest juror or an honest reviewer never answers.
+    The cost is split between `targets` milestones attacked at the same time, which favours the attacker. Rule of the
+    pool: a reviewer draw that hits a busy wallet fails, and the next draw waits `delay` days; an attempt without a
+    reviewer when the DRAW_WINDOW is over is void. skip_busy: the rejected rule that the draw goes on to a free wallet.
+    A wallet reviews a milestone once. An own reviewer may answer "unavailable", after which the creator (worst case)
+    submits again at once, still under the same lock; every other result takes at least the 3 day challenge window.
     """
-    rows = []
-    for per_wallet in (1, 2, 5, 10):
-        honest = [w for w in range(40 // per_wallet) for _ in range(per_wallet)]
-        seats = [("c", i) for i in range(10)] + [("h", w) for w in honest]
-        hits = 0
-        for _ in range(runs):
-            panel = []
-            while len(panel) < 3:
-                x = seats[int(rng.random() * 50)]
-                if x not in panel:
-                    panel.append(x)
-            hits += sum(kind == "c" for kind, _ in panel) >= 2
-        rows.append({"honest_seats_per_wallet": per_wallet, "honest_wallets": 40 // per_wallet,
-                     "cartel_majority": round(hits / runs, 4)})
+    game = Game("sabotage", own / wallets, c=0.95, silent=silent)
+    fee, last = C["FEE"], C["DRAW_WINDOW"] // delay * delay
+
+    def appeal(*args):
+        return panel_value(game.rows, *args)[0]
+
+    @lru_cache(None)
+    def start(strikes, attempts, h, a, day, locked):
+        if strikes == C["MAX_STRIKES"] or attempts == C["MAX_ATTEMPTS"]:
+            return value
+        go = draw_now(strikes, attempts, h, a, day, locked)
+        if locked:
+            return go
+        idle = (wallets - own) * (1 - load) / targets
+        return max([go] + [draw_now(strikes, attempts, h, a, day, days) - cost * idle for days, cost in locks])
+
+    @lru_cache(None)
+    def draw_now(strikes, attempts, h, a, day, locked):
+        later = max(0, locked - 3)
+        busy = h * (1 if locked else load)
+        free = h - busy
+        found = a + free if skip_busy else a + h
+        if day + delay <= last:
+            failed = start(strikes, attempts, h, a, day + delay, max(0, locked - delay))
+        else:                                           # window over: void
+            failed = start(strikes, attempts + 1, h, a, 0, max(0, locked - (C["DRAW_WINDOW"] - day)))
+        if not found:
+            return failed
+        total = 0.0 if skip_busy else busy * failed
+        if a:
+            void, strike = start(strikes, attempts + 1, h, a - 1, 0, later), start(strikes + 1, attempts + 1, h, a - 1, 0, later)
+            at_once = start(strikes, attempts + 1, h, a - 1, 0, locked)
+            reject = game.c * appeal(strike + fee, void - C["SEAT"], void + fee, "win") + (1 - game.c) * (strike + fee)
+            total += a * max(fee + cont, at_once, reject)
+        if free:
+            void, strike = start(strikes, attempts + 1, h - 1, a, 0, later), start(strikes + 1, attempts + 1, h - 1, a, 0, later)
+            right = max(cont, appeal(C["BOUNTY"] + strike, cont - C["BOND"], void))
+            wrong = game.c * appeal(strike, void, void) + (1 - game.c) * strike
+            answer = (1 - A["error"]) * right + A["error"] * wrong
+            total += free * ((1 - reviewer_silent) * answer + reviewer_silent * void)
+        return total / found
+    return start(0, 0, wallets - own, own, 0, 0)
+
+
+def review_income(wallets, own, load):
+    """Fee income from honest review of the same milestone by the same seats, when a busy hit fails the draw."""
+    miss = load * (wallets - own) / wallets
+    return C["FEE"] * own / wallets * sum(miss ** i for i in range(C["DRAW_WINDOW"] // C["REDRAW_DELAY"] + 1))
+
+
+def joint_limits():
+    """How many projects may be attacked at the same time, at the worst corner of the published region.
+
+    Corner: 10% of honest jurors and 5% of honest reviewers never answer, locks at the cheap price. A number of targets is
+    inside the region when the attack earns at most MARGIN more per target than honest review, for every pool size of the
+    row and every number of attacker wallets up to 20%. `busy` is the share of honest wallets that other people's projects
+    hold; what the attacker holds itself is counted by the locks.
+    """
+    rows, d = [], C["REDRAW_DELAY"]
+    for low, high in ((8, 11), (12, 19), (20, 24), (25, 39), (40, 60)):
+        for u in (0.0, 0.1, 0.2, 0.3):
+            def excess(m):
+                """Largest gain over honest review in the row, with the pool where it happens."""
+                return max((lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS)
+                            - review_income(n, own, u), n, own) for n in range(low, high + 1) for own in range(1, n // 5 + 1))
+            m, now, after = 0, None, excess(1)  # 0 targets: the cell is outside the published region
+            while after[0] <= MARGIN:
+                m, now, after = m + 1, after, excess(m + 2)
+            rows.append({"wallets": [low, high], "busy_share": u, "largest_safe_targets": m, "excess_at_limit": round(now[0], 1) if now else None,
+                         "excess_one_more": round(after[0], 1), "worst_pool_one_more": f"{after[2]}/{after[1]}"})
     return rows
 
 
-def creator_ev(kind, p, value, c, k=C, work_cost=0.7):
-    """A creator without any seat. honest: does the work (70% of the budget); junk: submits nothing useful."""
-    good = kind == "honest"
-    err = corrupt(p, A["error"]) if good else A["error"]   # cartel seats are hostile to honest work, idle for junk
-    approve = 1 - err if good else err
-    challenged = 0.1 if good else c
-    paid = approve * (1 - challenged * (1 - majority(err) if not good else majority(err)))
-    both = 1 - (1 - paid) * (1 - paid)
-    fees = k["FEE"] + (1 - paid) * k["FEE"] + 2 * A["vrf_fee"]
-    return both * value - fees - (work_cost * value if good else 0)
+def project_cap():
+    """One target, same corner: gain over honest review when the project is larger than one milestone, and with no seats."""
+    d = C["REDRAW_DELAY"]
+    return [{"wallets": n, "attacker_wallets": own, "busy_share": u,
+             "excess_by_refund": {v: round(lock_attack(n, own, d, 1, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS, value=v)
+                                           - review_income(n, own, u), 1) for v in (500, 1000, 1500, 2500)}}
+            for n, own in ((8, 1), (12, 2), (20, 4), (40, 8)) for u in (0.0, 0.3)]
 
 
-def bribery(value, k=C):
-    """Two bribed jurors are the majority, so they are paid as winners. The bribe only has to cover their doubt."""
-    per_juror = k["JUROR_FEE"] + k["MINORITY_SLASH"]
-    return {"needed_if_bribe_is_not_trusted": 2 * per_juror, "milestone": value,
-            "profitable": value > 2 * per_juror,
-            "note": "Two reachable jurors who take bribes break any milestone above this sum."}
+def multi_milestone(limits):
+    """The table of joint_limits() is for projects of one milestone. Gain over honest review per project, same corner and
+    same number of targets, when the goal of 500 is split and the attacker tries again at every milestone."""
+    d = C["REDRAW_DELAY"]
+
+    def excess(sizes, n, own, m, u):
+        cont = 0.0
+        for i in reversed(range(len(sizes))):
+            cont = lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS, value=sum(sizes[i:]), cont=cont)
+        return cont - len(sizes) * review_income(n, own, u)
+    assert min(500 // C["MIN_MILESTONE"], 5) == 5
+    rows = []
+    for r in limits:
+        (low, high), u, m = r["wallets"], r["busy_share"], r["largest_safe_targets"]
+        if m:
+            pools = [(n, own) for n in range(low, high + 1) for own in {max(1, n // 5 - 1), n // 5}]
+            rows.append({"wallets": [low, high], "busy_share": u, "targets": m, "excess_one_milestone": r["excess_at_limit"],
+                         **{f"excess_{k}": round(max(excess(s, n, own, m, u) for n, own in pools), 1)
+                            for k, s in (("2x250", [250] * 2), ("5x100", [100] * 5))}})
+    return rows
 
 
-def monte_carlo(rng, runs):
-    out = []
-    for seats, cartel in ((10, 2), (20, 4), (50, 10), (200, 40), (200, 60)):
-        for value in (100, C["MAX_MILESTONE"]):
-            for self_challenge in (False, True):
-                total, released, n = 0, 0, 0
-                for _ in range(runs):
-                    ok, net, _ = play(rng, seats, cartel, value, False, 1.0, self_challenge=self_challenge)
-                    total += cartel_net(net, cartel)
-                    released += ok
-                    n += 1
-                out.append({"seats": seats, "cartel_seats": cartel, "value": value, "self_challenge": self_challenge,
-                            "fraud_paid": round(released / n, 4), "cartel_net_per_milestone": round(total / n, 2)})
-    return out
+def lock_price(error):
+    """Price of a 5 day lock when the evidence of the dummy project makes honest reviewers approve by mistake with chance `error`."""
+    return 0.95 * ((1 - error) * C["FEE"] - error * 45) + A["vrf_fee"]
 
 
-def honest_projects(rng, runs):
-    """Good work: how often does it still fail? Hostile cartel seats reject and overturn it."""
-    out = []
-    for cartel in (0, 5, 10, 15):
-        for silent in (0.0, 0.1, 0.3):
-            ok = none = 0
-            for _ in range(runs):
-                released, _, facts = play(rng, 50, cartel, 100, True, 0.0, silent=silent, frivolous=0.1,
-                                          cartel_is_creator=False)
-                ok += released
-                none += facts["no_decision"]
-            out.append({"hostile_share": cartel / 50, "silent": silent, "good_milestone_paid": round(ok / runs, 4),
-                        "appeals_without_decision": round(none / runs, 4)})
-    return out
+def trap_evidence():
+    """What is left of the table when the attacker plants a defect that more reviewers miss."""
+    d, rows = C["REDRAW_DELAY"], []
+    for e in (0.05, 0.15, 0.25):
+        price = max(lock_price(e), 0)
+        locks = ((5, price), (8, price + C["NO_PANEL_FEE"]))
+        for low, high in ((8, 11), (12, 19), (20, 24), (25, 39), (40, 60)):
+            for u in (0.0, 0.3):
+                def excess(m):
+                    return max(lock_attack(n, own, d, m, u, silent=0.1, reviewer_silent=0.05, locks=locks) - review_income(n, own, u)
+                               for n in range(low, high + 1) for own in {max(1, n // 5 - 1), n // 5})
+                m = 0
+                while m < 8 and excess(m + 1) <= MARGIN:
+                    m += 1
+                rows.append({"reviewer_error": e, "wallets": [low, high], "busy_share": u, "largest_safe_targets": m})
+    return {"lock_price": [{"reviewer_error": e, "price": round(lock_price(e), 1)} for e in (0.05, 0.15, 0.25, 0.32)], "limits": rows}
+
+
+def other_targets():
+    """Targets hold honest seats too. The same attack when the other m - 1 targets are added to the busy share."""
+    d, rows = C["REDRAW_DELAY"], []
+    for n, own, u, m in ((20, 4, 0.2, 2), (25, 5, 0.1, 3), (40, 8, 0.0, 5), (40, 8, 0.2, 3), (60, 12, 0.3, 2)):
+        def attack(load):
+            return round(lock_attack(n, own, d, m, load, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS) - review_income(n, own, u), 1)
+        rows.append({"wallets": n, "attacker_wallets": own, "busy_share": u, "targets": m, "excess": attack(u),
+                     "excess_other_targets_busy": attack(u + (m - 1) / (n - own))})
+    return rows
+
+
+def hidden_evidence():
+    """The creator hides the file, an own reviewer approves, and valid bytes appear only after a challenge."""
+    p, rows = 0.2, endless_panel(0.2, 1 - A["error"], 0.1)  # valid work: an honest juror wants what the attacker wants
+    junk = challenger_ev("honest", p)
+    upheld = 1 - majority((1 - p) * A["error"])
+    valid = -upheld * C["BOND"] + (1 - upheld) * C["BOUNTY"] - A["challenge_effort"] - A["vrf_fee"]
+
+    def fraud(c):
+        return Game("fraud", p, c=c, silent=0.1, reviewer_silent=0.05).profit()
+    return {"p": p, "challenger_if_junk": round(junk, 1), "challenger_if_valid": round(valid, 1),
+            "belief_needed_to_challenge": round(-valid / (junk - valid), 2),
+            "belief_needed_with_500_at_stake": round(-valid / (junk - valid + C["MAX_GOAL"]), 2),
+            "attacker_gain_per_baited_challenge": round(panel_value(rows, 0, -C["SEAT"], 0, "win")[0], 1),
+            "fraud_by_challenge_chance": {c: round(fraud(c), 1) for c in (0.95, 0.9, 0.8, 0.7, 0.5)},
+            "fraud_pays_below": round(largest(lambda x: fraud(1 - x) <= 0, 1.0) * -1 + 1, 2)}
+
+
+def large_pools():
+    """The margin in pools above 60 wallets, 20% attacker, 30% busy. It is crossed without any lock."""
+    d = C["REDRAW_DELAY"]
+    return [{"wallets": n, "excess": round(lock_attack(n, n // 5, d, 3, 0.3, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS)
+                                           - review_income(n, n // 5, 0.3), 1)} for n in (60, 80, 100, 200)]
+
+
+def full_block(gap, locks=LOCKS):
+    """Cheapest way to hold one honest seat at every reviewer draw of all attempts. gap: days before each new submission."""
+    draws = [a * (C["DRAW_WINDOW"] + gap) + x for a in range(C["MAX_ATTEMPTS"])
+             for x in range(0, C["DRAW_WINDOW"], C["REDRAW_DELAY"])]
+    best = [0] * (len(draws) + 1)
+    for i in reversed(range(len(draws))):
+        best[i] = min(cost + best[next((j for j in range(i, len(draws)) if draws[j] >= draws[i] + days), len(draws))]
+                      for days, cost in locks)
+    return best[0]
+
+
+def reviewer_silence():
+    """Honest reviewers who never answer give the attacker free void attempts."""
+    return [{"reviewer_silent": s, "fraud_p20": round(Game("fraud", 0.2, c=0.95, silent=0.1, reviewer_silent=s).profit(), 1),
+             **{f"sabotage_4_of_20_busy_{int(u * 100)}": round(lock_attack(20, 4, C["REDRAW_DELAY"], 1, u, silent=0.1, reviewer_silent=s), 1)
+                for u in (0.0, 0.3)}} for s in (0.0, 0.05, 0.1, 0.2, 0.3)]
+
+
+def locking():
+    """Which wait before a new draw makes locks useless, and what is left of the attack."""
+    pools = ((8, 1), (8, 2), (12, 2), (12, 3), (16, 3), (16, 4), (20, 4), (20, 5), (40, 8), (40, 10))
+    delays = [{"delay": d, "draws_per_attempt": C["DRAW_WINDOW"] // d + 1,
+               "no_reviewer_when_half_are_busy": round(0.5 ** (C["DRAW_WINDOW"] // d + 1), 4),
+               "sabotage": {f"{own}/{n} x{m}": round(lock_attack(n, own, d, m), 1)
+                            for n, own in ((8, 2), (16, 3), (16, 4), (20, 4)) for m in (1, 2, 3, 5)}} for d in (1, 2, 3, 5, 6, 7)]
+    d = C["REDRAW_DELAY"]
+    rows = []
+    for n, own in pools:
+        plain = lock_attack(n, own, d, 1e-9)
+        rows.append({"wallets": n, "attacker_wallets": own, "without_locks": round(plain, 1),
+                     "sabotage_by_targets": {m: round(lock_attack(n, own, d, m), 1) for m in (1, 2, 3, 5, 10)},
+                     "old_rule_by_targets": {m: round(lock_attack(n, own, d, m, skip_busy=True), 1) for m in (1, 2, 3)},
+                     "targets_until_locks_pay": next((m for m in range(1, 101) if lock_attack(n, own, d, m) > plain + 1), None)})
+    assert all(r["sabotage_by_targets"][1] <= r["without_locks"] + 0.5 for r in rows)
+    busy = []
+    for n, own in ((20, 4), (40, 8), (20, 5)):
+        for u in (0.0, 0.3, 0.5, 0.7):
+            miss, draws = u * (n - own) / n, C["DRAW_WINDOW"] // d + 1
+            busy.append({"wallets": n, "attacker_wallets": own, "busy_share": u,
+                         "sabotage": round(lock_attack(n, own, d, 1e-9, u), 1), "with_locks": round(lock_attack(n, own, d, 1, u), 1),
+                         "income_of_honest_review": round(review_income(n, own, u), 1),
+                         "no_reviewer_in_one_attempt": round(miss ** draws, 4)})
+    # the same 8 day lock when a case without a panel gives the whole bond back
+    free = [{"wallets": n, "attacker_wallets": own, "targets": m, "whole_bond_back": round(lock_attack(n, own, d, m, locks=((5, 20), (8, 20))), 1),
+             "fee_kept": round(lock_attack(n, own, d, m), 1)} for n, own, m in ((12, 2, 2), (20, 4, 3))]
+    limits = joint_limits()
+    return {"delays": delays, "chosen_delay": rows, "busy_pool": busy, "joint_limits": limits,
+            "multi_milestone": multi_milestone(limits), "trap_evidence": trap_evidence(), "other_targets": other_targets(),
+            "no_panel_fee": free, "reviewer_silence": reviewer_silence(),
+            "full_block_cost_per_honest_seat": {"creator_submits_again_at_once": full_block(0), "creator_waits_7_days": full_block(7),
+                                                 "cheap_locks": [full_block(0, CHEAP_LOCKS), full_block(7, CHEAP_LOCKS)]},
+            "project_cap": project_cap(), "large_pools": large_pools()}
+
+
+def largest(test, high):
+    """Largest x in 0..high for which test holds (bisection; 0 when it never does)."""
+    low = 0.0
+    if not test(low):
+        return 0.0
+    if test(high):
+        return high
+    for _ in range(40):
+        mid = (low + high) / 2
+        low, high = (mid, high) if test(mid) else (low, mid)
+    return low
+
+
+def pays(kind, p, **kw):
+    """True when attacking beats honest work with the same seats by more than 1 mUSDC."""
+    return Game(kind, p, **kw).excess() > 1
+
+
+def region():
+    """Where the whole game, not only one approval, is unprofitable for both attackers."""
+    table = [{"panel_error": e, "challenge_chance": c,
+              "largest_safe_share": {kind: round(largest(lambda p: not pays(kind, p, c=c, error=e), 0.5), 3)
+                                     for kind in ("fraud", "sabotage")}}
+             for e in (0.0, 0.05, 0.1, 0.2) for c in (1.0, 0.95, 0.9, 0.8)]
+    profits = [{"p": p, "challenge_chance": c, "fraud": round(Game("fraud", p, c=c).profit(), 1),
+                "sabotage": round(Game("sabotage", p, c=c).profit(), 1)}
+               for p in (0.0, 0.1, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5) for c in (1.0, 0.95, 0.9, 0.8)]
+    monopoly = [{"p": p, "q": q, "fraud": round(Game("fraud", p, q, c=0.95).profit(), 1),
+                 "sabotage": round(Game("sabotage", p, q, c=0.95).profit(), 1),
+                 "income_of_honest_review": round(q * C["FEE"], 1)} for p in (0.1, 0.25) for q in (0.5, 0.75, 1.0)]
+    free = dict(C, MINORITY_SLASH=0)
+    drained = [{"p": p, "fraud": round(Game("fraud", p, c=0.95, k=free).profit(), 1),
+                "sabotage": round(Game("sabotage", p, c=0.95, k=free).profit(), 1)} for p in (0.1, 0.2, 0.25, 0.3)]
+    rented = [{"honest_seats": h, "new_seats": n, "p": round(n / (h + n), 3), "fraud": round(Game("fraud", n / (h + n), c=0.95).profit(), 1),
+               "deposit": n * (C["SEAT"] + C["RESERVE"])} for h, n in ((20, 5), (20, 10), (20, 20), (60, 20), (60, 60))]
+    silence = [{"silent_honest_jurors": s, "p": p,
+                "fraud": round(Game("fraud", p, c=0.95, silent=s).profit(), 1),
+                "one_approval": round(max(Game("fraud", p, c=0.95, silent=s, k=dict(C, MAX_ATTEMPTS=1)).options(0, 0, "own")[x]
+                                          for x in ("approve", "approve_and_challenge")), 1),
+                "sabotage": round(Game("sabotage", p, c=0.95, silent=s).profit(), 1)}
+               for p in (0.2, 0.25) for s in (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4)]
+    return {"silent_jurors": silence, "largest_safe_share": table, "profit": profits, "reviewer_monopoly": monopoly,
+            "jurors_with_empty_reserve": drained, "seats_joining_together": rented}
+
+
+def selection():
+    """Smallest numbers that satisfy every rule. MAX_GOAL and the design share 25% are policy inputs."""
+    p, seats = 0.25, []
+    for seat in (100, 150, 200, 250, 300):
+        k = dict(C, SEAT=seat, BOUNTY=seat // 5)
+        seats.append({"seat": seat, "bounty": seat // 5, "one_approval": round(approval_ev(p, 500, 1.0, k), 2),
+                      "fraud": round(Game("fraud", p, c=0.95, k=k).profit(), 2),
+                      "honest_challenger": round(challenger_ev("honest", p, k), 2)})
+    chosen = next(r for r in seats if r["one_approval"] <= -0.1 * r["seat"] and r["fraud"] < 0 and r["honest_challenger"] >= 5)
+    assert chosen["seat"] == C["SEAT"] and chosen["bounty"] == C["BOUNTY"]
+    # "unavailable" already gives a hostile reviewer a void attempt, so this slash only has to make people answer;
+    # an honest reviewer who misses one job in ten must still not lose money
+    silent = [{"slash": x, "sabotage_q1": round(Game("sabotage", p, 1.0, k=dict(C, REVIEWER_SILENT=x)).profit(), 1),
+               "honest_but_silent_10_percent": round(0.9 * reviewer_ev("honest", p) - 0.1 * x, 2)}
+              for x in (20, 30, 40, 50, 75, 125)]
+    assert C["REVIEWER_SILENT"] == max(r["slash"] for r in silent if r["honest_but_silent_10_percent"] >= 0)
+    tries = [{"strikes": s, "attempts": t, **{f"{kind}_{x}": round(Game(kind, x, c=0.95, k=dict(C, MAX_STRIKES=s, MAX_ATTEMPTS=t)).profit(), 1)
+                                              for kind in ("fraud", "sabotage") for x in (0.2, 0.25)}}
+             for s, t in ((2, 3), (2, 4), (3, 3), (3, 4), (3, 5), (4, 5))]
+    fees = [{"fee": f, **{f"honest_p{int(x * 100)}": round(reviewer_ev("honest", x, dict(C, FEE=f)), 2) for x in (0.0, 0.1, 0.2, 0.25)}}
+            for f in (10, 15, 20, 25, 30)]
+    # an honest reviewer must still earn as much again as the assumed effort at the design share
+    assert C["FEE"] == next(r["fee"] for r in fees if r["honest_p25"] >= A["review_effort"])
+    minority = [{"slash": x, "honest": round(juror_ev("honest", p, 0.8, dict(C, MINORITY_SLASH=x)), 2),
+                 "random_vote": round(juror_ev("random_vote", p, 0.8, dict(C, MINORITY_SLASH=x)), 2)} for x in (0, 10, 20, 30)]
+    bonds = [{"bond": b, "honest_challenger": round(challenger_ev("honest", p, dict(C, BOND=b)), 2),
+              "groundless_challenger": round(challenger_ev("frivolous", p, dict(C, BOND=b)), 2),
+              "fraud": round(Game("fraud", p, c=0.95, k=dict(C, BOND=b)).profit(), 2),
+              "sabotage": round(Game("sabotage", p, c=0.95, k=dict(C, BOND=b)).profit(), 2)} for b in (45, 60, 75, 100, 150)]
+    reversal = [{"p": x, "attempt_is_void": round(Game("fraud", x).profit(), 1),
+                 "money_released_at_once": round(Game("fraud", x, pays_on_reversal=True).profit(), 1)} for x in (0.1, 0.2, 0.25, 0.3)]
+    no_appeal = [{"p": x, "sabotage_if_rejections_cannot_be_challenged": round(Game("sabotage", x, c=0.0).profit(), 1),
+                  "sabotage": round(Game("sabotage", x, c=0.95).profit(), 1)} for x in (0.1, 0.2, 0.25, 0.3)]
+    return {"p": p, "seat": seats, "reviewer_silent_slash": silent, "strikes_and_attempts": tries, "fee": fees,
+            "minority_slash": minority, "bond": bonds, "overturned_rejection": reversal, "challenge_of_rejections": no_appeal}
+
+
+def bribery(k=C):
+    """Price of a panel vote. A bribed majority is paid as winners, so a bribe only covers the briber's doubt."""
+    one = k["JUROR_FEE"] + k["MINORITY_SLASH"]
+    return {"two_jurors_who_do_not_trust_the_briber": 2 * one, "one_juror_when_the_briber_owns_another": one,
+            "contract_that_pays_only_the_loser": 0, "milestone": k["MAX_GOAL"],
+            "note": "Drawn jurors who can be reached and take bribes break any milestone. No constant here prevents it."}
 
 
 def build():
     rng = random.Random(SEED)
-    cap = C["MAX_MILESTONE"]
-    result = {
+    cap = C["MAX_GOAL"]
+    return {
         "seed": SEED, "constants": C, "assumptions": A,
         "check_majority_formula": panel_check(rng),
+        "exact_against_simulated": cross_check(rng, 40000),
         "protection": compare_protection(),
-        "selection": select_constants(),
-        "break_even_value": [{"p": p, "challenge_chance": c, "value": round(break_even_value(p, c))}
-                             for p in (0.0, 0.1, 0.2, 0.25, 0.3, 0.4) for c in (1.0, 0.95, 0.9, 0.8, 0.5)],
-        "break_even_share_at_cap": [{"panel_error": e, "challenge_chance": c, "p": round(break_even_share(cap, c, error=e), 3)}
-                                    for e in (0.0, 0.05, 0.1, 0.2) for c in (1.0, 0.95, 0.9)],
-        "minimum_challenge_chance": [
-            {"value": v, "p": p, "chance": next((round(i / 1000, 3) for i in range(1001)
-                                                if approval_ev(p, v, i / 1000) < 0), None)}
-            for v in (50, 100, 250, 500) for p in (0.1, 0.2, 0.25)],
+        "selection": selection(),
+        "one_approval": {
+            "break_even_value": [{"p": p, "challenge_chance": c, "value": round(break_even_value(p, c))}
+                                 for p in (0.0, 0.1, 0.2, 0.25, 0.3, 0.4) for c in (1.0, 0.95, 0.9, 0.8, 0.5)],
+            "break_even_share_at_cap": [{"panel_error": e, "challenge_chance": c, "p": round(break_even_share(cap, c, error=e), 3)}
+                                        for e in (0.0, 0.05, 0.1, 0.2) for c in (1.0, 0.95, 0.9)],
+            "minimum_challenge_chance": [
+                {"value": v, "p": p, "chance": next((round(i / 1000, 3) for i in range(1001)
+                                                    if approval_ev(p, v, i / 1000) < 0), None)}
+                for v in (50, 100, 250, 500) for p in (0.1, 0.2, 0.25)]},
+        "whole_game": region(),
+        "roles": [{"p": p,
+                   "reviewer": {x: round(reviewer_ev(x, p), 2) for x in ("honest", "always_approve", "always_reject", "coin", "silent")},
+                   "juror": {x: round(juror_ev(x, p, 0.8), 2) for x in ("honest", "random_vote", "always_overturn", "support_fraud", "silent")},
+                   "challenger": {x: round(challenger_ev(x, p), 2) for x in ("honest", "frivolous")},
+                   "creator": dict(creator_ev(p), fraud_with_seats=round(Game("fraud", p, c=0.95).profit(), 2))}
+                  for p in (0.0, 0.1, 0.2, 0.25, 0.3, 0.4)],
         "small_pool_majority": [{"seats": n, "cartel": a, "share": round(a / n, 3), "endless_pool": round(majority(a / n), 4),
                                  "exact": round(finite_panel(n, a, 1), 4)}
                                 for n, a in ((8, 2), (8, 3), (10, 2), (20, 4), (50, 10), (200, 40))],
-        "roles": [{"p": p,
-                   "reviewer": {x: round(reviewer_ev(x, p, 0.8, 0.9), 2) for x in ("honest", "always_approve", "always_reject", "silent")},
-                   "juror": {x: round(juror_ev(x, p, 0.8), 2) for x in ("honest", "random_vote", "always_overturn", "support_fraud", "silent")},
-                   "challenger": {x: round(challenger_ev(x, p), 2) for x in ("honest", "frivolous")},
-                   "creator": {"honest": round(creator_ev("honest", p, cap, 0.9), 2),
-                               "junk_without_seats": round(creator_ev("junk", p, cap, 0.9), 2),
-                               "fraud_with_own_reviewer": round(approval_ev(p, cap, 1.0), 2)}}
-                  for p in (0.0, 0.1, 0.2, 0.25, 0.3, 0.4)],
-        "monte_carlo_fraud": monte_carlo(rng, 20000),
-        "honest_projects": honest_projects(rng, 20000),
-        "exact_against_simulated": cross_check(rng, 60000),
-        "splitting_wallets": splitting(rng, 50000),
-        "bribery": bribery(cap),
+        "small_pools": small_pools(rng, 15000),
+        "honest_projects": honest_projects(rng, 8000),
+        "locking_honest_seats": locking(),
+        "wallets_and_seats": wallets_and_seats(),
+        "hidden_evidence": hidden_evidence(),
+        "bribery": bribery(),
     }
-    return result
 
 
 def main():

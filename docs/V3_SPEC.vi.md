@@ -2,32 +2,35 @@
 
 - Ngày 2026-12-26, nhánh `release/v3.0.0`. Trạng thái: **ĐẶC TẢ CHỜ OWNER DUYỆT, CHƯA CÓ CONTRACT v3 NÀO TRONG `contracts/src`, CHƯA DEPLOY.**
 - Người đọc: người viết contract và test v3, người review độc lập, và Owner.
-- Số liệu kinh tế sinh từ [v3_economics.py](../contracts/simulation/v3_economics.py) (seed 20261226), kết quả ở [v3_economics.json](../contracts/simulation/v3_economics.json). Kích thước và gas đo từ nguyên mẫu ngoài repo (forge 1.8.4, solc 0.8.30, `prague`, optimizer 200).
+- Số liệu kinh tế sinh từ [v3_economics.py](../contracts/simulation/v3_economics.py) (seed 20261226), kết quả ở [v3_economics.json](../contracts/simulation/v3_economics.json). Kích thước và gas đo từ nguyên mẫu ngoài repo (forge 1.8.4, solc 0.8.30, `prague`, optimizer 200), chạy trên fork Sepolia với wrapper Chainlink thật.
 - Đơn vị tiền là mUSDC (6 số lẻ). "Ngày" là 86.400 giây.
 
 ## 1. Cơ chế trong một trang
 
-1. Ai muốn làm người thẩm định thì đặt cọc 200 mUSDC cho mỗi **suất** (seat) vào nhóm. Vào nhóm là đồng ý nhận việc.
-2. Chủ dự án nộp bằng chứng. Cùng giao dịch đó, contract chốt danh sách suất rồi xin Chainlink một số ngẫu nhiên. Số này chọn **1 người thẩm định**.
-3. Người đó có 2 ngày để duyệt hoặc từ chối. Im lặng thì mất 40.
-4. Duyệt xong, tiền **đứng yên 3 ngày**. Trong 3 ngày ai cũng xem được bằng chứng và khiếu nại, với cọc 75.
-5. Có khiếu nại thì bốc **3 người khác** làm hội đồng, bỏ phiếu kín rồi mở phiếu. Từ 2 phiếu trở lên thắng.
-6. Lật kết quả: người duyệt sai mất cả 200, người khiếu nại lấy lại 75 và được thưởng 40. Giữ kết quả: người khiếu nại mất 75.
-7. Hai lần bị từ chối hoặc bị lật, hoặc ba lần nộp không xong, thì tiền còn lại về người góp vốn.
-8. Mọi trạng thái đều có hạn. Quá hạn thì ai cũng bấm được nút cho dự án đi tiếp hoặc hoàn tiền.
+1. Ai muốn thẩm định thì đặt cọc 240 mUSDC cho một **suất** (seat): 200 bảo đảm cho việc thẩm định, 40 bảo đảm cho việc ngồi hội đồng. Mỗi ví giữ một suất. Suất mới phải chờ 7 ngày mới được bốc.
+2. Chủ dự án nộp bằng chứng. Contract chốt danh sách suất rồi mới xin Chainlink một số ngẫu nhiên. Số này chọn **1 người thẩm định**. Trúng người đang bận việc khác thì lượt bốc hỏng, và hơn 6 ngày sau lượt đó mới được xin bốc lại.
+3. Người đó có 2 ngày để **duyệt**, **từ chối**, hoặc báo **không tải được bằng chứng** (`Unavailable`). Báo như vậy thì lần nộp bị huỷ ngay, không ai mất cọc, phí 20 của chủ dự án bị đốt. Im lặng thì mất 40.
+4. Quyết định duyệt hay từ chối đều **chờ 3 ngày** rồi mới có hiệu lực. Trong 3 ngày đó, ai cũng khiếu nại được một quyết định duyệt, còn chủ dự án khiếu nại được một quyết định từ chối. Cọc khiếu nại là 75.
+5. Có khiếu nại thì bốc **3 người khác** làm hội đồng, bỏ phiếu kín rồi mở phiếu. Từ 2 phiếu cùng phía trở lên thì có kết quả.
+6. Lật kết quả: người thẩm định mất 200, người khiếu nại lấy lại 75 và được thưởng 40. Giữ kết quả: người khiếu nại mất 75.
+7. Lật một quyết định từ chối **không** làm tiền ra. Lần nộp đó bị huỷ, chủ dự án nộp lại cho người khác thẩm định.
+8. Ba lần bị đánh hỏng, hoặc bốn lần nộp không xong, thì tiền còn lại về người góp vốn. Vì một milestone hỏng kéo theo hoàn **toàn bộ** phần còn lại, cả dự án chỉ được tối đa **500 mUSDC**, mỗi milestone ít nhất 100 (§9.1).
+9. Mọi trạng thái đều có hạn. Quá hạn thì ai cũng bấm được nút cho dự án đi tiếp hoặc hoàn tiền.
 
 ```mermaid
 flowchart LR
   A[Nộp bằng chứng] --> B[VRF bốc 1 người]
   B --> C{Người thẩm định}
-  C -->|Từ chối| R[Nộp lại, người khác]
-  C -->|Im lặng| R
+  C -->|Im lặng, mất 40| R[Nộp lại, người khác]
+  C -->|Không tải được bằng chứng| R
   C -->|Duyệt| D[Chờ 3 ngày]
+  C -->|Từ chối| N[Chờ 3 ngày]
   D -->|Không ai khiếu nại| E[Giải ngân]
+  N -->|Không khiếu nại| R
   D -->|Khiếu nại, cọc 75| F[VRF bốc hội đồng 3 người]
-  F -->|Giữ kết quả| E
-  F -->|Lật kết quả| R
-  F -->|Không đủ phiếu| R
+  N -->|Chủ dự án khiếu nại, cọc 75| F
+  F -->|Giữ quyết định duyệt| E
+  F -->|Mọi kết quả khác| R
   R -->|Hết lượt| G[Hoàn tiền]
 ```
 
@@ -55,21 +58,56 @@ Mỗi mục so ít nhất hai phương án. Phương án in đậm được ch�
 | Cây Merkle do người ngoài chain tính | Rẻ | Phải tin người tính, hoặc thêm vòng tranh chấp |
 | **Mảng chỉ thêm cuối, lưu độ dài lúc xin số** | Chi phí cố định | Suất rời đi để lại chỗ trống, phải bốc lại chỗ khác |
 
-Suất đủ điều kiện cho lượt bốc `d` khi thoả **tất cả**:
+Suất đủ điều kiện cho lượt bốc `d` khi thoả **tất cả** (`at = d.requestedAt`):
 
-- `availableSince < d.requestedAt` (vào, nạp thêm hay được nhả cùng block với lúc xin số thì không tính);
-- `exitAt == 0` hoặc `exitAt >= d.requestedAt` (xin rút sau khi đã xin số thì vẫn phải nhận việc);
-- không bị khoá, và số dư đúng 200;
-- chủ suất chưa có tên trong lượt này;
-- chủ suất chưa từng thẩm định hay ngồi hội đồng trong mọi lượt trước của **cùng milestone**;
-- không phải chủ dự án, người góp vốn dự án đó, hoặc người khiếu nại.
+- `maturesAt <= at`: đã chờ đủ 7 ngày từ lúc cọc hoặc nạp bù;
+- `exitAt == 0` hoặc `exitAt >= at`: xin rút sau khi đã xin số thì vẫn phải nhận việc;
+- `cutAt == 0` hoặc `cutAt >= at`: suất đã bị cắt cọc thì phải nạp bù mới được bốc tiếp;
+- chủ suất chưa có tên trong lượt này (lớp chặn thứ hai, vì mỗi ví chỉ có một suất);
+- không phải chủ dự án, người góp vốn dự án đó, người khiếu nại, hay người đã thẩm định cùng milestone từ lần nộp 1 tới lần nộp này. Danh sách này do module trả lời qua `isExcluded(tag, ví)`.
 
-Lượt bốc xử lý theo đúng thứ tự xin (FIFO). Nhờ vậy, lúc xử lý lượt `d` thì mọi lượt trước đã xong, và mọi thay đổi sau `requestedAt` đều không đổi được kết quả. Danh sách người góp vốn cũng đã đóng, vì chỉ góp được khi dự án chưa chạy. Fuzz 512 lượt trên nguyên mẫu xác nhận: thêm suất, xin rút, đổi cỡ bước xử lý đều ra cùng một người.
+**Trúng suất đang bận.** Riêng lượt bốc người thẩm định: suất đầu tiên thoả mọi điều kiện trên mà đang `reviewing`, hoặc `freedAt >= at`, thì cả lượt thành `Failed` ngay, không thử suất khác. Lần nộp đó phải đợi hơn 6 ngày kể từ lần xin trước (`REDRAW_DELAY`) mới xin lại được. Đây là sửa đổi sau vòng tấn công 3 (T1).
 
-**Trọng số.** Một suất là một vé. Với một lần bốc, 5 suất trong 1 ví hay trong 5 ví có cùng xác suất.
+| Phương án | Vấn đề |
+|---|---|
+| Bỏ qua suất bận, bốc tiếp người còn rảnh (luật cũ) | Kẻ gian mở dự án giả để khoá hết suất trung thực, chỉ còn suất của mình rảnh, rồi chắc chắn được bốc. Nhóm 16 ví có 4 ví của chúng: phá một dự án lời 260, phá ba dự án cùng lúc lời khoảng 1.260 |
+| Chỉ cho hỏng khi tỉ lệ bận vượt một ngưỡng | Kết quả tuỳ lúc ai gọi `processDraws`, trái nguyên tắc "cùng số, cùng người" |
+| Mỗi suất có hàng đợi việc | Người bị xếp việc giả phải làm lần lượt, dự án thật quá hạn. Chặn rẻ |
+| **Trúng suất bận thì lượt hỏng, hơn 6 ngày sau mới xin lại** | Dự án tốt đôi khi phải chờ thêm 6 ngày |
 
-- *Giới hạn thật:* hội đồng phải gồm 3 **ví** khác nhau. Nếu người trung thực dồn nhiều suất vào một ví còn kẻ gian chia nhỏ, kẻ gian lợi thêm: giữ 20% suất thì xác suất chiếm đa số từ 9,8% lên 10,6% (5 suất mỗi ví) hoặc 12,1% (10 suất mỗi ví).
+Với luật này, **trong mỗi lượt bốc** khoá người khác không làm phần của kẻ gian tăng lên: xác suất trúng suất của chúng vẫn đúng bằng tỉ lệ suất chúng giữ. Khoá chỉ mua thêm lượt bốc. Cộng cả ba lượt thì có tăng: giữ 20% số suất và khoá hết suất trung thực ở mọi lượt thì có 1 − 0,8³ = 48,8% khả năng một lần nộp rơi vào người của chúng. Mô phỏng tính cả cách này. 6 ngày dài hơn một lần khoá thông thường (2 ngày thẩm định + 3 ngày chờ, tốn phí 20), nên mỗi lượt bốc lại phải trả tiền khoá mới, và mỗi lần nộp có tối đa 3 lượt (ngày 0, 6, 12). Có một cách khoá dài hơn: khiếu nại ở giây cuối rồi không xin hội đồng, suất bị giữ 8 ngày và phủ được hai lượt. Cách đó tốn 40, nhờ `NO_PANEL_FEE` (§2.4), nên không rẻ hơn hai lần khoá 5 ngày. Chờ 1, 2, 3 ngày thì kẻ giữ 4 trên 16 ví và phá ba dự án cùng lúc lời 137, 73, 30; chờ 5 ngày trở lên thì còn 18.
+
+Thành viên hội đồng của lần nộp trước **được** ngồi lại ở lần nộp sau: họ xử một quyết định khác, và loại họ làm nhóm nhỏ cạn nhanh.
+
+Lượt bốc xử lý theo đúng thứ tự xin (FIFO). Lúc xử lý lượt `d`, mọi lượt trước đã xong. Những thay đổi sau `at` không đổi được kết quả:
+
+- Cọc thêm nằm ngoài `snapshot`. Xin rút hay bị cắt cọc sau `at` thì vẫn tính là đủ điều kiện.
+- `prune` chỉ chạy khi hàng đợi trống. `topUp` chỉ chạy khi mọi lượt có `requestedAt <= cutAt` đã xử lý: các lượt đó vẫn được bốc suất này, còn các lượt xin sau `cutAt` thì không, dù trước hay sau khi nạp bù. Bắt chờ cả hàng đợi trống thì kẻ phá giữ hàng đợi luôn có việc là chặn được mọi người nạp bù (V7).
+- Danh sách người góp vốn đã đóng trước lần nộp đầu tiên.
+- Ngoại lệ duy nhất: `Coordinator.settle` nhả một suất đang bận sau `at`. Điều kiện `freedAt >= at` vẫn coi suất này là bận cho cả lượt đó, dù ai chọn lúc gọi `settle`.
+
+Fuzz 512 lượt trên nguyên mẫu xác nhận: thêm suất, xin rút, đổi cỡ bước xử lý đều ra cùng một người.
+
+**Hai loại việc, hai phần cọc.** Đây là thay đổi lớn nhất sau vòng tấn công 1 (§10.2, H1 và H2).
+
+| Phương án | Vấn đề |
+|---|---|
+| Bốc trúng việc gì cũng khoá cả suất | Kẻ phá mở dự án giả để khoá hết suất, rồi khiếu nại lúc không còn ai làm hội đồng |
+| **200 cho thẩm định (khoá, mỗi lúc một việc), 40 cho hội đồng (không khoá, nhiều việc cùng lúc)** | Thành viên ngồi nhiều vụ chỉ có 40 để phạt. Mô phỏng: phần dự phòng cạn hẳn thì gian lận vẫn lỗ 9,7 ở `p = 25%` và hoà vốn ở 30% |
+
+**Trọng số.** Một ví giữ một suất, một suất là một vé, giá 240.
+
+| Phương án | Vấn đề |
+|---|---|
+| Nhiều suất trong một ví, trọng số theo số suất | Hội đồng phải gồm 3 **ví** khác nhau. Ví lớn trung thực chỉ góp được một phiếu, còn kẻ gian chia nhỏ thì góp được ba. Kẻ gian giữ 20% số suất mà nhóm trung thực là 4 ví × 5 suất thì gian lận lời 182 mỗi milestone 500 |
+| Nhiều suất, một ví được ngồi nhiều ghế | Một người có thể tự chiếm đa số hội đồng |
+| **Mỗi ví một suất** | Người muốn góp nhiều vốn phải dùng nhiều ví |
+
+Đề bài yêu cầu "trọng số theo số suất cọc để chia nhiều ví không có lợi hơn một ví". Luật này giữ đúng mục đích đó bằng cách khác: tiền cọc và số vé luôn tỉ lệ 1:1, nên chia ví không thêm được gì. Với cùng 20% số suất nhưng mỗi ví một suất, gian lận lỗ 11,7. `requestExit` nhả chỗ ngay, và ví đó cọc được suất mới. Suất mới phải chờ 7 ngày, nên suất cũ và suất mới không bao giờ cùng đủ điều kiện cho một lượt bốc.
+
 - *Trên testnet mUSDC miễn phí*, nên một người vẫn tạo được hàng trăm ví và chiếm đa số nhóm. Cơ chế này chỉ có ý nghĩa kinh tế khi token cọc có giá trị. Không có cách sửa trên chain mà không cần xác minh danh tính.
+
+**Vào nhóm rồi rút ngay.** Suất chỉ được bốc sau 7 ngày. Nhờ vậy, một đợt suất lạ vào cùng lúc hiện ra trước mắt mọi người 7 ngày trước khi dùng được, và không ai thuê suất chỉ cho đúng lúc bốc. Nó **không chặn** được người đủ vốn: nhóm 20 suất trung thực mà thêm 20 suất của kẻ gian (cọc 4.800) thì gian lận lời khoảng 290 mỗi milestone 500.
 
 **Đồng ý trước.** So với mời rồi nhận như v2, vào nhóm là đồng ý:
 
@@ -79,17 +117,21 @@ Lượt bốc xử lý theo đúng thứ tự xin (FIFO). Nhờ vậy, lúc xử
 | Giao dịch cho dự án 1 milestone, tính cả `approve` | 12 | 9, trong đó 1 giao dịch `processDraws` ai cũng gọi được |
 | Người thẩm định ký cho mỗi việc | 2 (nhận, quyết định) | 1 (quyết định) |
 
-**Không vòng lặp vô hạn.** Mỗi lượt bốc thử tối đa 256 lần, chia được nhiều giao dịch (`processDraws(maxTries)`). Với nhóm có tỉ lệ suất hợp lệ `q`, xác suất hỏng của lượt bốc 1 người là `(1-q)^256`: `q = 5%` là khoảng 2 phần triệu.
+**Không vòng lặp vô hạn.** Mỗi lượt bốc thử tối đa 256 lần, chia được nhiều giao dịch (`processDraws(maxTries)`). Với nhóm có tỉ lệ suất hợp lệ `q`, xác suất hỏng của lượt bốc 1 người là `(1-q)^256`: `q = 5%` là khoảng 2 phần triệu. `isParty` lặp tối đa 4 lần nộp. Hội đồng luôn 3 người, milestone tối đa 5.
 
-**Nhóm quá ít người.** Tạo dự án cần ít nhất 8 ví trong nhóm (đủ hai lượt đầy đủ, mỗi lượt 1 + 3 người). Dự án đang chạy mà nhóm cạn thì lượt bốc thành `Failed`, lần nộp đó ghi `Undecided`, không ai mất cọc. Ba lần như vậy thì hoàn tiền. Chủ dự án bỏ đi thì ai cũng gọi `expire()` khi quá hạn.
+**Nhóm quá ít người.** Tạo dự án cần ít nhất 8 ví trong nhóm: 4 người thẩm định khác nhau cho 4 lần nộp, 3 thành viên hội đồng, 1 người khiếu nại. `walletCount` đếm số ví có suất chưa xin rút, và giảm ngay khi `requestExit`. Nó đếm cả suất chưa đủ 7 ngày hoặc đang bị cắt cọc, nên đây là ngưỡng gần đúng, không phải bảo đảm. Lượt bốc không tìm được người thì thành `Failed`, suất đã giữ tạm được nhả. `snapshot == 0` cũng là `Failed`, và phải kiểm **trước** phép chia lấy dư, nếu không `processDraws` revert và kẹt cả hàng đợi. Trong 14 ngày đầu, ai cũng xin bốc lại được, mỗi lần cách lần trước hơn 6 ngày. Quá 14 ngày thì lần nộp ghi `Undecided`, không ai mất cọc. Bốn lần như vậy thì hoàn tiền.
+
+*Vì sao 14 ngày.* Đủ cho ba lượt bốc cách nhau 6 ngày. Muốn chặn hẳn một dự án bằng cách khoá, kẻ phá phải khoá **mọi** suất trung thực ở cả ba lượt của cả bốn lần nộp. Giá là 180 tới 240 cho mỗi suất trung thực (R10). 240 = 3 × 4 × 20 khi chủ dự án đợi vài ngày rồi mới nộp lại. Nộp lại ngay thì một lần khoá phủ được cả lượt cuối của lần nộp cũ lẫn lượt đầu của lần nộp mới, nên chỉ còn 180. Hạn ngắn hơn thì ít lượt hơn và chặn rẻ hơn. Cái mất: lần nộp xấu nhất dài thêm 11 ngày so với hạn 3 ngày.
+
+Chủ dự án bỏ đi thì ai cũng gọi `expire()` khi quá hạn.
 
 ### 2.3 C. Số ngẫu nhiên (Chainlink VRF v2.5)
 
 | Tiêu chí | Subscription | **Direct funding, trả ETH qua wrapper** |
 |---|---|---|
 | Ai dừng được hệ thống | Chủ subscription: rút tiền, gỡ consumer | Không ai phía TrustLaunch |
-| Ai trả phí | Người nạp subscription, tức Owner | Người cần số: chủ dự án khi nộp, người khiếu nại khi khiếu nại |
-| Hết tiền thì sao | Mọi dự án dừng | Chỉ giao dịch đó revert, nộp lại với đủ ETH |
+| Ai trả phí | Người nạp subscription, tức Owner | Người cần số: chủ dự án khi nộp, người khiếu nại khi khiếu nại, hoặc bất kỳ ai trả hộ |
+| Hết tiền thì sao | Mọi dự án dừng | Chỉ lượt đó chưa bốc. Gọi lại được: tối đa 3 lượt trong 14 ngày với người thẩm định, 3 ngày với hội đồng |
 | Khoá quản trị | `VRFConsumerBaseV2Plus` có `owner` và `setCoordinator` | `VRFV2PlusWrapperConsumerBase` không có cả hai |
 | Giá | Rẻ hơn | Đắt hơn: đo trên fork 0,000533 ETH ở 1 gwei |
 
@@ -97,17 +139,23 @@ Lượt bốc xử lý theo đúng thứ tự xin (FIFO). Nhờ vậy, lúc xử
 
 **Quy tắc nhận số.** `fulfillRandomWords` chỉ ghi `word` và `wordAt`. Hàm không revert, không gọi contract khác, bỏ qua yêu cầu lạ, số thứ hai, và số tới sau 24 giờ. Việc chọn người nằm ở `processDraws`, ai cũng gọi được và không đổi được kết quả.
 
+**Nộp và khiếu nại không phụ thuộc wrapper.** `submit` và `challenge` nhận 0 ETH: đồng hồ của Escrow đổi ngay, còn lượt bốc xin sau bằng `requestReviewer` hoặc `requestPanel`. Lý do: nếu khiếu nại phải kèm một lần xin số thành công, thì lúc wrapper tắt không ai chặn được tiền của một quyết định duyệt gian.
+
 **VRF im lặng.**
 
 | Phương án | Vấn đề |
 |---|---|
-| Cho xin lại số trong cùng lượt | Ai thấy số xấu đang chờ trong mempool có thể tìm cách bỏ để bốc lại. Chainlink cũng khuyên không làm |
+| Cho xin lại số khi lượt cũ còn chờ | Ai thấy số xấu đang chờ trong mempool có thể tìm cách bỏ để bốc lại. Chainlink cũng khuyên không làm |
 | Dùng `prevrandao` dự phòng | Validator biết trước và bỏ block được |
-| **Quá 24 giờ thì lượt hỏng, tính vào 3 lần nộp** | Mất một lần nộp |
+| **Quá 24 giờ thì lượt đó `Failed` vĩnh viễn, sau đó mới xin lượt mới** | Còn một cửa hở nhỏ, xem dưới |
 
-Hạn 24 giờ là của chain, không ai kích hoạt sớm được, và số tới trễ bị bỏ. Số đã tới mà không ai xử lý trong 5 ngày thì lượt cũng hỏng. Điều này chỉ xảy ra khi **không một ai** gọi `processDraws` suốt 4 ngày, vì một người gọi là đủ.
+Hạn 24 giờ là của chain, không ai kích hoạt sớm được, và số tới trễ bị bỏ. Số đã tới mà không ai xử lý trong 3 ngày từ lúc xin thì lượt cũng hỏng. Muốn bỏ một số xấu, kẻ gian phải làm **mọi người khác** cùng không gọi `processDraws` suốt ít nhất 2 ngày. Chủ dự án, người khiếu nại, người góp vốn và người được bốc đều có lý do để gọi.
 
-*Phần còn phải tin Chainlink:* Chainlink có thể giữ lại số xấu để làm hỏng lượt (tối đa 3 lần mỗi milestone), hoặc tắt wrapper. Khi đó không nộp được, tới hạn thì hoàn tiền. Chainlink không lấy được tiền.
+Một lượt im lặng chặn các lượt xếp sau nó. Lượt xin lúc `T` chờ các lượt trước tối đa tới `T + 1 ngày`, vì khi đó mọi lượt cũ hơn đã quá 24 giờ. Còn lại ít nhất 2 ngày trước khi chính nó hết hạn.
+
+*Phần còn phải tin Chainlink:* Chainlink có thể giữ lại số xấu để làm hỏng lượt, hoặc tắt wrapper. Tắt hẳn thì không bốc được, và hết lượt thì hoàn tiền.
+
+Nếu Chainlink **thông đồng** với chủ dự án thì cơ chế **không còn an toàn**: họ giữ lại mọi số không có lợi, đợi 24 giờ, xin số khác, cho tới khi trúng người của mình, rồi làm tương tự với hội đồng. Khoảng chờ 6 ngày giới hạn họ ở 3 lượt mỗi lần nộp, chỉ làm chậm chứ không chặn được (R6).
 
 **Thông số Sepolia**, đọc trên chain qua 2 RPC ở block 12414386 và 12414387:
 
@@ -132,23 +180,45 @@ Gas callback: 100.000 **không đủ** trên Sepolia hiện nay (hardfork Amster
 | Phương án | Coordinator hoặc Court hỏng thì sao |
 |---|---|
 | Trong Coordinator | Coordinator lỗi có thể thả tiền sớm |
-| **Trong Escrow** | Escrow tự đếm 3 ngày từ lúc duyệt. `release()` không hỏi contract nào khác |
+| **Trong Escrow** | Escrow tự đếm 3 ngày từ lúc duyệt. `finalize()` không hỏi contract nào khác |
 
-Trong Escrow, Coordinator chỉ có thể *báo* duyệt, khiếu nại hay phán quyết. Không lời gọi nào rút ngắn được 3 ngày. Phán quyết "giữ" đưa về `Held` với mốc cũ, nên vẫn phải qua đủ 3 ngày từ lúc duyệt.
+Trong Escrow, Coordinator chỉ có thể *báo* quyết định, khiếu nại hay phán quyết. Không lời gọi nào rút ngắn được 3 ngày. Phán quyết "giữ" cho một quyết định duyệt đưa về `Held` với mốc cũ, nên vẫn phải qua đủ 3 ngày từ lúc duyệt.
 
 **Luật khiếu nại.**
 
 | Câu hỏi | Chọn | Phương án khác và lý do bỏ |
 |---|---|---|
-| Ai | Mọi ví trừ chủ dự án và người vừa duyệt | Chỉ người góp vốn: bỏ mất người ngoài biết việc |
-| Bao lâu | 3 ngày sau khi duyệt | 1 ngày dễ lọt cuối tuần. 7 ngày làm mỗi milestone dài thêm 4 ngày |
-| Mấy lần | 1 lần cho mỗi lần duyệt, 1 vòng hội đồng | Nhiều vòng kiểu Kleros: thêm 22 ngày chờ và cần 4 + 7 ví, nhóm nhỏ không đủ |
-| Cọc | 75 | 45 không để lại gì cho người duyệt đúng. 150 làm người khiếu nại thật bị lỗ |
+| Ai khiếu nại quyết định duyệt | Mọi ví trừ chủ dự án và người vừa duyệt | Chỉ người góp vốn: bỏ mất người ngoài biết việc |
+| Ai khiếu nại quyết định từ chối | Chỉ chủ dự án | Ai cũng được: kẻ xấu chiếm mất lượt khiếu nại duy nhất |
+| Bao lâu | 3 ngày sau quyết định | 1 ngày dễ lọt cuối tuần. 7 ngày làm mỗi milestone dài thêm 4 ngày |
+| Mấy lần | 1 lần cho mỗi quyết định, 1 vòng hội đồng | Nhiều vòng kiểu Kleros: thêm khoảng 10 ngày chờ mỗi vòng và cần 7 ví nữa, nhóm nhỏ không đủ |
+| Cọc | 75. Không ai từng xin hội đồng thì chỉ trả lại 55 | 45 không để lại gì cho người thẩm định đúng. 150 làm người khiếu nại thật bị lỗ 1,08 |
 | Bằng chứng | Hash và URI trong event. Ai cũng `addEvidence` được tới khi phán quyết | Lưu trong storage: đắt, không cần cho luật |
 
-Chỉ có một lượt khiếu nại, nên kẻ gian có thể tự khiếu nại trước bằng lý do dở. Vì vậy ai cũng nộp thêm bằng chứng được, và hội đồng phán về **bằng chứng của milestone**, không phán về lý do khiếu nại. Mô phỏng tính cả chiêu này.
+Chỉ có một lượt khiếu nại, nên kẻ gian có thể tự khiếu nại trước bằng lý do dở. Hai điều chặn việc này: ai cũng nộp thêm bằng chứng được, và **không phiếu nào mở trước khi hết 3 ngày công khai**. Hội đồng phán về **bằng chứng của milestone**, không phán về lý do khiếu nại. Mô phỏng tính cả chiêu này.
 
-**Khiếu nại quyết định từ chối: không cho.** Cho phép thì cần thêm một nhánh hội đồng và chủ dự án có ví phụ sẽ kiện mọi lần bị từ chối. Thay vào đó lần nộp sau bốc người khác, nên cần **hai người ngẫu nhiên độc lập** mới đánh hỏng một milestone. Nếu cùng một bằng chứng (cùng hash) bị từ chối rồi được duyệt và giải ngân ở lần kế, người từ chối trước mất 25 và không có phí.
+**Khiếu nại mà không ai xin hội đồng: đốt 20 (`NO_PANEL_FEE`).** Kẻ gian khiếu nại chính dự án giả của mình ở giây cuối của 3 ngày rồi để đó. Suất của người thẩm định bị giữ 2 + 3 + 3 = 8 ngày, dài hơn 6 ngày chờ bốc lại, nên một lần khoá phủ được hai lượt bốc.
+
+| Phương án | Vấn đề |
+|---|---|
+| Trả lại đủ 75 (luật cũ) | Khoá 8 ngày chỉ tốn 20. Kẻ giữ 2/12 ví phá hai milestone cùng lúc lời 17,1 mỗi milestone; 4/20 ví phá ba lời 24,3 |
+| Trả 20 cho người thẩm định | Người thẩm định đồng loã lấy lại được khoản này |
+| Phạt cả khi đã xin mà lượt bốc hỏng | Phạt người khiếu nại đúng vì lỗi của Chainlink |
+| **Đốt 20, chỉ khi chưa ai từng xin hội đồng** | Khiếu nại lúc wrapper tắt cũng mất 20 (R7) |
+
+Với luật này hai con số trên còn 4,2 và 5,0. Kẻ gian tránh được khoản 20 này bằng cách tự xin hội đồng ở giây cuối và giữ suất tới khoảng 11 ngày. Khi đó hội đồng thường bốc được, và khiếu nại vô cớ mất cả 75. Ai cũng xin hội đồng thay được bằng `requestPanel`, phí khoảng 0,0005 ETH. Giao diện phải nhắc người khiếu nại làm việc đó trong 3 ngày.
+
+**Khiếu nại quyết định từ chối: cho, nhưng lật chỉ huỷ lần nộp.** Đề bài đề xuất mặc định là không cho. Số liệu dẫn tới lựa chọn khác:
+
+| Phương án | Kẻ phá hoại lời ở `p` = 25% | Chủ dự án gian lời ở `p` = 25% |
+|---|---|---|
+| Không cho khiếu nại từ chối | 21,5 | −10,1 |
+| Cho, lật thì giải ngân luôn | không đo | **+67,2** |
+| **Cho, lật thì huỷ lần nộp và nộp lại** | 6,0 | −10,1 |
+
+6,0 gần bằng tiền phí mà cùng số suất đó kiếm được khi thẩm định trung thực (5,0), nên phá hoại gần như không lời thêm. Muốn tiền ra vẫn phải có một người được bốc ngẫu nhiên **duyệt**, và quyết định duyệt đó vẫn phải qua 3 ngày chờ. Cái mất: chủ dự án phải khiếu nại trong 3 ngày và đặt cọc 75.
+
+Chủ dự án nộp lại ngay khi quyết định từ chối còn chờ thì coi như chấp nhận nó: lần đó thành `Rejected` và lần mới bắt đầu.
 
 **Bỏ phiếu.**
 
@@ -159,35 +229,62 @@ Chỉ có một lượt khiếu nại, nên kẻ gian có thể tự khiếu n�
 | Người bỏ sau chép phiếu người trước | Được, và có lời | Không, phiếu niêm phong gắn với địa chỉ |
 | Mua phiếu | Dễ kiểm | Vẫn kiểm được bằng cách đưa salt. Không chống được |
 
-Đủ 3 phiếu niêm phong thì mở được ngay, không đợi hết 2 ngày. `voteHash = keccak256(abi.encode(chainid, court, caseId, juror, vote, salt))`, vote 1 là giữ, 2 là lật.
+Hạn niêm phong là `max(resolvedAt + 2 ngày, hết 3 ngày công khai)`, cố định và không rút ngắn khi đủ 3 phiếu. Sau hạn đó có đúng 1 ngày để mở phiếu. Mốc cố định để người niêm phong cuối không điều khiển được giờ mở phiếu của người khác. `voteHash = keccak256(abi.encode(chainid, court, caseId, juror, vote, salt))`, vote 1 là giữ, 2 là lật.
 
-**Im lặng, hoà, thiếu phiếu.** Cần 2 phiếu cùng phía. Không có thì kết quả là `Undecided`: **không giải ngân**, mất một lần nộp, không tính là từ chối. Vì "không quyết được" không bao giờ thả tiền, bịt miệng thành viên không giúp chủ dự án gian. Vì nó cũng không phạt chủ dự án một lần từ chối, bịt miệng không đánh hỏng dự án nhanh hơn 3 lần. Ai im lặng mất 40, gấp đôi mức phạt bỏ phiếu thiểu số, nên im lặng luôn tệ hơn bỏ phiếu.
+**Im lặng, hoà, thiếu phiếu.** Cần 2 phiếu cùng phía. Không có thì kết quả là `Undecided`: **không giải ngân**, mất một lần nộp, không tính là bị đánh hỏng. "Không quyết được" không bao giờ thả tiền, nên bịt miệng thành viên không giúp chủ dự án gian. Nó cũng không cộng vào 3 lần đánh hỏng, nên bịt miệng phải lặp đủ 4 lần nộp mới phá được dự án. Ai im lặng mất 40, gấp đôi mức phạt phiếu thiểu số, nên im lặng tệ hơn bỏ phiếu, trừ khi phần dự phòng chỉ còn từ 20 trở xuống.
+
+Thành viên trung thực quên việc thì vẫn có hại. Một lần duyệt gian (`p = 25%`) lỗ 25,4 khi không ai quên, lỗ 7,7 khi 10% quên, **lời 1,8 khi 15% quên**. Cả ván thì gian lận vẫn lỗ tới mức 30% quên, và lời 8,6 ở 40%. Lời của kẻ phá hoại tăng từ 6,0 lên 6,8 ở 10% và 46,3 ở 30%. Vì vậy vùng an toàn công bố có điều kiện "im lặng ≤ 10%".
+
+**Không tải được bằng chứng: quyết định thứ ba.** Hội đồng không biết được một file có tải được vào hôm qua hay không.
+
+| Phương án | Vấn đề |
+|---|---|
+| Từ chối, hội đồng luôn phán theo file lúc xử | Chủ dự án để link chết, chờ bị từ chối, bật lại link rồi khiếu nại: người thẩm định đúng mất 200 |
+| Từ chối, hội đồng tha nếu lý do là "không tải được" | Người thẩm định xấu luôn viết lý do đó, và từ chối bừa không còn bị phạt |
+| **`Unavailable`: huỷ lần nộp ngay, không khiếu nại được, không strike, không cắt cọc** | Người thẩm định xấu huỷ được một lần nộp mà không mất gì |
+
+Người thẩm định không nhận phí, để không ai có lời khi báo sai. Phí 20 của chủ dự án bị **đốt**: nếu trả lại, chủ dự án gian để link chết và nộp lại miễn phí cho tới khi bốc trúng người của mình. Mô phỏng cho kẻ phá hoại dùng nước này ở mọi lần nộp: lời của họ ở `p = 25%` là 6,0, còn phí thẩm định trung thực với cùng số suất là 5,0. Người đó không được bốc lại cho milestone này. Phần còn hở: ai đó trả tiền cho người được bốc để họ báo `Unavailable` (R13).
+
+**Người thẩm định im lặng: mất 40.** Phạt nặng hơn không chặn thêm được gì, vì ai muốn huỷ một lần nộp thì đã có `Unavailable`. 40 là mức cao nhất đã thử mà người trung thực lỡ 1 việc trong 10 vẫn còn lời (0,78 mỗi việc; mức 50 thì lỗ 0,22).
 
 **Quy tắc bằng chứng cho người thẩm định và hội đồng** (ghi trên giao diện, contract không kiểm được):
 
-1. Không tải được bằng chứng, hoặc hash không khớp, thì từ chối.
-2. Trước khi duyệt phải giữ một bản sao và ghi URI bản sao đó vào báo cáo của `decide`. Làm vậy chặn chiêu chủ dự án gỡ file sau khi được duyệt rồi tự khiếu nại để lấy cọc.
-3. Hội đồng phán trên đúng các byte khớp `evidenceHash`, ai nộp bản sao cũng được.
+1. Không tải được byte nào khớp `evidenceHash`, hoặc tải được mà không đọc được (ví dụ file mã hoá), thì người thẩm định chọn `Unavailable`, không chọn từ chối. Hội đồng không có lựa chọn này: gặp file như vậy thì **lật** quyết định duyệt và **giữ** quyết định từ chối.
+2. Trước khi duyệt hoặc từ chối phải giữ một bản sao và ghi URI bản sao đó vào báo cáo của `decide`. Làm vậy chặn chiêu chủ dự án gỡ file sau khi có quyết định rồi khiếu nại để lấy thưởng.
+3. Hội đồng luôn phán trên đúng các byte khớp `evidenceHash`, ai nộp bản sao cũng được. Lý do "lúc đó không tải được" **không** cứu một quyết định từ chối.
+4. Bản sao phải được nộp (`addEvidence` hoặc URI trong `decide`) muộn nhất **12 giờ trước hạn niêm phong**, để cả ba thành viên kịp tải và kiểm. Nộp muộn hơn thì coi như không có. Tới mốc đó mà không ai đưa ra được các byte thì hội đồng phán như bằng chứng không có: lật quyết định duyệt, giữ quyết định từ chối. **Không niêm phong phiếu "không có bằng chứng" trước mốc đó**, vì phiếu đã niêm phong không đổi được. Giao diện chặn việc này, và lưu giờ cùng hash của mỗi lần thử tải.
+5. `evidenceHash = keccak256(các byte thô của file)`. Nội dung nằm sau một đường link ghi trong file **không** được tính, vì link đó đổi được sau này.
+6. Chỉ xét những gì đọc được từ các byte đó và từ giao dịch `submit`, tính tới lúc `decide`. Khoá giải mã hay file đưa ra sau đó coi như không có. Thứ nộp qua `addEvidence` chỉ được dùng làm bản sao của các byte đó, hoặc làm lập luận. Quy tắc này chặn chiêu nộp file mã hoá, chờ bị từ chối rồi mới công bố khoá để lật.
+7. File bằng chứng tối đa 1.000.000 byte, như `MAX_EVIDENCE_FILE_BYTES` của giao diện hiện nay. File lớn hơn thì coi như không tải được, xử theo quy tắc 1.
+8. Bằng chứng đọc được mà không chứng minh rõ một tiêu chí nào đó thì **từ chối**, không duyệt theo thiện chí. Chủ dự án làm thật vẫn nộp lại hoặc khiếu nại được, còn người duyệt nhầm mất 200 (R15).
 
 ### 2.5 Dòng tiền
 
-`U`, `O`, `S` là số phiếu giữ, lật, im lặng (`U + O + S = 3`; niêm phong mà không mở cũng là im lặng).
+`U`, `O`, `S` là số phiếu giữ, lật, im lặng (`U + O + S = 3`; niêm phong mà không mở cũng là im lặng). Bảng này đúng cho cả khiếu nại quyết định duyệt và quyết định từ chối.
 
-| Kết quả | Tiền vào | Người khiếu nại | Người thẩm định | Mỗi phiếu thắng | Đốt |
+| Kết quả | Tiền vào Court | Người khiếu nại | Người thẩm định | Mỗi phiếu thắng | Đốt |
 |---|---|---|---|---|---|
-| Giữ (`U ≥ 2`) | 75 + 20·O + 40·S | 0 | 75 − 15·U (và 10 phí từ ngân sách) | 15 | 20·O + 40·S |
-| Lật (`O ≥ 2`) | 75 + 200 + 20·U + 40·S | 75 + 40 | 0 (mất 200) | 15 | 160 − 15·O + 20·U + 40·S |
-| Không đủ phiếu (`S ≥ 1`) | 75 + 40·S | 75 | 10 phí từ ngân sách | 15 cho mỗi người có mở phiếu | 40·S − 15·(U + O) |
-| Bốc hội đồng hỏng | 75 | 75 | 10 phí từ ngân sách | không có | 0 |
+| Giữ (`U ≥ 2`) | 75 + 20·O + 40·S | 0 | 75 − 15·U | 15 | 20·O + 40·S |
+| Lật (`O ≥ 2`) | 75 + 200 + 20·U + 40·S | 75 + 40 | 0, và mất 200 | 15 | 160 − 15·O + 20·U + 40·S |
+| Không đủ phiếu (`S ≥ 1`) | 75 + 40·S | 75 | 0 | 15 cho mỗi người có mở phiếu | 40·S − 15·(U + O) |
+| Đã xin hội đồng nhưng không lượt nào bốc được trong 3 ngày | 75 | 75 | 0 | không có | 0 |
+| Không ai từng xin hội đồng trong 3 ngày | 75 | 55 | 0 | không có | 20 |
+
+Ngoài bảng, người thẩm định nhận phí 20 từ ngân sách trong mọi trường hợp trừ khi bị lật, im lặng hoặc báo `Unavailable`.
+
+**Khi phần dự phòng 40 đã cạn** vì ngồi nhiều vụ, số cắt thật là `taken = min(mức phạt, phần còn lại)`. Contract cắt người thua trước rồi mới trả người thắng:
+
+- Giữ hoặc lật: tiền công lấy từ cọc 75 hoặc từ 200, nên luôn đủ. Phần đốt giảm đúng bằng phần không cắt được.
+- Không đủ phiếu: 75 đã hứa trả người khiếu nại, nên mỗi người có mở phiếu nhận `min(15, tổng taken / số người mở)`. Phần lẻ do chia bị đốt. Không ai mở phiếu (`S = 3`) thì không chia cho ai: đốt hết phần đã cắt, và phải tránh phép chia cho 0.
 
 Cả 10 tổ hợp phiếu cho tổng vào bằng tổng ra. Fuzz 512 lượt trên nguyên mẫu kiểm từng con số và số dư contract tới đơn vị nhỏ nhất.
 
 | Trường hợp khác | Dòng tiền |
 |---|---|
-| Duyệt, không khiếu nại | 10 từ ngân sách tới người thẩm định |
-| Từ chối đúng | 10 từ ngân sách tới người thẩm định |
-| Từ chối, sau đó cùng hash được giải ngân ở lần kế | 25 từ cọc bị đốt, không có phí |
+| Có quyết định, không bị lật | 20 từ ngân sách tới người thẩm định |
 | Người thẩm định im lặng | 40 từ cọc bị đốt, không có phí |
+| Người thẩm định báo `Unavailable` | 20 từ ngân sách bị đốt, không ai nhận phí, không ai mất cọc |
+| Tạo dự án | Chủ dự án nạp ngân sách `80 × số milestone` (4 lần nộp × 20) |
 | Dự án kết thúc | Ngân sách còn lại về chủ dự án |
 | Milestone giải ngân | Đúng `amount` về chủ dự án |
 | Hoàn tiền | `refundPool * góp / tổng góp còn lại`. Người nhận cuối lấy phần làm tròn |
@@ -200,30 +297,43 @@ Tiền đốt chuyển tới `0x…dEaD`, vì MockUSDC không có hàm đốt c�
 
 | Phương án | Vấn đề |
 |---|---|
-| Mốc tuyệt đối, cách nhau ít nhất 80 ngày | Dự án 3 milestone dài tối thiểu 240 ngày dù mọi thứ suôn sẻ |
+| Mốc tuyệt đối, cách nhau ít nhất 153 ngày | Dự án 3 milestone dài tối thiểu 459 ngày dù mọi thứ suôn sẻ |
 | **Thời lượng tương đối** | Người góp vốn không biết trước ngày chính xác, chỉ biết trần |
 
-Một lần nộp dài nhất: bốc và thẩm định 9 ngày (24 giờ VRF, tối đa 5 ngày tới khi xử lý, 2 ngày quyết định, 2 ngày dư), chờ 3 ngày, khiếu nại 10 ngày (5 + 2 ngày niêm phong + 1 ngày mở, 2 ngày dư). Cộng 22 ngày. Sau mỗi lần không đạt có `max(hạn cũ, bây giờ + 7 ngày)` để nộp lại.
+Một lần nộp dài nhất **33 ngày**:
 
-- Một milestone: tối đa `work + 3 × 22 + 2 × 7 = work + 80 ngày`.
-- Cả dự án: tối đa `90 (gọi vốn) + tổng work (≤ 365) + 80 × số milestone`. Với trần 5 milestone là **855 ngày**, chỉ khi mọi người cố kéo tới hạn cuối ở mọi bước.
+| Đoạn | Trần của Escrow | Gồm |
+|---|---|---|
+| Bốc và thẩm định | 20 ngày | 14 ngày xin bốc + 3 ngày tới khi xử lý + 2 ngày quyết định + 1 ngày dư |
+| Chờ | 3 ngày | Khiếu nại được tới giây cuối |
+| Khiếu nại | 10 ngày | 3 ngày xin bốc + 3 ngày tới khi xử lý + 2 ngày niêm phong + 1 ngày mở + 1 ngày dư |
+
+Hạn niêm phong có thể bị đẩy tới hết 3 ngày công khai. Điều này không phá trần 10 ngày: hết công khai muộn nhất là 3 ngày sau khiếu nại, nên chỉ có tác dụng khi hội đồng được bốc sớm.
+
+Sau mỗi lần không đạt có `max(hạn cũ, bây giờ + 7 ngày)` để nộp lại.
+
+- Một milestone: tối đa `work + 4 × 33 + 3 × 7 = work + 153 ngày`.
+- Cả dự án: tối đa `90 (gọi vốn) + tổng work (≤ 365) + 153 × số milestone`. Với trần 5 milestone là **1.220 ngày**, chỉ khi mọi người cố kéo tới hạn cuối ở mọi bước, và luôn có ai đó bấm nút ngay khi quá hạn.
 - Đường thuận lợi: mỗi milestone tốn khoảng 3 ngày ngoài thời gian làm việc.
 
-**Mốc tiền ra muộn nhất từ mọi trạng thái.** Mọi hàm thoát ở đây ai cũng gọi được.
+`attempt` và `strikes` về 0 khi sang milestone mới, nên một milestone khó không ăn vào lượt của milestone sau.
+
+**Mốc tiền ra muộn nhất từ mọi trạng thái.** Mọi hàm thoát ở đây ai cũng gọi được, trừ hai dòng cuối là người nhận tự rút tiền của mình.
 
 | Trạng thái | Hết hạn sau | Lối thoát | Kết quả |
 |---|---|---|---|
 | Funding | `FUNDING_DEADLINE` | `expire()` | Hoàn tiền |
 | Working | `workDeadline` | `expire()` | Hoàn tiền |
-| InReview | `stageSince + 9 ngày` | `Coordinator.settle()` (sớm hơn), `expire()` | `Undecided`: làm lại hoặc hoàn tiền |
-| Held | `stageSince + 3 ngày` | `release()` | Giải ngân |
+| InReview | `stageSince + 20 ngày` | `Coordinator.settle()` (sớm hơn), `expire()` | `Undecided`: làm lại hoặc hoàn tiền |
+| Held, đã duyệt | `stageSince + 3 ngày` | `finalize()` | Giải ngân |
+| Held, đã từ chối | `stageSince + 3 ngày` | `finalize()` | `Rejected`: làm lại hoặc hoàn tiền |
 | Challenged | `challengedAt + 10 ngày` | `Court.settle()` (sớm hơn), `expire()` | `Undecided`: làm lại hoặc hoàn tiền |
 | Refundable | ngay | `refund()` của từng người góp | Tiền về ví |
 | Completed | ngay | `withdraw()` của chủ dự án | Tiền về ví |
 
-Bốn lối thoát của Escrow không gọi contract nào ngoài token, nên Pool, Coordinator, Court và Chainlink cùng hỏng thì tiền dự án vẫn ra. Cọc trong Pool thì phụ thuộc Coordinator và Court gọi `release`. Hai contract này bất biến, và `settle` của chúng không có điều kiện nào phụ thuộc một người cụ thể.
+`finalize()`, `expire()`, `refund()`, `withdraw()` không gọi contract nào ngoài token, nên Pool, Coordinator, Court và Chainlink cùng hỏng thì tiền dự án vẫn ra. Cọc trong Pool thì phụ thuộc Coordinator và Court gọi `release`. Hai contract này bất biến, và `settle` của chúng không có điều kiện nào phụ thuộc một người cụ thể.
 
-Suất cọc bị khoá lâu nhất: người duyệt 2 + 3 + 10 ngày; người từ chối 7 ngày, cộng tối đa 22 ngày nếu chủ dự án nộp lại trong lúc đó; thành viên hội đồng 3 ngày.
+Suất bị khoá lâu nhất, nếu có người gọi `settle` đúng lúc: người thẩm định 2 + 3 + 10 = 15 ngày; thành viên hội đồng 4 ngày. `expire()` không nhả suất: khi Escrow đã bỏ cuộc vì quá 10 ngày, `Coordinator.settle` vẫn đợi `Court.settle` rồi mới nhả người thẩm định, vì tiền cọc phải theo phiếu. `Court.settle` lúc đó đã gọi được, nên việc đợi này không kéo dài thêm.
 
 **Đúng giây biên.** Quy tắc chung: hành động của người được hẹn chạy khi `t <= hạn`; lối thoát chỉ chạy khi `t > hạn`.
 
@@ -231,17 +341,20 @@ Suất cọc bị khoá lâu nhất: người duyệt 2 + 3 + 10 ngày; người
 |---|---|---|
 | `FUNDING_DEADLINE` | `contribute` | `expire` |
 | `workDeadline` | `submit` | `expire` |
+| `maturesAt` | chưa được bốc nếu `requestedAt < maturesAt` | được bốc (tính cả `requestedAt == maturesAt`) |
 | `requestedAt + 1 ngày` | callback được ghi | `processDraws` ghi `Failed` nếu chưa có số |
-| `requestedAt + 5 ngày` | `processDraws` chọn người | `processDraws` ghi `Failed` |
+| `requestedAt + 3 ngày` | `processDraws` chọn người | `processDraws` ghi `Failed` |
+| `requestedAt + 6 ngày` (lần xin trước, thẩm định) | không ai xin bốc lại được (`TooEarly`) | `requestReviewer`, nếu lượt đó `Failed` và còn trong 14 ngày |
+| `submittedAt + 14 ngày` | `requestReviewer` | `Coordinator.settle` nếu lượt cuối `Failed` hoặc chưa xin |
 | `resolvedAt + 2 ngày` (thẩm định) | `decide` | `Coordinator.settle` phạt im lặng |
-| `stageSince + 3 ngày` (Held) | `challenge` | `release` |
-| `resolvedAt + 2 ngày` (niêm phong) | `commit` | `reveal` (hoặc sớm hơn khi đủ 3 phiếu niêm phong) |
-| `mốc mở phiếu + 1 ngày` | `reveal` | `Court.settle` (hoặc sớm hơn khi đủ 3 phiếu mở) |
-| `stageSince + 9 ngày` | `onDecision` | `expire` |
+| `stageSince + 3 ngày` (Held) | `challenge` | `finalize` |
+| `challengedAt + 3 ngày` | `requestPanel` | `Court.settle` nếu lượt cuối `Failed` hoặc chưa xin |
+| `max(resolvedAt + 2 ngày, hết công khai)` | `commit` | `reveal` |
+| hạn trên + 1 ngày | `reveal` | `Court.settle` (sớm hơn khi đủ 3 phiếu mở) |
+| `stageSince + 20 ngày` (InReview) | `onDecision`, `onUndecided` | `expire`; `onUndecided` cũng còn chạy, cùng kết quả |
 | `challengedAt + 10 ngày` | `onVerdict` có hiệu lực | `expire`; `Court.settle` vẫn chia tiền theo phiếu nhưng milestone là `Undecided` |
-| `decidedAt + 7 ngày` (từ chối) | chờ | `Coordinator.settle` trả phí và nhả suất, nếu chưa có lần nộp kế |
 
-Sau hạn 9 ngày và 10 ngày, `expire()` và `settle()` cùng gọi được nhưng cho **cùng** kết quả `Undecided`.
+Nộp lại khi quyết định từ chối còn trong 3 ngày là việc của riêng chủ dự án, và cho cùng kết quả với `finalize`: lần đó thành `Rejected`. Sau hạn 20 và 10 ngày, `expire()` và `settle()` cùng gọi được, có chủ ý, vì cả hai cho **cùng** kết quả `Undecided`.
 
 ### 2.7 F. Kiến trúc
 
@@ -249,7 +362,7 @@ Sau hạn 9 ngày và 10 ngày, `expire()` và `settle()` cùng gọi được n
 |---|---|
 | Một Coordinator lớn | v2 đã 17.875 trên 24.576 byte, thêm bốc thăm và hội đồng thì vượt |
 | Proxy hoặc clone | Trái quyết định "không proxy"; clone thêm một lớp phải kiểm |
-| **5 contract, tiền của người thẩm định gom vào Pool** | Có 2 chỗ giữ tiền, 4 liên kết phải kiểm |
+| **5 contract, tiền của người thẩm định gom vào Pool** | Có 2 chỗ giữ tiền, các liên kết phải kiểm lúc deploy |
 
 ```mermaid
 flowchart TB
@@ -264,35 +377,37 @@ flowchart TB
   U5[Hội đồng] -->|commit, reveal| CT
   CO -->|onSubmit, onDecision, onChallenge, onVerdict| ESC
   CT -->|onChallenge, onVerdict| CO
-  CO -->|requestDraw, collect, pay, slash, release| POOL
-  CT -->|requestDraw, collect, pay, slash, release| POOL
+  CO -->|requestDraw, collect, pay, burn, slashReview, release| POOL
+  CT -->|requestDraw, collect, pay, burn, slashJuror, release| POOL
   POOL -->|xin số, trả ETH| VRF[Chainlink wrapper]
   VRF -->|số ngẫu nhiên| POOL
 ```
 
 Pool **không gọi ngược** Coordinator hay Court khi bốc xong. Hai module đọc `drawResult`. Lý do: lời gọi ngược mà revert sẽ chặn cả hàng đợi, còn bọc `try/catch` thì người gọi có thể cấp thiếu gas để bỏ kết quả. Ngoại lệ duy nhất là `isExcluded`, hàm `view` chỉ đọc state đã đóng băng.
 
+`collect(from, amount)` kéo token từ `from` đã `approve` cho **Pool**. Chỉ hai module gọi được, và cả hai chỉ truyền chính người đang gọi: Court truyền `msg.sender`; Registry truyền `msg.sender` của `createProject` cho Coordinator. Contract thật phải giữ điều này, vì `approve` dư của người khác nằm trong tầm với của `collect`.
+
 Kích thước và gas của nguyên mẫu (giới hạn 24.576 runtime, 49.152 initcode):
 
 | Contract | Runtime | Initcode | Gas deploy trên fork Sepolia |
 |---|---|---|---|
-| ReviewerPool | 12.030 | 12.621 | 18.924.504 |
-| ReviewCoordinator | 11.979 | 12.405 | 18.839.452 |
-| AppealCourt | 8.670 | 9.003 | 13.724.188 |
-| ProjectRegistry | 10.170 | 11.471 | 15.960.729 |
-| MilestoneEscrow | 7.100 | 8.481 | nằm trong `createProject` |
+| ReviewerPool | 13.674 | 14.300 | 21.466.886 |
+| ReviewCoordinator | 12.817 | 13.250 | 20.134.729 |
+| AppealCourt | 9.988 | 10.321 | 15.762.354 |
+| ProjectRegistry | 10.409 | 12.418 | 16.345.449 |
+| MilestoneEscrow | 7.365 | 8.720 | nằm trong `createProject` |
 
 | Hàm | Gas trên fork Sepolia | | Hàm | Gas trên fork Sepolia |
 |---|---|---|---|---|
-| `stake(1)` | 447.797 | | `challenge` | 1.241.698 |
-| `createProject`, 1 milestone | 11.917.520 | | `commit` | 282.661 |
-| `contribute`, làm dự án chạy | 499.843 | | `reveal` | 80.505 |
-| `submit` | 1.357.345 | | `Court.settle`, lật | 861.960 |
-| `processDraws`, 1 người | 512.593 | | `Coordinator.settle` | 92.212 |
-| `processDraws`, 3 người | 693.051 | | Chainlink trả số | 152.539 |
-| `decide` | 81.275 | | | |
+| `stake()` | 450.405 | | `challenge`, kèm xin bốc | 1.342.964 |
+| `createProject`, 1 milestone | 12.323.113 | | `commit` | 164.270 |
+| `contribute`, làm dự án chạy | 499.818 | | `reveal` | 80.444 |
+| `submit`, kèm xin bốc | 1.360.298 | | `Court.settle`, lật | 987.556 |
+| `processDraws`, 1 người | 426.906 | | `Coordinator.settle` | 88.298 |
+| `processDraws`, 3 người | 412.730 | | Chainlink trả số | 152.567 |
+| `decide`, duyệt | 81.281 | | `decide`, `Unavailable` | 473.537 |
 
-Số này cao vì Sepolia đang chạy hardfork Amsterdam. Cùng `submit` theo luật `prague` tốn khoảng 349.000.
+Số này cao vì Sepolia đang chạy hardfork Amsterdam, tính phí ghi state cao hơn luật `prague` nhiều lần.
 
 ## 3. Sơ đồ trạng thái
 
@@ -306,31 +421,39 @@ stateDiagram-v2
   state Active {
     [*] --> Working
     Working --> InReview: onSubmit
-    InReview --> Held: onDecision(duyệt)
-    InReview --> Working: từ chối, Undecided
-    Held --> Challenged: onChallenge, trong 3 ngày
-    Challenged --> Held: onVerdict(giữ)
-    Challenged --> Working: lật, Undecided
-    Held --> Working: release, còn milestone sau
+    InReview --> HeldDuyet: onDecision(duyệt)
+    InReview --> HeldTuChoi: onDecision(từ chối)
+    InReview --> Working: Undecided, gồm cả Unavailable
+    HeldDuyet --> Challenged: onChallenge, trong 3 ngày
+    HeldTuChoi --> Challenged: onChallenge của chủ dự án, trong 3 ngày
+    HeldTuChoi --> Working: finalize, Rejected
+    HeldTuChoi --> InReview: onSubmit, chấp nhận Rejected, còn lượt
+    Challenged --> HeldDuyet: giữ quyết định duyệt
+    Challenged --> Working: mọi kết quả khác
+    HeldDuyet --> Working: finalize, còn milestone sau
   }
-  Active --> Refundable: 2 lần từ chối hoặc lật, 3 lần nộp, hoặc quá workDeadline
-  Active --> Completed: release milestone cuối
+  Active --> Refundable: 3 lần đánh hỏng, 4 lần nộp, hoặc quá workDeadline
+  Active --> Completed: finalize milestone cuối
   Refundable --> [*]
   Completed --> [*]
 ```
+
+`HeldDuyet` và `HeldTuChoi` là cùng một `Stage.Held`, phân biệt bằng cờ `approved`.
 
 ### 3.2 Lượt thẩm định (một lần nộp)
 
 ```mermaid
 stateDiagram-v2
-  [*] --> ChoBoc: submit
-  ChoBoc --> ChoQuyetDinh: processDraws, Found
-  ChoBoc --> DaDong: Failed rồi settle, Undecided
-  ChoQuyetDinh --> DaDuyet: decide(duyệt)
-  ChoQuyetDinh --> DaTuChoi: decide(từ chối)
+  [*] --> ChuaBoc: submit, 0 ETH
+  [*] --> ChoSo: submit kèm ETH
+  ChuaBoc --> ChoSo: requestReviewer, trong 14 ngày, lần sau cách lần trước hơn 6 ngày
+  ChoSo --> ChuaBoc: processDraws, Failed, gồm cả trúng suất bận
+  ChoSo --> ChoQuyetDinh: processDraws, Found
+  ChuaBoc --> DaDong: settle sau 14 ngày, Undecided
+  ChoQuyetDinh --> DaQuyet: decide duyệt hoặc từ chối, trong 2 ngày
+  ChoQuyetDinh --> DaDong: decide Unavailable, đốt phí 20
   ChoQuyetDinh --> DaDong: settle sau 2 ngày, phạt 40
-  DaDuyet --> DaDong: settle sau giải ngân hoặc phán quyết
-  DaTuChoi --> DaDong: settle khi lần kế có kết quả, sau 7 ngày, hoặc dự án kết thúc
+  DaQuyet --> DaDong: settle sau 3 ngày chờ hoặc sau phán quyết
   DaDong --> [*]
 ```
 
@@ -338,123 +461,155 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-  [*] --> ChoHoiDong: challenge, thu 75
-  ChoHoiDong --> NiemPhong: processDraws, 3 người
-  ChoHoiDong --> DaXu: Failed rồi settle, trả 75
-  NiemPhong --> MoPhieu: đủ 3 phiếu hoặc hết 2 ngày
+  [*] --> ChuaBoc: challenge 0 ETH, thu 75
+  [*] --> ChoSo: challenge kèm ETH, thu 75
+  ChuaBoc --> ChoSo: requestPanel, trong 3 ngày
+  ChoSo --> ChuaBoc: processDraws, Failed
+  ChoSo --> NiemPhong: processDraws, 3 người
+  ChuaBoc --> DaXu: settle sau 3 ngày, trả 75, hoặc 55 nếu chưa ai xin bốc
+  NiemPhong --> MoPhieu: hết 2 ngày và hết 3 ngày công khai
   MoPhieu --> DaXu: đủ 3 phiếu mở hoặc hết 1 ngày, settle
   DaXu --> [*]
 ```
 
 ## 4. Hằng số
 
-Tất cả là `constant`. Cột cuối là lý do từ mô phỏng, ở tỉ lệ kẻ gian `p = 25%` nếu không ghi khác.
+Tất cả là `constant`. Cột cuối là lý do từ mô phỏng, ở tỉ lệ kẻ gian `p = 25%`, hội đồng nhầm 5% và 95% khả năng có người khiếu nại, nếu không ghi khác. "Một lần duyệt" là tính riêng một quyết định duyệt gian; "cả ván" là chủ dự án gian chơi tối ưu qua mọi lần nộp, kể cả bỏ cuộc sớm.
 
 | Hằng số | Giá trị | Ở đâu | Lý do |
 |---|---|---|---|
-| `SEAT` | 200e6 | Pool | Suất nhỏ nhất làm gian lận 500 lỗ ít nhất 10% cọc (lỗ 36,15). Suất 150 chỉ lỗ 4,17; suất 100 lời 27,81 |
-| `MAX_MILESTONE_AMOUNT` | 500e6 | Escrow | Đầu vào chính sách. Ngưỡng hoà vốn là 680 ở 25% và 486 ở 30% |
-| `FEE` | 10e6 | Coordinator | Thẩm định trung thực lời 2,28; duyệt bừa lỗ 20,59 |
-| `BOND` | 75e6 | Court | Trả đủ 3 thành viên (45) và còn 30 cho người duyệt đúng. Khiếu nại bừa lỗ 54,95 |
-| `BOUNTY` | 40e6 | Court | Khiếu nại đúng lời 13,95. Lớn hơn thì tự khiếu nại có lợi hơn |
+| `SEAT` | 200e6 | Pool | Suất 200 làm một lần duyệt gian 500 lỗ 36,15. Suất 150 chỉ lỗ 4,17; suất 100 lời 27,81 |
+| `RESERVE` | 40e6 | Pool | Đủ trả một lần im lặng. Dù cạn hẳn, cả ván gian vẫn lỗ 9,7 |
+| `MATURITY` | 7 ngày | Pool | Chọn theo lịch. Làm lộ sớm đợt suất lạ, không chặn được người đủ vốn (§2.2) |
+| `MAX_GOAL` | 500e6 | Escrow | Tổng mọi milestone. Đầu vào chính sách: ngưỡng hoà vốn của một lần duyệt là 680 ở 25% và 486 ở 30%, khi luôn có người khiếu nại. Đặt trần cho cả dự án chứ không cho từng milestone, vì phá một milestone lấy lại được toàn bộ phần còn lại (§9.1) |
+| `MIN_MILESTONE_AMOUNT` | 100e6 | Escrow | Mỗi milestone cho kẻ phá thêm một bộ 3 strike mới. Không có mức tối thiểu thì 4 milestone gần bằng 0 đứng trước một milestone 500 nâng mức vượt từ 1,2 lên 5,8 (nhóm 2/10; số của vòng tấn công 6, không nằm trong script). 100 vừa đủ cho 5 milestone trong trần 500 |
+| `FEE` | 20e6 | Coordinator | Thẩm định trung thực lời 5,32. Phí 15 chỉ còn 0,65, phí 10 lỗ 4,02 |
+| `SILENT_SLASH` (thẩm định) | 40e6 | Coordinator | Lỡ 1 việc trong 10 vẫn còn lời 0,78. Mức 50 thì lỗ 0,22 (§2.4) |
+| `BOND` | 75e6 | Court | Trả đủ 3 thành viên (45) và còn 30 cho người thẩm định đúng. Khiếu nại bừa lỗ 54,95 |
+| `BOUNTY` | 40e6 | Court | Bằng 20% suất. Khiếu nại đúng lời 13,95. Với suất 100 và thưởng 20 thì người khiếu nại đúng lỗ 2,04 |
+| `NO_PANEL_FEE` | 20e6 | Court | Bằng `FEE`, để khoá 8 ngày không rẻ hơn hai lần khoá 5 ngày. Không có nó thì 2/12 ví phá hai milestone cùng lúc lời 17,1; có thì còn 4,2 (§2.4) |
 | `JUROR_FEE` | 15e6 | Court | Thành viên trung thực lời 9,36, bỏ phiếu bừa 4,67 |
 | `MINORITY_SLASH` | 20e6 | Court | Bằng 0 thì bỏ phiếu bừa (10,57) gần bằng trung thực (11,44) |
-| `SILENT_SLASH` | 40e6 | Coordinator, Court | Gấp đôi phiếu thiểu số, và một người im lặng đủ trả 2 × 15 |
-| `FALSE_REJECT_SLASH` | 25e6 | Coordinator | Từ chối bừa lỗ 17,51. Phạt 100 làm người trung thực lỗ 1,75 |
-| `MAX_REJECTIONS`, `MAX_ATTEMPTS` | 2, 3 | Escrow | Cần hai người độc lập để đánh hỏng; lần thứ ba dành cho im lặng hoặc VRF hỏng |
-| `CHALLENGE_WINDOW` | 3 ngày | Escrow | Gian lận 500 cần ít nhất 90,4% khả năng bị phát hiện, nên cửa sổ phải qua được cuối tuần. Chọn theo lịch, mô phỏng không đo thời gian |
+| `SILENT_SLASH` (hội đồng) | 40e6 | Court | Gấp đôi phiếu thiểu số, và một người im lặng đủ trả 2 × 15 |
+| `MAX_STRIKES`, `MAX_ATTEMPTS` | 3, 4 | Escrow | Gian lận không đổi giữa (2, 3) và (4, 5), vì kẻ gian bỏ cuộc sau lần đầu. Chọn 3 và 4 để dự án tốt chịu được hai lần đánh hỏng và một lần im lặng |
+| `CHALLENGE_WINDOW` | 3 ngày | Escrow | Một lần duyệt gian 500 cần ít nhất 90,4% khả năng bị khiếu nại, nên cửa sổ phải qua được cuối tuần. Chọn theo lịch, mô phỏng không đo thời gian |
 | `REVIEW_PERIOD`, `COMMIT_PERIOD`, `REVEAL_PERIOD` | 2, 2, 1 ngày | Coordinator, Court | Chọn theo lịch |
-| `RETRY_PERIOD`, `REJECT_HOLD` | 7 ngày | Escrow, Coordinator | Bằng nhau, để suất của người từ chối không bị giữ quá hạn nộp lại |
-| `REVIEW_LIMIT`, `APPEAL_LIMIT` | 9, 10 ngày | Escrow | 5 + 2 và 5 + 2 + 1, cộng 2 ngày dư |
-| `VRF_TIMEOUT`, `DRAW_EXPIRY` | 1, 5 ngày | Pool | §2.3 |
+| `DRAW_WINDOW` (thẩm định) | 14 ngày | Coordinator | Đủ ba lượt bốc cách nhau 6 ngày (§2.2, R10) |
+| `REDRAW_DELAY` | 6 ngày | Coordinator | Dài hơn một lần khoá (2 + 3 ngày) một ngày dư. Kẻ giữ 4/16 ví phá ba dự án cùng lúc: chờ 1 ngày lời 137, chờ 3 ngày 30, chờ 6 ngày 18 |
+| `DRAW_WINDOW` (hội đồng) | 3 ngày | Court | Đủ cho hai lượt VRF im lặng rồi xin lại. Hội đồng không khoá suất nên không cần dài hơn |
+| `RETRY_PERIOD` | 7 ngày | Escrow | Chọn theo lịch |
+| `REVIEW_LIMIT`, `APPEAL_LIMIT` | 20, 10 ngày | Escrow | 14 + 3 + 2 và 3 + 3 + 2 + 1, cộng 1 ngày dư |
+| `VRF_TIMEOUT`, `DRAW_EXPIRY` | 1, 3 ngày | Pool | §2.3 |
 | `CALLBACK_GAS`, `CONFIRMATIONS`, `MAX_TRIES` | 300.000, 10, 256 | Pool | §2.2, §2.3 |
-| `MIN_WALLETS` | 8 | Coordinator | Hai lượt đầy đủ, mỗi lượt 4 ví |
-| `MAX_MILESTONES` | 5 | Escrow | Giữ trần 855 ngày |
+| `MIN_WALLETS` | 8 | Coordinator | 4 người thẩm định, 3 thành viên, 1 người khiếu nại |
+| `MAX_MILESTONES` | 5 | Escrow | Giữ trần 1.220 ngày |
 | `MAX_FUNDING_DURATION`, `MIN_WORK`, `MAX_TOTAL_WORK` | 90, 1, 365 ngày | Escrow | Trần thời gian, sửa F3 và F4 |
 
-Hằng số dùng ở hai contract phải được constructor của Registry đối chiếu: `Coordinator.REJECT_HOLD == Escrow.RETRY_PERIOD`, `Coordinator.SEAT == Court.REVIEWER_SEAT == Pool.SEAT`.
+Hằng số dùng ở hai contract phải được constructor của Registry đối chiếu: `Coordinator.SEAT == Court.REVIEWER_SEAT == Pool.SEAT` và `Court.SILENT_SLASH <= Pool.RESERVE`. Hai `DRAW_WINDOW` khác nhau có chủ ý.
+
+Solidity không đọc được hằng số của contract khác qua tên kiểu, và Registry không có sẵn một Escrow nào để hỏi. Vì vậy các quan hệ sau phải có **unit test** đối chiếu, không trông vào constructor:
+
+- `Court` tính `publicUntil` bằng đúng `Escrow.CHALLENGE_WINDOW`;
+- ngân sách mỗi milestone bằng `Escrow.MAX_ATTEMPTS × FEE` (80);
+- `Coordinator.DRAW_WINDOW + DRAW_EXPIRY + REVIEW_PERIOD < Escrow.REVIEW_LIMIT` (19 < 20);
+- `Court.DRAW_WINDOW + DRAW_EXPIRY + COMMIT_PERIOD + REVEAL_PERIOD < Escrow.APPEAL_LIMIT` (9 < 10);
+- `REDRAW_DELAY > REVIEW_PERIOD + Escrow.CHALLENGE_WINDOW` (6 > 5).
 
 ## 5. Bảng hàm
 
-Nguyên mẫu chỉ để thử rủi ro và đo. Chỗ nào nguyên mẫu khác đặc tả thì theo đặc tả.
+Nguyên mẫu chỉ để thử rủi ro và đo. Chỗ nào nguyên mẫu khác đặc tả thì theo đặc tả. Nguyên mẫu chưa có: event `ToppedUp`, `Pruned`, `Collected`, `Burned`, `Released`, `Claimed`, `Withdrawn` và `Refunded` của Escrow, `BudgetOpened`, `BudgetClosed`; phép kiểm "Escrow còn InReview ở lần này" trong `requestReviewer`; lỗi `UnknownProject` trong `challenge`.
 
-`t` là `block.timestamp`. "Module" là Coordinator hoặc Court. Mọi hàm đổi state có chuyển token, gửi ETH hoặc gọi Pool đều `nonReentrant`.
+`t` là `block.timestamp`. "Module" là Coordinator hoặc Court. Mọi hàm **người ngoài gọi được** mà có chuyển token, gửi ETH hoặc gọi Pool đều `nonReentrant`, trừ các hàm chỉ dành cho module.
 
 ### 5.1 ReviewerPool
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
-| `stake(count)` | Ai cũng được | `1 <= count <= 20` | Thu `count × 200`, thêm suất | `Staked` | `NothingToDo`, `Inexact` |
-| `topUp(seat)` | Chủ suất | Không khoá, chưa xin rút, số dư < 200 | Thu phần thiếu, `availableSince = t` | `ToppedUp` | `NotSeatOwner`, `SeatBusy`, `Exiting`, `NothingToDo` |
-| `requestExit(seat)` | Chủ suất | Chưa xin rút. Đang khoá vẫn xin được | `exitAt = t` | `ExitRequested` | `NotSeatOwner`, `Exiting` |
-| `withdrawSeat(seat)` | Chủ suất | Đã xin rút, không khoá, mọi lượt có `requestedAt <= exitAt` đã xử lý | Trả số dư, đặt số dư về 0, **giữ nguyên `owner`**; gỡ khỏi danh sách nếu hàng đợi trống | `Withdrawn` | `NotSeatOwner`, `SeatBusy`, `NotExiting`, `Pending`, `NothingToDo` |
-| `prune(seat)` | Ai cũng được | Đã xin rút, không khoá, hàng đợi trống, còn trong danh sách | Gỡ khỏi danh sách | `Pruned` | `NothingToDo`, `Pending` |
-| `requestDraw(chain, tag, count, payer)` payable | Module | `msg.value >= giá` | Tạo lượt, chốt `snapshot`, xin số, trả ETH dư cho `payer` **sau cùng** | `DrawRequested` | `OnlyModule`, `Underpaid`, `RefundFailed` |
+| `stake()` | Ai cũng được | Ví chưa có suất nào, hoặc suất cũ đã xin rút | Thu 240, thêm suất, `maturesAt = t + 7 ngày`, `walletCount++`, trả về số của suất | `Staked` | `AlreadySeated`, `Inexact` |
+| `topUp(seat)` | Chủ suất | Không bận, chưa xin rút, còn thiếu cọc, và hàng đợi trống hoặc `draws[head].requestedAt > cutAt` | Thu phần thiếu, xoá `cutAt`, `maturesAt = t + 7 ngày`, đưa lại vào danh sách nếu đã bị gỡ | `ToppedUp` | `NotSeatOwner`, `SeatBusy`, `Exiting`, `Pending`, `NothingToDo`, `Inexact` |
+| `requestExit(seat)` | Chủ suất | Chưa xin rút. Đang bận vẫn xin được | `exitAt = t`, `walletCount--`, ví được cọc suất mới ngay | `ExitRequested` | `NotSeatOwner`, `Exiting` |
+| `withdrawSeat(seat)` | Chủ suất | Đã xin rút, không bận, mọi lượt có `requestedAt <= exitAt` đã xử lý | Trả hết số dư, **giữ nguyên `owner`**; gỡ khỏi danh sách nếu hàng đợi trống và suất còn trong đó (có thể `prune` đã gỡ) | `Withdrawn` | `NotSeatOwner`, `SeatBusy`, `NotExiting`, `Pending`, `NothingToDo` |
+| `prune(seat)` | Ai cũng được | Đã xin rút hoặc đã bị cắt cọc, hàng đợi trống, còn trong danh sách | Gỡ khỏi danh sách. Không đụng tới tiền hay việc đang làm | `Pruned` | `NothingToDo`, `Pending` |
+| `requestDraw(tag, count, payer)` payable | Module | `msg.value >= giá` | Tạo lượt, chốt `snapshot`, xin số, trả ETH dư cho `payer` **sau cùng** | `DrawRequested` | `OnlyModule`, `Underpaid`, `RefundFailed` |
 | `rawFulfillRandomWords` | Wrapper | Không revert khi wrapper gọi | Ghi số nếu lượt chưa có số và chưa quá 24 giờ | `WordStored` | revert nếu không phải wrapper |
-| `processDraws(maxTries)` | Ai cũng được | Có việc để làm | Xử lý theo thứ tự; khoá suất trúng | `DrawResolved` | `NothingToDo` |
-| `collect(from, amount)` | Module | `from` là người gọi module | Thu token, cộng `funds[module]` | `Collected` | `OnlyModule`, `Inexact` |
+| `processDraws(maxTries)` | Ai cũng được | Có việc để làm | Xử lý theo thứ tự. Trúng thẩm định: `reviewing = true`. Trúng hội đồng: `duties++`. Hỏng: nhả các suất đã giữ. Lượt thẩm định trúng suất bận thì hỏng ngay | `DrawResolved` | `NothingToDo`, kể cả khi `maxTries = 0` |
+| `collect(from, amount)` | Module | `from` là người đang gọi module | Thu token, cộng `funds[module]` | `Collected` | `OnlyModule`, `Inexact` |
 | `pay`, `burn` | Module | Đủ `funds[module]` | Trừ `funds`; cộng `credit[to]` hoặc chuyển tới `0x…dEaD` | `Credited`, `Burned` | `OnlyModule` |
-| `slash(seat, amount, to)` | Module đang khoá suất | Số dư đủ, `to` là Coordinator hoặc Court | Suất sang `funds[to]` | `Slashed` | `OnlyModule` |
-| `release(seat)` | Module đang khoá suất | | Nhả suất, `availableSince = t` | `Released` | `OnlyModule` |
+| `slashReview(seat, amount, to)` | Coordinator | Suất đang `reviewing`, `to` là Coordinator hoặc Court | Trừ phần 200, cộng `funds[to]`, ghi `cutAt` nếu chưa có | `Slashed` | `OnlyModule` |
+| `slashJuror(seat, amount)` | Court | `duties > 0` | Trừ `min(amount, reserve)`, cộng `funds[Court]`, ghi `cutAt` nếu số trừ khác 0, trả về số trừ thật | `Slashed` | `OnlyModule` |
+| `release(seat)` | Module | Coordinator: đang `reviewing`. Court: `duties > 0` | Coordinator: `reviewing = false`, `freedAt = t`. Court: `duties--` | `Released` | `OnlyModule` |
 | `claim()` | Ai có `credit` | | Trả hết `credit` | `Claimed` | `NothingToDo` |
 
-Chọn suất thứ `i`: `live[uint256(keccak256(abi.encode(word, i))) % snapshot]`, `i` từ 0, bỏ suất không hợp lệ. `processDraws` dừng giữa chừng được: `tries` và danh sách đã chọn nằm trong storage. `chain = keccak256(abi.encode(projectId, milestone))` nối các lượt của cùng milestone để loại người cũ; tối đa 6 lượt.
+"Bận" là `reviewing` hoặc `duties > 0`. `snapshot == 0` thì ghi `Failed`, kiểm trước khi chọn. Chọn suất thứ `i`: `live[uint256(keccak256(abi.encode(word, i))) % snapshot]`, `i` từ 0, bỏ suất không hợp lệ. Lượt của Coordinator: suất hợp lệ đầu tiên mà `reviewing` hoặc `freedAt >= requestedAt` thì ghi `Failed`. Lượt của Court không xét hai điều kiện này. `processDraws` dừng giữa chừng được: `tries` và danh sách đã chọn nằm trong storage.
 
-`owner` của suất **không bao giờ bị xoá**, kể cả sau khi rút. Nguyên mẫu đầu xoá `owner`, nên người từ chối có thể rút, cọc lại bằng cùng ví, rồi ngồi hội đồng của chính milestone đó. Test `test_rejoinedWalletStaysExcluded` tái hiện lỗi này.
+Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdrawSeat` chỉ cần xem lượt ở đầu hàng đợi, không phải lặp. Suất không còn trong `live` có `position = type(uint32).max`. Không dùng 0, vì 0 là một vị trí thật.
+
+`owner` của suất **không bao giờ bị xoá**, kể cả sau khi rút. Nguyên mẫu đầu xoá `owner`, nên người cũ có thể rút, cọc lại bằng cùng ví, rồi ngồi hội đồng của chính milestone đó. Test `test_rejoinedWalletStaysExcluded` tái hiện lỗi này.
 
 ### 5.2 MilestoneEscrow
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
-| constructor | Registry | 1–5 milestone, mỗi cái 1..500e6, work ≥ 1 ngày, tổng ≤ 365 ngày, hạn gọi vốn trong (t, t + 90 ngày] | Ghi điều khoản | | `BadTerms` |
-| `contribute(amount)` | Ai cũng được, trừ chủ dự án | Funding, `t <= hạn`, không vượt mục tiêu | Cộng phần góp; đủ thì sang Active và đặt `workDeadline` | `Contributed`, `StateChanged` | `WrongState`, `TooLate`, `GoalExceeded`, `Unauthorized`, `Inexact`, `NothingToDo` |
-| `onSubmit()` | Coordinator | Working, `t <= workDeadline` | `attempt++`, sang InReview | `StageChanged` | `Unauthorized`, `WrongState`, `TooLate` |
-| `onDecision(approve)` | Coordinator | InReview, `t <= stageSince + 9 ngày` | Duyệt: Held, `stageSince = t`. Từ chối: `_end(Rejected)` | `StageChanged` hoặc `AttemptEnded` | như trên |
+| constructor | Registry | 1–5 milestone, mỗi cái **≥ 100e6** (`MIN_MILESTONE_AMOUNT`), **tổng ≤ 500e6** (`GOAL <= MAX_GOAL`), work ≥ 1 ngày, tổng ≤ 365 ngày, hạn gọi vốn trong (t, t + 90 ngày] | Ghi điều khoản | | `BadTerms` |
+| `contribute(amount)` | Ai cũng được, trừ chủ dự án | Funding, `t <= hạn` | Góp `min(amount, phần còn thiếu)`; đủ thì sang Active và đặt `workDeadline` | `Contributed`, `StateChanged` | `WrongState`, `TooLate`, `Unauthorized`, `Inexact`, `NothingToDo` |
+| `onSubmit()` | Coordinator | Working, `t <= workDeadline`. Nếu đang Held với quyết định từ chối thì `_end(Rejected)` trước, rồi mới so `t` với `workDeadline` **đã gia hạn**; nếu bước đó đưa dự án về Refundable thì revert `WrongState`, và lối đi là `finalize` | `attempt++`, `challengedAt = 0`, sang InReview | `StageChanged` | `Unauthorized`, `WrongState`, `TooLate` |
+| `onDecision(approve)` | Coordinator | InReview, `t <= stageSince + 20 ngày` | `approved = approve`, sang Held, `stageSince = t` | `StageChanged` | như trên |
 | `onChallenge()` | Coordinator | Held, chưa từng khiếu nại lần này, trong 3 ngày | Challenged, `challengedAt = t` | `StageChanged` | như trên |
-| `onVerdict(upheld)` | Coordinator | Challenged, `t <= challengedAt + 10 ngày` | Giữ: Held, mốc cũ. Lật: `_end(Overturned)` | như trên | như trên |
+| `onVerdict(upheld)` | Coordinator | Challenged, `t <= challengedAt + 10 ngày` | Xem bảng dưới | như trên | như trên |
 | `onUndecided()` | Coordinator | InReview hoặc Challenged | `_end(Undecided)` | `AttemptEnded` | `Unauthorized`, `WrongState` |
-| `release()` | Ai cũng được | Held, `t > stageSince + 3 ngày` | Cộng `creatorCredit`; sang milestone sau hoặc Completed | `AttemptEnded`, `StateChanged` | `WrongState`, `TooEarly` |
+| `finalize()` | Ai cũng được | Held, `t > stageSince + 3 ngày` | Đã duyệt: cộng `creatorCredit`, sang milestone sau hoặc Completed. Đã từ chối: `_end(Rejected)` | `AttemptEnded`, `StateChanged` | `WrongState`, `TooEarly` |
 | `expire()` | Ai cũng được | §2.6 | §2.6 | `AttemptEnded`, `StateChanged` | `WrongState`, `TooEarly` |
 | `withdraw()` | Chủ dự án | `creatorCredit > 0` | Trả hết | `Withdrawn` | `Unauthorized`, `NothingToDo` |
 | `refund()` | Người góp | Refundable, còn phần góp | Trả theo tỉ lệ | `Refunded` | `WrongState`, `NothingToDo` |
 
-`_end(r)`: ghi `result[milestone][attempt] = r`; nếu `r` khác `Undecided` thì `rejections++`; tới 2 lần từ chối hoặc 3 lần nộp thì Refundable, không thì về Working với `workDeadline = max(workDeadline, t + 7 ngày)`.
+| `onVerdict` | Giữ | Lật |
+|---|---|---|
+| Quyết định duyệt | Held, giữ mốc 3 ngày cũ | `_end(ApprovalOverturned)` |
+| Quyết định từ chối | `_end(Rejected)` | `_end(RejectionOverturned)` |
+
+`_end(r)`: ghi `result[milestone][attempt] = r`; `strikes++` chỉ khi `r` là `Rejected` hoặc `ApprovalOverturned`. Tới 3 strike hoặc 4 lần nộp thì Refundable, không thì về Working với `workDeadline = max(workDeadline, t + 7 ngày)`. Khi sang milestone mới, `attempt` và `strikes` về 0.
 
 ### 5.3 ReviewCoordinator
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
-| `openBudget(projectId, creator, milestones)` | Registry | Nhóm có ≥ 8 ví | Thu `30 × milestones` từ chủ dự án | `BudgetOpened` | `Unauthorized`, `PoolTooSmall` |
-| `submit(projectId, milestone, hash, uri)` payable | Chủ dự án | Đúng milestone đang làm, hash khác 0, URI 1–256 byte | `onSubmit`, xin 1 người | `Submitted` | `UnknownProject`, `Unauthorized`, `BadEvidence`, `WrongState` |
-| `decide(projectId, milestone, attempt, approve, reportHash, uri)` | Người được bốc | Lượt `Found`, chưa quyết, `t <= resolvedAt + 2 ngày`, báo cáo có hash và URI | Ghi quyết định, `decidedAt`, gọi `onDecision` | `Decided` | `WrongState`, `Unauthorized`, `TooLate`, `BadEvidence` |
+| `openBudget(projectId, creator, milestones)` | Registry | Nhóm có ≥ 8 ví | Thu `80 × milestones` từ chủ dự án | `BudgetOpened` | `Unauthorized`, `PoolTooSmall` |
+| `submit(projectId, milestone, hash, uri)` payable | Chủ dự án | Đúng milestone đang làm, hash khác 0, URI 1–256 byte | `onSubmit`, ghi `submittedAt`; có ETH thì xin 1 người, 0 ETH thì để sau | `Submitted` | `UnknownProject`, `Unauthorized`, `BadEvidence`, `WrongState` |
+| `requestReviewer(projectId, milestone, attempt)` payable | Ai cũng được | Đã nộp, chưa settle, Escrow còn InReview ở lần này, lượt cuối `Failed` hoặc chưa xin, `t <= submittedAt + 14 ngày`; nếu đã từng xin thì thêm `t > requestedAt + 6 ngày` | Ghi `drawPlusOne` và `requestedAt` **trước** khi gọi `requestDraw`; xin 1 người, ETH dư về người gọi | `DrawRequested` của Pool | `WrongState`, `TooLate`, `TooEarly` |
+| `decide(projectId, milestone, attempt, decision, reportHash, uri)` | Người được bốc | `decision` khác `None` (không thì `WrongState`), lượt `Found`, chưa quyết, `t <= resolvedAt + 2 ngày`, báo cáo có hash và URI 1–256 byte | `Approved`, `Rejected`: ghi quyết định, gọi `onDecision`. `Unavailable`: xem dưới bảng | `Decided`, thêm `Settled` nếu `Unavailable` | `WrongState`, `Unauthorized`, `TooLate`, `BadEvidence` |
 | `settle(projectId, milestone, attempt)` | Ai cũng được | Theo bảng dưới, chưa settle | Trả phí hoặc phạt, nhả suất | `Settled` | `WrongState`, `TooEarly` |
 | `closeBudget(projectId)` | Ai cũng được | Dự án đã kết thúc, mọi lần nộp đã settle | Ngân sách còn lại vào `credit` của chủ dự án | `BudgetClosed` | `TooEarly`, `WrongState` |
-| `onChallenge(projectId, milestone, challenger)` | Court | Người khiếu nại khác chủ dự án và người duyệt | `Escrow.onChallenge` | | `Unauthorized`, `WrongState` |
-| `onVerdict(projectId, milestone, attempt, verdict)` | Court | | Báo Escrow nếu lần nộp chưa đóng; lật thì chuyển 200 của người duyệt sang Court | | `Unauthorized` |
+| `onChallenge(projectId, milestone, challenger)` | Court | Quyết định duyệt: khác chủ dự án và khác người thẩm định. Quyết định từ chối: là chủ dự án | `Escrow.onChallenge` | | `Unauthorized`, `WrongState` |
+| `onVerdict(projectId, milestone, attempt, verdict)` | Court | | Báo Escrow nếu lần nộp chưa đóng (quá 10 ngày thì báo `Undecided`); lật thì chuyển 200 của người thẩm định sang Court | | `Unauthorized` |
+
+`decide(Unavailable)` đóng lần nộp ngay trong giao dịch đó: ghi quyết định, đánh dấu đã settle, trừ 20 khỏi `budget` và đốt, nhả suất, rồi gọi `Escrow.onUndecided()` nếu `result(milestone, attempt) == None`. Sau đó `settle` revert `WrongState`. Người này vẫn nằm trong danh sách loại của các lần nộp sau.
+
+Mỗi lần nộp lưu ở `attempts(projectId, milestone, attempt)`: `drawPlusOne`, `decision`, `settled`, `challenged`, `verdictIn`, `overturned`, `submittedAt`, `requestedAt`. `onChallenge` đặt `challenged`. `onVerdict` đặt `verdictIn`, và đặt `overturned` khi phán quyết là lật. `settle` chỉ đọc ba cờ này, không hỏi lại Court.
+
+`tag` gửi cho Pool: Coordinator dùng số thứ tự trong mảng `_tags`, mỗi phần tử là `{projectId, milestone, attempt}`; Court dùng `caseId`. Trước mọi lời gọi `onUndecided`, Coordinator kiểm `result(milestone, attempt) == None`, vì `expire()` có thể đã đóng lần nộp.
 
 `settle` theo tình huống:
 
 | Tình huống | Khi nào chạy | Làm gì |
 |---|---|---|
-| Lượt bốc `Failed` | Ngay | `onUndecided` nếu Escrow chưa đóng |
+| Lượt bốc cuối `Failed` hoặc chưa xin | `t > submittedAt + 14 ngày` | `onUndecided` nếu Escrow chưa đóng |
+| Lượt bốc còn chờ | Không chạy | `TooEarly`. Lượt nào cũng thành `Found` hoặc `Failed` chậm nhất 3 ngày sau khi xin |
 | Có người, không quyết | `t > resolvedAt + 2 ngày` | Phạt 40, đốt, nhả, `onUndecided` |
-| Đã duyệt, không khiếu nại | Escrow cho `release` | `release`, phí 10, nhả |
-| Đã duyệt, có khiếu nại | Sau phán quyết | Giữ: `release`, phí. Lật: chỉ nhả. Không đủ phiếu: phí, nhả |
-| Đã từ chối, đã có lần nộp kế cùng hash | Lần kế có kết quả | Kế được giải ngân: phạt 25, đốt. Còn lại: phí 10 |
-| Đã từ chối, lần nộp kế khác hash | Ngay | Phí 10, nhả |
-| Đã từ chối, chưa có lần kế | Dự án rời milestone, hoặc `t > decidedAt + 7 ngày` | Phí 10, nhả |
+| Có quyết định, không khiếu nại | Escrow cho `finalize`, hoặc lần đó đã đóng | `finalize` nếu chưa đóng, phí 20, nhả |
+| Có khiếu nại | Sau khi Court báo phán quyết | Giữ quyết định duyệt: `finalize` khi đủ 3 ngày. Không bị lật: phí 20. Bị lật: không phí. Luôn nhả |
 
 ### 5.4 AppealCourt
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
 |---|---|---|---|---|---|
-| `challenge(projectId, milestone, hash, uri)` payable | Ai cũng được trừ chủ dự án và người duyệt | Escrow ở Held, trong 3 ngày | Thu 75, xin 3 người | `Challenged` | `BadEvidence` và lỗi của `onChallenge` |
+| `challenge(projectId, milestone, hash, uri)` payable | §2.4 | Escrow ở Held, trong 3 ngày, dự án có thật | Thu 75, ghi `publicUntil = stageSince + 3 ngày`; có ETH thì xin 3 người | `Challenged` | `BadEvidence`, `UnknownProject` và lỗi của `onChallenge` |
+| `requestPanel(caseId)` payable | Ai cũng được | Chưa xử, lượt cuối `Failed` hoặc chưa xin, `t <= challengedAt + 3 ngày` | Xin 3 người | `DrawRequested` của Pool | `WrongState`, `TooLate` |
 | `addEvidence(caseId, hash, uri)` | Ai cũng được | Chưa xử xong | Chỉ phát event | `EvidenceAdded` | `WrongState`, `BadEvidence` |
-| `commit(caseId, sealed)` | Thành viên | `t <= resolvedAt + 2 ngày`, chưa niêm phong, `sealed` khác 0 | Ghi phiếu kín | `Committed` | `NotJuror`, `WrongState`, `TooLate` |
-| `reveal(caseId, vote, salt)` | Thành viên | Đủ 3 phiếu kín hoặc hết hạn niêm phong; trong 1 ngày; hash khớp | Ghi phiếu | `Revealed` | `NotJuror`, `WrongState`, `TooEarly`, `TooLate`, `BadReveal` |
-| `settle(caseId)` | Ai cũng được | Đủ 3 phiếu mở, hoặc hết hạn mở phiếu, hoặc bốc hỏng | Chia tiền theo §2.5, báo Coordinator, nhả suất | `CaseSettled` | `WrongState`, `TooEarly` |
+| `commit(caseId, sealed)` | Thành viên | `t <= max(resolvedAt + 2 ngày, publicUntil)`, chưa niêm phong, `sealed` khác 0 | Ghi phiếu kín | `Committed` | `NotJuror`, `WrongState`, `TooLate` |
+| `reveal(caseId, vote, salt)` | Thành viên | Sau hạn niêm phong, trong 1 ngày. Chưa mở phiếu và vụ chưa xử (không thì `WrongState`). `vote` là 1 hoặc 2 và hash khớp phiếu đã niêm phong (không thì `BadReveal`) | Ghi phiếu | `Revealed` | `NotJuror`, `WrongState`, `TooEarly`, `TooLate`, `BadReveal` |
+| `settle(caseId)` | Ai cũng được | Đủ 3 phiếu mở, hoặc hết hạn mở phiếu, hoặc `t > challengedAt + 3 ngày` và lượt cuối `Failed` hoặc chưa từng xin | Cắt người thua, trả người thắng, báo Coordinator, chia phần còn lại theo §2.5, nhả suất. `drawPlusOne == 0` thì trả 55 và đốt 20 | `CaseSettled` | `WrongState`, `TooEarly` |
 
-Case lưu `drawPlusOne`, và giá trị 0 nghĩa là chưa xin số. Nguyên mẫu đầu lưu `draw`, nên lúc hoàn ETH dư, người khiếu nại gọi lồng `settle` được và huỷ một quyết định duyệt mà không mất cọc. Test `test_reenterRefund` tái hiện lỗi này. Contract thật phải có test tương đương.
+Case lưu `drawPlusOne`, và giá trị 0 nghĩa là chưa xin số. Giá trị này phải ghi **trước** khi gọi `requestDraw`, vì hàm đó hoàn ETH dư ở cuối. Nguyên mẫu đầu để người khiếu nại gọi lồng `settle` trong lúc nhận ETH và huỷ một quyết định duyệt mà không mất cọc. Test `test_reenterRefund` tái hiện lỗi này. Contract thật phải có test tương đương.
 
 ### 5.5 ProjectRegistry và CredentialNFT
 
@@ -472,26 +627,47 @@ Case lưu `drawPlusOne`, và giá trị 0 nghĩa là chưa xin số. Nguyên m�
 pragma solidity 0.8.30;
 
 interface IReviewerPool {
-    enum Status { Waiting, Found, Failed }
-    struct Seat { address owner; uint64 availableSince; uint32 position; uint96 balance; uint64 exitAt; address holder; }
+    event Staked(address indexed owner, uint256 indexed seat);
+    event ToppedUp(uint256 indexed seat, uint256 amount);
+    event ExitRequested(uint256 indexed seat);
+    event Withdrawn(uint256 indexed seat, uint256 amount);
+    event Pruned(uint256 indexed seat);
+    event DrawRequested(uint256 indexed draw, uint256 indexed requestId, address module, uint256 tag, uint32 snapshot);
+    event WordStored(uint256 indexed draw);
+    event DrawResolved(uint256 indexed draw, Status status);
+    event Collected(address indexed module, address indexed from, uint256 amount);
+    event Burned(address indexed module, uint256 amount);
+    event Slashed(uint256 indexed seat, uint256 amount);
+    event Released(uint256 indexed seat, address indexed module);
+    event Credited(address indexed to, uint256 amount);
+    event Claimed(address indexed to, uint256 amount);
 
-    function stake(uint256 count) external;
+    enum Status { Waiting, Found, Failed }
+    struct Seat {
+        address owner; uint64 maturesAt; uint32 position;
+        uint96 balance; uint96 reserve; uint32 duties; bool reviewing;
+        uint64 exitAt; uint64 freedAt; uint64 cutAt;
+    }
+
+    function stake() external returns (uint256 seat);
     function topUp(uint256 seat) external;
     function requestExit(uint256 seat) external;
     function withdrawSeat(uint256 seat) external;
     function prune(uint256 seat) external;
     function claim() external;
     function processDraws(uint256 maxTries) external;
-    function requestDraw(bytes32 chain, uint256 tag, uint8 count, address payer) external payable returns (uint256 draw);
+    function requestDraw(uint256 tag, uint8 count, address payer) external payable returns (uint256 draw);
     function collect(address from, uint256 amount) external;
     function pay(address to, uint256 amount) external;
     function burn(uint256 amount) external;
-    function slash(uint256 seat, uint96 amount, address to) external;
+    function slashReview(uint256 seat, uint96 amount, address to) external;
+    function slashJuror(uint256 seat, uint96 amount) external returns (uint96 taken);
     function release(uint256 seat) external;
     function drawResult(uint256 draw) external view returns (Status status, uint64 resolvedAt, uint32[] memory seats);
     function requestPrice(uint256 gasPriceWei) external view returns (uint256);
-    function getSeat(uint256 seat) external view returns (Seat memory);
-    function seatOwner(uint256 seat) external view returns (address);
+    function seat(uint256 id) external view returns (Seat memory);
+    function seatOwner(uint256 id) external view returns (address);
+    function activeSeat(address wallet) external view returns (bool found, uint256 id);
     function walletCount() external view returns (uint256);
     function liveSeats() external view returns (uint256);
     function head() external view returns (uint256);
@@ -507,8 +683,15 @@ interface IDrawModule {
 interface IMilestoneEscrow {
     enum ProjectState { Funding, Active, Refundable, Completed }
     enum Stage { Working, InReview, Held, Challenged }
-    enum Result { None, Released, Rejected, Overturned, Undecided }
+    enum Result { None, Released, Rejected, ApprovalOverturned, RejectionOverturned, Undecided }
     struct Terms { uint128 amount; uint64 workDuration; }
+
+    event Contributed(address indexed from, uint256 amount);
+    event StageChanged(uint256 indexed milestone, uint256 attempt, Stage stage);
+    event AttemptEnded(uint256 indexed milestone, uint256 attempt, Result result);
+    event StateChanged(ProjectState state);
+    event Withdrawn(uint256 amount);
+    event Refunded(address indexed to, uint256 amount);
 
     function contribute(uint256 amount) external;
     function onSubmit() external;
@@ -516,15 +699,16 @@ interface IMilestoneEscrow {
     function onChallenge() external;
     function onVerdict(bool upheld) external;
     function onUndecided() external;
-    function release() external;
+    function finalize() external;
     function expire() external;
     function withdraw() external;
     function refund() external;
     function state() external view returns (ProjectState);
     function stage() external view returns (Stage);
+    function approved() external view returns (bool);
     function current() external view returns (uint8);
     function attempt() external view returns (uint8);
-    function rejections() external view returns (uint8);
+    function strikes() external view returns (uint8);
     function workDeadline() external view returns (uint64);
     function stageSince() external view returns (uint64);
     function challengedAt() external view returns (uint64);
@@ -535,27 +719,58 @@ interface IMilestoneEscrow {
 }
 
 interface IReviewCoordinator is IDrawModule {
+    enum Decision { None, Approved, Rejected, Unavailable }
+    enum Verdict { Undecided, Upheld, Overturned }
+
+    event BudgetOpened(bytes32 indexed projectId, uint256 amount);
+    event BudgetClosed(bytes32 indexed projectId, uint256 amount);
+    event Submitted(bytes32 indexed projectId, uint256 indexed milestone, uint256 attempt, bytes32 evidenceHash, string uri);
+    event Decided(bytes32 indexed projectId, uint256 indexed milestone, uint256 attempt, address reviewer, Decision decision, bytes32 reportHash, string uri);
+    event Settled(bytes32 indexed projectId, uint256 indexed milestone, uint256 attempt);
+
     function openBudget(bytes32 projectId, address creator, uint256 milestones) external;
     function submit(bytes32 projectId, uint256 milestone, bytes32 hash, string calldata uri) external payable;
-    function decide(bytes32 projectId, uint256 milestone, uint256 attempt, bool approve, bytes32 reportHash, string calldata uri) external;
+    function requestReviewer(bytes32 projectId, uint256 milestone, uint256 attempt) external payable;
+    function decide(bytes32 projectId, uint256 milestone, uint256 attempt, Decision decision, bytes32 reportHash, string calldata uri) external;
     function settle(bytes32 projectId, uint256 milestone, uint256 attempt) external;
     function closeBudget(bytes32 projectId) external;
     function onChallenge(bytes32 projectId, uint256 milestone, address challenger) external returns (uint256 attempt);
-    function onVerdict(bytes32 projectId, uint256 milestone, uint256 attempt, uint8 verdict) external;
+    function onVerdict(bytes32 projectId, uint256 milestone, uint256 attempt, Verdict verdict) external;
     function reviewerOf(bytes32 projectId, uint256 milestone, uint256 attempt) external view returns (address);
+    function isParty(bytes32 projectId, uint256 milestone, uint256 attempt, address wallet) external view returns (bool);
     function budget(bytes32 projectId) external view returns (uint256);
+    function openAttempts(bytes32 projectId) external view returns (uint256);
+    function attempts(bytes32 projectId, uint256 milestone, uint256 attempt) external view returns (
+        uint32 drawPlusOne, Decision decision, bool settled, bool challenged,
+        bool verdictIn, bool overturned, uint64 submittedAt, uint64 requestedAt
+    );
 }
 
 interface IAppealCourt is IDrawModule {
+    struct Case {
+        bytes32 projectId; address challenger; uint32 drawPlusOne; uint8 milestone; uint8 attempt; uint8 reveals;
+        bool settled; uint64 challengedAt; uint64 publicUntil; bytes32[3] sealedVotes; uint8[3] votes;
+    }
+
+    event Challenged(uint256 indexed caseId, bytes32 indexed projectId, uint256 milestone, uint256 attempt, address challenger, bytes32 hash, string uri);
+    event EvidenceAdded(uint256 indexed caseId, address indexed from, bytes32 hash, string uri);
+    event Committed(uint256 indexed caseId, address indexed juror);
+    event Revealed(uint256 indexed caseId, address indexed juror, uint8 vote);
+    event CaseSettled(uint256 indexed caseId, uint8 verdict); // 0 Undecided, 1 Upheld, 2 Overturned
+
     function challenge(bytes32 projectId, uint256 milestone, bytes32 hash, string calldata uri) external payable returns (uint256 caseId);
+    function requestPanel(uint256 caseId) external payable;
     function addEvidence(uint256 caseId, bytes32 hash, string calldata uri) external;
     function commit(uint256 caseId, bytes32 sealedVote) external;
     function reveal(uint256 caseId, uint8 vote, bytes32 salt) external;
     function settle(uint256 caseId) external;
     function voteHash(uint256 caseId, address juror, uint8 vote, bytes32 salt) external view returns (bytes32);
+    function getCase(uint256 caseId) external view returns (Case memory);
 }
 
 interface IProjectRegistry {
+    event ProjectCreated(bytes32 indexed projectId, address indexed creator, address escrow, string slug, string metadataURI, bytes32 metadataHash);
+
     function createProject(string calldata slug, string calldata uri, bytes32 metadataHash, uint64 fundingDeadline, IMilestoneEscrow.Terms[] calldata terms)
         external returns (bytes32 projectId, address escrow);
     function escrowOf(bytes32 projectId) external view returns (address);
@@ -570,24 +785,27 @@ Biến bất biến công khai: Pool `TOKEN`, `COORDINATOR`, `COURT`, `i_vrfV2Pl
 | # | Bất biến |
 |---|---|
 | I1 | Số dư token của Escrow ≥ `creatorCredit + refundPool` khi đã kết thúc, và ≥ `raised − đã giải ngân + creatorCredit` khi đang chạy |
-| I2 | Số dư token của Pool ≥ tổng số dư suất + `funds[Coordinator]` + `funds[Court]` + tổng `credit`. Bằng nhau nếu không ai gửi nhầm token |
-| I3 | `funds[Court]` bằng 75 × số vụ chưa xử; `funds[Coordinator]` bằng tổng `budget` |
-| I4 | Tiền chỉ vào `creatorCredit` qua `release()`, và luôn sau ít nhất 3 ngày kể từ lần duyệt của đúng lần nộp đó |
-| I5 | Kết quả `Rejected`, `Overturned`, `Undecided` không bao giờ đổi thành `Released` |
+| I2 | Số dư token của Pool ≥ tổng (`balance + reserve`) của mọi suất + `funds[Coordinator]` + `funds[Court]` + tổng `credit`. Bằng nhau nếu không ai gửi nhầm token |
+| I3 | Giữa hai giao dịch, `funds[Court]` bằng 75 × số vụ chưa xử, và `funds[Coordinator]` bằng tổng `budget` |
+| I4 | `creatorCredit` chỉ tăng qua `finalize()`, khi `approved == true`, sau hơn 3 ngày kể từ quyết định duyệt của đúng lần nộp đó. Không phán quyết nào tự làm tăng nó |
+| I5 | Kết quả của một lần nộp ghi đúng một lần. `Rejected`, `ApprovalOverturned`, `RejectionOverturned`, `Undecided` không bao giờ đổi thành `Released` |
 | I6 | Mỗi milestone giải ngân tối đa một lần; `Σ giải ngân + Σ hoàn = raised` khi rút hết |
-| I7 | Người trong một lượt bốc là các ví khác nhau, không phải chủ dự án, người góp, người khiếu nại, hay người đã làm trên milestone đó |
-| I8 | Với cùng số ngẫu nhiên, mọi thao tác của suất sau `requestedAt` và mọi cách chia bước không đổi kết quả |
-| I9 | Suất bị khoá bởi tối đa một lượt; mỗi suất khoá thuộc một lần nộp hoặc một vụ chưa settle |
-| I10 | Từ mọi trạng thái, chỉ tua thời gian và gọi các hàm "ai cũng gọi được" thì dự án kết thúc trong hạn §2.6 |
-| I11 | Ở mỗi giây biên, hàm của người được hẹn và lối thoát không cùng chạy được |
-| I12 | Mỗi lần nộp settle đúng một lần, và ngân sách không bao giờ âm |
+| I7 | Người trong một lượt bốc là các ví khác nhau, không phải chủ dự án, người góp, người khiếu nại, hay người đã thẩm định milestone đó |
+| I8 | Với cùng số ngẫu nhiên, mọi thao tác của chủ suất sau `requestedAt` và mọi cách chia bước không đổi kết quả |
+| I9 | Suất `reviewing` thuộc đúng một lần nộp chưa settle. `duties` bằng số vụ chưa xử (kể cả lượt đang bốc dở) có suất đó. Ngồi hội đồng không bao giờ làm giảm phần 200, thẩm định không bao giờ làm giảm phần 40 |
+| I10 | Từ mọi trạng thái, chỉ tua thời gian và gọi các hàm "ai cũng gọi được" thì dự án kết thúc trong hạn §2.6, kể cả khi wrapper luôn revert |
+| I11 | Ở mỗi giây, không có hai hàm cho **hai kết quả khác nhau** cùng chạy được, trừ khi cả hai thuộc quyền của một người. Hai hàm cho cùng kết quả được phép chồng nhau (§2.6) |
+| I12 | Mỗi lần nộp settle đúng một lần, mỗi vụ xử đúng một lần, và ngân sách không bao giờ âm |
+| I13 | Mỗi ví có tối đa một suất chưa xin rút; `walletCount` bằng số ví đó; hai suất của một ví không bao giờ cùng đủ điều kiện cho một lượt bốc |
+| I14 | `Unavailable` không tăng `strikes`, không đổi `balance` hay `reserve` của suất nào, và trừ đúng 20 khỏi ngân sách |
+| I15 | Trong **mỗi lượt bốc**, khoá suất không làm tăng cơ hội của ai: với cùng số ngẫu nhiên, người được bốc thẩm định hoặc là người sẽ được bốc khi không suất nào bận, hoặc lượt hỏng. Một lần nộp có tối đa 3 lượt bốc |
 
-- **Unit:** mọi dòng của bảng §2.5, §2.6, §5, ở `hạn` và `hạn + 1`.
-- **Fuzz:** tổ hợp phiếu, thứ tự vào ra nhóm, cỡ bước `processDraws`.
+- **Unit:** mọi dòng của bảng §2.5, §2.6, §5, ở `hạn` và `hạn + 1`; các quan hệ hằng số giữa contract ở §4.
+- **Fuzz:** tổ hợp phiếu, phần dự phòng còn 0 tới 40, thứ tự vào ra nhóm, cỡ bước `processDraws`.
 - **Invariant:** handler với nhiều dự án và nhiều ví. Bật `fail_on_revert` cho nhóm hàm luôn phải chạy được.
-- **Fork:** wrapper thật trên Sepolia. Lặp lại test gas callback, vì mock không phát hiện được lỗi thiếu gas.
-- **Tấn công:** gọi lồng lúc hoàn ETH, số tới trễ, số giả, token gửi nhầm, Escrow tự deploy.
-- **Phủ nhánh:** từ 95% cho mỗi contract v3, đo riêng từng file `src`. Nhánh không tới được phải ghi `file:dòng` và lý do. Dự kiến gồm: `Inexact` (MockUSDC luôn chuyển đủ; phủ bằng token giả), `words.length == 0`, và kiểm trùng trong `prune`. Số gốc v2: Escrow 87,84%, Coordinator 86,96%, Staking 89,29%.
+- **Fork:** wrapper thật trên Sepolia. Lặp lại test gas callback, vì mock không phát hiện được lỗi thiếu gas. Không dùng ví mặc định của Anvil trên fork: các địa chỉ đó đã gắn code EIP-7702 trên Sepolia nên ETH hoàn về bị chuyển đi mất.
+- **Tấn công:** gọi lồng lúc hoàn ETH, số tới trễ, số giả, token gửi nhầm, Escrow tự deploy, và mỗi dòng "đã sửa" ở §10.2. Gồm cả: `snapshot == 0`, `S = 3`, trả 75 khi lượt bốc hội đồng hỏng nhưng 55 khi chưa ai xin, và `topUp` khi hàng đợi còn lượt xin trước hoặc sau `cutAt`.
+- **Phủ nhánh:** từ 95% cho mỗi contract v3, đo riêng từng file `src`. Nhánh không tới được phải ghi `file:dòng` và lý do. Dự kiến gồm: `Inexact` (MockUSDC luôn chuyển đủ; phủ bằng token giả) và `words.length == 0`. Số gốc v2: Escrow 87,84%, Coordinator 86,96%, Staking 89,29%.
 - **Công cụ:** Slither và Halmos như v2. CI chạy `v3_economics.py --check`.
 
 ## 8. Triển khai
@@ -608,15 +826,17 @@ Contract v3 dùng OpenZeppelin v5.7.0 đã ghim. Bộ hiện có thiếu `Reentr
 
 | Phương án | Vấn đề |
 |---|---|
-| Một giao dịch như `V2CoreDeployment` | Tổng khoảng 67,4 triệu gas. Initcode gộp khoảng 45.500 byte, sát giới hạn 49.152 |
+| Một giao dịch như `V2CoreDeployment` | Bốn initcode cộng lại 50.289 byte, chưa tính contract gộp đã vượt giới hạn 49.152 |
 | Factory CREATE2 nhiều bước | Thêm một contract phải kiểm |
 | **5 giao dịch riêng từ một ví, địa chỉ tính trước theo nonce** | Dừng giữa chừng thì phải làm lại từ đầu |
 
-Thứ tự với nonce `n`: Pool (`n`), Coordinator (`n+1`), Court (`n+2`), Registry (`n+3`), CredentialNFT (`n+4`). Constructor của Registry đọc và so cả bộ: token, wrapper, Pool, Coordinator, Court trỏ đúng nhau và trỏ đúng Registry, cùng các hằng số dùng chung. Sai một chỗ thì Registry không tồn tại. Khi đó Coordinator từ chối mọi lời gọi, nên không ai mất tiền dự án. Giao dịch lạ chen vào làm lệch nonce cũng dẫn tới kết quả này.
+Thứ tự với nonce `n`: Pool (`n`), Coordinator (`n+1`), Court (`n+2`), Registry (`n+3`), CredentialNFT (`n+4`). Constructor của Registry đọc và so cả bộ: token, wrapper, Pool, Coordinator, Court trỏ đúng nhau và trỏ đúng Registry, cùng các hằng số dùng chung (§4). Sai một chỗ thì Registry không tồn tại. Khi đó Coordinator từ chối mọi lời gọi, nên không ai mất tiền dự án. Giao dịch lạ chen vào làm lệch nonce cũng dẫn tới kết quả này.
 
 Trước khi Registry có thật, giao diện và manifest không công bố địa chỉ Pool, để không ai cọc sớm. Ai lỡ cọc vẫn rút được, vì `requestExit` và `withdrawSeat` không cần Coordinator.
 
-Tổng gas khoảng 67,4 triệu cho 4 giao dịch, lớn nhất 18,9 triệu. CredentialNFT v2 tốn 11,9 triệu, bản v3 chưa đo.
+Tổng gas khoảng 73,7 triệu cho 4 giao dịch, lớn nhất 21,5 triệu (Pool). CredentialNFT v2 tốn 11,9 triệu, bản v3 chưa đo.
+
+**Trần gas mỗi giao dịch.** EIP-7825 đặt trần 16.777.216 gas, và Pool (21,5 triệu) cùng Coordinator (20,1 triệu) vượt con số đó. Giao dịch deploy v2 dùng 62,8 triệu gas vẫn được nhận trên Sepolia ngày 24/12/2026, nên tổng gas trong receipt không phải thứ bị chặn. Tôi suy ra gas ghi state được đếm riêng, nhưng **chưa xác minh** cho từng giao dịch của v3. Prompt 4 phải kiểm bằng `eth_estimateGas` trên RPC thật trước khi Owner ký. Nếu bị chặn thì phải tách Pool và Coordinator thành nhiều contract nhỏ hơn, tức là sửa đặc tả.
 
 ### 8.3 Build lại v2 sau v3
 
@@ -624,83 +844,250 @@ Làm như v1: tag `v2.1.0` giữ source v2. `check:sepolia-bytecode` thêm một
 
 ## 9. Mô phỏng kinh tế
 
-**Kiểm mô phỏng.** Công thức `3p² − 2p³` ở `p = 0,2` là 0,104; mô phỏng ra 0,1044 với 200.000 lượt. Sổ cái từng lượt luôn cân. Kỳ vọng tính chính xác và Monte Carlo khớp trong 4 sai số chuẩn.
+**Kiểm mô phỏng.** Công thức `3p² − 2p³` ở `p = 0,2` là 0,104; mô phỏng ra 0,1044 với 200.000 lượt. Cách tính chính xác (quy hoạch động trên mọi trạng thái của milestone) và sổ cái Monte Carlo khớp trong 4 sai số chuẩn. Sổ cái từng lượt luôn cân.
 
-**Giả định, không phải số đo:** người trung thực nhầm 5%; công thẩm định 3, công thành viên 2, công khiếu nại 2, phí VRF 1.
+**Giả định, không phải số đo:** người trung thực nhầm 5%; công thẩm định 3, công thành viên 2, công khiếu nại 2, phí VRF 1; 80% khiếu nại là đúng. Kẻ gian chọn nước đi tốt nhất ở mỗi bước, kể cả bỏ cuộc và chọn cách chia phiếu có lợi nhất cho các thành viên hội đồng của mình.
 
 ### 9.1 Cọc cố định 100 bảo vệ tới đâu
 
-Không nhầm lẫn, luôn có người khiếu nại, không thưởng: ngưỡng hoà vốn là 3.471 ở `p = 10%`, **861** ở 20%, 363 ở 30%. Khớp ước tính 860.
+Không nhầm lẫn, luôn có người khiếu nại, không thưởng: ngưỡng hoà vốn là 3.471 ở `p = 10%`, **861** ở 20%, 363 ở 30%. Khớp ước tính 860 của đề bài.
 
 | Cách | Kết quả | |
 |---|---|---|
-| Cọc tăng theo milestone | Milestone 5.000 cần cọc 1.600. Trong 60 ví trung thực giả định chỉ 6 ví đủ tiền, nên tỉ lệ kẻ gian trong nhóm đủ điều kiện từ 20% lên 41% và chúng lời 1.261 | Bỏ |
-| Trần milestone | Cọc 200 bảo vệ tới 995 ở 20%, 680 ở 25%, 486 ở 30% | **Chọn, trần 500** |
+| Cọc tăng theo milestone | Milestone 5.000 cần cọc 1.600. Trong 60 ví giả định chỉ 6 ví đủ tiền, nên phần của kẻ gian trong nhóm đủ điều kiện từ 20% lên 41% và chúng lời 1.261 | Bỏ |
+| **Đặt trần giá trị** | Suất 200 bảo vệ một lần duyệt tới 995 ở 20%, 680 ở 25%, 486 ở 30% | **Chọn, trần 500 cho cả dự án** |
 | Kết hợp hai mức cọc | Chia nhóm làm hai, mỗi nhóm ít người hơn, bốc dễ hỏng hơn | Bỏ cho v3 |
+
+**Vì sao trần tính cho cả dự án.** Người góp phần lớn vốn mà có suất trong nhóm thì có lời khi phá milestone đầu: họ lấy lại toàn bộ phần còn lại, không chỉ phần của milestone đó. Bảng dưới là lời **vượt** thẩm định trung thực, theo số tiền được hoàn, ở góc xấu nhất của vùng công bố, một dự án bị nhắm:
+
+| Nhóm (ví của kẻ gian / tổng), phần suất bận | Hoàn 500 | 1.000 | 1.500 | 2.500 |
+|---|---|---|---|---|
+| 1 / 8, 0% và 30% | 0,8 và 3,5 | 41 và 319 | 530 và 819 | 1.530 và 1.819 |
+| 2 / 12, 0% và 30% | 0,9 và 1,8 | 9 và 104 | 205 và 592 | 1.205 và 1.592 |
+| 4 / 20, 0% và 30% | 1,3 và 2,2 | 4 và 23 | 30 và 197 | 570 và 1.147 |
+| 8 / 40, 0% và 30% | 1,4 và 2,3 | 6 và 15 | 13 và 35 | 42 và 217 |
+
+| Phương án | Được | Mất |
+|---|---|---|
+| Trần 500 cho mỗi milestone, tối đa 5 (luật cũ) | Dự án tới 2.500 | Chỉ an toàn khi nhóm rất lớn và ít việc |
+| Milestone hỏng chỉ hoàn phần của nó, dự án đi tiếp | Dự án tới 2.500 | Milestone sau thường dựa vào milestone trước. Người góp vốn bị giữ tiền trong một dự án đã hỏng |
+| **Trần 500 cho cả dự án** | Một điều kiện, kiểm lúc tạo | Dự án nhỏ. Chia 5 milestone 100 thì phí 20 là 20% mỗi milestone, nên giao diện khuyên 1 milestone |
 
 ### 9.2 Lời lỗ kỳ vọng của bốn vai
 
-Đơn vị mUSDC mỗi việc.
+Đơn vị mUSDC mỗi việc; với chủ dự án là dự án một milestone 500.
 
 | Vai | Hành vi | `p` = 20% | 25% | 30% |
 |---|---|---|---|---|
-| Thẩm định | Trung thực | 3,34 | 2,28 | 1,09 |
-| | Luôn duyệt | −21,92 | −20,59 | −19,12 |
-| | Luôn từ chối | −17,27 | −17,51 | −17,81 |
+| Thẩm định | **Trung thực** | 6,60 | 5,32 | 3,87 |
+| | Luôn duyệt | −21,57 | −22,68 | −23,92 |
+| | Luôn từ chối | −146,26 | −146,64 | −147,05 |
 | | Im lặng | −40 | −40 | −40 |
-| Hội đồng | Trung thực | 10,07 | 9,36 | 8,49 |
+| Hội đồng | **Trung thực** | 10,07 | 9,36 | 8,49 |
 | | Bỏ phiếu bừa | 3,88 | 4,67 | 5,30 |
 | | Luôn lật | 9,34 | 9,13 | 8,76 |
 | | Bênh kẻ gian | −5,22 | −2,77 | −0,48 |
-| Khiếu nại | Đúng | 20,31 | 13,95 | 6,93 |
+| | Im lặng | −40 | −40 | −40 |
+| Khiếu nại | **Đúng** | 20,31 | 13,95 | 6,93 |
 | | Phá đám | −61,31 | −54,95 | −47,93 |
-| Chủ dự án | Làm thật (chi phí 70%) | 103,98 | 89,45 | 72,39 |
-| | Nộp rác, không có suất | −16,63 | −16,63 | −16,63 |
-| | Gian, có người thẩm định của mình | −71,89 | −36,15 | **+3,74** |
+| Chủ dự án | **Làm thật** (chi phí 70%) | 133,24 | 129,76 | 123,11 |
+| | Nộp rác, không có suất | −17,87 | −17,87 | −17,87 |
+| | Gian, có suất trong nhóm | −11,61 | −10,00 | −2,56 |
 
 Trung thực là lựa chọn tốt nhất ở `p ≤ 25%`. Hai chỗ yếu: "luôn lật" gần bằng trung thực và vượt ở 30%, vì giả định 80% khiếu nại là đúng; "bỏ phiếu bừa" vẫn dương nhưng kém trung thực.
 
-### 9.3 Vùng an toàn và không an toàn
+### 9.3 Cả ván: vùng an toàn và không an toàn
 
-Milestone lớn nhất mà gian lận còn lỗ. Cột là khả năng có người khiếu nại.
+Lời của chủ dự án gian trên một milestone 500, chơi tối ưu qua mọi lần nộp. Cột là khả năng có người khiếu nại một quyết định duyệt gian.
+
+| `p` | 100% | 95% | 90% | 80% |
+|---|---|---|---|---|
+| 0% | −16,9 | −16,9 | −16,4 | −14,1 |
+| 10% | −14,5 | −14,5 | −14,0 | −11,9 |
+| 20% | −11,6 | −11,6 | −10,9 | −4,5 |
+| 25% | −10,1 | **−10,0** | −8,7 | **+22,4** |
+| 30% | −7,5 | −2,6 | **+19,0** | +71,6 |
+| 40% | +103,3 | +126,8 | +149,5 | +192,0 |
+
+Tỉ lệ suất lớn nhất mà gian lận còn lỗ:
+
+| Hội đồng và người thẩm định nhầm | 100% | 95% | 90% | 80% | Phá hoại không đáng làm, ở 95% (chú thích dưới) |
+|---|---|---|---|---|---|
+| 0% | 35,5% | 34,1% | 31,9% | 26,9% | 31,1% |
+| 5% | 32,5% | **30,8%** | 28,3% | 22,4% | 25,4% |
+| 10% | 27,1% | 25,4% | 22,4% | 14,9% | 13,3% |
+| 20% | 1,3% | 1,3% | 0% | 0% | 1,0% |
+
+"Không đáng làm" nghĩa là lời của kẻ phá hoại không vượt quá 1 mUSDC so với phí mà cùng số suất đó kiếm được khi thẩm định trung thực.
+
+Giá trị milestone lớn nhất mà **một lần duyệt gian** còn lỗ (chặt hơn bảng cả ván, vì không tính chi phí các lần thua):
 
 | `p` | 100% | 95% | 90% | 80% | 50% |
 |---|---|---|---|---|---|
 | 0% | 21.939 | 3.310 | 1.675 | 771 | 197 |
 | 10% | 2.735 | 1.727 | 1.126 | 617 | 179 |
 | 20% | 995 | 848 | 655 | 425 | 147 |
-| 25% | 680 | 606 | **492** | 340 | 128 |
+| 25% | 680 | 606 | 492 | 340 | 128 |
 | 30% | 486 | 436 | 368 | 268 | 109 |
-| 40% | 252 | 223 | 197 | 155 | 72 |
+| 40% | 252 | 223 | 197 | 155 | 71 |
 
-- **Vùng công bố an toàn:** kẻ gian giữ ≤ 25% suất, ≥ 95% khả năng có người khiếu nại, hội đồng nhầm ≤ 5%, milestone ≤ 500.
-- **Không an toàn:** `p` từ khoảng 30%; ít người theo dõi (milestone 500 cần ≥ 90,4% ở `p = 25%`); hội đồng nhầm 20% (chỉ chịu được `p` ≤ 16,3%); nhóm nhỏ (8 suất có 3 của kẻ gian: 37,1% chiếm đa số).
-- **Dự án thật bị phá:** nhóm 50 suất có 20% thù địch và không ai im lặng thì 94,1% milestone tốt vẫn được trả; thù địch 30% và 30% người im lặng thì còn 77,9%.
+- **Vùng công bố an toàn**, khi thoả tất cả: kẻ gian giữ ≤ 20% số suất đủ điều kiện; khả năng có người khiếu nại ≥ 95%, tức là bằng chứng phải **tải được trong cả 3 ngày công khai**; nhầm ≤ 5%, kể cả ở dự án giả của kẻ gian; thành viên hội đồng trung thực im lặng ≤ 10%; người thẩm định trung thực im lặng ≤ 5%; dự án **một milestone**, ≤ 500; nhóm từ 8 tới 60 ví; ≤ 30% số suất trung thực đang bận vì dự án của người khác (nhóm 8–11 ví: ≤ 20%); số dự án bị nhắm cùng lúc trong **bảng giới hạn** dưới đây; Chainlink không thông đồng; người được bốc không nhận hối lộ. Các hằng số được chọn ở `p = 25%`, chặt hơn vùng công bố.
+- **Không an toàn:** `p` từ khoảng 31% (gian lận có lời) và từ khoảng 25% (phá hoại bắt đầu hơn thẩm định trung thực quá 1 mUSDC); ít người theo dõi (ở `p = 25%`, khả năng khiếu nại 80% là gian lận đã lời 22,4); ở `p = 25%`, hội đồng im lặng từ khoảng 15% thì một lần duyệt gian có lời; nhầm 20% thì gần như không còn vùng an toàn; nhóm nhỏ (8 suất có 3 của kẻ gian: 37,1% chiếm đa số một hội đồng).
+- **Thêm suất ồ ạt:** nhóm 20 suất trung thực thêm 5 suất gian (cọc 1.200) thì gian lận vẫn lỗ 11,6; thêm 10 suất (2.400) thì lời 32,2; thêm 20 suất (4.800) thì lời 290,5.
+- **Khoá người trung thực bằng dự án giả:** lời của kẻ phá hoại khi khoá tối ưu, theo số dự án 500 bị nhắm **cùng lúc** (mỗi dự án chỉ có một milestone đang chạy):
+
+| Nhóm (ví của kẻ gian / tổng) | Không khoá | 1 | 2 | 3 | 5 | 10 |
+|---|---|---|---|---|---|---|
+| 1 / 8 | 2,9 | 2,9 | 5,7 | 120,6 | 272,3 | 386,2 |
+| 2 / 12 | 3,8 | 3,8 | 4,2 | 17,5 | 196,1 | 348,1 |
+| 4 / 20 | 4,6 | 4,6 | 4,6 | 5,0 | 46,9 | 273,5 |
+| 8 / 40 | 4,6 | 4,6 | 4,6 | 4,6 | 4,8 | 57,4 |
+| 4 / 16 (25%) | 5,9 | 5,9 | 6,0 | 18,2 | 178,8 | 339,4 |
+
+  Đơn vị là lời trên mỗi dự án bị nhắm. Bảng này tính khi không ai im lặng, nhóm không có việc khác và mỗi lần khoá tốn đúng 20, nên nó đẹp hơn thực tế. Vùng công bố dùng bảng giới hạn ngay dưới.
+- **Bảng giới hạn: số dự án 500 bị nhắm cùng lúc mà cơ chế còn chịu được**, khi mọi điều kiện khác đều ở mức xấu nhất của vùng công bố cùng một lúc (thành viên im lặng 10%, thẩm định im lặng 5%, khiếu nại 95%, nhầm 5%, `p ≤ 20%`). Cột là phần suất trung thực đang bận vì dự án của người khác; suất do chính kẻ gian khoá đã tính riêng.
+
+| Tổng số ví trong nhóm | 0% bận | 10% | 20% | 30% |
+|---|---|---|---|---|
+| 8–11 | 1 | 1 | 1 | **0** |
+| 12–19 | 1 | 1 | 1 | 1 |
+| 20–24 | 2 | 2 | 2 | 1 |
+| 25–39 | 3 | 3 | 2 | 2 |
+| 40–60 | 5 | 4 | 3 | 2 |
+
+  "Chịu được" nghĩa là mỗi dự án bị nhắm cho kẻ phá hoại lời không quá **3 mUSDC** (0,6% của 500) so với phí mà cùng số suất đó kiếm được khi thẩm định trung thực. Script quét mọi cỡ nhóm từ 8 tới 60 ví và mọi số ví gian tới 20%. Mức 3 là một lựa chọn, không phải một ngưỡng tự nhiên.
+  - Cột phần bận phải cộng thêm các dự án bị nhắm khác, xem mục "chiếm suất của nhau" ở dưới.
+  - Số đếm là của **cả nhóm**: nhiều kẻ gian khác nhau thì cộng số suất và số dự án của họ lại.
+  - Bảng này tính một lần khoá giá **17**, còn các bảng khác tính 20. Kẻ gian để bằng chứng dở trong dự án giả: 5% người thẩm định im lặng nên không tốn phí, 5% số còn lại duyệt nhầm và bị chúng khiếu nại ăn khoảng 45. 0,95 × (0,95 × 20 − 0,05 × 45) + 1 phí VRF ≈ 17.
+  - Ô **0** nghĩa là ngoài vùng ngay với một dự án: nhóm 2/10 ở 30% bận lời hơn trung thực 3,6.
+  - Vượt bảng một dự án thì mức vượt là từ 3,1 (nhóm 2/12 ở 0% bận, hoặc 8/40 ở 20%) tới 110 (nhóm 1/8 ở 20% bận) (R10).
+  - **Nhóm trên 60 ví nằm ngoài vùng công bố**, dù mức vượt nhỏ: ở 30% bận, `p = 20%`, ba dự án, là 2,9 với 60 ví, 3,1 với 80, 3,3 với 100, 3,7 với 200.
+- **Nói thẳng:** trong vùng công bố, *gian lận* lấy tiền thì lỗ, còn *phá hoại* thì **không lỗ**. Ở góc xấu nhất, trong giới hạn của bảng, kẻ phá lời hơn người thẩm định trung thực có cùng số suất 1,2 tới 2,8 mUSDC mỗi dự án bị nhắm. Dự án nhiều milestone thì mức vượt lớn hơn, xem ngay dưới. Cơ chế làm việc phá gần như không đáng công, không làm nó thành thua lỗ. Mức 3 này khác mức 1 ở bảng tỉ lệ suất phía trên: mức 1 đo một dự án trong nhóm rất lớn, không ai im lặng, không ai khoá suất.
+- **Bảng giới hạn chỉ đúng cho dự án một milestone.** Strike và số lần nộp về 0 ở mỗi milestone, nên kẻ phá được thử lại. Mức vượt mỗi **dự án** khi chia 500 thành nhiều phần, ở đúng giới hạn của bảng:
+
+| Nhóm, phần bận, số dự án | 1 × 500 | 2 × 250 | 5 × 100 |
+|---|---|---|---|
+| 8–11 ví, 0%, 1 | 1,2 | 2,0 | 4,5 |
+| 12–19 ví, 30%, 1 | 2,2 | 3,2 | 6,6 |
+| 25–39 ví, 30%, 2 | 2,6 | 3,7 | 7,3 |
+| 40–60 ví, 30%, 2 | 2,8 | 3,9 | 7,3 |
+
+  Chia hai thì 6 trong 19 ô vượt mức 3, cao nhất 3,9. Chia năm thì ô nào cũng vượt, từ 4,5 tới 7,3. Contract vẫn cho phép, còn giao diện khuyên **một** milestone và hiện con số này khi chọn nhiều hơn.
+- **Các dự án bị nhắm chiếm suất của nhau.** Mỗi dự án bị nhắm giữ một người thẩm định trung thực, nên khi tra bảng phải cộng `(m − 1) / số ví trung thực` vào phần bận, với `m` là số dự án bị nhắm. Bỏ bước này thì mức vượt thật cao hơn: nhóm 4/20 ở 20% bận, hai dự án: 4,8 chứ không phải 2,4; nhóm 8/40 ở 0%, năm dự án: 6,4 chứ không phải 1,9.
+- **Bằng chứng cài bẫy làm khoá rẻ đi** (R15). Người thẩm định nhầm 5 / 15 / 25 / 32% ở dự án giả thì một lần khoá giá 16,9 / 10,7 / 4,6 / 0,2. Số dự án chịu được, ở 0% và 30% bận:
+
+| Tổng số ví | Nhầm 5% | 15% | 25% |
+|---|---|---|---|
+| 8–11 | 1 và 0 | 0 và 0 | 0 và 0 |
+| 12–19 | 1 và 1 | 1 và 0 | 0 và 0 |
+| 20–24 | 2 và 1 | 1 và 1 | 0 và 0 |
+| 25–39 | 3 và 2 | 2 và 1 | 0 và 0 |
+| 40–60 | 5 và 2 | 3 và 1 | 1 và 0 |
+
+- **Giấu bằng chứng** (R14). Ở `p = 20%`, thành viên im lặng 10%, thẩm định im lặng 5%, cả ván gian lận lỗ 11,2 khi khả năng bị khiếu nại là 95%, lỗ 1,1 ở 80%, lời 41,5 ở 70% và 124,4 ở 50%. Điểm hoà vốn là khoảng 79%.
+- **Người thẩm định trung thực im lặng** (nhóm 4/20, thành viên im lặng 10%): khi 0 / 5 / 10 / 20 / 30% người thẩm định trung thực quên việc, kẻ phá hoại lời 4,7 / 5,3 / 6,5 / 12,8 / 26,9; nếu thêm 30% suất đang bận thì 6,3 / 7,4 / 9,1 / 20,0 / 37,5. Mỗi lần im lặng đốt một lần nộp mà kẻ phá không tốn gì. Gian lận thì vẫn lỗ 8,2 ở mức 30%. Vì vậy vùng công bố dừng ở 5%.
+- **Nhóm tự nhiên đông việc** (20 ví, 4 của kẻ gian): khi 0 / 30 / 50 / 70% số suất bận, kẻ phá hoại lời 4,6 / 6,1 / 9,2 / 42,6, và một lần nộp không tìm được người với xác suất 0 / 1,4 / 6,4 / 17,6%. Vì vậy vùng công bố dừng ở 30%.
+- **Phá hoại dự án tốt:** kẻ chỉ muốn lời thì được 6,0 ở `p = 25%`, 64,5 ở 40%, 186,2 ở 50%. Kẻ phá bất chấp lỗ thì tốn khoảng 88 tới 128 mỗi milestone. Với 20% suất thù địch kiểu đó và không ai khác im lặng, 98,5% milestone tốt vẫn được trả; thêm 10% người trung thực im lặng thì còn 94,7%, thêm 30% thì còn 75,0%.
 
 ## 10. Tự phá thiết kế
 
-### 10.1 Lỗi đã tìm thấy và đã sửa
+### 10.1 Các hướng đã thử
 
-Mỗi lỗi đều có test tái hiện trên nguyên mẫu, đỏ trước khi sửa và xanh sau khi sửa.
+| Hướng | Cách làm | Tốn, được | Chặn ở đâu |
+|---|---|---|---|
+| Nhiều ví giả | Mở nhiều suất | 240 mỗi suất; có lời từ khoảng 31% số suất | Mỗi ví một suất, mỗi suất 240, nên chia ví không thêm được gì. Testnet miễn phí nên **còn hở** (R1) |
+| Vào ra nhóm quanh lúc bốc | Cọc, rút, nạp bù sau khi xin số | Không đổi được kết quả | `snapshot`, mốc `at`, chờ 7 ngày, FIFO |
+| Chặn VRF | Trả thiếu phí, làm callback thiếu gas, chờ số trễ | Hỏng tối đa một lượt | Giá kiểm trước, 300.000 gas, callback chỉ ghi số |
+| Đảo block | Reorg để đổi số hoặc danh sách | Phải đảo quá 10 block | 10 xác nhận. Validator **chưa mô hình hoá** |
+| Khiếu nại phá đám | Khiếu nại quyết định đúng | Lỗ 54,95 ở 25% | Cọc 75; bỏ mặc không xin hội đồng mất 20. Lúc wrapper tắt thì **còn hở** (R7) |
+| Mua chuộc hội đồng | Trả tiền cho phiếu | Từ gần 0 tới 70 | **Còn hở** (R2) |
+| Mua chuộc người thẩm định | Trả tiền để họ báo `Unavailable` | Khoảng 80 đổi lấy hoàn tiền tới 500 | **Còn hở** (R13) |
+| Bắt hội đồng im lặng | Đe doạ hoặc trả tiền | Kết quả `Undecided`, tiền không ra | §2.4; mỗi người im lặng mất 40 |
+| Sát giây biên | Hai hàm trái nhau cùng giây | Không có | §2.6, bất biến I11 |
+| Nhóm rỗng | Mọi người rút | Dự án bị hoàn tiền | Ngưỡng 8 ví lúc tạo, `Undecided`, `expire` |
+| Khoá quá nhiều cọc | Mở dự án giả | Mỗi lần nộp giữ 1 suất, tối đa 15 ngày. Chặn hẳn tốn 153 tới 240 cho mỗi suất trung thực | Trúng suất bận thì lượt hỏng, 6 ngày sau mới bốc lại, nên khoá không làm tăng cơ hội của suất mình. Hội đồng không khoá suất. **Còn hở** khi số dự án bị nhắm cùng lúc vượt bảng giới hạn §9.3 (R10). Phá dự án lớn: trần 500 cho cả dự án |
+| Phá lại ở từng milestone | Chia nhỏ dự án hoặc chờ milestone sau | Vượt phí trung thực tới 3,9 với 2 milestone, 7,3 với 5 | Mỗi milestone ít nhất 100, khuyên 1 milestone. **Còn hở** một phần (§9.3) |
+| Giấu bằng chứng để dụ khiếu nại | Đưa file đúng ra sau khi bị khiếu nại | Khoảng 41 mỗi lần dụ được | **Còn hở** (R14) |
+| Cài lỗi khó thấy vào dự án giả | Ăn thưởng của người duyệt nhầm | Khoá rẻ từ 17 xuống gần 0 | Quy tắc bằng chứng 8. **Còn hở** (R15) |
+| Coordinator giả | Escrow tự deploy, module lạ | Không được gì | Registry bất biến, `escrowOf` kiểm mỗi lời gọi |
+| Vòng lặp tốn gas | Nhồi suất ma, nhồi hàng đợi | Cần khoảng 18.500 suất ma để một lượt bốc hỏng 50% cạnh 50 suất trung thực | 256 lần thử, chia nhiều giao dịch, `prune` |
+| Ép quá hạn để lấy hoàn tiền | Từ chối bừa, im lặng, báo `Unavailable` bừa, khiếu nại bừa | Lời 6,0 ở 25%, so với phí trung thực 5,0; kẻ bất chấp lỗ tốn 88–128 | Khiếu nại từ chối, 4 người thẩm định khác nhau, `workDeadline` gia hạn 7 ngày |
+
+### 10.2 Lỗi đã tìm thấy và đã sửa
+
+S1–S4 do tự rà. H, M là vòng tấn công 1, do một phiên độc lập chỉ đọc đặc tả và mô phỏng. K là vòng 2, T là vòng 3, V là vòng 4, W là vòng 5, X là vòng 6, mỗi vòng do một phiên độc lập khác.
 
 | # | Lỗi | Hậu quả | Sửa |
 |---|---|---|---|
-| S1 | Suất của người từ chối bị giữ tới khi có lần nộp kế | Chủ dự án khoá cọc người khác tới một năm | `REJECT_HOLD` 7 ngày |
-| S2 | Gọi lồng `settle` lúc hoàn ETH dư trong `challenge` | Huỷ một quyết định duyệt mà không mất cọc | `nonReentrant` và `drawPlusOne` |
-| S3 | Suất xin rút mà chủ không rút thì nằm mãi trong danh sách | Bốc trượt nhiều dần | `prune` ai cũng gọi được |
+| S1 | Suất của người từ chối bị giữ tới lần nộp kế | Khoá cọc người khác tới một năm | Nhả khi quyết định từ chối có hiệu lực |
+| S2 | Gọi lồng `settle` lúc hoàn ETH dư trong `challenge` | Huỷ quyết định duyệt mà không mất cọc | `nonReentrant`, hoàn ETH sau cùng, ghi `drawPlusOne` trước |
+| S3 | Suất xin rút mà chủ không rút thì nằm mãi trong danh sách | Bốc trượt nhiều dần | `prune` ai cũng gọi được, cả với suất bị cắt cọc |
 | S4 | `withdrawSeat` xoá `owner` | Người cũ quay lại đúng milestone đã thẩm định | Giữ `owner` |
+| H1 | Mở dự án giả để khoá suất của người trung thực | Phần của kẻ gian trong số suất còn rảnh tăng vọt | Hội đồng không khoá suất; mỗi suất chỉ bận khi thẩm định |
+| H2 | Khoá hết suất rồi khiếu nại, hội đồng không bốc được | Huỷ quyết định duyệt miễn phí | Như H1 |
+| H3 | Người góp vốn có suất cố ý từ chối để lấy hoàn tiền | Lời 9 / 29 / 49 / 83 ở `p` = 10 / 20 / 25 / 30% | Chủ dự án khiếu nại được quyết định từ chối; người từ chối sai mất 200 |
+| H4 | Thuê suất đúng lúc bốc rồi rút | Lời 161 khi thuê 20 suất cạnh 20 suất trung thực | Chờ 7 ngày mới được bốc |
+| M1 | Wrapper tắt thì không khiếu nại được | Quyết định duyệt gian được giải ngân | `challenge` nhận 0 ETH, xin bốc sau |
+| M2 | Tự khiếu nại sớm để xử xong trong vài giờ | Người ngoài không kịp nộp bằng chứng | Không mở phiếu trước khi hết 3 ngày công khai |
+| M3 | Người niêm phong cuối quyết định giờ mở phiếu | Người khác lỡ hạn mở | Mốc niêm phong cố định |
+| M4 | Từ chối đúng vì URI chết, rồi file sống lại | Người thẩm định đúng bị phạt | Vòng 1 sửa bằng quy tắc hội đồng, sinh ra K2. Nay là `Unavailable` |
+| M5 | `Coordinator.settle` chạy trước `Court.settle` sau 10 ngày | Suất bị nhả trước khi cắt, kẹt cọc | Phải có phán quyết của Court rồi mới settle |
+| M6 | Suất đã chọn của lượt hỏng không ai nhả | Kẹt cọc mãi | Nhả ngay khi lượt thành `Failed` |
+| K1 | Người trung thực dồn nhiều suất vào ít ví, kẻ gian chia nhỏ | Giữ 20% số suất mà lời 182 | Mỗi ví một suất |
+| K2 | Quy tắc tha "không tải được" cho quyết định từ chối | Từ chối bừa không bị phạt, H3 quay lại | Quyết định thứ ba `Unavailable`, đốt phí 20 |
+| K3 | Khoá hết người thẩm định trung thực trong 3 ngày xin bốc | Dự án tốt mất lượt với giá thấp | Xin bốc được trong 14 ngày. Chưa đủ, xem T1 |
+| K4 | Mô phỏng coi thành viên trung thực không bao giờ quên | Vùng an toàn công bố rộng hơn thật | Mô phỏng có tham số im lặng, vùng an toàn thêm điều kiện ≤ 10% |
+| K5 | Đặc tả viết "Chainlink không lấy được tiền" | Sai khi Chainlink thông đồng | Sửa lời khẳng định (§2.3, R6) |
+| T1 | Khoá mọi suất trung thực bằng dự án giả để lượt bốc chỉ còn trúng suất của mình | Phá một dự án lời 260 với 4/16 ví, ba dự án cùng lúc lời khoảng 1.260 | Trúng suất bận thì lượt hỏng, hơn 6 ngày sau mới xin lại (§2.2) |
+| T2 | Trả tiền cho người được bốc để họ báo `Unavailable` | Khoảng 80 đổi lấy hoàn tiền 500 | Không sửa được. Công bố ở R13, sửa R9 |
+| T3 | Nộp file mã hoá, bị từ chối thì công bố khoá | Người từ chối đúng mất 200 | Quy tắc bằng chứng 6 (§2.4) |
+| T4 | Mô phỏng chưa cho thành viên gian chia phiếu tối ưu | Vùng an toàn rộng hơn thật | Sửa mô phỏng. Vùng công bố hạ từ 25% xuống 20% |
+| T5 | "Ít nhất 1.440" để chặn 6 suất không phải mức tối thiểu | Giá chặn bị nói quá | Tính lại theo luật mới (R10) |
+| T6 | Demo ghi `expire` được từ ngày 14 | Sai, vì hạn làm việc đã gia hạn | Ngày 17 (§11) |
+| T7 | Bảng hàm thiếu điều kiện của `reveal` | Người viết phải đoán | Bổ sung (§5.4) |
+| V1 | Vùng an toàn cho từng điều kiện riêng, chưa tính khi mọi điều kiện cùng xấu | Nhóm 1/8 với 30% suất bận: phá hai milestone cùng lúc lời 101,6 mỗi milestone | Bảng giới hạn theo cỡ nhóm và phần bận (§9.3) |
+| V2 | Khiếu nại ở giây cuối, không xin hội đồng, lấy lại đủ 75 | Khoá suất 8 ngày với giá 20, phủ hai lượt bốc | `NO_PANEL_FEE` = 20 (§2.4) |
+| V3 | Mô phỏng coi người thẩm định trung thực không bao giờ quên | Vùng công bố rộng hơn thật | Tham số im lặng của người thẩm định, điều kiện ≤ 5% |
+| V4 | "240 mỗi suất" không phải giá thấp nhất để chặn hẳn | Nộp lại ngay thì chỉ tốn 180 | Sửa thành 180–240, khuyên chủ dự án đợi rồi nộp lại (R10) |
+| V5 | Chưa nói `snapshot == 0` và `S = 3` xử lý thế nào | Chia cho 0, kẹt hàng đợi hoặc kẹt vụ | Ghi rõ (§2.2, §2.5) |
+| V6 | Chưa nói hash tính trên gì, và bản sao nộp muộn tới đâu | Nộp bản sao ở phút cuối để thành viên không kịp kiểm | Quy tắc bằng chứng 4 và 5 (§2.4) |
+| V7 | `topUp` đòi hàng đợi trống | Giữ hàng đợi luôn có việc là chặn mọi người nạp bù | Chỉ chờ các lượt xin tới `cutAt` (§2.2) |
+| W1 | Trần 500 tính cho từng milestone, trong khi milestone hỏng thì hoàn cả phần còn lại, tới 2.500 | Nhóm 1/8 phá một dự án 5 × 500 lời hơn trung thực 1.530, nhóm 4/20 lời 570 | `MAX_GOAL` = 500 cho cả dự án (§9.1) |
+| W2 | Giá một lần khoá thật ra khoảng 17, không phải 20 | Vài ô của bảng giới hạn vượt mức 3 | Tính lại bảng với giá 17 và 37 (§9.3) |
+| W3 | Dòng "từ 40 ví" sai với nhóm lớn, và phép quét cỡ nhóm không nằm trong script | Nhóm 80–200 ví, 30% bận: vượt mức 3 | Quét trong script, vùng công bố dừng ở 60 ví |
+| W4 | Thành viên niêm phong phiếu "không có bằng chứng" quá sớm | Bản sao tới sau đó, và họ bỏ phiếu sai | Quy tắc bằng chứng 4 và 7 (§2.4) |
+| W5 | "Khoá không làm tăng phần của kẻ gian" chỉ đúng cho từng lượt bốc | Người đọc hiểu sai mức bảo vệ của cả lần nộp | Ghi rõ "mỗi lượt" và con số cho 3 lượt (§2.2, I15) |
+| W6 | Chưa nói `position` của suất đã gỡ là gì, và `topUp` kiểm hàng đợi bằng cách nào | Nhầm với vị trí 0, hoặc phải lặp qua hàng đợi | Ghi rõ (§5.1) |
+| X1 | Strike và số lần nộp về 0 ở mỗi milestone | Bảng giới hạn chỉ đúng cho dự án một milestone. 5 × 100 vượt tới 7,3 | `MIN_MILESTONE_AMOUNT` = 100, công bố số cho 2 và 5 milestone (§9.3) |
+| X2 | Kẻ gian cài lỗi khó thấy vào dự án giả để người thẩm định duyệt nhầm nhiều hơn | Khoá rẻ đi, bảng giới hạn co lại | Công bố độ nhạy (§9.3), quy tắc bằng chứng 8, R15 |
+| X3 | Giấu file, để người của mình duyệt, chờ bị khiếu nại rồi mới đưa file ra | Người khiếu nại trung thực mất 75, dần không ai dám khiếu nại | Không sửa được trên chain. Công bố ở R14, giao diện cảnh báo |
+| X4 | Dự án bị nhắm chiếm suất của nhau | Đọc bảng giới hạn thấy an toàn hơn thật | Cách cộng thêm vào phần bận (§9.3) |
+| X5 | R7 gộp hai kiểu hỏng của Chainlink | Giá phá bị ghi sai | Tách làm hai (R7) |
+| X6 | Quy tắc bằng chứng bảo hội đồng chọn `Unavailable` | Hội đồng không có lựa chọn đó | Ghi rõ hội đồng phán gì (§2.4, quy tắc 1 và 7) |
+| X7 | Script gọi trần dự án bằng tên khác với contract | Người viết dễ nhầm | Đổi thành `MAX_GOAL` |
+| X8 | Bảng này bị ngắt giữa chừng | Các dòng W hiện thành chữ thường | Nối lại |
 
-### 10.2 Lỗ hổng còn lại, không sửa được trong v3
+Vòng 6 không còn lỗi mức cao: 3 lỗi vừa (X1–X3) và 5 lỗi nhẹ. Các số của X1–X4 đã đưa vào script và mức tối thiểu 100 đã có test nguyên mẫu, nhưng **chưa có vòng tấn công thứ bảy**.
+
+### 10.3 Lỗ hổng còn lại, không sửa được trong v3
 
 | # | Cách phá | Tốn và được | Vì sao còn |
 |---|---|---|---|
 | R1 | Nhiều ví giả trên testnet | Gần như 0; chiếm đa số nhóm | mUSDC miễn phí, không xác minh danh tính |
-| R2 | Mua chuộc 2 thành viên hội đồng | Khoảng 70 mUSDC để giữ milestone 500 | Hai người bị mua tạo thành đa số nên không bị phạt. Commit-reveal không ngăn được việc đưa salt |
-| R3 | Giữ từ khoảng 30% số suất | Có lời với milestone gần 500 | Giới hạn toán học của hội đồng 3 người |
+| R2 | Mua chuộc thành viên hội đồng | Khoảng 70 cho hai người, 35 nếu đã có một người của mình. Một contract hứa trả chỉ khi "đã bỏ phiếu giữ **và thua**" có thể tốn gần 0 | Phiếu mở ra là bằng chứng bán phiếu. Commit-reveal không ngăn được. Lập luận, chưa mô phỏng |
+| R3 | Giữ từ khoảng 31% số suất | Có lời với dự án 500 | Giới hạn toán học của hội đồng 3 người |
 | R4 | Không ai theo dõi | Gian lận qua sau 3 ngày | Cơ chế cần người xem. Phát hiện sau 3 ngày thì không lấy lại được |
-| R5 | Chủ dự án gỡ bằng chứng sau khi được duyệt rồi tự khiếu nại | Lời 40, người thẩm định mất 200 | Chỉ giảm được bằng quy tắc giữ bản sao (§2.4) |
-| R6 | Chainlink giữ lại số, đổi giá hoặc tắt wrapper | Không ai lấy được tiền; dự án bị hoàn tiền | Tin vào nhà cung cấp số ngẫu nhiên |
-| R7 | Hai người từ chối ác ý liên tiếp | Xác suất khoảng `p²`; dự án tốt bị hoàn tiền | Không cho khiếu nại quyết định từ chối (§2.4) |
+| R5 | Chủ dự án gỡ bằng chứng sau khi được duyệt rồi cho ví phụ khiếu nại | Lời 40 mỗi lần nộp, lặp lại được tới 3 lần (khoảng 120); người thẩm định mất 200 mỗi lần | Chỉ giảm được bằng quy tắc giữ bản sao (§2.4) |
+| R6 | Chainlink giữ lại số, đổi giá hoặc tắt wrapper | Tắt wrapper: dự án bị hoàn tiền. Thông đồng với chủ dự án: chọn được cả người thẩm định lẫn hội đồng, tức là lấy được tiền | Tin vào nhà cung cấp số ngẫu nhiên |
+| R7 | Trong lúc Chainlink hỏng, khiếu nại mọi quyết định duyệt | Wrapper từ chối yêu cầu: mất 20 mỗi lần, vì chưa từng xin được hội đồng. Wrapper vẫn nhận yêu cầu nhưng Chainlink im lặng: lấy lại đủ 75, chỉ tốn phí VRF và gas. Mỗi quyết định duyệt đang chờ chỉ bị huỷ một lần, vì lần nộp sau cũng không bốc được người thẩm định cho tới khi Chainlink chạy lại | Phạt nặng hơn thì phạt cả người khiếu nại đúng, vốn cũng không xin được hội đồng lúc đó. Tiền không ra sai chỗ |
+| R8 | Khiếu nại với 0 ETH rồi bỏ mặc | Không ai trả khoảng 0,0005 ETH trong 3 ngày thì quyết định duyệt bị huỷ. Người khiếu nại mất 20, suất của người thẩm định bị giữ thêm 3 ngày, nhiều hơn nếu không ai gọi `settle` | Chủ dự án tự gọi `requestPanel`. Giao diện phải nhắc |
+| R9 | Phá hoại bất chấp lỗ | 88 tới 128 mỗi milestone nếu dùng quyết định sai và khiếu nại. Rẻ hơn khi báo `Unavailable` (không mất cọc, chỉ mất phí 20 đáng lẽ được nhận), khi mua chuộc (R13), hoặc khi khoá suất (R10) | Không cơ chế cọc hữu hạn nào chặn được người chịu lỗ |
+| R10 | Mở dự án giả để giữ hết người thẩm định trung thực | 180 cho mỗi suất trung thực nếu nạn nhân nộp lại ngay, 240 nếu đợi 7 ngày; ví dụ 2.160 tới 2.880 cho 12 suất, để chặn hẳn. Tính giá khoá rẻ (17 thay vì 20, W2) thì còn 153 và 204. Cùng số tiền đó chặn được **mọi** dự án đang chờ bốc, nên có lời khi số dự án 500 bị nhắm cùng lúc vượt khoảng 0,31 tới 0,48 × số suất trung thực. Kết hợp với suất của mình thì sớm hơn nhiều, xem bảng giới hạn ở §9.3 | Mỗi suất chỉ làm một việc một lúc. Chỉ nhóm lớn mới làm giá phá tăng. Giao diện khuyên chủ dự án đợi vài ngày rồi mới nộp lại nếu lượt bốc cứ trúng người bận |
+| R11 | Cọc ồ ạt nhiều suất mới, hoặc để suất ma | Suất chưa đủ 7 ngày vẫn chiếm chỗ trong mảng, làm lượt bốc trượt nhiều hơn. Khoảng 450.000 gas mỗi suất, cọc lấy lại được | 256 lần thử hấp thụ được; `prune` dọn suất đã xin rút |
+| R12 | Nhóm co lại sau khi dự án đã tạo | Ngưỡng 8 ví chỉ kiểm lúc `createProject` | Không giữ người ta ở lại được. Giao diện phải cảnh báo |
+| R13 | Trả tiền cho người được bốc để họ báo `Unavailable` | Hơn 20 mỗi người là họ có lời, tức khoảng 80 cho 4 lần nộp, đổi lấy hoàn tiền tới 500. Trả 100 mỗi người thì vẫn lời 100. Người nhận không bị phạt, và một contract có thể tự trả theo `reviewerOf` và kết quả `Undecided` | Chain không biết file có tải được hay không. Chỉ có lợi cho người góp phần lớn vốn muốn rút lại, hoặc cho đối thủ |
+| R14 | Chủ dự án giấu file. Người của mình được bốc thì duyệt, ghi URI bản sao chết. Bị khiếu nại mới đưa file đúng ra | Người khiếu nại lời 20,3 nếu file là rác, mất 77,5 nếu file đúng, nên phải tin chắc 79% là rác mới đáng khiếu nại. Người góp vốn đang có 500 trong dự án chỉ cần tin 13%. Mỗi lần dụ được, kẻ gian lời khoảng 41, chưa tính chi phí để người của mình được bốc | Chain không biết URI có tải được hay không, và link bật tắt được. Đã xét nút báo "thiếu file" miễn phí: không kiểm được trên chain, và bắt người thẩm định trung thực trực thêm 24 giờ. Giao diện gắn cờ quyết định duyệt có URI bản sao không tải được, và khuyên người góp nhiều vốn khiếu nại |
+| R15 | Mở dự án giả với lỗi khó thấy, chờ người thẩm định duyệt nhầm rồi khiếu nại | Khoá rẻ đi (§9.3). Nhầm từ khoảng 32% trở lên thì bẫy tự có lời, và mỗi người mắc bẫy mất 200 | Con người có thể nhầm. Giảm bằng quy tắc bằng chứng 8 |
 
 ## 11. Kế hoạch demo trên Sepolia
 
@@ -708,20 +1095,25 @@ Hai dự án, mỗi dự án 1 milestone, chạy song song. **Cả 10 ví đều
 
 | Ví | Số lượng | Việc |
 |---|---|---|
-| Chủ dự án | 1 | Tạo A (100 mUSDC) và B (500 mUSDC) |
-| Người góp vốn, kiêm người khiếu nại B | 1 | Cần 100 + 500 + 75 = 675, một lần faucet là đủ |
-| Người thẩm định | 8 | Mỗi ví 1 suất 200 |
+| Chủ dự án | 1 | Tạo A (100) và B (500). Cần ngân sách 2 × 80 = 160 |
+| Người góp vốn, kiêm người khiếu nại B | 1 | Cần 100 + 500 + 75 = 675 |
+| Người thẩm định | 8 | Mỗi ví một suất 240 |
 
-| Giờ thật | Kịch bản A: không khiếu nại | Kịch bản B: khiếu nại và lật |
+Mỗi ví chỉ cần một lần faucet (1.000 mUSDC).
+
+| Giờ thật | A: không khiếu nại | B: khiếu nại và lật |
 |---|---|---|
-| Ngày 0 | Deploy, vào nhóm, tạo, góp vốn, nộp, bốc, duyệt | Như A, rồi khiếu nại, bốc 3 người, niêm phong, mở phiếu, phán quyết |
-| Ngày 3 + 1 giây | `settle`, `withdraw` | |
-| Ngày 7 (tuỳ chọn) | | `expire`, `refund` |
+| Ngày 0 | Deploy, 8 ví vào nhóm, tạo dự án (thời gian làm việc 14 ngày), góp đủ vốn | Như A |
+| Ngày 7 + 1 giây | Nộp, bốc, duyệt | Nộp, bốc, duyệt, khiếu nại, bốc 3 người, niêm phong |
+| Ngày 10 + 1 giây | `settle`, `withdraw` | Mở phiếu (trong đúng 1 ngày), `Court.settle`, `Coordinator.settle`, `claim` |
+| Sau ngày 17 (tuỳ chọn) | | `expire`, `refund`, `closeBudget` |
 
-- **Chờ bắt buộc:** 3 ngày cho A. B xong trong ngày vì đủ 3 phiếu là mở được ngay. Độ trễ thật của VRF **chưa xác minh**; xấu nhất là 24 giờ rồi phải nộp lại.
+- **Chờ bắt buộc:** 7 ngày cho suất đủ điều kiện và 3 ngày công khai, tức **ít nhất 10 ngày**; lên lịch 11–12 ngày. Độ trễ thật của VRF **chưa xác minh**; xấu nhất là 24 giờ rồi phải xin lại.
+- **Có thể phải chờ thêm 6 ngày:** A và B nộp cùng ngày trong nhóm 8 ví, nên lượt bốc thứ hai có khoảng 1/8 khả năng trúng người đang bận và hỏng. Khi đó dự án ấy xin bốc lại sau hơn 6 ngày. Dự phòng 6 ngày trong lịch, và cho B nộp trước vì B dài hơn.
+- **Đừng lỡ ngày 10:** B có đúng 1 ngày để ba ví mở phiếu. Lỡ thì cả ba mất 40 và kết quả là `Undecided`.
 - **Chữ ký:** khoảng 58: deploy 5, tám người thẩm định 24, chủ dự án 4, người góp vốn 5, A 5, B 15. Bước tuỳ chọn thêm khoảng 6.
-- **ETH thử:** khoảng 115 triệu gas, tức 0,12 ETH ở 1 gwei. Chuẩn bị 0,3 ETH. Ba lần xin số tốn khoảng 0,0016 ETH. **LINK: 0.**
-- **Đã giảm chữ ký bằng cách:** đủ vốn thì tự chạy, vào nhóm là đồng ý, `approve` một lần, `settle` gộp giải ngân với trả phí. Gộp giao dịch của ví (ERC-5792) có thể còn khoảng 31 chữ ký, nhưng **chưa xác minh** ví nào hỗ trợ trên Sepolia.
+- **ETH thử:** khoảng 123 triệu gas, tức 0,12 ETH ở 1 gwei. Chuẩn bị 0,3 ETH. Ba lần xin số tốn khoảng 0,0016 ETH. **LINK: 0.**
+- **Đã giảm chữ ký bằng cách:** đủ vốn thì tự chạy, vào nhóm là đồng ý, `approve` một lần, `settle` gộp giải ngân với trả phí. Gộp giao dịch của ví (ERC-5792) có thể giảm thêm nhưng **chưa xác minh** ví nào hỗ trợ trên Sepolia.
 - **Không rút ngắn hằng số để demo nhanh.** Bản tua nhanh chạy trên Anvil.
 
 ## 12. Giao diện phải đổi ở prompt 4
@@ -730,14 +1122,15 @@ Dùng từ "thẩm định". Mọi chuỗi có đủ tiếng Việt và tiếng 
 
 | Phần | Việc |
 |---|---|
-| Người mới, chủ dự án (`features/beginner/steps.ts`) | Bỏ bước mời người thẩm định và bước khởi động. Thêm: trần 500, phí VRF, chờ bốc thăm, đếm ngược 3 ngày, nộp lại |
+| Người mới, chủ dự án (`features/beginner/steps.ts`) | Bỏ bước mời người thẩm định và bước khởi động. Thêm: trần 500 cho cả dự án, mỗi milestone ít nhất 100, khuyên 1 milestone (chọn nhiều hơn thì hiện mức rủi ro ở §9.3), phí VRF, chờ bốc thăm, trúng người bận thì chờ 6 ngày, đếm ngược 3 ngày, khiếu nại quyết định từ chối, nộp lại |
 | Người mới, người góp vốn | Thêm: xem bằng chứng trong 3 ngày, khiếu nại, hoàn tiền |
-| Người mới, người thẩm định | Bỏ lời mời. Thêm: vào nhóm theo suất, bị bốc trúng, giữ bản sao, bỏ phiếu kín, mở phiếu, rút suất |
-| Sao lưu phiếu kín | Tải file chứa salt **trước** khi ký `commit`. Mất salt là mất 40 |
+| Người mới, người thẩm định | Bỏ lời mời. Thêm: vào nhóm (mỗi ví một suất), chờ 7 ngày, bị bốc trúng, giữ bản sao, nút "Không tải được bằng chứng" kèm giải thích khi nào được dùng, bỏ phiếu kín, mở phiếu, nạp bù, rút suất |
+| Sao lưu phiếu kín | Tải file chứa salt **trước** khi ký `commit`. Mất salt là mất 40. Nhắc rõ giờ mở phiếu, vì chỉ có 1 ngày |
 | Bản mô phỏng (`features/beginner/sim/`) | Viết lại theo luật v3. `simChain.differential.test.ts` so từng bước với contract v3 |
-| Chuyên gia (`features/reviewer/*`, trang Sepolia) | Thay thẻ mời, đăng ký, cọc bằng: suất, hàng đợi bốc thăm, quyết định, khiếu nại, hội đồng, `credit`. Nút `processDraws`, `settle`, `expire`, `release` cho mọi người |
+| Chuyên gia (`features/reviewer/*`, trang Sepolia) | Thay thẻ mời, đăng ký, cọc bằng: suất, hàng đợi bốc thăm, quyết định, khiếu nại, hội đồng, `credit`. Nút `processDraws`, `requestReviewer`, `requestPanel`, `settle`, `finalize`, `expire`, `prune` cho mọi người |
+| Cảnh báo | Quyết định duyệt có bằng chứng hoặc URI bản sao không tải được: gắn cờ trong 3 ngày công khai, nhắc riêng người góp nhiều vốn (R14). Vụ khiếu nại chưa ai xin hội đồng: xin trong 3 ngày, không thì mất 20 và quyết định bị huỷ (R8). Wrapper tắt (R7). Số dự án đang chờ bốc vượt bảng giới hạn §9.3 (đã cộng phần chiếm suất của nhau), hoặc nhóm trên 60 ví (R10). Hạn nộp bản sao bằng chứng, 12 giờ trước hạn niêm phong; trước mốc đó chặn việc niêm phong phiếu "không có bằng chứng". Lưu giờ và hash của mỗi lần thử tải. Nhóm dưới 8 ví đủ điều kiện (chain chỉ kiểm lúc tạo dự án, R12) |
 | Lớp chain (`blockchain/`) | ABI v3, danh sách bản phát hành v3, lỗi contract, luật giờ biên §2.6 |
 | Tạo Escrow lẻ (`SepoliaEscrowPage`) | Bỏ đường chọn reviewer |
 | Bản dịch (`i18n/messages/`) | Các bước, từ điển, lỗi, thẻ thẩm định, hội đồng, mô phỏng |
-| `indexer/`, `preflight/` | Event v3; công cụ deploy 5 giao dịch, kiểm nonce và địa chỉ trước mỗi lần ký |
+| `indexer/`, `preflight/` | Event v3; công cụ deploy 5 giao dịch, kiểm nonce, `eth_estimateGas` và địa chỉ trước mỗi lần ký |
 | Web công khai | Vẫn chỉ đọc và mô phỏng. Không mở giao dịch thật |
