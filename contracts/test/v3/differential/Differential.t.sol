@@ -41,7 +41,8 @@ contract DifferentialTest is V3Base {
         Claim,
         WithdrawSeat,
         Broken,
-        Check
+        Check,
+        EarlyWithdrawal
     }
 
     /// @dev Reads the packed numbers one after the other.
@@ -127,7 +128,7 @@ contract DifferentialTest is V3Base {
         else if (op == Op.Drawn) _drawn(a);
         else if (op == Op.Decide) _decideAs(_wallet(a[0]), IReviewCoordinator.Decision(a[1]));
         else if (op == Op.Challenge) _challengeAs(_wallet(a[0]), a[1]);
-        else if (op == Op.RequestPanel) _requestPanel(a[0]);
+        else if (op == Op.RequestPanel) _requestPanel(a[0], _wallet(a[1]));
         else if (op == Op.Commit) _commit(a[0], _wallet(a[1]), uint8(a[2]));
         else if (op == Op.Reveal) _reveal(a[0], _wallet(a[1]), uint8(a[2]));
         else if (op == Op.CourtSettle) court.settle(a[0]);
@@ -143,6 +144,7 @@ contract DifferentialTest is V3Base {
         else if (op == Op.TopUp) _topUp(a[0]);
         else if (op == Op.Exit) _exit(a[0]);
         else if (op == Op.WithdrawSeat) _withdrawSeat(a[0]);
+        else if (op == Op.EarlyWithdrawal) _earlyWithdrawal(a[0]);
         else revert("unknown step");
     }
 
@@ -184,7 +186,9 @@ contract DifferentialTest is V3Base {
         coordinator.requestReviewer{value: FEE_FOR_DRAW}(projectId, milestone, attempt);
     }
 
-    function _requestPanel(uint256 caseId) internal {
+    function _requestPanel(uint256 caseId, address who) internal {
+        vmx.deal(who, who.balance + FEE_FOR_DRAW);
+        vm.prank(who);
         court.requestPanel{value: FEE_FOR_DRAW}(caseId);
     }
 
@@ -242,6 +246,13 @@ contract DifferentialTest is V3Base {
 
     function _withdrawSeat(uint256 id) internal {
         address owner = pool.seatOwner(id);
+        vm.prank(owner);
+        pool.withdrawSeat(id);
+    }
+
+    function _earlyWithdrawal(uint256 id) internal {
+        address owner = pool.seatOwner(id);
+        vm.expectRevert(IReviewerPool.TooEarly.selector);
         vm.prank(owner);
         pool.withdrawSeat(id);
     }
@@ -406,7 +417,7 @@ contract DifferentialTest is V3Base {
     /// @dev One unit more in one expected number must be noticed, with the scenario and the field in the message.
     /// The last number of a batch is the burned amount of its last scenario.
     function test_oneUnitIsNoticed() public {
-        (uint256 first, uint256 count, bytes memory data) = ScenarioBatches.open(5).get();
+        (uint256 first, uint256 count, bytes memory data) = ScenarioBatches.open(9).get();
         uint256 burned;
         for (uint256 i = 4; i > 0; --i) {
             burned = (burned << 8) | uint8(data[data.length - i]);
@@ -421,8 +432,12 @@ contract DifferentialTest is V3Base {
             ", python ",
             vmx.toString(burned + 1)
         );
-        vm.expectRevert(bytes(expected));
-        this.run(first, count, data);
+        // Not `vm.expectRevert`: scenarios with a refused step use it themselves, and it cannot be nested.
+        try this.run(first, count, data) {
+            revert("the wrong number went unnoticed");
+        } catch Error(string memory reason) {
+            require(keccak256(bytes(reason)) == keccak256(bytes(expected)), reason);
+        }
     }
 
     function _batchTests() internal pure returns (bytes4[COUNT_OF_TESTS] memory s) {

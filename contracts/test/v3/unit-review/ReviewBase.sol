@@ -114,7 +114,7 @@ abstract contract ReviewBase is V3Base {
     }
 
     /// @dev Everything the pool owes to seats, modules and to the wallets that these tests ever credit.
-    function _owed() internal view returns (uint256 sum) {
+    function _owed() internal view virtual returns (uint256 sum) {
         for (uint256 i = 0; i < 64; ++i) {
             IReviewerPool.Seat memory s = _seatOrEmpty(i);
             sum += uint256(s.balance) + s.reserve;

@@ -60,10 +60,32 @@ contract PoolRandomnessTest is PoolTestBase {
         pool.requestDraw{value: PRICE}(TAG, 1, payer);
         assertEq(payer.balance, 0);
         // The price of this moment counts, not the one of an earlier request.
-        wrapper.setPrice(2 * PRICE);
+        wrapper.setGasUnits(1_000_000);
         vm.prank(coord);
         vm.expectRevert(IReviewerPool.Underpaid.selector);
         pool.requestDraw{value: 2 * PRICE - 1}(TAG, 1, payer);
+    }
+
+    /// @dev What the real wrapper does: a quote for one gas price is too little in a transaction with a higher one.
+    function test_requestDraw_priceFollowsTheGasPrice() public {
+        uint256 quote = pool.requestPrice(1 gwei);
+        (uint256 paidBefore, uint256 backBefore) = (address(wrapper).balance, payer.balance);
+        assertEq(pool.requestPrice(3 gwei), 3 * quote);
+        vmx.txGasPrice(3 gwei);
+        vm.prank(coord);
+        vm.expectRevert(IReviewerPool.Underpaid.selector);
+        pool.requestDraw{value: 3 * quote - 1}(TAG, 1, payer);
+        vm.prank(coord);
+        pool.requestDraw{value: 4 * quote}(TAG, 1, payer);
+        assertEq(payer.balance - backBefore, quote);
+        assertEq(address(wrapper).balance - paidBefore, 3 * quote);
+    }
+
+    /// @dev A disabled wrapper does not even quote a price.
+    function test_requestPrice_brokenWrapper() public {
+        wrapper.setBroken(true);
+        vm.expectRevert(MockWrapper.Broken.selector);
+        pool.requestPrice(1 gwei);
     }
 
     function test_requestDraw_brokenWrapperLeavesNoDraw() public {

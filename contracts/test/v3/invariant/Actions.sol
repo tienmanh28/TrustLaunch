@@ -91,6 +91,10 @@ abstract contract Actions is Ledger {
     function _doWithdrawSeat(address who, uint256 id) internal {
         bool allowed = _canWithdrawSeat(who, id);
         bool ok = _call(who, address(pool), 0, abi.encodeCall(IReviewerPool.withdrawSeat, (id)));
+        if (!allowed && !ok && id < seats.length && _couldWithdrawIfMature(who, seats[id])) {
+            _must(bytes4(returned) == IReviewerPool.TooEarly.selector, "early withdrawal refused for another reason");
+            _count(Reach.EarlyWithdrawalRefused);
+        }
         if (!_judge("withdrawSeat", allowed, ok)) return;
         SeatBook storage s = seats[id];
         purse[who] += s.balance + uint256(s.reserve);
@@ -179,6 +183,7 @@ abstract contract Actions is Ledger {
         if (d.module == BY_COORDINATOR) return _isParty(d.project, d.milestone, d.attempt - 1, who);
         Attempt storage a = attempts[d.project][d.milestone][d.attempt];
         if (a.casePlusOne == 0 || cases[a.casePlusOne - 1].challenger == who) return true;
+        if (cases[a.casePlusOne - 1].panelCaller == who) return true;
         return _isParty(d.project, d.milestone, d.attempt, who);
     }
 
@@ -284,7 +289,7 @@ abstract contract Actions is Ledger {
         ++p.open;
         attempts[index][milestone][p.attempt].submittedAt = clock;
         openAttempts.push(AttemptRef(uint32(index), uint8(milestone), p.attempt));
-        if (value > 0) _bookDraw(BY_COORDINATOR, index, milestone, p.attempt, address(0));
+        if (value > 0) _bookDraw(BY_COORDINATOR, index, milestone, p.attempt, address(0), address(0));
     }
 
     function _canRequestReviewer(uint256 index, uint256 milestone, uint256 attempt) internal view returns (bool) {
@@ -303,7 +308,7 @@ abstract contract Actions is Ledger {
         bytes memory data = abi.encodeCall(IReviewCoordinator.requestReviewer, (projects[index].id, milestone, attempt));
         bool ok = _call(who, address(coordinator), value, data);
         if (_judge("requestReviewer", allowed, ok)) {
-            _bookDraw(BY_COORDINATOR, index, milestone, attempt, address(0));
+            _bookDraw(BY_COORDINATOR, index, milestone, attempt, address(0), address(0));
         }
     }
 
@@ -404,11 +409,13 @@ abstract contract Actions is Ledger {
         a.casePlusOne = uint32(cases.length);
         p.stage = IMilestoneEscrow.Stage.Challenged;
         p.challengedAt = clock;
-        if (value > 0) _bookPanelDraw(c);
+        if (value > 0) _bookPanelDraw(c, who);
     }
 
-    function _bookPanelDraw(CaseBook storage c) internal {
-        _bookDraw(BY_COURT, c.project, c.milestone, c.attempt, c.challenger);
+    /// @dev Whoever pays for a draw replaces the caller of the one before (spec 2.4).
+    function _bookPanelDraw(CaseBook storage c, address who) internal {
+        c.panelCaller = who;
+        _bookDraw(BY_COURT, c.project, c.milestone, c.attempt, c.challenger, who);
         c.drawPlusOne = uint32(draws.length);
     }
 
@@ -420,7 +427,7 @@ abstract contract Actions is Ledger {
     function _doRequestPanel(uint256 id, address who, uint256 value) internal {
         bool allowed = _canRequestPanel(id) && _buys(value);
         bool ok = _call(who, address(court), value, abi.encodeCall(IAppealCourt.requestPanel, (id)));
-        if (_judge("requestPanel", allowed, ok)) _bookPanelDraw(cases[id]);
+        if (_judge("requestPanel", allowed, ok)) _bookPanelDraw(cases[id], who);
     }
 
     function _doAddEvidence(uint256 id, address who, bool bad) internal {

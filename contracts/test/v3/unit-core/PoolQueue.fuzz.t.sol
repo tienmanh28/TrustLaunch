@@ -100,6 +100,8 @@ contract PoolQueueFuzzTest is PoolTestBase {
                     _fails(
                         pool.seatOwner(id), abi.encodeCall(pool.withdrawSeat, (id)), IReviewerPool.NothingToDo.selector
                     );
+                } else if (_now() < pool.seat(id).maturesAt) {
+                    _fails(pool.seatOwner(id), abi.encodeCall(pool.withdrawSeat, (id)), IReviewerPool.TooEarly.selector);
                 } else {
                     uint256 before = token.balanceOf(pool.seatOwner(id));
                     _withdraw(id);

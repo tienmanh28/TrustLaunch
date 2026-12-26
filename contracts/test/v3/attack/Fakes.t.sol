@@ -326,6 +326,8 @@ contract FakesTest is ReviewBase {
         coordinator.settle(id, 0, 1);
         vm.prank(payer);
         pool.claim();
-        _eq(token.balanceOf(payer), 115e6, "paid in tokens like everybody");
+        // The panel was paid for by this test, so the bounty of 40 is not the challenger's.
+        _eq(token.balanceOf(payer), 75e6, "paid in tokens like everybody");
+        _eq(pool.credit(address(this)), 40e6, "bounty of the caller");
     }
 }

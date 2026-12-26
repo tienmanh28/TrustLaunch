@@ -212,7 +212,8 @@ contract CourtSettlementHalmos {
     }
 
     function _out() internal view returns (uint256 total) {
-        total = pool.burned() + pool.credit(CHALLENGER) + pool.credit(REVIEWER);
+        // This contract is the one that paid for the panel.
+        total = pool.burned() + pool.credit(CHALLENGER) + pool.credit(REVIEWER) + pool.credit(address(this));
         for (uint256 i = 0; i < 3; ++i) {
             total += pool.credit(_juror(i));
         }
@@ -222,6 +223,8 @@ contract CourtSettlementHalmos {
         assert(pool.moneyIn() == 75e6 + cut + (over >= 2 ? 200e6 : 0));
         assert(_out() == pool.moneyIn());
         assert(pool.funds() == 0);
+        assert(pool.credit(address(this)) == (over >= 2 ? 40e6 : 0));
+        if (over >= 2) assert(pool.credit(CHALLENGER) == 75e6);
         assert(project.verdicts() == 1);
         assert(project.lastVerdict() == (up >= 2 ? 1 : over >= 2 ? 2 : 0));
         assert(pool.released() == 3);

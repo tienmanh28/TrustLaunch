@@ -60,6 +60,8 @@ interface IReviewerPool {
     /// @notice The seat already asked to leave.
     error Exiting();
     error NotExiting();
+    /// @notice The last stake or top-up of the seat is less than 7 days old.
+    error TooEarly();
     /// @notice A draw that may still pick the seat has not been processed. For prune, any waiting draw counts.
     error Pending();
     error NothingToDo();
@@ -70,16 +72,17 @@ interface IReviewerPool {
     /// @notice The payer refused the unused ETH.
     error RefundFailed();
 
-    /// @notice Deposit 240 mUSDC for one seat. The seat can be drawn after 7 days.
+    /// @notice Deposit 240 mUSDC for one seat. The seat can be drawn, and withdrawn, after 7 days.
     function stake() external returns (uint256 seatId);
 
-    /// @notice Refill a slashed seat. It can be drawn again after 7 days.
+    /// @notice Refill a slashed seat. It can be drawn again, and withdrawn, after 7 days.
     function topUp(uint256 seatId) external;
 
     /// @notice Leave the group. Draws requested up to and including this second can still pick the seat.
     function requestExit(uint256 seatId) external;
 
-    /// @notice Take the remaining deposit back after requestExit, once no duty and no draw that may pick the seat is open.
+    /// @notice Take the remaining deposit back after requestExit, once no duty and no draw that may pick the seat is open
+    /// and 7 days have passed since the last stake or top-up.
     function withdrawSeat(uint256 seatId) external;
 
     /// @notice Remove a leaving or slashed seat from the draw list. Moves no money and ends no duty.

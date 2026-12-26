@@ -49,7 +49,7 @@ contract FaultsTest is ReviewBase {
         if (fault == 0) {
             wrapper.setBroken(true);
         } else if (fault == 1) {
-            wrapper.setPrice(1_000_000 ether);
+            wrapper.setGasUnits(1e15); // 1,000,000 ETH at 1 gwei
         } else if (fault == 2) {
             bytes memory reason = abi.encodeWithSignature("Error(string)", "no price");
             vmx.mockCallRevert(

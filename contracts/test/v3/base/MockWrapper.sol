@@ -6,8 +6,12 @@ interface IConsumer {
 }
 
 /// @notice Stand-in for the Chainlink VRF v2.5 wrapper. It only knows how to be paid, to be broken and to answer late.
+/// @dev Like the real one it charges for gas: the price is tx.gasprice times a fixed amount, so the same request costs
+/// more in a transaction with a higher gas price, and a disabled wrapper refuses to quote a price at all. The real
+/// wrapper on Sepolia comes to 532,739 gas for our request. 500,000 makes it 0.0005 ETH at the 1 gwei that
+/// V3Base sets.
 contract MockWrapper {
-    uint256 public price = 0.0005 ether;
+    uint256 public gasUnits = 500_000;
     bool public broken;
     uint256 public lastRequestId;
     mapping(uint256 id => address consumer) public consumerOf;
@@ -18,8 +22,13 @@ contract MockWrapper {
 
     error Broken();
 
-    function setPrice(uint256 value) external {
-        price = value;
+    modifier whenWorking() {
+        if (broken) revert Broken();
+        _;
+    }
+
+    function setGasUnits(uint256 value) external {
+        gasUnits = value;
     }
 
     function setBroken(bool value) external {
@@ -30,21 +39,26 @@ contract MockWrapper {
         return address(0x779877A7B0D9E8603169DdbD7836e478b4624789);
     }
 
-    function calculateRequestPriceNative(uint32, uint32) external view returns (uint256) {
-        return price;
+    function calculateRequestPriceNative(uint32, uint32) external view whenWorking returns (uint256) {
+        return tx.gasprice * gasUnits;
     }
 
-    function estimateRequestPriceNative(uint32, uint32, uint256) external view returns (uint256) {
-        return price;
+    function estimateRequestPriceNative(uint32, uint32, uint256 gasPriceWei)
+        external
+        view
+        whenWorking
+        returns (uint256)
+    {
+        return gasPriceWei * gasUnits;
     }
 
     function requestRandomWordsInNative(uint32 gasLimit, uint16 confirmations, uint32 words, bytes calldata extraArgs)
         external
         payable
+        whenWorking
         returns (uint256 id)
     {
-        if (broken) revert Broken();
-        require(msg.value >= price, "wrapper: fee too low");
+        require(msg.value >= tx.gasprice * gasUnits, "wrapper: fee too low");
         id = ++lastRequestId;
         consumerOf[id] = msg.sender;
         gasLimitOf[id] = gasLimit;

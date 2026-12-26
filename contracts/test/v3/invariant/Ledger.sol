@@ -111,6 +111,7 @@ abstract contract Ledger is V3Base {
         uint8 milestone;
         uint8 attempt;
         address challenger;
+        address panelCaller;
         uint32 drawPlusOne;
         uint64 challengedAt;
         uint64 publicUntil;
@@ -175,10 +176,14 @@ abstract contract Ledger is V3Base {
         ProjectArchived,
         WindDown,
         ExclusiveProbe,
+        StrangerCalledUpheld,
+        StrangerCalledOverturned,
+        StrangerCalledUndecided,
+        EarlyWithdrawalRefused,
         End
     }
 
-    uint256[45] public reach;
+    uint256[49] public reach;
 
     uint64 public clock;
     bool internal wrapperBroken;
@@ -399,6 +404,11 @@ abstract contract Ledger is V3Base {
     function _canWithdrawSeat(address who, uint256 id) internal view returns (bool) {
         if (id >= seats.length) return false;
         SeatBook storage s = seats[id];
+        return clock >= s.maturesAt && _couldWithdrawIfMature(who, s);
+    }
+
+    /// @dev Every condition of a withdrawal except the 7 days since the last deposit.
+    function _couldWithdrawIfMature(address who, SeatBook storage s) internal view returns (bool) {
         return
             s.owner == who && !_busy(s) && s.exitAt != 0 && s.balance + uint256(s.reserve) > 0 && _drawsAfter(s.exitAt);
     }
@@ -413,16 +423,24 @@ abstract contract Ledger is V3Base {
 
     /// @dev The five conditions of spec 2.2, at the moment of the request. The checks "exitAt >= at" and
     /// "cutAt >= at" can only hold here when the exit or the cut happened in the same second.
-    function _eligibleNow(Draw storage d, address challenger, uint256 id) internal view returns (bool) {
+    function _eligibleNow(Draw storage d, address challenger, address caller, uint256 id) internal view returns (bool) {
         SeatBook storage s = seats[id];
         if (s.maturesAt > clock) return false;
         if (s.exitAt != 0 && s.exitAt < clock) return false;
         if (s.cutAt != 0 && s.cutAt < clock) return false;
-        if (s.owner == challenger) return false;
+        if (s.owner == challenger || s.owner == caller) return false;
         return !_isParty(d.project, d.milestone, d.attempt, s.owner);
     }
 
-    function _bookDraw(uint8 module, uint256 index, uint256 milestone, uint256 attempt, address challenger) internal {
+    /// @param challenger,caller Barred from a panel; zero for a reviewer draw.
+    function _bookDraw(
+        uint8 module,
+        uint256 index,
+        uint256 milestone,
+        uint256 attempt,
+        address challenger,
+        address caller
+    ) internal {
         Draw storage d = draws.push();
         d.module = module;
         d.count = module == BY_COURT ? 3 : 1;
@@ -433,7 +451,7 @@ abstract contract Ledger is V3Base {
         d.snapshot = uint32(live.length);
         uint256 mask;
         for (uint256 i = 0; i < live.length; ++i) {
-            if (!_eligibleNow(d, challenger, live[i])) continue;
+            if (!_eligibleNow(d, challenger, caller, live[i])) continue;
             mask |= 1 << i;
             for (uint256 j = 0; j < i; ++j) {
                 if (mask >> j & 1 == 1 && seats[live[j]].owner == seats[live[i]].owner) {
@@ -646,6 +664,13 @@ abstract contract Ledger is V3Base {
             else ++winners;
         }
         uint256 each = 15e6;
+        if (c.panelCaller != c.challenger) {
+            _count(
+                verdict == 0
+                    ? Reach.StrangerCalledUndecided
+                    : verdict == 1 ? Reach.StrangerCalledUpheld : Reach.StrangerCalledOverturned
+            );
+        }
         if (verdict == 0) {
             _count(Reach.UndecidedBySilence);
             _credit(c.challenger, 75e6);
@@ -662,7 +687,8 @@ abstract contract Ledger is V3Base {
                 _count(Reach.VerdictOverturned);
                 judged.balance -= 200e6;
                 if (judged.cutAt == 0) judged.cutAt = clock;
-                _credit(c.challenger, 115e6);
+                _credit(c.challenger, 75e6);
+                _credit(c.panelCaller, 40e6);
                 burned += 160e6 - 15e6 * winners + taken;
             }
         }

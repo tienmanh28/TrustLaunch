@@ -211,6 +211,7 @@ abstract contract Checks is Actions {
             if (c.challenger != b.challenger || c.challengedAt != b.challengedAt || c.publicUntil != b.publicUntil) {
                 return "books: case";
             }
+            if (c.panelCaller != b.panelCaller) return "books: caller of the panel";
             if (c.reveals != b.reveals) return "books: number of opened votes";
             for (uint256 j = 0; j < 3; ++j) {
                 if (c.votes[j] != b.votes[j]) return "books: vote";

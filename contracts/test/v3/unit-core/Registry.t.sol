@@ -164,7 +164,7 @@ contract RegistryTest is V3Base {
         OddToken odd = new OddToken();
         odd.mint(address(this), 1_000_000e6);
         token = MockUSDC(address(odd));
-        wrapper = new MockWrapper();
+        wrapper = _newWrapper();
         _deployCore(address(wrapper));
         delete reviewers;
         _seats(8);

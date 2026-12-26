@@ -38,7 +38,7 @@ abstract contract PoolTestBase is V3Base {
     }
 
     function _setUpModules(IERC20 asset) internal {
-        wrapper = new MockWrapper();
+        wrapper = _newWrapper();
         coordMod = new FakeModule();
         courtMod = new FakeModule();
         (coord, jury) = (address(coordMod), address(courtMod));

@@ -134,6 +134,8 @@ contract ReviewerPool is IReviewerPool, VRFV2PlusWrapperConsumerBase, Reentrancy
     function withdrawSeat(uint256 seatId) external nonReentrant {
         Seat storage s = _ownSeat(seatId);
         if (s.exitAt == 0) revert NotExiting();
+        // Otherwise the same deposit could fill the draw list with one empty seat after another within minutes.
+        if (_now() < s.maturesAt) revert TooEarly();
         if (_isBusy(s)) revert SeatBusy();
         if (_hasWaitingDrawUpTo(s.exitAt)) revert Pending();
         uint256 amount = uint256(s.balance) + s.reserve;

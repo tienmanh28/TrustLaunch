@@ -50,6 +50,7 @@ interface VmExtra {
     function createSelectFork(string calldata url) external returns (uint256);
     function envOr(string calldata name, string calldata fallback_) external view returns (string memory);
     function toString(uint256 value) external pure returns (string memory);
+    function txGasPrice(uint256 gasPriceWei) external;
 }
 
 /// @notice Deploys v3 the way the deploy script will, and offers steps that contain no expectation about the rules.
@@ -78,7 +79,7 @@ abstract contract V3Base is TestBase {
     function _deploy() internal {
         vm.warp(1_800_000_000);
         token = new MockUSDC(1_000_000_000 * UNIT);
-        wrapper = new MockWrapper();
+        wrapper = _newWrapper();
         _deployCore(address(wrapper));
     }
 
@@ -96,6 +97,12 @@ abstract contract V3Base is TestBase {
     }
 
     // ---------------------------------------------------------------- wallets and time
+
+    /// @dev The VRF price follows tx.gasprice, which a test starts with at 0. At 1 gwei one draw costs 0.0005 ETH.
+    function _newWrapper() internal returns (MockWrapper) {
+        vmx.txGasPrice(1 gwei);
+        return new MockWrapper();
+    }
 
     function _now() internal view returns (uint256) {
         return vmx.getBlockTimestamp();

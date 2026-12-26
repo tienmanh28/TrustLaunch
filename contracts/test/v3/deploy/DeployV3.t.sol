@@ -16,7 +16,18 @@ import {ReviewerPool} from "../../../src/v3/ReviewerPool.sol";
 import {MockWrapper} from "../base/MockWrapper.sol";
 import {V3Base} from "../base/V3Base.sol";
 
+/// @dev Same script, with the mocks of this test in the table instead of the real token and wrapper.
 contract DeployV3Harness is DeployV3 {
+    Pins private _table;
+
+    function setPins(Pins calldata p) external {
+        _table = p;
+    }
+
+    function pins() public view override returns (Pins memory) {
+        return _table;
+    }
+
     function isAnvil(bytes memory clientVersion) external pure returns (bool) {
         return _isAnvil(clientVersion);
     }
@@ -37,9 +48,16 @@ contract DeployV3Test is V3Base {
     function setUp() public {
         vm.warp(1_800_000_000);
         token = new MockUSDC(1_000_000_000 * UNIT);
-        wrapper = new MockWrapper();
+        wrapper = _newWrapper();
         script = new DeployV3Harness();
+        script.setPins(_goodPins());
         vmx.deal(deployer, 10 ether);
+    }
+
+    function _goodPins() private view returns (DeployV3.Pins memory) {
+        return DeployV3.Pins(
+            block.chainid, address(token), address(token).codehash, address(wrapper), address(wrapper).codehash
+        );
     }
 
     function test_fiveCreationsAtTheAnnouncedAddresses() public {
@@ -60,11 +78,62 @@ contract DeployV3Test is V3Base {
         script.deploy(IERC20(address(token)), address(wrapper), deployer, nonce + 1);
     }
 
-    function test_refusesATokenOrWrapperWithoutCode() public {
-        vm.expectRevert(abi.encodeWithSelector(DeployV3.MissingCode.selector, address(0xBEEF)));
-        script.deploy(IERC20(address(0xBEEF)), address(wrapper), deployer, 0);
-        vm.expectRevert(abi.encodeWithSelector(DeployV3.MissingCode.selector, address(0xBEEF)));
-        script.deploy(IERC20(address(token)), address(0xBEEF), deployer, 0);
+    function test_refusesAnotherChain() public {
+        DeployV3.Pins memory p = _goodPins();
+        p.chainId += 1;
+        script.setPins(p);
+        _refused(
+            abi.encodeWithSelector(DeployV3.WrongChain.selector, p.chainId, block.chainid),
+            address(token),
+            address(wrapper)
+        );
+    }
+
+    /// @dev D-1 of the review: a wrapper with the right functions but another owner. Same code, another address.
+    function test_refusesALookAlikeWrapperOrToken() public {
+        address twin = address(_newWrapper());
+        _refused(abi.encodeWithSelector(DeployV3.WrongAddress.selector, address(wrapper), twin), address(token), twin);
+        address coin = address(new MockUSDC(1));
+        _refused(abi.encodeWithSelector(DeployV3.WrongAddress.selector, address(token), coin), coin, address(wrapper));
+    }
+
+    /// @dev The right address, but not the code that was reviewed there.
+    function test_refusesOtherCodeAtTheRightAddress() public {
+        DeployV3.Pins memory p = _goodPins();
+        bytes32 good = p.tokenCodeHash;
+        p.tokenCodeHash = keccak256("other token code");
+        script.setPins(p);
+        _refused(
+            abi.encodeWithSelector(DeployV3.WrongCode.selector, address(token), p.tokenCodeHash, good),
+            address(token),
+            address(wrapper)
+        );
+        p.tokenCodeHash = good;
+        good = p.wrapperCodeHash;
+        p.wrapperCodeHash = keccak256("other wrapper code");
+        script.setPins(p);
+        _refused(
+            abi.encodeWithSelector(DeployV3.WrongCode.selector, address(wrapper), p.wrapperCodeHash, good),
+            address(token),
+            address(wrapper)
+        );
+    }
+
+    function _refused(bytes memory reason, address coin, address randomness) private {
+        uint256 nonce = vmx.getNonce(deployer);
+        vm.expectRevert(reason);
+        script.deploy(IERC20(coin), randomness, deployer, nonce);
+        assertEq(uint256(vmx.getNonce(deployer)), nonce);
+    }
+
+    /// @dev The committed table, written out a second time so that nobody changes it by accident.
+    function test_committedTable() public {
+        DeployV3.Pins memory p = new DeployV3().pins();
+        assertEq(p.chainId, 11155111);
+        assertEq(p.token, 0xB6e887c91aEE5bF543545ccdF2Df717844ECd609);
+        assertEq(p.tokenCodeHash, 0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a);
+        assertEq(p.wrapper, 0x195f15F2d49d693cE265b4fB0fdDbE15b1850Cc1);
+        assertEq(p.wrapperCodeHash, 0x079cd722dd7b8789bdb5f313d032e4f8fe66bb75e93f07acd6ec33b50d1dc42b);
     }
 
     function test_onlyAnvilCountsAsLocal() public view {

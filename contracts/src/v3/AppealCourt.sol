@@ -179,7 +179,8 @@ contract AppealCourt is IAppealCourt, ReentrancyGuard {
         returns (uint256)
     {
         uint256 fees = _payJurors(votes, seats, OVERTURN, JUROR_FEE);
-        POOL.pay(c.challenger, uint256(BOND) + BOUNTY);
+        POOL.pay(c.challenger, BOND);
+        POOL.pay(c.panelCaller, BOUNTY);
         return uint256(REVIEWER_SEAT) - BOUNTY - fees + slashed;
     }
 
@@ -242,7 +243,9 @@ contract AppealCourt is IAppealCourt, ReentrancyGuard {
     /// @inheritdoc IDrawModule
     function isExcluded(uint256 tag, address wallet) external view returns (bool) {
         Case storage c = _cases[tag];
-        return wallet == c.challenger || COORDINATOR.isParty(c.projectId, c.milestone, c.attempt, wallet);
+        // The caller of the panel would be paid to vote for overturning.
+        return wallet == c.challenger || wallet == c.panelCaller
+            || COORDINATOR.isParty(c.projectId, c.milestone, c.attempt, wallet);
     }
 
     /// @inheritdoc IAppealCourt
@@ -266,6 +269,7 @@ contract AppealCourt is IAppealCourt, ReentrancyGuard {
         // Written before the call: requestDraw ends by handing control to the payer together with the ETH refund.
         // A case that looked undrawn at that moment could be settled for the no-panel price, voiding an approval.
         c.drawPlusOne = SafeCast.toUint32(POOL.drawCount() + 1);
+        c.panelCaller = msg.sender;
         POOL.requestDraw{value: msg.value}(caseId, PANEL, msg.sender);
     }
 

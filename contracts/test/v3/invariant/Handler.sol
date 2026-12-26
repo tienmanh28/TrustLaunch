@@ -377,7 +377,7 @@ contract Handler is Checks {
         if (_wantsAppeal(index)) {
             // One in three waits for the last second, which is the worst case for the time limits.
             if (_roll(index, p.attempt, "last second") < 33 && clock < p.stageSince + 3 days) return false;
-            uint256 value = wrapperBroken || roll % 5 == 0 ? 0 : DRAW_ETH;
+            uint256 value = wrapperBroken || roll % 2 == 0 ? 0 : DRAW_ETH;
             _doChallenge(index, p.current, _challengerOf(index, seed), value, false);
             return true;
         }
@@ -478,6 +478,10 @@ contract Handler is Checks {
             if (_canTopUp(who, id)) return _doTopUp(who, id);
             if (_canWithdrawSeat(who, id)) return _doWithdrawSeat(who, id);
         }
+        // Nothing to repair: an owner in a hurry asks for a young deposit back and is refused.
+        for (uint256 id = 0; id < seats.length; ++id) {
+            if (_couldWithdrawIfMature(seats[id].owner, seats[id])) return _doWithdrawSeat(seats[id].owner, id);
+        }
     }
 
     function _cleanUp(uint256 seed) private {
@@ -487,7 +491,13 @@ contract Handler is Checks {
             if (seats[id].exitAt != 0 && _canPrune(id)) return _doPrune(_wallet(seed), id);
         }
         for (uint256 i = 0; i < WALLETS; ++i) {
-            if (_wantsSeat(i) && activeSeatPlusOne[wallets[i]] == 0) return _doStake(wallets[i]);
+            if (!_wantsSeat(i) || activeSeatPlusOne[wallets[i]] != 0) continue;
+            _doStake(wallets[i]);
+            if (seed % 8 != 0) return;
+            // Changes its mind at once: may leave, but not with the money yet.
+            uint256 id = seats.length - 1;
+            _doExit(wallets[i], id);
+            return _doWithdrawSeat(wallets[i], id);
         }
         for (uint256 i = 0; i < WALLETS; ++i) {
             if (creditOf[wallets[i]] > 0) return _doClaim(wallets[i]);
@@ -620,7 +630,19 @@ contract Handler is Checks {
             uint256 id = openSeats[i - 1];
             address who = seats[id].owner;
             if (seats[id].exitAt == 0) _doExit(who, id);
-            if (seats[id].balance + uint256(seats[id].reserve) > 0) _doWithdrawSeat(who, id);
+        }
+        // Nobody waits longer than 7 days after the last deposit, and the last seat leaves in the first second it may.
+        uint64 lastSeat = clock;
+        for (uint256 i = 0; i < openSeats.length; ++i) {
+            SeatBook storage s = seats[openSeats[i]];
+            if (s.balance + uint256(s.reserve) > 0 && s.maturesAt > lastSeat) lastSeat = s.maturesAt;
+        }
+        _must(lastSeat <= clock + 7 days, "a deposit is locked for more than 7 days");
+        clock = lastSeat;
+        vm.warp(clock);
+        for (uint256 i = openSeats.length; i > 0; --i) {
+            uint256 id = openSeats[i - 1];
+            if (seats[id].balance + uint256(seats[id].reserve) > 0) _doWithdrawSeat(seats[id].owner, id);
         }
         for (uint256 i = 0; i < WALLETS; ++i) {
             if (creditOf[wallets[i]] > 0) _doClaim(wallets[i]);

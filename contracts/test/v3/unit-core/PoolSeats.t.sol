@@ -140,6 +140,39 @@ contract PoolSeatsTest is PoolTestBase {
         _assertSolvent(4, _creditors());
     }
 
+    /// @dev M-1: a deposit stays 7 days, so nobody can cycle one deposit through many dead seats.
+    function test_withdrawSeat_needsSevenDaysAfterTheStake() public {
+        uint256 id = _seat(stranger);
+        uint256 staked = _now();
+        _exit(id);
+        bytes memory data = abi.encodeCall(pool.withdrawSeat, (id));
+        _fails(stranger, data, IReviewerPool.TooEarly.selector);
+        vm.warp(staked + 7 days - 1);
+        _fails(stranger, data, IReviewerPool.TooEarly.selector);
+        vm.warp(staked + 7 days);
+        _withdraw(id);
+        assertEq(token.balanceOf(stranger), 240e6);
+        assertEq(pool.liveSeats(), 4);
+        _assertSolvent(5, _creditors());
+    }
+
+    function test_withdrawSeat_needsSevenDaysAfterTheTopUp() public {
+        _makeReviewing(0);
+        _slashReview(0, 200e6);
+        _releaseAs(coord, 0);
+        _skip(1);
+        _topUp(0);
+        uint256 filled = _now();
+        uint256 before = token.balanceOf(reviewers[0]);
+        _exit(0);
+        vm.warp(filled + 7 days - 1);
+        _fails(reviewers[0], abi.encodeCall(pool.withdrawSeat, (0)), IReviewerPool.TooEarly.selector);
+        vm.warp(filled + 7 days);
+        _withdraw(0);
+        assertEq(token.balanceOf(reviewers[0]) - before, 240e6);
+        _assertSolvent(4, _creditors());
+    }
+
     function test_withdrawSeat_lastPlaceAndOnlySeat() public {
         _exit(3);
         _withdraw(3);
@@ -494,6 +527,7 @@ contract PoolOddTokenTest is PoolTestBase {
         assertEq(odd.balanceOf(address(thief)), 740e6);
 
         _pool(abi.encodeCall(pool.requestExit, (0)));
+        _skip(7 days);
         _guarded(abi.encodeCall(pool.withdrawSeat, (0)), abi.encodeCall(pool.withdrawSeat, (0)));
         assertEq(odd.balanceOf(address(thief)), 980e6);
 

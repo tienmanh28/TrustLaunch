@@ -9,6 +9,7 @@ import {IReviewerPool} from "./IReviewerPool.sol";
 interface IAppealCourt is IDrawModule {
     /// @param drawPlusOne Last panel draw + 1, or 0 when no panel was ever asked for.
     /// @param publicUntil End of the 3 public days of the decision. No vote opens before it.
+    /// @param panelCaller Whoever paid for the last panel draw, or 0. Gets the bounty of an overturned decision.
     /// @param votes 0 not revealed, 1 uphold the decision, 2 overturn it.
     struct Case {
         bytes32 projectId;
@@ -20,6 +21,7 @@ interface IAppealCourt is IDrawModule {
         bool settled;
         uint64 challengedAt;
         uint64 publicUntil;
+        address panelCaller;
         bytes32[3] sealedVotes;
         uint8[3] votes;
     }
@@ -50,12 +52,15 @@ interface IAppealCourt is IDrawModule {
     error BadReveal();
 
     /// @notice Challenge the held decision for a 75 mUSDC bond. ETH, if any, buys the panel draw.
+    /// @dev Send the ETH here: whoever pays for the panel later gets the bounty instead of the challenger.
     function challenge(bytes32 projectId, uint256 milestone, bytes32 hash, string calldata uri)
         external
         payable
         returns (uint256 caseId);
 
     /// @notice Draw a panel when none was asked for yet or the last draw failed. Anyone may pay for it.
+    /// @dev The caller replaces any earlier one, earns the 40 mUSDC bounty if the decision is overturned, and cannot be
+    /// drawn for this case.
     function requestPanel(uint256 caseId) external payable;
 
     /// @notice Publish a copy of the evidence or an argument. Kept in events only.

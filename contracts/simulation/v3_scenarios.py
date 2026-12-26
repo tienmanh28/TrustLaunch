@@ -16,6 +16,8 @@ Imported from v3_economics.py, which stays the reference for money:
           are replayed whole, which also checks strikes, attempts and release.
   draw    picks reviewers and jurors, fed with the keccak picks of the spec instead of random numbers.
   panel_value  second check of what an upheld reviewer gets out of the bond.
+play() gives the bond and the bounty to one wallet, "attacker". Here the bounty goes to whoever paid for the last panel
+draw, so the two are compared as a sum and then paid apart.
 New here, written from the spec, because v3_economics.py has no such notion: keccak-256, time and deadlines, who may do
 what when, seats (maturity, exit, cuts, busy), the draw queue, failed draws, appeals without a panel, juror reserves
 that are already partly used, budgets, refunds in token units, and which contract holds which amount.
@@ -62,7 +64,8 @@ CREATOR, OUTSIDER, FUNDERS, FIRST_SEAT_WALLET = 0, 1, (2, 3, 4), 5
 # The Solidity runner knows an operation by its place in this list.
 OPS = ("skip", "stake", "create", "contribute", "submit", "request_reviewer", "word", "process", "drawn", "decide",
        "challenge", "request_panel", "commit", "reveal", "court_settle", "settle", "finalize", "expire", "top_up", "exit",
-       "withdraw", "refund", "close_budget", "claim", "withdraw_seat", "broken", "check")
+       "withdraw", "refund", "close_budget", "claim", "withdraw_seat", "broken", "check",
+       "early_withdrawal")
 
 
 # ---------------------------------------------------------------- keccak-256 (hashlib.sha3_256 pads differently)
@@ -302,7 +305,7 @@ class World:
         s = self.seats[seat]
         queue_ok = self.head == len(self.draws) or self.draws[self.head].at > s.exit_at
         left = self.has(("balance", seat)) + self.has(("reserve", seat))
-        return s.exit_at and not s.gone and not self.busy(s) and queue_ok and left > 0
+        return s.exit_at and self.t >= s.matures and not s.gone and not self.busy(s) and queue_ok and left > 0
 
     def withdraw_seat(self, seat):
         """Only used after the last draw: the spec does not say how the draw list is reordered."""
@@ -313,6 +316,13 @@ class World:
         s.gone = True
         self.emit("withdraw_seat", seat)
         self.facts["seat withdrawn"] += 1
+
+    def early_withdrawal(self, seat):
+        """A withdrawal that fails only because the last deposit is younger than 7 days."""
+        s = self.seats[seat]
+        self.need(s.exit_at and not s.gone and self.t < s.matures, "early withdrawal")
+        self.emit("early_withdrawal", seat)
+        self.facts["withdrawal refused before 7 days"] += 1
 
     # -------- funding
 
@@ -352,7 +362,7 @@ class World:
         party = {CREATOR, *self.contributed}
         party |= {self.seats[r].wallet for r in self.reviewers(d.milestone, d.attempt)}
         if d.case is not None:
-            party.add(self.cases[d.case].challenger)
+            party |= {self.cases[d.case].challenger, self.cases[d.case].caller}
         excluded = {i for i, s in enumerate(self.seats[:d.snapshot])
                     if s.matures > d.at or 0 < s.exit_at < d.at or 0 < s.cut_at < d.at or s.wallet in party}
         assert a is not None
@@ -581,7 +591,7 @@ class World:
         self.need((mode == 2) == (self.broken and mode > 0), "challenge mode")
         self.give(wallet, K["BOND"])
         self.led.move(("token", wallet), "court", K["BOND"])
-        case = Bag(key=(self.current, self.attempt), challenger=wallet, at=self.t, draw=None, settled=False,
+        case = Bag(key=(self.current, self.attempt), challenger=wallet, caller=None, at=self.t, draw=None, settled=False,
                    public_until=self.stage_since + CHALLENGE_WINDOW, jurors=[], sealed=[0] * 3, votes=[0] * 3)
         self.cases.append(case)
         self.now().case = len(self.cases) - 1
@@ -589,13 +599,14 @@ class World:
         self.emit("challenge", wallet, mode)
         self.facts["challenged while the wrapper is broken"] += mode == 2
         if mode == 1:
-            case.draw = self._request("court", 3, len(self.cases) - 1)
+            case.draw, case.caller = self._request("court", 3, len(self.cases) - 1), wallet
 
-    def request_panel(self, number):
+    def request_panel(self, number, wallet):
         c = self.cases[number]
         self.need(not c.settled and self.unanswered(c.draw) and self.t <= c.at + PANEL_WINDOW, "request panel")
-        c.draw = self._request("court", 3, number)
-        self.emit("request_panel", number)
+        self.facts["a later caller replaces the one before"] += c.caller not in (None, wallet)
+        c.draw, c.caller = self._request("court", 3, number), wallet
+        self.emit("request_panel", number, wallet)
 
     def sealing_ends(self, c):
         return max(self.draws[c.draw].resolved_at + COMMIT_PERIOD, c.public_until)
@@ -637,6 +648,8 @@ class World:
             self._panel_money(c, a, verdict)
             silent = 3 - upheld - overturned
             self.facts[f"{kind} appeal U{upheld} O{overturned} S{silent}"] += 1
+            if c.caller != c.challenger:
+                self.facts[f"{kind} {('undecided', 'upheld', 'overturned')[verdict]}, panel called by another wallet"] += 1
             self.facts["sealed but never opened votes"] += sum(1 for s, v in zip(c.sealed, c.votes) if s and not v)
         assert self.has("court") % K["BOND"] == 0
         if a.result == NONE:
@@ -672,8 +685,10 @@ class World:
             assert fee == (0 if verdict == OVERTURN else K["FEE"])
             net[a.reviewer] = net.get(a.reviewer, 0) - fee          # the fee is paid by ReviewCoordinator.settle
             theirs = {j: net.get(j, 0) for j in c.jurors}
-            theirs.update(reviewer=net[a.reviewer], challenger=net["attacker"] + K["BOND"], burn=net.get("burn", 0))
-            assert theirs == mine, (theirs, mine)                   # equal, but `mine` has no floating point
+            theirs.update(reviewer=net[a.reviewer], both=net["attacker"] + K["BOND"], burn=net.get("burn", 0))
+            joined = {k: v for k, v in mine.items() if k not in ("challenger", "caller")}
+            joined["both"] = mine["challenger"] + mine["caller"]
+            assert theirs == joined, (theirs, joined)                   # equal, but `mine` has no floating point
             if verdict == UPHOLD:
                 rest = econ.panel_value([(1, 0, [(1, c.votes.count(UPHOLD), c.votes.count(OVERTURN))])], 0, 0, 0, "win", K)[0]
                 assert rest == theirs["reviewer"]
@@ -691,6 +706,7 @@ class World:
             if amount > 0:
                 self.led.move("court", ("credit", self.seats[seat].wallet), amount)
         self.led.move("court", ("credit", c.challenger), mine["challenger"])
+        self.led.move("court", ("credit", c.caller), mine["caller"])
         self.led.move("court", "burn", mine["burn"])
         for j in c.jurors:
             self.seats[j].duties -= 1
@@ -705,7 +721,8 @@ class World:
             share = min(K["JUROR_FEE"], sum(taken) // len(paid)) if paid else 0
         for j in paid:
             out[j] += share
-        out["challenger"] = {0: K["BOND"], UPHOLD: 0, OVERTURN: K["BOND"] + K["BOUNTY"]}[verdict]
+        out["challenger"] = 0 if verdict == UPHOLD else K["BOND"]
+        out["caller"] = K["BOUNTY"] if verdict == OVERTURN else 0
         out["reviewer"] = {0: 0, UPHOLD: K["BOND"] - share * len(paid), OVERTURN: -K["SEAT"]}[verdict]
         out["burn"] = K["BOND"] - sum(out.values())
         return out
@@ -948,6 +965,11 @@ class Director:
         if seats:
             self.w.exit(self.choose(seats))
 
+    def regret(self, seat):
+        """Pays a deposit and wants it back at once."""
+        self.w.exit(seat)
+        self.w.early_withdrawal(seat)
+
     def mode(self):
         """How the caller pays for a draw: 1 with ETH, 0 without, 2 tried but the wrapper is down."""
         w = self.w
@@ -996,11 +1018,26 @@ class Director:
                     return False
                 self.by(window, 0.4)
                 self.repair()
-                w.request_panel(number)
+                w.request_panel(number, self.panel_caller(c))
             if self.resolve(c.draw):
                 return True
 
     # -------- people
+
+    def panel_caller(self, c):
+        """Anybody may pay for a panel: the challenger, a passer-by, the creator, a funder, the reviewer judged, a seat owner."""
+        w, r = self.w, self.rng.random()
+        if r < 0.35:
+            return c.challenger
+        if r < 0.55:
+            return OUTSIDER
+        if r < 0.65:
+            return CREATOR
+        if r < 0.75:
+            return self.choose(self.funders)
+        if r < 0.85:
+            return w.seats[w.attempts[c.key].reviewer].wallet
+        return self.choose(w.seats).wallet
 
     def right(self):
         """Whether this honest person sees the evidence as it is."""
@@ -1107,12 +1144,16 @@ class Director:
         for i, s in enumerate(w.seats):
             if s.cut_at and self.chance("top_up") and w.can_top_up(i):
                 w.top_up(i)
+                if self.rng.random() < 0.1:
+                    self.regret(i)
         if self.chance("exit"):
             self.leave_one()
         gone = [s.wallet for s in w.seats if s.exit_at and not any(x.wallet == s.wallet and not x.exit_at for x in w.seats)]
         if gone and self.rng.random() < 0.3:
             w.stake(self.choose(gone))              # comes back with the same wallet
             w.facts["wallet came back with a new seat"] += 1
+            if self.rng.random() < 0.3:
+                self.regret(len(w.seats) - 1)
         if self.rng.random() < 0.1:
             self.claims(0.5)
         if self.rng.random() < 0.05 and w.has("creatorCredit"):
@@ -1255,6 +1296,11 @@ class Director:
                     if rng.random() < 0.92:
                         w.refund(wallet)
         self.claims(0.75)
+        young = [i for i, s in enumerate(w.seats) if s.exit_at and not s.gone and w.t < s.matures]
+        if young and rng.random() < 0.7:
+            w.early_withdrawal(self.choose(young))
+            if rng.random() < 0.7:
+                w.skip(max(w.seats[i].matures for i in young) - w.t)        # the first second that works
         for i in range(len(w.seats)):
             if w.can_withdraw_seat(i) and rng.random() < 0.6:
                 w.withdraw_seat(i)
@@ -1292,6 +1338,9 @@ def check_coverage(facts):
                "rejection accepted by a new submission", "appeals with a used-up reserve (own formula)",
                "whole milestones replayed by play()", "budget closed", "refund with a rounded share"]
     wanted += [f"projects with {n} milestones" for n in range(1, 6)]
+    wanted += [f"{kind} {end}, panel called by another wallet" for kind in ("approval", "rejection")
+               for end in ("upheld", "overturned", "undecided")]
+    wanted += ["a later caller replaces the one before", "withdrawal refused before 7 days"]
     rare = {name: facts[name] for name in wanted if facts[name] < 3}
     assert not rare, f"seen fewer than 3 times: {rare}"
 

@@ -21,7 +21,7 @@ library Say {
 
 abstract contract Names {
     /// @dev In the order of Ledger.Reach.
-    function _names() internal pure returns (string[45] memory) {
+    function _names() internal pure returns (string[49] memory) {
         return [
             "project Completed",
             "Refundable: funding expired",
@@ -67,7 +67,11 @@ abstract contract Names {
             "forbidden call refused",
             "project fully paid out",
             "wind down (I10)",
-            "probe with an open exit (I11)"
+            "probe with an open exit (I11)",
+            "Upheld, panel called by a stranger to the case",
+            "Overturned, panel called by a stranger to the case",
+            "Undecided, panel called by a stranger to the case",
+            "withdrawal refused before 7 days"
         ];
     }
 }
@@ -98,8 +102,8 @@ contract WalkTest is TestBase, Names {
         METER.pauseGasMetering();
         Handler calm = _walk(salt, false);
         Handler crowded = _walk(salt + 1, true);
-        string[45] memory names = _names();
-        for (uint256 i = 0; i < 45; ++i) {
+        string[49] memory names = _names();
+        for (uint256 i = 0; i < 49; ++i) {
             uint256 times = calm.reach(i) + crowded.reach(i);
             Say.line(names[i], times);
             require(times > 0, string.concat("never reached: ", names[i]));
@@ -136,6 +140,13 @@ contract CampaignTest is TestBase {
     function targetContracts() public view returns (address[] memory list) {
         list = new address[](1);
         list[0] = address(handler);
+    }
+
+    /// @dev One plain wallet. With a gas price above 0 the EVM pays unused gas back to the sender, and the fuzzer likes
+    /// to send from the addresses of our contracts: their ETH balance would then grow for no reason of ours.
+    function targetSenders() public pure returns (address[] memory list) {
+        list = new address[](1);
+        list[0] = address(0x5E4DE2);
     }
 
     function targetSelectors() public view returns (FuzzSelector[] memory list) {

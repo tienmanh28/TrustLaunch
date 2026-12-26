@@ -68,7 +68,7 @@ abstract contract ReentrancyBase is ReviewBase {
     function _build(bool hostileToken, bool busyQueue) internal {
         vm.warp(1_800_000_000);
         token = hostileToken ? MockUSDC(address(new HookToken(1e15))) : new MockUSDC(1e15);
-        wrapper = new MockWrapper();
+        wrapper = _newWrapper();
         _deployCore(address(wrapper));
         payer = new Puppet();
         fresh = new Puppet();
