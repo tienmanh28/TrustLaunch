@@ -14,7 +14,7 @@ Where to find the proof behind each claim. Records in this repository are linked
 | Tests at v2.1.0 | Local run 2026-12-26: 393 Foundry tests, 4,207 frontend unit tests, 199 indexer tests, 188 Playwright tests. CI runs on PR [#28](https://github.com/tienmanh28/TrustLaunch/pull/28) |
 | Tests at v2.0.0 | Local run 2026-12-24: 393 Foundry tests, 3,893 frontend unit tests, 199 indexer tests, 170 Playwright tests. CI runs on PR [#25](https://github.com/tienmanh28/TrustLaunch/pull/25) |
 
-Not claimed: an independent audit, use by independent people (one person held all three wallets), v2 rejection or refund on Sepolia (only on forks and in tests), or source availability for the Phase 4 appeal contracts.
+Not claimed: an independent audit, use by independent people (one person held all three wallets), or v2 rejection or refund on Sepolia (only on forks and in tests).
 
 ## Earlier phases
 

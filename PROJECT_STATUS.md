@@ -41,7 +41,7 @@ TrustLaunch is a learning and portfolio DApp on Ethereum's Sepolia testnet. Test
 | G2-H1, G2-M1, M1, F3, F4 | Defects of the v1 contracts | Open on chain for v1, blocked in the interface where possible, fixed in v2 ([details](docs/KNOWN_LIMITATIONS.md)) |
 | G1 and G7 (Phase 3) | Independent confirmation of old events needs an RPC operator separate from Infura for blocks 11910840 to 11934089. Everything else in G1 passed. G7 waits for G1 only in §8.7 | BLOCKED |
 | Phase 4 live scenarios | Done: Objective-timeout. Unchallenged waits for Finalize. Primary-overturn stopped after a successful [SubmitEvidence](https://sepolia.etherscan.io/tx/0x4b9e3169ed58e63b2b2913996159cc8a42fb20589a8c77accd677ac0d6b5816e). Primary-uphold, Backup and Fallback-reject were not run. The advanced recovery run (P4-ADVANCED-RECOVERY) stopped at seal 94, after 33 finalized transactions | Deferred by the owner |
-| P4-SOURCE | The Solidity source of the appeal contracts is not in this repository | Open; found on the author's machine on 2026-12-25, publication is left for v3 ([details](docs/KNOWN_LIMITATIONS.md)) |
+| P4-SOURCE | The Solidity source of the appeal contracts is in [`contracts/phase4`](contracts/phase4/README.md) and matches the bytecode on Sepolia | Published on 2026-12-26; not verified on Sourcify yet ([details](docs/KNOWN_LIMITATIONS.md)) |
 | FSA-M03 | The older transaction gateways of Phases 1 to 3 do not follow a transaction that the wallet speeds up or replaces | Open |
 | P509-03 | Two tabs can preview the same transaction | Accepted residual |
 | P5-01, P509-04 | Follow-ups of Phase 5 | Deferred |

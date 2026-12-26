@@ -20,7 +20,7 @@ Section numbers are stable: code comments, tests and older documents refer to th
 | [10](#10-deploying-v2-needs-transactions-whose-total-gas-exceeds-224) | Deployment needs more than 2^24 gas in one transaction | Not applicable | Applies |
 | [11](#11-independent-review-2026-12-23-findings-f1f8) | Findings F1–F8: deadlines without a limit, and others | **F3, F4 present** | Fixed; F1 and F2 leave a residual |
 | [12](#12-v2-on-sepolia-demo-run-and-wrapped-wallet-calls-2026-12-24) | One person ran the v2 demo with three wallets | Not applicable | Applies |
-| [13](#13-phase-4-appeal-contracts-source-not-in-the-repository) | The source of the deployed appeal contracts is not here | Phase 4 | Not applicable |
+| [13](#13-phase-4-appeal-contracts-a-partial-trial) | The deployed appeal contracts are a partial trial with known weaknesses | Phase 4 | Not applicable |
 | [14](#14-beginner-mode-and-the-public-simulation) | Limits of Beginner mode and the simulation | Not applicable | Applies |
 | [15](#15-dependencies-and-security-headers) | Dependencies and security headers | Website only | Website only |
 
@@ -228,13 +228,19 @@ With 48-hour periods and no late calls this is `T0 + 736 days + 2 seconds`. Noth
 - **A website defect was found and fixed.** In a wrapped transaction the inner call can fail while the outer one succeeds. The website used to trust the receipt alone. It now requires the event of the TrustLaunch contract, and otherwise reports that nothing was done.
 - **The signing tool is retired.** `v2Deploy.ts` and `v2Queue.ts` do not understand wrapped calls, and the reconcile path could send a transaction twice (R4-1). They were not repaired. Live mode refuses a deployment that is already complete.
 
-## 13. Phase 4 appeal contracts: source not in the repository
+## 13. Phase 4 appeal contracts: a partial trial
 
-The Solidity source of the deployed appeal contracts (`ChallengeCoordinator`, `ChallengeEscrow`, `ChallengeFactory`) is not in this repository and is not verified on Sourcify (checked on 2026-12-24). The repository holds only their ABI (`frontend/src/features/phase4/abi.ts`), test fixtures and an offline simulation. A reader cannot rebuild or review those contracts from here.
+Since 2026-12-26 the Solidity source is in [`contracts/phase4`](../contracts/phase4/README.md). Rebuilt with the project toolchain, it matches the runtime bytecode on Sepolia of `ChallengeCoordinator`, `ChallengeFactory`, their `ReviewerStaking` and three `ChallengeEscrow` contracts. Only the immutable values differ, as expected. The contracts are not verified on Sourcify yet.
 
-On 2026-12-25 the source was found in uncommitted local files. Built with the project toolchain, it matches the runtime bytecode of the three deployed contracts. Publishing it is left for v3.
+The trial has known weaknesses, and v3 replaces it instead of fixing it:
 
-The interface text and the simulation describe the intended rules. They are not evidence of what the deployed contracts do. Phase 4 stays PARTIAL.
+- The creator still names the reviewer.
+- Six fixed accounts decide every appeal. They stake nothing and are not paid.
+- A reviewer whose decision is overturned loses no stake and is still paid.
+- Milestone deadlines can be too close together, which is the M1 problem of §1.
+- If a project reaches its goal but the creator never funds the review budget, nobody else can activate or refund it, and the contributions stay locked. This is the H1 problem of §9 again.
+
+Phase 4 stays PARTIAL. The offline simulation on the website describes the intended rules and is not evidence of what the deployed contracts do.
 
 ## 14. Beginner mode and the public simulation
 

@@ -114,7 +114,7 @@ bun run dev               # Full DApp on http://localhost:3000, real wallet acti
 - Testnet and test tokens only. No external audit, and no claim that this is ready for real money.
 - The three wallets of the v2 demo (creator, backer, reviewer) belong to **one person**. The run shows that the contracts work, not that independent people trusted them.
 - The creator picks the reviewer. Reviewers lose stake for not answering, not for a wrong answer. A hash proves that a file did not change, not that it is true.
-- Phase 3 is accepted in a revised scope with documented deviations. Phase 4 (challenges and appeals) is **partial**: one of six live scenarios was completed, and the Solidity source of its appeal contracts is **not in this repository**.
+- Phase 3 is accepted in a revised scope with documented deviations. Phase 4 (challenges and appeals) is **partial**: one of six live scenarios was completed, and the source of its appeal contracts is in [`contracts/phase4`](./contracts/phase4/README.md) as a trial, not as v3.
 - MetaMask once showed an unsafe-site warning for the demo domain. On 2026-12-24 the domain was not on MetaMask's public phishing lists, but the cause of that warning was never found, so the item [stays open](./docs/KNOWN_LIMITATIONS.md#4-prod-reputation-001--hosted-domain-warning). The demo needs no wallet.
 
 ## Repository map

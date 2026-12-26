@@ -91,7 +91,7 @@ bun run dev               # Full DApp ở http://localhost:3000, thao tác ví t
 - Chỉ testnet và token thử. Chưa có audit độc lập, không nhận là sẵn sàng cho tiền thật.
 - Ba ví của dự án demo v2 (chủ dự án, người góp, người thẩm định) thuộc về **cùng một người**. Lần chạy đó cho thấy contract hoạt động, không cho thấy có người lạ đã tin dùng.
 - Chủ dự án tự chọn người thẩm định. Người thẩm định mất cọc khi không trả lời, không mất cọc khi duyệt sai. Hash chứng minh file không bị đổi, không chứng minh nội dung đúng.
-- Phase 3 được nhận trong phạm vi đã điều chỉnh, có ghi lại sai lệch. Phase 4 (khiếu nại) mới làm **một phần**: xong 1 trong 6 kịch bản chạy thật, và mã nguồn Solidity của các contract khiếu nại **không có trong repo này**.
+- Phase 3 được nhận trong phạm vi đã điều chỉnh, có ghi lại sai lệch. Phase 4 (khiếu nại) mới làm **một phần**: xong 1 trong 6 kịch bản chạy thật, và mã nguồn của các contract khiếu nại nằm ở [`contracts/phase4`](./contracts/phase4/README.md), là bản thử chứ không phải v3.
 - MetaMask từng hiện cảnh báo với tên miền demo. Ngày 24/12/2026 tên miền không nằm trong danh sách lừa đảo công khai của MetaMask, nhưng chưa tìm ra nguyên nhân nên mục này [vẫn để mở](./docs/KNOWN_LIMITATIONS.md#4-prod-reputation-001--hosted-domain-warning). Xem demo không cần ví.
 
 ## Tài liệu

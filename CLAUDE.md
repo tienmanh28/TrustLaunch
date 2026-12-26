@@ -48,7 +48,8 @@ Many frontend tests read Foundry artifacts from `contracts/out`; run `forge buil
 **Contracts (`contracts/src`)**
 - `ProjectRegistry` creates one `MilestoneEscrow` per project (`new MilestoneEscrow(...)`); `projectId = keccak256(abi.encode(creator, keccak256(bytes(slug))))`.
 - `ReviewCoordinator` + `ReviewerStaking` drive milestone review, timeouts, retries and reviewer stake.
-- Phase 5 sandbox: `ProjectToken`, `ProjectVestingVault`, `ProtocolGovernor`, `TimelockedProtocolGovernor`, deployed atomically by `SandboxGovernanceBootstrap`, governing only `SandboxGovernanceConfig`.
+- Phase 5 sandbox: `ProjectToken`, `ProjectVestingVault`, `ProtocolGovernor`, `TimelockedProtocolGovernor`. `SandboxGovernanceBootstrap` atomically creates only `TimelockController`, `SandboxGovernanceConfig` and `TimelockedProtocolGovernor`; the governor controls only `SandboxGovernanceConfig`.
+- `contracts/phase4` is a separate Foundry project with the frozen Phase 4 trial source. Do not edit its `src/` or `deps/`.
 - Phase 6: `CredentialNFT` (ERC-721 + ERC-5192 soulbound, permissionless `issue(bytes32)`, no admin/revocation); `tokenId = uint256(keccak256(abi.encode(chainid, registry, projectId)))`.
 - OpenZeppelin is vendored with a `SOURCE.json` pin.
 
