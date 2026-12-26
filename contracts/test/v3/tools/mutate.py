@@ -24,11 +24,12 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 FORGE = os.environ.get("FORGE", "forge")
 CONTRACTS = ["ReviewerPool", "MilestoneEscrow", "ReviewCoordinator", "AppealCourt", "ProjectRegistry", "CredentialNFT"]
-# Fast suites first: a mutant is dropped at the first red test.
+# Most mutants die here in seconds: no optimizer (it only makes the build slow) and no long fuzz tests.
+QUICK = ["--no-match-path", "test/v3/{invariant,differential,halmos,attack}/*", "--no-match-contract", "Fuzz|CourtMoney|Gas"]
+# A mutant that lives gets the whole suite, built as for a deployment, and is dropped at the first red test.
 STAGES = [
-    ["--no-match-path", "test/v3/{invariant,differential,halmos,mutation-slow}/*"],
-    ["--match-path", "test/v3/differential/*"],
-    ["--match-path", "test/v3/invariant/*"],
+    ["--no-match-path", "test/v3/{invariant,differential,halmos}/*"],
+    *(["--match-path", f"test/v3/{slow}/*"] for slow in ("differential", "invariant") if (ROOT / "test/v3" / slow).is_dir()),
 ]
 CMP = {"<=": "<", ">=": ">", "<": "<=", ">": ">=", "==": "!=", "!=": "=="}
 
@@ -138,8 +139,12 @@ def prepare(place):
     (place / "lib").symlink_to(ROOT / "lib")
 
 
-def forge(place, *arguments, runs):
+def forge(place, *arguments, runs, quick=False):
     env = {**os.environ, "FOUNDRY_PROFILE": "v3", "FOUNDRY_FUZZ_RUNS": str(runs), "FOUNDRY_INVARIANT_RUNS": "24"}
+    # Two outputs side by side, so that switching between them does not rebuild everything.
+    side = "quick" if quick else "full"
+    env |= {"FOUNDRY_OPTIMIZER": str(not quick).lower(), "FOUNDRY_OUT": f"out-{side}", "FOUNDRY_CACHE_PATH": f"cache-{side}",
+            "FOUNDRY_DYNAMIC_TEST_LINKING": "true"}
     try:
         return subprocess.run([FORGE, *arguments], cwd=place, env=env, capture_output=True, text=True, timeout=600)
     except subprocess.TimeoutExpired:
@@ -151,11 +156,11 @@ def judge(place, m, runs):
     original = (ROOT / f"src/v3/{m['contract']}.sol").read_text()
     path.write_text(original[:m["from"]] + m["new"] + original[m["to"]:])
     try:
-        built = forge(place, "build", runs=runs)
+        built = forge(place, "build", runs=runs, quick=True)
         if built is None or built.returncode:
             return {**m, "result": "invalid"}
-        for stage in STAGES:
-            ran = forge(place, "test", "--fail-fast", "--threads", "3", *stage, runs=runs)
+        for stage in [QUICK, *STAGES]:
+            ran = forge(place, "test", "--fail-fast", "--threads", "3", *stage, runs=runs, quick=stage is QUICK)
             if ran is None:
                 return {**m, "result": "killed", "by": "timeout"}
             if ran.returncode:
@@ -193,9 +198,8 @@ def main():
     places, guard = [options.out / f"work{i}" for i in range(options.jobs)], threading.Lock()
     for place in places:
         prepare(place)
-    clean = forge(places[0], "build", runs=options.runs)
-    for stage in STAGES:
-        clean = forge(places[0], "test", "--threads", "8", *stage, runs=options.runs)
+    for stage in [QUICK, *STAGES]:
+        clean = forge(places[0], "test", "--threads", "8", *stage, runs=options.runs, quick=stage is QUICK)
         if clean is None or clean.returncode:
             sys.exit("the unchanged contracts must pass first:\n" + (clean.stdout[-3000:] if clean else "timeout"))
 
