@@ -60,7 +60,7 @@ interface IReviewerPool {
     /// @notice The seat already asked to leave.
     error Exiting();
     error NotExiting();
-    /// @notice An older draw that may still pick the seat has not been processed.
+    /// @notice A draw that may still pick the seat has not been processed. For prune, any waiting draw counts.
     error Pending();
     error NothingToDo();
     /// @notice The caller, or the receiver of slashed funds, is not the module this function is for.
@@ -76,10 +76,10 @@ interface IReviewerPool {
     /// @notice Refill a slashed seat. It can be drawn again after 7 days.
     function topUp(uint256 seatId) external;
 
-    /// @notice Leave the group. Draws requested before this moment can still pick the seat.
+    /// @notice Leave the group. Draws requested up to and including this second can still pick the seat.
     function requestExit(uint256 seatId) external;
 
-    /// @notice Take the remaining deposit back after requestExit, once no duty and no older draw is open.
+    /// @notice Take the remaining deposit back after requestExit, once no duty and no draw that may pick the seat is open.
     function withdrawSeat(uint256 seatId) external;
 
     /// @notice Remove a leaving or slashed seat from the draw list. Moves no money and ends no duty.

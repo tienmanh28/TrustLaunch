@@ -44,7 +44,7 @@ interface IReviewCoordinator is IDrawModule {
     error WrongState();
     error TooLate();
     error TooEarly();
-    /// @notice Fewer than 8 wallets hold an active seat.
+    /// @notice Fewer than 8 wallets hold a seat that has not asked to leave. New and slashed seats count too.
     error PoolTooSmall();
 
     /// @notice Collect the review budget of a new project from its creator. Registry only.

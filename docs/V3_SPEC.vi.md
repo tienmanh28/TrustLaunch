@@ -408,7 +408,7 @@ Kích thước và gas của contract v3 (giới hạn 24.576 runtime, 49.152 in
 | `processDraws`, 3 người | 412.530 | 412.730 | | Chainlink trả số, cả giao dịch | 155.002 | 152.567 |
 | `decide`, duyệt | 79.700 | 81.281 | | `decide`, `Unavailable` | 476.328 | 473.537 |
 
-Không dòng nào lệch quá 20%; lớn nhất là AppealCourt, +8,1%, vì có đủ event, lỗi và hàm đọc hằng số mà nguyên mẫu chưa có. Lần gọi đầu tiên của một loại có thể đắt hơn bảng: suất đầu tiên 816.989, phiếu mở đầu tiên 169.894. Riêng callback của Chainlink tốn 131.396 trên hạn mức 300.000. Chưa đo `processDraws` ở trường hợp phải thử rất nhiều suất.
+Không dòng nào lệch quá 20%; lớn nhất là AppealCourt, gas deploy +8,1% (kích thước +8,3%), vì có đủ event, lỗi và hàm đọc hằng số mà nguyên mẫu chưa có. Lần gọi đầu tiên của một loại có thể đắt hơn bảng: suất đầu tiên 816.989, phiếu mở đầu tiên 169.894. Riêng callback của Chainlink tốn 131.396 trên hạn mức 300.000. Chưa đo `processDraws` ở trường hợp phải thử rất nhiều suất.
 
 Số này cao vì Sepolia đang chạy hardfork Amsterdam, tính phí ghi state cao hơn luật `prague` nhiều lần.
 
@@ -539,13 +539,13 @@ Cột "Lỗi" liệt kê đủ các lỗi có thể gặp, **không** phải th�
 | `rawFulfillRandomWords` | Wrapper | Không revert khi wrapper gọi | Ghi số nếu lượt chưa có số và chưa quá 24 giờ | `WordStored` | revert nếu không phải wrapper |
 | `processDraws(maxTries)` | Ai cũng được | Có việc để làm | Xử lý theo thứ tự. Trúng thẩm định: `reviewing = true`. Trúng hội đồng: `duties++`. Hỏng: nhả các suất đã giữ. Lượt thẩm định trúng suất bận thì hỏng ngay | `DrawResolved` | `NothingToDo`, kể cả khi `maxTries = 0` |
 | `collect(from, amount)` | Module | `from` là người đang gọi module | Thu token, cộng `funds[module]` | `Collected` | `OnlyModule`, `Inexact` |
-| `pay`, `burn` | Module | Đủ `funds[module]` | Trừ `funds`; cộng `credit[to]` hoặc chuyển tới `0x…dEaD` | `Credited`, `Burned` | `OnlyModule` |
-| `slashReview(seat, amount, to)` | Coordinator | Suất đang `reviewing`, `to` là Coordinator hoặc Court | Trừ phần 200, cộng `funds[to]`, ghi `cutAt` nếu chưa có | `Slashed` | `OnlyModule` |
-| `slashJuror(seat, amount)` | Court | `duties > 0` | Trừ `min(amount, reserve)`, cộng `funds[Court]`, ghi `cutAt` nếu số trừ khác 0, trả về số trừ thật | `Slashed` | `OnlyModule` |
-| `release(seat)` | Module | Coordinator: đang `reviewing`. Court: `duties > 0` | Coordinator: `reviewing = false`, `freedAt = t`. Court: `duties--` | `Released` | `OnlyModule` |
+| `pay`, `burn` | Module | Đủ `funds[module]` | Trừ `funds`; cộng `credit[to]` hoặc chuyển tới `0x…dEaD` | `Credited`, `Burned` | `OnlyModule`; Panic số học khi vượt `funds` |
+| `slashReview(seat, amount, to)` | Coordinator | Suất đang `reviewing`, `to` là Coordinator hoặc Court | Trừ phần 200, cộng `funds[to]`, ghi `cutAt` nếu chưa có | `Slashed` | `OnlyModule`; `NothingToDo`; Panic số học khi vượt phần 200 |
+| `slashJuror(seat, amount)` | Court | `duties > 0` | Trừ `min(amount, reserve)`, cộng `funds[Court]`, ghi `cutAt` nếu số trừ khác 0, trả về số trừ thật | `Slashed` | `OnlyModule`, `NothingToDo` |
+| `release(seat)` | Module | Coordinator: đang `reviewing`. Court: `duties > 0` | Coordinator: `reviewing = false`, `freedAt = t`. Court: `duties--` | `Released` | `OnlyModule`, `NothingToDo` |
 | `claim()` | Ai có `credit` | | Trả hết `credit` | `Claimed` | `NothingToDo` |
 
-"Bận" là `reviewing` hoặc `duties > 0`. `snapshot == 0` thì ghi `Failed`, kiểm trước khi chọn. Chọn suất thứ `i`: `live[uint256(keccak256(abi.encode(word, i))) % snapshot]`, `i` từ 0, bỏ suất không hợp lệ. Lượt của Coordinator: suất hợp lệ đầu tiên mà `reviewing` hoặc `freedAt >= requestedAt` thì ghi `Failed`. Lượt của Court không xét hai điều kiện này. `processDraws` dừng giữa chừng được: `tries` và danh sách đã chọn nằm trong storage. Mỗi lần thử một suất, và mỗi lượt bị ghi `Failed` vì hết hạn hoặc `snapshot == 0`, tính là một đơn vị của `maxTries`. Lượt có `snapshot == 0` hỏng ngay, không đợi số.
+"Bận" là `reviewing` hoặc `duties > 0`. `snapshot == 0` thì ghi `Failed`, kiểm trước khi chọn. Chọn suất thứ `i`: `live[uint256(keccak256(abi.encode(word, i))) % snapshot]`, `i` từ 0, bỏ suất không hợp lệ. Lượt của Coordinator: suất hợp lệ đầu tiên mà `reviewing` hoặc `freedAt >= requestedAt` thì ghi `Failed`. Lượt của Court không xét hai điều kiện này. `processDraws` dừng giữa chừng được: `tries` và danh sách đã chọn nằm trong storage. Mỗi lần thử một suất, và mỗi lượt bị ghi `Failed` vì hết hạn hoặc `snapshot == 0`, tính là một đơn vị của `maxTries`. Lần thử thứ 256 làm lượt hỏng luôn, không tốn thêm đơn vị nào. Lượt có `snapshot == 0` hỏng ngay, không đợi số.
 
 Module gọi `slashReview`, `slashJuror` hay `release` cho suất không có việc tương ứng thì revert `NothingToDo`. Hai module của v3 không bao giờ làm vậy; đây là lớp chặn thứ hai cho tiền cọc.
 
@@ -559,13 +559,13 @@ Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdraw
 |---|---|---|---|---|---|
 | constructor | Registry | 1–5 milestone, mỗi cái **≥ 100e6** (`MIN_MILESTONE_AMOUNT`), **tổng ≤ 500e6** (`GOAL <= MAX_GOAL`), work ≥ 1 ngày, tổng ≤ 365 ngày, hạn gọi vốn trong (t, t + 90 ngày] | Ghi điều khoản | | `BadTerms` |
 | `contribute(amount)` | Ai cũng được, trừ chủ dự án | Funding, `t <= hạn` | Góp `min(amount, phần còn thiếu)`; đủ thì sang Active và đặt `workDeadline` | `Contributed`, `StateChanged` | `WrongState`, `TooLate`, `Unauthorized`, `Inexact`, `NothingToDo` |
-| `onSubmit()` | Coordinator | Working, `t <= workDeadline`. Nếu đang Held với quyết định từ chối thì `_end(Rejected)` trước, rồi mới so `t` với `workDeadline` **đã gia hạn**; nếu bước đó đưa dự án về Refundable thì revert `WrongState`, và lối đi là `finalize` | `attempt++`, `challengedAt = 0`, `stageSince = t`, sang InReview | `StageChanged` | `Unauthorized`, `WrongState`, `TooLate` |
+| `onSubmit()` | Coordinator | Working, `t <= workDeadline`. Nếu đang Held với quyết định từ chối thì `_end(Rejected)` trước, rồi mới so `t` với `workDeadline` **đã gia hạn**; nếu bước đó đưa dự án về Refundable thì revert `WrongState`, và lối đi là `finalize` | `attempt++`, `challengedAt = 0`, `stageSince = t`, `approved = false`, sang InReview | `StageChanged`; đè lên một quyết định từ chối thì thêm `AttemptEnded` | `Unauthorized`, `WrongState`, `TooLate` |
 | `onDecision(approve)` | Coordinator | InReview, `t <= stageSince + 20 ngày` | `approved = approve`, sang Held, `stageSince = t` | `StageChanged` | như trên |
 | `onChallenge()` | Coordinator | Held, chưa từng khiếu nại lần này, trong 3 ngày | Challenged, `challengedAt = t` | `StageChanged` | như trên |
-| `onVerdict(upheld)` | Coordinator | Challenged, `t <= challengedAt + 10 ngày` | Xem bảng dưới | như trên | như trên |
-| `onUndecided()` | Coordinator | InReview hoặc Challenged | `_end(Undecided)` | `AttemptEnded` | `Unauthorized`, `WrongState` |
-| `finalize()` | Ai cũng được | Held, `t > stageSince + 3 ngày` | Đã duyệt: ghi `result[milestone][attempt] = Released`, cộng `creatorCredit`, rồi sang milestone sau với `workDeadline = t + workDuration` của milestone đó, hoặc Completed. Đã từ chối: `_end(Rejected)` | `AttemptEnded`, `StateChanged` | `WrongState`, `TooEarly` |
-| `expire()` | Ai cũng được | §2.6 | §2.6 | `AttemptEnded`, `StateChanged` | `WrongState`, `TooEarly` |
+| `onVerdict(upheld)` | Coordinator | Challenged, `t <= challengedAt + 10 ngày` | Xem bảng dưới | `StageChanged`; đóng lần nộp thì `AttemptEnded`, `StageChanged` | như trên |
+| `onUndecided()` | Coordinator | InReview hoặc Challenged | `_end(Undecided)` | `AttemptEnded`, `StageChanged` hoặc `StateChanged` | `Unauthorized`, `WrongState` |
+| `finalize()` | Ai cũng được | Held, `t > stageSince + 3 ngày` | Đã duyệt: ghi `result[milestone][attempt] = Released`, cộng `creatorCredit`, rồi sang milestone sau với `workDeadline = t + workDuration` của milestone đó, hoặc Completed. Đã từ chối: `_end(Rejected)` | `AttemptEnded`, `StageChanged` hoặc `StateChanged` | `WrongState`, `TooEarly` |
+| `expire()` | Ai cũng được | §2.6 | §2.6 | `AttemptEnded`, `StageChanged` hoặc `StateChanged` | `WrongState`, `TooEarly` |
 | `withdraw()` | Chủ dự án | `creatorCredit > 0` | Trả hết | `Withdrawn` | `Unauthorized`, `NothingToDo` |
 | `refund()` | Người góp | Refundable, còn phần góp | Trả theo tỉ lệ | `Refunded` | `WrongState`, `NothingToDo` |
 
@@ -578,6 +578,8 @@ Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdraw
 
 `milestone` và `current` đếm từ 0, `attempt` đếm từ 1. Sau khi Completed, `current` giữ nguyên ở milestone cuối.
 
+Khi dự án sang Completed hoặc Refundable, `stage` về Working mà không có event `StageChanged`: `StateChanged` đã nói đủ. Người đọc event không được chờ thêm `StageChanged`.
+
 ### 5.3 ReviewCoordinator
 
 | Hàm | Ai gọi | Điều kiện | Đổi gì | Event | Lỗi |
@@ -588,7 +590,7 @@ Giờ xin của các lượt không bao giờ giảm, nên `topUp` và `withdraw
 | `decide(projectId, milestone, attempt, decision, reportHash, uri)` | Người được bốc | `decision` khác `None` (không thì `WrongState`), lượt `Found`, chưa quyết, `t <= resolvedAt + 2 ngày`, báo cáo có hash và URI 1–256 byte | `Approved`, `Rejected`: ghi quyết định, gọi `onDecision`. `Unavailable`: xem dưới bảng | `Decided`, thêm `Settled` nếu `Unavailable` | `WrongState`, `Unauthorized`, `TooLate`, `BadEvidence` |
 | `settle(projectId, milestone, attempt)` | Ai cũng được | Theo bảng dưới, chưa settle | Trả phí hoặc phạt, nhả suất | `Settled` | `WrongState`, `TooEarly` |
 | `closeBudget(projectId)` | Ai cũng được | Dự án đã kết thúc, mọi lần nộp đã settle | Ngân sách còn lại vào `credit` của chủ dự án | `BudgetClosed` | `UnknownProject`; `TooEarly` khi dự án chưa kết thúc hoặc còn lần nộp chưa settle; `WrongState` khi ngân sách bằng 0, kể cả gọi lần hai |
-| `onChallenge(projectId, milestone, challenger)` | Court | Quyết định duyệt: khác chủ dự án và khác người thẩm định. Quyết định từ chối: là chủ dự án | `Escrow.onChallenge` | | `Unauthorized`, `WrongState` |
+| `onChallenge(projectId, milestone, challenger)` | Court | Quyết định duyệt: khác chủ dự án và khác người thẩm định. Quyết định từ chối: là chủ dự án | `Escrow.onChallenge` | | `UnknownProject`, `Unauthorized`, `WrongState`, `TooLate` của Escrow |
 | `onVerdict(projectId, milestone, attempt, verdict)` | Court | | Báo Escrow nếu lần nộp chưa đóng (quá 10 ngày thì báo `Undecided`); lật thì chuyển 200 của người thẩm định sang Court | | `Unauthorized` |
 
 `decide(Unavailable)` đóng lần nộp ngay trong giao dịch đó: ghi quyết định, đánh dấu đã settle, trừ 20 khỏi `budget` và đốt, nhả suất, rồi gọi `Escrow.onUndecided()` nếu `result(milestone, attempt) == None`. Sau đó `settle` revert `WrongState`. Người này vẫn nằm trong danh sách loại của các lần nộp sau.
@@ -602,7 +604,7 @@ Mỗi lần nộp lưu ở `attempts(projectId, milestone, attempt)`: `drawPlusO
 | Tình huống | Khi nào chạy | Làm gì |
 |---|---|---|
 | Lượt bốc cuối `Failed` hoặc chưa xin | `t > submittedAt + 14 ngày` | `onUndecided` nếu Escrow chưa đóng |
-| Lượt bốc còn chờ | Không chạy | `TooEarly`. Lượt nào cũng thành `Found` hoặc `Failed` chậm nhất 3 ngày sau khi xin |
+| Lượt bốc còn chờ | Không chạy | `TooEarly`. Chậm nhất 3 ngày sau khi xin, lượt nào cũng xử lý được thành `Found` hoặc `Failed`, nhưng phải có người gọi `processDraws` (ai cũng gọi được) |
 | Có người, không quyết | `t > resolvedAt + 2 ngày` | Phạt 40, đốt, nhả, `onUndecided` |
 | Có quyết định, không khiếu nại | Escrow cho `finalize`, hoặc lần đó đã đóng | `finalize` nếu chưa đóng, phí 20, nhả |
 | Có khiếu nại | Sau khi Court báo phán quyết | Giữ quyết định duyệt: `finalize` khi đủ 3 ngày. Không bị lật: phí 20. Bị lật: không phí. Luôn nhả |
@@ -616,13 +618,13 @@ Mỗi lần nộp lưu ở `attempts(projectId, milestone, attempt)`: `drawPlusO
 | `addEvidence(caseId, hash, uri)` | Ai cũng được | Chưa xử xong | Chỉ phát event | `EvidenceAdded` | `WrongState`, `BadEvidence` |
 | `commit(caseId, sealed)` | Thành viên | `t <= max(resolvedAt + 2 ngày, publicUntil)`, chưa niêm phong, `sealed` khác 0 (không thì `WrongState`) | Ghi phiếu kín | `Committed` | `NotJuror`, `WrongState`, `TooLate` |
 | `reveal(caseId, vote, salt)` | Thành viên | Sau hạn niêm phong, trong 1 ngày. Chưa mở phiếu và vụ chưa xử (không thì `WrongState`). `vote` là 1 hoặc 2 và hash khớp phiếu đã niêm phong (không thì `BadReveal`) | Ghi phiếu | `Revealed` | `NotJuror`, `WrongState`, `TooEarly`, `TooLate`, `BadReveal` |
-| `settle(caseId)` | Ai cũng được | Đủ 3 phiếu mở, hoặc hết hạn mở phiếu, hoặc `t > challengedAt + 3 ngày` và lượt cuối `Failed` hoặc chưa từng xin | Cắt người thua, trả người thắng, báo Coordinator, chia phần còn lại theo §2.5, nhả suất. `drawPlusOne == 0` thì trả 55 và đốt 20 | `CaseSettled` | `WrongState`, `TooEarly` |
+| `settle(caseId)` | Ai cũng được | Đủ 3 phiếu mở, hoặc hết hạn mở phiếu, hoặc `t > challengedAt + 3 ngày` và lượt cuối `Failed` hoặc chưa từng xin | Cắt người thua, báo Coordinator (để 200 của người thẩm định bị lật về tới Court), rồi mới trả tiền theo §2.5 và nhả suất. `drawPlusOne == 0` thì trả 55 và đốt 20 | `CaseSettled` | `WrongState`, `TooEarly` |
 
 Case lưu `drawPlusOne`, và giá trị 0 nghĩa là chưa xin số. Giá trị này phải ghi **trước** khi gọi `requestDraw`, vì hàm đó hoàn ETH dư ở cuối. Nguyên mẫu đầu để người khiếu nại gọi lồng `settle` trong lúc nhận ETH và huỷ một quyết định duyệt mà không mất cọc. Test `test_reenterRefund` tái hiện lỗi này. Contract thật phải có test tương đương.
 
 Court tìm Escrow qua `COORDINATOR.REGISTRY()`, nên không cần giữ địa chỉ Registry riêng.
 
-`caseId` không tồn tại thì mọi hàm nhận `caseId` revert `WrongState`. Vụ chưa có lượt bốc `Found` thì `commit` và `reveal` cũng revert `WrongState`.
+`caseId` không tồn tại thì mọi hàm **đổi trạng thái** nhận `caseId` revert `WrongState`. Hàm đọc `getCase` và `isExcluded` thì revert bằng Panic (vượt mảng); `voteHash` chỉ tính hash nên không revert. Vụ chưa có lượt bốc `Found` thì `commit` và `reveal` cũng revert `WrongState`.
 
 ### 5.5 ProjectRegistry và CredentialNFT
 
@@ -1192,7 +1194,7 @@ Owner duyệt cả 10 quyết định ngày 26/12/2026. Riêng dòng 4: contract
 | D7 | §5.1 | Chưa nói module gọi nhầm suất thì sao | `NothingToDo` | Chặn thêm một lớp trước tiền cọc |
 | D8 | §5.4, §5.5 | Thiếu lỗi cho `caseId` lạ, phiếu kín bằng 0, hash và URI của `createProject` | `WrongState`, `WrongState`, `BadEvidence` | Người viết khỏi phải đoán |
 | D9 | §6 | Interface chưa có lỗi, hằng số, và vài số dư | Thêm vào, không bớt gì | Giao diện và test đọc được mà không phải chép số |
-| D10 | §9.3, §12 | Bảng giới hạn không nói cách tra | Cách đọc bảng bốn bước. Dự án 2 milestone ở cột 30% chỉ tính 1 dự án bị nhắm | Y1. Vùng công bố hẹp lại để giữ đúng mức 4 Owner đã duyệt |
+| D10 | §9.3, §12 | Bảng giới hạn không nói cách tra | Cách đọc bảng bốn bước. Dự án 2 milestone ở cột 30% chỉ tính 1 dự án bị nhắm | Y1. Giữ đúng mức 4 Owner đã duyệt thì vùng công bố phải hẹp lại. Chính việc hẹp lại này Owner **chưa** duyệt riêng, nên có trong báo cáo cho Owner |
 | D11 | §5.2–§5.4 | Thiếu bốn lần ghi trạng thái, mốc đếm, điều kiện lỗi của `closeBudget` | Ghi đủ | Y2, Y6 |
 | D12 | §2.4, §12 | `uri` của `decide` mơ hồ; chưa nói nên gọi `settle` hay `finalize` | `uri` là file báo cáo; giao diện gọi `settle` | Y3, Y4 |
 | D13 | §5, §5.3, §5.4 | Cột lỗi thiếu `UnknownProject`, `TooLate` và lỗi của `requestDraw`; không nói có phải thứ tự kiểm không | Ghi đủ; nói rõ không phải thứ tự | So từng hàm với code |
@@ -1200,6 +1202,12 @@ Owner duyệt cả 10 quyết định ngày 26/12/2026. Riêng dòng 4: contract
 | D15 | §5.5, §6 | "Như v2" cho CredentialNFT; thiếu vài hàm đọc | Liệt kê bốn chỗ khác, cách mã hoá, lỗi khi cấp hai lần, hàm thừa hưởng | Người viết test phải đoán |
 | D16 | §2.7, §8.2, §11 | Số của nguyên mẫu; trần gas "chưa xác minh" | Số của contract v3; đã hỏi 2 RPC | Đo xong ở prompt 2 |
 | D17 | `v3_economics.py` | Hoà 1–1 với 1 người im lặng: người mở phiếu thứ hai nhận 12,5, đốt 12,5 | 15 mỗi người, đốt 10, đúng §2.5 | Script chia lại số dư sau khi đã trả người đầu. Đặc tả và contract vốn đúng. Chỉ 6 trên 2.124 số đổi, nhiều nhất 0,5; không số nào ở tài liệu này đổi |
+| D18 | §10.2, §10.3 | Hết ở vòng 6 | Thêm vòng 7 (Y1–Y6). R14 ghi thêm: mốc 12 giờ của quy tắc bằng chứng số 4 có thể quá sát | Y5 chưa đổi luật, chờ Owner |
+| D19 | §6 | Không ghi thứ tự tham số của constructor | Ghi đủ | Script deploy và test cần đúng thứ tự |
+| D20 | §5.5 | Không nói kiểm gì ở `slug` | Chỉ kiểm độ dài | Contract không kiểm được ký tự nào nên hiện; giao diện lo |
+| D21 | §5.3 | Chưa nói `drawPlusOne` lấy từ đâu khi phải ghi trước `requestDraw` | `Pool.drawCount() + 1`, đọc ngay trước | Ghi sau thì gọi lồng được (S2) |
+| D22 | §5.4 | Chưa nói Court tìm Escrow bằng cách nào | Qua `COORDINATOR.REGISTRY()` | Y6. Không thêm địa chỉ thứ hai có thể lệch |
+| D23 | §2.7, §5 | Cột event, lỗi, và thứ tự trong `settle` của Court còn thiếu hoặc nói gọn quá | Ghi theo đúng code | Lượt so thứ hai. Không đổi hành vi |
 
 ## 14. Ánh xạ: luật nằm ở đâu trong code và test
 
@@ -1214,7 +1222,7 @@ Tên hàm và tên test, không ghi số dòng vì số dòng đổi theo mỗi 
 | §2.2 Lượt bốc: FIFO, `snapshot`, 256 lần thử, trúng suất bận thì hỏng | P `processDraws`, `_step`, `_tryNextSeat`, `_isEligible`, `_isTakenForReview` | `unit-core/PoolDraws`, `PoolQueue.fuzz` |
 | §2.2 Ai bị loại khỏi lượt bốc | C `isExcluded`, `isParty`; A `isExcluded` | `unit-review/Exclusions` |
 | §2.2 Xin bốc trong 14 ngày, xin lại sau 6 ngày | C `requestReviewer`, `_needsDraw` | `unit-review/CoordinatorSubmit` |
-| §2.3 VRF: phí, hoàn ETH dư, callback chỉ ghi số | P `requestDraw`, `fulfillRandomWords`, `_returnEth` | `unit-core/PoolRandomness`, `attack/ReentrancyEth`, fork |
+| §2.3 VRF: phí, hoàn ETH dư, callback chỉ ghi số | P `requestDraw`, `fulfillRandomWords`, `_returnEth` | `unit-core/PoolRandomness`, `attack/ReentrancyEth`, `script/v3/fork_scenarios.py` |
 | §2.4 Ba ngày công khai, không trả tiền sớm | E `onDecision`, `finalize`, `onVerdict` | `unit-core/EscrowAttempts`, `EscrowTransitions`; Halmos `EscrowPublicDays` |
 | §2.4 Ai được khiếu nại, cọc 75 | A `challenge`; C `onChallenge` | `unit-review/CourtCase` |
 | §2.4 Niêm phong, mở phiếu, mốc cố định | A `commit`, `reveal`, `_sealingEnds`, `voteHash` | `unit-review/CourtCase` |
@@ -1222,13 +1230,13 @@ Tên hàm và tên test, không ghi số dòng vì số dòng đổi theo mỗi 
 | §2.4 `Unavailable` | C `decide` | `unit-review/CoordinatorSubmit`, `CoordinatorSettle` |
 | §2.5 Tiền của một lần nộp | C `_settleDecided`, `_settleSilentReviewer`, `_settleWithoutReviewer`, `onVerdict` | `unit-review/CoordinatorSettle`, `differential` |
 | §2.5 Tiền của một vụ khiếu nại | A `_payUpheld`, `_payOverturned`, `_payUndecided`, `_payJurors`, `_slashJurors` | `unit-review/CourtMoney`, `differential`; Halmos `CourtSettlement` |
-| §2.5 Tiền dự án, hoàn tiền theo tỉ lệ | E `contribute`, `refund`, `withdraw`, `_releaseMilestone` | `unit-core/EscrowMoney`, `EscrowModel.fuzz` |
+| §2.5 Tiền dự án, hoàn tiền theo tỉ lệ | E `contribute`, `refund`, `withdraw`, `_releaseMilestone` | `unit-core/EscrowTerms`, `EscrowMoney`, `EscrowModel.fuzz` |
 | §2.6 Mọi hạn, ở đúng hạn và hạn + 1 giây | E `_requirePast` và các hàm có hạn của P, C, A | các test có `atThe…`, `…OneSecondLater`; `unit-core/EscrowTransitions` |
 | §3.1 Ba lần bị từ chối hoặc bốn lần nộp thì kết thúc | E `_endAttempt`, `_openRefunds` | `unit-core/EscrowAttempts` |
 | §4 Hằng số và quan hệ giữa chúng | hằng số của P, E, C, A; R constructor | `test_constants`, `unit-review/Constants`, `unit-core/Registry` (`test_relations_*`) |
-| §5 Quyền gọi, lỗi, event | mọi hàm | `unit-core`, `unit-review` |
+| §5 Quyền gọi, lỗi, event | mọi hàm | `unit-core`, `unit-review`; gọi lồng qua token: `attack/ReentrancyToken`; approve dư: `attack/Allowance`; gas: `Gas` |
 | §5.5 NFT hoàn thành | N `issue`, `tokenURI`, `locked` | `unit-core/Credential` |
-| §8.2 Năm giao dịch, địa chỉ tính theo nonce | R constructor; `script/v3/DeployV3.s.sol` | `deploy/DeployV3` |
+| §8.2 Năm giao dịch, địa chỉ tính theo nonce | R constructor; `script/v3/DeployV3.s.sol` | `deploy/DeployV3`; `script/v3/check_deploy_gas.py` |
 | §9.2 Sổ cái của mô phỏng | cả hệ | `differential`: 1.040 kịch bản, so mọi số dư |
 
 ### 14.2 Bất biến
@@ -1238,7 +1246,7 @@ Cả 15 bất biến được kiểm sau từng bước trong `invariant/` (`Wal
 | # | Code giữ nó | Test khác |
 |---|---|---|
 | I1 | E `contribute`, `_releaseMilestone`, `_openRefunds`, `withdraw`, `refund` | `unit-core/EscrowModel.fuzz` |
-| I2 | P `_pull`, `collect`, `pay`, `burn`, `slashReview`, `slashJuror`, `claim` | `differential` |
+| I2 | P `_pull`, `collect`, `pay`, `burn`, `slashReview`, `slashJuror`, `withdrawSeat`, `claim` | `differential` |
 | I3 | C `openBudget`, `closeBudget`; A `challenge`, `settle` | `unit-review/CourtMoney`; Halmos `CourtSettlement` |
 | I4 | E `finalize`, `_releaseMilestone` | Halmos `EscrowPublicDays` |
 | I5 | E `_endAttempt`, `_releaseMilestone`; C `_markSettled` | `unit-core/EscrowAttempts` |

@@ -209,7 +209,7 @@ contract RegistryTest is V3Base {
         assertEq(coordinator.REDRAW_DELAY(), 6 days);
     }
 
-    /// @dev publicUntil is counted by the Court from a constant of its own, so a real case is needed to compare it.
+    /// @dev The Court stores publicUntil when a case opens, so a real case is needed to compare it.
     function test_relations_publicUntilIsTheChallengeWindow() public {
         _skip(7 days);
         (bytes32 id, MilestoneEscrow escrow) = _funded(_amounts(100e6));

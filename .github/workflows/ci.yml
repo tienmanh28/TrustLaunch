@@ -299,5 +299,6 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.8.4
-      - run: forge coverage --report lcov --report-file cache-v3/lcov.info
+      # The slow suites run in contracts-v3. Without them every branch still has to be reached by a direct test.
+      - run: forge coverage --no-match-path 'test/v3/{invariant,differential,halmos}/*' --report lcov --report-file cache-v3/lcov.info
       - run: python3 test/v3/tools/check_coverage.py cache-v3/lcov.info

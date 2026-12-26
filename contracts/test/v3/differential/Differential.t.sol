@@ -400,7 +400,7 @@ contract DifferentialTest is V3Base {
             assertEq(first, total);
             total += count;
         }
-        require(total >= 1000, "fewer than 1,000 scenarios");
+        assertEq(total, 1040);
     }
 
     /// @dev One unit more in one expected number must be noticed, with the scenario and the field in the message.

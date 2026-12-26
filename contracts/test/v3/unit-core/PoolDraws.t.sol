@@ -79,6 +79,21 @@ contract PoolDrawsTest is PoolTestBase {
         _assertFound(draw, _ids(0));
     }
 
+    /// @dev Finishing the oldest draw must not cut short the wait of the next one in the same call.
+    function test_processDraws_leavesTheNextDrawWaiting() public {
+        uint256 first = _draw(coord, TAG, 1);
+        uint256 second = _draw(jury, TAG, 1);
+        _word(first, _wordFor(0, 4));
+        pool.processDraws(256);
+        _assertFound(first, _ids(0));
+        _assertWaiting(second);
+        assertEq(pool.head(), 1);
+
+        _word(second, _wordFor(1, 4));
+        pool.processDraws(256);
+        _assertFound(second, _ids(1));
+    }
+
     // ---------------------------------------------------------------- time
 
     function test_noWordForOneDayAndOneSecond() public {
