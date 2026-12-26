@@ -56,7 +56,7 @@ python3 simulation/v3_scenarios.py --check                   # the scenarios of 
 
 Not in CI, because they are slow or need the network:
 
-- Mutation testing: `python3 test/v3/tools/mutate.py --out <folder outside the repository> --jobs 6`. It continues where it stopped.
+- Mutation testing: `python3 test/v3/tools/mutate.py --out <folder outside the repository> --jobs 6`. It continues where it stopped. A mutant reported as `timeout` proves nothing: use fewer jobs and run it again. The mutants that no test notices, with the reason why each is accepted, are in `test/v3/tools/accepted_mutants.txt`.
 - Seven Halmos proofs (court money, and no payment before the 3 public days are over). The command is at the top of `test/v3/halmos/EscrowPublicDays.halmos.t.sol`. The `check_mustFail_*` functions are wrong on purpose: they must give a counterexample, and then Halmos exits with 1.
 - Three whole projects on a fork of Sepolia with the real Chainlink wrapper: `python3 script/v3/fork_scenarios.py <result file outside the repository>`
 - Whether the five deployment transactions fit under the gas cap, asked from two public RPCs: `python3 script/v3/check_deploy_gas.py`
