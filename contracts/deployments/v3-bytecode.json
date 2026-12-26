@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "compiler": "solc 0.8.30, prague, optimizer 200 runs, profile v3",
+  "note": "initcode without constructor arguments; runtime as compiled, every immutable still zero",
+  "contracts": {
+    "ReviewerPool": {
+      "initcodeKeccak256": "0x81985863d37e163bfb70d6cd5c8b8d74ac5e887229a5cddde464ea621ab585bd",
+      "initcodeBytes": 14113,
+      "runtimeKeccak256": "0xdc98bac5c15a19ea05fd32cd1869bc88a85b6e66f9e98212dd565e5069fdc703",
+      "runtimeBytes": 13464,
+      "immutableBytes": 1088
+    },
+    "ReviewCoordinator": {
+      "initcodeKeccak256": "0x7f3c6bd2b57646fce4d4a60a7e0936eb187262d8b0af5f9998d41c8f5a77202b",
+      "initcodeBytes": 12653,
+      "runtimeKeccak256": "0x81da06bf01f05fa83298309ee09bb5a39d2baa300e55d3062cd48f2cb3e2d530",
+      "runtimeBytes": 12256,
+      "immutableBytes": 768
+    },
+    "AppealCourt": {
+      "initcodeKeccak256": "0x86090d53ea2f151750f8f1a819f7ddccdbf80e28aaeec7753606bfe974e6be02",
+      "initcodeBytes": 11436,
+      "runtimeKeccak256": "0xbff795c01aa69fee0a84dcc2e7139ca834f3448d80c08069538b1903f3ae177f",
+      "runtimeBytes": 11058,
+      "immutableBytes": 800
+    },
+    "MilestoneEscrow": {
+      "initcodeKeccak256": "0xc39e4e31bd02a5d8d9b1fe04e14b6bafc74747a49220263f1859ebcd1a3427e7",
+      "initcodeBytes": 8462,
+      "runtimeKeccak256": "0xf5560b2825a4bb84a361f5fca8bcd87f4d3e0bb5b469c8d17c579baa173feb5d",
+      "runtimeBytes": 7125,
+      "immutableBytes": 672
+    },
+    "ProjectRegistry": {
+      "initcodeKeccak256": "0x7e7a7d2d10dab59324c1d7108f8b9b18044edac01e476f2881fe6e3658980e4c",
+      "initcodeBytes": 12818,
+      "runtimeKeccak256": "0x1e53a15154b0caa867efe8feed349ff642b328faffa30b6f364ab3c1198b1467",
+      "runtimeBytes": 10384,
+      "immutableBytes": 160
+    },
+    "CredentialNFT": {
+      "initcodeKeccak256": "0x571723cddafeaca828b205ce69d1a0b135bb1d816b638b0244ed2896c9b93d9d",
+      "initcodeBytes": 7713,
+      "runtimeKeccak256": "0x84091b9e3bed8264e4a52421f06ed63936b72095de18469ecc6fc2765cdd7bbc",
+      "runtimeBytes": 6892,
+      "immutableBytes": 192
+    }
+  }
+}

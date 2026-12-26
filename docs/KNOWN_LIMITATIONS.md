@@ -265,14 +265,18 @@ Phase 4 stays PARTIAL. The offline simulation on the website describes the inten
 
 ## 16. v3 contracts: written, not deployed
 
-v3 replaces the reviewer chosen by the creator (§2) and the Phase 4 trial (§13). The source is in `contracts/src/v3` and the rules are in [V3_SPEC](V3_SPEC.vi.md), in Vietnamese. **Nothing of v3 is on Sepolia, and no independent review of the code has happened.** v1 and v2 projects keep their own rules.
+v3 replaces the reviewer chosen by the creator (§2) and the Phase 4 trial (§13). The source is in `contracts/src/v3` and the rules are in [V3_SPEC](V3_SPEC.vi.md), in Vietnamese. **Nothing of v3 is on Sepolia.** Separate AI sessions reviewed the code and found seven problems, none above Medium; that is not an audit. Two of them led to changes in the contracts. Since then the source is frozen: CI compares its compiled code with [v3-bytecode.json](../contracts/deployments/v3-bytecode.json). v1 and v2 projects keep their own rules.
 
-These weaknesses come from the design and will still be there after a deployment. Section 10.3 of the specification lists all of them, R1 to R15, with their cost:
+These weaknesses come from the design and will still be there after a deployment. Section 10.3 of the specification lists all of them, R1 to R21, with their cost:
 
-- **One person can hold many seats.** The pool cannot tell people apart, and the test token is free. Cheating on a project of 500 mUSDC starts to pay at about 31% of the seats.
+- **One person can hold many seats.** The pool cannot tell people apart, and the test token is free. Cheating on a project of 500 mUSDC starts to pay at about 30% of the seats.
 - **People can be bribed.** Buying two of the three jurors costs about 70 mUSDC, and possibly almost nothing through a contract that pays only when the bribe fails.
 - **Somebody has to watch.** A wrong approval that nobody challenges within 3 days is paid out and cannot be reversed.
 - **Chainlink is trusted.** If it stops answering, projects end in refunds. If it worked together with a creator, it could choose the reviewer and the jury.
+- **A dishonest reviewer can challenge themselves first (R16).** Each decision takes one challenge. The reviewer can use a second wallet to challenge without paying for a panel. If nobody else pays for it (about 0.0005 ETH) within 3 days, the reviewer loses 20 instead of the stake of 200. Whoever pays gets 40 if the decision is overturned, but the contract cannot force anybody to do it. The published safe region assumes that somebody does in at least half of such cases.
+- **With fewer than 3 eligible jurors every approval can be cancelled for almost nothing (R17).** The draw fails and the challenger gets the whole deposit back. The website will have to warn about it; the contract does not prevent it. A project needs 8 wallets in the pool when it is created, which is just enough for a fourth submission. If the challenger and the wallet that calls the panel both hold seats, 8 wallets leave only 2 jurors there.
+- **A creator can erase a third rejection for 20 (R18).** They challenge it and call no panel. The limit of four submissions still holds.
+- **Copying a challenge pays.** Somebody who sees an honest challenge waiting can send the same one first and take its reward. The honest challenger loses the reward, not the deposit.
 - **A file that cannot be opened is hard to judge.** The chain does not know whether a link works, so hiding a file and showing it later can cost an honest challenger their deposit (R14).
 - **A small pool can be blocked.** Fake projects can keep honest reviewers busy. The published safe region is narrow: see section 9.3 of the specification for the pool sizes, the share of dishonest seats and the number of projects it covers.
 - **Losing on purpose is possible.** Someone who accepts a loss can make a good project end in refunds.

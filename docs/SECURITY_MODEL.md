@@ -49,6 +49,18 @@ The last row works both ways: no administrator can take the money, and none can 
 | Someone stops acting | Every wait has a deadline, and anyone may process it | Somebody still has to send that transaction |
 | Running out of gas | No loop over backers. Each person claims alone | None known in v2 |
 
+### What changes in v3 (not deployed)
+
+| Path | What stops it | What remains |
+|---|---|---|
+| Dishonest reviewer | The reviewer is drawn at random from staked seats. Three public days to challenge, then a random panel of three. An overturned reviewer loses 200 | Bribes, and one person holding many seats |
+| Reviewer who challenges their own decision to avoid the panel | The 40 of an overturned decision goes to whoever paid for the panel, so an outsider has a reason to pay | It still works when nobody pays within 3 days |
+| Paying for the panel to sit on it and vote for the reward | The payer cannot be drawn for that case | They can use a second wallet, which has only the normal chance of its seat |
+| Filling the pool with empty seats from one deposit | A seat can be withdrawn 7 days after the last stake or top-up | More capital or more weeks. Test tokens are free |
+| Deploying against a look-alike token or Chainlink wrapper | The deployment script compares the chain, both addresses and both code hashes with a committed table | The constructor itself does not check this |
+
+All remaining weaknesses are in [KNOWN_LIMITATIONS §16](./KNOWN_LIMITATIONS.md#16-v3-contracts-written-not-deployed).
+
 Not part of the design, so not analysed: price oracles, flash loans, lending, bridges, upgradeable proxies.
 
 ## The public website
@@ -71,7 +83,8 @@ The local indexer is never a source for balances, rights or deadlines. Upload se
 ## How it was checked
 
 - Foundry unit, fuzz and invariant tests, on every pull request.
-- Halmos symbolic checks. They cover only the time windows of the v2 escrow and run locally, not in CI.
+- Halmos symbolic checks: the time windows of the v2 escrow and the court money of v3 (run by hand), and the 3 public days of v3 (in CI).
+- For v3, Slither in CI, mutation tests by hand, and an economic simulation with a model of how people behave.
 - A differential test between the browser simulation and the contracts.
 - A comparison of the deployed bytecode with this source (`bun run check:sepolia-bytecode`), and verified source on Etherscan and Sourcify.
 - Reviews by separate AI sessions before the v2 deployment. They found real problems (see [KNOWN_LIMITATIONS §11](./KNOWN_LIMITATIONS.md#11-independent-review-2026-12-23-findings-f1f8)), but they are not an audit.

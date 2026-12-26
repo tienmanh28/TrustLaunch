@@ -280,6 +280,8 @@ jobs:
       # Fails when a contract passes the runtime or initcode limit. Only the product: test helpers may be larger, and
       # --skip test would leave out *.t.sol files but not the helpers.
       - run: forge build --sizes src/v3
+      # src/v3 is frozen: red when the compiled code of any of the six contracts is not the pinned one.
+      - run: python3 script/v3/check_bytecode.py
       # The scenarios of the differential test must come from the current economic model.
       - run: python3 simulation/v3_scenarios.py --check
       - run: forge test
