@@ -755,6 +755,139 @@ def table_reading(limits):
     return result
 
 
+class Reaction(Game):
+    """Game in which the attacker also answers a real challenge that it sees coming (finding C-1 of the review).
+
+    front: chance that its copy of the challenge, sent without ETH, lands first. A decision takes one challenge, so the
+    real one then fails and the case has no panel yet. caller: chance that somebody else then pays for the panel within the
+    DRAW_WINDOW. open_case: chance that a real challenger did not pay for the panel together with the challenge.
+    An attacker who sees the call for a panel coming can also land its own first, again with chance `front`.
+    bounty_to: "caller" (whoever paid for the panel, the rule since the review) or "challenger" (the rule before it).
+    The bounty always comes out of the lost seat, so an attacker who collects it only takes back a part of its own loss.
+    """
+
+    def __init__(self, *args, front=1.0, caller=0.0, open_case=0.0, bounty_to="caller", **kw):
+        self.front, self.caller, self.open_case, self.to_caller = front, caller, open_case, bounty_to == "caller"
+        super().__init__(*args, **kw)
+
+    def moves(self, strikes, attempts, who, act="approve"):
+        """Value of every answer to a real challenge. act: the decision under challenge ("reject" only for sabotage)."""
+        k, own, f, r = self.k, who == "own", self.front, self.caller
+        win, lose, tie, rest = self.appeal(strikes, attempts, who, act)
+
+        def panel(bond, bounty):                        # bond, bounty: 1 when it is the attacker's money
+            return panel_value(self.rows, win - k["BOND"] * bond, lose + k["BOUNTY"] * bounty, tie, rest, k)[0]
+        hold = panel(0, 0)
+        none = tie                                      # no panel: void, and the reviewer keeps the seat and the fee
+        steal = panel(0, 1) if self.to_caller else hold  # calls the panel of a real challenge first
+        quiet = r * hold + (1 - r) * none
+        opened = max(quiet, f * steal + (1 - f) * quiet)
+        out = {"hold": (1 - self.open_case) * hold + self.open_case * opened}
+        if act == "approve":                            # anybody may challenge an approval, only the creator a rejection
+            call = panel(1, 1)                          # its copy, and its own call for the panel
+            other = f * call + (1 - f) * panel(1, 0) if self.to_caller else call
+            wait = r * max(other, panel(1, 0 if self.to_caller else 1)) + (1 - r) * (none - k["NO_PANEL_FEE"])
+            for name, value in (("front_run_and_wait", wait), ("front_run_and_call", call)):
+                out[name] = f * value + (1 - f) * out["hold"]
+        return out
+
+    def _options(self, strikes, attempts, who):
+        out, k, own = super()._options(strikes, attempts, who), self.k, who == "own"
+        if self.kind == "fraud" and "approve" in out:
+            free = self.v - (0 if own else k["FEE"])
+            out["approve"] = self.c * max(self.moves(strikes, attempts, who).values()) + (1 - self.c) * free
+        if self.kind == "sabotage" and "reject" in out:
+            free = self.start(strikes + 1, attempts + 1) + k["FEE"] * own
+            out["reject"] = self.c * self.moves(strikes, attempts, who, "reject")["hold"] + (1 - self.c) * free
+        return out
+
+
+ONE_ATTEMPT = dict(C, MAX_ATTEMPTS=1)
+
+
+def one_reaction(p, move=None, value=None, c=0.95, **kw):
+    """One bad approval by an own reviewer, as in approval_ev, when the attacker answers with one move or with the best."""
+    game = Reaction("fraud", p, c=c, value=value, k=ONE_ATTEMPT, **kw)
+    if move is None:
+        return game.options(0, 0, "own")["approve"]
+    return c * game.moves(0, 0, "own")[move] + (1 - c) * game.v
+
+
+def rubber_stamp(p, caller, bounty_to="caller", react=True, front=1.0, good_rate=0.8, answered=0.95, groundless=0.1):
+    """Income per job of a reviewer who approves everything and lets a second wallet answer a real challenge."""
+    k, good, bad = C, corrupt(p, A["error"]), corrupt(p, 1 - A["error"])
+
+    def panel(against, bond, bounty):
+        lost = majority(against)
+        votes = sum(n * (3 if n == 2 else 1) * (1 - against) ** n * against ** (3 - n) for n in (2, 3))
+        return ((1 - lost) * (k["FEE"] + k["BOND"] * (1 - bond)) - votes * k["JUROR_FEE"]
+                - lost * (k["SEAT"] - k["BOUNTY"] * bounty))
+    right = (1 - groundless) * k["FEE"] + groundless * panel(good, 0, 0)
+    hold = panel(bad, 0, 0)
+    call = panel(bad, 1, 1)
+    other = call if bounty_to == "challenger" else front * call + (1 - front) * panel(bad, 1, 0)
+    trick = max(call, caller * other + (1 - caller) * (k["FEE"] - k["NO_PANEL_FEE"]))
+    wrong = max(hold, front * trick + (1 - front) * hold) if react else hold
+    return good_rate * right + (1 - good_rate) * (answered * wrong + (1 - answered) * k["FEE"])
+
+
+def juror_ring_caller(p):
+    """A ring with jurors but no stake in the project calls the panel of somebody else's open case on a right decision."""
+    rows = endless_panel(p, A["error"])                 # goal "win": the right decision falls; honest jurors miss with `error`
+    paid, plan = panel_value(rows, C["BOUNTY"], 0, 0)
+    unpaid, _ = panel_value(rows, 0, 0, 0)
+    return {"p": p, "gain_from_the_bounty": round(paid - unpaid, 2), "votes_to_overturn_by_seats": plan,
+            "right_decision_falls": round(majority(corrupt(p, A["error"])), 4)}
+
+
+def reaction():
+    """Answers to a real challenge, before and after the bounty moved to whoever paid for the panel."""
+    # An attacker that never lands first is the attacker of Game, and the review measured -65.4, +6.0 and -43.3.
+    for kind in ("fraud", "sabotage"):
+        assert abs(Reaction(kind, 0.2, c=0.95, front=0.0).profit() - Game(kind, 0.2, c=0.95).profit()) < 1e-9
+    measured = [one_reaction(0.2, x) for x in ("hold", "front_run_and_wait", "front_run_and_call")]
+    assert [round(x, 1) for x in measured] == [-65.4, 6.0, -43.3], measured
+    corner = {"c": 0.95, "silent": 0.1, "reviewer_silent": 0.05}
+    rules, names = ("challenger", "caller"), ("hold", "front_run_and_wait", "front_run_and_call")
+    chances = (0.0, 0.25, 0.5, 0.75, 0.9, 1.0)
+    one = [{"p": p, "front_run_lands": f, "somebody_calls": r,
+            **{rule: {x: round(one_reaction(p, x, front=f, caller=r, bounty_to=rule), 1) for x in names} for rule in rules}}
+           for p in (0.0, 0.1, 0.2, 0.25) for f in (0.5, 1.0) for r in chances]
+    whole = [{"p": p, "challenge_chance": c, "somebody_calls": r,
+              **{rule: round(Reaction("fraud", p, c=c, caller=r, bounty_to=rule).profit(), 1) for rule in rules}}
+             for p in (0.1, 0.2, 0.25) for c in (0.95, 0.9, 0.8) for r in chances]
+    share = [{"challenge_chance": c, "somebody_calls": r,
+              **{rule: round(largest(lambda p: Reaction("fraud", p, c=c, caller=r, bounty_to=rule).excess() <= 1, 0.5), 3)
+                 for rule in rules}}
+             for c in (0.95, 0.9, 0.8) for r in (0.0, 0.5, 0.9, 1.0)]
+    worst = [{"somebody_calls": r, "one_approval": round(one_reaction(0.2, caller=r, silent=0.1), 1),
+              "largest_value_one_approval": round(largest(lambda v: one_reaction(0.2, value=v, caller=r, silent=0.1) <= 0, 500)),
+              "fraud": round(Reaction("fraud", 0.2, caller=r, **corner).profit(), 1)} for r in chances]
+    left_open = [{"p": p, "case_left_open": s, "somebody_calls": r,
+                  **{f"{kind}_{rule}": round(Reaction(kind, p, c=0.95, caller=r, open_case=s, bounty_to=rule).excess(), 1)
+                     for kind in ("fraud", "sabotage") for rule in rules}}
+                 for p in (0.1, 0.2) for s in (0.0, 0.5, 1.0) for r in (0.0, 1.0)]
+    caller = [{"p": p, "caller_of_a_wrong_approval": round((1 - majority(corrupt(p, A["error"]))) * C["BOUNTY"] - A["vrf_fee"], 1),
+               "caller_of_a_right_approval": round(majority(corrupt(p, A["error"])) * C["BOUNTY"] - A["vrf_fee"], 1),
+               "honest_challenger_who_pays_for_the_panel": round(challenger_ev("honest", p), 1),
+               "honest_challenger_who_loses_the_call": round(-majority(corrupt(p, A["error"])) * C["BOND"] - A["challenge_effort"], 1)}
+              for p in (0.0, 0.1, 0.2, 0.25)]
+    stamp = [{"p": p, "somebody_calls": r, "honest_reviewer": round(reviewer_ev("honest", p), 1),
+              "no_trick": round(rubber_stamp(p, r, react=False), 1),
+              **{rule: round(rubber_stamp(p, r, rule), 1) for rule in rules}} for p in (0.1, 0.2) for r in chances]
+    # Smallest chance of a call with which one bad approval of 500 loses, and with which honest review beats approving all.
+    enough = [{"p": p, "one_approval_loses": round(1 - largest(lambda x: one_reaction(p, caller=1 - x, silent=0.1) <= 0, 1.0), 2),
+               "honest_review_pays_more": round(1 - largest(lambda x: rubber_stamp(p, 1 - x) <= reviewer_ev("honest", p), 1.0), 2)}
+              for p in (0.0, 0.1, 0.2)]
+    # What the panel looks like when the caller, or caller and challenger, are honest seat holders and therefore barred.
+    barred = [{"wallets": n, "attacker_wallets": a,
+               "panel_majority": [round(sum(x for x, own, _ in Pool(n - a, 1, a).panel(n - a - out, a) if own >= 2), 3)
+                                  for out in (0, 1, 2)]} for n, a in ((8, 1), (12, 2), (20, 4), (40, 8), (60, 12))]
+    return {"one_approval": one, "whole_milestone": whole, "largest_safe_share": share, "worst_corner_p20": worst,
+            "call_chance_needed": enough, "case_left_open": left_open, "outsider": caller, "rubber_stamp": stamp,
+            "juror_ring": [juror_ring_caller(p) for p in (0.1, 0.2, 0.25)], "seat_holders_barred": barred}
+
+
 def lock_price(error):
     """Price of a 5 day lock when the evidence of the dummy project makes honest reviewers approve by mistake with chance `error`."""
     return 0.95 * ((1 - error) * C["FEE"] - error * 45) + A["vrf_fee"]
@@ -1005,6 +1138,7 @@ def assemble(numbers, limits):
         "wallets_and_seats": wallets_and_seats(),
         "hidden_evidence": hidden_evidence(),
         "bribery": bribery(),
+        "reaction": reaction(),
     }
 
 

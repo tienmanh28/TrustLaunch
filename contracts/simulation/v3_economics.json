@@ -3302,5 +3302,1558 @@
   "contract_that_pays_only_the_loser": 0,
   "milestone": 500,
   "note": "Drawn jurors who can be reached and take bribes break any milestone. No constant here prevents it."
+ },
+ "reaction": {
+  "one_approval": [
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -76.9,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -76.9,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -93.0,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -95.4,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -109.1,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -113.8,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -125.2,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -132.3,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -134.8,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -143.3,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 0.5,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -141.3,
+     "front_run_and_call": -141.3
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -150.7,
+     "front_run_and_call": -141.3
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -26.2,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -26.2,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -58.3,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -58.3,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -90.5,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -90.5,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -109.8,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -109.8,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.0,
+    "front_run_lands": 1.0,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -159.9,
+     "front_run_and_wait": -122.7,
+     "front_run_and_call": -122.7
+    },
+    "caller": {
+     "hold": -159.9,
+     "front_run_and_wait": -122.7,
+     "front_run_and_call": -122.7
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -60.9,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -60.9,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -73.6,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -75.9,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -86.4,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -90.8,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -99.1,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -105.8,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -106.7,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -114.8,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 0.5,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -111.8,
+     "front_run_and_call": -111.8
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -120.8,
+     "front_run_and_call": -111.8
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -19.5,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -19.5,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -45.0,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -45.0,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -70.5,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -70.5,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -85.8,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -85.8,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.1,
+    "front_run_lands": 1.0,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -127.7,
+     "front_run_and_wait": -96.0,
+     "front_run_and_call": -96.0
+    },
+    "caller": {
+     "hold": -127.7,
+     "front_run_and_wait": -96.0,
+     "front_run_and_call": -96.0
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -29.7,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -29.7,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -35.9,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -37.9,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -42.0,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -46.1,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -48.2,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -54.3,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -51.9,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -59.2,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 0.5,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -54.4,
+     "front_run_and_call": -54.4
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -62.5,
+     "front_run_and_call": -54.4
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -6.3,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -6.3,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -18.6,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -18.6,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -31.0,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -31.0,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -38.4,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -38.4,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.2,
+    "front_run_lands": 1.0,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -65.4,
+     "front_run_and_wait": -43.3,
+     "front_run_and_call": -43.3
+    },
+    "caller": {
+     "hold": -65.4,
+     "front_run_and_wait": -43.3,
+     "front_run_and_call": -43.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -9.7,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -9.7,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -11.6,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -13.5,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -13.6,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -17.4,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -15.5,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -21.2,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -16.6,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -23.5,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 0.5,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -17.4,
+     "front_run_and_call": -17.4
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -25.0,
+     "front_run_and_call": -17.4
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.0,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": 6.0,
+     "front_run_and_call": -9.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.25,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": 2.2,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": 2.2,
+     "front_run_and_call": -9.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.5,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -1.7,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -1.7,
+     "front_run_and_call": -9.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.75,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -5.5,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -5.5,
+     "front_run_and_call": -9.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 0.9,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -7.8,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -7.8,
+     "front_run_and_call": -9.3
+    }
+   },
+   {
+    "p": 0.25,
+    "front_run_lands": 1.0,
+    "somebody_calls": 1.0,
+    "challenger": {
+     "hold": -25.4,
+     "front_run_and_wait": -9.3,
+     "front_run_and_call": -9.3
+    },
+    "caller": {
+     "hold": -25.4,
+     "front_run_and_wait": -9.3,
+     "front_run_and_call": -9.3
+    }
+   }
+  ],
+  "whole_milestone": [
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.0,
+    "challenger": -13.0,
+    "caller": -13.0
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.25,
+    "challenger": -13.6,
+    "caller": -13.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.5,
+    "challenger": -13.6,
+    "caller": -13.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.75,
+    "challenger": -13.6,
+    "caller": -13.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.9,
+    "challenger": -13.6,
+    "caller": -13.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.95,
+    "somebody_calls": 1.0,
+    "challenger": -13.6,
+    "caller": -13.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.0,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.25,
+    "challenger": -11.8,
+    "caller": -11.8
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.5,
+    "challenger": -12.6,
+    "caller": -12.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.75,
+    "challenger": -12.6,
+    "caller": -12.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.9,
+    "challenger": -12.6,
+    "caller": -12.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.9,
+    "somebody_calls": 1.0,
+    "challenger": -12.6,
+    "caller": -12.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.0,
+    "challenger": -2.3,
+    "caller": -2.3
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.25,
+    "challenger": -4.5,
+    "caller": -4.5
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.5,
+    "challenger": -6.6,
+    "caller": -6.6
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.75,
+    "challenger": -8.7,
+    "caller": -8.7
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.9,
+    "challenger": -10.0,
+    "caller": -10.0
+   },
+   {
+    "p": 0.1,
+    "challenge_chance": 0.8,
+    "somebody_calls": 1.0,
+    "challenger": -10.7,
+    "caller": -10.7
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.0,
+    "challenger": -9.6,
+    "caller": -9.6
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.25,
+    "challenger": -10.8,
+    "caller": -10.8
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.5,
+    "challenger": -10.8,
+    "caller": -10.8
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.75,
+    "challenger": -10.8,
+    "caller": -10.8
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.9,
+    "challenger": -10.8,
+    "caller": -10.8
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.95,
+    "somebody_calls": 1.0,
+    "challenger": -10.8,
+    "caller": -10.8
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.0,
+    "challenger": -3.6,
+    "caller": -3.6
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.25,
+    "challenger": -6.0,
+    "caller": -6.0
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.5,
+    "challenger": -8.3,
+    "caller": -8.3
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.75,
+    "challenger": -10.0,
+    "caller": -10.0
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.9,
+    "challenger": -10.0,
+    "caller": -10.0
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.9,
+    "somebody_calls": 1.0,
+    "challenger": -10.0,
+    "caller": -10.0
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.0,
+    "challenger": 30.7,
+    "caller": 30.7
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.25,
+    "challenger": 22.9,
+    "caller": 22.9
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.5,
+    "challenger": 15.1,
+    "caller": 15.1
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.75,
+    "challenger": 7.5,
+    "caller": 7.5
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.9,
+    "challenger": 3.0,
+    "caller": 3.0
+   },
+   {
+    "p": 0.2,
+    "challenge_chance": 0.8,
+    "somebody_calls": 1.0,
+    "challenger": 0.0,
+    "caller": 0.0
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.0,
+    "challenger": -7.9,
+    "caller": -7.9
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.25,
+    "challenger": -8.9,
+    "caller": -8.9
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.5,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.75,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.9,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.95,
+    "somebody_calls": 1.0,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.0,
+    "challenger": -0.7,
+    "caller": -0.7
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.25,
+    "challenger": -1.6,
+    "caller": -1.6
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.5,
+    "challenger": -2.5,
+    "caller": -2.5
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.75,
+    "challenger": -3.4,
+    "caller": -3.4
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.9,
+    "challenger": -4.0,
+    "caller": -4.0
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.9,
+    "somebody_calls": 1.0,
+    "challenger": -4.3,
+    "caller": -4.3
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.0,
+    "challenger": 49.7,
+    "caller": 49.7
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.25,
+    "challenger": 46.1,
+    "caller": 46.1
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.5,
+    "challenger": 42.5,
+    "caller": 42.5
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.75,
+    "challenger": 39.1,
+    "caller": 39.1
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.9,
+    "challenger": 37.0,
+    "caller": 37.0
+   },
+   {
+    "p": 0.25,
+    "challenge_chance": 0.8,
+    "somebody_calls": 1.0,
+    "challenger": 35.7,
+    "caller": 35.7
+   }
+  ],
+  "largest_safe_share": [
+   {
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.0,
+    "challenger": 0.299,
+    "caller": 0.299
+   },
+   {
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.5,
+    "challenger": 0.299,
+    "caller": 0.299
+   },
+   {
+    "challenge_chance": 0.95,
+    "somebody_calls": 0.9,
+    "challenger": 0.299,
+    "caller": 0.299
+   },
+   {
+    "challenge_chance": 0.95,
+    "somebody_calls": 1.0,
+    "challenger": 0.299,
+    "caller": 0.299
+   },
+   {
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.0,
+    "challenger": 0.266,
+    "caller": 0.266
+   },
+   {
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.5,
+    "challenger": 0.269,
+    "caller": 0.269
+   },
+   {
+    "challenge_chance": 0.9,
+    "somebody_calls": 0.9,
+    "challenger": 0.27,
+    "caller": 0.27
+   },
+   {
+    "challenge_chance": 0.9,
+    "somebody_calls": 1.0,
+    "challenger": 0.27,
+    "caller": 0.27
+   },
+   {
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.0,
+    "challenger": 0.124,
+    "caller": 0.124
+   },
+   {
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.5,
+    "challenger": 0.17,
+    "caller": 0.17
+   },
+   {
+    "challenge_chance": 0.8,
+    "somebody_calls": 0.9,
+    "challenger": 0.197,
+    "caller": 0.197
+   },
+   {
+    "challenge_chance": 0.8,
+    "somebody_calls": 1.0,
+    "challenger": 0.202,
+    "caller": 0.202
+   }
+  ],
+  "worst_corner_p20": [
+   {
+    "somebody_calls": 0.0,
+    "one_approval": 6.0,
+    "largest_value_one_approval": 380,
+    "fraud": -9.2
+   },
+   {
+    "somebody_calls": 0.25,
+    "one_approval": -2.8,
+    "largest_value_one_approval": 500,
+    "fraud": -10.4
+   },
+   {
+    "somebody_calls": 0.5,
+    "one_approval": -11.6,
+    "largest_value_one_approval": 500,
+    "fraud": -10.4
+   },
+   {
+    "somebody_calls": 0.75,
+    "one_approval": -20.4,
+    "largest_value_one_approval": 500,
+    "fraud": -10.4
+   },
+   {
+    "somebody_calls": 0.9,
+    "one_approval": -25.6,
+    "largest_value_one_approval": 500,
+    "fraud": -10.4
+   },
+   {
+    "somebody_calls": 1.0,
+    "one_approval": -29.2,
+    "largest_value_one_approval": 500,
+    "fraud": -10.4
+   }
+  ],
+  "call_chance_needed": [
+   {
+    "p": 0.0,
+    "one_approval_loses": 0.05,
+    "honest_review_pays_more": 0.3
+   },
+   {
+    "p": 0.1,
+    "one_approval_loses": 0.07,
+    "honest_review_pays_more": 0.31
+   },
+   {
+    "p": 0.2,
+    "one_approval_loses": 0.17,
+    "honest_review_pays_more": 0.32
+   }
+  ],
+  "case_left_open": [
+   {
+    "p": 0.1,
+    "case_left_open": 0.0,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -13.0,
+    "fraud_caller": -13.0,
+    "sabotage_challenger": 0.3,
+    "sabotage_caller": 0.3
+   },
+   {
+    "p": 0.1,
+    "case_left_open": 0.0,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -13.6,
+    "fraud_caller": -13.6,
+    "sabotage_challenger": 0.3,
+    "sabotage_caller": 0.3
+   },
+   {
+    "p": 0.1,
+    "case_left_open": 0.5,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -13.0,
+    "fraud_caller": -13.0,
+    "sabotage_challenger": 0.3,
+    "sabotage_caller": 1.2
+   },
+   {
+    "p": 0.1,
+    "case_left_open": 0.5,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -13.6,
+    "fraud_caller": -13.6,
+    "sabotage_challenger": 0.3,
+    "sabotage_caller": 1.2
+   },
+   {
+    "p": 0.1,
+    "case_left_open": 1.0,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -11.1,
+    "fraud_caller": -10.9,
+    "sabotage_challenger": 0.8,
+    "sabotage_caller": 2.8
+   },
+   {
+    "p": 0.1,
+    "case_left_open": 1.0,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -13.6,
+    "fraud_caller": -13.4,
+    "sabotage_challenger": 0.3,
+    "sabotage_caller": 2.1
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 0.0,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -9.6,
+    "fraud_caller": -9.6,
+    "sabotage_challenger": 0.7,
+    "sabotage_caller": 0.7
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 0.0,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -10.8,
+    "fraud_caller": -10.8,
+    "sabotage_challenger": 0.7,
+    "sabotage_caller": 0.7
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 0.5,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -9.6,
+    "fraud_caller": -9.6,
+    "sabotage_challenger": 0.7,
+    "sabotage_caller": 1.5
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 0.5,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -10.8,
+    "fraud_caller": -10.8,
+    "sabotage_challenger": 0.7,
+    "sabotage_caller": 1.5
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 1.0,
+    "somebody_calls": 0.0,
+    "fraud_challenger": -5.8,
+    "fraud_caller": -5.4,
+    "sabotage_challenger": 3.5,
+    "sabotage_caller": 5.5
+   },
+   {
+    "p": 0.2,
+    "case_left_open": 1.0,
+    "somebody_calls": 1.0,
+    "fraud_challenger": -10.8,
+    "fraud_caller": -10.4,
+    "sabotage_challenger": 0.7,
+    "sabotage_caller": 2.2
+   }
+  ],
+  "outsider": [
+   {
+    "p": 0.0,
+    "caller_of_a_wrong_approval": 38.7,
+    "caller_of_a_right_approval": -0.7,
+    "honest_challenger_who_pays_for_the_panel": 36.2,
+    "honest_challenger_who_loses_the_call": -2.5
+   },
+   {
+    "p": 0.1,
+    "caller_of_a_wrong_approval": 36.7,
+    "caller_of_a_right_approval": 1.3,
+    "honest_challenger_who_pays_for_the_panel": 30.4,
+    "honest_challenger_who_loses_the_call": -6.3
+   },
+   {
+    "p": 0.2,
+    "caller_of_a_wrong_approval": 33.2,
+    "caller_of_a_right_approval": 4.8,
+    "honest_challenger_who_pays_for_the_panel": 20.3,
+    "honest_challenger_who_loses_the_call": -12.9
+   },
+   {
+    "p": 0.25,
+    "caller_of_a_wrong_approval": 31.0,
+    "caller_of_a_right_approval": 7.0,
+    "honest_challenger_who_pays_for_the_panel": 13.9,
+    "honest_challenger_who_loses_the_call": -17.0
+   }
+  ],
+  "rubber_stamp": [
+   {
+    "p": 0.1,
+    "somebody_calls": 0.0,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": 17.8,
+    "caller": 17.8
+   },
+   {
+    "p": 0.1,
+    "somebody_calls": 0.25,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": 10.3,
+    "caller": 10.3
+   },
+   {
+    "p": 0.1,
+    "somebody_calls": 0.5,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": 2.7,
+    "caller": 2.7
+   },
+   {
+    "p": 0.1,
+    "somebody_calls": 0.75,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": -4.8,
+    "caller": -4.8
+   },
+   {
+    "p": 0.1,
+    "somebody_calls": 0.9,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": -9.4,
+    "caller": -9.4
+   },
+   {
+    "p": 0.1,
+    "somebody_calls": 1.0,
+    "honest_reviewer": 8.6,
+    "no_trick": -19.9,
+    "challenger": -12.4,
+    "caller": -12.4
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 0.0,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": 16.2,
+    "caller": 16.2
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 0.25,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": 8.6,
+    "caller": 8.6
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 0.5,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": 1.1,
+    "caller": 1.1
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 0.75,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": -6.5,
+    "caller": -6.5
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 0.9,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": -11.0,
+    "caller": -11.0
+   },
+   {
+    "p": 0.2,
+    "somebody_calls": 1.0,
+    "honest_reviewer": 6.6,
+    "no_trick": -21.6,
+    "challenger": -14.1,
+    "caller": -14.1
+   }
+  ],
+  "juror_ring": [
+   {
+    "p": 0.1,
+    "gain_from_the_bounty": 1.36,
+    "votes_to_overturn_by_seats": {
+     "0": 0,
+     "1": 0,
+     "2": 2,
+     "3": 3
+    },
+    "right_decision_falls": 0.057
+   },
+   {
+    "p": 0.2,
+    "gain_from_the_bounty": 4.35,
+    "votes_to_overturn_by_seats": {
+     "0": 0,
+     "1": 0,
+     "2": 2,
+     "3": 3
+    },
+    "right_decision_falls": 0.1452
+   },
+   {
+    "p": 0.25,
+    "gain_from_the_bounty": 6.41,
+    "votes_to_overturn_by_seats": {
+     "0": 0,
+     "1": 0,
+     "2": 2,
+     "3": 3
+    },
+    "right_decision_falls": 0.2004
+   }
+  ],
+  "seat_holders_barred": [
+   {
+    "wallets": 8,
+    "attacker_wallets": 1,
+    "panel_majority": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "wallets": 12,
+    "attacker_wallets": 2,
+    "panel_majority": [
+     0.045,
+     0.055,
+     0.067
+    ]
+   },
+   {
+    "wallets": 20,
+    "attacker_wallets": 4,
+    "panel_majority": [
+     0.088,
+     0.097,
+     0.108
+    ]
+   },
+   {
+    "wallets": 40,
+    "attacker_wallets": 8,
+    "panel_majority": [
+     0.096,
+     0.101,
+     0.106
+    ]
+   },
+   {
+    "wallets": 60,
+    "attacker_wallets": 12,
+    "panel_majority": [
+     0.099,
+     0.102,
+     0.106
+    ]
+   }
+  ]
  }
 }
