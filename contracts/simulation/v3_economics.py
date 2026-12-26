@@ -52,6 +52,9 @@ LOCKS = ((5, C["FEE"]), (8, C["FEE"] + C["NO_PANEL_FEE"]))
 # by mistake, which the attacker challenges for no fee and about 45 of bounty. .95 * (.95 * 20 - .05 * 45) + 1 for the VRF = 17.
 CHEAP_LOCKS = ((5, 17), (8, 17 + C["NO_PANEL_FEE"]))
 MARGIN = 3                  # largest gain over honest review of a 500 milestone that still counts as no reason to attack
+MARGIN_PROJECT = 4          # the same for a whole project of one or two milestones (Owner decision of 2026-12-26)
+MILESTONE_SPLITS = (("2x250", [250] * 2), ("400_100", [400, 100]), ("100_400", [100, 400]), ("200_150_150", [200, 150, 150]),
+                    ("100_100_300", [100, 100, 300]), ("5x100", [100] * 5))
 # Assumptions about people.
 A = {"error": 0.05, "review_effort": 3, "juror_effort": 2, "challenge_effort": 2, "vrf_fee": 1}
 
@@ -682,7 +685,10 @@ def project_cap():
 
 def multi_milestone(limits):
     """The table of joint_limits() is for projects of one milestone. Gain over honest review per project, same corner and
-    same number of targets, when the goal of 500 is split and the attacker tries again at every milestone."""
+    same number of targets, when the goal of 500 is split and the attacker tries again at every milestone.
+
+    The later a large milestone comes, the more the attacker can still win back after the small ones, so an uneven split
+    is worse than an even one only when a later part is the larger one."""
     d = C["REDRAW_DELAY"]
 
     def excess(sizes, n, own, m, u):
@@ -698,8 +704,49 @@ def multi_milestone(limits):
             pools = [(n, own) for n in range(low, high + 1) for own in {max(1, n // 5 - 1), n // 5}]
             rows.append({"wallets": [low, high], "busy_share": u, "targets": m, "excess_one_milestone": r["excess_at_limit"],
                          **{f"excess_{k}": round(max(excess(s, n, own, m, u) for n, own in pools), 1)
-                            for k, s in (("2x250", [250] * 2), ("5x100", [100] * 5))}})
+                            for k, s in MILESTONE_SPLITS}})
+    # the published region covers one milestone, and two when the second is not larger than the first
+    assert max(r[f"excess_{k}"] for r in rows for k in ("2x250", "400_100")) <= MARGIN_PROJECT
     return rows
+
+
+def table_reading(limits):
+    """How to read the table of joint_limits(): add the seats that the other m - 1 targets hold, (m - 1) / honest wallets,
+    to the busy share, then round UP to a column. Above the last column is outside the published region.
+
+    Largest gain over honest review per project with that rule, for every pool where the sum lands exactly on a column (the
+    worst case of rounding up), and pools where skipping the sum breaks the published limit. Honest review is counted at
+    the share before the sum, the stricter of the two ways. Two milestones pass MARGIN_PROJECT there with two targets in the
+    last column, so that column allows them one target only."""
+    d = C["REDRAW_DELAY"]
+
+    def excess(sizes, n, own, m, load, u):
+        cont = 0.0
+        for i in reversed(range(len(sizes))):
+            cont = lock_attack(n, own, d, m, load, silent=0.1, reviewer_silent=0.05, locks=CHEAP_LOCKS, value=sum(sizes[i:]), cont=cont)
+        return cont - len(sizes) * review_income(n, own, u)
+    last = limits[-1]["busy_share"]
+    worst = {"1x500": (0, None), "2x250": (0, None), "2x250_last_column_two_targets": (0, None)}
+    for r in limits:
+        (low, high), column, limit = r["wallets"], r["busy_share"], r["largest_safe_targets"]
+        for n in range(low, high + 1):
+            for own in {max(1, n // 5 - 1), n // 5}:
+                for m in range(2, limit + 1):
+                    u = column - (m - 1) / (n - own)
+                    if u >= 0:
+                        two = "2x250_last_column_two_targets" if column == last else "2x250"
+                        for name, sizes in (("1x500", [500]), (two, [250] * 2)):
+                            worst[name] = max(worst[name], (excess(sizes, n, own, m, column, u), f"{own}/{n} x{m} at {column}"))
+    skipped = []
+    for n, own, u, m in ((20, 4, 0.2, 2), (25, 5, 0.1, 3), (25, 5, 0.3, 2), (40, 8, 0.0, 5), (40, 8, 0.3, 2)):
+        real = u + (m - 1) / (n - own)
+        skipped.append({"wallets": n, "attacker_wallets": own, "busy_share": u, "targets": m, "share_with_other_targets": round(real, 3),
+                        "excess_2x250_sum_skipped": round(excess([250] * 2, n, own, m, u, u), 1),
+                        "excess_2x250": round(excess([250] * 2, n, own, m, real, u), 1)})
+    result = {"worst_when_rounded_up": {k: {"excess": round(x, 2), "where": w} for k, (x, w) in worst.items()}, "sum_skipped": skipped}
+    assert worst["1x500"][0] <= MARGIN and worst["2x250"][0] <= MARGIN_PROJECT, result
+    assert all(r["largest_safe_targets"] <= 2 for r in limits if r["busy_share"] == last)
+    return result
 
 
 def lock_price(error):
@@ -807,7 +854,8 @@ def locking():
              "fee_kept": round(lock_attack(n, own, d, m), 1)} for n, own, m in ((12, 2, 2), (20, 4, 3))]
     limits = joint_limits()
     return {"delays": delays, "chosen_delay": rows, "busy_pool": busy, "joint_limits": limits,
-            "multi_milestone": multi_milestone(limits), "trap_evidence": trap_evidence(), "other_targets": other_targets(),
+            "multi_milestone": multi_milestone(limits), "table_reading": table_reading(limits),
+            "trap_evidence": trap_evidence(), "other_targets": other_targets(),
             "no_panel_fee": free, "reviewer_silence": reviewer_silence(),
             "full_block_cost_per_honest_seat": {"creator_submits_again_at_once": full_block(0), "creator_waits_7_days": full_block(7),
                                                  "cheap_locks": [full_block(0, CHEAP_LOCKS), full_block(7, CHEAP_LOCKS)]},
@@ -865,6 +913,7 @@ def selection():
     for seat in (100, 150, 200, 250, 300):
         k = dict(C, SEAT=seat, BOUNTY=seat // 5)
         seats.append({"seat": seat, "bounty": seat // 5, "one_approval": round(approval_ev(p, 500, 1.0, k), 2),
+                      "one_approval_at_95": round(approval_ev(p, 500, 0.95, k), 2),
                       "fraud": round(Game("fraud", p, c=0.95, k=k).profit(), 2),
                       "honest_challenger": round(challenger_ev("honest", p, k), 2)})
     chosen = next(r for r in seats if r["one_approval"] <= -0.1 * r["seat"] and r["fraud"] < 0 and r["honest_challenger"] >= 5)

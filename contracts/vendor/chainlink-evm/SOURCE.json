@@ -1,0 +1,15 @@
+{
+  "library": "Chainlink EVM contracts",
+  "release": "contracts-v1.5.0",
+  "commit": "86aa5a1d34b20eda8d18fe6eb0e4882948e545ba",
+  "repository": "https://github.com/smartcontractkit/chainlink-evm",
+  "sourceArchiveSHA256": "2bbe5a567c1f16a6e56d7c175196f405db68adb395454b45469798f09182f4da",
+  "scope": "Unmodified VRFV2PlusWrapperConsumerBase with its imports, and VRFV2PlusClient, at the pinned commit, plus license. The archive hash is of codeload.github.com/smartcontractkit/chainlink-evm/tar.gz/<commit>. Kept in contracts/vendor and not contracts/lib: Forge adds a remapping for every folder in lib, and remappings are part of the metadata hash of the deployed v2 and Phase 5 contracts",
+  "filesSHA256": {
+    "LICENSE": "25a502f8fd39602de8a98cc4835a4bf81851b095d6f2c5c130bf0863afac6c99",
+    "contracts/src/v0.8/shared/interfaces/LinkTokenInterface.sol": "f81ec96e909daa2cd27536274a30d916b26d5fc91261bed8d7a6a3e157f3825c",
+    "contracts/src/v0.8/vrf/dev/VRFV2PlusWrapperConsumerBase.sol": "8cf045f295b8c6035d14012a9bc2e8ab2b5ce24749a199ca0190519c4bf2dcc0",
+    "contracts/src/v0.8/vrf/dev/interfaces/IVRFV2PlusWrapper.sol": "a48aaaeaed60e65f04f6c8772e5673dda663dcfa7913fdadd14b412300b9d5f1",
+    "contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol": "f3b89bb466c2a79b10c1816d342fbfbec49fe82695cba92bd46e7d31af698011"
+  }
+}

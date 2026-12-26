@@ -4,6 +4,8 @@ dist/
 coverage/
 contracts/cache/
 contracts/out/
+contracts/cache-v3/
+contracts/out-v3/
 contracts/broadcast/
 contracts/deployments/anvil/
 frontend/public/local-metadata/

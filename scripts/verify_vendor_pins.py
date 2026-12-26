@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the vendored OpenZeppelin tree against contracts/lib/openzeppelin-contracts/SOURCE.json.
+"""Verify every vendored library (OpenZeppelin, Chainlink) against the SOURCE.json in its folder.
 
 Checks the whole vendor set, not only recently added files:
 - every listed file exists as a regular file inside the vendor root and matches its SHA-256;
@@ -16,7 +16,8 @@ import posixpath
 import re
 import sys
 
-DEFAULT_ROOT = Path(__file__).resolve().parents[1] / 'contracts' / 'lib' / 'openzeppelin-contracts'
+CONTRACTS = Path(__file__).resolve().parents[1] / 'contracts'
+DEFAULT_ROOTS = (CONTRACTS / 'lib' / 'openzeppelin-contracts', CONTRACTS / 'vendor' / 'chainlink-evm')
 MANIFEST = 'SOURCE.json'
 REQUIRED_KEYS = ('library', 'release', 'commit', 'repository', 'sourceArchiveSHA256', 'scope', 'filesSHA256')
 HEX40 = re.compile(r'^[0-9a-f]{40}$')
@@ -114,6 +115,7 @@ def verify(root):
         raise VendorPinError('\n'.join(errors))
     return {
         'status': 'PASS',
+        'library': manifest['library'],
         'release': manifest['release'],
         'commit': manifest['commit'],
         'filesVerified': len(listed),
@@ -122,16 +124,20 @@ def verify(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--root', type=Path, default=DEFAULT_ROOT, help='vendor root containing SOURCE.json')
-    args = parser.parse_args()
-    try:
-        result = verify(args.root)
-    except VendorPinError as exc:
-        print('VENDOR PIN VERIFICATION FAILED', file=sys.stderr)
-        for line in str(exc).splitlines():
-            print(f'  - {line}', file=sys.stderr)
+    parser.add_argument('--root', type=Path, action='append', help='vendor root containing SOURCE.json (repeatable; default: all)')
+    roots = parser.parse_args().root or DEFAULT_ROOTS
+    results, failed = [], False
+    for root in roots:
+        try:
+            results.append(verify(root))
+        except VendorPinError as exc:
+            failed = True
+            print(f'VENDOR PIN VERIFICATION FAILED: {root}', file=sys.stderr)
+            for line in str(exc).splitlines():
+                print(f'  - {line}', file=sys.stderr)
+    if failed:
         return 1
-    print(json.dumps(result, indent=2))
+    print(json.dumps(results, indent=2))
     return 0
 
 

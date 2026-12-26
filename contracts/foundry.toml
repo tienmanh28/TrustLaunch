@@ -7,6 +7,22 @@ solc_version = "0.8.30"
 evm_version = "prague"
 optimizer = true
 optimizer_runs = 200
+# v3 has contracts with the same names as v2, so it is built by its own profile below.
+skip = ["src/v3/**", "test/v3/**", "script/v3/**"]
+
+# FOUNDRY_PROFILE=v3 forge build
+# Same compiler settings, separate output. remappings.txt must stay as it is: remappings are part of
+# the metadata hash of the deployed v2 and Phase 5 contracts. For the same reason Chainlink lives in
+# vendor/ and not in lib/, where Forge would add a remapping for it to every profile.
+[profile.v3]
+src = "src/v3"
+test = "test/v3"
+script = "script/v3"
+out = "out-v3"
+cache_path = "cache-v3"
+skip = []
+auto_detect_remappings = false
+remappings = ["@chainlink/contracts/=vendor/chainlink-evm/contracts/"]
 
 [fuzz]
 runs = 512

@@ -4,7 +4,7 @@
   "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
   "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts",
   "sourceArchiveSHA256": "8158f1a22b468a0b1afa85269a0b50595ccfb77f5ebc2a954aacedb2911c32b1",
-  "scope": "Unmodified transitive Solidity import closures of ERC20Votes, SafeERC20, Governor/Votes/CountingSimple/VotesQuorumFraction/Settings, GovernorTimelockControl/TimelockController and ERC721 at the same pinned commit, plus MIT license; no upstream tests/tooling",
+  "scope": "Unmodified transitive Solidity import closures of ERC20Votes, SafeERC20, Governor/Votes/CountingSimple/VotesQuorumFraction/Settings, GovernorTimelockControl/TimelockController, ERC721 and ReentrancyGuard at the same pinned commit, plus MIT license; no upstream tests/tooling",
   "filesSHA256": {
     "LICENSE": "20aebc68b11c063133aa2af0ef4bb29875477c6d16d715718f0daec563938b84",
     "contracts/access/AccessControl.sol": "a6893a46a6270c2016db590e3e597c32b004052dad63ccc929ad23ee2ec85473",
@@ -50,6 +50,7 @@
     "contracts/utils/LowLevelCall.sol": "e128cbe9c6c406d5a42c26e4079c0a95b369ce552f2d0c3dfd2fcb836c5708f2",
     "contracts/utils/Nonces.sol": "6a98ef6eaaac8dfc73307cb0ebbed97bfa20cf825c7fe96b734e3eda7e935e09",
     "contracts/utils/Panic.sol": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec",
+    "contracts/utils/ReentrancyGuard.sol": "94e409e8f6e3184236651a6cc2b1a6a3ea0f0a25eb85b71e524ad5791bb2fbc8",
     "contracts/utils/ShortStrings.sol": "0b66f6166641f1951f7a412d55df071224f1ba3a629bab73d185505026851c06",
     "contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
     "contracts/utils/Strings.sol": "e318709bbe73a7831d64c1351e8bdc43780b245f25191234e361e6ab9b98c67b",

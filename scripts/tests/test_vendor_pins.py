@@ -120,9 +120,11 @@ class VendorPinTests(unittest.TestCase):
         self.assertEqual(pins.solidity_imports(source), ['./A.sol', '../B.sol', './D.sol', './E.sol', './F.sol'])
 
     def test_repository_vendor_set_passes(self):
-        result = pins.verify(pins.DEFAULT_ROOT)
-        self.assertEqual(result['commit'], COMMIT)
-        self.assertGreaterEqual(result['filesVerified'], 59)
+        openzeppelin, chainlink = (pins.verify(root) for root in pins.DEFAULT_ROOTS)
+        self.assertEqual(openzeppelin['commit'], COMMIT)
+        self.assertGreaterEqual(openzeppelin['filesVerified'], 60)
+        self.assertEqual(chainlink['commit'], '86aa5a1d34b20eda8d18fe6eb0e4882948e545ba')
+        self.assertEqual(chainlink['filesVerified'], 5)
 
 
 if __name__ == '__main__':
