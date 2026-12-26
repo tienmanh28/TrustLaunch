@@ -7,7 +7,9 @@ Nothing is ever sent to Sepolia: public RPCs are only read, to feed an anvil pro
 free port and stops at the end. There are no private keys. Wallets are random addresses that anvil impersonates,
 because Anvil's default accounts carry EIP-7702 code on Sepolia, which moves refunded ETH away.
 
-Three projects run from start to end: one overturned on appeal, one that ends in a refund, one that succeeds.
+Four projects run from start to end: one overturned on appeal, one that ends in a refund, one that succeeds, and one
+overturned by a panel that somebody else than the challenger paid for. Then everybody leaves, and one more reviewer
+tries to leave too early.
 After every step the token, credit, deposit and ETH balance of every wallet is compared with a ledger kept here
 from docs/V3_SPEC.vi.md. The exit code is 0 only if everything matched.
 """
@@ -427,18 +429,25 @@ class Run:
         self.gas.setdefault(label + ", callback only", []).append(used)
         return receipt
 
-    def choose_word(self, draw, excluded, tries=None):
-        """A number for this draw that picks somebody; with `tries`, one that needs exactly that many tries."""
+    def choose_word(self, draw, excluded, tries=None, tempting=None):
+        """A number for this draw that picks somebody; with `tries`, one that needs exactly that many tries.
+
+        With `tempting`, a number that would pick this excluded wallet if the contract forgot to exclude it.
+        """
         word = int(keccak("0x" + f"{draw + 1:064x}"), 16)
         while True:
             picked, used = self.pick(word, self.draws[draw], excluded)
             if picked and tries in (None, used):
-                return word, picked, used
+                if tempting is None:
+                    return word, picked, used
+                wrong, _ = self.pick(word, self.draws[draw], [who for who in excluded if who != tempting])
+                if tempting in [self.seats[seat]["owner"] for seat in wrong]:
+                    return word, picked, used
             word = (word + 1) % 2**256
 
-    def resolve(self, draw, excluded, tries=None):
+    def resolve(self, draw, excluded, tries=None, tempting=None):
         """Deliver a number, let a stranger process the queue and compare the picks with the rule of the spec."""
-        word, picked, used = self.choose_word(draw, excluded, tries)
+        word, picked, used = self.choose_word(draw, excluded, tries, tempting)
         self.fulfil(draw, word)
         count = self.draws[draw]["count"]
         label = "processDraws, 1 seat" if count == 1 else "processDraws, 3 seats"
@@ -701,7 +710,7 @@ class Run:
         self.travel(decided + 3 * DAY + 1)
         return seat
 
-    # -------------------------------------------------------------------- the three projects
+    # -------------------------------------------------------------------- the four projects
 
     def underpaid(self, project):
         """Price too low: the exact error, a real failed transaction, and nothing else changed."""
@@ -808,6 +817,10 @@ class Run:
         self.move(reviewer, self.pool, 200 * UNIT)
         self.seats[seat].update(balance=200 * UNIT, cut=None, matures=receipt["time"] + 7 * DAY)
         self.check("topUp")
+        saved = self.snapshot()  # a refilled seat may ask to leave at once, but not take the money
+        self.send(reviewer, self.pool, "requestExit(uint256)", seat, label="requestExit")
+        self.refuses(reviewer, self.pool, error_data("TooEarly()"), "withdrawSeat(uint256)", seat)
+        self.restore(saved)
 
         # The creator gives up, so the money goes back.
         self.refuses(self.keeper, project["escrow"], error_data("TooEarly()"), "expire()")
@@ -987,6 +1000,53 @@ class Run:
         need(document.get("name"), "tokenURI has no name")
         self.result["credential"] = document
 
+    def called_by_another(self):
+        """The challenger sends no ETH, a reviewer pays for the panel, and the approval is overturned 3 to 0."""
+        project = self.create("called by another", [100 * UNIT])
+        self.fund(project, {self.funders[0]: (100 * UNIT, 100 * UNIT)})
+        seat, _ = self.review(project, 0, 1, self.submit(project, 0))
+        reviewer = self.seats[seat]["owner"]
+        decided = self.decide(project, 0, 1, seat, APPROVE, "decide, approve")
+        args = (project["id"], 0, "0x" + "44" * 32, "ipfs://claim")
+        signature = "challenge(bytes32,uint256,bytes32,string)"
+        self.send(self.challenger, self.court, signature, *args, label="challenge, without draw")
+        self.move(self.challenger, self.pool, 75 * UNIT)
+        self.funds[self.court] += 75 * UNIT
+        case = self.view(self.court, "caseCount()")[0] - 1
+
+        self.travel(self.now() + 2)
+        now = self.now()
+        free = [s for s in self.seats if s["owner"] != reviewer and s["cut"] is None and s["matures"] <= now]
+        caller = free[0]["owner"]
+        receipt = self.send(
+            caller, self.court, "requestPanel(uint256)", case, label="requestPanel", value=self.sent, vrf=True
+        )
+        self.check("requestPanel by another")
+        excluded = [reviewer, self.challenger, caller]
+        panel, resolved = self.resolve(self.drawn(receipt, 3), excluded, tempting=caller)
+        need(caller not in [self.seats[s]["owner"] for s in panel], "the caller of the panel sits on it")
+        self.ballot(case, panel, [OVERTURN] * 3, max(resolved + 2 * DAY, decided + 3 * DAY))
+        cut = self.send(self.keeper, self.court, "settle(uint256)", case, label="Court.settle, overturned")
+        self.seats[seat]["balance"] -= 200 * UNIT
+        self.seats[seat]["cut"] = cut["time"]
+        self.funds[self.court] += 200 * UNIT
+        self.pay(self.court, self.challenger, 75 * UNIT)
+        self.pay(self.court, caller, 40 * UNIT)
+        for juror in panel:
+            self.pay(self.court, self.seats[juror]["owner"], 15 * UNIT)
+        self.funds[self.court] -= 115 * UNIT
+        self.burn(115 * UNIT)
+        self.check("overturned, called by another")
+        same(self.funds[self.court], 0, "Court funds after the case")
+        self.outcome(project, 0, 1, APPROVAL_OVERTURNED)
+        self.settle_review(project, 0, 1, "Coordinator.settle, after overturn")
+        self.travel(self.view(project["escrow"], "workDeadline()")[0] + 1)
+        self.send(self.keeper, project["escrow"], "expire()", label="expire, past the work deadline")
+        self.send(self.funders[0], project["escrow"], "refund()", label="refund")
+        self.move(project["escrow"], self.funders[0], 100 * UNIT)
+        self.close(project, 80 * UNIT)
+        self.result["calledByAnother"] = {"challenger": 75, "caller": 40, "callerKeptOffThePanel": True}
+
     def leave(self):
         """Everybody takes everything out. The spec leaves nothing in the Pool then."""
         expected = {"tokens in the Pool before leaving": self.tokens[self.pool]}
@@ -1008,12 +1068,38 @@ class Run:
         for getter in ("walletCount()", "liveSeats()"):
             same(self.view(self.pool, getter)[0], 0, getter)
         same(self.tokens[self.pool], 0, "tokens left in the Pool")
-        # 115 overturned, 20 minority juror, 20 Unavailable, 40 silent reviewer.
-        same(self.tokens[DEAD], 195 * UNIT, "tokens burned in total")
+        # 2 x 115 overturned, 20 minority juror, 20 Unavailable, 40 silent reviewer.
+        same(self.tokens[DEAD], 310 * UNIT, "tokens burned in total")
         expected["tokens in the Pool at the end"] = 0
         expected["burned"] = self.tokens[DEAD]
         self.result["finalPool"] = expected
         self.result["finalTokens"] = {self.names[who]: amount for who, amount in self.tokens.items()}
+
+    def too_early(self):
+        """A new reviewer changes their mind at once: asking is allowed, the money has to wait for 7 days."""
+        who, seat = self.keeper, len(self.seats)
+        self.send(self.deployer, self.token, "transfer(address,uint256)", who, 240 * UNIT, label="token transfer")
+        self.move(self.deployer, who, 240 * UNIT)
+        self.send(who, self.token, "approve(address,uint256)", self.pool, 2**256 - 1, label="token approve")
+        receipt = self.send(who, self.pool, "stake()", label="stake")
+        self.move(who, self.pool, 240 * UNIT)
+        matures = receipt["time"] + 7 * DAY
+        self.seats.append(
+            {"owner": who, "balance": 200 * UNIT, "reserve": 40 * UNIT, "matures": matures, "cut": None}
+        )
+        self.send(who, self.pool, "requestExit(uint256)", seat, label="requestExit")
+        refused = error_data("TooEarly()")
+        self.refuses(who, self.pool, refused, "withdrawSeat(uint256)", seat)
+        self.travel(matures - 60)
+        self.refuses(who, self.pool, refused, "withdrawSeat(uint256)", seat)
+        self.check("too early to leave")
+        self.travel(matures)
+        self.send(who, self.pool, "withdrawSeat(uint256)", seat, label="withdrawSeat")
+        self.move(self.pool, who, 240 * UNIT)
+        self.seats[seat].update(balance=0, reserve=0)
+        self.check("left after 7 days")
+        same(self.tokens[self.pool], 0, "tokens left in the Pool")
+        self.result["tooEarly"] = {"refusedAtOnce": True, "refusedAMinuteBefore": True, "paidAfter7Days": 240}
 
 
 # ------------------------------------------------------------------------------------------------ report
@@ -1104,7 +1190,7 @@ def main():
                 run.gas_price = max(gas_price, 2 * base_fee)
                 run.setup(out)
                 run.quote()
-                for step in (run.overturned, run.refunded, run.successful, run.leave):
+                for step in (run.overturned, run.refunded, run.successful, run.called_by_another, run.leave, run.too_early):
                     step()
                     print(f"{step.__name__}: every balance matches ({time.time() - started:.0f} s)")
                 result["balanceComparisons"] = run.checks

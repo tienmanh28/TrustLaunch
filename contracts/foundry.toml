@@ -20,6 +20,7 @@ test = "test/v3"
 script = "script/v3"
 out = "out-v3"
 cache_path = "cache-v3"
+fs_permissions = [{ access = "read", path = "./deployments" }]
 skip = []
 auto_detect_remappings = false
 remappings = ["@chainlink/contracts/=vendor/chainlink-evm/contracts/"]

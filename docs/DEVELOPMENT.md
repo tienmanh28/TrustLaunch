@@ -54,14 +54,16 @@ python3 simulation/v3_economics.py --check                   # the published eco
 python3 simulation/v3_scenarios.py --check                   # the scenarios of the differential test
 ```
 
+CI also runs Slither (red on a finding of High impact) and the Halmos proof of the 3 public days. The commands and the pinned tool versions are in the job `contracts-v3-analysis` of `.github/workflows/ci.yml`.
+
 Not in CI, because they are slow or need the network:
 
 - Mutation testing: `python3 test/v3/tools/mutate.py --out <folder outside the repository> --jobs 6`. It continues where it stopped. A mutant reported as `timeout` proves nothing: use fewer jobs and run it again. The mutants that no test notices, with the reason why each is accepted, are in `test/v3/tools/accepted_mutants.txt`.
-- Seven Halmos proofs (court money, and no payment before the 3 public days are over). The command is at the top of `test/v3/halmos/EscrowPublicDays.halmos.t.sol`. The `check_mustFail_*` functions are wrong on purpose: they must give a counterexample, and then Halmos exits with 1.
-- Three whole projects on a fork of Sepolia with the real Chainlink wrapper: `python3 script/v3/fork_scenarios.py <result file outside the repository>`
+- Two Halmos proofs of the court money, for an approval and a rejection appeal. They take well over 5 minutes, so run them by hand after a change of `AppealCourt`: the command at the top of `test/v3/halmos/EscrowPublicDays.halmos.t.sol` with `--contract CourtSettlementHalmos`. The `check_mustFail_*` functions are wrong on purpose: they must give a counterexample, and then Halmos exits with 1.
+- Four whole projects on a fork of Sepolia with the real Chainlink wrapper, one of them with a panel called by somebody else, and a refused early withdrawal: `python3 script/v3/fork_scenarios.py <result file outside the repository>`
 - Whether the five deployment transactions fit under the gas cap, asked from two public RPCs: `python3 script/v3/check_deploy_gas.py`
 
-`script/v3/DeployV3.s.sol` is a draft. It refuses every chain that is not a local node.
+`script/v3/DeployV3.s.sol` is a draft for a local fork of Sepolia. It stops if the chain id, the token, the wrapper or the code at either address differs from `contracts/deployments/v3-dependencies.json`. Sepolia charges more gas for new state than Forge simulates, so add `--skip-simulation`.
 
 If you index the pool, note that `WordStored` can be emitted for a draw that has already failed, when Chainlink answers late. That number is never used.
 

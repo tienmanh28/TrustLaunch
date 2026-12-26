@@ -132,7 +132,7 @@ def prepare(place):
     if place.exists():
         shutil.rmtree(place)
     place.mkdir(parents=True)
-    for item in ("src", "test", "script", "vendor", "simulation"):
+    for item in ("src", "test", "script", "vendor", "simulation", "deployments"):
         shutil.copytree(ROOT / item, place / item, ignore=shutil.ignore_patterns("*.pyc", "__pycache__"))
     for item in ("foundry.toml", "remappings.txt"):
         shutil.copy(ROOT / item, place / item)

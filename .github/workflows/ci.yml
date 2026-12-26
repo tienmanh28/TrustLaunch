@@ -303,3 +303,37 @@ jobs:
       # The slow suites run in contracts-v3. Without them every branch still has to be reached by a direct test.
       - run: forge coverage --no-match-path 'test/v3/{invariant,differential,halmos}/*' --report lcov --report-file cache-v3/lcov.info
       - run: python3 test/v3/tools/check_coverage.py cache-v3/lcov.info
+
+  # Slither goes red on a finding of High impact. Of the Halmos proofs only the 3 public days run here (seconds); the
+  # court proofs take far longer than 5 minutes and are run by hand, see docs/DEVELOPMENT.md.
+  contracts-v3-analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      FOUNDRY_PROFILE: v3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.4
+      - name: Install the pinned tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet slither-analyzer==0.11.6 crytic-compile==0.4.2
+          python3 -m venv "$RUNNER_TEMP/halmos"
+          "$RUNNER_TEMP/halmos/bin/pip" install --quiet halmos==0.3.3
+      - name: Slither, no finding of High impact
+        run: '"$RUNNER_TEMP/tools/bin/slither" . --foundry-out-directory out-v3 --filter-paths "lib|vendor|test|script" --fail-high'
+      - name: Halmos, no payment before the 3 public days are over
+        env:
+          FOUNDRY_DYNAMIC_TEST_LINKING: "false"
+          FOUNDRY_OUT: cache/halmos-v3-out
+          FOUNDRY_CACHE_PATH: cache/halmos-v3-cache
+        run: >-
+          "$RUNNER_TEMP/halmos/bin/halmos" --contract EscrowPublicDaysHalmos --function 'check_(held|challenged|inReview)'
+          --forge-build-out cache/halmos-v3-out --loop 6 --solver z3

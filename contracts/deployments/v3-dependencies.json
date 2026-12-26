@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "about": "What v3 may be deployed against. DeployV3.s.sol refuses any other chain, address or code.",
+  "chainId": 11155111,
+  "fundingToken": "0xB6e887c91aEE5bF543545ccdF2Df717844ECd609",
+  "fundingTokenCodeHash": "0x357a639f5c7ad1b6865cff2adbce767cb1fda50dc04b72e550a941bffb9d187a",
+  "vrfWrapper": "0x195f15F2d49d693cE265b4fB0fdDbE15b1850Cc1",
+  "vrfWrapperCodeHash": "0x079cd722dd7b8789bdb5f313d032e4f8fe66bb75e93f07acd6ec33b50d1dc42b",
+  "sources": {
+    "readAt": "2026-12-26, Sepolia block 12417633",
+    "codeHashes": "keccak256 of eth_getCode, the same answer from both RPCs",
+    "rpcs": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co"],
+    "vrfWrapper": "https://docs.chain.link/vrf/v2-5/supported-networks, Ethereum Sepolia Testnet, direct funding, read on 2026-12-26",
+    "fundingToken": "deployments/11155111/v2.json, fundingToken (mUSDC, 6 decimals)"
+  }
+}

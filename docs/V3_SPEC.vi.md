@@ -402,28 +402,29 @@ Pool **không gọi ngược** Coordinator hay Court khi bốc xong. Hai module 
 
 `collect(from, amount)` kéo token từ `from` đã `approve` cho **Pool**. Chỉ hai module gọi được, và cả hai chỉ truyền chính người đang gọi: Court truyền `msg.sender`; Registry truyền `msg.sender` của `createProject` cho Coordinator. Contract thật phải giữ điều này, vì `approve` dư của người khác nằm trong tầm với của `collect`.
 
-Kích thước và gas của contract v3 (giới hạn 24.576 runtime, 49.152 initcode). Trong ngoặc là nguyên mẫu. Gas đo trên fork Sepolia với wrapper thật, block 12416008, bằng [fork_scenarios.py](../contracts/script/v3/fork_scenarios.py):
+Kích thước và gas của contract v3 (giới hạn 24.576 runtime, 49.152 initcode). Trong ngoặc là nguyên mẫu. Gas đo trên fork Sepolia với wrapper thật, block 12417743, bằng [fork_scenarios.py](../contracts/script/v3/fork_scenarios.py):
 
 | Contract | Runtime | Initcode | Gas deploy |
 |---|---|---|---|
-| ReviewerPool | 13.405 (13.674) | 14.054 (14.300) | 21.050.664 (21.466.886) |
-| ReviewCoordinator | 12.256 (12.817) | 12.653 (13.250) | 19.268.772 (20.134.729) |
-| AppealCourt | 10.813 (9.988) | 11.184 (10.321) | 17.037.117 (15.762.354) |
-| ProjectRegistry | 10.384 (10.409) | 12.818 (12.418) | 16.425.584 (16.345.449) |
+| ReviewerPool | 13.464 (13.674) | 14.113 (14.300) | 21.141.910 (21.466.886) |
+| ReviewCoordinator | 12.256 (12.817) | 12.653 (13.250) | 19.268.784 (20.134.729) |
+| AppealCourt | 11.058 (9.988) | 11.436 (10.321) | 17.415.752 (15.762.354) |
+| ProjectRegistry | 10.384 (10.409) | 12.818 (12.418) | 16.425.596 (16.345.449) |
 | MilestoneEscrow | 7.125 (7.365) | 8.462 (8.720) | nằm trong `createProject` |
 | CredentialNFT | 6.892 | 7.713 | 11.105.030 |
 
 | Hàm | Gas | Nguyên mẫu | | Hàm | Gas | Nguyên mẫu |
 |---|---|---|---|---|---|---|
-| `stake()` | 435.359 | 450.405 | | `challenge`, kèm xin bốc | 1.335.713 | 1.342.964 |
-| `createProject`, 1 milestone | 11.950.767 | 12.323.113 | | `commit` | 162.683 | 164.270 |
+| `stake()` | 435.359 | 450.405 | | `challenge`, kèm xin bốc | 1.445.971 | 1.342.964 |
+| `createProject`, 1 milestone | 11.950.767 | 12.323.113 | | `commit` | 162.654 | 164.270 |
 | `contribute`, làm dự án chạy | 489.244 | 499.818 | | `reveal` | 78.542 | 80.444 |
-| `submit`, kèm xin bốc | 1.361.983 | 1.360.298 | | `Court.settle`, lật | 991.805 | 987.556 |
+| `submit`, kèm xin bốc | 1.361.983 | 1.360.298 | | `Court.settle`, lật | 997.182 | 987.556 |
 | `processDraws`, 1 người | 425.393 | 426.906 | | `Coordinator.settle`, sau khi lật | 88.232 | 88.298 |
-| `processDraws`, 3 người | 412.530 | 412.730 | | Chainlink trả số, cả giao dịch | 155.002 | 152.567 |
+| `processDraws`, 3 người | 415.013 | 412.730 | | Chainlink trả số, cả giao dịch | 155.002 | 152.567 |
 | `decide`, duyệt | 79.700 | 81.281 | | `decide`, `Unavailable` | 476.328 | 473.537 |
+| `requestPanel` | 914.406 | không đo | | `withdrawSeat` | 94.796 tới 173.132 | không đo |
 
-Không dòng nào lệch quá 20%; lớn nhất là AppealCourt, gas deploy +8,1% (kích thước +8,3%), vì có đủ event, lỗi và hàm đọc hằng số mà nguyên mẫu chưa có. Lần gọi đầu tiên của một loại có thể đắt hơn bảng: suất đầu tiên 816.989, phiếu mở đầu tiên 169.894. Riêng callback của Chainlink tốn 131.396 trên hạn mức 300.000. Chưa đo `processDraws` ở trường hợp phải thử rất nhiều suất.
+Không dòng nào lệch quá 20%; lớn nhất là AppealCourt, gas deploy +10,5% (kích thước +10,7%), vì có đủ event, lỗi, hàm đọc hằng số và luật người gọi hội đồng (§2.4) mà nguyên mẫu chưa có. Riêng `challenge` kèm xin bốc tăng 7,7% vì phải ghi thêm người gọi hội đồng. Lần gọi đầu tiên của một loại có thể đắt hơn bảng: suất đầu tiên 816.989, phiếu mở đầu tiên 169.906. Riêng callback của Chainlink tốn 131.396 trên hạn mức 300.000. Chưa đo `processDraws` ở trường hợp phải thử rất nhiều suất.
 
 Số này cao vì Sepolia đang chạy hardfork Amsterdam, tính phí ghi state cao hơn luật `prague` nhiều lần.
 
@@ -498,13 +499,13 @@ Tất cả là `constant`. Cột cuối là lý do từ mô phỏng, ở tỉ l�
 |---|---|---|---|
 | `SEAT` | 200e6 | Pool | Một lần duyệt gian 500, ở đúng 95% của đầu bảng: suất 200 lỗ 25,45; suất 150 lời 12,53; suất 100 lời 50,51. Khi luôn có người khiếu nại (100%), hoặc kẻ gian tự khiếu nại trước: suất 200 lỗ 36,15; suất 150 lỗ 4,17; suất 100 lời 27,81 |
 | `RESERVE` | 40e6 | Pool | Đủ trả một lần im lặng. Dù cạn hẳn, cả ván gian vẫn lỗ 9,7 |
-| `MATURITY` | 7 ngày | Pool | Chọn theo lịch. Làm lộ sớm đợt suất lạ, không chặn được người đủ vốn (§2.2) |
+| `MATURITY` | 7 ngày | Pool | Chọn theo lịch. Cũng là thời gian tối thiểu trước khi rút cọc, tính từ lần cọc hoặc nạp bù gần nhất. Làm lộ sớm đợt suất lạ, không chặn được người đủ vốn (§2.2) |
 | `MAX_GOAL` | 500e6 | Escrow | Tổng mọi milestone. Đầu vào chính sách: ngưỡng hoà vốn của một lần duyệt là 606 ở `p` = 25% và 436 ở 30%; khi luôn có người khiếu nại thì là 680 và 486. Đặt trần cho cả dự án chứ không cho từng milestone, vì phá một milestone lấy lại được toàn bộ phần còn lại (§9.1) |
 | `MIN_MILESTONE_AMOUNT` | 100e6 | Escrow | Mỗi milestone cho kẻ phá thêm một bộ 3 strike mới. Không có mức tối thiểu thì 4 milestone gần bằng 0 đứng trước một milestone 500 nâng mức vượt từ 1,2 lên 5,8 (nhóm 2/10; số của vòng tấn công 6, không nằm trong script). 100 vừa đủ cho 5 milestone trong trần 500 |
 | `FEE` | 20e6 | Coordinator | Thẩm định trung thực lời 5,32. Phí 15 chỉ còn 0,65, phí 10 lỗ 4,02 |
 | `SILENT_SLASH` (thẩm định) | 40e6 | Coordinator | Lỡ 1 việc trong 10 vẫn còn lời 0,78. Mức 50 thì lỗ 0,22 (§2.4) |
 | `BOND` | 75e6 | Court | Trả đủ 3 thành viên (45) và còn 30 cho người thẩm định đúng. Khiếu nại bừa lỗ 54,95 |
-| `BOUNTY` | 40e6 | Court | Bằng 20% suất. Khiếu nại đúng lời 13,95. Với suất 100 và thưởng 20 thì người khiếu nại đúng lỗ 2,04 |
+| `BOUNTY` | 40e6 | Court | Trả cho người gọi hội đồng khi quyết định bị lật (§2.4). Bằng 20% suất. Khiếu nại đúng và tự gọi hội đồng thì lời 13,95. Với suất 100 và thưởng 20 thì người khiếu nại đúng lỗ 2,04 |
 | `NO_PANEL_FEE` | 20e6 | Court | Bằng `FEE`, để khoá 8 ngày không rẻ hơn hai lần khoá 5 ngày. Không có nó thì 2/12 ví phá hai milestone cùng lúc lời 17,1; có thì còn 4,2 (§2.4) |
 | `JUROR_FEE` | 15e6 | Court | Thành viên trung thực lời 9,36, bỏ phiếu bừa 4,67 |
 | `MINORITY_SLASH` | 20e6 | Court | Bằng 0 thì bỏ phiếu bừa (10,57) gần bằng trung thực (11,44) |
@@ -844,7 +845,8 @@ Biến bất biến công khai: Pool `TOKEN`, `COORDINATOR`, `COURT`, `i_vrfV2Pl
 - **Fork:** wrapper thật trên Sepolia. Lặp lại test gas callback, vì mock không phát hiện được lỗi thiếu gas. Không dùng ví mặc định của Anvil trên fork: các địa chỉ đó đã gắn code EIP-7702 trên Sepolia nên ETH hoàn về bị chuyển đi mất.
 - **Tấn công:** gọi lồng lúc hoàn ETH, số tới trễ, số giả, token gửi nhầm, Escrow tự deploy, và mỗi dòng "đã sửa" ở §10.2. Gồm cả: `snapshot == 0`, `S = 3`, trả 75 khi lượt bốc hội đồng hỏng nhưng 55 khi chưa ai xin, và `topUp` khi hàng đợi còn lượt xin trước hoặc sau `cutAt`.
 - **Phủ nhánh:** từ 95% cho mỗi contract v3, đo riêng từng file `src`. Nhánh không tới được phải ghi `file:dòng` và lý do. Dự kiến gồm: `Inexact` (MockUSDC luôn chuyển đủ; phủ bằng token giả) và `words.length == 0`. Số gốc v2: Escrow 87,84%, Coordinator 86,96%, Staking 89,29%.
-- **Công cụ:** Slither và Halmos như v2. CI chạy `v3_economics.py --check`.
+- **Luật mới (C-1, M-1):** người gọi khác người khiếu nại ở cả ba kết quả, người gọi sau thay người trước, người gọi có suất không bao giờ ngồi hội đồng của vụ đó; rút cọc ở `maturesAt − 1` và `maturesAt`, sau `stake` và sau `topUp`.
+- **Công cụ:** Slither chạy trong CI, có phát hiện mức High là đỏ. Halmos chạy tay (xem [DEVELOPMENT](DEVELOPMENT.md)). CI chạy `v3_economics.py --check`.
 
 ## 8. Triển khai
 
@@ -864,7 +866,7 @@ Contract v3 dùng OpenZeppelin v5.7.0 đã ghim. Bộ hiện có thiếu `Reentr
 
 | Phương án | Vấn đề |
 |---|---|
-| Một giao dịch như `V2CoreDeployment` | Bốn initcode cộng lại 50.289 byte, chưa tính contract gộp đã vượt giới hạn 49.152 |
+| Một giao dịch như `V2CoreDeployment` | Bốn initcode cộng lại 51.020 byte, chưa tính contract gộp đã vượt giới hạn 49.152 |
 | Factory CREATE2 nhiều bước | Thêm một contract phải kiểm |
 | **5 giao dịch riêng từ một ví, địa chỉ tính trước theo nonce** | Dừng giữa chừng thì phải làm lại từ đầu |
 
@@ -876,16 +878,18 @@ Trước khi Registry có thật, giao diện và manifest không công bố đ�
 
 | Giao dịch | `eth_estimateGas` | Gas limit nên đặt (× 1,3) |
 |---|---|---|
-| ReviewerPool | 21.218.912 | 27.584.585 |
+| ReviewerPool | 21.310.870 | 27.704.131 |
 | ReviewCoordinator | 19.422.878 | 25.249.741 |
-| AppealCourt | 17.173.499 | 22.325.548 |
+| AppealCourt | 17.555.140 | 22.821.682 |
 | ProjectRegistry | 16.557.125 | 21.524.262 |
-| CredentialNFT | 11.194.345 | 14.552.648 |
-| **Tổng** | **85.566.759** | |
+| CredentialNFT | 11.194.332 | 14.552.631 |
+| **Tổng** | **86.040.345** | |
+
+Script deploy và công cụ đo đều từ chối chạy nếu chain id, địa chỉ token, địa chỉ wrapper hoặc code hash của chúng khác bảng đã ghim ở [v3-dependencies.json](../contracts/deployments/v3-dependencies.json). Bảng này lấy từ chain qua 2 RPC và từ docs.chain.link.
 
 Phép thử đối chứng: tính nonce lệch đi thì node từ chối giao dịch Registry với `BadBinding()`.
 
-Trên fork, phần thực thi suy ra được của mỗi giao dịch nhiều nhất là 259.494 gas, tức 1,5% của trần; phần còn lại là gas ghi state, được Sepolia đếm riêng. Đây là số suy ra: node chỉ trả tổng.
+Trên fork, phần thực thi suy ra được của mỗi giao dịch nhiều nhất là 260.470 gas, tức 1,6% của trần; phần còn lại là gas ghi state, được Sepolia đếm riêng. Đây là số suy ra: node chỉ trả tổng.
 
 Giới hạn của cách đo: bốn giao dịch sau phụ thuộc contract trước đó, nên phép đo giả lập code ở địa chỉ dự kiến với storage trống, từng giao dịch một. Trên RPC thật chưa giao dịch nào được gửi. Luật gas của Sepolia có thể đổi, nên công cụ ở prompt 5 phải đo lại ngay trước mỗi lần ký.
 
@@ -1284,7 +1288,7 @@ Tên hàm và tên test, không ghi số dòng vì số dòng đổi theo mỗi 
 | §4 Hằng số và quan hệ giữa chúng | hằng số của P, E, C, A; R constructor | `test_constants`, `unit-review/Constants`, `unit-core/Registry` (`test_relations_*`) |
 | §5 Quyền gọi, lỗi, event | mọi hàm | `unit-core`, `unit-review`; gọi lồng qua token: `attack/ReentrancyToken`; approve dư: `attack/Allowance`; gas: `Gas` |
 | §5.5 NFT hoàn thành | N `issue`, `tokenURI`, `locked` | `unit-core/Credential` |
-| §8.2 Năm giao dịch, địa chỉ tính theo nonce | R constructor; `script/v3/DeployV3.s.sol` | `deploy/DeployV3`; `script/v3/check_deploy_gas.py` |
+| §8.2 Năm giao dịch, địa chỉ tính theo nonce | R constructor; `script/v3/DeployV3.s.sol` `_checkPins` | `deploy/DeployV3`; `script/v3/check_deploy_gas.py` |
 | §9.2 Sổ cái của mô phỏng | cả hệ | `differential`: 1.040 kịch bản, so mọi số dư |
 
 ### 14.2 Bất biến

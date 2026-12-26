@@ -4,6 +4,8 @@
     FOUNDRY_PROFILE=v3 forge build
     python3 script/v3/check_deploy_gas.py                 # from contracts/
 
+The code of the token and of the VRF wrapper must be the one pinned in deployments/v3-dependencies.json.
+
 The deployer's real address and pending nonce are used, so every constructor argument is the one a real deployment
 would have. Transactions 2 to 5 depend on contracts that are not there yet. For those the script first asks the node
 to run the earlier creation with eth_call, takes the runtime code it returns, and places it at the predicted address
@@ -22,7 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 CONTRACTS = pathlib.Path(__file__).resolve().parents[2]
 CHAIN = json.loads((CONTRACTS / "deployments/chains.json").read_text())["chains"]["11155111"]
-WRAPPER = "0x195f15F2d49d693cE265b4fB0fdDbE15b1850Cc1"
+PINS = json.loads((CONTRACTS / "deployments/v3-dependencies.json").read_text())
+WRAPPER = PINS["vrfWrapper"]
 RPCS = CHAIN["rpcs"][:2]
 TX_CAP = 1 << 24          # EIP-7825; under EIP-8037 it covers execution gas only
 BAD_BINDING = "0x740e72c2"      # selector of IProjectRegistry.BadBinding()
@@ -53,18 +56,22 @@ def address_at(deployer, nonce):
     return out.stdout.split()[-1]
 
 
+def keccak(data):
+    return subprocess.run(["cast", "keccak"], input=data, capture_output=True, text=True, check=True).stdout.strip()
+
+
 def initcode(name, *arguments):
     return creation_code(name) + "".join(a[2:].lower().rjust(64, "0") for a in arguments)
 
 
 def measure(url, deployer, token):
-    if int(rpc(url, "eth_chainId", []), 16) != 11155111:
-        raise RuntimeError("not Sepolia")
+    if int(rpc(url, "eth_chainId", []), 16) != PINS["chainId"]:
+        raise RuntimeError("not the pinned chain")
     block = rpc(url, "eth_blockNumber", [])
     nonce = int(rpc(url, "eth_getTransactionCount", [deployer, "pending"]), 16)
-    for target in (token, WRAPPER):
-        if rpc(url, "eth_getCode", [target, block]) == "0x":
-            raise RuntimeError(f"no code at {target}")
+    for target, pinned in ((token, PINS["fundingTokenCodeHash"]), (WRAPPER, PINS["vrfWrapperCodeHash"])):
+        if keccak(rpc(url, "eth_getCode", [target, block])) != pinned:
+            raise RuntimeError(f"the code at {target} is not the pinned one")
     pool, coordinator, court, registry, credential = (address_at(deployer, nonce + i) for i in range(5))
     steps = [
         ("ReviewerPool", pool, initcode("ReviewerPool", token, WRAPPER, coordinator, court)),
@@ -105,7 +112,7 @@ def measure(url, deployer, token):
 
 
 def main():
-    deployer, token = CHAIN["roles"]["deployer"]["address"], CHAIN["fundingToken"]
+    deployer, token = CHAIN["roles"]["deployer"]["address"], PINS["fundingToken"]
     with ThreadPoolExecutor() as workers:
         results = list(workers.map(lambda url: measure(url, deployer, token), RPCS))
     if results[0] != results[1]:
