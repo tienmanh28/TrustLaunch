@@ -479,6 +479,26 @@ contract CoordinatorSubmitTest is ReviewBase {
         }
     }
 
+    /// @dev Decided once is decided, also while the money is stopped. Otherwise a reviewer who approved bad work and
+    /// was challenged could switch to Unavailable and leave before the vote.
+    function test_decide_notAgainWhileChallenged() public {
+        _drawn(id, escrow, 4);
+        _decide(id, escrow, APPROVED);
+        _challengeFree(id, escrow, funder);
+        for (uint256 i = 1; i <= 3; ++i) {
+            _wantDecide(
+                reviewers[4],
+                IReviewCoordinator.Decision(i),
+                keccak256("r"),
+                "ipfs://r",
+                IReviewCoordinator.WrongState.selector
+            );
+        }
+        _eq(uint256(_attempt(id, 0, 1).decision), uint256(APPROVED), "decision");
+        _yes(!_attempt(id, 0, 1).settled, "still open");
+        _stage(escrow, IMilestoneEscrow.Stage.Challenged);
+    }
+
     function test_decide_notBeforeSomebodyIsDrawn() public {
         bytes4 wrong = IReviewCoordinator.WrongState.selector;
         _wantDecide(reviewers[4], APPROVED, keccak256("r"), "ipfs://r", wrong);

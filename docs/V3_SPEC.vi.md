@@ -522,7 +522,7 @@ Solidity không đọc được hằng số của contract khác qua tên kiểu
 
 Nguyên mẫu chỉ để thử rủi ro và đo. Chỗ nào nguyên mẫu khác đặc tả thì theo đặc tả. Nguyên mẫu chưa có: event `ToppedUp`, `Pruned`, `Collected`, `Burned`, `Released`, `Claimed`, `Withdrawn` và `Refunded` của Escrow, `BudgetOpened`, `BudgetClosed`; phép kiểm "Escrow còn InReview ở lần này" trong `requestReviewer`; lỗi `UnknownProject` trong `challenge`.
 
-`t` là `block.timestamp`. "Module" là Coordinator hoặc Court. Mọi hàm **người ngoài gọi được** mà có chuyển token, gửi ETH hoặc gọi Pool đều `nonReentrant`, trừ các hàm chỉ dành cho module.
+`t` là `block.timestamp`. "Module" là Coordinator hoặc Court. Mọi hàm **người ngoài gọi được** mà có chuyển token, gửi ETH hoặc gọi Pool đều `nonReentrant`, trừ các hàm chỉ dành cho module. `commit` và `reveal` của Court cũng `nonReentrant`, để không ai chen được vào giữa một hàm đang chạy của Court.
 
 Cột "Lỗi" liệt kê đủ các lỗi có thể gặp, **không** phải thứ tự kiểm tra. Khi một lời gọi sai nhiều điều cùng lúc, lỗi nào hiện ra trước không phải là cam kết. "Lỗi của `requestDraw`" là `Underpaid` và `RefundFailed`.
 
@@ -861,8 +861,8 @@ Trước khi Registry có thật, giao diện và manifest không công bố đ�
 | ReviewCoordinator | 19.422.878 | 25.249.741 |
 | AppealCourt | 17.173.499 | 22.325.548 |
 | ProjectRegistry | 16.557.125 | 21.524.262 |
-| CredentialNFT | 11.194.332 | 14.552.631 |
-| **Tổng** | **85.566.746** | |
+| CredentialNFT | 11.194.345 | 14.552.648 |
+| **Tổng** | **85.566.759** | |
 
 Phép thử đối chứng: tính nonce lệch đi thì node từ chối giao dịch Registry với `BadBinding()`.
 
@@ -1208,6 +1208,7 @@ Owner duyệt cả 10 quyết định ngày 26/12/2026. Riêng dòng 4: contract
 | D21 | §5.3 | Chưa nói `drawPlusOne` lấy từ đâu khi phải ghi trước `requestDraw` | `Pool.drawCount() + 1`, đọc ngay trước | Ghi sau thì gọi lồng được (S2) |
 | D22 | §5.4 | Chưa nói Court tìm Escrow bằng cách nào | Qua `COORDINATOR.REGISTRY()` | Y6. Không thêm địa chỉ thứ hai có thể lệch |
 | D23 | §2.7, §5 | Cột event, lỗi, và thứ tự trong `settle` của Court còn thiếu hoặc nói gọn quá | Ghi theo đúng code | Lượt so thứ hai. Không đổi hành vi |
+| D24 | §5 | Chỉ hàm có chuyển tiền hoặc gọi Pool mới cần `nonReentrant` | Thêm cho `commit` và `reveal` của Court | Chặt hơn, không đổi luật. Đóng mọi lối gọi lồng vào Court |
 
 ## 14. Ánh xạ: luật nằm ở đâu trong code và test
 

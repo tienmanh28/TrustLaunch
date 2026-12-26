@@ -252,7 +252,7 @@ contract ReviewCoordinator is IReviewCoordinator, ReentrancyGuard {
 
     function _settleSilentReviewer(Attempt storage a, bytes32 projectId, uint256 milestone, uint256 attempt) private {
         (IReviewerPool.Status status, uint64 resolvedAt, uint256 seatId) = _draw(a);
-        // A waiting draw becomes Found or Failed within 3 days, so this can only delay, never block.
+        // After at most 3 days anyone can end the wait with processDraws: a delay, never a dead end.
         if (status == IReviewerPool.Status.Waiting) revert TooEarly();
         if (block.timestamp <= resolvedAt + REVIEW_PERIOD) revert TooEarly();
 

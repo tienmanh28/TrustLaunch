@@ -1,0 +1,118 @@
+# Mutants of the v3 contracts that no test notices, and why that is accepted. Made with mutate.py.
+# Ids and lines belong to the sources of this commit; mutate.py --list prints them again.
+
+# BOUNDARY (5)
+# At equality both branches give the same value (the smaller or larger of two equal numbers).
+572cb17f ReviewerPool:267 cmp | < => <=
+a696bd69 MilestoneEscrow:88 cmp | < => <=
+ad97fe25 MilestoneEscrow:279 cmp | > => >=
+50b55dc2 AppealCourt:195 cmp | < => <=
+267cfe64 AppealCourt:303 cmp | > => >=
+
+# HARMLESS (6)
+# Not identical, but no balance, right or deadline differs.
+9467708b ReviewerPool:455 swap | if (amount == 0) return; (bool ok,) = to.call{value: amount}(""); | the payer is also called with 0 ETH when nothing is left over; the answer is ignored then
+87c2c326 AppealCourt:57 drop | if (address(escrow) == address(0)) revert UnknownProject(); => (removed) | onChallenge refuses the same call with the same UnknownProject
+8f084865 AppealCourt:144 if-true | fee != 0 => true | burn(0) moves nothing, only an extra Burned event of 0
+c9eb6ebf AppealCourt:161 if-true | left != 0 => true | burn(0) moves nothing, only an extra Burned event of 0
+bb60247e AppealCourt:204 drop | if (fee == 0) return 0; => (removed) | pay(x, 0) moves nothing, only an extra event of 0
+ee6a1291 AppealCourt:204 if-false | fee == 0 => false | pay(x, 0) moves nothing, only an extra event of 0
+
+# CHECKS (29)
+# A check moves past its neighbour. If it fails the whole transaction is still undone; at most another error shows
+# first, and the spec (section 5) does not promise which one.
+093db176 ReviewerPool:104 swap | if (_isBusy(s)) revert SeatBusy(); uint256 missing = uint256(SEAT) + RESERVE - s.balance - s.reserve;
+40d4588a ReviewerPool:138 swap | if (_hasWaitingDrawUpTo(s.exitAt)) revert Pending(); uint256 amount = uint256(s.balance) + s.reserve;
+69200f7b ReviewerPool:157 swap | if (!_queueIsEmpty()) revert Pending(); _unlist(seatId);
+2beb4c1c MilestoneEscrow:159 swap | _requireActive(Stage.Held);
+e451a1f7 MilestoneEscrow:203 swap | _requirePast(FUNDING_DEADLINE); _openRefunds();
+20f9d16b MilestoneEscrow:209 swap | _requirePast(workDeadline); _openRefunds();
+8cdf3761 ReviewCoordinator:106 swap | if (msg.sender != escrow.CREATOR()) revert Unauthorized(); _checkEvidence(hash, uri);
+98fe915c ReviewCoordinator:107 swap | _checkEvidence(hash, uri); if (milestone != escrow.current()) revert WrongState();
+5328c133 ReviewCoordinator:108 swap | if (milestone != escrow.current()) revert WrongState(); escrow.onSubmit();
+1b3019d5 ReviewCoordinator:142 swap | if (decision == Decision.None || a.decision != Decision.None || a.settled) revert WrongState(); (IReviewerPool.Status status, uint64 resolve
+adeeb75b ReviewCoordinator:146 swap | if (block.timestamp > resolvedAt + REVIEW_PERIOD) revert TooLate(); _checkEvidence(reportHash, uri);
+7e93f5b2 ReviewCoordinator:147 swap | _checkEvidence(reportHash, uri); a.decision = decision;
+af4d334f ReviewCoordinator:185 swap | if (milestone != escrow.current() || escrow.stage() != IMilestoneEscrow.Stage.Held) revert WrongState(); attempt = escrow.attempt();
+4736d5bf ReviewCoordinator:248 swap | if (block.timestamp <= a.submittedAt + DRAW_WINDOW) revert TooEarly(); _markSettled(a, projectId, milestone, attempt);
+30d8ac23 ReviewCoordinator:257 swap | if (block.timestamp <= resolvedAt + REVIEW_PERIOD) revert TooEarly(); _markSettled(a, projectId, milestone, attempt);
+388b1e2a ReviewCoordinator:268 swap | if (a.challenged && !a.verdictIn) revert TooEarly(); _markSettled(a, projectId, milestone, attempt);
+864ffbb4 AppealCourt:55 swap | _checkEvidence(hash, uri); IMilestoneEscrow escrow = IMilestoneEscrow(COORDINATOR.REGISTRY().escrowOf(projectId));
+9023d5c7 AppealCourt:57 swap | if (address(escrow) == address(0)) revert UnknownProject(); uint256 attempt = COORDINATOR.onChallenge(projectId, milestone, msg.sender);
+54d57371 AppealCourt:80 swap | if (block.timestamp > c.challengedAt + DRAW_WINDOW) revert TooLate(); _requestPanel(c, caseId);
+801e5ecc AppealCourt:86 swap | _openCase(caseId); _checkEvidence(hash, uri);
+54b10c4a AppealCourt:87 swap | _checkEvidence(hash, uri); emit EvidenceAdded(caseId, msg.sender, hash, uri);
+6a396cc3 AppealCourt:291 swap | if (status != IReviewerPool.Status.Found) revert WrongState(); sealingEnds = _sealingEnds(c, resolvedAt);
+0e90fd3b ProjectRegistry:35 swap | _checkPool(token, wrapper, pool, address(coordinator), address(court)); _checkModules(pool, coordinator, court);
+e6ebcd70 ProjectRegistry:36 swap | _checkModules(pool, coordinator, court); COORDINATOR = coordinator;
+a0b32ed6 ProjectRegistry:50 swap | if (slugLength < MIN_SLUG_LENGTH || slugLength > MAX_SLUG_LENGTH) revert BadSlug(); uint256 uriLength = bytes(uri).length;
+c9ce409e ProjectRegistry:52 swap | if (metadataHash == bytes32(0) || uriLength == 0 || uriLength > MAX_URI_LENGTH) revert BadEvidence(); projectId = keccak256(abi.encode(msg.s
+1db8ec94 ProjectRegistry:54 swap | if (escrowOf[projectId] != address(0)) revert Exists(); escrow = address(new MilestoneEscrow(msg.sender, address(COORDINATOR), TOKEN, fundin
+0f3f665b CredentialNFT:68 swap | if (registry.projectOf(escrowAddress) != projectId) revert RegistryBindingMismatch(projectId); IMilestoneEscrow escrow = IMilestoneEscrow(es
+bf406d91 CredentialNFT:126 swap | _requireOwned(tokenId); Credential memory c = _credentials[tokenId];
+
+# ORDER (62)
+# Two steps of one transaction change places. Neither reads what the other writes, every contract they call is fixed
+# at deployment and calls nobody back, and outsiders are kept out by nonReentrant. At most the order of events changes.
+14a04092 ReviewerPool:91 swap | s.maturesAt = _now() + MATURITY; _list(seatId);
+ad26de3c ReviewerPool:92 swap | _list(seatId); _activeSeatPlusOne[msg.sender] = seatId + 1;
+2f6e21dd ReviewerPool:96 swap | emit Staked(msg.sender, seatId); _pull(msg.sender, uint256(SEAT) + RESERVE);
+a7088637 ReviewerPool:117 swap | emit ToppedUp(seatId, missing); _pull(msg.sender, missing);
+39f26503 ReviewerPool:147 swap | emit Withdrawn(seatId, amount); TOKEN.safeTransfer(msg.sender, amount);
+1503dd19 ReviewerPool:159 swap | _unlist(seatId); emit Pruned(seatId);
+e18f3e0b ReviewerPool:169 swap | emit Claimed(msg.sender, amount); TOKEN.safeTransfer(msg.sender, amount);
+b97d1755 ReviewerPool:228 swap | emit Collected(msg.sender, from, amount); _pull(from, amount);
+ab7af32a ReviewerPool:242 swap | emit Burned(msg.sender, amount); TOKEN.safeTransfer(BURN_ADDRESS, amount);
+cd4bd866 ReviewerPool:255 swap | funds[to] += amount; _markCut(s);
+d6945489 ReviewerPool:256 swap | _markCut(s); emit Slashed(seatId, amount);
+2cfe14e0 ReviewerPool:270 swap | funds[COURT] += taken; _markCut(s);
+30d974f6 ReviewerPool:271 swap | _markCut(s); emit Slashed(seatId, taken);
+f185516c ReviewerPool:398 swap | delete d.picked; _resolve(d, Status.Failed);
+de88c0ff ReviewerPool:442 swap | _seats[last].position = position; _listed.pop();
+e4bfe6c7 ReviewerPool:443 swap | _listed.pop();
+4ac17819 MilestoneEscrow:74 swap | FUNDING_DEADLINE = fundingDeadline; GOAL = _storeTerms(projectTerms);
+04cc8c61 MilestoneEscrow:93 swap | _setState(ProjectState.Active); workDeadline = _now() + _terms[0].workDuration;
+d93c1bd3 MilestoneEscrow:113 swap | emit Refunded(msg.sender, amount); TOKEN.safeTransfer(msg.sender, amount);
+81893a9e MilestoneEscrow:126 swap | emit Withdrawn(amount); TOKEN.safeTransfer(CREATOR, amount);
+b582a9a6 MilestoneEscrow:143 swap | stageSince = _now(); _setStage(Stage.InReview);
+fd81fe95 MilestoneEscrow:153 swap | stageSince = _now(); _setStage(Stage.Held);
+2062e6a6 MilestoneEscrow:164 swap | challengedAt = _now(); _setStage(Stage.Challenged);
+ef6d86cd MilestoneEscrow:240 swap | totalWork += item.workDuration; _terms.push(item);
+3228eed2 MilestoneEscrow:255 swap | stage = Stage.Working; _setState(ProjectState.Completed);
+439d9cff MilestoneEscrow:263 swap | workDeadline = _now() + _terms[current].workDuration; _setStage(Stage.Working);
+ba06a76d MilestoneEscrow:279 swap | if (retryDeadline > workDeadline) workDeadline = retryDeadline; _setStage(Stage.Working);
+18719de8 MilestoneEscrow:286 swap | _refundShares = raised; _setState(ProjectState.Refundable);
+11d9d81a ReviewCoordinator:77 swap | emit BudgetOpened(projectId, amount); POOL.collect(creator, amount);
+ecbf93d7 ReviewCoordinator:93 swap | emit BudgetClosed(projectId, amount); POOL.pay(escrow.CREATOR(), amount);
+afcc3b17 ReviewCoordinator:150 swap | emit Decided(projectId, milestone, attempt, msg.sender, decision, reportHash, uri); IMilestoneEscrow escrow = _escrow(projectId);
+a801d920 ReviewCoordinator:159 swap | _markSettled(a, projectId, milestone, attempt); budget[projectId] -= FEE;
+5e56c2b2 ReviewCoordinator:160 swap | budget[projectId] -= FEE; POOL.burn(FEE);
+f8b3940c ReviewCoordinator:161 swap | POOL.burn(FEE); POOL.release(seatId);
+7e1835f8 ReviewCoordinator:162 swap | POOL.release(seatId); _reportUndecided(escrow, milestone, attempt);
+0922e4e6 ReviewCoordinator:187 swap | Attempt storage a = attempts[projectId][milestone][attempt]; bool isCreator = challenger == escrow.CREATOR();
+030a9d1b ReviewCoordinator:197 swap | a.challenged = true; escrow.onChallenge();
+ed595b04 ReviewCoordinator:205 swap | a.overturned = verdict == Verdict.Overturned; IMilestoneEscrow escrow = _escrow(projectId);
+3cb39889 ReviewCoordinator:249 swap | _markSettled(a, projectId, milestone, attempt); _reportUndecided(_escrow(projectId), milestone, attempt);
+d3a903c0 ReviewCoordinator:259 swap | _markSettled(a, projectId, milestone, attempt); POOL.slashReview(seatId, SILENT_SLASH, address(this));
+b6939e4e ReviewCoordinator:261 swap | POOL.burn(SILENT_SLASH); POOL.release(seatId);
+54d8c416 ReviewCoordinator:262 swap | POOL.release(seatId); _reportUndecided(_escrow(projectId), milestone, attempt);
+6c357a11 ReviewCoordinator:270 swap | _markSettled(a, projectId, milestone, attempt); IMilestoneEscrow escrow = _escrow(projectId);
+52ca9701 ReviewCoordinator:273 swap | if (escrow.result(milestone, attempt) == IMilestoneEscrow.Result.None) escrow.finalize(); (,, uint256 seatId) = _draw(a);
+2aca80aa ReviewCoordinator:277 swap | budget[projectId] -= FEE; POOL.pay(POOL.seatOwner(seatId), FEE);
+ddb2f963 ReviewCoordinator:287 swap | _tags.push(Tag(projectId, SafeCast.toUint128(milestone), SafeCast.toUint128(attempt))); Attempt storage a = attempts[projectId][milestone][a
+8a17d8ec ReviewCoordinator:291 swap | a.drawPlusOne = SafeCast.toUint32(POOL.drawCount() + 1); a.requestedAt = _now();
+d88fb239 AppealCourt:58 swap | uint256 attempt = COORDINATOR.onChallenge(projectId, milestone, msg.sender); caseId = _cases.length;
+7cf48f3e AppealCourt:66 swap | c.challengedAt = _now(); c.publicUntil = escrow.stageSince() + escrow.CHALLENGE_WINDOW();
+d97251c5 AppealCourt:67 swap | c.publicUntil = escrow.stageSince() + escrow.CHALLENGE_WINDOW(); emit Challenged(caseId, projectId, milestone, attempt, msg.sender, hash, ur
+2bc597cf AppealCourt:68 swap | emit Challenged(caseId, projectId, milestone, attempt, msg.sender, hash, uri); POOL.collect(msg.sender, BOND);
+09ea6715 AppealCourt:128 swap | c.settled = true; _settleWithoutPanel(c, caseId);
+17ae0f9d AppealCourt:133 swap | c.settled = true; _settleWithPanel(c, caseId, seats);
+3f2c31b3 AppealCourt:140 swap | emit CaseSettled(caseId, uint8(IReviewCoordinator.Verdict.Undecided)); COORDINATOR.onVerdict(c.projectId, c.milestone, c.attempt, IReviewCoo
+e802cf1a AppealCourt:141 swap | COORDINATOR.onVerdict(c.projectId, c.milestone, c.attempt, IReviewCoordinator.Verdict.Undecided); uint256 fee = c.drawPlusOne == 0 ? NO_PANE
+0c06d21e AppealCourt:143 swap | POOL.pay(c.challenger, BOND - fee); if (fee != 0) POOL.burn(fee);
+5834133c AppealCourt:150 swap | emit CaseSettled(caseId, uint8(verdict));
+4686b0d6 AppealCourt:153 swap | uint256 slashed = _slashJurors(votes, seats, verdict); COORDINATOR.onVerdict(c.projectId, c.milestone, c.attempt, verdict);
+e867389d AppealCourt:154 swap | COORDINATOR.onVerdict(c.projectId, c.milestone, c.attempt, verdict); uint256 left;
+9203ce47 AppealCourt:181 swap | uint256 fees = _payJurors(votes, seats, OVERTURN, JUROR_FEE); POOL.pay(c.challenger, uint256(BOND) + BOUNTY);
+dd34dc37 AppealCourt:207 swap | paid += fee; POOL.pay(POOL.seatOwner(seats[i]), fee);
+d98de70b ProjectRegistry:59 swap | emit ProjectCreated(projectId, msg.sender, escrow, slug, uri, metadataHash);

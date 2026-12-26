@@ -37,6 +37,28 @@ contract ReentrancyEthEmptyQueueTest is ReentrancyEthCases {
     function setUp() public {
         _build(false, false);
     }
+
+    /// @dev The refund arrives in the middle of submit. Whoever reads the attempt then must find it complete.
+    function test_attemptIsCompleteWhenTheRefundArrives() public {
+        bytes memory read = abi.encodeCall(coordinator.attempts, (project["working"], 0, 1));
+        payer.arm(payer, address(coordinator), 0, read);
+        uint256 draw = pool.drawCount();
+        (bool ok,) = payer.exec(address(coordinator), 0.03 ether, _submitCall("working"));
+        _yes(ok && payer.runs() == 1 && payer.worked(), "read during the refund");
+        Attempt memory seen = abi.decode(payer.answer(), (Attempt));
+        _eq(seen.drawPlusOne, draw + 1, "drawPlusOne");
+        _eq(seen.requestedAt, _now(), "requestedAt");
+        _eq(seen.submittedAt, _now(), "submittedAt");
+    }
+
+    /// @dev The challenger gets control back together with the ETH. The bond must be in the Pool before that.
+    function test_bondIsPaidBeforeTheRefundArrives() public {
+        payer.arm(payer, address(pool), 0, abi.encodeCall(pool.funds, (address(court))));
+        uint256 funds = pool.funds(address(court));
+        (bool ok,) = payer.exec(address(court), 0.03 ether, _challengeCall("held"));
+        _yes(ok && payer.runs() == 1 && payer.worked(), "read during the refund");
+        _eq(abi.decode(payer.answer(), (uint256)), funds + 75 * UNIT, "bond");
+    }
 }
 
 /// @dev A draw with its word is waiting, so a nested processDraws has work to do.

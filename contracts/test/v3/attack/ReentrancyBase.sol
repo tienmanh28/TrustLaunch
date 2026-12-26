@@ -27,7 +27,7 @@ abstract contract ReentrancyBase is ReviewBase {
         bytes data;
         /// @dev Works when sent alone from the prepared world.
         bool valid;
-        /// @dev Section 5: callable by outsiders and moves tokens, sends ETH or calls the Pool.
+        /// @dev Carries `nonReentrant`: moves tokens, sends ETH or calls the Pool, and also commit and reveal.
         bool guarded;
     }
 
@@ -284,9 +284,9 @@ abstract contract ReentrancyBase is ReviewBase {
         bytes memory data = abi.encodeCall(court.addEvidence, (caseOf["asked"], keccak256("copy"), "ipfs://copy"));
         _add("addEvidence", p, at, 0, data, 1);
         data = abi.encodeCall(court.commit, (caseOf["sealing"], keccak256("sealed")));
-        _add("commit", reviewers[5], at, 0, data, 1);
+        _add("commit", reviewers[5], at, 0, data, 3);
         data = abi.encodeCall(court.reveal, (caseOf["open"], 1, _salt(reviewers[5])));
-        _add("reveal", reviewers[5], at, 0, data, 1);
+        _add("reveal", reviewers[5], at, 0, data, 3);
         _add("settle case", p, at, 0, abi.encodeCall(court.settle, (caseOf["noPanel"])), 3);
         _add("settle case asked", p, at, 0, abi.encodeCall(court.settle, (caseOf["asked"])), 2);
         // The case that the challenge under test is about to open.

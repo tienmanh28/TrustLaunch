@@ -51,6 +51,17 @@ contract EscrowAttemptsTest is EscrowTestBase {
         assertEq(escrow.strikes(), 0);
     }
 
+    /// @dev Readers must not see "approved" for work that nobody has looked at yet.
+    function test_onSubmit_forgetsTheDecisionOfTheLastAttempt() public {
+        _onSubmit();
+        _onDecision(true);
+        assertTrue(escrow.approved());
+        _onChallenge();
+        _onVerdict(false);
+        _onSubmit();
+        assertTrue(!escrow.approved());
+    }
+
     function test_onDecision_overwritesTheFlagOfTheLastAttempt() public {
         _onSubmit();
         _onDecision(true);
@@ -506,5 +517,6 @@ contract EscrowAttemptsTest is EscrowTestBase {
         assertEq(escrow.refundPool(), 0);
         assertEq(escrow.raised(), 300e6);
         _assertResult(1, 1, IMilestoneEscrow.Result.Released);
+        assertEq(uint256(escrow.stage()), uint256(IMilestoneEscrow.Stage.Working));
     }
 }

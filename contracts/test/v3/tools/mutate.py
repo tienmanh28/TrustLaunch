@@ -148,7 +148,7 @@ def forge(place, *arguments, runs, quick=False):
     try:
         return subprocess.run([FORGE, *arguments], cwd=place, env=env, capture_output=True, text=True, timeout=600)
     except subprocess.TimeoutExpired:
-        return None  # an endless loop is noticed by CI too
+        return None
 
 
 def judge(place, m, runs):
@@ -162,7 +162,8 @@ def judge(place, m, runs):
         for stage in [QUICK, *STAGES]:
             ran = forge(place, "test", "--fail-fast", "--threads", "3", *stage, runs=runs, quick=stage is QUICK)
             if ran is None:
-                return {**m, "result": "killed", "by": "timeout"}
+                # Either an endless loop or a machine out of memory. A person has to look which.
+                return {**m, "result": "timeout"}
             if ran.returncode:
                 failing = re.search(r"\[FAIL[^\n]*", ran.stdout)
                 if not failing:
@@ -217,10 +218,10 @@ def main():
     with ThreadPoolExecutor(options.jobs) as workers:
         list(workers.map(work, todo))
     results = [json.loads(line) for line in log.read_text().splitlines()]
-    for kind in ("killed", "survived", "invalid", "error"):
+    for kind in ("killed", "survived", "invalid", "timeout", "error"):
         print(kind, sum(r["result"] == kind for r in results))
     for r in results:
-        if r["result"] in ("survived", "error"):
+        if r["result"] in ("survived", "timeout", "error"):
             print(r["result"], r["id"], f"{r['contract']}:{r['line']}", r["kind"], "|", r["old"], "=>", r["becomes"] or "(removed)")
     return 0
 
