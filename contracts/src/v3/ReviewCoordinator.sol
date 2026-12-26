@@ -202,6 +202,7 @@ contract ReviewCoordinator is IReviewCoordinator, ReentrancyGuard {
     function onVerdict(bytes32 projectId, uint256 milestone, uint256 attempt, Verdict verdict) external onlyCourt {
         Attempt storage a = attempts[projectId][milestone][attempt];
         a.verdictIn = true;
+        a.overturned = verdict == Verdict.Overturned;
         IMilestoneEscrow escrow = _escrow(projectId);
 
         // expire may have closed the attempt after 10 days; the bonds and slashes below still follow the votes.
@@ -211,7 +212,6 @@ contract ReviewCoordinator is IReviewCoordinator, ReentrancyGuard {
             else escrow.onVerdict(verdict == Verdict.Upheld);
         }
         if (verdict == Verdict.Overturned) {
-            a.overturned = true;
             (,, uint256 seatId) = _draw(a);
             POOL.slashReview(seatId, SEAT, COURT);
         }
