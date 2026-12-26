@@ -1200,3 +1200,61 @@ Owner duyệt cả 10 quyết định ngày 26/12/2026. Riêng dòng 4: contract
 | D15 | §5.5, §6 | "Như v2" cho CredentialNFT; thiếu vài hàm đọc | Liệt kê bốn chỗ khác, cách mã hoá, lỗi khi cấp hai lần, hàm thừa hưởng | Người viết test phải đoán |
 | D16 | §2.7, §8.2, §11 | Số của nguyên mẫu; trần gas "chưa xác minh" | Số của contract v3; đã hỏi 2 RPC | Đo xong ở prompt 2 |
 | D17 | `v3_economics.py` | Hoà 1–1 với 1 người im lặng: người mở phiếu thứ hai nhận 12,5, đốt 12,5 | 15 mỗi người, đốt 10, đúng §2.5 | Script chia lại số dư sau khi đã trả người đầu. Đặc tả và contract vốn đúng. Chỉ 6 trên 2.124 số đổi, nhiều nhất 0,5; không số nào ở tài liệu này đổi |
+
+## 14. Ánh xạ: luật nằm ở đâu trong code và test
+
+Tên hàm và tên test, không ghi số dòng vì số dòng đổi theo mỗi lần sửa. Contract viết tắt: **P** `ReviewerPool`, **E** `MilestoneEscrow`, **C** `ReviewCoordinator`, **A** `AppealCourt`, **R** `ProjectRegistry`, **N** `CredentialNFT`. Test nằm trong `contracts/test/v3`.
+
+### 14.1 Luật
+
+| Luật | Code | Test |
+|---|---|---|
+| §2.1 Chủ dự án không chọn được người thẩm định, module giả không vào được | R `createProject`, `_checkPool`, `_checkModules`; C `_escrow` | `unit-core/RegistryBinding`, `attack/Fakes` |
+| §2.2 Mỗi ví một suất, cọc 200 + 40, chờ 7 ngày | P `stake`, `topUp`, `requestExit`, `withdrawSeat`, `prune` | `unit-core/PoolSeats`, `PoolQueue.fuzz` |
+| §2.2 Lượt bốc: FIFO, `snapshot`, 256 lần thử, trúng suất bận thì hỏng | P `processDraws`, `_step`, `_tryNextSeat`, `_isEligible`, `_isTakenForReview` | `unit-core/PoolDraws`, `PoolQueue.fuzz` |
+| §2.2 Ai bị loại khỏi lượt bốc | C `isExcluded`, `isParty`; A `isExcluded` | `unit-review/Exclusions` |
+| §2.2 Xin bốc trong 14 ngày, xin lại sau 6 ngày | C `requestReviewer`, `_needsDraw` | `unit-review/CoordinatorSubmit` |
+| §2.3 VRF: phí, hoàn ETH dư, callback chỉ ghi số | P `requestDraw`, `fulfillRandomWords`, `_returnEth` | `unit-core/PoolRandomness`, `attack/ReentrancyEth`, fork |
+| §2.4 Ba ngày công khai, không trả tiền sớm | E `onDecision`, `finalize`, `onVerdict` | `unit-core/EscrowAttempts`, `EscrowTransitions`; Halmos `EscrowPublicDays` |
+| §2.4 Ai được khiếu nại, cọc 75 | A `challenge`; C `onChallenge` | `unit-review/CourtCase` |
+| §2.4 Niêm phong, mở phiếu, mốc cố định | A `commit`, `reveal`, `_sealingEnds`, `voteHash` | `unit-review/CourtCase` |
+| §2.4 Kết quả theo đa số, `Undecided` khi không đủ phiếu | A `settle`, `_count`, `_settleWithoutPanel`, `_settleWithPanel` | `unit-review/CourtCase`, `CourtMoney` |
+| §2.4 `Unavailable` | C `decide` | `unit-review/CoordinatorSubmit`, `CoordinatorSettle` |
+| §2.5 Tiền của một lần nộp | C `_settleDecided`, `_settleSilentReviewer`, `_settleWithoutReviewer`, `onVerdict` | `unit-review/CoordinatorSettle`, `differential` |
+| §2.5 Tiền của một vụ khiếu nại | A `_payUpheld`, `_payOverturned`, `_payUndecided`, `_payJurors`, `_slashJurors` | `unit-review/CourtMoney`, `differential`; Halmos `CourtSettlement` |
+| §2.5 Tiền dự án, hoàn tiền theo tỉ lệ | E `contribute`, `refund`, `withdraw`, `_releaseMilestone` | `unit-core/EscrowMoney`, `EscrowModel.fuzz` |
+| §2.6 Mọi hạn, ở đúng hạn và hạn + 1 giây | E `_requirePast` và các hàm có hạn của P, C, A | các test có `atThe…`, `…OneSecondLater`; `unit-core/EscrowTransitions` |
+| §3.1 Ba lần bị từ chối hoặc bốn lần nộp thì kết thúc | E `_endAttempt`, `_openRefunds` | `unit-core/EscrowAttempts` |
+| §4 Hằng số và quan hệ giữa chúng | hằng số của P, E, C, A; R constructor | `test_constants`, `unit-review/Constants`, `unit-core/Registry` (`test_relations_*`) |
+| §5 Quyền gọi, lỗi, event | mọi hàm | `unit-core`, `unit-review` |
+| §5.5 NFT hoàn thành | N `issue`, `tokenURI`, `locked` | `unit-core/Credential` |
+| §8.2 Năm giao dịch, địa chỉ tính theo nonce | R constructor; `script/v3/DeployV3.s.sol` | `deploy/DeployV3` |
+| §9.2 Sổ cái của mô phỏng | cả hệ | `differential`: 1.040 kịch bản, so mọi số dư |
+
+### 14.2 Bất biến
+
+Cả 15 bất biến được kiểm sau từng bước trong `invariant/` (`WalkTest` và `CampaignTest`). Sổ đối chiếu ở `Ledger.sol` tự tính theo đặc tả, không gọi lại hàm của contract. Cột cuối là test khác cũng kiểm bất biến đó.
+
+| # | Code giữ nó | Test khác |
+|---|---|---|
+| I1 | E `contribute`, `_releaseMilestone`, `_openRefunds`, `withdraw`, `refund` | `unit-core/EscrowModel.fuzz` |
+| I2 | P `_pull`, `collect`, `pay`, `burn`, `slashReview`, `slashJuror`, `claim` | `differential` |
+| I3 | C `openBudget`, `closeBudget`; A `challenge`, `settle` | `unit-review/CourtMoney`; Halmos `CourtSettlement` |
+| I4 | E `finalize`, `_releaseMilestone` | Halmos `EscrowPublicDays` |
+| I5 | E `_endAttempt`, `_releaseMilestone`; C `_markSettled` | `unit-core/EscrowAttempts` |
+| I6 | E `refund`, `withdraw`, `_releaseMilestone` | `testFuzz_refundShares` |
+| I7 | P `_isEligible`; C, A `isExcluded` | `unit-review/Exclusions` |
+| I8 | P `processDraws`, `_isEligible`, `_markCut`, `_hasWaitingDrawUpTo` | `testFuzz_splitSteps`, `testFuzz_laterActionsChangeNothing` |
+| I9 | P `_take`, `release`, `slashReview`, `slashJuror` | `unit-core/PoolModules` |
+| I10 | E `expire`, `finalize`; C, A `settle`; P `processDraws` | `attack/Faults` |
+| I11 | E `_requirePast`; C, A `settle` | `test_expireAndSettle_*` |
+| I12 | C `_markSettled`, `closeBudget`; A `settle` | `unit-review/CoordinatorSettle` |
+| I13 | P `stake`, `requestExit`, `_markCut` | `test_K1_oneSeatPerWallet`, `test_oldAndNewSeatOfOneWallet` |
+| I14 | C `decide` | `test_decide_unavailable`, `test_M4_aDeadLinkCostsTheReviewerNothing` |
+| I15 | P `_isTakenForReview`; C `requestReviewer` | `testFuzz_W5_lockingNeverRedirectsADraw`, `test_requestReviewer_threeDrawsFit` |
+
+### 14.3 Các dòng "đã sửa" của §10.2
+
+- **Có test tái hiện** trong `attack/AttackRows` (tên test bắt đầu bằng mã của dòng): S1–S4, H1–H4, M1–M6, K1–K3, T1, T6, T7, V2, V5, V7, W1, W5, W6, X1, Y2, Y3, Y6. Với H3, W1 và X1, test kiểm giới hạn trên chain, không kiểm lời lỗ.
+- **Không có test contract, vì contract không thấy được:** quy tắc bằng chứng và hành vi ngoài chain (T2, T3, V6, W4, X3, X6, Y5).
+- **Thuộc mô phỏng hoặc câu chữ:** K4, K5, T4, T5, V1, V3, V4, W2, W3, X2, X4, X5, X7, X8, Y1, Y4. Phần số được `v3_economics.py --check` giữ.
